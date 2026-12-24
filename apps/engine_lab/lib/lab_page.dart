@@ -24,6 +24,7 @@ class _LabPageState extends State<LabPage> {
 
   Shelf _shelf = Shelf.goodMorning;
   bool _pretend = false;
+  final RealReminders _reminders = RealReminders();
 
   EngineApi get _engine => _pretend ? widget.pretend : widget.real;
 
@@ -90,6 +91,13 @@ class _LabPageState extends State<LabPage> {
     return call(ids);
   }
 
+  Future<Object?> _turnOnReminders() => _reminders.turnOn(
+    channelName: 'Festival reminders',
+    title: 'After the festival',
+    body: '{count} new images have come in since your last clean.',
+    bodyWithoutCount: 'New images may have come in. Have a look?',
+  );
+
   /// Shows that many images survive the trip to the bin and back.
   Stream<Object?> _thereAndBack(RealEngine engine) async* {
     final clock = Stopwatch()..start();
@@ -120,6 +128,10 @@ class _LabPageState extends State<LabPage> {
       if (real is RealEngine) ...{
         'describePhone': (name) => _run(name, real.describePhone),
         'countBySource': (name) => _watch(name, real.countBySource()),
+        'turnOnReminders': (name) => _run(name, _turnOnReminders),
+        'reminderStatus': (name) => _run(name, _reminders.status),
+        'checkToday': (name) => _run(name, _reminders.checkToday),
+        'turnOffReminders': (name) => _run(name, _reminders.turnOff),
         'move $_many and bring back': (name) =>
             _watch(name, _thereAndBack(real)),
         'restoreAll': (name) => _run(name, real.restoreAll),
