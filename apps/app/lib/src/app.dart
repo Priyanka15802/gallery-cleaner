@@ -1,5 +1,6 @@
 import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../l10n/app_text.dart';
 import 'app_scope.dart';
@@ -8,7 +9,6 @@ import 'routes.dart';
 import 'state/app_settings.dart';
 import 'state/bin_log.dart';
 import 'state/scan_controller.dart';
-import 'theme.dart';
 
 class GalleryApp extends StatefulWidget {
   const GalleryApp({
@@ -52,8 +52,8 @@ class _GalleryAppState extends State<GalleryApp> {
       builder: (context, _) => MaterialApp(
         title: Brand.name,
         debugShowCheckedModeBanner: false,
-        theme: appTheme(Brightness.light),
-        darkTheme: appTheme(Brightness.dark),
+        theme: kitTheme(Brightness.light),
+        darkTheme: kitTheme(Brightness.dark),
         locale: _settings.locale,
         localizationsDelegates: AppText.localizationsDelegates,
         supportedLocales: AppText.supportedLocales,
