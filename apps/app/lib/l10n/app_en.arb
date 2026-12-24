@@ -61,7 +61,10 @@
   "scanNothingMoves": "Nothing moves until you say so.",
   "scanNothingPicked": "Nothing is ticked for you. Have a look at the shelves below.",
   "scanSelectedNote": "You shared only some photos, so the app looks only through those.",
-  "nothingFound": "No forwards here. Your gallery is clean.",
+  "nothingFound": "No forwards here.",
+  "calmGalleryClean": "Your gallery is clean.",
+  "calmLookAgain": "Look again",
+  "calmNothingChanged": "Nothing on your phone has changed.",
   "nothingFoundSelected": "No forwards in the photos you shared.",
   "shelfGoodMorning": "Good morning and good night",
   "shelfCopies": "Exact copies",
@@ -94,6 +97,24 @@
   "reviewTickPicks": "Tick our picks",
   "reviewTickOne": "Tick this image",
   "reviewUntickOne": "Untick this image",
+  "swipeStart": "Go one by one",
+  "swipeHow": "Swipe left for the bin, right to keep.",
+  "swipeBin": "Bin",
+  "swipeKeep": "Keep",
+  "swipeUndo": "Undo",
+  "swipeOver": "You have seen them all",
+  "swipeSeeAll": "See them together",
+  "swipeKept": "{count, plural, =1{You keep 1 image. We will not suggest it again.} other{You keep {number} images. We will not suggest them again.}}",
+  "@swipeKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "festivalName": "{festival, select, new_year{New Year} makar_sankranti{Makar Sankranti} pongal{Pongal} lohri{Lohri} republic_day{Republic Day} maha_shivaratri{Maha Shivaratri} holi{Holi} womens_day{Women's Day} ugadi{Ugadi} gudi_padwa{Gudi Padwa} ram_navami{Ram Navami} eid_al_fitr{Eid al-Fitr} eid_al_adha{Eid al-Adha} baisakhi{Baisakhi} vishu{Vishu} bihu{Bihu} easter{Easter} buddha_purnima{Buddha Purnima} mahavir_jayanti{Mahavir Jayanti} mothers_day{Mother's Day} fathers_day{Father's Day} friendship_day{Friendship Day} independence_day{Independence Day} raksha_bandhan{Raksha Bandhan} janmashtami{Janmashtami} teachers_day{Teachers' Day} ganesh_chaturthi{Ganesh Chaturthi} onam{Onam} navratri{Navratri} durga_puja{Durga Puja} dussehra{Dussehra} karwa_chauth{Karwa Chauth} dhanteras{Dhanteras} diwali{Diwali} bhai_dooj{Bhai Dooj} chhath{Chhath} guru_nanak_jayanti{Guru Nanak Jayanti} christmas{Christmas} other{Other festivals}}",
   "@festivalName": {
     "placeholders": {

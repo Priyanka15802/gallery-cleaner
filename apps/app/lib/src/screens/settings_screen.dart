@@ -120,6 +120,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     if (!mounted) return;
     setState(() => _erasing = false);
+    erased ? KitTouch.done() : KitTouch.failed();
     if (!erased) {
       ScaffoldMessenger.of(
         context,

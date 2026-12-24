@@ -4,7 +4,7 @@ You own `apps/app`, `packages/ui_kit`, `store`, `brand`, and everything in the w
 
 Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must have" comes before everything else. You never wait for Track A: until task B8, every screen runs on `FakeEngine` and `FakeStore`.
 
-**The icon is chosen:** the washing line. The owner picked it on 25 December, and its files are in `brand/icons`. Use it everywhere.
+**The icon is chosen:** the wooden camera that washes. The owner picked it on 25 December in place of the washing line, and its files are in `brand/icons`. Use it everywhere.
 
 ## Must have
 
@@ -25,22 +25,22 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
   *Done when:* buy, cancel, pending and restore all work on the pretend store, and on the local StoreKit file.
 - [ ] **B6b. Prove payments in the stores' own test shops.** The code is written and tested against a pretend store only. iPhone: Track A is asked to run `ProStoreTests` on a Mac (`docs/input/for_track_a.md`), then walk the Pro screen from Xcode with `STORE=real`. Android: needs the owner's Play Console account, the product `pro_lifetime` and a licence tester. Try buy, cancel, a slow test card that finishes later, restore on a second phone, and a refund, all without internet permission.
 - [x] **B7. Settings** (Mon 28). Language, text size, erase this app's data, restore purchase, how it works, open-source licences, version.
-- [ ] **B8. Join the real engine** (Wed 30). Add `packages/engine`, make `ENGINE=real` the default in release builds, which also switches on the real store (`STORE` follows `ENGINE`), and keep the pretend one for tests. Walk the whole path on an emulator with Track A's test gallery.
+- [ ] **B8. Join the real engine** (Wed 30). Add `packages/engine`, make `ENGINE=real` the default in release builds, which also switches on the real store (`STORE` follows `ENGINE`), and keep the pretend one for tests. Walk the whole path on an emulator with Track A's test gallery. The iPhone app also needs `NSPhotoLibraryUsageDescription` in English and Hindi, or it closes when it asks for photos. The sentence is `permissionWhy`.
   *Done when:* the nightly APK finds and moves real images on the owner's phone.
-- [ ] **B9. Polish** (Tue 29 to Thu 31). Motion, small vibrations, dark mode, and calm screens for nothing found, partial access and errors.
-- [ ] **B10. Store pack** (Thu 31). In `store/`: title (30 characters at most), short and full descriptions in English and Hindi, six screenshots for each phone made by a script from the pretend engine, the feature graphic, answers for Google's data safety and Apple's privacy forms, the reason we need access to all photos, content rating answers, and notes for the reviewers. Claim only what the app does. Use the text in `docs/input/store/` when it is there.
+- [x] **B9. Polish** (Tue 29 to Thu 31). Motion, small vibrations, dark mode, and calm screens for nothing found, partial access and errors.
+- [x] **B10. Store pack** (Thu 31). In `store/`: title (30 characters at most), short and full descriptions in English and Hindi, six screenshots for each phone made by a script from the pretend engine, the feature graphic, answers for Google's data safety and Apple's privacy forms, the reason we need access to all photos, content rating answers, and notes for the reviewers. Claim only what the app does. Use the text in `docs/input/store/` when it is there.
   *Done when:* the owner can fill in both stores by copying from this folder.
 
 ## Should have
 
-- [ ] **B11. Swipe through "Take a look"** (Thu 31 to Fri 1 Jan). Left for the bin, right to keep, with undo.
+- [x] **B11. Swipe through "Take a look"** (Thu 31 to Fri 1 Jan). Left for the bin, right to keep, with undo.
 - [ ] **B12. Reminders and "Stop it at the source"** (Fri 1). Settings for festival reminders, and a short guide to turning off automatic downloads for noisy WhatsApp groups.
 - [ ] **B13. Marathi and a share card** (Fri 1 to Sat 2). The card opens the share sheet. It is never saved to the gallery by itself. Gujarati, Bengali, Tamil and Telugu only if everything else is finished, and marked for a native speaker to check.
 
 ## Finish
 
 - [ ] **B14. New Year fixes** (Sat 2 to Sun 3). The owner's notes from real New Year forwards come before everything else.
-- [ ] **B15. Last pass** (Sun 3). Remove `public/preview/` from the website. Final website, every word read once more in both languages, and an accessibility check of every screen.
+- [ ] **B15. Last pass** (Sun 3). Run `bash store/make.sh`, look at the pictures, and read `store/words` beside the finished app. Remove `public/preview/` from the website. Final website, every word read once more in both languages, and an accessibility check of every screen.
 
 ## Log
 
@@ -52,3 +52,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec, B6: Pro can be bought through Google Play and the App Store in code, with payments that finish later, restore and refunds. Test builds keep the pretend store. Not yet tried in a real test shop: see B6b.
 - 25 Dec, B4: every main screen is opened by tests in English and Hindi, at normal and double text size, down to 320 pixels wide, and checked for cut words, small buttons, weak contrast and missing spoken labels. Pictures are in `apps/app/test/pictures`. A new screen goes into `apps/app/test/support/visit.dart`. Not yet tried with TalkBack or VoiceOver on a real phone, and the Hindi has not been read by a native speaker.
 - 25 Dec: B7 finished. Settings has language, text size, Pro and restore, how it works, licences, version and erasing the app's data. Choices are kept after a restart. Reminders come with B12, and a contact line when the support address works.
+- 25 Dec: B9 finished. Ticks, moves and problems can be felt, pictures and notes arrive softly, and nothing found, some photos only and errors have calm screens. Dark mode is in the picture tests. Still to try on a real phone: how the vibrations feel, how smooth the movement is, and the first moment after opening the app in dark mode.
+- 25 Dec, B11: "Take a look" can be gone through one image at a time, left for the bin and right to keep, with undo and with buttons that do the same. Not yet swiped on a real phone: try how far a swipe has to go, Android's own back swipe from the screen's edge, and TalkBack or VoiceOver.
+- 25 Dec: B10. The store pack is in `store/`, made by one script. Nothing goes to a store until the list "Check first" in `store/README.md` is done. Run the script again after the new icon and after the last change to a screen.
+- 25 Dec: the icon changed to the wooden camera that washes, in `brand/icons` and in the app. The store pictures were made again with it.
