@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:contracts/contracts.dart';
 
+import '../guards/safety_facts.dart';
 import 'normalise.dart';
 import 'rule_book.dart';
 
@@ -11,9 +12,8 @@ final class ImageFacts {
     required this.item,
     this.text,
     this.designed,
-    this.hasCameraDetails,
     this.repeat,
-    this.guards = const <Guard>[],
+    this.safety,
   });
 
   final MediaItem item;
@@ -23,17 +23,16 @@ final class ImageFacts {
   /// because a copy of a bill looks like any other copy.
   final String? text;
 
-  /// 0 for a photo, 1 for a drawn card. Null when it was not measured.
+  /// 0 for a photo, 1 for a drawn card. Null when it was not measured. Then a
+  /// smooth image with words on it is taken for a card, and nothing is taken
+  /// for a photo, because many cards have a photo behind the words.
   final double? designed;
-
-  /// Whether the file says which camera took it. Null when not known.
-  final bool? hasCameraDetails;
 
   final RepeatFacts? repeat;
 
-  /// Found by other parts of the engine: favourites, faces, layout, the
-  /// person's own Keep. The rules add what the text and the source tell them.
-  final List<Guard> guards;
+  /// Favourites, faces, camera details and layout. Null when nobody has looked
+  /// yet. Nothing is ticked before that, because it may be someone's photo.
+  final SafetyFacts? safety;
 }
 
 /// This image's place in a group of repeats.
@@ -73,18 +72,31 @@ final class DecisionRules {
     final text = facts.text ?? '';
     final read = _Reading(book, text, facts.item.addedAt);
 
+    final topic = _topic(read);
+
+    final safety = facts.safety;
     final guards = <Guard>{
-      ...facts.guards,
+      ...?safety?.guards,
       if (facts.item.source == MediaSource.camera ||
-          (facts.hasCameraDetails ?? false))
+          (safety?.hasCameraDetails ?? false))
         Guard.takenWithCamera,
       ...read.guards,
+      if (safety != null &&
+          safety.faces.isNotEmpty &&
+          !_facesAreOnCard(facts, safety, read, topic))
+        Guard.faceInPhoto,
+      // The words say better what kind of paper it is. A screenshot looks like
+      // a page whatever it shows.
+      if (safety != null &&
+          safety.look.isPage &&
+          read.guards.isEmpty &&
+          facts.item.source != MediaSource.screenshot)
+        Guard.document,
     };
     if (guards.isNotEmpty) {
       return _finding(facts, Shelf.protected, 95, guards: guards.toList());
     }
 
-    final topic = _topic(read);
     final reasons = <Reason>[?topic?.reason];
     final sure = topic == null ? 0 : _confidence(facts, read, topic);
 
@@ -127,12 +139,35 @@ final class DecisionRules {
     _ => false,
   };
 
-  static bool _isCard(ImageFacts facts) => (facts.designed ?? 0) >= 0.6;
+  static bool _isCard(ImageFacts facts) {
+    final designed = facts.designed;
+    if (designed != null) return designed >= 0.6;
+    final look = facts.safety?.look;
+    return look != null &&
+        look.isSmooth &&
+        (facts.text ?? '').trim().isNotEmpty;
+  }
 
   static bool _isPhoto(ImageFacts facts) => (facts.designed ?? 1) < 0.3;
 
   static bool _looksForwarded(ImageFacts facts) =>
       _fromChat(facts.item.source) && _isCard(facts);
+
+  /// A god, a leader or a drawn child on a greeting is not a photo of someone
+  /// the person knows. When anything speaks for a real photo, it is one.
+  static bool _facesAreOnCard(
+    ImageFacts facts,
+    SafetyFacts safety,
+    _Reading read,
+    _Topic? topic,
+  ) =>
+      topic != null &&
+      (topic.clear || topic.shelf == Shelf.quotes) &&
+      !read.isPersonal &&
+      safety.hasCameraDetails != true &&
+      !_isPhoto(facts) &&
+      safety.look.isSmooth &&
+      safety.facesCouldBeOnCard;
 
   _Topic? _topic(_Reading read) {
     if (read.has(Heading.devotional) || read.namesTheHoly) {
@@ -182,7 +217,7 @@ final class DecisionRules {
     if (facts.item.source == MediaSource.screenshot) points -= 40;
     if (_isCard(facts)) points += 10;
     if (_isPhoto(facts)) points -= 25;
-    if (facts.hasCameraDetails == false) points += 5;
+    if (facts.safety?.hasCameraDetails == false) points += 5;
     if (read.words.length > _longText) points -= 25;
     points -= 15 * read.everydayPaperWords;
     if (topic.shelf != Shelf.quotes && read.isMostlyUnfamiliar) points -= 35;
@@ -197,8 +232,13 @@ final class DecisionRules {
     if (repeat == null) return null;
     final bestText = repeat.bestText;
     final text = facts.text;
+    // A plain light image without words may be a paper that could not be read.
+    final unread =
+        (text ?? '').trim().isEmpty &&
+        (facts.safety?.look.isPlainAndLight ?? false);
     final certain =
         text != null &&
+        !unread &&
         (repeat.sameBytes || (bestText != null && saysTheSame(text, bestText)));
     return _finding(facts, Shelf.copies, repeat.isBest || certain ? 95 : 70);
   }
@@ -215,13 +255,15 @@ final class DecisionRules {
     return Finding(
       item: facts.item,
       shelf: shelf,
-      confidence: confidence,
+      confidence: facts.safety == null
+          ? min(confidence, Finding.tickFrom - 5)
+          : confidence,
       reasons: <Reason>[
         if (_fromChat(facts.item.source)) Reason.receivedOnChat,
         ...reasons,
         if (repeat != null) Reason.sameImageAgain,
         if (_isCard(facts)) Reason.designedCard,
-        if (facts.hasCameraDetails == false) Reason.noCameraDetails,
+        if (facts.safety?.hasCameraDetails == false) Reason.noCameraDetails,
       ],
       guards: guards,
       copyGroup: repeat?.group,

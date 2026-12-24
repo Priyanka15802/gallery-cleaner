@@ -17,6 +17,7 @@ class EnginePlugin :
     ActivityAware,
     PhoneApi {
     private lateinit var context: Context
+    private lateinit var safetyReader: SafetyReader
     private lateinit var permission: PhotoPermission
     private lateinit var gallery: Gallery
 
@@ -28,10 +29,14 @@ class EnginePlugin :
         permission = PhotoPermission(context)
         gallery = Gallery(context.contentResolver)
         PhoneApi.setUp(binding.binaryMessenger, this)
+        safetyReader = SafetyReader(context)
+        SafetyApi.setUp(binding.binaryMessenger, safetyReader)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         PhoneApi.setUp(binding.binaryMessenger, null)
+        SafetyApi.setUp(binding.binaryMessenger, null)
+        safetyReader.close()
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) = permission.attach(binding)

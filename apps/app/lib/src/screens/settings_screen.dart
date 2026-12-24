@@ -154,76 +154,87 @@ class _SettingsScreenState extends State<SettingsScreen> {
           appBar: AppBar(title: Text(text.settingsTitle)),
           body: SafeArea(
             top: false,
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: KitSpace.l),
-              children: <Widget>[
-                _Heading(text.settingsLanguage),
-                RadioGroup<String>(
-                  groupValue: settings.locale?.languageCode ?? '',
-                  onChanged: (code) => settings.locale =
-                      code == null || code.isEmpty ? null : Locale(code),
-                  child: Column(
-                    children: <Widget>[
-                      _Choice<String>('', text.settingsPhoneLanguage),
-                      // Each language is always written in its own script.
-                      const _Choice<String>('en', 'English'),
-                      const _Choice<String>('hi', 'हिन्दी'),
-                    ],
+            child: ListenableBuilder(
+              listenable: settings,
+              builder: (context, _) => ListView(
+                padding: const EdgeInsets.only(bottom: KitSpace.l),
+                children: <Widget>[
+                  _Heading(text.settingsLanguage),
+                  RadioGroup<String>(
+                    groupValue: settings.locale?.languageCode ?? '',
+                    onChanged: (code) => settings.locale =
+                        code == null || code.isEmpty ? null : Locale(code),
+                    child: Column(
+                      children: <Widget>[
+                        _Choice<String>('', text.settingsPhoneLanguage),
+                        // Each language is always written in its own script.
+                        const _Choice<String>('en', 'English'),
+                        const _Choice<String>('hi', 'हिन्दी'),
+                      ],
+                    ),
                   ),
-                ),
-                const Divider(),
-                _Heading(text.settingsTextSize),
-                RadioGroup<TextSize>(
-                  groupValue: settings.textSize,
-                  onChanged: (size) =>
-                      settings.textSize = size ?? TextSize.phone,
-                  child: Column(
-                    children: <Widget>[
-                      _Choice<TextSize>(TextSize.phone, text.settingsPhoneSize),
-                      _Choice<TextSize>(TextSize.large, text.settingsLarge),
-                      _Choice<TextSize>(TextSize.largest, text.settingsLargest),
-                    ],
+                  const Divider(),
+                  _Heading(text.settingsTextSize),
+                  RadioGroup<TextSize>(
+                    groupValue: settings.textSize,
+                    onChanged: (size) =>
+                        settings.textSize = size ?? TextSize.phone,
+                    child: Column(
+                      children: <Widget>[
+                        _Choice<TextSize>(
+                          TextSize.phone,
+                          text.settingsPhoneSize,
+                        ),
+                        _Choice<TextSize>(TextSize.large, text.settingsLarge),
+                        _Choice<TextSize>(
+                          TextSize.largest,
+                          text.settingsLargest,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const Divider(),
-                _Row(
-                  title: text.proTitle,
-                  detail: _pro == ProStatus.pro ? text.proOwned : text.proOnce,
-                  opens: true,
-                  onTap: () => Navigator.of(context).pushNamed(Routes.pro),
-                ),
-                if (_pro != ProStatus.pro)
+                  const Divider(),
                   _Row(
-                    title: text.proRestore,
-                    detail: _restoreAnswer(text),
-                    busy: _restoring,
-                    onTap: _restore,
+                    title: text.proTitle,
+                    detail: _pro == ProStatus.pro
+                        ? text.proOwned
+                        : text.proOnce,
+                    opens: true,
+                    onTap: () => Navigator.of(context).pushNamed(Routes.pro),
                   ),
-                const Divider(),
-                _Heading(text.settingsAbout),
-                _Row(
-                  title: text.howTitle,
-                  opens: true,
-                  onTap: () => Navigator.of(context).pushNamed(Routes.how),
-                ),
-                _Row(
-                  title: text.settingsLicences,
-                  opens: true,
-                  onTap: () => showLicensePage(
-                    context: context,
-                    applicationName: Brand.name,
-                    applicationVersion: Brand.version,
+                  if (_pro != ProStatus.pro)
+                    _Row(
+                      title: text.proRestore,
+                      detail: _restoreAnswer(text),
+                      busy: _restoring,
+                      onTap: _restore,
+                    ),
+                  const Divider(),
+                  _Heading(text.settingsAbout),
+                  _Row(
+                    title: text.howTitle,
+                    opens: true,
+                    onTap: () => Navigator.of(context).pushNamed(Routes.how),
                   ),
-                ),
-                _Row(title: text.settingsVersion, detail: Brand.version),
-                const Divider(),
-                _Row(
-                  title: text.eraseTitle,
-                  detail: text.eraseDetail,
-                  busy: _erasing,
-                  onTap: _askToErase,
-                ),
-              ],
+                  _Row(
+                    title: text.settingsLicences,
+                    opens: true,
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: Brand.name,
+                      applicationVersion: Brand.version,
+                    ),
+                  ),
+                  _Row(title: text.settingsVersion, detail: Brand.version),
+                  const Divider(),
+                  _Row(
+                    title: text.eraseTitle,
+                    detail: text.eraseDetail,
+                    busy: _erasing,
+                    onTap: _askToErase,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
