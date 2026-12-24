@@ -198,6 +198,23 @@ Future<void> visitScreens(
   await go('/bin');
   await onScreen('bin');
 
+  // "Take a look", one image at a time.
+  await start(gallery());
+  await tapOn(button(text.welcomeButton));
+  await tapOn(find.widgetWithText(ShelfTile, text.shelfNotSure));
+  await onScreen('review_not_sure');
+  while (button(text.swipeStart).evaluate().isEmpty) {
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+  }
+  await tapOn(button(text.swipeStart));
+  await onScreen('swipe');
+  await tapOn(button(text.swipeBin));
+  while (button(text.swipeKeep).evaluate().isNotEmpty) {
+    await tapOn(button(text.swipeKeep));
+  }
+  await onScreen('swipe_over');
+
   // On an iPhone the bin shows steps instead of buttons.
   final iPhone = FakeEngine(
     count: 300,
