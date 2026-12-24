@@ -57,3 +57,8 @@ kotlin {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
+
+dependencies {
+    // The generated bridge runs its slow calls on coroutines.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+}

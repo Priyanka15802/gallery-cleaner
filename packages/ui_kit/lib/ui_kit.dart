@@ -1,0 +1,14 @@
+/// The look of the app. Screens use these names and never raw colours, sizes
+/// or durations. The kit holds no words: every text comes from the app.
+library;
+
+export 'src/buttons.dart';
+export 'src/colors.dart';
+export 'src/image_tile.dart';
+export 'src/licences.dart';
+export 'src/measures.dart';
+export 'src/progress.dart';
+export 'src/sheet.dart';
+export 'src/shelf_tile.dart';
+export 'src/theme.dart';
+export 'src/type.dart';
