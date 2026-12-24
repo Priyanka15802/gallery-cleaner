@@ -2,10 +2,17 @@
 
 One line each: date, what was chosen, why, how to undo it.
 
+- 25 Dec: `material_ui` 1.14.0 (BSD-3, 14 Dec 2026), because Flutter 3.50 creates new apps on it instead of `flutter/material.dart`. `ui_kit` must use the same import. Undo: change the imports.
+- 25 Dec: `intl` 0.20.3 (BSD-3, 25 Jun 2026) and `flutter_localizations` (part of Flutter), for Flutter's own text files in two languages. Undo: replace `lib/l10n`.
+- 25 Dec: State uses Flutter's own `ChangeNotifier` and routes its own `Navigator`, so there is no package to keep up to date. Undo: change `app_scope.dart` and `routes.dart`.
+- 25 Dec: Android reads the name and app id straight from `brand/brand.json`. iPhone and Dart cannot, so `tool/brand.dart` copies them and a test fails if a copy is old.
+- 25 Dec: Android backup and phone-to-phone transfer are off for this app, so what it finds stays on the phone. Undo: `data_extraction_rules.xml` and the manifest.
+- 25 Dec: The engine can restore ids but cannot list what is in the bin, so the app remembers the ids it moved. In memory for now; B3 has to store them so that "bring back" works after a restart.
+- 25 Dec: `ENGINE=real` stops the app with a clear error until B8, instead of quietly showing pretend photos.
 - 25 Dec 2026, B5: Track C's website text was not here, so the pages were written from `docs/PRODUCT.md`. Undo: replace the words when `docs/input/site/` arrives.
 - 25 Dec 2026, B5: every page carries `noindex` until the owner's name and email are filled in, so that search engines do not list unfinished legal pages. Undo: delete that line from each page.
 - 25 Dec 2026, B5: every page says that the app is not out yet, because the privacy page may only describe what is true on the day. Undo: remove the notices on release day, after checking each line against the finished app.
-- 25 Dec 2026, B5: the privacy page says a phone's own backup may include the app's notes. Once the Android app turns backup off, limit that line to iPhone.
+- 25 Dec 2026, B5: the privacy page says Android backups leave out the app's notes, and that an iPhone backup may include them. Undo: if the iPhone app also leaves them out, change that line.
 - 25 Dec 2026, B5: check before release that text reading adds no reporting. Google's ML Kit sends usage figures to Google where it has internet, so on iPhone it would make the privacy page untrue. Source: developers.google.com/ml-kit/android-data-disclosure and ios-data-disclosure.
 - 25 Dec 2026, B5: for a lawyer: who is responsible and the complaints contact (Privacy), the limit on our responsibility, refunds, and which law applies (Terms).
 - 25 Dec 2026, B5: the website serves Anek Latin and Anek Devanagari itself, from the Fontsource packages 5.3.1, SIL Open Font License. Undo: delete `public/fonts` and the two font rules.

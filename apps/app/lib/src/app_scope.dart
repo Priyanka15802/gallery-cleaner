@@ -1,0 +1,33 @@
+import 'package:contracts/contracts.dart';
+import 'package:flutter/widgets.dart';
+
+import 'state/app_settings.dart';
+import 'state/bin_log.dart';
+import 'state/scan_controller.dart';
+
+/// Hands the engine, the store and the shared state to every screen.
+class AppScope extends InheritedWidget {
+  const AppScope({
+    required this.engine,
+    required this.store,
+    required this.settings,
+    required this.scan,
+    required this.binLog,
+    required super.child,
+    super.key,
+  });
+
+  final EngineApi engine;
+  final StoreApi store;
+  final AppSettings settings;
+  final ScanController scan;
+  final BinLog binLog;
+
+  /// These objects live as long as the app, so this may be called anywhere,
+  /// also in `initState`.
+  static AppScope of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppScope>()!;
+
+  @override
+  bool updateShouldNotify(AppScope oldWidget) => false;
+}
