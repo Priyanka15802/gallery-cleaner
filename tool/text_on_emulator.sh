@@ -29,16 +29,17 @@ start() {
 
 # Usage reports wait for hours. Ask the system to send them now.
 push_reports() {
-  adb shell dumpsys jobscheduler "$app" 2>/dev/null | tr -d '\r' |
-    grep -oE "JOB #u0a[0-9]+/-?[0-9]+" | sed 's|.*/||' | sort -u | while read -r job; do
-    adb shell cmd jobscheduler run -f "$app" "$job" </dev/null || true
+  local jobs job
+  jobs="$(adb shell dumpsys jobscheduler "$app" | grep -oE 'JOB #u0a[0-9]+/-?[0-9]+' | sed 's|.*/||' | sort -u || true)"
+  for job in $jobs; do
+    adb shell cmd jobscheduler run -f "$app" "$job" || true
   done
 }
 
-# wait_for_end <seconds>: the same process must still be there at the end.
+# wait_for_end <finished runs> <seconds>: the same process must still be there.
 wait_for_end() {
-  local lines="$1" end=$((SECONDS + $2)) tick=0
-  while [ "$(grep -c 'TEXT_RUN finished' "$log" || true)" -lt "$lines" ]; do
+  local runs="$1" end=$((SECONDS + $2)) tick=0
+  while [ "$(grep -c 'TEXT_RUN finished' "$log" || true)" -lt "$runs" ]; do
     [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
     ! grep -q 'TEXT_RUN failed' "$log" || fail "Reading failed."
     [ "$(adb shell pidof "$app" || true)" = "$pid" ] || fail "The app stopped or restarted."

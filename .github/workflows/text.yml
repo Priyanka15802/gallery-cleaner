@@ -48,6 +48,9 @@ jobs:
           cd apps/engine_lab
           flutter build apk --release --target-platform android-x64
           bash ../../tool/check_no_internet.sh build/app/outputs/flutter-apk/app-release.apk
+          mkdir -p /tmp/x && cd /tmp/x && unzip -qo "$OLDPWD/build/app/outputs/flutter-apk/app-release.apk"
+          ls -l lib/*/ ; du -ah assets | sort -h | tail -12
+          for f in lib/x86_64/*.so; do echo "$f"; readelf -lW "$f" | grep LOAD | awk '{print $NF}' | sort | uniq -c; done
       - name: Let the emulator use the machine's own processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
