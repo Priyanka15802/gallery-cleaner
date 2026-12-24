@@ -18,13 +18,13 @@ press_buttons() {
     sleep 1
     adb shell uiautomator dump /sdcard/screen.xml >/dev/null 2>&1 || continue
     screen="$(adb shell cat /sdcard/screen.xml 2>/dev/null)" || continue
-    want="$(adb logcat -d -s flutter 2>/dev/null | grep -oE 'BIN_TEST answer (yes|no)' | tail -1 | awk '{print $3}')" || true
-    spot="$(python3 tool/find_button.py "${want:-yes}" <<<"$screen")" || continue
+    want="$(adb shell run-as app.shuddhify.engine_lab cat code_cache/answer 2>/dev/null | grep -xE 'yes|no')" || want=yes
+    spot="$(python3 tool/find_button.py "$want" <<<"$screen")" || continue
     seen=$((seen + 1))
     printf '%s' "$screen" >"$out/question-$seen.xml"
     adb exec-out screencap -p >"$out/question-$seen.png" || true
     python3 -c 'import re,sys; print("  ", [t for t in re.findall(r" text=\"([^\"]+)\"", sys.stdin.read())])' <<<"$screen" || true
-    echo "Question $seen: pressing ${want:-yes} at $spot"
+    echo "Question $seen: pressing $want at $spot"
     # shellcheck disable=SC2086
     adb shell input tap $spot
   done
@@ -66,7 +66,6 @@ finish() {
   local code=$?
   kill "$presser" 2>/dev/null || true
   adb logcat -d >"$out/logcat.txt" || true
-  grep -oE 'BIN_TEST.*' "$out/logcat.txt" || true
   if [ "$code" -ne 0 ]; then
     grep -E ' [EWF] (MediaProvider|MediaStore|PermissionActivity|AndroidRuntime|FuseDaemon|flutter|DatabaseUtils)' \
       "$out/logcat.txt" | tail -60 | cut -c1-300 || true
