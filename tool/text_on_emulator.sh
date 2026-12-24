@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 apk="${1:?apk missing}"
 minutes="${2:?minutes missing}"
 app=app.shuddhify.engine_lab
-home="/sdcard/Android/data/$app/files"
+home="/data/user/0/$app/files"
 mkdir -p out/text
 log=out/text/logcat.txt
 
@@ -21,7 +21,7 @@ fail() {
 # start <settings>: opens the lab app, which reads the images when it finds the file.
 start() {
   adb shell am force-stop "$app"
-  adb shell "echo '$1' > $home/text-run.txt"
+  adb shell "echo '$1' > $home/text-run.txt; chown -R $owner:$owner $home; restorecon -R $home"
   adb shell am start -W -n "$app/.MainActivity"
   sleep 3
   pid="$(adb shell pidof "$app" || true)"
@@ -56,6 +56,10 @@ wait_for_end() {
 }
 
 adb install -r "$apk"
+# The app's own folder, which needs an emulator image that allows root.
+adb root
+adb wait-for-device
+owner="$(adb shell stat -c %u "/data/user/0/$app")"
 adb shell mkdir -p "$home"
 adb push testdata/gallery "$home/" | tail -1
 adb logcat -G 16M

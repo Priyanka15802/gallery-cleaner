@@ -13,8 +13,7 @@ class TextRunPage extends StatefulWidget {
   final bool bench;
   final Duration time;
 
-  static const String folder =
-      '/sdcard/Android/data/app.shuddhify.engine_lab/files';
+  static const String folder = '/data/user/0/app.shuddhify.engine_lab/files';
 
   /// Null unless the script has left its settings on the phone.
   static Map<String, String>? settings() {

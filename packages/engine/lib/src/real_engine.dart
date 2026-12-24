@@ -16,6 +16,7 @@ import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
 import 'scan/scan_store.dart';
 import 'scan/staged_scan.dart';
+import 'text/text_reader.dart';
 
 /// The engine that works on the phone's own gallery.
 ///
@@ -203,6 +204,7 @@ final class _PhoneImages implements ImageSource {
 
   final PhoneApi _phone;
   final SafetyReader _safety = SafetyReader();
+  final TextReader _text = TextReader();
 
   static String _address(String id) =>
       'content://media/external/images/media/$id';
@@ -217,6 +219,6 @@ final class _PhoneImages implements ImageSource {
   Future<SafetyRow?> look(String id) => _safety.read(_address(id));
 
   @override
-  Future<String?> words(String id) =>
-      throw UnimplementedError('Not built yet. It arrives with task A4.');
+  Future<String?> words(String id) async =>
+      (await _text.read(_address(id)))?.text;
 }
