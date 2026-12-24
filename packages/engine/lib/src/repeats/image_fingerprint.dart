@@ -29,6 +29,12 @@ final class ImageFingerprint {
 
   static const int _colourGrid = 24;
 
+  /// Bills, reports, ID cards and screenshots are mostly one plain colour.
+  /// Two different ones look the same when small, because only a name or an
+  /// amount differs. Above this share of plain cells we do not compare.
+  static const double _maxPlainShare = 0.7;
+  static const int _plainDistance = 24;
+
   /// One bit for each pair of neighbours in a 9 by 8 grid of brightness: set
   /// when the left one is brighter.
   final int hash;
@@ -42,7 +48,8 @@ final class ImageFingerprint {
   /// Reads a preview of opaque RGBA pixels, already turned the right way up.
   /// Use the same preview size for every image.
   ///
-  /// Null when the preview is too small or too plain to compare safely.
+  /// Null when the preview is too small or too plain to compare safely. Such an
+  /// image can still have exact copies.
   static ImageFingerprint? fromRgba(
     Uint8List rgba, {
     required int width,
@@ -88,6 +95,8 @@ final class ImageFingerprint {
       colours[at++] = b.round();
     }
 
+    if (_plainShare(colours) > _maxPlainShare) return null;
+
     return ImageFingerprint(
       hash: hash,
       colours: colours,
@@ -119,6 +128,28 @@ final class ImageFingerprint {
     x = (x & 0x3333333333333333) + ((x >>> 2) & 0x3333333333333333);
     x = (x + (x >>> 4)) & 0x0f0f0f0f0f0f0f0f;
     return (x * 0x0101010101010101) >>> 56;
+  }
+
+  /// The share of cells that are close to the most typical colour.
+  static double _plainShare(Uint8List colours) {
+    final cells = colours.length ~/ 3;
+    int typical(int channel) {
+      final values = <int>[
+        for (var i = channel; i < colours.length; i += 3) colours[i],
+      ]..sort();
+      return values[cells ~/ 2];
+    }
+
+    final (r, g, b) = (typical(0), typical(1), typical(2));
+    var plain = 0;
+    for (var i = 0; i < colours.length; i += 3) {
+      if ((colours[i] - r).abs() <= _plainDistance &&
+          (colours[i + 1] - g).abs() <= _plainDistance &&
+          (colours[i + 2] - b).abs() <= _plainDistance) {
+        plain++;
+      }
+    }
+    return plain / cells;
   }
 
   /// Average colour of each cell, row by row. Pixels on the line between two

@@ -133,6 +133,15 @@ void main() {
     );
   });
 
+  test('a page of paper has no fingerprint, however its lines differ', () {
+    // Three dark lines of writing on white, as on a bill.
+    int paper(int x, int y) => y % 60 < 8 && x > 20 && x < 150 ? 40 : 250;
+    expect(
+      ImageFingerprint.fromRgba(draw(180, 240, paper), width: 180, height: 240),
+      isNull,
+    );
+  });
+
   test('pixels that do not fit the size are refused', () {
     expect(
       () => ImageFingerprint.fromRgba(Uint8List(12), width: 64, height: 64),
