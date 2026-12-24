@@ -1,8 +1,6 @@
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
-import 'package:app/src/state/phone_notes.dart';
-import 'package:app/src/state/phone_reminders.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -69,7 +67,7 @@ Future<void> visitScreens(
   Future<void> start(
     FakeEngine engine, {
     StoreApi? store,
-    PhoneReminders? reminders,
+    ReminderApi? reminders,
   }) async {
     await tester.pumpWidget(
       RepaintBoundary(
@@ -78,7 +76,7 @@ Future<void> visitScreens(
           key: UniqueKey(),
           engine: engine,
           store: store ?? FakeStore(),
-          reminders: reminders ?? PretendReminders(MemoryNotes()),
+          reminders: reminders ?? FakeReminders(),
           locale: look.locale,
         ),
       ),
@@ -253,7 +251,7 @@ Future<void> visitScreens(
   await onScreen('erase');
 
   // Reminders for someone with Pro: on, and blocked by the phone.
-  final reminders = PretendReminders(MemoryNotes());
+  final reminders = FakeReminders();
   await start(
     gallery(),
     store: FakeStore(start: ProStatus.pro),

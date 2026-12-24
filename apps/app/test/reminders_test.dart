@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
-import 'package:app/src/state/phone_notes.dart';
-import 'package:app/src/state/phone_reminders.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,20 +11,20 @@ import 'package:ui_kit/ui_kit.dart';
 late AppText text;
 
 /// Writes down what it is asked, and can fail.
-class ToldReminders implements PhoneReminders {
-  ToldReminders({this.state = ReminderState.off});
+class ToldReminders implements ReminderApi {
+  ToldReminders({this.state = ReminderStatus.off});
 
-  ReminderState state;
-  ReminderState answer = ReminderState.on;
+  ReminderStatus state;
+  ReminderStatus answer = ReminderStatus.on;
   bool broken = false;
   final List<String> titles = <String>[];
   final List<String> bodies = <String>[];
 
   @override
-  Future<ReminderState> status() async => state;
+  Future<ReminderStatus> status() async => state;
 
   @override
-  Future<ReminderState> turnOn({
+  Future<ReminderStatus> turnOn({
     required String channelName,
     required String title,
     required String body,
@@ -41,7 +39,7 @@ class ToldReminders implements PhoneReminders {
   @override
   Future<void> turnOff() async {
     if (broken) throw Exception('no');
-    state = ReminderState.off;
+    state = ReminderStatus.off;
   }
 }
 
@@ -74,11 +72,10 @@ class CountedGallery extends PretendGallery {
 
 Future<void> open(
   WidgetTester tester, {
-  PhoneReminders? reminders,
+  ReminderApi? reminders,
   ProStatus pro = ProStatus.pro,
   StoreApi? store,
   EngineApi? engine,
-  PhoneNotes? notes,
   String route = '/settings',
 }) async {
   tester.view
@@ -92,7 +89,6 @@ Future<void> open(
       engine: engine ?? CountedGallery(),
       store: store ?? ToldStore(pro),
       reminders: reminders,
-      notes: notes,
       locale: const Locale('en'),
     ),
   );
@@ -114,13 +110,13 @@ bool isOn(WidgetTester tester) =>
 
 void main() {
   testWidgets('are turned on and off, and remembered', (tester) async {
-    final notes = MemoryNotes();
-    await open(tester, reminders: PretendReminders(notes), notes: notes);
+    final reminders = FakeReminders();
+    await open(tester, reminders: reminders);
     expect(isOn(tester), isFalse);
     await tap(tester, text.remindersTitle);
     expect(isOn(tester), isTrue);
 
-    await open(tester, reminders: PretendReminders(notes), notes: notes);
+    await open(tester, reminders: reminders);
     expect(isOn(tester), isTrue);
     await tap(tester, text.remindersTitle);
     expect(isOn(tester), isFalse);
@@ -147,27 +143,27 @@ void main() {
   }
 
   testWidgets('can be turned off while the store is silent', (tester) async {
-    final reminders = ToldReminders(state: ReminderState.on);
+    final reminders = ToldReminders(state: ReminderStatus.on);
     await open(tester, reminders: reminders, pro: ProStatus.unknown);
     expect(isOn(tester), isTrue);
     await tap(tester, text.remindersTitle);
-    expect(reminders.state, ReminderState.off);
+    expect(reminders.state, ReminderStatus.off);
   });
 
   testWidgets('stop when the payment was given back', (tester) async {
-    final reminders = ToldReminders(state: ReminderState.on);
+    final reminders = ToldReminders(state: ReminderStatus.on);
     final store = ToldStore(ProStatus.pro);
     await open(tester, reminders: reminders, store: store);
-    expect(reminders.state, ReminderState.on);
+    expect(reminders.state, ReminderStatus.on);
     store.say(ProStatus.free);
     await tester.pumpAndSettle();
-    expect(reminders.state, ReminderState.off);
+    expect(reminders.state, ReminderStatus.off);
     expect(find.byType(SwitchListTile), findsNothing);
   });
 
   testWidgets('say when the phone blocks them, and notice when it no longer '
       'does', (tester) async {
-    final reminders = ToldReminders()..answer = ReminderState.blocked;
+    final reminders = ToldReminders()..answer = ReminderStatus.blocked;
     final engine = CountedGallery();
     await open(tester, reminders: reminders, engine: engine);
     await tap(tester, text.remindersTitle);
@@ -176,7 +172,7 @@ void main() {
     expect(engine.opened, 1);
 
     // Allowed there, then back in the app.
-    reminders.state = reminders.answer = ReminderState.on;
+    reminders.state = reminders.answer = ReminderStatus.on;
     for (final state in <AppLifecycleState>[
       AppLifecycleState.inactive,
       AppLifecycleState.hidden,
@@ -223,13 +219,13 @@ void main() {
   });
 
   testWidgets("end when the app's data is erased", (tester) async {
-    final reminders = ToldReminders(state: ReminderState.on);
+    final reminders = ToldReminders(state: ReminderStatus.on);
     await open(tester, reminders: reminders);
     await tap(tester, text.eraseTitle);
     await tester.tap(find.widgetWithText(KitButton, text.eraseNow));
     await tester.pumpAndSettle();
     expect(find.text(text.eraseDone), findsOneWidget);
-    expect(reminders.state, ReminderState.off);
+    expect(reminders.state, ReminderStatus.off);
   });
 
   testWidgets('are not offered by a build that has none', (tester) async {

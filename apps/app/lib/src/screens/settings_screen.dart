@@ -9,7 +9,6 @@ import '../app_scope.dart';
 import '../brand.g.dart';
 import '../routes.dart';
 import '../state/app_settings.dart';
-import '../state/phone_reminders.dart';
 import '../words.dart';
 
 /// Language, text size, Pro, erasing, and what the app is.
@@ -149,7 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<Widget> _reminders(AppText text) {
     final reminders = _app.reminders;
     if (!reminders.exist) return const <Widget>[];
-    if (!reminders.hasPro && reminders.state == ReminderState.off) {
+    if (!reminders.hasPro && reminders.state == ReminderStatus.off) {
       return <Widget>[
         _Row(
           title: text.remindersTitle,
@@ -159,12 +158,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ];
     }
-    final blocked = reminders.state == ReminderState.blocked;
+    final blocked = reminders.state == ReminderStatus.blocked;
     return <Widget>[
       _Switch(
         title: text.remindersTitle,
         detail: blocked ? text.remindersBlocked : text.remindersDetail,
-        on: reminders.state != ReminderState.off,
+        on: reminders.state != ReminderStatus.off,
         onChanged: reminders.busy ? null : _remind,
       ),
       if (blocked)

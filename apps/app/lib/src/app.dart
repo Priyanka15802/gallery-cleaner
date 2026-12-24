@@ -11,7 +11,6 @@ import 'routes.dart';
 import 'state/app_settings.dart';
 import 'state/bin_log.dart';
 import 'state/phone_notes.dart';
-import 'state/phone_reminders.dart';
 import 'state/reminder_controller.dart';
 import 'state/scan_controller.dart';
 
@@ -32,7 +31,7 @@ class GalleryApp extends StatefulWidget {
   final PhoneNotes? notes;
 
   /// Festival reminders. Null: this build has none, and nothing offers them.
-  final PhoneReminders? reminders;
+  final ReminderApi? reminders;
 
   /// Only the first language. The person can change it afterwards.
   final Locale? locale;

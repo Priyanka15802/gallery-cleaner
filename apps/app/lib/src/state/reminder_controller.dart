@@ -4,7 +4,6 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_text.dart';
-import 'phone_reminders.dart';
 
 /// Keeps festival reminders in step with what the person chose, the language,
 /// Pro, and the phone's own settings.
@@ -21,7 +20,7 @@ class ReminderController extends ChangeNotifier {
     refresh();
   }
 
-  final PhoneReminders? _phone;
+  final ReminderApi? _phone;
   StreamSubscription<ProStatus>? _watching;
   AppLifecycleListener? _lifecycle;
   bool _gone = false;
@@ -39,8 +38,8 @@ class ReminderController extends ChangeNotifier {
 
   bool get hasPro => _pro == ProStatus.pro;
 
-  ReminderState _state = ReminderState.off;
-  ReminderState get state => _state;
+  ReminderStatus _state = ReminderStatus.off;
+  ReminderStatus get state => _state;
 
   bool _busy = false;
   bool get busy => _busy;
@@ -90,22 +89,22 @@ class ReminderController extends ChangeNotifier {
 
   Future<void> _turnOff() async {
     await _phone!.turnOff();
-    _set(ReminderState.off);
+    _set(ReminderStatus.off);
   }
 
   Future<void> _agree() async {
-    if (_state == ReminderState.off) return;
+    if (_state == ReminderStatus.off) return;
     if (_pro == ProStatus.free) {
       // The payment was given back. "Unknown" is not a reason.
       await _turnOff();
-    } else if (_state == ReminderState.on &&
+    } else if (_state == ReminderStatus.on &&
         _text != null &&
         _spoken != _text!.localeName) {
       await _turnOn();
     }
   }
 
-  void _set(ReminderState value) {
+  void _set(ReminderStatus value) {
     if (_gone || value == _state) return;
     _state = value;
     notifyListeners();

@@ -5,7 +5,6 @@ import 'package:ui_kit/ui_kit.dart';
 import 'src/app.dart';
 import 'src/pretend_gallery.dart';
 import 'src/state/phone_notes.dart';
-import 'src/state/phone_reminders.dart';
 import 'src/store/phone_store.dart';
 import 'src/store/pro_counter.dart';
 
@@ -27,14 +26,13 @@ void main() {
   final store = _store == 'real'
       ? PhoneStore(ProCounter.ofThisPhone())
       : FakeStore();
-  final notes = SavedNotes();
   runApp(
     GalleryApp(
       engine: PretendGallery(),
       store: store,
-      notes: notes,
+      notes: SavedNotes(),
       // The real ones join with the real engine in task B8.
-      reminders: PretendReminders(notes),
+      reminders: FakeReminders(),
     ),
   );
 }
