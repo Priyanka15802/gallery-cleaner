@@ -4,6 +4,8 @@ You own `apps/app`, `packages/ui_kit`, `store`, `brand`, and everything in the w
 
 Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must have" comes before everything else. You never wait for Track A: until task B8, every screen runs on `FakeEngine` and `FakeStore`.
 
+**The icon is still open.** The owner likes idea 2 and is choosing between it and ideas 4 to 9, on `public/preview/icons-2.html` in the website repository. Do not use idea 3 by default. Until the choice is written here, use idea 2.
+
 ## Must have
 
 - [x] **B0. App on the pretend engine** (Fri 25 Dec, night). The starting files of both repositories are uploaded from the owner's planning chat. `apps/app` starts with `--dart-define=ENGINE=fake`, which is also the default for now. Navigation, state, and text files in English and Hindi from the first screen. The name and app id come from `brand/brand.json`. Release builds must not ask for internet access. Sign the Android builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones.
