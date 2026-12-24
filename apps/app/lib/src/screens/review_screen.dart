@@ -8,9 +8,11 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../state/review_controller.dart';
+import '../state/swipe_session.dart';
 import '../widgets/large_view.dart';
 import '../widgets/thumbnail.dart';
 import '../words.dart';
+import 'swipe_screen.dart';
 
 class ReviewScreen extends StatefulWidget {
   const ReviewScreen({required this.shelf, super.key});
@@ -129,6 +131,21 @@ class _ReviewScreenState extends State<ReviewScreen> {
     ),
   );
 
+  /// One image at a time. Choices for the bin come back as ticks.
+  Future<void> _swipe() async {
+    final session = SwipeSession(_review);
+    final move = await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        // Also keeps the iPhone's swipe from the edge from closing the screen
+        // when the person means the image.
+        fullscreenDialog: true,
+        builder: (_) => SwipeScreen(session, review: _review),
+      ),
+    );
+    await _review.keep(session.keptIds);
+    if (move == true && mounted) await _move();
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
@@ -150,6 +167,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
           builder: (context, _) => CustomScrollView(
             slivers: <Widget>[
               SliverToBoxAdapter(child: _Top(_review)),
+              if (widget.shelf == Shelf.notSure && !_review.isLoading)
+                SliverToBoxAdapter(child: _OneByOne(_review, onStart: _swipe)),
               for (final group in _review.groups) ...<Widget>[
                 if (_review.canPick)
                   SliverToBoxAdapter(child: _GroupHead(group, review: _review)),
@@ -242,6 +261,50 @@ class _Top extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// The way into [SwipeScreen], while something is undecided.
+class _OneByOne extends StatelessWidget {
+  const _OneByOne(this.review, {required this.onStart});
+
+  final ReviewController review;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return ListenableBuilder(
+      listenable: review.ticks,
+      builder: (context, _) => review.undecided.isEmpty
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(
+                KitSpace.screen,
+                0,
+                KitSpace.screen,
+                KitSpace.m,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: KitSpace.s,
+                children: <Widget>[
+                  KitButton(
+                    label: text.swipeStart,
+                    kind: KitButtonKind.secondary,
+                    onPressed: onStart,
+                  ),
+                  Text(
+                    text.swipeHow,
+                    textAlign: TextAlign.center,
+                    style: KitType.small.copyWith(
+                      color: KitColors.of(context).textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }
