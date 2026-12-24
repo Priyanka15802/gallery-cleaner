@@ -1,0 +1,189 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+Widget host(
+  Widget child, {
+  double textScale = 1,
+  bool still = false,
+  Brightness brightness = Brightness.light,
+}) => MaterialApp(
+  theme: kitTheme(brightness),
+  builder: (context, page) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(
+      textScaler: TextScaler.linear(textScale),
+      disableAnimations: still,
+    ),
+    child: page!,
+  ),
+  home: Scaffold(body: SingleChildScrollView(child: child)),
+);
+
+void main() {
+  setUpAll(() async {
+    final font = FontLoader('packages/ui_kit/Anek')
+      ..addFont(rootBundle.load('fonts/Anek-Devanagari-Latin.ttf'));
+    await font.load();
+  });
+
+  testWidgets('a button works, waits and rests', (tester) async {
+    var presses = 0;
+    Future<void> show({bool busy = false, bool active = true}) =>
+        tester.pumpWidget(
+          host(
+            KitButton(
+              label: 'Go',
+              busy: busy,
+              onPressed: active ? () => presses++ : null,
+            ),
+          ),
+        );
+    await show();
+    await tester.tap(find.text('Go'));
+    expect(presses, 1);
+    await show(busy: true);
+    await tester.tap(find.text('Go'));
+    await show(active: false);
+    await tester.tap(find.text('Go'));
+    expect(presses, 1);
+  });
+
+  testWidgets('an image tile says its state and answers tap and hold', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    var holds = 0;
+    Widget tile({required bool ticked, bool safe = false}) => host(
+      SizedBox(
+        width: 120,
+        child: ImageTile(
+          image: const SizedBox.expand(),
+          ticked: ticked,
+          semanticLabel: 'Greeting',
+          onTap: safe ? null : () => taps++,
+          onHold: () => holds++,
+        ),
+      ),
+    );
+    await tester.pumpWidget(tile(ticked: true));
+    expect(
+      tester.getSemantics(find.byType(ImageTile)),
+      isSemantics(
+        label: 'Greeting',
+        isChecked: true,
+        hasTapAction: true,
+        hasLongPressAction: true,
+      ),
+    );
+    await tester.tap(find.byType(ImageTile));
+    await tester.longPress(find.byType(ImageTile));
+    expect((taps, holds), (1, 1));
+
+    await tester.pumpWidget(tile(ticked: false, safe: true));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.byType(ImageTile)),
+      isSemantics(hasCheckedState: false, hasTapAction: false),
+    );
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('progress is spoken as a number, or not at all', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(host(const KitProgress(label: 'Look', value: 0.4)));
+    expect(
+      tester.getSemantics(find.byType(KitProgress)),
+      isSemantics(label: 'Look', value: '40%'),
+    );
+    await tester.pumpWidget(
+      host(const KitProgress(label: 'Look'), still: true),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.byType(KitProgress)),
+      isSemantics(label: 'Look', value: ''),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('a sheet opens and gives back the answer', (tester) async {
+    bool? answer;
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => KitButton(
+            label: 'Open',
+            onPressed: () async => answer = await showKitSheet<bool>(
+              context,
+              title: 'Title',
+              actions: (context) => [
+                KitButton(
+                  label: 'Yes',
+                  onPressed: () => Navigator.pop(context, true),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
+    expect(answer, isTrue);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('nothing is cut off at double text, ${brightness.name}', (
+      tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 640);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        host(
+          Column(
+            children: [
+              KitButton(
+                label: '214 तस्वीरें बिन में डालें? 30 दिन तक वापस ला सकते हैं',
+                icon: Icons.delete_outline_rounded,
+                onPressed: () {},
+              ),
+              ShelfTile(
+                title: 'Birthdays and anniversaries',
+                detail: '1,204 images, 310 MB',
+                note: 'We never tick these for you.',
+                mark: 'Pro',
+                pictures: const [SizedBox(), SizedBox()],
+                onTap: () {},
+              ),
+              const KitProgress(label: 'सुप्रभात और शुभ रात्रि', value: 0.5),
+              KitSheet(
+                title: 'Move 214 images to the bin?',
+                message: 'You can bring them back for 30 days.',
+                actions: [KitButton(label: 'Not now', onPressed: () {})],
+              ),
+            ],
+          ),
+          textScale: 2,
+          brightness: brightness,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    });
+  }
+
+  test('the font licence is on the licence page', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    addKitLicences();
+    final entries = await LicenseRegistry.licenses.toList();
+    expect(entries.expand((e) => e.packages), contains('Anek'));
+  });
+}

@@ -1,0 +1,26 @@
+name: ui_kit
+description: The look of the app. Colour, type, spacing, shape and motion as named values, and the widgets built from them.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - licences/anek_ofl.txt
+  fonts:
+    - family: Anek
+      fonts:
+        - asset: fonts/Anek-Devanagari-Latin.ttf
