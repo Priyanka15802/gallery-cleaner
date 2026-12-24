@@ -32,7 +32,7 @@ final class ImageLook {
   final bool isPage;
 
   /// Smooth enough to be a drawn card.
-  bool get isSmooth => flatShare >= 0.6;
+  bool get isSmooth => flatShare >= 0.7;
 
   /// Reads a preview of opaque RGBA pixels, the right way up.
   static ImageLook fromRgba(
