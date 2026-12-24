@@ -161,6 +161,7 @@ final class ScanStore {
         }
         final batch = txn.batch();
         final toDecide = <String>[];
+        final same = <String>[];
         for (final image in page) {
           final item = image.item;
           final old = known[item.id];
@@ -173,13 +174,16 @@ final class ScanStore {
               old['bytes'] == item.bytes &&
               old['changed_at'] == changedAt;
           if (isSame) {
-            batch.update(
-              'images',
-              {'listing': listing, 'favourite': favourite},
-              where: 'id = ?',
-              whereArgs: [item.id],
-            );
-            if (old['favourite'] != favourite) toDecide.add(item.id);
+            same.add(item.id);
+            if (old['favourite'] != favourite) {
+              batch.update(
+                'images',
+                {'favourite': favourite},
+                where: 'id = ?',
+                whereArgs: [item.id],
+              );
+              toDecide.add(item.id);
+            }
             continue;
           }
           toDecide.add(item.id);
@@ -200,6 +204,12 @@ final class ScanStore {
               // The person's own photos are safe without being opened.
               'finished': item.source == MediaSource.camera ? 1 : 0,
             }, conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+        for (final ids in _parts(same)) {
+          batch.rawUpdate(
+            'UPDATE images SET listing = ? WHERE id IN (${_marks(ids)})',
+            [listing, ...ids],
+          );
         }
         await batch.commit(noResult: true);
         await _decide(txn, toDecide);
@@ -229,12 +239,18 @@ final class ScanStore {
     };
   }
 
-  Future<void> saveContentKey(String id, String key) => _db.update(
-    'images',
-    {'content_key': key},
-    where: 'id = ?',
-    whereArgs: [id],
-  );
+  Future<void> saveContentKeys(Map<String, String> keys) async {
+    final batch = _db.batch();
+    for (final MapEntry(key: id, value: key) in keys.entries) {
+      batch.update(
+        'images',
+        {'content_key': key},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    }
+    await batch.commit(noResult: true);
+  }
 
   Future<Map<String, ImageFingerprint>> fingerprints() async {
     final result = <String, ImageFingerprint>{};

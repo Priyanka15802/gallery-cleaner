@@ -70,14 +70,13 @@ void main() {
       for (final (i, image) in images.indexed) {
         final group = findings[i]?.copyGroup;
         if (group != null) byGroup.putIfAbsent(group, () => []).add(i);
-        if (image['copy_kind']!.isEmpty || image['source'] == 'camera')
-          continue;
-        if (image['copy_kind'] == 'exact') {
-          exact++;
-          if (group != null) exactFound++;
-        } else {
-          near++;
-          if (group != null) nearFound++;
+        switch (image['copy_kind']) {
+          case 'exact':
+            exact++;
+            exactFound += group == null ? 0 : 1;
+          case 'resized' || 'recompressed':
+            near++;
+            nearFound += group == null ? 0 : 1;
         }
       }
       final mixed = byGroup.values.where(
@@ -147,10 +146,10 @@ class _Files implements ImageSource {
 
   File _file(String id) => TestGallery.file(images[int.parse(id)]);
 
-  /// The bytes themselves. The phone sends a SHA-256 of them.
+  /// `make_gallery.py` wrote it down from the finished file.
   @override
   Future<String?> contentKey(String id) async =>
-      String.fromCharCodes(_file(id).readAsBytesSync());
+      images[int.parse(id)]['sha256'];
 
   @override
   Future<SafetyRow?> look(String id) async {

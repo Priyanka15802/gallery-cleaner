@@ -126,16 +126,25 @@ final class StagedScan {
 
   Future<void> _findCopies(ScanStore store) async {
     final known = await store.comparable();
+    final keys = <String, String>{};
+    Future<void> saveKeys() async {
+      if (keys.isEmpty) return;
+      await store.saveContentKeys(Map.of(keys));
+      keys.clear();
+    }
+
     final exact = await groupExactCopies(
       known.keys,
       contentKey: (item) async {
         final saved = known[item];
         if (saved != null || _stopped) return saved;
         final key = await images.contentKey(item.id);
-        if (key != null && !_stopped) await store.saveContentKey(item.id, key);
+        if (key != null) keys[item.id] = key;
+        if (keys.length >= 50) await saveKeys();
         return key;
       },
     );
+    await saveKeys();
     if (_stopped) return;
     final prints = await store.fingerprints();
     final places = await _joinInBackground(exact, prints);
