@@ -34,6 +34,14 @@ public class EnginePlugin: NSObject, FlutterPlugin, PhoneApi {
     throw notBuilt
   }
 
+  func contentKey(id: Int64) async throws -> FlutterStandardTypedData? {
+    throw notBuilt
+  }
+
+  func privateFolder() throws -> String {
+    throw notBuilt
+  }
+
   func thumbnail(id: Int64, size: Int64) async throws -> FlutterStandardTypedData? {
     throw notBuilt
   }

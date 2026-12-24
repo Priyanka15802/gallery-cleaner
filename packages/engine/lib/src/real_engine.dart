@@ -1,22 +1,75 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:contracts/contracts.dart';
 import 'package:meta/meta.dart';
+import 'package:sqflite/sqflite.dart' as sqflite;
 
 import 'gallery/gallery_reader.dart';
 import 'gallery/photo_access.dart';
+import 'guards/safety_messages.g.dart';
+import 'guards/safety_reader.dart';
 import 'messages.g.dart';
+import 'rules/decision_rules.dart';
+import 'rules/load_rule_book.dart';
+import 'rules/rule_book.dart';
+import 'scan/scan_store.dart';
+import 'scan/staged_scan.dart';
 
 /// The engine that works on the phone's own gallery.
 ///
 /// A call that has not been built yet throws an [UnimplementedError] naming its
 /// task, so it can never be mistaken for an empty gallery or a finished job.
 class RealEngine implements EngineApi {
-  RealEngine({@visibleForTesting PhoneApi? phone})
-    : _phone = phone ?? PhoneApi();
+  RealEngine({
+    @visibleForTesting PhoneApi? phone,
+    @visibleForTesting ImageSource? images,
+    @visibleForTesting sqflite.DatabaseFactory? databases,
+    @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
+  }) : this._(phone ?? PhoneApi(), images, databases, loadRules);
+
+  RealEngine._(
+    this._phone,
+    ImageSource? images,
+    this._databases,
+    this._loadRules,
+  ) : _images = images ?? _PhoneImages(_phone);
 
   final PhoneApi _phone;
+  final ImageSource _images;
+  final sqflite.DatabaseFactory? _databases;
+  final Future<RuleBook> Function() _loadRules;
   late final GalleryReader _gallery = GalleryReader(_phone);
+
+  Future<ScanStore>? _opened;
+  StagedScan? _scan;
+
+  sqflite.DatabaseFactory get _factory => _databases ?? sqflite.databaseFactory;
+
+  Future<String> _databasePath() async =>
+      '${await _phone.privateFolder()}/scan.db';
+
+  Future<ScanStore> _store() {
+    final opened = _opened;
+    if (opened != null) return opened;
+    final opening = _open();
+    _opened = opening;
+    // Let the next call try again.
+    opening.then<void>(
+      (_) {},
+      onError: (_) {
+        if (identical(_opened, opening)) _opened = null;
+      },
+    );
+    return opening;
+  }
+
+  Future<ScanStore> _open() async => ScanStore.open(
+    _factory,
+    await _databasePath(),
+    DecisionRules(await _loadRules()),
+  );
 
   /// Phone model and system version, for the lab app and `docs/BENCH.md`.
   /// Not part of the contract.
@@ -50,17 +103,38 @@ class RealEngine implements EngineApi {
 
   @override
   Stream<ScanProgress> scan({bool fresh = false}) async* {
-    _notBuilt('A8');
+    // Only one at a time. The earlier one says that it was cancelled.
+    _scan?.stop();
+    final scan = _scan = StagedScan(
+      gallery: _gallery,
+      images: _images,
+      canRead: () async => _canRead(await access()),
+    );
+    if (!_canRead(await access())) {
+      yield const ScanProgress(
+        stage: ScanStage.failed,
+        done: 0,
+        total: 0,
+        foundCount: 0,
+        foundBytes: 0,
+      );
+      return;
+    }
+    yield* scan.run(await _store(), fresh: fresh);
   }
 
-  @override
-  Future<void> cancelScan() async => _notBuilt('A8');
+  static bool _canRead(PhotoAccess access) =>
+      access == PhotoAccess.full || access == PhotoAccess.selectedOnly;
 
   @override
-  Future<List<ShelfSummary>> shelves() async => _notBuilt('A8');
+  Future<void> cancelScan() async => _scan?.stop();
 
   @override
-  Future<List<FestivalSummary>> festivals() async => _notBuilt('A8');
+  Future<List<ShelfSummary>> shelves() async => (await _store()).shelves();
+
+  @override
+  Future<List<FestivalSummary>> festivals() async =>
+      (await _store()).festivals();
 
   @override
   Future<List<Finding>> findings(
@@ -68,7 +142,12 @@ class RealEngine implements EngineApi {
     int offset = 0,
     int limit = 120,
     String? festivalKey,
-  }) async => _notBuilt('A8');
+  }) async => (await _store()).findings(
+    shelf,
+    offset: offset,
+    limit: limit,
+    festivalKey: festivalKey,
+  );
 
   @override
   Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
@@ -89,11 +168,55 @@ class RealEngine implements EngineApi {
   Future<BinResult> emptyBin() async => _notBuilt('A9');
 
   @override
-  Future<void> keep(List<String> ids) async => _notBuilt('A8');
+  Future<void> keep(List<String> ids) async => (await _store()).keep(ids);
 
   @override
-  Future<void> wipeAppData() async => _notBuilt('A8');
+  Future<void> wipeAppData() {
+    _scan?.stop();
+    final before = _opened;
+    // Whoever asks for the store meanwhile waits for the new, empty one.
+    final after = _opened = () async {
+      try {
+        await (await before)?.close();
+      } catch (_) {
+        // It could not be opened, so there is nothing to close.
+      }
+      await _factory.deleteDatabase(await _databasePath());
+      return _open();
+    }();
+    return after.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stack) {
+        if (identical(_opened, after)) _opened = null;
+        Error.throwWithStackTrace(error, stack);
+      },
+    );
+  }
 
   static Never _notBuilt(String task) =>
       throw UnimplementedError('Not built yet. It arrives with task $task.');
+}
+
+/// Opens images through the bridge.
+final class _PhoneImages implements ImageSource {
+  _PhoneImages(this._phone);
+
+  final PhoneApi _phone;
+  final SafetyReader _safety = SafetyReader();
+
+  static String _address(String id) =>
+      'content://media/external/images/media/$id';
+
+  @override
+  Future<String?> contentKey(String id) async {
+    final key = await _phone.contentKey(int.parse(id));
+    return key == null ? null : base64Encode(key);
+  }
+
+  @override
+  Future<SafetyRow?> look(String id) => _safety.read(_address(id));
+
+  @override
+  Future<String?> words(String id) =>
+      throw UnimplementedError('Not built yet. It arrives with task A4.');
 }

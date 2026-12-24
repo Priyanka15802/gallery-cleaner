@@ -12,6 +12,7 @@ class ScanController extends ChangeNotifier {
 
   final EngineApi _engine;
   StreamSubscription<ScanProgress>? _running;
+  Completer<void>? _ended;
   Timer? _untilRefresh;
   bool _missedRefresh = false;
   int _refreshes = 0;
@@ -47,6 +48,7 @@ class ScanController extends ChangeNotifier {
     if (isRunning) return;
     _again = false;
     _isStopping = false;
+    _ended = Completer<void>();
     _running = _engine.scan().listen(
       _onProgress,
       onError: (Object _) => _onProgress(
@@ -79,6 +81,20 @@ class ScanController extends ChangeNotifier {
     _isStopping = true;
     _notify();
     await _engine.cancelScan();
+  }
+
+  /// Erases what the engine has stored, as if the app had never looked.
+  Future<void> erase() async {
+    // A scan that still runs would write its results again.
+    await stop();
+    if (isRunning) await _ended?.future;
+    await _engine.wipeAppData();
+    if (_disposed) return;
+    // Answers from before the erasing no longer count.
+    _shown = ++_refreshes;
+    _progress = null;
+    _shelves = const <ShelfSummary>[];
+    _notify();
   }
 
   Future<void> refresh() async {
@@ -125,6 +141,7 @@ class ScanController extends ChangeNotifier {
   void _onDone() {
     _running = null;
     _isStopping = false;
+    _ended?.complete();
     _untilRefresh?.cancel();
     _untilRefresh = null;
     _missedRefresh = false;

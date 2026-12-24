@@ -316,5 +316,42 @@
   "settingsLanguage": "Language",
   "settingsPhoneLanguage": "Same as the phone",
   "settingsLicences": "Open-source licences",
+  "settingsTextSize": "Text size",
+  "settingsPhoneSize": "Same as the phone",
+  "settingsLarge": "Large",
+  "settingsLargest": "Largest",
+  "settingsAbout": "About",
+  "settingsVersion": "Version",
+  "howTitle": "How it works",
+  "howLookTitle": "It looks through your photos on your phone",
+  "howLook": "It checks where an image came from, reads the words on it, and finds exact copies. Nothing leaves your phone.",
+  "howShelvesTitle": "It sorts forwards into shelves",
+  "howShelves": "On some shelves images are ticked for you. Devotional images, and images the app is not sure about, are never ticked for you.",
+  "howSafeTitle": "It keeps important images safe",
+  "howSafe": "Photos from your camera, favourites, real photos with a face, documents, bills, tickets and medical papers are set aside. No app gets every image right, so please look before you move anything.",
+  "howChooseTitle": "You choose what goes",
+  "howChoose": "Tap an image to tick or untick it. Hold it to see it larger and to read why it is there. Nothing moves until you say so.",
+  "howBinTitle": "Images go to the bin first",
+  "howBin": "You can bring them back for 30 days. They still take up space until the bin is emptied.",
+  "eraseTitle": "Erase this app's data",
+  "eraseDetail": "Your photos stay as they are.",
+  "eraseAsk": "Erase this app's data?",
+  "eraseWhat": "The app forgets everything it found, and the language and text size you chose. Your photos stay as they are.",
+  "eraseBin": "{count, plural, =1{1 image is in the bin. It stays there for the rest of its 30 days, but this app can no longer bring it back.} other{{number} images are in the bin. They stay there for the rest of their 30 days, but this app can no longer bring them back.}}",
+  "@eraseBin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "erasePro": "You keep Pro, because the store remembers it.",
+  "eraseOpenBin": "Open the bin first",
+  "eraseNow": "Erase",
+  "eraseDone": "This app's data is erased.",
+  "eraseFailed": "The app could not erase everything. Please try again.",
   "tryAgain": "Try again"
 }

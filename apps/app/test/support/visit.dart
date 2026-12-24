@@ -192,4 +192,19 @@ Future<void> visitScreens(
   await start(gallery(), store: FakeStore(start: ProStatus.pro));
   await go('/pro');
   await onScreen('pro_owned');
+
+  // Settings, how it works, and the question before erasing.
+  await start(gallery());
+  await go('/how');
+  await onScreen('how');
+  await back();
+  await go('/settings');
+  await onScreen('settings');
+  await tester.scrollUntilVisible(
+    find.text(text.eraseTitle),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tapOn(find.text(text.eraseTitle));
+  await onScreen('erase');
 }

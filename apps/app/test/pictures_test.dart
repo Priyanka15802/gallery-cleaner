@@ -28,6 +28,8 @@ const Set<String> _pictured = <String>{
   'done',
   'bin',
   'pro',
+  'settings',
+  'how',
 };
 
 void main() {
@@ -52,8 +54,8 @@ void main() {
   }
 }
 
-/// The screen as it is now. The app's name is covered, so that a new name does
-/// not change any picture.
+/// The screen as it is now. The app's name and version are covered, so that
+/// a new one does not change any picture.
 Future<ui.Image> _picture(WidgetTester tester) async {
   final names = <Rect>[
     for (final element
