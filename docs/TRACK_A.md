@@ -12,11 +12,11 @@ Work from the top. The dates are targets. "Must have" comes before everything el
   *Done when:* the nightly build produces `engine_lab` for Android and for the iPhone simulator.
 - [ ] **A2. Read the Android gallery** (Fri 25, morning). MediaStore in pages. All five `PhotoAccess` answers, including "selected photos only" on Android 14 and later. Work out the source from the folder and file name: `Android/media/com.whatsapp/`, `Android/media/com.whatsapp.w4b/`, the older `WhatsApp/Media/`, `IMG-20261223-WA0001.jpg` names, Telegram, Instagram, Screenshots, `DCIM/Camera`.
   *Done when:* at least 30 real-looking paths are covered by tests, and the lab app counts images by source.
-- [ ] **A3. Find repeats** (Fri 25, morning). Same size first, then the same content. Then near-copies with a 64-bit difference hash that we write ourselves, made from the small preview. Keep the largest copy, and the oldest if they tie. Never group photos taken with the camera.
+- [x] **A3. Find repeats** (Fri 25, morning). Same size first, then the same content. Then near-copies with a 64-bit difference hash that we write ourselves, made from the small preview. Keep the largest copy, and the oldest if they tie. Never group photos taken with the camera.
   *Done when:* 10,000 hashes are grouped in under 2 seconds in a Dart test, and resized or re-compressed copies in the tests are caught.
 - [ ] **A4. Read text on Android** (Fri 25, afternoon). ML Kit's bundled Latin and Devanagari text recognition, working from a reduced image. Remove the `INTERNET` permission from the release build with `tools:node="remove"`. Leave `ACCESS_NETWORK_STATE` if a library asks for it: it cannot send anything, and background jobs can crash without it on Android 14 and later.
   *Done when:* it works in aeroplane mode, `tool/check_no_internet.sh` passes on the release APK, and 30 minutes of running shows that ML Kit's blocked usage reports fail quietly and never crash the app.
-- [ ] **A5. Test gallery** (Fri 25, night). `testdata/make_gallery.py` draws at least 600 images with Pillow and writes `labels.csv`: greetings in English and Hindi, festival cards from several faiths, quotes, birthdays, bills, tickets, medical papers, ID-like cards marked SPECIMEN with invented data, screenshots, and plain photo-like scenes, plus resized and re-compressed copies. Devotional cards use words and simple shapes only. No images from the web, and none of real people.
+- [x] **A5. Test gallery** (Fri 25, night). `testdata/make_gallery.py` draws at least 600 images with Pillow and writes `labels.csv`: greetings in English and Hindi, festival cards from several faiths, quotes, birthdays, bills, tickets, medical papers, ID-like cards marked SPECIMEN with invented data, screenshots, and plain photo-like scenes, plus resized and re-compressed copies. Devotional cards use words and simple shapes only. No images from the web, and none of real people.
   *Done when:* one command rebuilds the same gallery every time.
 - [ ] **A6. Keep things safe** (Fri 25 to Sat 26). Every `Guard`. Words in English and Hindi, layout, camera details, favourites, and faces in real photos (a face inside a designed card is not a guard).
   *Done when:* no guarded item in the test gallery is ticked.
@@ -47,4 +47,6 @@ Work from the top. The dates are targets. "Must have" comes before everything el
 ## Log
 
 - 25 Dec: A0. The contract passes its checks on GitHub, and this pull request merged by itself.
+- 25 Dec: A5. `testdata/make_gallery.py` draws the same 826 images every time, and `testdata/labels.csv` says what each one is. Different bills look like copies when small, so A3 needs care there.
 - 25 Dec: A1. The engine package has its bridge to Kotlin and Swift, and `engine_lab` has a button for every engine call. Calls that are not built yet name the task that brings them.
+- 25 Dec: A3. Exact and near copies are found and kept apart, and 10,000 hashes group in well under a second. The scan (A8) still has to feed it real files and previews.
