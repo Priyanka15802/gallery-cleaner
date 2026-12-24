@@ -1,0 +1,102 @@
+import 'package:contracts/contracts.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../gallery/gallery_reader.dart';
+import 'video_findings.dart';
+
+/// What is remembered about videos, in the same database as the images, so
+/// that both share the bin and Keep. Open it through `ScanStore.videos`.
+final class VideoStore {
+  VideoStore(this._db);
+
+  final Database _db;
+
+  /// Has no part in `ScanStore.version`: a new table does not make anyone read
+  /// their images again.
+  static Future<void> create(Database db) => db.execute('''
+    CREATE TABLE IF NOT EXISTS videos (
+      id TEXT PRIMARY KEY,
+      folder TEXT NOT NULL,
+      name TEXT NOT NULL,
+      source TEXT NOT NULL,
+      bytes INTEGER NOT NULL,
+      width INTEGER NOT NULL,
+      height INTEGER NOT NULL,
+      added_at INTEGER NOT NULL,
+      changed_at INTEGER NOT NULL,
+      favourite INTEGER NOT NULL,
+      content_key TEXT
+    )''');
+
+  /// Replaces the list. Content keys of files that did not change stay, and so
+  /// do videos in the bin, because they may come back.
+  Future<void> saveListing(List<GalleryImage> videos) =>
+      _db.transaction((txn) async {
+        final known = <Object?, Map<String, Object?>>{
+          for (final row in await txn.query('videos')) row['id']: row,
+        };
+        final batch = txn.batch()
+          ..delete('videos', where: 'id NOT IN (SELECT id FROM bin)');
+        for (final video in videos) {
+          final item = video.item;
+          final old = known[item.id];
+          final changedAt = video.changedAt.millisecondsSinceEpoch;
+          final isSame =
+              old != null &&
+              old['folder'] == video.folder &&
+              old['name'] == video.name &&
+              old['bytes'] == item.bytes &&
+              old['changed_at'] == changedAt;
+          batch.insert('videos', {
+            'id': item.id,
+            'folder': video.folder,
+            'name': video.name,
+            'source': item.source.name,
+            'bytes': item.bytes,
+            'width': item.width,
+            'height': item.height,
+            'added_at': item.addedAt.millisecondsSinceEpoch,
+            'changed_at': changedAt,
+            'favourite': video.isFavourite ? 1 : 0,
+            'content_key': isSame ? old['content_key'] : null,
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+        await batch.commit(noResult: true);
+      });
+
+  Future<void> saveContentKey(String id, String key) => _db.update(
+    'videos',
+    {'content_key': key},
+    where: 'id = ?',
+    whereArgs: [id],
+  );
+
+  /// Every video in the gallery, without those in the bin.
+  Future<List<VideoFacts>> all() async => <VideoFacts>[
+    for (final row in await _db.rawQuery('''
+      SELECT *,
+        EXISTS (SELECT 1 FROM kept WHERE kept.id = v.id) OR
+        EXISTS (SELECT 1 FROM kept WHERE v.bytes > 0
+          AND kept.name = v.name AND kept.bytes = v.bytes) AS is_kept
+      FROM videos v WHERE id NOT IN (SELECT id FROM bin WHERE moved = 1)'''))
+      VideoFacts(
+        isFavourite: row['favourite'] == 1,
+        isKept: row['is_kept'] == 1,
+        contentKey: row['content_key'] as String?,
+        item: MediaItem(
+          id: row['id']! as String,
+          source: MediaSource.values.byName(row['source']! as String),
+          bytes: row['bytes']! as int,
+          width: row['width']! as int,
+          height: row['height']! as int,
+          addedAt: DateTime.fromMillisecondsSinceEpoch(row['added_at']! as int),
+          isVideo: true,
+        ),
+      ),
+  ];
+
+  /// Whether we moved, or asked to move, any video to the bin.
+  Future<bool> anyInBin() async => (await _db.rawQuery(
+    'SELECT 1 FROM videos WHERE id IN (SELECT id FROM bin) LIMIT 1',
+  )).isNotEmpty;
+}

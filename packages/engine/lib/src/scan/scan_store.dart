@@ -11,6 +11,7 @@ import '../guards/safety_facts.dart';
 import '../guards/safety_messages.g.dart';
 import '../repeats/image_fingerprint.dart';
 import '../rules/decision_rules.dart';
+import '../videos/video_store.dart';
 
 /// An image's place among its copies.
 typedef CopyPlace = ({String group, bool isBest, bool sameBytes});
@@ -78,6 +79,7 @@ final class ScanStore {
         },
         onUpgrade: (db, _, _) => _startAgain(db),
         onDowngrade: (db, _, _) => _startAgain(db),
+        onOpen: VideoStore.create,
       ),
     );
     return ScanStore._(db, rules);
@@ -154,6 +156,7 @@ final class ScanStore {
 
   final Database _db;
   final DecisionRules _rules;
+  late final VideoStore videos = VideoStore(_db);
 
   Future<void> close() => _db.close();
 
@@ -438,8 +441,10 @@ final class ScanStore {
           batch.rawInsert(
             '''
             INSERT OR REPLACE INTO kept (id, name, bytes) VALUES (?1,
-              (SELECT name FROM images WHERE id = ?1),
-              (SELECT bytes FROM images WHERE id = ?1))''',
+              coalesce((SELECT name FROM images WHERE id = ?1),
+                (SELECT name FROM videos WHERE id = ?1)),
+              coalesce((SELECT bytes FROM images WHERE id = ?1),
+                (SELECT bytes FROM videos WHERE id = ?1)))''',
             [id],
           );
         }
@@ -451,17 +456,18 @@ final class ScanStore {
 
   // The bin.
 
-  /// What the last listing said about these images.
+  /// What the last listing said about these images and videos.
   Future<Map<String, SavedFile>> files(List<String> ids) async =>
       <String, SavedFile>{
-        for (final part in _parts(ids))
-          for (final row in await _db.query(
-            'images',
-            columns: ['id', 'name', 'bytes'],
-            where: 'id IN (${_marks(part)})',
-            whereArgs: part,
-          ))
-            row['id']! as String: _file(row),
+        for (final table in ['videos', 'images'])
+          for (final part in _parts(ids))
+            for (final row in await _db.query(
+              table,
+              columns: ['id', 'name', 'bytes'],
+              where: 'id IN (${_marks(part)})',
+              whereArgs: part,
+            ))
+              row['id']! as String: _file(row),
       };
 
   Future<List<({SavedFile file, DateTime at})>> binNotes() async => [
@@ -512,7 +518,7 @@ final class ScanStore {
   /// These have left the phone.
   Future<void> forget(List<String> ids) => _db.transaction((txn) async {
     for (final part in _parts(ids)) {
-      for (final table in ['bin', 'images', 'prints']) {
+      for (final table in ['bin', 'images', 'prints', 'videos']) {
         await txn.delete(
           table,
           where: 'id IN (${_marks(part)})',

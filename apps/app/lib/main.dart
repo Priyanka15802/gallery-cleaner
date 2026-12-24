@@ -31,6 +31,8 @@ void main() {
       engine: PretendGallery(),
       store: store,
       notes: SavedNotes(),
+      // The real ones join with the real engine in task B8.
+      reminders: FakeReminders(),
     ),
   );
 }

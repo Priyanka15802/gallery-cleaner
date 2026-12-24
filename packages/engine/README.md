@@ -9,6 +9,8 @@ The real `EngineApi` from `packages/contracts`. Decisions live in Dart, with tes
 | `lib/src/gallery/` | Photo permission, listing in pages, and where an image came from. |
 | `lib/src/scan/` | The scan: its stages, and the database that remembers them. |
 | `lib/src/iphone/` | The iPhone's own gallery, image reader and bin, behind the same interfaces. |
+| `lib/src/videos/` | Listing videos and finding exact copies. |
+| `lib/src/reminders/` | The notice after a festival. |
 | `assets/rules/` | Words, festivals and festival dates, as data. `tool/make_festival_dates.py` writes the dates and checks each one against a second source. |
 | `pigeon/messages.dart` | What Dart may ask of the phone. |
 | `android/`, `ios/` | The phone's side of the bridge. |
@@ -60,6 +62,27 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Before iOS 27 the phone does not say how large a file is. The scan counts it when it opens the image, so equal files are found at the end and not at the start.
 - Apple's Vision reads no Hindi. `SafetyFacts.hasUnreadWords` says that there is writing that could not be read, and such an image is never ticked.
 - An app that uses the engine needs `NSPhotoLibraryUsageDescription` in its `Info.plist`, or the iPhone closes it at the permission question.
+
+## Videos
+
+`RealEngine` lists videos on their own, the largest first and never on a shelf. `videoFindings` decides. Nobody looks at what a video shows, so only an extra file with exactly the same bytes is ticked. Every other video is only shown.
+
+- Videos have their own permission from Android 13 on. Ask for it when the person opens their videos.
+- `VideoScan` compares only files of equal size, and reads each of them whole. The answer is saved in `scan.db` and used until the file changes.
+- Images and videos share one set of ids on Android. So the bin, Keep and `thumbnail` take both, also in one question.
+- On iPhone these calls say that they are not built yet. That part needs A10.
+
+`apps/engine_lab/integration_test/video_test.dart` tries it on an emulator with `testdata/video.mp4`.
+
+## Festival reminders
+
+`RealReminders` is the contract's `ReminderApi`. It shows a quiet notice after a festival. `NoticeCalendar` picks the days: one to three days after a festival, once each, a week apart, two in a calendar month, and never while the next festival is on or starts tomorrow.
+
+- **Android** starts `festivalCheck()` once a day while charging, in `FestivalCheckService`, without the app's screens. It counts images that came in on chat apps since the last clean, and stays silent when fewer than 20 are new. It does not open the images, so the number includes ordinary photos from chats: call them "images", not "forwards".
+- **iPhone** gives no dependable time for that. `RealReminders` plans a year of notices from the calendar instead, without a count, and plans again when the app opens.
+- The check shares only small files with the app (`ReminderNotes`), never `scan.db`, because the app may be scanning at the same moment.
+
+`tool/reminders_on_emulator.sh` tries the whole path on an emulator.
 
 ## The bin
 

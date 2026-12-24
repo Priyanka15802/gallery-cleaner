@@ -3,6 +3,7 @@ import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +47,7 @@ class Look {
 
 /// Opens every main screen in turn and calls [onScreen] on each one.
 ///
-/// A new screen belongs here. Then it is checked in both languages, at double
+/// A new screen belongs here. Then it is checked in every language, at double
 /// text size and for screen readers, and gets its pictures.
 Future<void> visitScreens(
   WidgetTester tester,
@@ -63,7 +64,11 @@ Future<void> visitScreens(
   addTearDown(dispatcher.clearAllTestValues);
   final text = await AppText.delegate.load(look.locale);
 
-  Future<void> start(FakeEngine engine, {StoreApi? store}) async {
+  Future<void> start(
+    FakeEngine engine, {
+    StoreApi? store,
+    ReminderApi? reminders,
+  }) async {
     await tester.pumpWidget(
       RepaintBoundary(
         key: photographed,
@@ -71,6 +76,7 @@ Future<void> visitScreens(
           key: UniqueKey(),
           engine: engine,
           store: store ?? FakeStore(),
+          reminders: reminders ?? FakeReminders(),
           locale: look.locale,
         ),
       ),
@@ -187,6 +193,9 @@ Future<void> visitScreens(
   await onScreen('confirm');
   await tapOn(button(text.reviewMove).last);
   await onScreen('done');
+  await tapOn(button(text.shareOffer));
+  await onScreen('share_card');
+  await back();
   await go('/bin');
   await onScreen('bin');
 
@@ -243,4 +252,40 @@ Future<void> visitScreens(
   );
   await tapOn(find.text(text.eraseTitle));
   await onScreen('erase');
+
+  // Reminders for someone with Pro: on, and blocked by the phone.
+  final reminders = FakeReminders();
+  await start(
+    gallery(),
+    store: FakeStore(start: ProStatus.pro),
+    reminders: reminders,
+  );
+  await go('/settings');
+  Future<void> flip() async {
+    final list = find.byType(Scrollable).last;
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pump();
+    final title = find.text(text.remindersTitle);
+    await tester.scrollUntilVisible(title, 200, scrollable: list);
+    await tapOn(title);
+  }
+
+  await flip();
+  await onScreen('settings_reminders');
+  await flip();
+  reminders.phoneAllows = false;
+  await flip();
+  await onScreen('settings_reminders_blocked');
+
+  // The guide for WhatsApp differs between the phones.
+  await go('/source');
+  await onScreen('source');
+  await back();
+  debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+  try {
+    await go('/source');
+    await onScreen('source_iphone');
+  } finally {
+    debugDefaultTargetPlatformOverride = null;
+  }
 }
