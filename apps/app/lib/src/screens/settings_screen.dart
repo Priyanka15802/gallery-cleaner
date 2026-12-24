@@ -1,66 +1,317 @@
+import 'dart:async';
+
+import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../brand.g.dart';
 import '../routes.dart';
+import '../state/app_settings.dart';
+import '../words.dart';
 
-/// Language, Pro and licences. The rest comes in task B7.
-class SettingsScreen extends StatelessWidget {
+/// Language, text size, Pro, erasing, and what the app is.
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+enum _Erase { now, binFirst }
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  late final AppScope _app = AppScope.of(context);
+  late final StreamSubscription<ProStatus> _watching;
+  ProStatus _pro = ProStatus.unknown;
+  bool _restoring = false;
+  bool _erasing = false;
+
+  /// The answer to "Restore purchase". It stays, because a payment is too
+  /// important for a message that disappears.
+  PurchaseOutcome? _restored;
+
+  @override
+  void initState() {
+    super.initState();
+    _watching = _app.store.status().listen(
+      (status) => setState(() => _pro = status),
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_watching.cancel());
+    super.dispose();
+  }
+
+  Future<void> _restore() async {
+    setState(() {
+      _restoring = true;
+      _restored = null;
+    });
+    final outcome = await _app.store.restore();
+    if (!mounted) return;
+    setState(() {
+      _restoring = false;
+      _restored = outcome;
+    });
+  }
+
+  Future<void> _askToErase() async {
+    BinState? bin;
+    try {
+      bin = await _app.engine.binState();
+    } on Exception {
+      // The question is still right without the line about the bin.
+    }
+    if (!mounted) return;
+    final text = AppText.of(context);
+    // On iPhone the Photos app brings images back, so nothing changes there.
+    final waiting = bin != null && bin.canRestoreInApp ? bin.count : 0;
+    final answer = await showKitSheet<_Erase>(
+      context,
+      title: text.eraseAsk,
+      message: <String>[
+        text.eraseWhat,
+        if (waiting > 0) text.eraseBin(waiting, text.number(waiting)),
+        if (_pro == ProStatus.pro) text.erasePro,
+      ].join('\n\n'),
+      actions: (context) => <Widget>[
+        if (waiting > 0)
+          KitButton(
+            label: text.eraseOpenBin,
+            onPressed: () => Navigator.of(context).pop(_Erase.binFirst),
+          ),
+        KitButton(
+          label: text.eraseNow,
+          kind: waiting > 0 ? KitButtonKind.secondary : KitButtonKind.primary,
+          onPressed: () => Navigator.of(context).pop(_Erase.now),
+        ),
+        KitButton(
+          label: text.cancel,
+          kind: KitButtonKind.quiet,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    );
+    if (!mounted) return;
+    switch (answer) {
+      case _Erase.now:
+        await _erase();
+      case _Erase.binFirst:
+        unawaited(Navigator.of(context).pushNamed(Routes.bin));
+      case null:
+    }
+  }
+
+  Future<void> _erase() async {
+    setState(() => _erasing = true);
+    var erased = false;
+    try {
+      await _app.scan.erase();
+      await _app.binLog.clear();
+      await _app.notes.forgetAll();
+      _app.settings.reset();
+      erased = true;
+    } on Exception {
+      // Said below. Trying again starts from the beginning.
+    }
+    if (!mounted) return;
+    setState(() => _erasing = false);
+    if (!erased) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppText.of(context).eraseFailed)));
+      return;
+    }
+    unawaited(
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(Routes.welcome, (_) => false, arguments: true),
+    );
+  }
+
+  String? _restoreAnswer(AppText text) => switch (_restored) {
+    PurchaseOutcome.bought || PurchaseOutcome.alreadyOwned => text.proOwned,
+    PurchaseOutcome.pending => text.proPending,
+    PurchaseOutcome.unavailable => text.proNotFound,
+    PurchaseOutcome.failed => text.proUnavailable,
+    PurchaseOutcome.cancelled || null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final settings = AppScope.of(context).settings;
-    return Scaffold(
-      appBar: AppBar(title: Text(text.settingsTitle)),
-      body: ListView(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Text(
-              text.settingsLanguage,
-              style: Theme.of(context).textTheme.titleMedium,
+    final settings = _app.settings;
+    // Leaving halfway could start a new scan while the old one is erased.
+    return PopScope(
+      canPop: !_erasing,
+      child: AbsorbPointer(
+        absorbing: _erasing,
+        child: Scaffold(
+          appBar: AppBar(title: Text(text.settingsTitle)),
+          body: SafeArea(
+            top: false,
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: KitSpace.l),
+              children: <Widget>[
+                _Heading(text.settingsLanguage),
+                RadioGroup<String>(
+                  groupValue: settings.locale?.languageCode ?? '',
+                  onChanged: (code) => settings.locale =
+                      code == null || code.isEmpty ? null : Locale(code),
+                  child: Column(
+                    children: <Widget>[
+                      _Choice<String>('', text.settingsPhoneLanguage),
+                      // Each language is always written in its own script.
+                      const _Choice<String>('en', 'English'),
+                      const _Choice<String>('hi', 'हिन्दी'),
+                    ],
+                  ),
+                ),
+                const Divider(),
+                _Heading(text.settingsTextSize),
+                RadioGroup<TextSize>(
+                  groupValue: settings.textSize,
+                  onChanged: (size) =>
+                      settings.textSize = size ?? TextSize.phone,
+                  child: Column(
+                    children: <Widget>[
+                      _Choice<TextSize>(TextSize.phone, text.settingsPhoneSize),
+                      _Choice<TextSize>(TextSize.large, text.settingsLarge),
+                      _Choice<TextSize>(TextSize.largest, text.settingsLargest),
+                    ],
+                  ),
+                ),
+                const Divider(),
+                _Row(
+                  title: text.proTitle,
+                  detail: _pro == ProStatus.pro ? text.proOwned : text.proOnce,
+                  opens: true,
+                  onTap: () => Navigator.of(context).pushNamed(Routes.pro),
+                ),
+                if (_pro != ProStatus.pro)
+                  _Row(
+                    title: text.proRestore,
+                    detail: _restoreAnswer(text),
+                    busy: _restoring,
+                    onTap: _restore,
+                  ),
+                const Divider(),
+                _Heading(text.settingsAbout),
+                _Row(
+                  title: text.howTitle,
+                  opens: true,
+                  onTap: () => Navigator.of(context).pushNamed(Routes.how),
+                ),
+                _Row(
+                  title: text.settingsLicences,
+                  opens: true,
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: Brand.name,
+                    applicationVersion: Brand.version,
+                  ),
+                ),
+                _Row(title: text.settingsVersion, detail: Brand.version),
+                const Divider(),
+                _Row(
+                  title: text.eraseTitle,
+                  detail: text.eraseDetail,
+                  busy: _erasing,
+                  onTap: _askToErase,
+                ),
+              ],
             ),
           ),
-          ListenableBuilder(
-            listenable: settings,
-            builder: (context, _) => RadioGroup<String>(
-              groupValue: settings.locale?.languageCode ?? '',
-              onChanged: (code) => settings.locale =
-                  code == null || code.isEmpty ? null : Locale(code),
-              child: Column(
-                children: <Widget>[
-                  RadioListTile<String>(
-                    value: '',
-                    title: Text(text.settingsPhoneLanguage),
-                  ),
-                  // Each language is always written in its own script.
-                  const RadioListTile<String>(
-                    value: 'en',
-                    title: Text('English'),
-                  ),
-                  const RadioListTile<String>(
-                    value: 'hi',
-                    title: Text('हिन्दी'),
-                  ),
-                ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.words);
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      KitSpace.screen,
+      KitSpace.l,
+      KitSpace.screen,
+      KitSpace.xs,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(
+        words,
+        style: KitType.label.copyWith(color: KitColors.of(context).primary),
+      ),
+    ),
+  );
+}
+
+class _Choice<T> extends StatelessWidget {
+  const _Choice(this.value, this.words);
+
+  final T value;
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => RadioListTile<T>(
+    value: value,
+    contentPadding: const EdgeInsets.symmetric(horizontal: KitSpace.s),
+    title: Text(words, style: KitType.body),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.title,
+    this.detail,
+    this.onTap,
+    this.opens = false,
+    this.busy = false,
+  });
+
+  final String title;
+  final String? detail;
+  final VoidCallback? onTap;
+
+  /// Leads to another page.
+  final bool opens;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = KitColors.of(context);
+    final detail = this.detail;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: KitSpace.screen),
+      minTileHeight: 56,
+      title: Text(title, style: KitType.body.copyWith(color: colors.text)),
+      subtitle: detail == null
+          ? null
+          : Semantics(
+              liveRegion: true,
+              child: Text(
+                detail,
+                style: KitType.small.copyWith(color: colors.textMuted),
               ),
             ),
-          ),
-          const Divider(),
-          ListTile(
-            title: Text(text.proTitle),
-            onTap: () => Navigator.of(context).pushNamed(Routes.pro),
-          ),
-          ListTile(
-            title: Text(text.settingsLicences),
-            onTap: () =>
-                showLicensePage(context: context, applicationName: Brand.name),
-          ),
-        ],
-      ),
+      trailing: busy
+          ? const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            )
+          : opens
+          ? Icon(Icons.chevron_right, color: colors.textMuted)
+          : null,
+      onTap: busy ? null : onTap,
     );
   }
 }

@@ -6,6 +6,9 @@ abstract interface class PhoneNotes {
 
   /// Null forgets the note.
   Future<void> write(String key, String? value);
+
+  /// Forgets every note.
+  Future<void> forgetAll();
 }
 
 /// Kept by the phone, also after the app closes.
@@ -18,6 +21,9 @@ final class SavedNotes implements PhoneNotes {
   @override
   Future<void> write(String key, String? value) =>
       value == null ? _saved.remove(key) : _saved.setString(key, value);
+
+  @override
+  Future<void> forgetAll() => _saved.clear();
 }
 
 /// Forgotten when the app closes. For tests.
@@ -35,4 +41,7 @@ final class MemoryNotes implements PhoneNotes {
       _notes[key] = value;
     }
   }
+
+  @override
+  Future<void> forgetAll() async => _notes.clear();
 }

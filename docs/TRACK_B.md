@@ -23,7 +23,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
   *Done when:* the site is live on GitHub Pages and works on a small phone.
 - [ ] **B6. Pro and payments** (Sun 27 to Mon 28). A real `StoreApi` with Flutter's own `in_app_purchase` package. One permanent product, `pro_lifetime`. Prices always come from the store. Handle UPI payments that finish later. Add a local StoreKit file so the iPhone flow can be tested without an account. The payments library may try to add internet access on Android: remove it again and check that buying still works.
   *Done when:* buy, cancel, pending and restore all work on the pretend store, and on the local StoreKit file.
-- [ ] **B7. Settings** (Mon 28). Language, text size, erase this app's data, restore purchase, how it works, open-source licences, version.
+- [x] **B7. Settings** (Mon 28). Language, text size, erase this app's data, restore purchase, how it works, open-source licences, version.
 - [ ] **B8. Join the real engine** (Wed 30). Add `packages/engine`, make `ENGINE=real` the default in release builds, and keep the pretend one for tests. Walk the whole path on an emulator with Track A's test gallery.
   *Done when:* the nightly APK finds and moves real images on the owner's phone.
 - [ ] **B9. Polish** (Tue 29 to Thu 31). Motion, small vibrations, dark mode, and calm screens for nothing found, partial access and errors.
@@ -49,3 +49,4 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec, B5: the website is published, six pages in English and Hindi. Still open: the owner's name and email, the app icon, Track C's text (C4), a lawyer's look at Privacy and Terms, and the last check in B15.
 - 25 Dec: B2 finished. Welcome, permission, scan and reveal use the new look. Each of the five permission answers has its own words and buttons, and a change made in the phone's settings is noticed on return.
 - 25 Dec: B3. Review, confirm, done and bin are finished. Festivals are grouped by name and year, a single image can be brought back, and the bin's list survives a restart.
+- 25 Dec: B7 finished. Settings has language, text size, Pro and restore, how it works, licences, version and erasing the app's data. Choices are kept after a restart. Reminders come with B12, and a contact line when the support address works.
