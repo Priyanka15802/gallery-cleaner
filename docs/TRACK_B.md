@@ -41,6 +41,6 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 ## Log
 
-- 25 Dec: B1 finished. `packages/ui_kit` has the colours, type, measures, motion and widgets. The first three icons are in `brand/icons`. The owner liked none of them, so six more are on the website preview page to choose from.
+- 25 Dec: B1 finished. `packages/ui_kit` has the colours, type, measures, motion and widgets. The owner chose the washing line icon. Its final files are in `brand/icons`.
 - 25 Dec: B0. The app walks from Welcome to Done on the pretend engine, in English and Hindi. Simple versions of every screen are there for B2, B3, B6 and B7 to finish.
 - 25 Dec, B5: the website is published, six pages in English and Hindi. Still open: the owner's name and email, the app icon, Track C's text (C4), a lawyer's look at Privacy and Terms, and the last check in B15.
