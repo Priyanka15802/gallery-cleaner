@@ -7,11 +7,17 @@
   "permissionWhy": "To find forwards, this app has to see your photos. Nothing leaves your phone.",
   "permissionNoInternet": "It does not even have permission to use the internet.",
   "permissionButton": "Continue",
-  "permissionDenied": "Without your permission, the app cannot look for forwards.",
+  "permissionDenied": "Without your permission, the app cannot look for forwards. You can still allow it.",
+  "permissionAskAgain": "Ask me again",
   "permissionBlocked": "Your phone will not ask again. Please allow photos for this app in your phone's settings, then come back here.",
+  "permissionSelectedTitle": "You shared only some photos",
+  "permissionSelected": "The app can look only through those. To include the rest, allow all photos in your phone's settings.",
+  "permissionUseSelected": "Look through these photos",
+  "permissionAllowAll": "Allow all photos",
   "permissionOpenSettings": "Open phone settings",
   "shelvesTitle": "Your forwards",
   "scanLooking": "Looking through your photos",
+  "scanOpenNow": "You can open a shelf while the app is still looking.",
   "scanProgress": "{done} of {total}",
   "@scanProgress": {
     "placeholders": {
@@ -24,7 +30,7 @@
     }
   },
   "scanStop": "Stop",
-  "scanStopped": "You stopped the search. What it found so far is below.",
+  "scanStopped": "You stopped the search. It can continue from where it stopped.",
   "scanFailed": "The app could not look through your photos.",
   "scanContinue": "Continue",
   "scanFound": "{count, plural, =1{1 image} other{{number} images}}, {size}",
@@ -41,8 +47,22 @@
       }
     }
   },
-  "scanFoundNote": "Picked for you to check",
-  "nothingFound": "No forwards found. Your gallery is clean.",
+  "scanPicked": "{count, plural, =1{image picked for you to check, {size}} other{images picked for you to check, {size}}}",
+  "@scanPicked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "scanNothingMoves": "Nothing moves until you say so.",
+  "scanNothingPicked": "Nothing is ticked for you. Have a look at the shelves below.",
+  "scanSelectedNote": "You shared only some photos, so the app looks only through those.",
+  "nothingFound": "No forwards here. Your gallery is clean.",
+  "nothingFoundSelected": "No forwards in the photos you shared.",
   "shelfGoodMorning": "Good morning and good night",
   "shelfCopies": "Exact copies",
   "shelfFestivals": "Festivals",

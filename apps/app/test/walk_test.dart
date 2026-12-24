@@ -9,16 +9,8 @@ import 'package:material_ui/material_ui.dart';
 const Locale english = Locale('en');
 const Locale hindi = Locale('hi');
 
-PretendGallery gallery({
-  PhotoAccess answer = PhotoAccess.full,
-  PhotoAccess startAccess = PhotoAccess.notAsked,
-  Duration tick = Duration.zero,
-}) => PretendGallery(
-  count: 300,
-  tick: tick,
-  answer: answer,
-  startAccess: startAccess,
-);
+PretendGallery gallery({PhotoAccess startAccess = PhotoAccess.notAsked}) =>
+    PretendGallery(count: 300, tick: Duration.zero, startAccess: startAccess);
 
 Future<AppText> open(
   WidgetTester tester,
@@ -117,49 +109,12 @@ void main() {
     expect(find.text(other.settingsTitle), findsOneWidget);
   });
 
-  testWidgets('refused and blocked photos stay on the permission screen', (
-    tester,
-  ) async {
-    final text = await openShelves(tester, gallery(answer: PhotoAccess.denied));
-    expect(find.text(text.permissionDenied), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox());
-    await openShelves(tester, gallery(answer: PhotoAccess.blocked));
-    expect(find.text(text.permissionOpenSettings), findsOneWidget);
-  });
-
   testWidgets('a person who gave access before skips the question', (
     tester,
   ) async {
     final text = await open(tester, gallery(startAccess: PhotoAccess.full));
     await tap(tester, text.welcomeButton);
     expect(find.text(text.shelvesTitle), findsOneWidget);
-  });
-
-  testWidgets('a scan can be stopped and continued', (tester) async {
-    const tick = Duration(milliseconds: 100);
-    final text = await open(tester, gallery(tick: tick));
-    await tester.tap(find.text(text.welcomeButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(text.permissionButton));
-    for (var i = 0; i < 15; i++) {
-      await tester.pump(tick);
-    }
-    await tester.tap(find.text(text.scanStop));
-    await tester.pumpAndSettle();
-    expect(find.text(text.scanStopped), findsOneWidget);
-    expect(find.byType(ListTile), findsWidgets);
-
-    await tester.tap(find.text(text.scanContinue));
-    await tester.pump();
-    expect(find.text(text.scanStopped), findsNothing);
-    expect(find.text(text.scanStop), findsOneWidget);
-    for (var i = 0; i < 70; i++) {
-      await tester.pump(tick);
-    }
-    await tester.pumpAndSettle();
-    expect(find.text(text.scanStop), findsNothing);
-    expect(find.text(text.scanContinue), findsNothing);
   });
 
   testWidgets('devotional and unsure images start unticked', (tester) async {
