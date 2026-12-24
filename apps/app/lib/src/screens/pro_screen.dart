@@ -123,6 +123,11 @@ class _ProScreenState extends State<ProScreen> {
               ),
             ],
           ),
+        if (AppScope.of(context).reminders.exist)
+          Text(
+            text.proReminders,
+            style: KitType.body.copyWith(color: colours.text),
+          ),
         Text(
           text.proOnce,
           style: KitType.body.copyWith(color: colours.textMuted),

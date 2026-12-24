@@ -42,9 +42,9 @@ void main() {
       final texts = jsonDecode(
         File('lib/l10n/app_$language.arb').readAsStringSync(),
       ) as Map<String, dynamic>;
-      // Units, and names of buttons on a phone that is set to English.
+      // WhatsApp, units, and names of buttons on a phone that is set to English.
       final allowed = RegExp(
-        r'\b(MB|KB|GB)\b|\([A-Z][A-Za-z ]+\)|'
+        r'\bWhatsApp\b|\b(MB|KB|GB)\b|\([A-Z][A-Za-z -]+\)|'
         r'\{[a-z]+(, plural,|, select,)?|\b[a-z_]+\{',
       );
       for (final MapEntry(:key, :value) in texts.entries) {
