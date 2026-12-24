@@ -1,0 +1,110 @@
+# Google Play: answers for the forms
+
+Written on 25 December 2026 from what the app does and from Google's help pages. A form may ask a little differently on the day. If a question is not here, answer it from what the app does, not from memory.
+
+**Before you send anything:** the lines under "Check first" in `store/README.md` must all be true.
+
+## Create the app
+
+| Field | Answer |
+| --- | --- |
+| App name | `google_play/english/title.txt` |
+| Default language | English (India), en-IN |
+| Second language | Hindi, hi-IN |
+| App or game | App |
+| Free or paid | Free. Pro is sold inside the app. A free app can never be made a paid one. |
+| App id | `{appId}`. It can never change after the first upload. |
+
+## Store listing
+
+| Field | Answer |
+| --- | --- |
+| Texts | `google_play/english` and `google_play/hindi` |
+| App icon | `google_play/icon_512.png` |
+| Feature graphic, screenshots | The PNG files in the same two folders. Upload them in the order of their numbers. |
+| Descriptions of the pictures | `picture_descriptions.txt` in the same folders |
+| Category | Tools |
+| Website | {siteUrl} |
+| Email | {supportEmail} |
+
+## App content
+
+| Form | Answer |
+| --- | --- |
+| Privacy policy | {siteUrl}privacy.html |
+| Ads | No, the app has no ads. |
+| Sign-in details | Nothing needs a sign-in. If there is a box for notes, paste `forms/notes_for_google.txt`. |
+| Target audience | 18 and over. The app is made for adults, and this keeps it out of the rules for children's apps. |
+| News app | No |
+| Government app | No |
+| Financial features | None |
+| Health features | None. The app only notices that an image looks like a medical paper, so that it can leave it alone. |
+| Advertising id | No, the app does not use it. |
+
+## Data safety
+
+| Question | Answer |
+| --- | --- |
+| Does the app collect or share any of the required types of user data? | **No** |
+
+Google counts data as collected only when it leaves the phone. The app reads images on the phone and has no internet permission, so nothing leaves it. Google Play itself takes the payment, and the app never sees card or UPI details.
+
+If a check in Play Console disagrees, look at the libraries for text reading, faces and payments first. They contain code that sends usage figures where an app has internet access. This app has none, and `tool/check_no_internet.sh` proves it for every build.
+
+## Photo and video permissions
+
+The app asks for `READ_MEDIA_IMAGES`, not for `READ_MEDIA_VIDEO`. Paste this as the reason:
+
+> {photoReason}
+
+If there is room for more, or a reviewer asks why the photo picker is not enough:
+
+> {photoReasonLong}
+
+If a form asks for a video, record one minute on a real phone: the photo permission, the scan, one shelf, "Why is this here?", move to the bin, bring back. Use only images you made for this purpose, never your own photos.
+
+## Content rating
+
+| Question | Answer |
+| --- | --- |
+| Email | The owner's. Google passes it to the rating body. |
+| Category | The one for all other apps: not a game, not social or communication |
+| Violence, fear, sexual content, bad language, drugs, gambling | No to all |
+| Can people talk to each other or share content through the app? | No |
+| Does it share the person's location with others? | No |
+| Can people buy digital goods? | Yes, one permanent purchase |
+| Is it a web browser or a search engine? | No |
+
+The app shows images that are already on the person's phone. It brings none of its own.
+
+## The one product
+
+Monetise > Products > One-time products.
+
+| Field | Answer |
+| --- | --- |
+| Product id | `pro_lifetime`. It can never be changed or used again. |
+| Name and description | `pro_title.txt` and `pro_description.txt`, in both languages |
+| Price in India | ₹{launchPriceInr} at launch, ₹{laterPriceInr} later |
+| Type | Bought once and kept. Not a subscription. |
+
+## Countries
+
+India first. The words, festivals and prices are made for India, and other countries can be added at any time.
+
+## Before Google lets you publish
+
+A personal developer account made after 13 November 2023 must first run a closed test with at least 12 people who stay in it for 14 days in a row. Then you apply for production. Start this early, because nothing can shorten it.
+
+If you sell anything, Google shows the full address of a personal account to everyone. Decide on the account type before you pay for it.
+
+## Where these answers come from
+
+- Pictures: https://support.google.com/googleplay/android-developer/answer/9866151
+- Words: https://support.google.com/googleplay/android-developer/answer/9898842
+- Data safety: https://support.google.com/googleplay/android-developer/answer/10787469
+- Photo permission: https://support.google.com/googleplay/android-developer/answer/16935362
+- Closed test: https://support.google.com/googleplay/android-developer/answer/14151465
+- What the store shows about you: https://support.google.com/googleplay/android-developer/answer/13628312
+
+Google's help pages do not list the rating questions or the exact boxes of the photo form, so those two parts are from general knowledge.

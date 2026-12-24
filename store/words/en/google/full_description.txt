@@ -1,0 +1,37 @@
+Your gallery is full of forwards. {name} finds them, shows why each one was picked, and moves them to your phone's bin only when you say so.
+
+Good morning cards, festival wishes, birthday cards, quotes and the same image from three different groups: {name} sorts them into shelves, so you can look through them together and keep what matters to you.
+
+HOW IT WORKS
+• Let the app see your photos. You can also share only some of them.
+• It looks through them on your phone. It checks where an image came from, reads the words on it, and finds exact copies.
+• Open a shelf. Tap an image to tick or untick it. Hold it to see it larger and to read why it is there.
+• Move the ticked images to the bin. You can bring them back for 30 days.
+• Empty the bin when you are ready. Images in the bin still take up space until then.
+
+THE SHELVES
+• Good morning and good night
+• Exact copies. The best copy of each image stays.
+• Festivals, grouped by festival and year
+• Birthdays and anniversaries
+• Quotes and shayari
+• Devotional. Many people keep these with love, so we never tick them for you.
+• Take a look. The app is not sure about these, so nothing is ticked.
+• Kept safe
+
+IMPORTANT IMAGES ARE SET ASIDE
+Photos from your camera, favourites, real photos with a face, documents, bills, tickets and medical papers go to "Kept safe". No app gets every image right, so please look before you move anything.
+
+PRIVATE
+• Everything happens on your phone. Nothing leaves it.
+• The app does not even have permission to use the internet.
+• No account, no adverts and no trackers.
+
+FREE AND PRO
+Everyone can open every shelf and see everything in it. Clearing good morning and good night cards, exact copies and "Take a look" is free. Pro also clears festivals, birthdays and anniversaries, quotes and shayari, and devotional images. It is one payment, not a subscription.
+
+GOOD TO KNOW
+• A chat and your gallery often share one file. If you move an image to the bin, it may no longer open in the chat, for example in WhatsApp. Your messages stay.
+• The app reads words in English and in Devanagari, the script of Hindi.
+• The app is in English and Hindi, and you can make the text larger.
+• It needs Android 11 or later.
