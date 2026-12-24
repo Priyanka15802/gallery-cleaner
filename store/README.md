@@ -2,7 +2,7 @@
 
 Everything for the Google Play and App Store pages, in English and Hindi.
 
-> **Nothing goes to a store yet.** Before the first release, a trademark lawyer should look at the name: "Shuddhi" is a registered trademark for software in India (class 9, no. 5862572). The owner wants to keep the app's name. The icon is still being chosen, and the washing line in `brand/icons` will be replaced. The app id can never change after the first upload, so do not upload a build until both are done.
+> **Nothing goes to a store yet.** Before the first release, a trademark lawyer should look at the name: "Shuddhi" is a registered trademark for software in India (class 9, no. 5862572). The owner wants to keep the app's name. The icon is final: the wooden camera that washes. The app id can never change after the first upload, so do not upload a build until the name is settled.
 
 ## After a new name, a new icon or a changed screen
 
@@ -27,7 +27,7 @@ If the new name does not fit the store's 30 letters, the script says so. The Hin
 The pack describes the finished app. These have to be true before anything is sent:
 
 - [ ] A trademark lawyer has looked at the name, and the owner has decided to go ahead with it.
-- [ ] The new icon is in `brand/icons`, and `make.sh` was run after that.
+- [x] The new icon is in `brand/icons`, and `make.sh` was run after that.
 - [ ] The real engine is in the app and works on a phone (B8). Today the app shows a pretend gallery.
 - [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b).
 - [ ] iPhone: the engine exists (A10), and the app has its sentence for the photo question (B8).
