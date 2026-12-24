@@ -23,6 +23,7 @@ press_buttons() {
     seen=$((seen + 1))
     printf '%s' "$screen" >"$out/question-$seen.xml"
     adb exec-out screencap -p >"$out/question-$seen.png" || true
+    python3 -c 'import re,sys; print("  ", [t for t in re.findall(r" text=\"([^\"]+)\"", sys.stdin.read())])' <<<"$screen" || true
     echo "Question $seen: pressing ${want:-yes} at $spot"
     # shellcheck disable=SC2086
     adb shell input tap $spot
@@ -31,7 +32,15 @@ press_buttons() {
 
 # load <folder> <images expected in all>: copies and lets the phone index them.
 load() {
-  adb push "$1/." /sdcard/ | tail -1
+  local try
+  # Shortly after starting, the phone's storage still refuses new files.
+  for try in $(seq 12); do
+    adb push "$1/." /sdcard/ >"$out/push.txt" 2>&1 && break
+    grep error "$out/push.txt" | head -1
+    [ "$try" -lt 12 ] || { echo "::error::The images could not be copied."; exit 1; }
+    sleep 5
+  done
+  tail -1 "$out/push.txt"
   adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
   local n=0
   for _ in $(seq 60); do
@@ -47,7 +56,17 @@ adb logcat -G 16M
 adb logcat -c
 press_buttons &
 presser=$!
-trap 'kill $presser 2>/dev/null || true; adb logcat -d >"$out/logcat.txt" || true' EXIT
+finish() {
+  local code=$?
+  kill "$presser" 2>/dev/null || true
+  adb logcat -d >"$out/logcat.txt" || true
+  grep -oE 'BIN_TEST.*' "$out/logcat.txt" || true
+  if [ "$code" -ne 0 ]; then
+    grep -E ' [EWF] (MediaProvider|MediaStore|PermissionActivity|AndroidRuntime|FuseDaemon|flutter|DatabaseUtils)' \
+      "$out/logcat.txt" | tail -60 | cut -c1-300 || true
+  fi
+}
+trap finish EXIT
 
 drawn="$(($(wc -l <testdata/labels.csv) - 1))"
 load testdata/gallery "$drawn"
@@ -69,4 +88,3 @@ for i in range(2100):
 PY
 load out/many 2100
 (cd apps/engine_lab && flutter test integration_test/bin_many_test.dart -d emulator-5554)
-adb logcat -d -s flutter | grep -o 'BIN_TEST.*'
