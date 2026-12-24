@@ -18,6 +18,10 @@ class LabPage extends StatefulWidget {
 class _LabPageState extends State<LabPage> {
   final TextEditingController _ids = TextEditingController();
   final List<_Entry> _log = <_Entry>[];
+
+  /// How many images task A9 wants to see move on a real phone.
+  static const int _many = 2000;
+
   Shelf _shelf = Shelf.goodMorning;
   bool _pretend = false;
   final RealReminders _reminders = RealReminders();
@@ -94,6 +98,28 @@ class _LabPageState extends State<LabPage> {
     bodyWithoutCount: 'New images may have come in. Have a look?',
   );
 
+  /// Shows that many images survive the trip to the bin and back.
+  Stream<Object?> _thereAndBack(RealEngine engine) async* {
+    final clock = Stopwatch()..start();
+    final ids = await engine.chatImageIds(_many);
+    yield 'Found ${ids.length} chat images. The phone asks before it moves '
+        'them, and again before it brings them back.';
+    if (ids.isEmpty) return;
+    clock.reset();
+    final moved = await engine.moveToBin(ids);
+    final there =
+        'Moved: ${describe(moved)}, ${describeTime(clock.elapsed)}, '
+        'with the time you took to answer.';
+    yield there;
+    if (moved.changedIds.isEmpty) return;
+    clock.reset();
+    final back = await engine.restoreFromBin(moved.changedIds);
+    yield '$there\nBrought back: ${describe(back)}, '
+        '${describeTime(clock.elapsed)}.\n'
+        'Now: ${describe(await engine.binState())}\n'
+        'If any are left in the bin, press restoreAll.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final engine = _engine;
@@ -106,6 +132,9 @@ class _LabPageState extends State<LabPage> {
         'reminderStatus': (name) => _run(name, _reminders.status),
         'checkToday': (name) => _run(name, _reminders.checkToday),
         'turnOffReminders': (name) => _run(name, _reminders.turnOff),
+        'move $_many and bring back': (name) =>
+            _watch(name, _thereAndBack(real)),
+        'restoreAll': (name) => _run(name, real.restoreAll),
       },
       'access': (name) => _run(name, engine.access),
       'requestAccess': (name) => _run(name, engine.requestAccess),

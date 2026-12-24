@@ -3,7 +3,8 @@ name: automerge
 # while the owner is away. Changes to the contract or the rules wait for the owner.
 on:
   workflow_run:
-    workflows: [ci]
+    # Whichever ends last does the merge.
+    workflows: [ci, bin]
     types: [completed]
 
 permissions:

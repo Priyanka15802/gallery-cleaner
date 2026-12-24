@@ -4,7 +4,7 @@ You own `apps/app`, `packages/ui_kit`, `store`, `brand`, and everything in the w
 
 Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must have" comes before everything else. You never wait for Track A: until task B8, every screen runs on `FakeEngine` and `FakeStore`.
 
-**The icon is chosen:** the washing line. The owner picked it on 25 December, and its files are in `brand/icons`. Use it everywhere.
+**The icon is chosen:** the wooden camera that washes. The owner picked it on 25 December in place of the washing line, and its files are in `brand/icons`. Use it everywhere.
 
 ## Must have
 
@@ -55,3 +55,4 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec: B9 finished. Ticks, moves and problems can be felt, pictures and notes arrive softly, and nothing found, some photos only and errors have calm screens. Dark mode is in the picture tests. Still to try on a real phone: how the vibrations feel, how smooth the movement is, and the first moment after opening the app in dark mode.
 - 25 Dec, B11: "Take a look" can be gone through one image at a time, left for the bin and right to keep, with undo and with buttons that do the same. Not yet swiped on a real phone: try how far a swipe has to go, Android's own back swipe from the screen's edge, and TalkBack or VoiceOver.
 - 25 Dec: B10. The store pack is in `store/`, made by one script. Nothing goes to a store until the list "Check first" in `store/README.md` is done. Run the script again after the new icon and after the last change to a screen.
+- 25 Dec: the icon changed to the wooden camera that washes, in `brand/icons` and in the app. The store pictures were made again with it.

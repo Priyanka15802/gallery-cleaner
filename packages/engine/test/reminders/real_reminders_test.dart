@@ -1,5 +1,7 @@
 import 'package:contracts/contracts.dart';
+import 'package:engine/src/bin/bin_messages.g.dart';
 import 'package:engine/src/reminders/real_reminders.dart';
+import 'package:engine/src/reminders/reminder_notes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../rules/read_rule_book.dart';
@@ -106,6 +108,17 @@ void main() {
       expect(notices.shown.last.body, '65 new images');
     },
   );
+
+  test('moving images to the bin is a clean, saying no is not', () async {
+    final notes = ReminderNotes(phone.privateFolder);
+    receive(2, DateTime(2026, 12, 19));
+    final ids = phone.images.keys.map((id) => '$id').toList();
+    phone.bin.answers.add(BinAnswer.no);
+    await phone.engine().moveToBin(ids);
+    expect(await notes.lastClean(), isNull);
+    await phone.engine().moveToBin(ids);
+    expect(await notes.lastClean(), isNotNull);
+  });
 
   test('no notice when notices or photos are not allowed', () async {
     notices.allowed = false;

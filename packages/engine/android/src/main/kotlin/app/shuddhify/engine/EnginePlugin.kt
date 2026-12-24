@@ -21,6 +21,7 @@ class EnginePlugin :
     private lateinit var permission: PhotoPermission
     private lateinit var gallery: Gallery
     private lateinit var reminders: Reminders
+    private lateinit var bin: Bin
 
     // A few at a time, so that a grid of previews does not wait for the list.
     private val background = Dispatchers.IO.limitedParallelism(4)
@@ -29,23 +30,27 @@ class EnginePlugin :
         context = binding.applicationContext
         permission = PhotoPermission(context)
         gallery = Gallery(context.contentResolver)
+        bin = Bin(context.contentResolver)
         PhoneApi.setUp(binding.binaryMessenger, this)
         safetyReader = SafetyReader(context)
         SafetyApi.setUp(binding.binaryMessenger, safetyReader)
         reminders = Reminders(context)
         ReminderPhoneApi.setUp(binding.binaryMessenger, reminders)
+        BinApi.setUp(binding.binaryMessenger, bin)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         PhoneApi.setUp(binding.binaryMessenger, null)
         SafetyApi.setUp(binding.binaryMessenger, null)
         ReminderPhoneApi.setUp(binding.binaryMessenger, null)
+        BinApi.setUp(binding.binaryMessenger, null)
         safetyReader.close()
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         permission.attach(binding)
         reminders.attach(binding)
+        bin.attach(binding)
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
@@ -58,6 +63,7 @@ class EnginePlugin :
     private fun detach(nobodyWillAnswer: Boolean) {
         permission.detach(nobodyWillAnswer)
         reminders.detach(nobodyWillAnswer)
+        bin.detach(nobodyWillAnswer)
     }
 
     override fun deviceInfo() =

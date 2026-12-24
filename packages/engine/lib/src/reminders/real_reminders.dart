@@ -116,8 +116,23 @@ class RealReminders implements ReminderApi {
     }
   }
 
-  /// The person has just moved images to the bin.
-  Future<void> cleaned() => _notes.saveLastClean(_now());
+  /// The person has just moved images to the bin. This never fails, because
+  /// the images have moved whether or not we can note it, for example on a full
+  /// phone.
+  Future<void> cleaned() async {
+    try {
+      await _notes.saveLastClean(_now());
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'engine',
+          context: ErrorDescription('while noting the last clean'),
+        ),
+      );
+    }
+  }
 
   /// Turns reminders off and forgets everything about them.
   Future<void> wipe() async {
