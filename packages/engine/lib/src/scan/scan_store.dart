@@ -15,12 +15,9 @@ import '../rules/decision_rules.dart';
 /// An image's place among its copies.
 typedef CopyPlace = ({String group, bool isBest, bool sameBytes});
 
-<<<<<<< HEAD
 /// Enough to recognise a file, also when the phone has numbered it anew.
 typedef SavedFile = ({String id, String name, int bytes});
 
-=======
->>>>>>> origin/main
 /// What opening one image told us.
 final class ImageReading {
   const ImageReading({
@@ -46,15 +43,9 @@ final class ScanStore {
   ScanStore._(this._db, this._rules);
 
   /// Raise it when the tables change, or when the rules or readers become
-<<<<<<< HEAD
   /// better and every image should be looked at again. What the person kept and
   /// what is in the bin are never forgotten by this.
   static const int version = 2;
-=======
-  /// better and every image should be looked at again. What the person kept is
-  /// never forgotten by this.
-  static const int version = 1;
->>>>>>> origin/main
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -76,10 +67,7 @@ final class ScanStore {
             'CREATE TABLE kept (id TEXT PRIMARY KEY, name TEXT, bytes INTEGER)',
           );
           await db.execute('CREATE INDEX kept_by_name ON kept (name, bytes)');
-<<<<<<< HEAD
           await _createBin(db);
-=======
->>>>>>> origin/main
           await _createResults(db);
         },
         onUpgrade: (db, _, _) => _startAgain(db),
@@ -89,7 +77,6 @@ final class ScanStore {
     return ScanStore._(db, rules);
   }
 
-<<<<<<< HEAD
   /// What we moved to the phone's bin. While `moved` is 0, the person has only
   /// been asked.
   static Future<void> _createBin(Database db) => db.execute('''
@@ -107,9 +94,6 @@ final class ScanStore {
 
   static Future<void> _startAgain(Database db) async {
     await _createBin(db);
-=======
-  static Future<void> _startAgain(Database db) async {
->>>>>>> origin/main
     await db.execute('DROP TABLE IF EXISTS images');
     await db.execute('DROP TABLE IF EXISTS prints');
     await _createResults(db);
@@ -253,16 +237,12 @@ final class ScanStore {
 
   /// Forgets images that were not in this listing: they left the gallery.
   Future<void> removeUnlisted(int listing) => _db.transaction((txn) async {
-<<<<<<< HEAD
     await txn.delete(
       'images',
       // Those in the bin are not listed, but they may come back.
       where: 'listing <> ? AND id NOT IN (SELECT id FROM bin)',
       whereArgs: [listing],
     );
-=======
-    await txn.delete('images', where: 'listing <> ?', whereArgs: [listing]);
->>>>>>> origin/main
     await txn.rawDelete(
       'DELETE FROM prints WHERE id NOT IN (SELECT id FROM images)',
     );
@@ -276,11 +256,7 @@ final class ScanStore {
     final rows = await _db.query(
       'images',
       columns: [..._itemColumns, 'content_key'],
-<<<<<<< HEAD
       where: '(guards IS NULL OR guards NOT LIKE ?) AND $_notInBin',
-=======
-      where: 'guards IS NULL OR guards NOT LIKE ?',
->>>>>>> origin/main
       whereArgs: ['%${Guard.takenWithCamera.name}%'],
     );
     return <MediaItem, String?>{
@@ -377,11 +353,7 @@ final class ScanStore {
   Future<List<String>> unread() async {
     final rows = await _db.rawQuery(
       '''
-<<<<<<< HEAD
       SELECT id FROM images WHERE finished = 0 AND tries < ? AND $_notInBin
-=======
-      SELECT id FROM images WHERE finished = 0 AND tries < ?
->>>>>>> origin/main
       ORDER BY CASE source
         WHEN '${MediaSource.whatsapp.name}' THEN 0
         WHEN '${MediaSource.whatsappBusiness.name}' THEN 0
@@ -468,7 +440,6 @@ final class ScanStore {
     }
   }
 
-<<<<<<< HEAD
   // The bin.
 
   /// What the last listing said about these images.
@@ -568,8 +539,6 @@ final class ScanStore {
     bytes: row['bytes']! as int,
   );
 
-=======
->>>>>>> origin/main
   // Answers.
 
   Future<ScanProgress> progress(ScanStage stage, {int? done}) async {
@@ -579,11 +548,7 @@ final class ScanStore {
         coalesce(sum(finished = 1 OR tries >= ?), 0) AS done,
         coalesce(sum(ticked), 0) AS ticked,
         coalesce(sum(ticked * bytes), 0) AS ticked_bytes
-<<<<<<< HEAD
       FROM images WHERE $_notInBin''',
-=======
-      FROM images''',
->>>>>>> origin/main
       [_maxTries],
     )).single;
     return ScanProgress(
@@ -599,11 +564,7 @@ final class ScanStore {
     final rows = await txn.rawQuery('''
       SELECT shelf, count(*) AS n, sum(bytes) AS size, sum(ticked) AS ticked,
         sum(ticked * bytes) AS ticked_bytes
-<<<<<<< HEAD
       FROM images WHERE shelf IS NOT NULL AND $_notInBin
-=======
-      FROM images WHERE shelf IS NOT NULL
->>>>>>> origin/main
       GROUP BY shelf ORDER BY size DESC, shelf''');
     return <ShelfSummary>[
       for (final row in rows)
@@ -617,11 +578,7 @@ final class ScanStore {
             for (final cover in await txn.query(
               'images',
               columns: ['id'],
-<<<<<<< HEAD
               where: 'shelf = ? AND $_notInBin',
-=======
-              where: 'shelf = ?',
->>>>>>> origin/main
               whereArgs: [row['shelf']],
               orderBy: 'added_at DESC, id DESC',
               limit: 4,
@@ -636,10 +593,7 @@ final class ScanStore {
     final rows = await _db.rawQuery('''
       SELECT festival_key, count(*) AS n, sum(bytes) AS size FROM images
       WHERE shelf = '${Shelf.festivals.name}' AND festival_key IS NOT NULL
-<<<<<<< HEAD
         AND $_notInBin
-=======
->>>>>>> origin/main
       GROUP BY festival_key ORDER BY size DESC, festival_key''');
     return <FestivalSummary>[
       for (final row in rows)
@@ -670,13 +624,8 @@ final class ScanStore {
         'festival_key',
       ],
       where: festivalKey == null
-<<<<<<< HEAD
           ? 'shelf = ? AND $_notInBin'
           : 'shelf = ? AND festival_key = ? AND $_notInBin',
-=======
-          ? 'shelf = ?'
-          : 'shelf = ? AND festival_key = ?',
->>>>>>> origin/main
       whereArgs: [shelf.name, ?festivalKey],
       orderBy: 'added_at DESC, id DESC',
       offset: offset,
