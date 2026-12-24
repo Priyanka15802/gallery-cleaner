@@ -5,6 +5,14 @@ import 'package:flutter/widgets.dart';
 
 import 'phone_notes.dart';
 
+/// The languages of the app, each written in its own script, because that is
+/// how a person finds their own.
+const Map<String, String> languages = <String, String>{
+  'en': 'English',
+  'hi': 'हिन्दी',
+  'mr': 'मराठी',
+};
+
 /// How much larger than the phone's own text this app writes.
 enum TextSize {
   phone(1),

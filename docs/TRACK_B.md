@@ -35,7 +35,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 - [x] **B11. Swipe through "Take a look"** (Thu 31 to Fri 1 Jan). Left for the bin, right to keep, with undo.
 - [x] **B12. Reminders and "Stop it at the source"** (Fri 1). Settings for festival reminders, and a short guide to turning off automatic downloads for noisy WhatsApp groups.
-- [ ] **B13. Marathi and a share card** (Fri 1 to Sat 2). The card opens the share sheet. It is never saved to the gallery by itself. Gujarati, Bengali, Tamil and Telugu only if everything else is finished, and marked for a native speaker to check.
+- [x] **B13. Marathi and a share card** (Fri 1 to Sat 2). The card opens the share sheet. It is never saved to the gallery by itself. Gujarati, Bengali, Tamil and Telugu only if everything else is finished, and marked for a native speaker to check.
 
 ## Finish
 
@@ -54,6 +54,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec: B7 finished. Settings has language, text size, Pro and restore, how it works, licences, version and erasing the app's data. Choices are kept after a restart. Reminders come with B12, and a contact line when the support address works.
 - 25 Dec: B9 finished. Ticks, moves and problems can be felt, pictures and notes arrive softly, and nothing found, some photos only and errors have calm screens. Dark mode is in the picture tests. Still to try on a real phone: how the vibrations feel, how smooth the movement is, and the first moment after opening the app in dark mode.
 - 25 Dec, B11: "Take a look" can be gone through one image at a time, left for the bin and right to keep, with undo and with buttons that do the same. Not yet swiped on a real phone: try how far a swipe has to go, Android's own back swipe from the screen's edge, and TalkBack or VoiceOver.
+- 25 Dec, B13: the app speaks Marathi, and Done offers a card with the number of images cleared, which opens the phone's share sheet. Still open: a native speaker has to read the Marathi (`apps/app/lib/l10n/app_mr.arb`), the share sheet has not been tried on a real phone, and the website's privacy page needs a line about the card in B15. Gujarati, Bengali, Tamil and Telugu are not started.
 - 25 Dec: B10. The store pack is in `store/`, made by one script. Nothing goes to a store until the list "Check first" in `store/README.md` is done. Run the script again after the new icon and after the last change to a screen.
 - 25 Dec: the icon changed to the wooden camera that washes, in `brand/icons` and in the app. The store pictures were made again with it.
 - 25 Dec: B12 finished on pretend reminders. Settings has a switch for festival reminders, a part of Pro, and "Stop it at the source", a guide to two WhatsApp settings for the phone it runs on. No real notice is shown before B8. Still to check on real phones: WhatsApp's menu names, because its help pages could not be opened from the cloud, and above all the Hindi ones. When real reminders join, the website's privacy page and the store forms must mention the daily check.

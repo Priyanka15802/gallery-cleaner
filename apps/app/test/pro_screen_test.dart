@@ -43,7 +43,11 @@ Future<void> tap(WidgetTester tester, String label) async {
 }
 
 void main() {
-  for (final locale in const <Locale>[Locale('en'), Locale('hi')]) {
+  for (final locale in const <Locale>[
+    Locale('en'),
+    Locale('hi'),
+    Locale('mr'),
+  ]) {
     testWidgets('buy, at twice the text size, in $locale', (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;

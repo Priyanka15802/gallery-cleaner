@@ -212,17 +212,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       children: <Widget>[
                         _Choice<String>('', text.settingsPhoneLanguage),
-                        // Each language is always written in its own script.
-                        const _Choice<String>(
-                          'en',
-                          'English',
-                          spoken: Locale('en'),
-                        ),
-                        const _Choice<String>(
-                          'hi',
-                          'हिन्दी',
-                          spoken: Locale('hi'),
-                        ),
+                        for (final MapEntry(key: code, value: name)
+                            in languages.entries)
+                          _Choice<String>(code, name, spoken: Locale(code)),
                       ],
                     ),
                   ),

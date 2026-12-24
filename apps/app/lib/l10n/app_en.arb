@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "otherLanguage": "हिन्दी",
   "welcomeLine": "Your gallery is full of forwards. Let's clear them out.",
   "welcomeButton": "Start",
   "permissionTitle": "Let the app see your photos",
@@ -409,5 +408,26 @@
   "eraseNow": "Erase",
   "eraseDone": "This app's data is erased.",
   "eraseFailed": "The app could not erase everything. Please try again.",
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "shareOffer": "Share a card",
+  "shareTitle": "Your card",
+  "shareWhat": "It shows only this number and none of your photos. We do not save it to your gallery.",
+  "shareLine": "{count, plural, =1{image cleared out of my gallery} other{images cleared out of my gallery}}",
+  "@shareLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSpoken": "Card: {words}",
+  "@shareSpoken": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "shareNow": "Share",
+  "shareFailed": "The card could not be shared."
 }
