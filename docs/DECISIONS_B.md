@@ -24,8 +24,6 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec 2026, B5: check before release that text reading adds no reporting. Google's ML Kit sends usage figures to Google where it has internet, so on iPhone it would make the privacy page untrue. Source: developers.google.com/ml-kit/android-data-disclosure and ios-data-disclosure.
 - 25 Dec 2026, B5: for a lawyer: who is responsible and the complaints contact (Privacy), the limit on our responsibility, refunds, and which law applies (Terms).
 - 25 Dec 2026, B5: the website serves Anek Latin and Anek Devanagari itself, from the Fontsource packages 5.3.1, SIL Open Font License. Undo: delete `public/fonts` and the two font rules.
-- 25 Dec: "Allow all photos" opens the phone's settings, because the contract has no call that shows the photo picker again. Undo: change `permission_screen.dart` and `shelves_screen.dart`.
-- 25 Dec: While a scan runs, shelves keep their place and new ones come below, so none moves away under a finger. At the end the largest is first, and "Kept safe" is always last. Undo: `_inOrder` in `scan_controller.dart`.
 - 25 Dec, B3: `shared_preferences` 2.5.6 (BSD-3, 5 Oct 2026, by the Flutter team) for the few things the app remembers: the images in the bin, and that the Pro card was shown. Undo: replace `SavedNotes` in `phone_notes.dart`.
 - 25 Dec, B3: "Tick our picks" ticks only what may be ticked in advance. A guarded, devotional or unsure image always needs its own tap. Undo: `tickPicks` in `review_controller.dart`.
 - 25 Dec, B3: The bin shows its pictures only when the app's list and the phone's count agree, because another app may have brought some back. Otherwise it shows the count and "Bring all back". Undo: `showImages` in `bin_panel.dart`.
