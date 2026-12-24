@@ -4,7 +4,7 @@ You own `apps/app`, `packages/ui_kit`, `store`, `brand`, and everything in the w
 
 Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must have" comes before everything else. You never wait for Track A: until task B8, every screen runs on `FakeEngine` and `FakeStore`.
 
-**The icon is chosen:** the washing line. The owner picked it on 25 December, and its files are in `brand/icons`. Use it everywhere.
+**The icon is chosen:** the wooden camera that washes. The owner picked it on 25 December in place of the washing line, and its files are in `brand/icons`. Use it everywhere.
 
 ## Must have
 
@@ -53,3 +53,4 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec, B4: every main screen is opened by tests in English and Hindi, at normal and double text size, down to 320 pixels wide, and checked for cut words, small buttons, weak contrast and missing spoken labels. Pictures are in `apps/app/test/pictures`. A new screen goes into `apps/app/test/support/visit.dart`. Not yet tried with TalkBack or VoiceOver on a real phone, and the Hindi has not been read by a native speaker.
 - 25 Dec: B7 finished. Settings has language, text size, Pro and restore, how it works, licences, version and erasing the app's data. Choices are kept after a restart. Reminders come with B12, and a contact line when the support address works.
 - 25 Dec: B9 finished. Ticks, moves and problems can be felt, pictures and notes arrive softly, and nothing found, some photos only and errors have calm screens. Dark mode is in the picture tests. Still to try on a real phone: how the vibrations feel, how smooth the movement is, and the first moment after opening the app in dark mode.
+- 25 Dec: the icon changed to the wooden camera that washes, in `brand/icons` and in the app. After this merges, run `bash store/make.sh` so that the store pictures use it.
