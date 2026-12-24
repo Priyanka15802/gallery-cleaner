@@ -52,6 +52,12 @@ load() {
   exit 1
 }
 
+# Runs one test. The next one still runs if it fails.
+failed=0
+run_test() {
+  (cd apps/engine_lab && flutter test "integration_test/$1.dart" -d emulator-5554) || failed=1
+}
+
 adb logcat -G 16M
 adb logcat -c
 press_buttons &
@@ -70,7 +76,7 @@ trap finish EXIT
 
 drawn="$(($(wc -l <testdata/labels.csv) - 1))"
 load testdata/gallery "$drawn"
-(cd apps/engine_lab && flutter test integration_test/bin_test.dart -d emulator-5554)
+run_test bin_test
 
 python3 - <<'PY'
 import pathlib, struct, zlib
@@ -87,4 +93,5 @@ for i in range(2100):
         + chunk(b"IDAT", pixel) + chunk(b"IEND", b""))
 PY
 load out/many 2100
-(cd apps/engine_lab && flutter test integration_test/bin_many_test.dart -d emulator-5554)
+run_test bin_many_test
+exit "$failed"
