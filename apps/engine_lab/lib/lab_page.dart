@@ -98,6 +98,18 @@ class _LabPageState extends State<LabPage> {
     bodyWithoutCount: 'New images may have come in. Have a look?',
   );
 
+  /// Shows the largest ones, and puts the ticked ones in the ids field.
+  Future<Object?> _videos(RealEngine engine) async {
+    final found = await engine.videos();
+    if (mounted) {
+      _ids.text = found
+          .where((f) => f.tickedInAdvance)
+          .map((f) => f.item.id)
+          .join(', ');
+    }
+    return found;
+  }
+
   /// Shows that many images survive the trip to the bin and back.
   Stream<Object?> _thereAndBack(RealEngine engine) async* {
     final clock = Stopwatch()..start();
@@ -135,6 +147,11 @@ class _LabPageState extends State<LabPage> {
         'move $_many and bring back': (name) =>
             _watch(name, _thereAndBack(real)),
         'restoreAll': (name) => _run(name, real.restoreAll),
+        'videoAccess': (name) => _run(name, real.videoAccess),
+        'requestVideoAccess': (name) => _run(name, real.requestVideoAccess),
+        'scanVideos': (name) => _watch(name, real.scanVideos()),
+        'videoSummary': (name) => _run(name, real.videoSummary),
+        'videos': (name) => _run(name, () => _videos(real)),
       },
       'access': (name) => _run(name, engine.access),
       'requestAccess': (name) => _run(name, engine.requestAccess),

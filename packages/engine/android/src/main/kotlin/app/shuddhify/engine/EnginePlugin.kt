@@ -19,6 +19,7 @@ class EnginePlugin :
     private lateinit var context: Context
     private lateinit var safetyReader: SafetyReader
     private lateinit var permission: PhotoPermission
+    private lateinit var videoPermission: PhotoPermission
     private lateinit var gallery: Gallery
     private lateinit var reminders: Reminders
     private lateinit var bin: Bin
@@ -29,6 +30,7 @@ class EnginePlugin :
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         permission = PhotoPermission(context)
+        videoPermission = PhotoPermission(context, forVideos = true)
         gallery = Gallery(context.contentResolver)
         bin = Bin(context.contentResolver)
         PhoneApi.setUp(binding.binaryMessenger, this)
@@ -37,6 +39,10 @@ class EnginePlugin :
         reminders = Reminders(context)
         ReminderPhoneApi.setUp(binding.binaryMessenger, reminders)
         BinApi.setUp(binding.binaryMessenger, bin)
+        VideoPhoneApi.setUp(
+            binding.binaryMessenger,
+            Videos(context.contentResolver, videoPermission, background),
+        )
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -44,11 +50,13 @@ class EnginePlugin :
         SafetyApi.setUp(binding.binaryMessenger, null)
         ReminderPhoneApi.setUp(binding.binaryMessenger, null)
         BinApi.setUp(binding.binaryMessenger, null)
+        VideoPhoneApi.setUp(binding.binaryMessenger, null)
         safetyReader.close()
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         permission.attach(binding)
+        videoPermission.attach(binding)
         reminders.attach(binding)
         bin.attach(binding)
     }
@@ -62,6 +70,7 @@ class EnginePlugin :
 
     private fun detach(nobodyWillAnswer: Boolean) {
         permission.detach(nobodyWillAnswer)
+        videoPermission.detach(nobodyWillAnswer)
         reminders.detach(nobodyWillAnswer)
         bin.detach(nobodyWillAnswer)
     }
