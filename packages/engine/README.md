@@ -8,6 +8,7 @@ The real `EngineApi` from `packages/contracts`. Decisions live in Dart, with tes
 | `lib/src/<part>/` | One folder per part, such as `repeats`. Pure Dart, tested in `test/<part>/` with `flutter_test`. |
 | `lib/src/gallery/` | Photo permission, listing in pages, and where an image came from. |
 | `lib/src/scan/` | The scan: its stages, and the database that remembers them. |
+| `lib/src/iphone/` | The iPhone's own gallery, image reader and bin, behind the same interfaces. |
 | `assets/rules/` | Words, festivals and festival dates, as data. `tool/make_festival_dates.py` writes the dates and checks each one against a second source. |
 | `pigeon/messages.dart` | What Dart may ask of the phone. |
 | `android/`, `ios/` | The phone's side of the bridge. |
@@ -29,7 +30,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 
 ## Guards
 
-`SafetyReader().read(uri)` asks the phone for favourites, faces, camera details and a small preview. Turn a good answer into facts for the rules with `SafetyFacts.fromPhone(row, keptByPerson: ...)`. Null means the image is gone or could not be looked at. The same preview can go into `ImageFingerprint.fromRgba`, so that an image is opened once. On iPhone nobody answers yet (A10).
+`SafetyReader().read(uri)` asks the phone for favourites, faces, camera details and a small preview. Turn a good answer into facts for the rules with `SafetyFacts.fromPhone(row, keptByPerson: ...)`. Null means the image is gone or could not be looked at. The same preview can go into `ImageFingerprint.fromRgba`, so that an image is opened once. The iPhone answers through `IphoneApi.read` instead.
 
 `DecisionRules` decides what these facts mean. A face is a guard unless everything says it is on a card: the words are a greeting, a festival, a quote or faith, there are at most two faces, each is small, the image is smooth, and no camera details are in the file.
 
@@ -47,3 +48,15 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - A photo from the camera folder is never opened. It is always kept safe.
 
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
+
+`tool/iphone_on_simulator.sh` runs the scan and the bin on the same gallery in an iPhone simulator. The `iphone-engine` workflow does this on GitHub.
+
+## The iPhone
+
+`RealEngine` picks `IphoneGallery`, `IphoneImages` and `IphoneBin` when it runs on an iPhone. They share one bridge file, `pigeon/iphone_messages.dart`, because the photo library differs from Android's: ids are text, there are albums and no folders, and an original may be only in iCloud.
+
+- Nothing is ever downloaded. If the original is not on the phone, the smaller copy that is there gets read. Then the size, equal files and camera details stay unknown.
+- An image counts as WhatsApp's only if it is in WhatsApp's album.
+- Before iOS 27 the phone does not say how large a file is. The scan counts it when it opens the image, so equal files are found at the end and not at the start.
+- Apple's Vision reads no Hindi. `SafetyFacts.hasUnreadWords` says that there is writing that could not be read, and such an image is never ticked.
+- An app that uses the engine needs `NSPhotoLibraryUsageDescription` in its `Info.plist`, or the iPhone closes it at the permission question.
