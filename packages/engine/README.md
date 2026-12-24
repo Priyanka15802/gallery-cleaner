@@ -6,6 +6,7 @@ The real `EngineApi` from `packages/contracts`. Decisions live in Dart, with tes
 | --- | --- |
 | `lib/engine.dart` | The public face. Exports `RealEngine` only. |
 | `lib/src/<part>/` | One folder per part, such as `repeats`. Pure Dart, tested in `test/<part>/` with `flutter_test`. |
+| `lib/src/gallery/` | Photo permission, listing in pages, and where an image came from. |
 | `pigeon/messages.dart` | What Dart may ask of the phone. |
 | `android/`, `ios/` | The phone's side of the bridge. |
 

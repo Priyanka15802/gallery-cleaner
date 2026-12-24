@@ -227,11 +227,147 @@ struct DeviceInfo: Hashable, CustomStringConvertible {
   }
 }
 
+/// What the phone says about photo permission. Dart turns it into an answer.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PermissionFacts: Hashable, CustomStringConvertible {
+  /// The app may read every photo.
+  var all: Bool
+  /// The app may read the photos the person picked.
+  var selected: Bool
+  /// The system's question has been answered or closed at least once.
+  var asked: Bool
+  /// The person has said no since the app last had access.
+  var refused: Bool
+  /// The system will ask again after a refusal. Null when no screen is open,
+  /// because only a screen can find out.
+  var wouldExplain: Bool? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PermissionFacts? {
+    let all = pigeonVar_list[0] as! Bool
+    let selected = pigeonVar_list[1] as! Bool
+    let asked = pigeonVar_list[2] as! Bool
+    let refused = pigeonVar_list[3] as! Bool
+    let wouldExplain: Bool? = nilOrValue(pigeonVar_list[4])
+
+    return PermissionFacts(
+      all: all,
+      selected: selected,
+      asked: asked,
+      refused: refused,
+      wouldExplain: wouldExplain
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      all,
+      selected,
+      asked,
+      refused,
+      wouldExplain,
+    ]
+  }
+  static func == (lhs: PermissionFacts, rhs: PermissionFacts) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.all, rhs.all) && MessagesPigeonInternal.deepEquals(lhs.selected, rhs.selected) && MessagesPigeonInternal.deepEquals(lhs.asked, rhs.asked) && MessagesPigeonInternal.deepEquals(lhs.refused, rhs.refused) && MessagesPigeonInternal.deepEquals(lhs.wouldExplain, rhs.wouldExplain)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PermissionFacts")
+    MessagesPigeonInternal.deepHash(value: all, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: selected, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: asked, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: refused, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: wouldExplain, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "PermissionFacts(all: \(String(describing: all)), selected: \(String(describing: selected)), asked: \(String(describing: asked)), refused: \(String(describing: refused)), wouldExplain: \(String(describing: wouldExplain)))"
+  }
+}
+
+/// One image as the gallery lists it.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct GalleryRow: Hashable, CustomStringConvertible {
+  var id: Int64
+  /// Relative to the storage it is on, for example `DCIM/Camera/`.
+  var folder: String
+  var name: String
+  /// Zero, like the width and height, when the gallery does not know.
+  var bytes: Int64
+  var width: Int64
+  var height: Int64
+  var addedAtSeconds: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> GalleryRow? {
+    let id = pigeonVar_list[0] as! Int64
+    let folder = pigeonVar_list[1] as! String
+    let name = pigeonVar_list[2] as! String
+    let bytes = pigeonVar_list[3] as! Int64
+    let width = pigeonVar_list[4] as! Int64
+    let height = pigeonVar_list[5] as! Int64
+    let addedAtSeconds = pigeonVar_list[6] as! Int64
+
+    return GalleryRow(
+      id: id,
+      folder: folder,
+      name: name,
+      bytes: bytes,
+      width: width,
+      height: height,
+      addedAtSeconds: addedAtSeconds
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      folder,
+      name,
+      bytes,
+      width,
+      height,
+      addedAtSeconds,
+    ]
+  }
+  static func == (lhs: GalleryRow, rhs: GalleryRow) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && MessagesPigeonInternal.deepEquals(lhs.folder, rhs.folder) && MessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && MessagesPigeonInternal.deepEquals(lhs.bytes, rhs.bytes) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.addedAtSeconds, rhs.addedAtSeconds)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("GalleryRow")
+    MessagesPigeonInternal.deepHash(value: id, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: folder, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: name, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: bytes, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: width, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: height, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: addedAtSeconds, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "GalleryRow(id: \(String(describing: id)), folder: \(String(describing: folder)), name: \(String(describing: name)), bytes: \(String(describing: bytes)), width: \(String(describing: width)), height: \(String(describing: height)), addedAtSeconds: \(String(describing: addedAtSeconds)))"
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
     case 129:
       return DeviceInfo.fromList(self.readValue() as! [Any?])
+    case 130:
+      return PermissionFacts.fromList(self.readValue() as! [Any?])
+    case 131:
+      return GalleryRow.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -242,6 +378,12 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
     if let value = value as? DeviceInfo {
       super.writeByte(129)
+      super.writeValue(value.toList())
+    } else if let value = value as? PermissionFacts {
+      super.writeByte(130)
+      super.writeValue(value.toList())
+    } else if let value = value as? GalleryRow {
+      super.writeByte(131)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -263,11 +405,20 @@ class MessagesPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendable {
   static let shared = MessagesPigeonCodec(readerWriter: MessagesPigeonCodecReaderWriter())
 }
 
+
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol PhoneApi {
   func deviceInfo() throws -> DeviceInfo
   /// Opens this app's page in the system settings.
   func openSystemSettings() throws
+  func permissionFacts() throws -> PermissionFacts
+  /// Shows the system's question if it still can, then says how things stand.
+  func requestPermission() async throws -> PermissionFacts
+  /// Up to [limit] images with an id below [beforeId], highest id first.
+  /// Ids only go up, so images that arrive or leave meanwhile shift nothing.
+  func listImages(beforeId: Int64?, limit: Int64) async throws -> [GalleryRow]
+  /// JPEG, or PNG when it is see-through. Null when it cannot be read.
+  func thumbnail(id: Int64, size: Int64) async throws -> FlutterStandardTypedData?
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -302,6 +453,74 @@ class PhoneApiSetup {
       }
     } else {
       openSystemSettingsChannel.setMessageHandler(nil)
+    }
+    let permissionFactsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.PhoneApi.permissionFacts\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      permissionFactsChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.permissionFacts()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      permissionFactsChannel.setMessageHandler(nil)
+    }
+    /// Shows the system's question if it still can, then says how things stand.
+    let requestPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.PhoneApi.requestPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      requestPermissionChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.requestPermission()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      requestPermissionChannel.setMessageHandler(nil)
+    }
+    /// Up to [limit] images with an id below [beforeId], highest id first.
+    /// Ids only go up, so images that arrive or leave meanwhile shift nothing.
+    let listImagesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.PhoneApi.listImages\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      listImagesChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let beforeIdArg: Int64? = nilOrValue(args[0])
+        let limitArg = args[1] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.listImages(beforeId: beforeIdArg, limit: limitArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      listImagesChannel.setMessageHandler(nil)
+    }
+    /// JPEG, or PNG when it is see-through. Null when it cannot be read.
+    let thumbnailChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.PhoneApi.thumbnail\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      thumbnailChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! Int64
+        let sizeArg = args[1] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.thumbnail(id: idArg, size: sizeArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      thumbnailChannel.setMessageHandler(nil)
     }
   }
 }

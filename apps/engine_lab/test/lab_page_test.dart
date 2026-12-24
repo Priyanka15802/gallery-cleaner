@@ -1,5 +1,6 @@
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
+import 'package:engine_lab/describe.dart';
 import 'package:engine_lab/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,17 @@ void main() {
     ]) {
       expect(find.widgetWithText(FilledButton, call), findsOneWidget);
     }
+  });
+
+  testWidgets('images by source, with a button and in plain lines', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.widgetWithText(FilledButton, 'countBySource'), findsOneWidget);
+    expect(
+      describe({MediaSource.camera: 2, MediaSource.whatsapp: 40}),
+      '42 images\nwhatsapp: 40\ncamera: 2',
+    );
   });
 
   testWidgets('a call that is not built says which task brings it', (
