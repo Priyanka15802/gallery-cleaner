@@ -10,7 +10,7 @@ Work from the top. The dates are targets. "Must have" comes before everything el
   *Done when:* that pull request was checked and merged by itself.
 - [x] **A1. Skeleton** (Fri 25, night). `packages/engine` is a Flutter plugin, Kotlin and Swift behind a Pigeon bridge, with `RealEngine implements EngineApi`. `apps/engine_lab` is a plain test app with one button per engine call that shows results and timings. Sign its Android builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones.
   *Done when:* the nightly build produces `engine_lab` for Android and for the iPhone simulator.
-- [ ] **A2. Read the Android gallery** (Fri 25, morning). MediaStore in pages. All five `PhotoAccess` answers, including "selected photos only" on Android 14 and later. Work out the source from the folder and file name: `Android/media/com.whatsapp/`, `Android/media/com.whatsapp.w4b/`, the older `WhatsApp/Media/`, `IMG-20261223-WA0001.jpg` names, Telegram, Instagram, Screenshots, `DCIM/Camera`.
+- [x] **A2. Read the Android gallery** (Fri 25, morning). MediaStore in pages. All five `PhotoAccess` answers, including "selected photos only" on Android 14 and later. Work out the source from the folder and file name: `Android/media/com.whatsapp/`, `Android/media/com.whatsapp.w4b/`, the older `WhatsApp/Media/`, `IMG-20261223-WA0001.jpg` names, Telegram, Instagram, Screenshots, `DCIM/Camera`.
   *Done when:* at least 30 real-looking paths are covered by tests, and the lab app counts images by source.
 - [ ] **A3. Find repeats** (Fri 25, morning). Same size first, then the same content. Then near-copies with a 64-bit difference hash that we write ourselves, made from the small preview. Keep the largest copy, and the oldest if they tie. Never group photos taken with the camera.
   *Done when:* 10,000 hashes are grouped in under 2 seconds in a Dart test, and resized or re-compressed copies in the tests are caught.
@@ -49,3 +49,4 @@ Work from the top. The dates are targets. "Must have" comes before everything el
 - 25 Dec: A0. The contract passes its checks on GitHub, and this pull request merged by itself.
 - 25 Dec: A5. `testdata/make_gallery.py` draws the same 826 images every time, and `testdata/labels.csv` says what each one is. Different bills look like copies when small, so A3 needs care there.
 - 25 Dec: A1. The engine package has its bridge to Kotlin and Swift, and `engine_lab` has a button for every engine call. Calls that are not built yet name the task that brings them.
+- 25 Dec: A2. The engine asks for photo permission, lists Android images in pages and names where each came from. Compiled and tested without a phone; press `requestAccess` and `countBySource` in the lab app on a real one.

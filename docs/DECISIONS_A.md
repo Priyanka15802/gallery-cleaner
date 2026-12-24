@@ -10,3 +10,8 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: `pigeon` 31.1.0 (BSD-3-Clause, released 18 Dec 2026), only while developing: it writes the Dart, Kotlin and Swift sides of the bridge from one file, so they cannot disagree.
 - 25 Dec: `material_ui` 1.14.0 (BSD-3-Clause, released 14 Dec 2026), only in `engine_lab`: Flutter 3.50's own app template takes its Material widgets from there.
 - 25 Dec: `RealEngine` has one call outside the contract, `describePhone()`, because timings in the lab app and `docs/BENCH.md` mean little without the phone's model. To undo, delete it and its button.
+- 25 Dec: `kotlinx-coroutines-android` 1.11.0 (Apache-2.0, released 7 May 2026): the code Pigeon 31 writes for slow calls needs it.
+- 25 Dec: An app's own folder decides the source first, then a WhatsApp file name, then screenshots, camera and downloads. So `IMG-20261223-WA0001.jpg` counts as WhatsApp even inside `DCIM/Camera`, because cameras never use that name. To undo, reorder `mediaSourceOf`.
+- 25 Dec: Two empty marker files outside the phone's backup remember that the photo question was asked and refused, because Android does not say so itself. `wipeAppData()` (A8) should leave them, or a blocked app looks like one that was only refused.
+- 25 Dec: We ask for images only. Videos need `READ_MEDIA_VIDEO`, which arrives with A14.
+- 25 Dec: `RealEngine.countBySource()` is outside the contract, for the lab app only. To undo, delete it and its button.
