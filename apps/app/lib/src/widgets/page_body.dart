@@ -12,10 +12,11 @@ class PageBody extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     child: CustomScrollView(
       slivers: <Widget>[
-        SliverPadding(
-          padding: const EdgeInsets.all(24),
-          sliver: SliverFillRemaining(
-            hasScrollBody: false,
+        // The padding is inside, because around it the lower edge is lost.
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[

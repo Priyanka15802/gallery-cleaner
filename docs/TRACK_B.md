@@ -13,7 +13,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - [x] **B1. The look** (Fri 25, night). `packages/ui_kit`: colour, type, spacing, shape and motion as named values, in light and dark, then buttons, tiles, sheets and progress. Type: the Anek family, one design that covers English and nine Indian scripts, under a free licence. Offer three app icons as SVG on one preview page: (1) the letter शु as one bold, simple shape; (2) a stack of photos fading away behind one clear photo; (3) a photo tile with one swipe wiped clean across it.
   Limits: no broom, no sparkle, no purple or indigo gradient, no religious sign, and no saffron-with-green pair, which reads as politics. No tick on a card and no dark-with-gold colours, because another photo app called Shuddhi uses them. Text contrast of at least 4.5 to 1. The icon must be clear at 48 pixels beside WhatsApp and Gmail.
   *Done when:* the three icons are ready for the owner to choose at 10 am on Friday 25 December. Put them on a page in the website repository at `public/preview/icons.html`, so the owner can open it on a phone. If the owner has not chosen by 2 pm, carry on with (3). The choice can change until Thursday 31 December.
-- [ ] **B2. Welcome, permission, scan, reveal** (Fri 25, morning). Follow PRODUCT.md. Shelves appear while the scan runs. All five permission answers have a clear next step.
+- [x] **B2. Welcome, permission, scan, reveal** (Fri 25, morning). Follow PRODUCT.md. Shelves appear while the scan runs. All five permission answers have a clear next step.
   *Done when:* tests cover every permission answer and a scan that is cancelled and continued.
 - [ ] **B3. Review, confirm, done, bin** (Fri 25, afternoon, to Sat 26). A smooth grid for 10,000 items, a bar with count and size, hold to enlarge, "Why is this here?" in plain words. The iPhone versions of Done and Bin show steps instead of buttons.
   *Done when:* tests show that nothing says "freed" before the bin is emptied, and that guarded, devotional and unsure items start unticked.
@@ -45,4 +45,5 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 - 25 Dec: B1 finished. `packages/ui_kit` has the colours, type, measures, motion and widgets. The owner chose the washing line icon. Its final files are in `brand/icons`.
 - 25 Dec: B0. The app walks from Welcome to Done on the pretend engine, in English and Hindi. Simple versions of every screen are there for B2, B3, B6 and B7 to finish.
+- 25 Dec: B2 finished. Welcome, permission, scan and reveal use the new look. Each of the five permission answers has its own words and buttons, and a change made in the phone's settings is noticed on return.
 - 25 Dec, B5: the website is published, six pages in English and Hindi. Still open: the owner's name and email, the app icon, Track C's text (C4), a lawyer's look at Privacy and Terms, and the last check in B15.
