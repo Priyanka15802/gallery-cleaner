@@ -118,6 +118,7 @@ class PhotoReading {
     required this.faces,
     required this.lines,
     required this.textAreas,
+    required this.hindiLines,
     required this.labels,
     required this.previewWidth,
     required this.previewHeight,
@@ -134,6 +135,11 @@ class PhotoReading {
 
   /// Where there is writing, also in scripts that cannot be read.
   final List<FoundBox> textAreas;
+
+  /// Each of [textAreas] and [lines], read once more by a model that knows
+  /// Devanagari. Where nothing was read, there is no line. Null when the
+  /// model could not run.
+  final List<ReadLine>? hindiLines;
   final List<ImageLabel> labels;
 
   /// A small copy without see-through parts, the right way up.

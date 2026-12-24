@@ -60,17 +60,20 @@ final class PhotoReader {
     // never stand for "nobody looked".
     try VNImageRequestHandler(cgImage: image.picture).perform(requests)
 
+    let boxes = (areas.results ?? []).map { box($0.boundingBox) }
+    let lines = (words.results ?? []).compactMap { line in
+      line.topCandidates(1).first.map {
+        ReadLine(text: $0.string, confidence: Double($0.confidence), box: box(line.boundingBox))
+      }
+    }
+
     return PhotoReading(
       isFavourite: isFavourite,
       file: file.map { details($0, source) },
       faces: (faces.results ?? []).map { box($0.boundingBox) },
-      lines: (words.results ?? []).compactMap { line in
-        line.topCandidates(1).first.map {
-          ReadLine(
-            text: $0.string, confidence: Double($0.confidence), box: box(line.boundingBox))
-        }
-      },
-      textAreas: (areas.results ?? []).map { box($0.boundingBox) },
+      lines: lines,
+      textAreas: boxes,
+      hindiLines: hindi(image.picture, boxes + lines.map(\.box)),
       labels: (labels.results ?? []).filter { $0.confidence >= 0.1 }.map {
         ImageLabel(name: $0.identifier, confidence: Double($0.confidence))
       },
@@ -95,6 +98,23 @@ final class PhotoReader {
       if let processor { request.setComputeDevice(processor, for: .main) }
     }
   #endif
+
+  /// Nil when the model cannot run. Then the rest of the reading still counts.
+  private static func hindi(_ picture: CGImage, _ boxes: [FoundBox]) -> [ReadLine]? {
+    do {
+      return try boxes.compactMap { box in
+        let place = CGRect(
+          x: box.left * Double(picture.width), y: box.top * Double(picture.height),
+          width: (box.right - box.left) * Double(picture.width),
+          height: (box.bottom - box.top) * Double(picture.height))
+        let (text, confidence) = try HindiReader.shared.read(picture, place)
+        return text.isEmpty ? nil : ReadLine(text: text, confidence: confidence, box: box)
+      }
+    } catch {
+      NSLog("The Hindi reader failed: \(error)")
+      return nil
+    }
+  }
 
   /// Reduces while decoding, so that a large photo never fills the memory.
   private static func decode(_ source: CGImageSource, side: Int) -> CGImage? {

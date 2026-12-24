@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -46,8 +46,9 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -96,34 +97,25 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
 /// An album the person or an app made, such as WhatsApp's.
 class AlbumRow {
-  AlbumRow({
-    required this.id,
-    required this.title,
-  });
+  AlbumRow({required this.id, required this.title});
 
   String id;
 
   String title;
 
   List<Object?> _toList() {
-    return <Object?>[
-      id,
-      title,
-    ];
+    return <Object?>[id, title];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AlbumRow decode(Object result) {
     result as List<Object?>;
-    return AlbumRow(
-      id: result[0]! as String,
-      title: result[1]! as String,
-    );
+    return AlbumRow(id: result[0]! as String, title: result[1]! as String);
   }
 
   @override
@@ -204,7 +196,8 @@ class PhotoRow {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PhotoRow decode(Object result) {
     result as List<Object?>;
@@ -231,7 +224,16 @@ class PhotoRow {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(id, other.id) && _deepEquals(name, other.name) && _deepEquals(bytes, other.bytes) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(takenAtSeconds, other.takenAtSeconds) && _deepEquals(changedAtSeconds, other.changedAtSeconds) && _deepEquals(isFavourite, other.isFavourite) && _deepEquals(isScreenshot, other.isScreenshot) && _deepEquals(hasCameraExtras, other.hasCameraExtras);
+    return _deepEquals(id, other.id) &&
+        _deepEquals(name, other.name) &&
+        _deepEquals(bytes, other.bytes) &&
+        _deepEquals(width, other.width) &&
+        _deepEquals(height, other.height) &&
+        _deepEquals(takenAtSeconds, other.takenAtSeconds) &&
+        _deepEquals(changedAtSeconds, other.changedAtSeconds) &&
+        _deepEquals(isFavourite, other.isFavourite) &&
+        _deepEquals(isScreenshot, other.isScreenshot) &&
+        _deepEquals(hasCameraExtras, other.hasCameraExtras);
   }
 
   @override
@@ -262,16 +264,12 @@ class FoundBox {
   double bottom;
 
   List<Object?> _toList() {
-    return <Object?>[
-      left,
-      top,
-      right,
-      bottom,
-    ];
+    return <Object?>[left, top, right, bottom];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static FoundBox decode(Object result) {
     result as List<Object?>;
@@ -292,7 +290,10 @@ class FoundBox {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(left, other.left) && _deepEquals(top, other.top) && _deepEquals(right, other.right) && _deepEquals(bottom, other.bottom);
+    return _deepEquals(left, other.left) &&
+        _deepEquals(top, other.top) &&
+        _deepEquals(right, other.right) &&
+        _deepEquals(bottom, other.bottom);
   }
 
   @override
@@ -307,11 +308,7 @@ class FoundBox {
 
 /// One line that was read. [confidence] runs from 0 to 1.
 class ReadLine {
-  ReadLine({
-    required this.text,
-    required this.confidence,
-    required this.box,
-  });
+  ReadLine({required this.text, required this.confidence, required this.box});
 
   String text;
 
@@ -320,15 +317,12 @@ class ReadLine {
   FoundBox box;
 
   List<Object?> _toList() {
-    return <Object?>[
-      text,
-      confidence,
-      box,
-    ];
+    return <Object?>[text, confidence, box];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static ReadLine decode(Object result) {
     result as List<Object?>;
@@ -348,7 +342,9 @@ class ReadLine {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(text, other.text) && _deepEquals(confidence, other.confidence) && _deepEquals(box, other.box);
+    return _deepEquals(text, other.text) &&
+        _deepEquals(confidence, other.confidence) &&
+        _deepEquals(box, other.box);
   }
 
   @override
@@ -363,24 +359,19 @@ class ReadLine {
 
 /// What the image shows, in Apple's words, such as `document`.
 class ImageLabel {
-  ImageLabel({
-    required this.name,
-    required this.confidence,
-  });
+  ImageLabel({required this.name, required this.confidence});
 
   String name;
 
   double confidence;
 
   List<Object?> _toList() {
-    return <Object?>[
-      name,
-      confidence,
-    ];
+    return <Object?>[name, confidence];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static ImageLabel decode(Object result) {
     result as List<Object?>;
@@ -399,7 +390,8 @@ class ImageLabel {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(name, other.name) && _deepEquals(confidence, other.confidence);
+    return _deepEquals(name, other.name) &&
+        _deepEquals(confidence, other.confidence);
   }
 
   @override
@@ -435,17 +427,12 @@ class PhotoFile {
   bool hasExposure;
 
   List<Object?> _toList() {
-    return <Object?>[
-      bytes,
-      contentKey,
-      cameraMake,
-      cameraModel,
-      hasExposure,
-    ];
+    return <Object?>[bytes, contentKey, cameraMake, cameraModel, hasExposure];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PhotoFile decode(Object result) {
     result as List<Object?>;
@@ -467,7 +454,11 @@ class PhotoFile {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(bytes, other.bytes) && _deepEquals(contentKey, other.contentKey) && _deepEquals(cameraMake, other.cameraMake) && _deepEquals(cameraModel, other.cameraModel) && _deepEquals(hasExposure, other.hasExposure);
+    return _deepEquals(bytes, other.bytes) &&
+        _deepEquals(contentKey, other.contentKey) &&
+        _deepEquals(cameraMake, other.cameraMake) &&
+        _deepEquals(cameraModel, other.cameraModel) &&
+        _deepEquals(hasExposure, other.hasExposure);
   }
 
   @override
@@ -488,6 +479,7 @@ class PhotoReading {
     required this.faces,
     required this.lines,
     required this.textAreas,
+    this.hindiLines,
     required this.labels,
     required this.previewWidth,
     required this.previewHeight,
@@ -507,6 +499,11 @@ class PhotoReading {
   /// Where there is writing, also in scripts that cannot be read.
   List<FoundBox> textAreas;
 
+  /// Each of [textAreas] and [lines], read once more by a model that knows
+  /// Devanagari. Where nothing was read, there is no line. Null when the
+  /// model could not run.
+  List<ReadLine>? hindiLines;
+
   List<ImageLabel> labels;
 
   /// A small copy without see-through parts, the right way up.
@@ -523,6 +520,7 @@ class PhotoReading {
       faces,
       lines,
       textAreas,
+      hindiLines,
       labels,
       previewWidth,
       previewHeight,
@@ -531,7 +529,8 @@ class PhotoReading {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PhotoReading decode(Object result) {
     result as List<Object?>;
@@ -541,10 +540,11 @@ class PhotoReading {
       faces: (result[2]! as List<Object?>).cast<FoundBox>(),
       lines: (result[3]! as List<Object?>).cast<ReadLine>(),
       textAreas: (result[4]! as List<Object?>).cast<FoundBox>(),
-      labels: (result[5]! as List<Object?>).cast<ImageLabel>(),
-      previewWidth: result[6]! as int,
-      previewHeight: result[7]! as int,
-      previewRgba: result[8]! as Uint8List,
+      hindiLines: (result[5] as List<Object?>?)?.cast<ReadLine>(),
+      labels: (result[6]! as List<Object?>).cast<ImageLabel>(),
+      previewWidth: result[7]! as int,
+      previewHeight: result[8]! as int,
+      previewRgba: result[9]! as Uint8List,
     );
   }
 
@@ -557,7 +557,16 @@ class PhotoReading {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(isFavourite, other.isFavourite) && _deepEquals(file, other.file) && _deepEquals(faces, other.faces) && _deepEquals(lines, other.lines) && _deepEquals(textAreas, other.textAreas) && _deepEquals(labels, other.labels) && _deepEquals(previewWidth, other.previewWidth) && _deepEquals(previewHeight, other.previewHeight) && _deepEquals(previewRgba, other.previewRgba);
+    return _deepEquals(isFavourite, other.isFavourite) &&
+        _deepEquals(file, other.file) &&
+        _deepEquals(faces, other.faces) &&
+        _deepEquals(lines, other.lines) &&
+        _deepEquals(textAreas, other.textAreas) &&
+        _deepEquals(hindiLines, other.hindiLines) &&
+        _deepEquals(labels, other.labels) &&
+        _deepEquals(previewWidth, other.previewWidth) &&
+        _deepEquals(previewHeight, other.previewHeight) &&
+        _deepEquals(previewRgba, other.previewRgba);
   }
 
   @override
@@ -566,10 +575,9 @@ class PhotoReading {
 
   @override
   String toString() {
-    return 'PhotoReading(isFavourite: $isFavourite, file: $file, faces: $faces, lines: $lines, textAreas: $textAreas, labels: $labels, previewWidth: $previewWidth, previewHeight: $previewHeight, previewRgba: $previewRgba)';
+    return 'PhotoReading(isFavourite: $isFavourite, file: $file, faces: $faces, lines: $lines, textAreas: $textAreas, hindiLines: $hindiLines, labels: $labels, previewWidth: $previewWidth, previewHeight: $previewHeight, previewRgba: $previewRgba)';
   }
 }
-
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -578,25 +586,25 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is AlbumRow) {
+    } else if (value is AlbumRow) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
-    }    else if (value is PhotoRow) {
+    } else if (value is PhotoRow) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    }    else if (value is FoundBox) {
+    } else if (value is FoundBox) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
-    }    else if (value is ReadLine) {
+    } else if (value is ReadLine) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    }    else if (value is ImageLabel) {
+    } else if (value is ImageLabel) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    }    else if (value is PhotoFile) {
+    } else if (value is PhotoFile) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    }    else if (value is PhotoReading) {
+    } else if (value is PhotoReading) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
     } else {
@@ -632,20 +640,21 @@ class IphoneApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   IphoneApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   Future<List<AlbumRow>> albums() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.albums$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.engine.IphoneApi.albums$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -654,68 +663,73 @@ class IphoneApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return (pigeonVar_replyValue! as List<Object?>).cast<AlbumRow>();
   }
 
   /// The newest first. All images when [albumId] is null.
   Future<List<String>> imageIds(String? albumId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.imageIds$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.engine.IphoneApi.imageIds$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[albumId]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[albumId],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return (pigeonVar_replyValue! as List<Object?>).cast<String>();
   }
 
   /// Leaves out those that are gone. In any order.
   Future<List<PhotoRow>> images(List<String> ids) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.images$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.engine.IphoneApi.images$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[ids]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[ids],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return (pigeonVar_replyValue! as List<Object?>).cast<PhotoRow>();
   }
 
   /// A SHA-256 of the whole file. Null when it is not on the phone.
   Future<Uint8List?> contentKey(String id) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.contentKey$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.engine.IphoneApi.contentKey$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as Uint8List?;
   }
 
@@ -723,59 +737,65 @@ class IphoneApi {
   /// preview has a longer side of [previewSide]. A smaller image is not
   /// enlarged. Null when the image is gone or damaged.
   Future<PhotoReading?> read(String id, int side, int previewSide) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.read$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.engine.IphoneApi.read$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, side, previewSide]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id, side, previewSide],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PhotoReading?;
   }
 
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.
   Future<Uint8List?> thumbnail(String id, int size) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.thumbnail$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.engine.IphoneApi.thumbnail$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, size]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id, size],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as Uint8List?;
   }
 
   /// Moves images to Recently Deleted after the phone's own question. Answers
   /// with the ids that were moved, or null when the person said no.
   Future<List<String>?> moveToRecentlyDeleted(List<String> ids) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.moveToRecentlyDeleted$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.engine.IphoneApi.moveToRecentlyDeleted$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[ids]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[ids],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return (pigeonVar_replyValue as List<Object?>?)?.cast<String>();
   }
 }

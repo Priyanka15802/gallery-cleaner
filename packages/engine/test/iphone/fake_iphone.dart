@@ -29,6 +29,7 @@ PhotoReading reading(
   String words, {
   PhotoFile? file,
   List<ReadLine>? lines,
+  List<ReadLine>? hindiLines = const <ReadLine>[],
   List<FoundBox> textAreas = const <FoundBox>[],
   List<ImageLabel> labels = const <ImageLabel>[],
 }) => PhotoReading(
@@ -45,6 +46,7 @@ PhotoReading reading(
         ),
       ],
   textAreas: textAreas,
+  hindiLines: hindiLines,
   labels: labels,
   previewWidth: 64,
   previewHeight: 64,
