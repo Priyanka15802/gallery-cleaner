@@ -12,16 +12,6 @@ import 'notice_calendar.dart';
 import 'reminder_messages.g.dart';
 import 'reminder_notes.dart';
 
-/// The same as in the contract request of 25 December. It makes way for the
-/// contract's own once the owner has merged that.
-enum ReminderStatus {
-  off,
-  on,
-
-  /// The person wants reminders, but the phone does not let us show notices.
-  blocked,
-}
-
 /// Android starts this once a day while it charges, without the app's screens.
 /// `FestivalCheckService.kt` knows it by its name and by this file's.
 @pragma('vm:entry-point')
@@ -47,7 +37,7 @@ Future<void> festivalCheck() async {
 /// Quiet notices after a festival. Android counts first and stays silent when
 /// little has come in. An iPhone gives no dependable time for that, so there
 /// the notices are planned from the calendar.
-class RealReminders {
+class RealReminders implements ReminderApi {
   RealReminders({
     PhoneApi? phone,
     @visibleForTesting ReminderPhoneApi? notices,
@@ -83,6 +73,7 @@ class RealReminders {
 
   bool _isArranged = false;
 
+  @override
   Future<ReminderStatus> status() async {
     final choice = await _notes.choice();
     if (choice == null) return ReminderStatus.off;
@@ -93,8 +84,7 @@ class RealReminders {
         : ReminderStatus.blocked;
   }
 
-  /// Call it again when the language changes. `{count}` in [body] becomes the
-  /// number of images that came in on chat apps since the last clean.
+  @override
   Future<ReminderStatus> turnOn({
     required String channelName,
     required String title,
@@ -114,6 +104,7 @@ class RealReminders {
     return allowed ? ReminderStatus.on : ReminderStatus.blocked;
   }
 
+  @override
   Future<void> turnOff() async {
     await _notes.forgetChoice();
     _isArranged = false;

@@ -1,3 +1,4 @@
+import 'package:contracts/contracts.dart';
 import 'package:engine/src/reminders/real_reminders.dart';
 import 'package:flutter_test/flutter_test.dart';
 

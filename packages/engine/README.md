@@ -51,7 +51,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 
 ## Festival reminders
 
-`RealReminders` shows a quiet notice after a festival. `NoticeCalendar` picks the days: one to three days after a festival, once each, a week apart, two in a calendar month, and never while the next festival is on or starts tomorrow.
+`RealReminders` is the contract's `ReminderApi`. It shows a quiet notice after a festival. `NoticeCalendar` picks the days: one to three days after a festival, once each, a week apart, two in a calendar month, and never while the next festival is on or starts tomorrow.
 
 - **Android** starts `festivalCheck()` once a day while charging, in `FestivalCheckService`, without the app's screens. It counts images that came in on chat apps since the last clean, and stays silent when fewer than 20 are new. It does not open the images, so the number includes ordinary photos from chats: call them "images", not "forwards".
 - **iPhone** gives no dependable time for that. `RealReminders` plans a year of notices from the calendar instead, without a count, and plans again when the app opens.
