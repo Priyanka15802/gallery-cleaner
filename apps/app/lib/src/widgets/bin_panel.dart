@@ -236,8 +236,7 @@ class _BinPanelState extends State<BinPanel> {
   }
 
   static bool _buttonsScroll(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10) > 14 ||
-      MediaQuery.sizeOf(context).height < 500;
+      KitType.isLarge(context) || MediaQuery.sizeOf(context).height < 500;
 
   Widget _words(AppText text, BinState? bin, {required bool showImages}) {
     final heading = widget.heading;
@@ -256,7 +255,10 @@ class _BinPanelState extends State<BinPanel> {
             action: KitButton(label: text.tryAgain, onPressed: _load),
           )
         else if (_failed) ...<Widget>[
-          Text(text.binUnknown, style: KitType.body),
+          Semantics(
+            liveRegion: true,
+            child: Text(text.binUnknown, style: KitType.body),
+          ),
           KitButton(label: text.tryAgain, onPressed: _load),
         ],
         if (bin != null && !full && freed == null)

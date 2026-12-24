@@ -102,9 +102,12 @@ class _ProScreenState extends State<ProScreen> {
         ),
       ],
       children: <Widget>[
-        Text(
-          text.proWhat,
-          style: KitType.heading.copyWith(color: colours.text),
+        Semantics(
+          header: true,
+          child: Text(
+            text.proWhat,
+            style: KitType.heading.copyWith(color: colours.text),
+          ),
         ),
         for (final shelf in proShelves)
           Row(

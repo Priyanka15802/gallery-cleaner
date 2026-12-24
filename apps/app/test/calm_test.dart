@@ -1,6 +1,5 @@
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
-import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/services.dart';
@@ -8,37 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// A phone on which there is nothing to find, or on which things go wrong.
-class QuietPhone extends PretendGallery {
-  QuietPhone({
-    super.count = 0,
-    super.startAccess = PhotoAccess.full,
-    this.broken = false,
-  }) : super(tick: Duration.zero);
-
-  bool broken;
-
-  @override
-  Stream<ScanProgress> scan({bool fresh = false}) =>
-      broken ? Stream<ScanProgress>.error(Exception()) : super.scan();
-
-  @override
-  Future<List<Finding>> findings(
-    Shelf shelf, {
-    int offset = 0,
-    int limit = 120,
-    String? festivalKey,
-  }) => broken
-      ? Future<List<Finding>>.error(Exception())
-      : super.findings(shelf, offset: offset, limit: limit);
-
-  @override
-  Future<BinState> binState() =>
-      broken ? Future<BinState>.error(Exception()) : super.binState();
-
-  @override
-  Future<Uint8List?> thumbnail(String id, {int size = 256}) async => null;
-}
+import 'support/quiet_phone.dart';
 
 void main() {
   late AppText text;

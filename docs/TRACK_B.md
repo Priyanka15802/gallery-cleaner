@@ -17,7 +17,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
   *Done when:* tests cover every permission answer and a scan that is cancelled and continued.
 - [x] **B3. Review, confirm, done, bin** (Fri 25, afternoon, to Sat 26). A smooth grid for 10,000 items, a bar with count and size, hold to enlarge, "Why is this here?" in plain words. The iPhone versions of Done and Bin show steps instead of buttons.
   *Done when:* tests show that nothing says "freed" before the bin is emptied, and that guarded, devotional and unsure items start unticked.
-- [ ] **B4. Hindi, large text, screen readers** (Sat 26). Every string in both languages. Layouts hold at twice the normal text size. Every control has a spoken label.
+- [x] **B4. Hindi, large text, screen readers** (Sat 26). Every string in both languages. Layouts hold at twice the normal text size. Every control has a spoken label.
   *Done when:* picture tests pass for the main screens in both languages at normal and double size.
 - [x] **B5. Website** (Fri 25 to Sun 27). It will live at https://shuddhify.app. Plain HTML and CSS in `public/`, relative links, English and Hindi. Home, How it works, Privacy, Terms, Support, Questions (including what the name means). No cookies, trackers or outside scripts. The privacy page says exactly what the app does and nothing more. Use the text in `docs/input/site/` when it is there. Leave the owner's name and email as clearly marked blanks and list them in your report. The owner will say when support@shuddhify.app receives mail.
   *Done when:* the site is live on GitHub Pages and works on a small phone.
@@ -27,7 +27,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - [x] **B7. Settings** (Mon 28). Language, text size, erase this app's data, restore purchase, how it works, open-source licences, version.
 - [ ] **B8. Join the real engine** (Wed 30). Add `packages/engine`, make `ENGINE=real` the default in release builds, which also switches on the real store (`STORE` follows `ENGINE`), and keep the pretend one for tests. Walk the whole path on an emulator with Track A's test gallery.
   *Done when:* the nightly APK finds and moves real images on the owner's phone.
-- [ ] **B9. Polish** (Tue 29 to Thu 31). Motion, small vibrations, dark mode, and calm screens for nothing found, partial access and errors.
+- [x] **B9. Polish** (Tue 29 to Thu 31). Motion, small vibrations, dark mode, and calm screens for nothing found, partial access and errors.
 - [ ] **B10. Store pack** (Thu 31). In `store/`: title (30 characters at most), short and full descriptions in English and Hindi, six screenshots for each phone made by a script from the pretend engine, the feature graphic, answers for Google's data safety and Apple's privacy forms, the reason we need access to all photos, content rating answers, and notes for the reviewers. Claim only what the app does. Use the text in `docs/input/store/` when it is there.
   *Done when:* the owner can fill in both stores by copying from this folder.
 
@@ -50,4 +50,6 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec, B5: the website is published, six pages in English and Hindi. Still open: the owner's name and email, the app icon, Track C's text (C4), a lawyer's look at Privacy and Terms, and the last check in B15.
 - 25 Dec: B3. Review, confirm, done and bin are finished. Festivals are grouped by name and year, a single image can be brought back, and the bin's list survives a restart.
 - 25 Dec, B6: Pro can be bought through Google Play and the App Store in code, with payments that finish later, restore and refunds. Test builds keep the pretend store. Not yet tried in a real test shop: see B6b.
+- 25 Dec, B4: every main screen is opened by tests in English and Hindi, at normal and double text size, down to 320 pixels wide, and checked for cut words, small buttons, weak contrast and missing spoken labels. Pictures are in `apps/app/test/pictures`. A new screen goes into `apps/app/test/support/visit.dart`. Not yet tried with TalkBack or VoiceOver on a real phone, and the Hindi has not been read by a native speaker.
 - 25 Dec: B7 finished. Settings has language, text size, Pro and restore, how it works, licences, version and erasing the app's data. Choices are kept after a restart. Reminders come with B12, and a contact line when the support address works.
+- 25 Dec: B9 finished. Ticks, moves and problems can be felt, pictures and notes arrive softly, and nothing found, some photos only and errors have calm screens. Dark mode is in the picture tests. Still to try on a real phone: how the vibrations feel, how smooth the movement is, and the first moment after opening the app in dark mode.

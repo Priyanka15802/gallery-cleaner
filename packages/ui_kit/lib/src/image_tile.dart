@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
@@ -16,6 +17,7 @@ class ImageTile extends StatelessWidget {
     required this.semanticLabel,
     this.onTap,
     this.onHold,
+    this.holdLabel,
     this.badge,
   });
 
@@ -29,8 +31,12 @@ class ImageTile extends StatelessWidget {
   /// Changes the tick. Null for images that are kept safe.
   final VoidCallback? onTap;
 
-  /// Opens the large view.
+  /// Opens the large view. Without [onTap], a tap does the same.
   final VoidCallback? onHold;
+
+  /// What [onHold] does, in the person's language. Screen readers list it as
+  /// an action, because holding is hard to discover and to do with them.
+  final String? holdLabel;
 
   /// A small sign in the lower corner, such as a lock or a play sign.
   final IconData? badge;
@@ -47,21 +53,27 @@ class ImageTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = KitColors.of(context);
     final time = KitMotion.of(context, KitMotion.quick);
-    final tap = _felt(onTap, KitTouch.tick);
-    final hold = _felt(onHold, KitTouch.hold);
+    final onTap = _felt(this.onTap, KitTouch.tick);
+    final onHold = _felt(this.onHold, KitTouch.hold);
+    final holdLabel = this.holdLabel;
+    // Without a tick a tap opens the large view. That is no hold to feel.
+    final press = onTap ?? this.onHold;
     return Semantics(
       container: true,
       image: true,
-      button: onTap != null,
+      button: press != null,
       checked: onTap == null ? null : ticked,
       label: semanticLabel,
-      onTap: tap,
-      onLongPress: hold,
+      onTap: press,
+      onLongPress: onHold,
+      customSemanticsActions: onHold == null || holdLabel == null
+          ? null
+          : {CustomSemanticsAction(label: holdLabel): onHold},
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: tap,
-        onLongPress: hold,
+        onTap: press,
+        onLongPress: onHold,
         child: AspectRatio(
           aspectRatio: 1,
           child: Stack(

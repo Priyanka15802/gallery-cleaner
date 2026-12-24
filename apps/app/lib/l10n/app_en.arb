@@ -125,6 +125,15 @@
       }
     }
   },
+  "videoFrom": "Video from {date}",
+  "@videoFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewEnlarge": "See it larger",
   "imageGone": "This image is no longer on your phone.",
   "whyHere": "Why is this here?",
   "whyBestCopy": "This is the best copy, so it stays unless you tick it.",
