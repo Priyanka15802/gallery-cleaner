@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../words.dart';
-import 'page_body.dart';
+import 'thumbnail.dart';
 
 /// What is in the bin and what can be done about it. Done and Bin share it,
 /// so the rule "nothing is freed before the bin is emptied" lives here once.
@@ -13,13 +16,17 @@ class BinPanel extends StatefulWidget {
     this.heading,
     this.failedCount = 0,
     this.offerRestore = false,
+    this.extra,
     this.lastAction,
     super.key,
   });
 
   final String? heading;
   final int failedCount;
+
+  /// Shows the images and lets the person bring them back.
   final bool offerRestore;
+  final Widget? extra;
   final Widget? lastAction;
 
   @override
@@ -27,99 +34,260 @@ class BinPanel extends StatefulWidget {
 }
 
 class _BinPanelState extends State<BinPanel> {
+  late final AppLifecycleListener _lifecycle;
   BinState? _bin;
-  bool _busy = false;
+  List<String> _ids = const <String>[];
+  final Set<String> _picked = <String>{};
+  bool _emptying = false;
+  bool _restoring = false;
+  bool _failed = false;
 
   /// What the phone confirmed as deleted for good. Null until then.
   int? _freedBytes;
 
+  bool get _busy => _emptying || _restoring;
+
   @override
   void initState() {
     super.initState();
-    _load();
+    // On an iPhone the person empties the bin in Photos and then comes back.
+    _lifecycle = AppLifecycleListener(onResume: _load);
+    unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
-    final bin = await AppScope.of(context).engine.binState();
-    if (mounted) setState(() => _bin = bin);
-  }
-
-  Future<void> _run(
-    Future<BinResult> Function() action, {
-    required bool emptying,
-  }) async {
-    final log = AppScope.of(context).binLog;
-    setState(() => _busy = true);
+    final scope = AppScope.of(context);
     try {
-      final result = await action();
-      log.left(result.changedIds);
+      final bin = await scope.engine.binState();
+      if (bin.count == 0) await scope.binLog.clear();
+      final ids = await scope.binLog.ids();
       if (!mounted) return;
-      final count = result.changedIds.length;
-      if (emptying && count > 0) {
-        _freedBytes = result.bytes;
-      } else if (count > 0) {
-        final text = AppText.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(text.binRestored(count, text.number(count)))),
-        );
-      }
-      await _load();
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      setState(() {
+        _failed = false;
+        _bin = bin;
+        _ids = ids;
+        _picked.retainAll(ids.toSet());
+      });
+    } on Exception {
+      if (mounted) setState(() => _failed = true);
     }
   }
+
+  Future<void> _empty() async {
+    if (_busy) return;
+    final scope = AppScope.of(context);
+    setState(() => _emptying = true);
+    try {
+      final result = await scope.engine.emptyBin();
+      await scope.binLog.left(result.changedIds);
+      if (result.changedIds.isNotEmpty) {
+        _freedBytes = (_freedBytes ?? 0) + result.bytes;
+        KitTouch.done();
+      } else if (!result.cancelledByPerson) {
+        _sayFailed();
+      }
+    } on Exception {
+      _sayFailed();
+    }
+    await _finish();
+  }
+
+  Future<void> _restore(List<String> ids) async {
+    if (_busy) return;
+    final scope = AppScope.of(context);
+    final text = AppText.of(context);
+    setState(() => _restoring = true);
+    try {
+      final result = await scope.engine.restoreFromBin(ids);
+      await scope.binLog.left(result.changedIds);
+      final back = result.changedIds.length;
+      final failed = result.failedIds.length;
+      if (!result.cancelledByPerson) {
+        back > 0 ? KitTouch.done() : KitTouch.failed();
+        _say(
+          <String>[
+            if (back > 0) text.binRestored(back, text.number(back)),
+            if (failed > 0) text.binNotRestored(failed, text.number(failed)),
+          ].join(' '),
+        );
+      }
+    } on Exception {
+      _sayFailed();
+    }
+    await _finish();
+  }
+
+  Future<void> _finish() async {
+    await _load();
+    if (mounted) setState(() => _emptying = _restoring = false);
+  }
+
+  void _sayFailed() {
+    if (!mounted) return;
+    KitTouch.failed();
+    _say(AppText.of(context).binFailed);
+  }
+
+  void _say(String message) {
+    if (!mounted || message.isEmpty) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _toggle(String id) => setState(() {
+    if (!_picked.remove(id)) _picked.add(id);
+  });
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final style = Theme.of(context).textTheme;
-    final scope = AppScope.of(context);
     final bin = _bin;
+    final full = bin != null && bin.count > 0;
+    final canRestore =
+        widget.offerRestore && full && bin.canRestoreInApp && _ids.isNotEmpty;
+    // Images brought back or deleted in another app are still on our list.
+    // Then the pictures could be wrong, so only the count is shown.
+    final showImages = canRestore && _ids.length == bin.count;
+    final actions = <Widget>[
+      if (canRestore)
+        KitButton(
+          label: _picked.isEmpty
+              ? text.binRestoreAll
+              : text.binRestoreSome(
+                  _picked.length,
+                  text.number(_picked.length),
+                ),
+          kind: KitButtonKind.secondary,
+          busy: _restoring,
+          onPressed: _emptying
+              ? null
+              : () => _restore(_picked.isEmpty ? _ids : _picked.toList()),
+        ),
+      if (full && bin.canEmptyInApp) ...<Widget>[
+        KitButton(
+          label: text.binEmptyNow,
+          busy: _emptying,
+          onPressed: _restoring ? null : _empty,
+        ),
+        Text(
+          text.binEmptyNote,
+          textAlign: TextAlign.center,
+          style: KitType.small.copyWith(color: KitColors.of(context).textMuted),
+        ),
+      ],
+      ?widget.lastAction,
+    ];
+    return SafeArea(
+      top: false,
+      child: Column(
+        children: <Widget>[
+          Expanded(
+            child: CustomScrollView(
+              slivers: <Widget>[
+                SliverPadding(
+                  padding: const EdgeInsets.all(KitSpace.screen),
+                  sliver: SliverToBoxAdapter(
+                    child: _words(text, bin, showImages: showImages),
+                  ),
+                ),
+                // With large text the buttons scroll along, or they would
+                // leave no room for anything else. They come before the images,
+                // because there can be thousands of those.
+                if (_buttonsScroll(context))
+                  SliverToBoxAdapter(child: _Actions(actions)),
+                if (showImages)
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: KitSpace.xs,
+                    ),
+                    sliver: SliverGrid.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 140,
+                            mainAxisSpacing: KitSpace.xs,
+                            crossAxisSpacing: KitSpace.xs,
+                          ),
+                      itemCount: _ids.length,
+                      itemBuilder: (context, i) => ImageTile(
+                        key: ValueKey<String>(_ids[i]),
+                        image: Thumbnail(_ids[i]),
+                        ticked: _picked.contains(_ids[i]),
+                        semanticLabel: text.binImage(
+                          text.number(i + 1),
+                          text.number(_ids.length),
+                        ),
+                        onTap: _busy ? () {} : () => _toggle(_ids[i]),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (!_buttonsScroll(context)) _Actions(actions),
+        ],
+      ),
+    );
+  }
+
+  static bool _buttonsScroll(BuildContext context) =>
+      KitType.isLarge(context) || MediaQuery.sizeOf(context).height < 500;
+
+  Widget _words(AppText text, BinState? bin, {required bool showImages}) {
+    final heading = widget.heading;
     final freed = _freedBytes;
     final full = bin != null && bin.count > 0;
-    final heading = widget.heading;
-    final restorable = scope.binLog.ids;
-    return PageBody(
-      actions: <Widget>[
-        if (full && bin.canEmptyInApp)
-          FilledButton(
-            onPressed: _busy
-                ? null
-                : () => _run(scope.engine.emptyBin, emptying: true),
-            child: Text(text.binEmptyNow),
-          ),
-        if (widget.offerRestore &&
-            full &&
-            bin.canRestoreInApp &&
-            restorable.isNotEmpty)
-          OutlinedButton(
-            onPressed: _busy
-                ? null
-                : () => _run(
-                    () => scope.engine.restoreFromBin(restorable),
-                    emptying: false,
-                  ),
-            child: Text(text.binRestoreAll),
-          ),
-        ?widget.lastAction,
-      ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: KitSpace.m,
       children: <Widget>[
-        if (heading != null) Text(heading, style: style.headlineMedium),
-        if (full) ...<Widget>[
-          Text(
-            text.binHolds(
-              bin.count,
-              text.number(bin.count),
-              text.size(bin.bytes),
-            ),
-            style: style.bodyLarge,
+        if (heading != null)
+          Semantics(header: true, child: Text(heading, style: KitType.title)),
+        if (_failed && bin == null)
+          CalmNote(
+            icon: Icons.refresh_rounded,
+            title: text.binUnknown,
+            action: KitButton(label: text.tryAgain, onPressed: _load),
+          )
+        else if (_failed) ...<Widget>[
+          Semantics(
+            liveRegion: true,
+            child: Text(text.binUnknown, style: KitType.body),
           ),
-          if (!bin.canEmptyInApp) Text(text.binStepsEmpty),
-          if (!bin.canRestoreInApp) Text(text.binStepsRestore),
-        ] else if (bin != null)
-          Text(
-            freed == null ? text.binNothing : text.binFreed(text.size(freed)),
-            style: style.bodyLarge,
+          KitButton(label: text.tryAgain, onPressed: _load),
+        ],
+        if (bin != null && !full && freed == null)
+          CalmNote(icon: Icons.photo_library_outlined, title: text.binNothing)
+        else if (bin != null)
+          Semantics(
+            liveRegion: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: KitSpace.s,
+              children: <Widget>[
+                if (freed != null)
+                  Text(
+                    full
+                        ? text.binPartlyFreed(text.size(freed))
+                        : text.binFreed(text.size(freed)),
+                    style: KitType.body,
+                  ),
+                if (full)
+                  Text(
+                    text.binHolds(
+                      bin.count,
+                      text.number(bin.count),
+                      text.size(bin.bytes),
+                    ),
+                    style: KitType.body,
+                  ),
+              ],
+            ),
           ),
         if (widget.failedCount > 0)
           Text(
@@ -127,8 +295,82 @@ class _BinPanelState extends State<BinPanel> {
               widget.failedCount,
               text.number(widget.failedCount),
             ),
+            style: KitType.body,
           ),
+        if (full && !bin.canEmptyInApp)
+          _Steps(text.binStepsEmptyTitle, <String>[
+            text.binStepOpen,
+            text.binStepFind,
+            text.binStepSelect,
+            text.binStepDelete,
+          ]),
+        if (full && !bin.canRestoreInApp)
+          _Steps(text.binStepsRestoreTitle, <String>[
+            text.binStepOpen,
+            text.binStepFind,
+            text.binStepSelect,
+            text.binStepRecover,
+          ]),
+        if (showImages)
+          Text(
+            text.binHintPick,
+            style: KitType.body.copyWith(
+              color: KitColors.of(context).textMuted,
+            ),
+          ),
+        ?widget.extra,
       ],
     );
   }
+}
+
+class _Actions extends StatelessWidget {
+  const _Actions(this.children);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => children.isEmpty
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.fromLTRB(
+            KitSpace.screen,
+            KitSpace.m,
+            KitSpace.screen,
+            KitSpace.m,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: KitSpace.s,
+            children: children,
+          ),
+        );
+}
+
+/// What to do in the iPhone's own Photos app, one step per line.
+class _Steps extends StatelessWidget {
+  const _Steps(this.title, this.steps);
+
+  final String title;
+  final List<String> steps;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: KitSpace.xs,
+    children: <Widget>[
+      Semantics(header: true, child: Text(title, style: KitType.label)),
+      for (final (i, step) in steps.indexed)
+        MergeSemantics(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: KitSpace.s,
+            children: <Widget>[
+              Text('${i + 1}.', style: KitType.body),
+              Expanded(child: Text(step, style: KitType.body)),
+            ],
+          ),
+        ),
+    ],
+  );
 }

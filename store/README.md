@@ -1,0 +1,57 @@
+# The store pack
+
+Everything for the Google Play and App Store pages, in English and Hindi.
+
+> **Nothing goes to a store yet.** Before the first release, a trademark lawyer should look at the name: "Shuddhi" is a registered trademark for software in India (class 9, no. 5862572). The owner wants to keep the app's name. The icon is still being chosen, and the washing line in `brand/icons` will be replaced. The app id can never change after the first upload, so do not upload a build until both are done.
+
+## After a new name, a new icon or a changed screen
+
+```
+bash store/make.sh
+```
+
+It writes everything in `ready/` again, and copies the name and icon into the app. The name, taglines, app id and prices come from `brand/brand.json`, and the icon from `brand/icons/icon_1024.png`. Then look at the pictures, and commit `ready/` with the change. A test fails when the texts in `ready/` are old. No test notices old pictures.
+
+| Folder | What |
+| --- | --- |
+| `words/` | The texts to edit. `{name}` and similar marks are filled in from `brand/brand.json`. |
+| `ready/google_play`, `ready/app_store` | Copy and upload from here. Never edit by hand. |
+| `ready/forms` | Answers for the forms, and notes for the reviewers |
+
+The screenshots are the real screens of the app with pretend images, drawn by `apps/app/tool/store_pictures.dart`. No picture is of a real person or a real document.
+
+If the new name does not fit the store's 30 letters, the script says so. The Hindi title is in `words/hi/google/title.txt` and `words/hi/apple/name.txt`.
+
+## Check first
+
+The pack describes the finished app. These have to be true before anything is sent:
+
+- [ ] A trademark lawyer has looked at the name, and the owner has decided to go ahead with it.
+- [ ] The new icon is in `brand/icons`, and `make.sh` was run after that.
+- [ ] The real engine is in the app and works on a phone (B8). Today the app shows a pretend gallery.
+- [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b).
+- [ ] iPhone: the engine exists (A10), and the app has its sentence for the photo question (B8).
+- [ ] The website is live at the address in `brand.json`, and its privacy page matches the app.
+- [ ] Every line of both descriptions was read once more beside the finished app. Videos and festival reminders are left out, because the app does not have them yet.
+- [ ] Someone who speaks Hindi at home has read the Hindi texts.
+
+## Only the owner can do these
+
+**Decide**
+- Whether to release under this name, after the lawyer's answer. If the name changes, the app id and the web address change with it.
+- The icon.
+- A personal or a company account at Google. A personal account that sells something shows the owner's full address to everyone, and a new one needs a closed test with 12 people for 14 days before it can publish.
+- The countries. The texts speak to Indian and desi families everywhere, and `ready/forms/google_play_forms.md` suggests where to start.
+- The age group on Google Play. 18 and over is suggested.
+
+**Fill in**
+- `supportEmail` in `brand/brand.json`, once the address receives mail. Until then the forms say "not filled in yet".
+- The owner's name for the copyright line, the website and both accounts.
+- Address, phone number, bank and tax details in both accounts.
+- A name, phone number and email for Apple's reviewers.
+
+**Do**
+- Pay for and open the two accounts, and create the product `pro_lifetime` in each.
+- Connect the web address, so that the links to the privacy page work.
+- Take the picture of the Pro page for Apple, on a real iPhone.
+- Record the short video, if Google asks for one.

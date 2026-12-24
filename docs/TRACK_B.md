@@ -13,36 +13,45 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - [x] **B1. The look** (Fri 25, night). `packages/ui_kit`: colour, type, spacing, shape and motion as named values, in light and dark, then buttons, tiles, sheets and progress. Type: the Anek family, one design that covers English and nine Indian scripts, under a free licence. Offer three app icons as SVG on one preview page: (1) the letter शु as one bold, simple shape; (2) a stack of photos fading away behind one clear photo; (3) a photo tile with one swipe wiped clean across it.
   Limits: no broom, no sparkle, no purple or indigo gradient, no religious sign, and no saffron-with-green pair, which reads as politics. No tick on a card and no dark-with-gold colours, because another photo app called Shuddhi uses them. Text contrast of at least 4.5 to 1. The icon must be clear at 48 pixels beside WhatsApp and Gmail.
   *Done when:* the three icons are ready for the owner to choose at 10 am on Friday 25 December. Put them on a page in the website repository at `public/preview/icons.html`, so the owner can open it on a phone. If the owner has not chosen by 2 pm, carry on with (3). The choice can change until Thursday 31 December.
-- [ ] **B2. Welcome, permission, scan, reveal** (Fri 25, morning). Follow PRODUCT.md. Shelves appear while the scan runs. All five permission answers have a clear next step.
+- [x] **B2. Welcome, permission, scan, reveal** (Fri 25, morning). Follow PRODUCT.md. Shelves appear while the scan runs. All five permission answers have a clear next step.
   *Done when:* tests cover every permission answer and a scan that is cancelled and continued.
-- [ ] **B3. Review, confirm, done, bin** (Fri 25, afternoon, to Sat 26). A smooth grid for 10,000 items, a bar with count and size, hold to enlarge, "Why is this here?" in plain words. The iPhone versions of Done and Bin show steps instead of buttons.
+- [x] **B3. Review, confirm, done, bin** (Fri 25, afternoon, to Sat 26). A smooth grid for 10,000 items, a bar with count and size, hold to enlarge, "Why is this here?" in plain words. The iPhone versions of Done and Bin show steps instead of buttons.
   *Done when:* tests show that nothing says "freed" before the bin is emptied, and that guarded, devotional and unsure items start unticked.
-- [ ] **B4. Hindi, large text, screen readers** (Sat 26). Every string in both languages. Layouts hold at twice the normal text size. Every control has a spoken label.
+- [x] **B4. Hindi, large text, screen readers** (Sat 26). Every string in both languages. Layouts hold at twice the normal text size. Every control has a spoken label.
   *Done when:* picture tests pass for the main screens in both languages at normal and double size.
 - [x] **B5. Website** (Fri 25 to Sun 27). It will live at https://shuddhify.app. Plain HTML and CSS in `public/`, relative links, English and Hindi. Home, How it works, Privacy, Terms, Support, Questions (including what the name means). No cookies, trackers or outside scripts. The privacy page says exactly what the app does and nothing more. Use the text in `docs/input/site/` when it is there. Leave the owner's name and email as clearly marked blanks and list them in your report. The owner will say when support@shuddhify.app receives mail.
   *Done when:* the site is live on GitHub Pages and works on a small phone.
-- [ ] **B6. Pro and payments** (Sun 27 to Mon 28). A real `StoreApi` with Flutter's own `in_app_purchase` package. One permanent product, `pro_lifetime`. Prices always come from the store. Handle UPI payments that finish later. Add a local StoreKit file so the iPhone flow can be tested without an account. The payments library may try to add internet access on Android: remove it again and check that buying still works.
+- [x] **B6. Pro and payments** (Sun 27 to Mon 28). A real `StoreApi` with Flutter's own `in_app_purchase` package. One permanent product, `pro_lifetime`. Prices always come from the store. Handle UPI payments that finish later. Add a local StoreKit file so the iPhone flow can be tested without an account. The payments library may try to add internet access on Android: remove it again and check that buying still works.
   *Done when:* buy, cancel, pending and restore all work on the pretend store, and on the local StoreKit file.
-- [ ] **B7. Settings** (Mon 28). Language, text size, erase this app's data, restore purchase, how it works, open-source licences, version.
-- [ ] **B8. Join the real engine** (Wed 30). Add `packages/engine`, make `ENGINE=real` the default in release builds, and keep the pretend one for tests. Walk the whole path on an emulator with Track A's test gallery.
+- [ ] **B6b. Prove payments in the stores' own test shops.** The code is written and tested against a pretend store only. iPhone: Track A is asked to run `ProStoreTests` on a Mac (`docs/input/for_track_a.md`), then walk the Pro screen from Xcode with `STORE=real`. Android: needs the owner's Play Console account, the product `pro_lifetime` and a licence tester. Try buy, cancel, a slow test card that finishes later, restore on a second phone, and a refund, all without internet permission.
+- [x] **B7. Settings** (Mon 28). Language, text size, erase this app's data, restore purchase, how it works, open-source licences, version.
+- [ ] **B8. Join the real engine** (Wed 30). Add `packages/engine`, make `ENGINE=real` the default in release builds, which also switches on the real store (`STORE` follows `ENGINE`), and keep the pretend one for tests. Walk the whole path on an emulator with Track A's test gallery. The iPhone app also needs `NSPhotoLibraryUsageDescription` in English and Hindi, or it closes when it asks for photos. The sentence is `permissionWhy`.
   *Done when:* the nightly APK finds and moves real images on the owner's phone.
-- [ ] **B9. Polish** (Tue 29 to Thu 31). Motion, small vibrations, dark mode, and calm screens for nothing found, partial access and errors.
-- [ ] **B10. Store pack** (Thu 31). In `store/`: title (30 characters at most), short and full descriptions in English and Hindi, six screenshots for each phone made by a script from the pretend engine, the feature graphic, answers for Google's data safety and Apple's privacy forms, the reason we need access to all photos, content rating answers, and notes for the reviewers. Claim only what the app does. Use the text in `docs/input/store/` when it is there.
+- [x] **B9. Polish** (Tue 29 to Thu 31). Motion, small vibrations, dark mode, and calm screens for nothing found, partial access and errors.
+- [x] **B10. Store pack** (Thu 31). In `store/`: title (30 characters at most), short and full descriptions in English and Hindi, six screenshots for each phone made by a script from the pretend engine, the feature graphic, answers for Google's data safety and Apple's privacy forms, the reason we need access to all photos, content rating answers, and notes for the reviewers. Claim only what the app does. Use the text in `docs/input/store/` when it is there.
   *Done when:* the owner can fill in both stores by copying from this folder.
 
 ## Should have
 
-- [ ] **B11. Swipe through "Take a look"** (Thu 31 to Fri 1 Jan). Left for the bin, right to keep, with undo.
+- [x] **B11. Swipe through "Take a look"** (Thu 31 to Fri 1 Jan). Left for the bin, right to keep, with undo.
 - [ ] **B12. Reminders and "Stop it at the source"** (Fri 1). Settings for festival reminders, and a short guide to turning off automatic downloads for noisy WhatsApp groups.
 - [ ] **B13. Marathi and a share card** (Fri 1 to Sat 2). The card opens the share sheet. It is never saved to the gallery by itself. Gujarati, Bengali, Tamil and Telugu only if everything else is finished, and marked for a native speaker to check.
 
 ## Finish
 
 - [ ] **B14. New Year fixes** (Sat 2 to Sun 3). The owner's notes from real New Year forwards come before everything else.
-- [ ] **B15. Last pass** (Sun 3). Remove `public/preview/` from the website. Final website, every word read once more in both languages, and an accessibility check of every screen.
+- [ ] **B15. Last pass** (Sun 3). Run `bash store/make.sh`, look at the pictures, and read `store/words` beside the finished app. Remove `public/preview/` from the website. Final website, every word read once more in both languages, and an accessibility check of every screen.
 
 ## Log
 
 - 25 Dec: B1 finished. `packages/ui_kit` has the colours, type, measures, motion and widgets. The owner chose the washing line icon. Its final files are in `brand/icons`.
 - 25 Dec: B0. The app walks from Welcome to Done on the pretend engine, in English and Hindi. Simple versions of every screen are there for B2, B3, B6 and B7 to finish.
+- 25 Dec: B2 finished. Welcome, permission, scan and reveal use the new look. Each of the five permission answers has its own words and buttons, and a change made in the phone's settings is noticed on return.
 - 25 Dec, B5: the website is published, six pages in English and Hindi. Still open: the owner's name and email, the app icon, Track C's text (C4), a lawyer's look at Privacy and Terms, and the last check in B15.
+- 25 Dec: B3. Review, confirm, done and bin are finished. Festivals are grouped by name and year, a single image can be brought back, and the bin's list survives a restart.
+- 25 Dec, B6: Pro can be bought through Google Play and the App Store in code, with payments that finish later, restore and refunds. Test builds keep the pretend store. Not yet tried in a real test shop: see B6b.
+- 25 Dec, B4: every main screen is opened by tests in English and Hindi, at normal and double text size, down to 320 pixels wide, and checked for cut words, small buttons, weak contrast and missing spoken labels. Pictures are in `apps/app/test/pictures`. A new screen goes into `apps/app/test/support/visit.dart`. Not yet tried with TalkBack or VoiceOver on a real phone, and the Hindi has not been read by a native speaker.
+- 25 Dec: B7 finished. Settings has language, text size, Pro and restore, how it works, licences, version and erasing the app's data. Choices are kept after a restart. Reminders come with B12, and a contact line when the support address works.
+- 25 Dec: B9 finished. Ticks, moves and problems can be felt, pictures and notes arrive softly, and nothing found, some photos only and errors have calm screens. Dark mode is in the picture tests. Still to try on a real phone: how the vibrations feel, how smooth the movement is, and the first moment after opening the app in dark mode.
+- 25 Dec, B11: "Take a look" can be gone through one image at a time, left for the bin and right to keep, with undo and with buttons that do the same. Not yet swiped on a real phone: try how far a swipe has to go, Android's own back swipe from the screen's edge, and TalkBack or VoiceOver.
+- 25 Dec: B10. The store pack is in `store/`, made by one script. Nothing goes to a store until the list "Check first" in `store/README.md` is done. Run the script again after the new icon and after the last change to a screen.

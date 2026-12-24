@@ -321,7 +321,10 @@ data class GalleryRow (
   val bytes: Long,
   val width: Long,
   val height: Long,
-  val addedAtSeconds: Long
+  val addedAtSeconds: Long,
+  /** When the file itself last changed. */
+  val changedAtSeconds: Long,
+  val isFavourite: Boolean
 )
  {
   companion object {
@@ -333,7 +336,9 @@ data class GalleryRow (
       val width = pigeonVar_list[4] as Long
       val height = pigeonVar_list[5] as Long
       val addedAtSeconds = pigeonVar_list[6] as Long
-      return GalleryRow(id, folder, name, bytes, width, height, addedAtSeconds)
+      val changedAtSeconds = pigeonVar_list[7] as Long
+      val isFavourite = pigeonVar_list[8] as Boolean
+      return GalleryRow(id, folder, name, bytes, width, height, addedAtSeconds, changedAtSeconds, isFavourite)
     }
   }
   fun toList(): List<Any?> {
@@ -345,6 +350,8 @@ data class GalleryRow (
       width,
       height,
       addedAtSeconds,
+      changedAtSeconds,
+      isFavourite,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -355,7 +362,7 @@ data class GalleryRow (
       return true
     }
     val other = other as GalleryRow
-    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.folder, other.folder) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.bytes, other.bytes) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.addedAtSeconds, other.addedAtSeconds)
+    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.folder, other.folder) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.bytes, other.bytes) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.addedAtSeconds, other.addedAtSeconds) && MessagesPigeonUtils.deepEquals(this.changedAtSeconds, other.changedAtSeconds) && MessagesPigeonUtils.deepEquals(this.isFavourite, other.isFavourite)
   }
 
   override fun hashCode(): Int {
@@ -367,10 +374,12 @@ data class GalleryRow (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.width)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.height)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.addedAtSeconds)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.changedAtSeconds)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.isFavourite)
     return result
   }
   override fun toString(): String {
-    return "GalleryRow(id=$id, folder=$folder, name=$name, bytes=$bytes, width=$width, height=$height, addedAtSeconds=$addedAtSeconds)"
+    return "GalleryRow(id=$id, folder=$folder, name=$name, bytes=$bytes, width=$width, height=$height, addedAtSeconds=$addedAtSeconds, changedAtSeconds=$changedAtSeconds, isFavourite=$isFavourite)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {
@@ -427,6 +436,13 @@ interface PhoneApi {
    * Ids only go up, so images that arrive or leave meanwhile shift nothing.
    */
   suspend fun listImages(beforeId: Long?, limit: Long): List<GalleryRow>
+  /**
+   * A SHA-256 of the whole file, the same only for equal files. Null when it
+   * cannot be read.
+   */
+  suspend fun contentKey(id: Long): ByteArray?
+  /** A folder of this app's own that the phone leaves out of its backups. */
+  fun privateFolder(): String
   /** JPEG, or PNG when it is see-through. Null when it cannot be read. */
   suspend fun thumbnail(id: Long, size: Long): ByteArray?
 
@@ -517,6 +533,40 @@ interface PhoneApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.PhoneApi.contentKey$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.contentKey(idArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.PhoneApi.privateFolder$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.privateFolder())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

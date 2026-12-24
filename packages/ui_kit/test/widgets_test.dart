@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,6 +66,7 @@ void main() {
           semanticLabel: 'Greeting',
           onTap: safe ? null : () => taps++,
           onHold: () => holds++,
+          holdLabel: 'See it larger',
         ),
       ),
     );
@@ -76,6 +78,7 @@ void main() {
         isChecked: true,
         hasTapAction: true,
         hasLongPressAction: true,
+        customActions: const [CustomSemanticsAction(label: 'See it larger')],
       ),
     );
     await tester.tap(find.byType(ImageTile));
@@ -86,9 +89,116 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.getSemantics(find.byType(ImageTile)),
-      isSemantics(hasCheckedState: false, hasTapAction: false),
+      isSemantics(hasCheckedState: false, isButton: true, hasTapAction: true),
     );
+    // Nothing to tick, so a tap opens the large view.
+    await tester.tap(find.byType(ImageTile));
+    expect((taps, holds), (1, 2));
     expect(find.byIcon(Icons.check_rounded), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('a tick and a hold can be felt, a safe image only by a hold', (
+    tester,
+  ) async {
+    final felt = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') felt.add(call.arguments);
+        return null;
+      },
+    );
+    Widget tile({required bool safe}) => host(
+      ImageTile(
+        image: const SizedBox.expand(),
+        ticked: false,
+        semanticLabel: 'Greeting',
+        onTap: safe ? null : () {},
+        onHold: () {},
+      ),
+    );
+    await tester.pumpWidget(tile(safe: false));
+    await tester.tap(find.byType(ImageTile));
+    await tester.longPress(find.byType(ImageTile));
+    expect(felt, [
+      'HapticFeedbackType.selectionClick',
+      'HapticFeedbackType.mediumImpact',
+    ]);
+    felt.clear();
+    await tester.pumpWidget(tile(safe: true));
+    await tester.tap(find.byType(ImageTile));
+    expect(felt, isEmpty);
+  });
+
+  testWidgets('less movement means none at all', (tester) async {
+    Widget page({required bool ticked}) => host(
+      Column(
+        children: [
+          CalmNote(
+            icon: Icons.photo_outlined,
+            title: 'Nothing here',
+            action: KitButton(label: 'Back', onPressed: () {}),
+          ),
+          ImageTile(
+            image: const SizedBox.expand(),
+            ticked: ticked,
+            semanticLabel: 'Greeting',
+            onTap: () {},
+          ),
+        ],
+      ),
+      still: true,
+    );
+    await tester.pumpWidget(page(ticked: false));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(page(ticked: true));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('a calm note is read aloud in one go when it appears', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      host(
+        const CalmNote(
+          icon: Icons.photo_outlined,
+          title: 'Nothing here',
+          message: 'Come back later.',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.text('Nothing here')),
+      isSemantics(label: 'Nothing here\nCome back later.', isLiveRegion: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('a shelf is spoken as one button', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      host(
+        ShelfTile(
+          title: 'Quotes',
+          detail: '3 images',
+          mark: 'Pro',
+          onTap: () {},
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byType(ShelfTile)),
+      isSemantics(
+        label: 'Quotes\nPro\n3 images',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
     handle.dispose();
   });
 
@@ -162,6 +272,12 @@ void main() {
                 mark: 'Pro',
                 pictures: const [SizedBox(), SizedBox()],
                 onTap: () {},
+              ),
+              CalmNote(
+                icon: Icons.photo_outlined,
+                title: 'यहाँ कोई फ़ॉरवर्ड नहीं है',
+                message: 'आपकी गैलरी साफ़ है।',
+                action: KitButton(label: 'फिर देखें', onPressed: () {}),
               ),
               const KitProgress(label: 'सुप्रभात और शुभ रात्रि', value: 0.5),
               KitSheet(

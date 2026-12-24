@@ -18,6 +18,7 @@ class EnginePlugin :
     PhoneApi {
     private lateinit var context: Context
     private lateinit var textReader: TextReader
+    private lateinit var safetyReader: SafetyReader
     private lateinit var permission: PhotoPermission
     private lateinit var gallery: Gallery
 
@@ -31,12 +32,16 @@ class EnginePlugin :
         PhoneApi.setUp(binding.binaryMessenger, this)
         textReader = TextReader(context)
         TextApi.setUp(binding.binaryMessenger, textReader)
+        safetyReader = SafetyReader(context)
+        SafetyApi.setUp(binding.binaryMessenger, safetyReader)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         PhoneApi.setUp(binding.binaryMessenger, null)
         TextApi.setUp(binding.binaryMessenger, null)
         textReader.close()
+        SafetyApi.setUp(binding.binaryMessenger, null)
+        safetyReader.close()
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) = permission.attach(binding)
@@ -71,6 +76,10 @@ class EnginePlugin :
         beforeId: Long?,
         limit: Long,
     ) = withContext(background) { gallery.list(beforeId, limit.toInt()) }
+
+    override suspend fun contentKey(id: Long) = withContext(background) { gallery.contentKey(id) }
+
+    override fun privateFolder(): String = context.noBackupFilesDir.path
 
     override suspend fun thumbnail(
         id: Long,

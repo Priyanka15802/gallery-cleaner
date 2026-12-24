@@ -37,6 +37,34 @@ extension Words on AppText {
     _ => null,
   };
 
+  /// 23 December 2026, in the person's language and the Indian order. Whole
+  /// words, because screen readers stumble over short ones.
+  String date(DateTime date) => DateFormat('d MMMM y', localeName).format(date);
+
+  /// What a screen reader says about one image or video.
+  String spoken(MediaItem item) {
+    final day = date(item.addedAt);
+    return item.isVideo ? videoFrom(day) : imageFrom(day);
+  }
+
+  /// `eid-al-fitr-2026` becomes "Eid al-Fitr 2026".
+  String festival(String? key) {
+    final parts = RegExp(r'^(.+)-(\d{4})$').firstMatch(key ?? '');
+    if (parts == null) return festivalName('other');
+    final name = festivalName(parts[1]!.replaceAll('-', '_'));
+    return festivalGroup(name, parts[2]!);
+  }
+
+  /// Why an item is on its shelf, in the order that matters to a person.
+  List<String> why(Finding finding) => <String>[
+    if (finding.isBestCopy) whyBestCopy,
+    for (final guard in finding.guards) this.guard(guard),
+    for (final reason in finding.reasons) this.reason(reason),
+    if (finding.shelf == Shelf.notSure ||
+        finding.guards.isEmpty && finding.confidence < Finding.tickFrom)
+      whyNotSure,
+  ];
+
   String reason(Reason reason) => switch (reason) {
     Reason.receivedOnChat => reasonReceivedOnChat,
     Reason.greetingText => reasonGreetingText,

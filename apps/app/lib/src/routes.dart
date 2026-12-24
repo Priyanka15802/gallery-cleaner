@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/bin_screen.dart';
 import 'screens/done_screen.dart';
+import 'screens/how_screen.dart';
 import 'screens/permission_screen.dart';
 import 'screens/pro_screen.dart';
 import 'screens/review_screen.dart';
@@ -15,6 +16,7 @@ import 'screens/welcome_screen.dart';
 /// Welcome > Permission > Shelves > Review > Done. Bin, Pro and Settings open
 /// on top and go back to where the person was.
 abstract final class Routes {
+  /// Takes true after the app's data was erased, to say so.
   static const String welcome = '/';
   static const String permission = '/permission';
 
@@ -29,6 +31,7 @@ abstract final class Routes {
   static const String bin = '/bin';
   static const String pro = '/pro';
   static const String settings = '/settings';
+  static const String how = '/how';
 
   static Route<void> make(RouteSettings to) => MaterialPageRoute<void>(
     settings: to,
@@ -40,7 +43,8 @@ abstract final class Routes {
       bin => const BinScreen(),
       pro => const ProScreen(),
       settings => const SettingsScreen(),
-      _ => const WelcomeScreen(),
+      how => const HowScreen(),
+      _ => WelcomeScreen(erased: to.arguments == true),
     },
   );
 }

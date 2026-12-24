@@ -68,8 +68,7 @@ void main() {
   test('calls that are not built say so instead of looking empty', () async {
     final EngineApi engine = RealEngine(phone: _Phone());
     final unbuilt = throwsA(isA<UnimplementedError>());
-    await expectLater(engine.shelves(), unbuilt);
     await expectLater(engine.moveToBin(['1']), unbuilt);
-    await expectLater(engine.scan().toList(), unbuilt);
+    await expectLater(engine.binState(), unbuilt);
   });
 }
