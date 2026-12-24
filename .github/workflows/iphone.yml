@@ -6,6 +6,8 @@ on:
     paths:
       - "**/ios/**"
       - "**/pubspec.yaml"
+      - ".github/workflows/iphone.yml"
+      - "tool/build_ios.sh"
 
 concurrency:
   group: iphone-${{ github.head_ref }}
@@ -16,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7

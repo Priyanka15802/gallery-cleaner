@@ -21,6 +21,13 @@ void main() {
         reason: 'Run: dart run tool/brand.dart',
       );
     }
+    for (final icon in iconFiles.entries) {
+      expect(
+        File(icon.key).readAsBytesSync(),
+        File(icon.value).readAsBytesSync(),
+        reason: 'Run: dart run tool/brand.dart',
+      );
+    }
   });
 
   test('every text exists in English and Hindi', () {

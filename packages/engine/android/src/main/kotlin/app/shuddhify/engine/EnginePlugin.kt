@@ -17,12 +17,12 @@ class EnginePlugin :
     ActivityAware,
     PhoneApi {
     private lateinit var context: Context
+    private lateinit var safetyReader: SafetyReader
     private lateinit var permission: PhotoPermission
     private lateinit var gallery: Gallery
 
     // A few at a time, so that a grid of previews does not wait for the list.
     private val background = Dispatchers.IO.limitedParallelism(4)
-    private lateinit var safetyReader: SafetyReader
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
