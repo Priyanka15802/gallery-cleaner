@@ -51,6 +51,14 @@ ThemeData kitTheme(Brightness brightness) {
       surfaceTintColor: const Color(0x00000000),
       shape: const RoundedRectangleBorder(borderRadius: KitShape.sheet),
     ),
+    // Turned round, so that a message stands out in light and dark alike.
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: c.text,
+      contentTextStyle: KitType.body.copyWith(color: c.background),
+      shape: const RoundedRectangleBorder(borderRadius: KitShape.button),
+      elevation: 0,
+    ),
     dividerTheme: DividerThemeData(color: c.outlineSoft, space: 1),
   );
 }

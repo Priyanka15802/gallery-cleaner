@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
 import 'measures.dart';
+import 'touch.dart';
 
 /// One image in the review grid.
 ///
@@ -34,23 +35,33 @@ class ImageTile extends StatelessWidget {
   /// A small sign in the lower corner, such as a lock or a play sign.
   final IconData? badge;
 
+  static VoidCallback? _felt(VoidCallback? act, VoidCallback touch) =>
+      act == null
+      ? null
+      : () {
+          touch();
+          act();
+        };
+
   @override
   Widget build(BuildContext context) {
     final c = KitColors.of(context);
     final time = KitMotion.of(context, KitMotion.quick);
+    final tap = _felt(onTap, KitTouch.tick);
+    final hold = _felt(onHold, KitTouch.hold);
     return Semantics(
       container: true,
       image: true,
       button: onTap != null,
       checked: onTap == null ? null : ticked,
       label: semanticLabel,
-      onTap: onTap,
-      onLongPress: onHold,
+      onTap: tap,
+      onLongPress: hold,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        onLongPress: onHold,
+        onTap: tap,
+        onLongPress: hold,
         child: AspectRatio(
           aspectRatio: 1,
           child: Stack(
@@ -71,13 +82,23 @@ class ImageTile extends StatelessWidget {
                   top: KitSpace.s,
                   right: KitSpace.s,
                   child: _Disc(
+                    time: time,
                     fill: ticked ? c.primary : c.surface,
                     edge: ticked ? c.onPrimary : c.outline,
+                    // The mark grows in and is gone at once, so a tile never
+                    // looks ticked after it was unticked.
                     child: ticked
-                        ? Icon(
-                            Icons.check_rounded,
-                            size: 18,
-                            color: c.onPrimary,
+                        ? TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0.4, end: 1),
+                            duration: time,
+                            curve: KitMotion.curve,
+                            builder: (_, size, mark) =>
+                                Transform.scale(scale: size, child: mark),
+                            child: Icon(
+                              Icons.check_rounded,
+                              size: 18,
+                              color: c.onPrimary,
+                            ),
                           )
                         : null,
                   ),
@@ -101,19 +122,29 @@ class ImageTile extends StatelessWidget {
 }
 
 class _Disc extends StatelessWidget {
-  const _Disc({required this.fill, required this.edge, this.child});
+  const _Disc({
+    required this.fill,
+    required this.edge,
+    this.time = Duration.zero,
+    this.child,
+  });
 
   final Color fill;
   final Color edge;
+  final Duration time;
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: time,
     decoration: BoxDecoration(
       color: fill,
       shape: BoxShape.circle,
       border: Border.all(color: edge, width: 1.5),
     ),
-    child: SizedBox.square(dimension: 26, child: Center(child: child)),
+    width: 26,
+    height: 26,
+    alignment: Alignment.center,
+    child: child,
   );
 }
