@@ -4,11 +4,13 @@ You own `apps/app`, `packages/ui_kit`, `store`, `brand`, and everything in the w
 
 Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must have" comes before everything else. You never wait for Track A: until task B8, every screen runs on `FakeEngine` and `FakeStore`.
 
+**The icon is chosen:** the washing line. The owner picked it on 25 December, and its files are in `brand/icons`. Use it everywhere.
+
 ## Must have
 
 - [x] **B0. App on the pretend engine** (Fri 25 Dec, night). The starting files of both repositories are uploaded from the owner's planning chat. `apps/app` starts with `--dart-define=ENGINE=fake`, which is also the default for now. Navigation, state, and text files in English and Hindi from the first screen. The name and app id come from `brand/brand.json`. Release builds must not ask for internet access. Sign the Android builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones.
   *Done when:* the nightly APK opens on a phone and walks from Welcome to Done with pretend photos.
-- [ ] **B1. The look** (Fri 25, night). `packages/ui_kit`: colour, type, spacing, shape and motion as named values, in light and dark, then buttons, tiles, sheets and progress. Type: the Anek family, one design that covers English and nine Indian scripts, under a free licence. Offer three app icons as SVG on one preview page: (1) the letter शु as one bold, simple shape; (2) a stack of photos fading away behind one clear photo; (3) a photo tile with one swipe wiped clean across it.
+- [x] **B1. The look** (Fri 25, night). `packages/ui_kit`: colour, type, spacing, shape and motion as named values, in light and dark, then buttons, tiles, sheets and progress. Type: the Anek family, one design that covers English and nine Indian scripts, under a free licence. Offer three app icons as SVG on one preview page: (1) the letter शु as one bold, simple shape; (2) a stack of photos fading away behind one clear photo; (3) a photo tile with one swipe wiped clean across it.
   Limits: no broom, no sparkle, no purple or indigo gradient, no religious sign, and no saffron-with-green pair, which reads as politics. No tick on a card and no dark-with-gold colours, because another photo app called Shuddhi uses them. Text contrast of at least 4.5 to 1. The icon must be clear at 48 pixels beside WhatsApp and Gmail.
   *Done when:* the three icons are ready for the owner to choose at 10 am on Friday 25 December. Put them on a page in the website repository at `public/preview/icons.html`, so the owner can open it on a phone. If the owner has not chosen by 2 pm, carry on with (3). The choice can change until Thursday 31 December.
 - [x] **B2. Welcome, permission, scan, reveal** (Fri 25, morning). Follow PRODUCT.md. Shelves appear while the scan runs. All five permission answers have a clear next step.
@@ -17,7 +19,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
   *Done when:* tests show that nothing says "freed" before the bin is emptied, and that guarded, devotional and unsure items start unticked.
 - [ ] **B4. Hindi, large text, screen readers** (Sat 26). Every string in both languages. Layouts hold at twice the normal text size. Every control has a spoken label.
   *Done when:* picture tests pass for the main screens in both languages at normal and double size.
-- [ ] **B5. Website** (Fri 25 to Sun 27). It will live at https://shuddhify.app. Plain HTML and CSS in `public/`, relative links, English and Hindi. Home, How it works, Privacy, Terms, Support, Questions (including what the name means). No cookies, trackers or outside scripts. The privacy page says exactly what the app does and nothing more. Use the text in `docs/input/site/` when it is there. Leave the owner's name and email as clearly marked blanks and list them in your report. The owner will say when support@shuddhify.app receives mail.
+- [x] **B5. Website** (Fri 25 to Sun 27). It will live at https://shuddhify.app. Plain HTML and CSS in `public/`, relative links, English and Hindi. Home, How it works, Privacy, Terms, Support, Questions (including what the name means). No cookies, trackers or outside scripts. The privacy page says exactly what the app does and nothing more. Use the text in `docs/input/site/` when it is there. Leave the owner's name and email as clearly marked blanks and list them in your report. The owner will say when support@shuddhify.app receives mail.
   *Done when:* the site is live on GitHub Pages and works on a small phone.
 - [ ] **B6. Pro and payments** (Sun 27 to Mon 28). A real `StoreApi` with Flutter's own `in_app_purchase` package. One permanent product, `pro_lifetime`. Prices always come from the store. Handle UPI payments that finish later. Add a local StoreKit file so the iPhone flow can be tested without an account. The payments library may try to add internet access on Android: remove it again and check that buying still works.
   *Done when:* buy, cancel, pending and restore all work on the pretend store, and on the local StoreKit file.
@@ -37,9 +39,11 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 ## Finish
 
 - [ ] **B14. New Year fixes** (Sat 2 to Sun 3). The owner's notes from real New Year forwards come before everything else.
-- [ ] **B15. Last pass** (Sun 3). Final website, every word read once more in both languages, and an accessibility check of every screen.
+- [ ] **B15. Last pass** (Sun 3). Remove `public/preview/` from the website. Final website, every word read once more in both languages, and an accessibility check of every screen.
 
 ## Log
 
+- 25 Dec: B1 finished. `packages/ui_kit` has the colours, type, measures, motion and widgets. The owner chose the washing line icon. Its final files are in `brand/icons`.
 - 25 Dec: B0. The app walks from Welcome to Done on the pretend engine, in English and Hindi. Simple versions of every screen are there for B2, B3, B6 and B7 to finish.
 - 25 Dec: B2 finished. Welcome, permission, scan and reveal use the new look. Each of the five permission answers has its own words and buttons, and a change made in the phone's settings is noticed on return.
+- 25 Dec, B5: the website is published, six pages in English and Hindi. Still open: the owner's name and email, the app icon, Track C's text (C4), a lawyer's look at Privacy and Terms, and the last check in B15.

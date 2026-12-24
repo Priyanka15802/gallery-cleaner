@@ -2,6 +2,11 @@
 
 One line each: date, what was chosen, why, how to undo it.
 
+- 25 Dec: Deep blue is the main colour, on cool white or blue-black. It is calm, not purple, and unlike WhatsApp and Gmail. Pink is kept for Pro. Undo: change `packages/ui_kit/lib/src/colors.dart`.
+- 25 Dec: Only the Devanagari font file of Anek is bundled (0.9 MB). It also covers English and Marathi. The other scripts are added with B13. Undo: add files in `packages/ui_kit/pubspec.yaml`.
+- 25 Dec: The bundled Anek is cut to the normal width and weights 400 to 800, and its line is moved so words sit in the middle of buttons. Undo: use the original file, see `packages/ui_kit/fonts/make_font.py`.
+- 25 Dec: The icon is the washing line, chosen by the owner over the three ideas in B1: a happy photo pegged up in the sun. Everyone knows it, and it shows our promise. No trademark search has been done yet. Undo: replace the files in `brand/icons`, possible until 31 December.
+- 25 Dec: Dependency `material_ui` in `packages/ui_kit`, because Flutter's own app template now uses it in place of `package:flutter/material.dart`. By the Flutter team, BSD 3-Clause, last release 14 December 2026.
 
 - 25 Dec: `material_ui` 1.14.0 (BSD-3, 14 Dec 2026), because Flutter 3.50 creates new apps on it instead of `flutter/material.dart`. `ui_kit` must use the same import. Undo: change the imports.
 - 25 Dec: `intl` 0.20.3 (BSD-3, 25 Jun 2026) and `flutter_localizations` (part of Flutter), for Flutter's own text files in two languages. Undo: replace `lib/l10n`.
@@ -12,3 +17,10 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: `ENGINE=real` stops the app with a clear error until B8, instead of quietly showing pretend photos.
 - 25 Dec: "Allow all photos" opens the phone's settings, because the contract has no call that shows the photo picker again. Undo: change `permission_screen.dart` and `shelves_screen.dart`.
 - 25 Dec: While a scan runs, shelves keep their place and new ones come below, so none moves away under a finger. At the end the largest is first, and "Kept safe" is always last. Undo: `_inOrder` in `scan_controller.dart`.
+- 25 Dec 2026, B5: Track C's website text was not here, so the pages were written from `docs/PRODUCT.md`. Undo: replace the words when `docs/input/site/` arrives.
+- 25 Dec 2026, B5: every page carries `noindex` until the owner's name and email are filled in, so that search engines do not list unfinished legal pages. Undo: delete that line from each page.
+- 25 Dec 2026, B5: every page says that the app is not out yet, because the privacy page may only describe what is true on the day. Undo: remove the notices on release day, after checking each line against the finished app.
+- 25 Dec 2026, B5: the privacy page says Android backups leave out the app's notes, and that an iPhone backup may include them. Undo: if the iPhone app also leaves them out, change that line.
+- 25 Dec 2026, B5: check before release that text reading adds no reporting. Google's ML Kit sends usage figures to Google where it has internet, so on iPhone it would make the privacy page untrue. Source: developers.google.com/ml-kit/android-data-disclosure and ios-data-disclosure.
+- 25 Dec 2026, B5: for a lawyer: who is responsible and the complaints contact (Privacy), the limit on our responsibility, refunds, and which law applies (Terms).
+- 25 Dec 2026, B5: the website serves Anek Latin and Anek Devanagari itself, from the Fontsource packages 5.3.1, SIL Open Font License. Undo: delete `public/fonts` and the two font rules.

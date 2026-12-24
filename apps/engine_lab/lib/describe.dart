@@ -27,6 +27,11 @@ String describe(Object? value) => switch (value) {
         '${f.tickedInAdvance ? ', ticked' : ''}'
         '${f.reasons.isEmpty ? '' : ', why: ${_names(f.reasons)}'}'
         '${f.guards.isEmpty ? '' : ', guards: ${_names(f.guards)}'}',
+  final Map<MediaSource, int> counts => <String>[
+    '${counts.values.fold(0, (sum, n) => sum + n)} images',
+    for (final source in MediaSource.values)
+      if (counts[source] case final n?) '${source.name}: $n',
+  ].join('\n'),
   final List<Object?> list when list.isEmpty => 'Empty list',
   final List<Object?> list => <String>[
     '${list.length} in the list',
