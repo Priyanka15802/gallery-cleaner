@@ -1,0 +1,77 @@
+import 'package:pigeon/pigeon.dart';
+
+// How Dart asks the phone for what the guards need to know about an image.
+// Android only for now: the iPhone side arrives with task A10.
+// After a change, run: dart run pigeon --input pigeon/safety_messages.dart
+
+@ConfigurePigeon(
+  PigeonOptions(
+    dartPackageName: 'engine',
+    dartOut: 'lib/src/guards/safety_messages.g.dart',
+    kotlinOut:
+        'android/src/main/kotlin/app/shuddhify/engine/SafetyMessages.g.kt',
+    kotlinOptions: KotlinOptions(
+      package: 'app.shuddhify.engine',
+      includeErrorClass: false,
+    ),
+  ),
+)
+/// Where a face is. Positions go from 0 to 1 across and down the image.
+class FaceBox {
+  FaceBox({
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+  });
+
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
+}
+
+class SafetyRow {
+  SafetyRow({
+    required this.isFavourite,
+    required this.cameraMake,
+    required this.cameraModel,
+    required this.hasExposure,
+    required this.faces,
+    required this.previewWidth,
+    required this.previewHeight,
+    required this.previewRgba,
+  });
+
+  final bool isFavourite;
+
+  /// Written in the file by the camera. Null when they are not there.
+  final String? cameraMake;
+  final String? cameraModel;
+
+  /// The file says how long the shutter was open, or how wide.
+  final bool hasExposure;
+  final List<FaceBox> faces;
+
+  /// A small copy without see-through parts, the right way up.
+  final int previewWidth;
+  final int previewHeight;
+  final Uint8List previewRgba;
+}
+
+@HostApi()
+abstract class SafetyApi {
+  /// Looks at the image at [uri], a `content://` or `file://` address. Faces
+  /// are looked for after reducing its longer side to [faceSide] pixels, and
+  /// only if they are at least [smallestFace] of the image's width. The preview
+  /// has a longer side of [previewSide]. A smaller image is not enlarged.
+  ///
+  /// Null when the image is gone or damaged.
+  @asyncCallback
+  SafetyRow? inspect(
+    String uri,
+    int faceSide,
+    double smallestFace,
+    int previewSide,
+  );
+}
