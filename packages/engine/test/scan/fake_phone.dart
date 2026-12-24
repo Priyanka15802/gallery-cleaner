@@ -6,10 +6,12 @@ import 'package:engine/src/bin/phone_bin.dart';
 import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/messages.g.dart';
 import 'package:engine/src/real_engine.dart';
+import 'package:engine/src/reminders/real_reminders.dart';
 import 'package:engine/src/scan/staged_scan.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../bin/fake_bin.dart';
+import '../reminders/fake_notices.dart';
 import '../rules/read_rule_book.dart';
 
 const String whatsapp = 'Android/media/com.whatsapp/WhatsApp/Media/';
@@ -51,6 +53,7 @@ class FakePhone extends PhoneApi {
   /// By id. Higher ids are listed first.
   final Map<int, FakeImage> images;
   final Directory folder;
+  final FakeNotices notices = FakeNotices();
   late final FakeBin bin = FakeBin(images);
   bool granted = true;
 
@@ -66,6 +69,7 @@ class FakePhone extends PhoneApi {
     images: _Opener(this),
     bin: AndroidBin(bin),
     databases: databaseFactoryFfiNoIsolate,
+    reminders: RealReminders(phone: this, notices: notices),
     loadRules: () async => readRuleBook(),
   );
 
