@@ -98,6 +98,31 @@ class RealEngine implements EngineApi {
     }
   }
 
+  /// The newest images from chat apps, to try the bin on many at once in the
+  /// lab app. Not part of the contract.
+  Future<List<String>> chatImageIds(int limit) async {
+    final ids = <String>[];
+    await for (final page in _gallery.pages()) {
+      for (final MediaItem(:id, :source) in page.map((image) => image.item)) {
+        if (_chats.contains(source)) ids.add(id);
+        if (ids.length == limit) return ids;
+      }
+    }
+    return ids;
+  }
+
+  static const Set<MediaSource> _chats = <MediaSource>{
+    MediaSource.whatsapp,
+    MediaSource.whatsappBusiness,
+    MediaSource.telegram,
+  };
+
+  /// Brings back everything that we moved, for the lab app. Not part of the
+  /// contract.
+  Future<BinResult> restoreAll() async => _bin.bringBack(<String>[
+    for (final note in await (await _store()).binNotes()) note.file.id,
+  ]);
+
   @override
   Future<void> openSystemSettings() => _phone.openSystemSettings();
 

@@ -59,14 +59,12 @@ void main() {
     );
   });
 
-  testWidgets('a call that is not built says which task brings it', (
-    tester,
-  ) async {
+  testWidgets('a call that fails says so, with its time', (tester) async {
     await open(tester);
-    await press(tester, 'binState');
-    expect(find.textContaining('arrives with task A9'), findsOneWidget);
+    await press(tester, 'describePhone');
+    expect(find.textContaining('Exception'), findsOneWidget);
     expect(
-      find.textContaining(RegExp(r'^binState, [\d.]+ ms$')),
+      find.textContaining(RegExp(r'^describePhone, [\d.]+ ms$')),
       findsOneWidget,
     );
   });
