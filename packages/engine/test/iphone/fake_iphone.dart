@@ -24,6 +24,40 @@ PhotoRow photo(
   hasCameraExtras: hasCameraExtras,
 );
 
+/// A smooth card in two colours with these words on it.
+PhotoReading reading(
+  String words, {
+  PhotoFile? file,
+  List<ReadLine>? lines,
+  List<FoundBox> textAreas = const <FoundBox>[],
+  List<ImageLabel> labels = const <ImageLabel>[],
+}) => PhotoReading(
+  isFavourite: false,
+  file: file,
+  faces: <FoundBox>[],
+  lines:
+      lines ??
+      <ReadLine>[
+        ReadLine(
+          text: words,
+          confidence: 1,
+          box: FoundBox(left: 0.1, top: 0.4, right: 0.9, bottom: 0.6),
+        ),
+      ],
+  textAreas: textAreas,
+  labels: labels,
+  previewWidth: 64,
+  previewHeight: 64,
+  previewRgba: Uint8List.fromList(<int>[
+    for (var i = 0; i < 64 * 64; i++) ...<int>[
+      i % 64 < 32 ? 200 : 40,
+      90,
+      60,
+      255,
+    ],
+  ]),
+);
+
 /// An iPhone's photo library in memory, in the order it lists them.
 class FakePhotos extends IphoneApi {
   FakePhotos(this.photos, {this.albumsByTitle = const {}});
@@ -37,6 +71,13 @@ class FakePhotos extends IphoneApi {
   final Set<String> gone = <String>{};
   final Map<String, PhotoReading> readings = <String, PhotoReading>{};
   final List<String> opened = <String>[];
+
+  /// What the person answers, and how often they were asked.
+  bool saysYes = true;
+  int questions = 0;
+
+  /// The phone does not let an app delete these.
+  final Set<String> locked = <String>{};
 
   @override
   Future<List<AlbumRow>> albums() async => <AlbumRow>[
@@ -63,6 +104,18 @@ class FakePhotos extends IphoneApi {
   Future<PhotoReading?> read(String id, int side, int previewSide) async {
     opened.add(id);
     return readings[id];
+  }
+
+  @override
+  Future<List<String>?> moveToRecentlyDeleted(List<String> ids) async {
+    questions++;
+    if (!saysYes) return null;
+    final moved = <String>[
+      for (final id in ids)
+        if (!locked.contains(id)) id,
+    ];
+    photos.removeWhere((photo) => moved.contains(photo.id));
+    return moved;
   }
 }
 

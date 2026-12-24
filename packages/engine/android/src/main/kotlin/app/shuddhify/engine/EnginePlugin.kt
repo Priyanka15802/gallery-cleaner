@@ -20,6 +20,7 @@ class EnginePlugin :
     private lateinit var safetyReader: SafetyReader
     private lateinit var permission: PhotoPermission
     private lateinit var gallery: Gallery
+    private lateinit var bin: Bin
 
     // A few at a time, so that a grid of previews does not wait for the list.
     private val background = Dispatchers.IO.limitedParallelism(4)
@@ -28,25 +29,36 @@ class EnginePlugin :
         context = binding.applicationContext
         permission = PhotoPermission(context)
         gallery = Gallery(context.contentResolver)
+        bin = Bin(context.contentResolver)
         PhoneApi.setUp(binding.binaryMessenger, this)
         safetyReader = SafetyReader(context)
         SafetyApi.setUp(binding.binaryMessenger, safetyReader)
+        BinApi.setUp(binding.binaryMessenger, bin)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         PhoneApi.setUp(binding.binaryMessenger, null)
         SafetyApi.setUp(binding.binaryMessenger, null)
+        BinApi.setUp(binding.binaryMessenger, null)
         safetyReader.close()
     }
 
-    override fun onAttachedToActivity(binding: ActivityPluginBinding) = permission.attach(binding)
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        permission.attach(binding)
+        bin.attach(binding)
+    }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
-        permission.attach(binding)
+        onAttachedToActivity(binding)
 
-    override fun onDetachedFromActivityForConfigChanges() = permission.detach(nobodyWillAnswer = false)
+    override fun onDetachedFromActivityForConfigChanges() = detach(nobodyWillAnswer = false)
 
-    override fun onDetachedFromActivity() = permission.detach(nobodyWillAnswer = true)
+    override fun onDetachedFromActivity() = detach(nobodyWillAnswer = true)
+
+    private fun detach(nobodyWillAnswer: Boolean) {
+        permission.detach(nobodyWillAnswer)
+        bin.detach(nobodyWillAnswer)
+    }
 
     override fun deviceInfo() =
         DeviceInfo(

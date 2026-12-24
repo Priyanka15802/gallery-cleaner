@@ -18,7 +18,7 @@ class LabApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Engine Lab',
-    home: IphoneRunPage.isWanted
+    home: IphoneRunPage.part != null
         ? const IphoneRunPage()
         : LabPage(real: real, pretend: pretend),
   );

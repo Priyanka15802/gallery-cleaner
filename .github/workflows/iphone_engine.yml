@@ -16,7 +16,7 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-26-intel
-    timeout-minutes: 60
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -30,7 +30,10 @@ jobs:
           /tmp/pillow/bin/python testdata/make_gallery.py &
           (cd apps/engine_lab && flutter pub get && flutter build ios --simulator --debug)
           wait
-      - run: bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
+      - name: The lab checklist
+        env:
+          READINGS: "1"
+        run: bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
       - uses: actions/upload-artifact@v7
         if: always()
         with:
