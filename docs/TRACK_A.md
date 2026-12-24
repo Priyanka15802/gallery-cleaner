@@ -6,9 +6,9 @@ Work from the top. The dates are targets. "Must have" comes before everything el
 
 ## Must have
 
-- [ ] **A0. Start the repository** (Fri 25 Dec, night). The starting files are uploaded from the owner's planning chat. Do only what is still missing. Run `dart pub get`, `dart analyze` and `dart test` in `packages/contracts`. Sign test builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones. Then open a tiny pull request.
+- [ ] **A0. Start the repository** (Fri 25 Dec, night). The starting files are uploaded from the owner's planning chat. Run `dart pub get`, `dart analyze` and `dart test` in `packages/contracts`, then open a tiny pull request.
   *Done when:* that pull request was checked and merged by itself.
-- [ ] **A1. Skeleton** (Fri 25, night). `packages/engine` is a Flutter plugin, Kotlin and Swift behind a Pigeon bridge, with `RealEngine implements EngineApi`. `apps/engine_lab` is a plain test app with one button per engine call that shows results and timings.
+- [ ] **A1. Skeleton** (Fri 25, night). `packages/engine` is a Flutter plugin, Kotlin and Swift behind a Pigeon bridge, with `RealEngine implements EngineApi`. `apps/engine_lab` is a plain test app with one button per engine call that shows results and timings. Sign its Android builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones.
   *Done when:* the nightly build produces `engine_lab` for Android and for the iPhone simulator.
 - [ ] **A2. Read the Android gallery** (Fri 25, morning). MediaStore in pages. All five `PhotoAccess` answers, including "selected photos only" on Android 14 and later. Work out the source from the folder and file name: `Android/media/com.whatsapp/`, `Android/media/com.whatsapp.w4b/`, the older `WhatsApp/Media/`, `IMG-20261223-WA0001.jpg` names, Telegram, Instagram, Screenshots, `DCIM/Camera`.
   *Done when:* at least 30 real-looking paths are covered by tests, and the lab app counts images by source.

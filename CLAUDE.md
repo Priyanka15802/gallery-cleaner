@@ -53,6 +53,7 @@ Stop and ask only before spending money, deleting data or history, changing the 
 
 ## Technical ground rules
 
+- If `flutter` is not installed where you work, run `bash tool/cloud_setup.sh` first. It takes a few minutes.
 - Flutter stable (3.50 on 23 December 2026). Look up a package's current documentation before using it, with the Context7 connector if it is connected. Do not trust memory for versions.
 - Thin native, thick Dart. Decisions live in Dart, with tests. Kotlin and Swift only fetch pixels, text and labels, and talk to the system.
 - Android 11 (API 30) is the oldest version we support, because the system bin arrived there. Target API 36 or later. iPhone: iOS 16 or later, built with Xcode 26 or later.
