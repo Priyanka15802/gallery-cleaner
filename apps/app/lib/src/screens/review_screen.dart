@@ -245,7 +245,7 @@ class _GroupHead extends StatelessWidget {
             alignment: named
                 ? MainAxisAlignment.spaceBetween
                 : MainAxisAlignment.end,
-            overflowAlignment: OverflowBarAlignment.end,
+            overflowAlignment: OverflowBarAlignment.start,
             children: <Widget>[
               if (named)
                 Column(
