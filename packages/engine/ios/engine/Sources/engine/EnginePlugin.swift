@@ -1,10 +1,12 @@
 import Flutter
+import Photos
 import UIKit
 
 /// The iPhone side of the bridge. It answers questions and decides nothing.
 public class EnginePlugin: NSObject, FlutterPlugin, PhoneApi {
   public static func register(with registrar: FlutterPluginRegistrar) {
     PhoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: EnginePlugin())
+    IphoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: PhotoLibrary())
   }
 
   func deviceInfo() throws -> DeviceInfo {
@@ -23,31 +25,51 @@ public class EnginePlugin: NSObject, FlutterPlugin, PhoneApi {
   }
 
   func permissionFacts() throws -> PermissionFacts {
-    throw notBuilt
+    facts(PHPhotoLibrary.authorizationStatus(for: .readWrite))
   }
 
   func requestPermission() async throws -> PermissionFacts {
-    throw notBuilt
+    facts(await PHPhotoLibrary.requestAuthorization(for: .readWrite))
   }
 
-  func listImages(beforeId: Int64?, limit: Int64) async throws -> [GalleryRow] {
-    throw notBuilt
-  }
-
-  func contentKey(id: Int64) async throws -> FlutterStandardTypedData? {
-    throw notBuilt
+  /// The iPhone asks only once. After a no, only the settings can change it.
+  private func facts(_ status: PHAuthorizationStatus) -> PermissionFacts {
+    let refused = status == .denied || status == .restricted
+    return PermissionFacts(
+      all: status == .authorized,
+      selected: status == .limited,
+      asked: status != .notDetermined,
+      refused: refused,
+      wouldExplain: refused ? false : nil
+    )
   }
 
   func privateFolder() throws -> String {
-    throw notBuilt
+    var folder = try FileManager.default.url(
+      for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+    ).appendingPathComponent("engine", isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try folder.setResourceValues(values)
+    return folder.path
+  }
+
+  // Android's gallery. The iPhone's has text for ids, so `PhotoLibrary` answers instead.
+
+  func listImages(beforeId: Int64?, limit: Int64) async throws -> [GalleryRow] {
+    throw androidOnly
+  }
+
+  func contentKey(id: Int64) async throws -> FlutterStandardTypedData? {
+    throw androidOnly
   }
 
   func thumbnail(id: Int64, size: Int64) async throws -> FlutterStandardTypedData? {
-    throw notBuilt
+    throw androidOnly
   }
 
-  private var notBuilt: PigeonError {
-    PigeonError(
-      code: "not-built", message: "Not built yet. It arrives with task A10.", details: nil)
+  private var androidOnly: PigeonError {
+    PigeonError(code: "android-only", message: "On an iPhone, use IphoneApi.", details: nil)
   }
 }

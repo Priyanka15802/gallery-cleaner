@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'iphone_run.dart';
 import 'lab_page.dart';
 
 void main() {
@@ -17,6 +18,8 @@ class LabApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Engine Lab',
-    home: LabPage(real: real, pretend: pretend),
+    home: IphoneRunPage.isWanted
+        ? const IphoneRunPage()
+        : LabPage(real: real, pretend: pretend),
   );
 }

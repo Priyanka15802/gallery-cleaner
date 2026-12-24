@@ -1,0 +1,39 @@
+name: iphone-engine
+# Runs the engine on the test gallery in an iPhone simulator when its iPhone
+# side changes.
+on:
+  push:
+    branches: ["claude/project-thread-2ua8lw"]
+  workflow_dispatch:
+
+concurrency:
+  group: iphone-engine-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Draw the test gallery
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/make_gallery.py &
+          (cd apps/engine_lab && flutter pub get && flutter build ios --simulator --debug)
+          wait
+      - run: bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: iphone-engine
+          path: out/iphone
+          if-no-files-found: ignore
