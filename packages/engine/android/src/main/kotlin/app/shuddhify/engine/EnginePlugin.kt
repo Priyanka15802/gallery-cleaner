@@ -22,16 +22,21 @@ class EnginePlugin :
 
     // A few at a time, so that a grid of previews does not wait for the list.
     private val background = Dispatchers.IO.limitedParallelism(4)
+    private lateinit var safetyReader: SafetyReader
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         permission = PhotoPermission(context)
         gallery = Gallery(context.contentResolver)
         PhoneApi.setUp(binding.binaryMessenger, this)
+        safetyReader = SafetyReader(context)
+        SafetyApi.setUp(binding.binaryMessenger, safetyReader)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         PhoneApi.setUp(binding.binaryMessenger, null)
+        SafetyApi.setUp(binding.binaryMessenger, null)
+        safetyReader.close()
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) = permission.attach(binding)

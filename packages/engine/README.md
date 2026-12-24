@@ -11,15 +11,25 @@ The real `EngineApi` from `packages/contracts`. Decisions live in Dart, with tes
 | `pigeon/messages.dart` | What Dart may ask of the phone. |
 | `android/`, `ios/` | The phone's side of the bridge. |
 
-After changing `pigeon/messages.dart`, run `dart run pigeon --input pigeon/messages.dart` in this folder and commit the generated files. Never edit a `*.g.*` file by hand.
+`pigeon/safety_messages.dart` is the part of the bridge for guards.
+
+After changing a file in `pigeon/`, run `dart run pigeon --input pigeon/<file>` in this folder and commit the generated files. Never edit a `*.g.*` file by hand.
 
 ## Decision rules
 
 `DecisionRules(book).decide(ImageFacts(...))` gives a `Finding`, or null for an image that is left alone. Load the book once with `loadRuleBook()`.
 
 - Leave `text` null until the image was read. Nothing is ticked before that, because a copy of a bill looks like any other copy.
-- `designed` runs from 0 (photo) to 1 (drawn card). Null is allowed, and then fewer images are ticked.
-- Pass guards found elsewhere in `guards`. The rules add those they see in the text and the source.
+- Leave `safety` null until `SafetyReader` has looked at the image. Nothing is ticked before that.
+- Leave `designed` null, unless something measures it better than `ImageLook`. A smooth image with words then counts as a drawn card.
 - For `RepeatFacts.sameBytes`, say true for exact copies only. A near copy is ticked only if `bestText` says the same.
 
 To teach the rules a new word, add a line to `assets/rules/words.csv` and a case to `test/rules/cases.csv`.
+
+## Guards
+
+`SafetyReader().read(uri)` asks the phone for favourites, faces, camera details and a small preview. Turn a good answer into facts for the rules with `SafetyFacts.fromPhone(row, keptByPerson: ...)`. Null means the image is gone or could not be looked at. The same preview can go into `ImageFingerprint.fromRgba`, so that an image is opened once. On iPhone nobody answers yet (A10).
+
+`DecisionRules` decides what these facts mean. A face is a guard unless everything says it is on a card: the words are a greeting, a festival, a quote or faith, there are at most two faces, each is small, the image is smooth, and no camera details are in the file.
+
+`test/guards/gallery_test.dart` needs the drawn test gallery (`python3 testdata/make_gallery.py`) and is skipped without it. GitHub always draws it.

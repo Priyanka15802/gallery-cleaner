@@ -1,4 +1,5 @@
 import 'package:contracts/contracts.dart';
+import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/rules/decision_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,9 +27,8 @@ void main() {
       ),
       text: text,
       designed: designed,
-      hasCameraDetails: camera,
       repeat: repeat,
-      guards: guards,
+      safety: SafetyFacts(guards: guards, hasCameraDetails: camera),
     ),
   );
 

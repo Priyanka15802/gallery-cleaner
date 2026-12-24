@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:contracts/contracts.dart';
+import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/rules/decision_rules.dart';
 import 'package:engine/src/rules/rule_book.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +34,7 @@ void main() {
         ),
         text: text,
         designed: designed.isEmpty ? null : double.parse(designed),
-        hasCameraDetails: source == 'camera',
+        safety: SafetyFacts(hasCameraDetails: source == 'camera'),
       ),
     );
     final allowed = answer.split('|');
