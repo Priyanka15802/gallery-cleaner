@@ -11,11 +11,17 @@ final class GalleryImage {
     required this.item,
     required this.folder,
     required this.name,
+    required this.changedAt,
+    required this.isFavourite,
   });
 
   final MediaItem item;
   final String folder;
   final String name;
+
+  /// When the file itself last changed.
+  final DateTime changedAt;
+  final bool isFavourite;
 }
 
 /// Lists the phone's images a page at a time, last added first.
@@ -46,13 +52,18 @@ class GalleryReader {
   static GalleryImage _image(GalleryRow row) => GalleryImage(
     folder: row.folder,
     name: row.name,
+    changedAt: _time(row.changedAtSeconds),
+    isFavourite: row.isFavourite,
     item: MediaItem(
       id: '${row.id}',
       source: mediaSourceOf(folder: row.folder, name: row.name),
       bytes: row.bytes,
       width: row.width,
       height: row.height,
-      addedAt: DateTime.fromMillisecondsSinceEpoch(row.addedAtSeconds * 1000),
+      addedAt: _time(row.addedAtSeconds),
     ),
   );
+
+  static DateTime _time(int seconds) =>
+      DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
 }

@@ -1,0 +1,699 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:contracts/contracts.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../gallery/gallery_reader.dart';
+import '../guards/image_look.dart';
+import '../guards/safety_facts.dart';
+import '../guards/safety_messages.g.dart';
+import '../repeats/image_fingerprint.dart';
+import '../rules/decision_rules.dart';
+
+/// An image's place among its copies.
+typedef CopyPlace = ({String group, bool isBest, bool sameBytes});
+
+/// What opening one image told us.
+final class ImageReading {
+  const ImageReading({
+    required this.id,
+    required this.text,
+    required this.safety,
+    required this.isFavourite,
+    this.fingerprint,
+  });
+
+  final String id;
+  final String text;
+  final SafetyFacts safety;
+  final bool isFavourite;
+  final ImageFingerprint? fingerprint;
+}
+
+/// What the scan remembers, in a database on the phone.
+///
+/// Every change to an image and the finding that follows from it are saved
+/// together, so the app can be closed at any moment.
+final class ScanStore {
+  ScanStore._(this._db, this._rules);
+
+  /// Raise it when the tables change, or when the rules or readers become
+  /// better and every image should be looked at again. What the person kept is
+  /// never forgotten by this.
+  static const int version = 1;
+
+  /// An image that could not be read this many times is left alone until a
+  /// fresh scan, so that a damaged one cannot stop the scan every time.
+  static const int _maxTries = 3;
+
+  static Future<ScanStore> open(
+    DatabaseFactory factory,
+    String path,
+    DecisionRules rules,
+  ) async {
+    final db = await factory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: version,
+        // What we erase is overwritten, not only marked as free.
+        onConfigure: (db) => db.rawQuery('PRAGMA secure_delete = ON'),
+        onCreate: (db, _) async {
+          await db.execute(
+            'CREATE TABLE kept (id TEXT PRIMARY KEY, name TEXT, bytes INTEGER)',
+          );
+          await db.execute('CREATE INDEX kept_by_name ON kept (name, bytes)');
+          await _createResults(db);
+        },
+        onUpgrade: (db, _, _) => _startAgain(db),
+        onDowngrade: (db, _, _) => _startAgain(db),
+      ),
+    );
+    return ScanStore._(db, rules);
+  }
+
+  static Future<void> _startAgain(Database db) async {
+    await db.execute('DROP TABLE IF EXISTS images');
+    await db.execute('DROP TABLE IF EXISTS prints');
+    await _createResults(db);
+  }
+
+  static Future<void> _createResults(Database db) async {
+    await db.execute('''
+      CREATE TABLE images (
+        id TEXT PRIMARY KEY,
+        folder TEXT NOT NULL,
+        name TEXT NOT NULL,
+        source TEXT NOT NULL,
+        bytes INTEGER NOT NULL,
+        width INTEGER NOT NULL,
+        height INTEGER NOT NULL,
+        added_at INTEGER NOT NULL,
+        changed_at INTEGER NOT NULL,
+        favourite INTEGER NOT NULL,
+        listing INTEGER NOT NULL,
+        content_key TEXT,
+        finished INTEGER NOT NULL DEFAULT 0,
+        tries INTEGER NOT NULL DEFAULT 0,
+        words TEXT,
+        safety TEXT,
+        copy_group TEXT,
+        best_copy INTEGER NOT NULL DEFAULT 0,
+        same_bytes INTEGER NOT NULL DEFAULT 0,
+        shelf TEXT,
+        confidence INTEGER,
+        reasons TEXT,
+        guards TEXT,
+        festival_key TEXT,
+        ticked INTEGER NOT NULL DEFAULT 0
+      )''');
+    // These hold every column their question needs, so that the words are not
+    // read each time.
+    await db.execute(
+      'CREATE INDEX progress ON images (finished, tries, ticked, bytes)',
+    );
+    await db.execute(
+      'CREATE INDEX on_shelf ON images (shelf, added_at, id, bytes, ticked)',
+    );
+    await db.execute('CREATE INDEX in_group ON images (copy_group)');
+    await db.execute('''
+      CREATE TABLE prints (
+        id TEXT PRIMARY KEY,
+        hash INTEGER NOT NULL,
+        colours BLOB NOT NULL,
+        aspect_ratio REAL NOT NULL
+      )''');
+  }
+
+  final Database _db;
+  final DecisionRules _rules;
+
+  Future<void> close() => _db.close();
+
+  // Listing.
+
+  /// The number for a new listing, higher than any before.
+  Future<int> nextListing() async =>
+      1 + _int(await _db.rawQuery('SELECT max(listing) AS n FROM images'), 'n');
+
+  /// Adds new images and forgets what was known about changed ones.
+  Future<void> addListed(List<GalleryImage> page, int listing) =>
+      _db.transaction((txn) async {
+        final known = <String, Map<String, Object?>>{};
+        for (final ids in _parts(page.map((i) => i.item.id).toList())) {
+          final rows = await txn.query(
+            'images',
+            columns: [
+              'id',
+              'folder',
+              'name',
+              'bytes',
+              'changed_at',
+              'favourite',
+            ],
+            where: 'id IN (${_marks(ids)})',
+            whereArgs: ids,
+          );
+          for (final row in rows) {
+            known[row['id']! as String] = row;
+          }
+        }
+        final batch = txn.batch();
+        final toDecide = <String>[];
+        final same = <String>[];
+        for (final image in page) {
+          final item = image.item;
+          final old = known[item.id];
+          final changedAt = image.changedAt.millisecondsSinceEpoch;
+          final favourite = image.isFavourite ? 1 : 0;
+          final isSame =
+              old != null &&
+              old['folder'] == image.folder &&
+              old['name'] == image.name &&
+              old['bytes'] == item.bytes &&
+              old['changed_at'] == changedAt;
+          if (isSame) {
+            same.add(item.id);
+            if (old['favourite'] != favourite) {
+              batch.update(
+                'images',
+                {'favourite': favourite},
+                where: 'id = ?',
+                whereArgs: [item.id],
+              );
+              toDecide.add(item.id);
+            }
+            continue;
+          }
+          toDecide.add(item.id);
+          batch
+            ..delete('prints', where: 'id = ?', whereArgs: [item.id])
+            ..insert('images', {
+              'id': item.id,
+              'folder': image.folder,
+              'name': image.name,
+              'source': item.source.name,
+              'bytes': item.bytes,
+              'width': item.width,
+              'height': item.height,
+              'added_at': item.addedAt.millisecondsSinceEpoch,
+              'changed_at': changedAt,
+              'favourite': favourite,
+              'listing': listing,
+              // The person's own photos are safe without being opened.
+              'finished': item.source == MediaSource.camera ? 1 : 0,
+            }, conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+        for (final ids in _parts(same)) {
+          batch.rawUpdate(
+            'UPDATE images SET listing = ? WHERE id IN (${_marks(ids)})',
+            [listing, ...ids],
+          );
+        }
+        await batch.commit(noResult: true);
+        await _decide(txn, toDecide);
+      });
+
+  /// Forgets images that were not in this listing: they left the gallery.
+  Future<void> removeUnlisted(int listing) => _db.transaction((txn) async {
+    await txn.delete('images', where: 'listing <> ?', whereArgs: [listing]);
+    await txn.rawDelete(
+      'DELETE FROM prints WHERE id NOT IN (SELECT id FROM images)',
+    );
+  });
+
+  // Copies.
+
+  /// Every image that may be a copy, with its content key if it has one. Never
+  /// a photo from the camera.
+  Future<Map<MediaItem, String?>> comparable() async {
+    final rows = await _db.query(
+      'images',
+      columns: [..._itemColumns, 'content_key'],
+      where: 'guards IS NULL OR guards NOT LIKE ?',
+      whereArgs: ['%${Guard.takenWithCamera.name}%'],
+    );
+    return <MediaItem, String?>{
+      for (final row in rows) _item(row): row['content_key'] as String?,
+    };
+  }
+
+  Future<void> saveContentKeys(Map<String, String> keys) async {
+    final batch = _db.batch();
+    for (final MapEntry(key: id, value: key) in keys.entries) {
+      batch.update(
+        'images',
+        {'content_key': key},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    }
+    await batch.commit(noResult: true);
+  }
+
+  Future<Map<String, ImageFingerprint>> fingerprints() async {
+    final result = <String, ImageFingerprint>{};
+    var after = '';
+    while (true) {
+      final rows = await _db.query(
+        'prints',
+        where: 'id > ?',
+        whereArgs: [after],
+        orderBy: 'id',
+        limit: 500,
+      );
+      if (rows.isEmpty) return result;
+      for (final row in rows) {
+        result[row['id']! as String] = ImageFingerprint(
+          hash: row['hash']! as int,
+          colours: Uint8List.fromList(
+            zlib.decode(row['colours']! as Uint8List),
+          ),
+          aspectRatio: (row['aspect_ratio']! as num).toDouble(),
+        );
+      }
+      after = rows.last['id']! as String;
+    }
+  }
+
+  /// Puts every image in its group, and those not in [places] in none.
+  Future<void> saveCopies(
+    Map<String, CopyPlace> places, {
+    required bool Function() isStopped,
+  }) async {
+    final rows = await _db.query(
+      'images',
+      columns: ['id', 'copy_group', 'best_copy', 'same_bytes'],
+      where: 'copy_group IS NOT NULL',
+    );
+    final before = <String, CopyPlace>{
+      for (final row in rows) row['id']! as String: _place(row)!,
+    };
+    final toDecide = <String>[
+      for (final id in before.keys)
+        if (!places.containsKey(id)) id,
+      for (final MapEntry(key: id, value: place) in places.entries)
+        // A near copy also depends on the words of the best one, which may
+        // have been read since.
+        if (before[id] != place || !(place.isBest || place.sameBytes)) id,
+    ];
+    for (final ids in _parts(toDecide)) {
+      if (isStopped()) return;
+      await _db.transaction((txn) async {
+        final batch = txn.batch();
+        for (final id in ids) {
+          final place = places[id];
+          batch.update(
+            'images',
+            {
+              'copy_group': place?.group,
+              'best_copy': (place?.isBest ?? false) ? 1 : 0,
+              'same_bytes': (place?.sameBytes ?? false) ? 1 : 0,
+            },
+            where: 'id = ?',
+            whereArgs: [id],
+          );
+        }
+        await batch.commit(noResult: true);
+        await _decide(txn, ids);
+      });
+    }
+  }
+
+  // Reading.
+
+  /// Images still to be opened: WhatsApp first, then other apps, then the rest,
+  /// the newest first in each.
+  Future<List<String>> unread() async {
+    final rows = await _db.rawQuery(
+      '''
+      SELECT id FROM images WHERE finished = 0 AND tries < ?
+      ORDER BY CASE source
+        WHEN '${MediaSource.whatsapp.name}' THEN 0
+        WHEN '${MediaSource.whatsappBusiness.name}' THEN 0
+        WHEN '${MediaSource.telegram.name}' THEN 1
+        WHEN '${MediaSource.instagram.name}' THEN 1
+        WHEN '${MediaSource.download.name}' THEN 1
+        ELSE 2 END, added_at DESC, id DESC''',
+      [_maxTries],
+    );
+    return <String>[for (final row in rows) row['id']! as String];
+  }
+
+  /// Call before opening these images. If one of them brings the app down, the
+  /// scan gets past it after a few tries.
+  Future<void> startReading(List<String> ids) => _db.rawUpdate(
+    'UPDATE images SET tries = tries + 1 WHERE id IN (${_marks(ids)})',
+    ids,
+  );
+
+  /// [notTried] were announced with [startReading] but never opened.
+  Future<void> saveReadings(
+    List<ImageReading> readings, {
+    List<String> notTried = const <String>[],
+  }) => _db.transaction((txn) async {
+    final batch = txn.batch();
+    for (final reading in readings) {
+      batch.update(
+        'images',
+        {
+          'finished': 1,
+          'favourite': reading.isFavourite ? 1 : 0,
+          'words': reading.text,
+          'safety': _safetyToJson(reading.safety),
+        },
+        where: 'id = ?',
+        whereArgs: [reading.id],
+      );
+      final print = reading.fingerprint;
+      if (print != null) {
+        batch.insert('prints', {
+          'id': reading.id,
+          'hash': print.hash,
+          'colours': Uint8List.fromList(zlib.encode(print.colours)),
+          'aspect_ratio': print.aspectRatio,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+    }
+    if (notTried.isNotEmpty) {
+      batch.rawUpdate(
+        'UPDATE images SET tries = tries - 1 WHERE id IN (${_marks(notTried)})',
+        notTried,
+      );
+    }
+    await batch.commit(noResult: true);
+    await _decide(txn, <String>[for (final r in readings) r.id]);
+  });
+
+  /// Makes the next scan look at every image again.
+  Future<void> forgetResults() => _db.transaction((txn) async {
+    await txn.delete('images');
+    await txn.delete('prints');
+  });
+
+  // The person's own choice.
+
+  Future<void> keep(List<String> ids) async {
+    for (final part in _parts(ids)) {
+      await _db.transaction((txn) async {
+        final batch = txn.batch();
+        for (final id in part) {
+          // The name and size recognise it if the phone numbers its images
+          // anew, for example after a reset of its library.
+          batch.rawInsert(
+            '''
+            INSERT OR REPLACE INTO kept (id, name, bytes) VALUES (?1,
+              (SELECT name FROM images WHERE id = ?1),
+              (SELECT bytes FROM images WHERE id = ?1))''',
+            [id],
+          );
+        }
+        await batch.commit(noResult: true);
+        await _decide(txn, part);
+      });
+    }
+  }
+
+  // Answers.
+
+  Future<ScanProgress> progress(ScanStage stage, {int? done}) async {
+    final row = (await _db.rawQuery(
+      '''
+      SELECT count(*) AS total,
+        coalesce(sum(finished = 1 OR tries >= ?), 0) AS done,
+        coalesce(sum(ticked), 0) AS ticked,
+        coalesce(sum(ticked * bytes), 0) AS ticked_bytes
+      FROM images''',
+      [_maxTries],
+    )).single;
+    return ScanProgress(
+      stage: stage,
+      done: done ?? row['done']! as int,
+      total: row['total']! as int,
+      foundCount: row['ticked']! as int,
+      foundBytes: row['ticked_bytes']! as int,
+    );
+  }
+
+  Future<List<ShelfSummary>> shelves() => _db.readTransaction((txn) async {
+    final rows = await txn.rawQuery('''
+      SELECT shelf, count(*) AS n, sum(bytes) AS size, sum(ticked) AS ticked,
+        sum(ticked * bytes) AS ticked_bytes
+      FROM images WHERE shelf IS NOT NULL
+      GROUP BY shelf ORDER BY size DESC, shelf''');
+    return <ShelfSummary>[
+      for (final row in rows)
+        ShelfSummary(
+          shelf: Shelf.values.byName(row['shelf']! as String),
+          count: row['n']! as int,
+          bytes: row['size']! as int,
+          tickedCount: row['ticked']! as int,
+          tickedBytes: row['ticked_bytes']! as int,
+          coverIds: <String>[
+            for (final cover in await txn.query(
+              'images',
+              columns: ['id'],
+              where: 'shelf = ?',
+              whereArgs: [row['shelf']],
+              orderBy: 'added_at DESC, id DESC',
+              limit: 4,
+            ))
+              cover['id']! as String,
+          ],
+        ),
+    ];
+  });
+
+  Future<List<FestivalSummary>> festivals() async {
+    final rows = await _db.rawQuery('''
+      SELECT festival_key, count(*) AS n, sum(bytes) AS size FROM images
+      WHERE shelf = '${Shelf.festivals.name}' AND festival_key IS NOT NULL
+      GROUP BY festival_key ORDER BY size DESC, festival_key''');
+    return <FestivalSummary>[
+      for (final row in rows)
+        FestivalSummary(
+          key: row['festival_key']! as String,
+          count: row['n']! as int,
+          bytes: row['size']! as int,
+        ),
+    ];
+  }
+
+  Future<List<Finding>> findings(
+    Shelf shelf, {
+    required int offset,
+    required int limit,
+    String? festivalKey,
+  }) async {
+    final rows = await _db.query(
+      'images',
+      columns: [
+        ..._itemColumns,
+        'shelf',
+        'confidence',
+        'reasons',
+        'guards',
+        'copy_group',
+        'best_copy',
+        'festival_key',
+      ],
+      where: festivalKey == null
+          ? 'shelf = ?'
+          : 'shelf = ? AND festival_key = ?',
+      whereArgs: [shelf.name, ?festivalKey],
+      orderBy: 'added_at DESC, id DESC',
+      offset: offset,
+      limit: limit,
+    );
+    return <Finding>[
+      for (final row in rows)
+        Finding(
+          item: _item(row),
+          shelf: shelf,
+          confidence: row['confidence']! as int,
+          reasons: _named(Reason.values, row['reasons']),
+          guards: _named(Guard.values, row['guards']),
+          copyGroup: row['copy_group'] as String?,
+          isBestCopy: row['best_copy'] == 1,
+          festivalKey: row['festival_key'] as String?,
+        ),
+    ];
+  }
+
+  // Deciding.
+
+  static const Set<Guard> _papers = <Guard>{
+    Guard.document,
+    Guard.bill,
+    Guard.ticket,
+    Guard.medical,
+  };
+
+  /// Lets the rules decide again from what is saved, and saves their answer.
+  Future<void> _decide(Transaction txn, List<String> ids) async {
+    for (final part in _parts(ids)) {
+      final rows = await txn.rawQuery('''
+        SELECT ${_itemColumns.map((c) => 'i.$c').join(', ')},
+          i.favourite, i.words, i.safety, i.copy_group, i.best_copy,
+          i.same_bytes, best.words AS best_words,
+          EXISTS (SELECT 1 FROM kept WHERE kept.id = i.id) OR
+          EXISTS (SELECT 1 FROM kept WHERE i.bytes > 0
+            AND kept.name = i.name AND kept.bytes = i.bytes) AS is_kept
+        FROM images i LEFT JOIN images best ON best.id = i.copy_group
+        WHERE i.id IN (${_marks(part)})''', part);
+      final batch = txn.batch();
+      for (final row in rows) {
+        batch.update(
+          'images',
+          _decideOne(row),
+          where: 'id = ?',
+          whereArgs: [row['id']],
+        );
+      }
+      await batch.commit(noResult: true);
+    }
+  }
+
+  Map<String, Object?> _decideOne(Map<String, Object?> row) {
+    final own = <Guard>[
+      if (row['favourite'] == 1) Guard.favourite,
+      if (row['is_kept'] == 1) Guard.keptByUser,
+    ];
+    final saved = row['safety'] as String?;
+    final place = _place(row);
+    final finding = _rules.decide(
+      ImageFacts(
+        item: _item(row),
+        text: row['words'] as String?,
+        safety: saved != null
+            ? _safetyFromJson(saved, own)
+            : own.isEmpty
+            ? null
+            : SafetyFacts(guards: own),
+        repeat: place == null
+            ? null
+            : RepeatFacts(
+                group: place.group,
+                isBest: place.isBest,
+                sameBytes: place.sameBytes,
+                bestText: row['best_words'] as String?,
+              ),
+      ),
+    );
+    return <String, Object?>{
+      'shelf': finding?.shelf.name,
+      'confidence': finding?.confidence,
+      'reasons': finding?.reasons.map((r) => r.name).join(' '),
+      'guards': finding?.guards.map((g) => g.name).join(' '),
+      'festival_key': finding?.festivalKey,
+      'ticked': (finding?.tickedInAdvance ?? false) ? 1 : 0,
+      // We need to know that it is a bill, not what is written on it.
+      if (finding != null &&
+          row['words'] != null &&
+          finding.guards.any(_papers.contains)) ...{
+        'words': null,
+        'safety': _safetyToJson(
+          SafetyFacts(
+            guards: <Guard>[
+              for (final guard in finding.guards)
+                if (!own.contains(guard)) guard,
+            ],
+          ),
+        ),
+      },
+    };
+  }
+
+  // Turning rows into objects and back.
+
+  static const List<String> _itemColumns = <String>[
+    'id',
+    'source',
+    'bytes',
+    'width',
+    'height',
+    'added_at',
+  ];
+
+  static MediaItem _item(Map<String, Object?> row) => MediaItem(
+    id: row['id']! as String,
+    source: MediaSource.values.byName(row['source']! as String),
+    bytes: row['bytes']! as int,
+    width: row['width']! as int,
+    height: row['height']! as int,
+    addedAt: DateTime.fromMillisecondsSinceEpoch(row['added_at']! as int),
+  );
+
+  static CopyPlace? _place(Map<String, Object?> row) {
+    final group = row['copy_group'] as String?;
+    if (group == null) return null;
+    return (
+      group: group,
+      isBest: row['best_copy'] == 1,
+      sameBytes: row['same_bytes'] == 1,
+    );
+  }
+
+  static List<T> _named<T extends Enum>(List<T> values, Object? names) => <T>[
+    for (final name in (names as String? ?? '').split(' '))
+      if (name.isNotEmpty) values.byName(name),
+  ];
+
+  static String _safetyToJson(SafetyFacts safety) => jsonEncode({
+    'guards': [for (final guard in safety.guards) guard.name],
+    'camera': safety.hasCameraDetails,
+    'faces': [
+      for (final f in safety.faces) [f.left, f.top, f.right, f.bottom],
+    ],
+    'flat': safety.look.flatShare,
+    'plain': safety.look.isPlainAndLight,
+    'page': safety.look.isPage,
+  });
+
+  /// [own] are the guards that can change at any time: a favourite, and Keep.
+  static SafetyFacts _safetyFromJson(String json, List<Guard> own) {
+    final map = jsonDecode(json) as Map<String, Object?>;
+    return SafetyFacts(
+      guards: <Guard>[
+        ...own,
+        for (final name in map['guards']! as List<Object?>)
+          Guard.values.byName(name! as String),
+      ],
+      hasCameraDetails: map['camera'] as bool?,
+      faces: <FaceBox>[
+        for (final face in map['faces']! as List<Object?>)
+          if ((face! as List<Object?>).cast<num>() case [
+            final left,
+            final top,
+            final right,
+            final bottom,
+          ])
+            FaceBox(
+              left: left.toDouble(),
+              top: top.toDouble(),
+              right: right.toDouble(),
+              bottom: bottom.toDouble(),
+            ),
+      ],
+      look: ImageLook(
+        flatShare: (map['flat']! as num).toDouble(),
+        isPlainAndLight: map['plain']! as bool,
+        isPage: map['page']! as bool,
+      ),
+    );
+  }
+
+  static int _int(List<Map<String, Object?>> rows, String column) =>
+      rows.single[column] as int? ?? 0;
+
+  static String _marks(List<String> ids) =>
+      List<String>.filled(ids.length, '?').join(', ');
+
+  /// SQLite takes at most 999 values in one question on older phones.
+  static Iterable<List<String>> _parts(List<String> ids) sync* {
+    for (var from = 0; from < ids.length; from += 200) {
+      yield ids.skip(from).take(200).toList();
+    }
+  }
+}

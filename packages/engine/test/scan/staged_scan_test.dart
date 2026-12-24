@@ -1,0 +1,424 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:contracts/contracts.dart';
+import 'package:engine/src/real_engine.dart';
+import 'package:engine/src/scan/staged_scan.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'fake_phone.dart';
+
+const String morning = 'Good Morning\nHave a nice day';
+const String bill = 'Electricity Bill\nAmount due Rs 1,240\nBill No 88213';
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  FakePhone phoneWith(Map<int, FakeImage> images) {
+    final phone = FakePhone(images);
+    addTearDown(phone.throwAway);
+    return phone;
+  }
+
+  FakePhone greetings(int count) => phoneWith({
+    for (var id = 1; id <= count; id++)
+      id: FakeImage(
+        words: morning,
+        bytes: 1000 + id,
+        addedAt: DateTime(2026, 6, 10, 8, id),
+      ),
+  });
+
+  Future<Map<String, Finding>> found(RealEngine engine) async => {
+    for (final shelf in Shelf.values)
+      for (final finding in await engine.findings(shelf, limit: 10000))
+        finding.item.id: finding,
+  };
+
+  test('goes through the stages and fills the shelves', () async {
+    final phone = phoneWith({
+      1: FakeImage(words: morning, bytes: 1000),
+      2: FakeImage(words: bill, bytes: 2000),
+      3: FakeImage(folder: 'DCIM/Camera/', bytes: 9000),
+      4: FakeImage(bytes: 4000),
+      5: FakeImage(
+        words: 'Happy Diwali',
+        bytes: 5000,
+        addedAt: DateTime(2026, 11, 8),
+      ),
+    });
+    final engine = phone.engine();
+    final progress = await engine.scan().toList();
+    final stages = <ScanStage>[];
+    for (final p in progress) {
+      if (stages.isEmpty || stages.last != p.stage) stages.add(p.stage);
+    }
+    expect(stages, [
+      ScanStage.listing,
+      ScanStage.copies,
+      ScanStage.reading,
+      ScanStage.done,
+    ]);
+    expect(progress.last.done, 5);
+    expect(progress.last.total, 5);
+    expect(progress.last.foundCount, 2);
+    expect(progress.last.foundBytes, 6000);
+
+    final shelves = await engine.shelves();
+    expect(
+      [for (final s in shelves) '${s.shelf.name} ${s.count} ${s.bytes}'],
+      ['protected 2 11000', 'festivals 1 5000', 'goodMorning 1 1000'],
+    );
+    expect(shelves.last.tickedCount, 1);
+    expect(shelves.last.tickedBytes, 1000);
+    expect(shelves.last.coverIds, ['1']);
+    final festival = (await engine.festivals()).single;
+    expect(festival.key, 'diwali-2026');
+    expect(
+      (await engine.findings(
+        Shelf.festivals,
+        festivalKey: 'diwali-2026',
+      )).single.item.id,
+      '5',
+    );
+    expect(
+      await engine.findings(Shelf.festivals, festivalKey: 'holi-2026'),
+      isEmpty,
+    );
+    expect(phone.opened, isNot(contains(3)), reason: 'a camera photo is safe');
+  });
+
+  test('without permission it fails and opens nothing', () async {
+    final phone = greetings(3)..granted = false;
+    final progress = await phone.engine().scan().toList();
+    expect(progress.single.stage, ScanStage.failed);
+    expect(phone.opened, isEmpty);
+  });
+
+  test('WhatsApp first, the newest first', () async {
+    final phone = phoneWith({
+      1: FakeImage(folder: 'Pictures/', addedAt: DateTime(2026, 12, 9)),
+      2: FakeImage(folder: 'Telegram/', addedAt: DateTime(2026, 12, 8)),
+      3: FakeImage(addedAt: DateTime(2026, 12, 1)),
+      4: FakeImage(addedAt: DateTime(2026, 12, 3)),
+      5: FakeImage(
+        folder: 'Android/media/com.whatsapp.w4b/',
+        addedAt: DateTime(2026, 12, 2),
+      ),
+    });
+    await phone.engine().scan().drain<void>();
+    expect(phone.opened, [4, 5, 3, 2, 1]);
+  });
+
+  test('closing the app halfway loses at most one batch', () async {
+    final phone = greetings(100);
+    // The app dies after 40 images: those that are open never answer.
+    final died = Completer<void>();
+    phone.beforeOpening = (id) {
+      if (id > 60) return Future.value();
+      if (!died.isCompleted) died.complete();
+      return Completer<void>().future;
+    };
+    final before = phone.engine();
+    unawaited(before.scan().drain<void>());
+    await died.future;
+    final openedBefore = phone.opened.toSet();
+
+    phone
+      ..beforeOpening = null
+      ..opened.clear();
+    final after = phone.engine();
+    expect(await found(after), isNotEmpty, reason: 'results are still there');
+    final progress = await after.scan().toList();
+    final again = phone.opened.where(openedBefore.contains);
+    expect(again.length, lessThanOrEqualTo(StagedScan.batchSize));
+    expect({...openedBefore, ...phone.opened}, hasLength(100));
+    final reading = progress.firstWhere((p) => p.stage == ScanStage.reading);
+    expect(reading.done, greaterThanOrEqualTo(40));
+    expect(progress.last.stage, ScanStage.done);
+    expect(progress.last.foundCount, 100);
+  });
+
+  test('stops quickly when asked and goes on from there', () async {
+    final phone = greetings(50);
+    final engine = phone.engine();
+    final first = <ScanProgress>[];
+    phone.beforeOpening = (id) async {
+      if (phone.opened.length == 20) await engine.cancelScan();
+    };
+    await engine.scan().forEach(first.add);
+    expect(first.last.stage, ScanStage.cancelled);
+    expect(phone.opened.length, lessThanOrEqualTo(21));
+    expect(first.last.done, phone.opened.length);
+
+    phone.beforeOpening = null;
+    final last = await engine.scan().last;
+    expect(last.stage, ScanStage.done);
+    expect(phone.opened, hasLength(50), reason: 'none is opened twice');
+  });
+
+  test('stopping many times never leaves an image out', () async {
+    final phone = greetings(12);
+    final engine = phone.engine();
+    phone.beforeOpening = (_) => engine.cancelScan();
+    for (var i = 0; i < 20; i++) {
+      await engine.scan().drain<void>();
+    }
+    expect(phone.opened.toSet(), hasLength(12));
+    expect((await engine.scan().last).foundCount, 12);
+  });
+
+  test('a second scan ends the first', () async {
+    final engine = greetings(30).engine();
+    final first = engine.scan().toList();
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    expect((await engine.scan().last).stage, ScanStage.done);
+    expect((await first).last.stage, ScanStage.cancelled);
+  });
+
+  test('a listener that leaves ends the scan', () async {
+    final phone = greetings(50);
+    final engine = phone.engine();
+    await engine.scan().firstWhere((p) => p.stage == ScanStage.reading);
+    final opened = phone.opened.length;
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(phone.opened, hasLength(opened));
+  });
+
+  test('finished images are skipped, new and changed ones are read', () async {
+    final phone = greetings(5);
+    final engine = phone.engine();
+    await engine.scan().drain<void>();
+    phone.opened.clear();
+    await engine.scan().drain<void>();
+    expect(phone.opened, isEmpty);
+
+    phone.images[6] = FakeImage(words: bill);
+    phone.images[2]!
+      ..changedAt = 2
+      ..words = bill;
+    phone.images.remove(1);
+    await engine.scan().drain<void>();
+    expect(phone.opened, unorderedEquals([2, 6]));
+    final now = await found(engine);
+    expect(now.keys, unorderedEquals(['2', '3', '4', '5', '6']));
+    expect(now['2']!.shelf, Shelf.protected);
+
+    phone.opened.clear();
+    await engine.scan(fresh: true).drain<void>();
+    expect(phone.opened, hasLength(5));
+  });
+
+  group('copies', () {
+    test('only files of one size are compared', () async {
+      final phone = phoneWith({
+        1: FakeImage(words: morning, bytes: 500, content: 'a'),
+        2: FakeImage(
+          words: morning,
+          bytes: 500,
+          content: 'a',
+          addedAt: DateTime(2026, 6, 9),
+        ),
+        3: FakeImage(words: morning, bytes: 500, content: 'b'),
+        4: FakeImage(words: morning, bytes: 700),
+        5: FakeImage(folder: 'DCIM/Camera/', bytes: 500, content: 'a'),
+      });
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      expect(phone.hashed, unorderedEquals([1, 2, 3]));
+      final now = await found(engine);
+      expect(now['1']!.copyGroup, '2', reason: 'the oldest is kept');
+      expect(now['1']!.tickedInAdvance, isTrue);
+      expect(now['2']!.isBestCopy, isTrue);
+      expect(now['2']!.tickedInAdvance, isFalse);
+      expect(now['3']!.copyGroup, isNull);
+      expect(now['5']!.copyGroup, isNull);
+
+      phone.hashed.clear();
+      await engine.scan().drain<void>();
+      expect(phone.hashed, isEmpty, reason: 'the keys are remembered');
+    });
+
+    test('nothing is ticked before it has been opened', () async {
+      final phone = phoneWith({
+        1: FakeImage(bytes: 500, content: 'a'),
+        2: FakeImage(bytes: 500, content: 'a'),
+      });
+      final engine = phone.engine();
+      Map<String, Finding>? early;
+      phone.beforeOpening = (_) async => early ??= await found(engine);
+      await engine.scan().drain<void>();
+      expect(early, hasLength(2));
+      expect(early!.values.where((f) => f.tickedInAdvance), isEmpty);
+      final now = await found(engine);
+      expect(now.values.where((f) => f.tickedInAdvance), hasLength(1));
+    });
+
+    test('a smaller copy is found once both have been opened', () async {
+      final phone = phoneWith({
+        1: FakeImage(words: 'sky and the sea', pattern: 7, bytes: 900),
+        2: FakeImage(
+          words: 'sky and the sea',
+          pattern: 7,
+          bytes: 300,
+          width: 500,
+        ),
+        3: FakeImage(words: 'sky and the hill', pattern: 7, width: 400),
+      });
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      final now = await found(engine);
+      expect(now['1']!.isBestCopy, isTrue);
+      expect(now['2']!.copyGroup, '1');
+      expect(now['2']!.tickedInAdvance, isTrue);
+      expect(now['3']!.copyGroup, '1');
+      expect(now['3']!.tickedInAdvance, isFalse, reason: 'other words');
+
+      // The best copy leaves, so the next one takes its place.
+      phone.images.remove(1);
+      await engine.scan().drain<void>();
+      final later = await found(engine);
+      expect(later['2']!.isBestCopy, isTrue);
+      expect(later['3']!.copyGroup, '2');
+    });
+
+    test('a received photo with camera details leaves its group', () async {
+      final phone = phoneWith({
+        for (final id in [1, 2])
+          id: FakeImage(bytes: 500, content: 'a', camera: 'Some camera'),
+      });
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      final now = await found(engine);
+      expect(now['1']!.guards, [Guard.takenWithCamera]);
+      expect(now['1']!.copyGroup, isNull);
+    });
+  });
+
+  group('what the person wants', () {
+    test('Keep is remembered after closing, fresh scans and moves', () async {
+      final phone = greetings(3);
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      await engine.keep(['2']);
+      Future<void> check(RealEngine engine, String id) async {
+        final kept = (await found(engine))[id]!;
+        expect(kept.guards, contains(Guard.keptByUser));
+        expect(kept.tickedInAdvance, isFalse);
+      }
+
+      await check(engine, '2');
+      final again = phone.engine();
+      await again.scan(fresh: true).drain<void>();
+      await check(again, '2');
+
+      phone.images[2]!.changedAt = 9;
+      await again.scan().drain<void>();
+      await check(again, '2');
+    });
+
+    test('Keep during a scan is not lost', () async {
+      final phone = greetings(4);
+      final engine = phone.engine();
+      phone.beforeOpening = (id) => engine.keep(['$id']);
+      final last = await engine.scan().last;
+      expect(last.foundCount, 0);
+      expect((await found(engine)).values.map((f) => f.shelf).toSet(), {
+        Shelf.protected,
+      });
+    });
+
+    test('a new favourite is safe without being opened again', () async {
+      final phone = greetings(3);
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      phone.opened.clear();
+      phone.images[2]!.isFavourite = true;
+      expect((await engine.scan().last).foundCount, 2);
+      expect((await found(engine))['2']!.guards, [Guard.favourite]);
+      phone.images[2]!.isFavourite = false;
+      expect((await engine.scan().last).foundCount, 3);
+      expect(phone.opened, isEmpty);
+    });
+
+    test('erasing leaves nothing behind', () async {
+      final phone = greetings(20);
+      final engine = phone.engine();
+      phone.beforeOpening = (id) async {
+        if (id == 10) unawaited(engine.wipeAppData());
+      };
+      await engine.keep(['1']);
+      expect((await engine.scan().last).stage, ScanStage.cancelled);
+      expect(await engine.shelves(), isEmpty);
+      phone.beforeOpening = null;
+      expect((await engine.scan().last).foundCount, 20, reason: 'not kept');
+    });
+  });
+
+  test('the words of a bill are not stored, and it stays safe', () async {
+    final phone = phoneWith({
+      1: FakeImage(words: bill, bytes: 500, content: 'a'),
+      2: FakeImage(words: bill, bytes: 500, content: 'a'),
+    });
+    final engine = phone.engine();
+    await engine.scan().drain<void>();
+    expect((await found(engine))['1']!.guards, [Guard.bill]);
+    final file = File('${phone.folder.path}/scan.db').readAsBytesSync();
+    expect(String.fromCharCodes(file).contains('88213'), isFalse);
+
+    // A new verdict without the words, once as a favourite and once not.
+    phone.images[1]!.isFavourite = true;
+    await engine.scan().drain<void>();
+    phone.images[1]!.isFavourite = false;
+    await engine.scan().drain<void>();
+    expect((await found(engine))['1']!.guards, [Guard.bill]);
+  });
+
+  group('images that cannot be opened', () {
+    test('do not hold up the others, and are left alone in the end', () async {
+      final phone = greetings(5);
+      phone.images[3]!.words = null;
+      final engine = phone.engine();
+      for (var i = 0; i < 5; i++) {
+        final last = await engine.scan().last;
+        expect(last.stage, ScanStage.done);
+        expect(last.done, 5);
+        expect(last.foundCount, 4);
+      }
+      expect(phone.opened.where((id) => id == 3), hasLength(3));
+    });
+
+    test('an error with one image is not the end', () async {
+      final phone = greetings(5);
+      phone.beforeOpening = (id) async {
+        if (id == 3) throw PlatformException(code: 'IOException');
+      };
+      final last = await phone.engine().scan().last;
+      expect(last.stage, ScanStage.done);
+      expect(last.foundCount, 4);
+    });
+
+    test('losing the permission is, and nothing is lost', () async {
+      final reported = <FlutterErrorDetails>[];
+      final before = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = before);
+      final phone = greetings(40);
+      phone.beforeOpening = (id) async {
+        if (id > 10) return;
+        phone.granted = false;
+        throw PlatformException(code: 'SecurityException');
+      };
+      final engine = phone.engine();
+      expect((await engine.scan().last).stage, ScanStage.failed);
+      expect(reported, hasLength(1));
+      phone
+        ..granted = true
+        ..beforeOpening = null;
+      expect((await engine.scan().last).foundCount, 40);
+    });
+  });
+}

@@ -231,6 +231,8 @@ class GalleryRow {
     required this.width,
     required this.height,
     required this.addedAtSeconds,
+    required this.changedAtSeconds,
+    required this.isFavourite,
   });
 
   int id;
@@ -249,6 +251,11 @@ class GalleryRow {
 
   int addedAtSeconds;
 
+  /// When the file itself last changed.
+  int changedAtSeconds;
+
+  bool isFavourite;
+
   List<Object?> _toList() {
     return <Object?>[
       id,
@@ -258,6 +265,8 @@ class GalleryRow {
       width,
       height,
       addedAtSeconds,
+      changedAtSeconds,
+      isFavourite,
     ];
   }
 
@@ -274,6 +283,8 @@ class GalleryRow {
       width: result[4]! as int,
       height: result[5]! as int,
       addedAtSeconds: result[6]! as int,
+      changedAtSeconds: result[7]! as int,
+      isFavourite: result[8]! as bool,
     );
   }
 
@@ -286,7 +297,7 @@ class GalleryRow {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(id, other.id) && _deepEquals(folder, other.folder) && _deepEquals(name, other.name) && _deepEquals(bytes, other.bytes) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(addedAtSeconds, other.addedAtSeconds);
+    return _deepEquals(id, other.id) && _deepEquals(folder, other.folder) && _deepEquals(name, other.name) && _deepEquals(bytes, other.bytes) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(addedAtSeconds, other.addedAtSeconds) && _deepEquals(changedAtSeconds, other.changedAtSeconds) && _deepEquals(isFavourite, other.isFavourite);
   }
 
   @override
@@ -295,7 +306,7 @@ class GalleryRow {
 
   @override
   String toString() {
-    return 'GalleryRow(id: $id, folder: $folder, name: $name, bytes: $bytes, width: $width, height: $height, addedAtSeconds: $addedAtSeconds)';
+    return 'GalleryRow(id: $id, folder: $folder, name: $name, bytes: $bytes, width: $width, height: $height, addedAtSeconds: $addedAtSeconds, changedAtSeconds: $changedAtSeconds, isFavourite: $isFavourite)';
   }
 }
 
@@ -444,6 +455,45 @@ class PhoneApi {
     )
     ;
     return (pigeonVar_replyValue! as List<Object?>).cast<GalleryRow>();
+  }
+
+  /// A SHA-256 of the whole file, the same only for equal files. Null when it
+  /// cannot be read.
+  Future<Uint8List?> contentKey(int id) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.contentKey$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+    return pigeonVar_replyValue as Uint8List?;
+  }
+
+  /// A folder of this app's own that the phone leaves out of its backups.
+  Future<String> privateFolder() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.privateFolder$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as String;
   }
 
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.
