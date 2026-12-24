@@ -121,7 +121,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                   Padding(
                     key: ValueKey<Shelf>(shelf.shelf),
                     padding: const EdgeInsets.only(bottom: KitSpace.m),
-                    child: _Arrive(child: _tile(text, shelf)),
+                    child: KitArrive(child: _tile(text, shelf)),
                   ),
               ],
             ),
@@ -184,7 +184,14 @@ class _Header extends StatelessWidget {
             busy: scan.isStopping,
             onPressed: scan.stop,
           ),
-        ] else if (failed || stage == ScanStage.cancelled) ...<Widget>[
+        ] else if (failed && scan.shelves.isEmpty)
+          CalmNote(
+            icon: Icons.refresh_rounded,
+            title: text.scanFailed,
+            message: text.calmNothingChanged,
+            action: KitButton(label: text.tryAgain, onPressed: onContinue),
+          )
+        else if (failed || stage == ScanStage.cancelled) ...<Widget>[
           Semantics(
             liveRegion: true,
             child: Text(
@@ -196,19 +203,26 @@ class _Header extends StatelessWidget {
             label: failed ? text.tryAgain : text.scanContinue,
             onPressed: onContinue,
           ),
-        ] else
+        ] else if (!scan.hasForwards)
+          CalmNote(
+            icon: Icons.photo_library_outlined,
+            title: onlySome ? text.nothingFoundSelected : text.nothingFound,
+            message: onlySome ? null : text.calmGalleryClean,
+            // With only some photos shared, the note below has the next step.
+            action: onlySome
+                ? null
+                : KitButton(
+                    label: text.calmLookAgain,
+                    kind: KitButtonKind.secondary,
+                    onPressed: onContinue,
+                  ),
+          )
+        else
           Semantics(
             liveRegion: true,
             child: scan.pickedCount > 0
                 ? Text(text.scanNothingMoves, style: muted)
-                : Text(
-                    scan.hasForwards
-                        ? text.scanNothingPicked
-                        : onlySome
-                        ? text.nothingFoundSelected
-                        : text.nothingFound,
-                    style: KitType.heading,
-                  ),
+                : Text(text.scanNothingPicked, style: KitType.heading),
           ),
       ],
     );
@@ -278,26 +292,4 @@ class _OnlySomeNote extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A shelf fades in and rises a little, once.
-class _Arrive extends StatelessWidget {
-  const _Arrive({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween<double>(begin: 0, end: 1),
-    duration: KitMotion.of(context, KitMotion.arrive),
-    curve: KitMotion.curve,
-    builder: (context, t, child) => Opacity(
-      opacity: t,
-      child: Transform.translate(
-        offset: Offset(0, KitSpace.m * (1 - t)),
-        child: child,
-      ),
-    ),
-    child: child,
-  );
 }

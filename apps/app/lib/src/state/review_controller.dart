@@ -92,6 +92,40 @@ class ReviewController extends ChangeNotifier {
     _ticks.value++;
   }
 
+  void setTicked(String id, bool ticked) {
+    if (!canPick || !_items.containsKey(id)) return;
+    _set(id, ticked);
+    _ticks.value++;
+  }
+
+  /// Neither ticked nor kept by the person, in the order of the grid.
+  List<Finding> get undecided => <Finding>[
+    for (final group in _groups)
+      for (final finding in group.items)
+        if (!_ticked.contains(finding.item.id) &&
+            !finding.guards.contains(Guard.keptByUser))
+          finding,
+  ];
+
+  /// The person wants these kept, so the app will not suggest them again. The
+  /// contract has no way back from this.
+  Future<void> keep(List<String> ids) async {
+    if (ids.isEmpty) return;
+    try {
+      await _engine.keep(ids);
+    } on Exception {
+      // They stay where they are, and the app will ask about them again.
+      return;
+    }
+    if (_disposed) return;
+    for (final id in ids) {
+      final finding = _items[id];
+      if (finding != null) _items[id] = finding.withGuard(Guard.keptByUser);
+    }
+    _groups = _grouped();
+    notifyListeners();
+  }
+
   bool hasTicks(ReviewGroup group) =>
       group.items.any((f) => _ticked.contains(f.item.id));
 

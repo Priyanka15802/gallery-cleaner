@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="icon_back">#FFC531</color>
+    <!-- The background of ui_kit, so that nothing flashes when the app opens. A test compares them. -->
+    <color name="launch_back">#F4F8F9</color>
 </resources>
