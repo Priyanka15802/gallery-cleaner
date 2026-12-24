@@ -168,8 +168,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: <Widget>[
                         _Choice<String>('', text.settingsPhoneLanguage),
                         // Each language is always written in its own script.
-                        const _Choice<String>('en', 'English'),
-                        const _Choice<String>('hi', 'हिन्दी'),
+                        const _Choice<String>(
+                          'en',
+                          'English',
+                          spoken: Locale('en'),
+                        ),
+                        const _Choice<String>(
+                          'hi',
+                          'हिन्दी',
+                          spoken: Locale('hi'),
+                        ),
                       ],
                     ),
                   ),
@@ -267,16 +275,23 @@ class _Heading extends StatelessWidget {
 }
 
 class _Choice<T> extends StatelessWidget {
-  const _Choice(this.value, this.words);
+  const _Choice(this.value, this.words, {this.spoken});
 
   final T value;
   final String words;
 
+  /// The language a screen reader says the words in, when it is not the app's.
+  final Locale? spoken;
+
   @override
-  Widget build(BuildContext context) => RadioListTile<T>(
-    value: value,
-    contentPadding: const EdgeInsets.symmetric(horizontal: KitSpace.s),
-    title: Text(words, style: KitType.body),
+  Widget build(BuildContext context) => Semantics(
+    localeForSubtree: spoken,
+    container: true,
+    child: RadioListTile<T>(
+      value: value,
+      contentPadding: const EdgeInsets.symmetric(horizontal: KitSpace.s),
+      title: Text(words, style: KitType.body),
+    ),
   );
 }
 

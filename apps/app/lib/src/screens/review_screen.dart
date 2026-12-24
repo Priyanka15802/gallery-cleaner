@@ -131,10 +131,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final text = AppText.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(text.shelf(widget.shelf)),
-        ),
+        // The bar has room for one line. Large text goes below it instead.
+        title: KitType.isLarge(context)
+            ? null
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(text.shelf(widget.shelf)),
+              ),
       ),
       body: SafeArea(
         top: false,
@@ -200,9 +203,17 @@ class _Top extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: KitSpace.s,
         children: <Widget>[
+          if (KitType.isLarge(context))
+            Semantics(
+              header: true,
+              child: Text(text.shelf(review.shelf), style: KitType.heading),
+            ),
           if (note != null) Text(note, style: KitType.label),
           if (review.hasFailed) ...<Widget>[
-            Text(text.scanFailed, style: KitType.body),
+            Semantics(
+              liveRegion: true,
+              child: Text(text.scanFailed, style: KitType.body),
+            ),
             KitButton(label: text.tryAgain, onPressed: review.load),
           ] else if (!review.isEmpty)
             Text(
@@ -306,12 +317,12 @@ class _ReviewTile extends StatelessWidget {
     final id = finding.item.id;
     final stays = finding.guards.isNotEmpty || finding.isBestCopy;
     final label = <String>[
-      text.imageFrom(text.date(finding.item.addedAt)),
+      text.spoken(finding.item),
       if (finding.isBestCopy) text.whyBestCopy,
       for (final guard in finding.guards) text.guard(guard),
     ].join('. ');
     final picture = Thumbnail(id);
-    final tile = ListenableBuilder(
+    return ListenableBuilder(
       listenable: review.ticks,
       builder: (context, _) => ImageTile(
         image: picture,
@@ -323,15 +334,10 @@ class _ReviewTile extends StatelessWidget {
             ? Icons.play_arrow_rounded
             : null,
         onTap: review.canPick ? () => review.toggle(id) : null,
+        // Where nothing can be ticked, a tap does the same.
         onHold: () => onEnlarge(finding),
+        holdLabel: text.reviewEnlarge,
       ),
-    );
-    if (review.canPick) return tile;
-    // Nothing to tick here, so a tap does what a hold does.
-    return GestureDetector(
-      onTap: () => onEnlarge(finding),
-      excludeFromSemantics: true,
-      child: tile,
     );
   }
 }
