@@ -68,7 +68,7 @@ finish() {
   adb logcat -d >"$out/logcat.txt" || true
   if [ "$code" -ne 0 ]; then
     grep -E ' [EWF] (MediaProvider|MediaStore|PermissionActivity|AndroidRuntime|FuseDaemon|flutter|DatabaseUtils)' \
-      "$out/logcat.txt" | tail -60 | cut -c1-300 || true
+      "$out/logcat.txt" | grep -v isAppCloneUserPair | tail -40 | cut -c1-300 || true
   fi
 }
 trap finish EXIT
