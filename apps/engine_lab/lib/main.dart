@@ -10,6 +10,8 @@ import 'text_run.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final route = Uri.parse(PlatformDispatcher.instance.defaultRouteName);
+  // ignore: avoid_print
+  print('TEXT_ROUTE $route');
   if (route.path == '/read-text') {
     runApp(
       MaterialApp(

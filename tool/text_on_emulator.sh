@@ -14,7 +14,7 @@ log=out/text/logcat.txt
 
 fail() {
   echo "::error::$1"
-  grep -E "TEXT_RUN|AndroidRuntime|FATAL|F DEBUG" "$log" | tail -60 || true
+  grep -aE "TEXT_RUN|FATAL|F DEBUG| ${pid:-none} " "$log" | tail -80 || true
   exit 1
 }
 
@@ -25,6 +25,8 @@ start() {
   sleep 3
   pid="$(adb shell pidof "$app" || true)"
   [ -n "$pid" ] || fail "The app did not start."
+  sleep 30
+  grep -aq "TEXT_RUN" "$log" || fail "The app started, but not the reading."
 }
 
 # Usage reports wait for hours. Ask the system to send them now.
