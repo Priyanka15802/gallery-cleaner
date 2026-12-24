@@ -33,7 +33,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 ## Should have
 
-- [ ] **B11. Swipe through "Take a look"** (Thu 31 to Fri 1 Jan). Left for the bin, right to keep, with undo.
+- [x] **B11. Swipe through "Take a look"** (Thu 31 to Fri 1 Jan). Left for the bin, right to keep, with undo.
 - [ ] **B12. Reminders and "Stop it at the source"** (Fri 1). Settings for festival reminders, and a short guide to turning off automatic downloads for noisy WhatsApp groups.
 - [ ] **B13. Marathi and a share card** (Fri 1 to Sat 2). The card opens the share sheet. It is never saved to the gallery by itself. Gujarati, Bengali, Tamil and Telugu only if everything else is finished, and marked for a native speaker to check.
 
@@ -53,4 +53,5 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec, B4: every main screen is opened by tests in English and Hindi, at normal and double text size, down to 320 pixels wide, and checked for cut words, small buttons, weak contrast and missing spoken labels. Pictures are in `apps/app/test/pictures`. A new screen goes into `apps/app/test/support/visit.dart`. Not yet tried with TalkBack or VoiceOver on a real phone, and the Hindi has not been read by a native speaker.
 - 25 Dec: B7 finished. Settings has language, text size, Pro and restore, how it works, licences, version and erasing the app's data. Choices are kept after a restart. Reminders come with B12, and a contact line when the support address works.
 - 25 Dec: B9 finished. Ticks, moves and problems can be felt, pictures and notes arrive softly, and nothing found, some photos only and errors have calm screens. Dark mode is in the picture tests. Still to try on a real phone: how the vibrations feel, how smooth the movement is, and the first moment after opening the app in dark mode.
+- 25 Dec, B11: "Take a look" can be gone through one image at a time, left for the bin and right to keep, with undo and with buttons that do the same. Not yet swiped on a real phone: try how far a swipe has to go, Android's own back swipe from the screen's edge, and TalkBack or VoiceOver.
 - 25 Dec: B10. The store pack is in `store/`, made by one script. Nothing goes to a store until the list "Check first" in `store/README.md` is done. Run the script again after the new icon and after the last change to a screen.
