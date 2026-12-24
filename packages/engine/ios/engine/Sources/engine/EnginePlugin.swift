@@ -21,4 +21,25 @@ public class EnginePlugin: NSObject, FlutterPlugin, PhoneApi {
     guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
     UIApplication.shared.open(url)
   }
+
+  func permissionFacts() throws -> PermissionFacts {
+    throw notBuilt
+  }
+
+  func requestPermission() async throws -> PermissionFacts {
+    throw notBuilt
+  }
+
+  func listImages(beforeId: Int64?, limit: Int64) async throws -> [GalleryRow] {
+    throw notBuilt
+  }
+
+  func thumbnail(id: Int64, size: Int64) async throws -> FlutterStandardTypedData? {
+    throw notBuilt
+  }
+
+  private var notBuilt: PigeonError {
+    PigeonError(
+      code: "not-built", message: "Not built yet. It arrives with task A10.", details: nil)
+  }
 }

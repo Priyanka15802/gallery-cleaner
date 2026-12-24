@@ -1,0 +1,58 @@
+import 'package:contracts/contracts.dart';
+
+import '../messages.g.dart';
+import 'media_source.dart';
+import 'photo_access.dart';
+
+/// An image with what the engine knows beyond the contract. The folder and the
+/// name stay inside the engine.
+final class GalleryImage {
+  const GalleryImage({
+    required this.item,
+    required this.folder,
+    required this.name,
+  });
+
+  final MediaItem item;
+  final String folder;
+  final String name;
+}
+
+/// Lists the phone's images a page at a time, last added first.
+class GalleryReader {
+  GalleryReader(this._phone, {this.pageSize = 500});
+
+  final PhoneApi _phone;
+  final int pageSize;
+
+  /// Asks the phone for the next page only when the listener is ready for it.
+  ///
+  /// Fails without permission: the phone would answer with an empty list, and
+  /// that would look like an empty gallery.
+  Stream<List<GalleryImage>> pages() async* {
+    final access = photoAccessFrom(await _phone.permissionFacts());
+    if (access != PhotoAccess.full && access != PhotoAccess.selectedOnly) {
+      throw StateError('The gallery cannot be read: access is ${access.name}.');
+    }
+    int? before;
+    while (true) {
+      final rows = await _phone.listImages(before, pageSize);
+      if (rows.isNotEmpty) yield rows.map(_image).toList();
+      if (rows.length < pageSize) return;
+      before = rows.last.id;
+    }
+  }
+
+  static GalleryImage _image(GalleryRow row) => GalleryImage(
+    folder: row.folder,
+    name: row.name,
+    item: MediaItem(
+      id: '${row.id}',
+      source: mediaSourceOf(folder: row.folder, name: row.name),
+      bytes: row.bytes,
+      width: row.width,
+      height: row.height,
+      addedAt: DateTime.fromMillisecondsSinceEpoch(row.addedAtSeconds * 1000),
+    ),
+  );
+}

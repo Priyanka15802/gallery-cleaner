@@ -6,21 +6,42 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The Android side of the bridge. It answers questions and decides nothing. */
 class EnginePlugin :
     FlutterPlugin,
+    ActivityAware,
     PhoneApi {
     private lateinit var context: Context
+    private lateinit var permission: PhotoPermission
+    private lateinit var gallery: Gallery
+
+    // A few at a time, so that a grid of previews does not wait for the list.
+    private val background = Dispatchers.IO.limitedParallelism(4)
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
+        permission = PhotoPermission(context)
+        gallery = Gallery(context.contentResolver)
         PhoneApi.setUp(binding.binaryMessenger, this)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         PhoneApi.setUp(binding.binaryMessenger, null)
     }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) = permission.attach(binding)
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
+        permission.attach(binding)
+
+    override fun onDetachedFromActivityForConfigChanges() = permission.detach(nobodyWillAnswer = false)
+
+    override fun onDetachedFromActivity() = permission.detach(nobodyWillAnswer = true)
 
     override fun deviceInfo() =
         DeviceInfo(
@@ -36,4 +57,18 @@ class EnginePlugin :
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
+
+    override fun permissionFacts() = permission.facts()
+
+    override suspend fun requestPermission() = permission.request()
+
+    override suspend fun listImages(
+        beforeId: Long?,
+        limit: Long,
+    ) = withContext(background) { gallery.list(beforeId, limit.toInt()) }
+
+    override suspend fun thumbnail(
+        id: Long,
+        size: Long,
+    ) = withContext(background) { gallery.thumbnail(id, size.toInt()) }
 }
