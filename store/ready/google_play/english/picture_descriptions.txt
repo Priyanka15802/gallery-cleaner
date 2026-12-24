@@ -1,0 +1,20 @@
+feature_graphic.png
+Shuddhify. Clear the forwards. Keep the memories. Greeting cards beside one photo of hills.
+
+1_shelves.png
+The list of shelves, such as good morning cards, festivals and exact copies, each with its number of images and its size.
+
+2_review.png
+A shelf of good morning cards. Some are ticked, and a button moves the ticked ones to the bin.
+
+3_why.png
+One good morning card, shown large, with the reasons why it is on this shelf.
+
+4_confirm.png
+The question before images move to the bin. It shows how many there are and their size, and says they can come back for 30 days.
+
+5_safe.png
+The Kept safe shelf, with photos, bills, tickets and documents that the app leaves alone.
+
+6_private.png
+The page that explains why the app has to see your photos and says that nothing leaves your phone.
