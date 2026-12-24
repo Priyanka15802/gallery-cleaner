@@ -13,12 +13,14 @@ dependencies:
   flutter:
     sdk: flutter
   meta: ^1.17.0
+  sqflite: ^2.4.8
 
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   pigeon: ^31.1.0
+  sqflite_common_ffi: ^2.4.8
 
 flutter:
   assets:

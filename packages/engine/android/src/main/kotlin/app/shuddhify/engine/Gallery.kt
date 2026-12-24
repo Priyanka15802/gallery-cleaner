@@ -8,6 +8,7 @@ import android.provider.MediaStore
 import android.util.Size
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.security.MessageDigest
 
 /** Reads the phone's image library. Call it away from the main thread. */
 internal class Gallery(
@@ -54,12 +55,34 @@ internal class Gallery(
                             width = it.getLong(4),
                             height = it.getLong(5),
                             addedAtSeconds = it.getLong(6),
+                            changedAtSeconds = it.getLong(7),
+                            isFavourite = it.getInt(8) == 1,
                         ),
                     )
                 }
             }
         }
     }
+
+    fun contentKey(id: Long): ByteArray? =
+        try {
+            resolver.openInputStream(ContentUris.withAppendedId(images, id))?.use { file ->
+                val digest = MessageDigest.getInstance("SHA-256")
+                val part = ByteArray(PART_SIZE)
+                while (true) {
+                    val count = file.read(part)
+                    if (count < 0) break
+                    digest.update(part, 0, count)
+                }
+                digest.digest()
+            }
+        } catch (_: IOException) {
+            // Deleted meanwhile, or damaged.
+            null
+        } catch (_: SecurityException) {
+            // Not shared with us any more.
+            null
+        }
 
     fun thumbnail(
         id: Long,
@@ -81,6 +104,7 @@ internal class Gallery(
 
     private companion object {
         const val JPEG_QUALITY = 85
+        const val PART_SIZE = 64 * 1024
 
         val COLUMNS =
             arrayOf(
@@ -91,6 +115,8 @@ internal class Gallery(
                 MediaStore.Images.Media.WIDTH,
                 MediaStore.Images.Media.HEIGHT,
                 MediaStore.Images.Media.DATE_ADDED,
+                MediaStore.Images.Media.DATE_MODIFIED,
+                MediaStore.Images.Media.IS_FAVORITE,
             )
     }
 }

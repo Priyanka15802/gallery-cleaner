@@ -59,6 +59,8 @@ class GalleryRow {
     required this.width,
     required this.height,
     required this.addedAtSeconds,
+    required this.changedAtSeconds,
+    required this.isFavourite,
   });
 
   final int id;
@@ -72,6 +74,10 @@ class GalleryRow {
   final int width;
   final int height;
   final int addedAtSeconds;
+
+  /// When the file itself last changed.
+  final int changedAtSeconds;
+  final bool isFavourite;
 }
 
 @HostApi()
@@ -91,6 +97,14 @@ abstract class PhoneApi {
   /// Ids only go up, so images that arrive or leave meanwhile shift nothing.
   @async
   List<GalleryRow> listImages(int? beforeId, int limit);
+
+  /// A SHA-256 of the whole file, the same only for equal files. Null when it
+  /// cannot be read.
+  @async
+  Uint8List? contentKey(int id);
+
+  /// A folder of this app's own that the phone leaves out of its backups.
+  String privateFolder();
 
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.
   @async
