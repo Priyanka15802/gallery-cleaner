@@ -11,6 +11,7 @@ final class SafetyFacts {
     this.hasCameraDetails,
     this.faces = const <FaceBox>[],
     this.look = ImageLook.unknown,
+    this.hasUnreadWords = false,
   });
 
   /// Turns the phone's answer into facts. [keptByPerson] is our own memory of
@@ -44,6 +45,10 @@ final class SafetyFacts {
 
   final List<FaceBox> faces;
   final ImageLook look;
+
+  /// There is writing on it that the phone could not read. It may say anything:
+  /// a name, a prayer, an amount.
+  final bool hasUnreadWords;
 
   /// True when the faces are few and small, as on a card. A large face is
   /// someone's portrait, and many faces are a group of people the person may

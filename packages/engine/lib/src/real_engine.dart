@@ -1,15 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:contracts/contracts.dart';
-import 'package:meta/meta.dart';
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 
 import 'gallery/gallery_reader.dart';
 import 'gallery/photo_access.dart';
-import 'guards/safety_messages.g.dart';
 import 'guards/safety_reader.dart';
+import 'iphone/iphone_gallery.dart';
+import 'iphone/iphone_images.dart';
+import 'iphone/iphone_messages.g.dart';
 import 'messages.g.dart';
 import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
@@ -24,23 +25,34 @@ import 'scan/staged_scan.dart';
 class RealEngine implements EngineApi {
   RealEngine({
     @visibleForTesting PhoneApi? phone,
+    @visibleForTesting Gallery? gallery,
     @visibleForTesting ImageSource? images,
     @visibleForTesting sqflite.DatabaseFactory? databases,
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
-  }) : this._(phone ?? PhoneApi(), images, databases, loadRules);
+  }) : this._(phone ?? PhoneApi(), gallery, images, databases, loadRules);
 
   RealEngine._(
     this._phone,
+    Gallery? gallery,
     ImageSource? images,
     this._databases,
     this._loadRules,
-  ) : _images = images ?? _PhoneImages(_phone);
+  ) : _gallery =
+          gallery ??
+          (_isIphone
+              ? IphoneGallery(_phone, IphoneApi())
+              : GalleryReader(_phone)),
+      _images =
+          images ??
+          (_isIphone ? IphoneImages(IphoneApi()) : _PhoneImages(_phone));
+
+  static bool get _isIphone => defaultTargetPlatform == TargetPlatform.iOS;
 
   final PhoneApi _phone;
+  final Gallery _gallery;
   final ImageSource _images;
   final sqflite.DatabaseFactory? _databases;
   final Future<RuleBook> Function() _loadRules;
-  late final GalleryReader _gallery = GalleryReader(_phone);
 
   Future<ScanStore>? _opened;
   StagedScan? _scan;
@@ -150,10 +162,8 @@ class RealEngine implements EngineApi {
   );
 
   @override
-  Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
-    final number = int.tryParse(id);
-    return number == null ? null : _phone.thumbnail(number, size);
-  }
+  Future<Uint8List?> thumbnail(String id, {int size = 256}) =>
+      _images.thumbnail(id, size);
 
   @override
   Future<BinResult> moveToBin(List<String> ids) async => _notBuilt('A9');
@@ -197,7 +207,7 @@ class RealEngine implements EngineApi {
       throw UnimplementedError('Not built yet. It arrives with task $task.');
 }
 
-/// Opens images through the bridge.
+/// Opens images on an Android phone.
 final class _PhoneImages implements ImageSource {
   _PhoneImages(this._phone);
 
@@ -214,9 +224,24 @@ final class _PhoneImages implements ImageSource {
   }
 
   @override
-  Future<SafetyRow?> look(String id) => _safety.read(_address(id));
+  Future<Uint8List?> thumbnail(String id, int size) async {
+    final number = int.tryParse(id);
+    return number == null ? null : _phone.thumbnail(number, size);
+  }
 
   @override
+  Future<OpenedImage?> open(String id) async {
+    try {
+      final (row, text) = await (_safety.read(_address(id)), words(id)).wait;
+      if (row == null || text == null) return null;
+      return OpenedImage(row: row, text: text);
+    } on ParallelWaitError<Object?, (AsyncError?, AsyncError?)> catch (error) {
+      final cause = error.errors.$1 ?? error.errors.$2!;
+      Error.throwWithStackTrace(cause.error, cause.stackTrace);
+    }
+  }
+
+  /// All the words on the image, empty when there are none.
   Future<String?> words(String id) =>
       throw UnimplementedError('Not built yet. It arrives with task A4.');
 }

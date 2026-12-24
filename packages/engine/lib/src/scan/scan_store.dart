@@ -23,6 +23,8 @@ final class ImageReading {
     required this.safety,
     required this.isFavourite,
     this.fingerprint,
+    this.bytes,
+    this.contentKey,
   });
 
   final String id;
@@ -30,6 +32,10 @@ final class ImageReading {
   final SafetyFacts safety;
   final bool isFavourite;
   final ImageFingerprint? fingerprint;
+
+  /// Null when the list has said it already, or when it is not known.
+  final int? bytes;
+  final String? contentKey;
 }
 
 /// What the scan remembers, in a database on the phone.
@@ -171,7 +177,8 @@ final class ScanStore {
               old != null &&
               old['folder'] == image.folder &&
               old['name'] == image.name &&
-              old['bytes'] == item.bytes &&
+              // Zero when the phone's list does not know. Opening it told us.
+              (item.bytes == 0 || old['bytes'] == item.bytes) &&
               old['changed_at'] == changedAt;
           if (isSame) {
             same.add(item.id);
@@ -362,6 +369,8 @@ final class ScanStore {
           'favourite': reading.isFavourite ? 1 : 0,
           'words': reading.text,
           'safety': _safetyToJson(reading.safety),
+          'bytes': ?reading.bytes,
+          'content_key': ?reading.contentKey,
         },
         where: 'id = ?',
         whereArgs: [reading.id],
@@ -643,6 +652,7 @@ final class ScanStore {
   static String _safetyToJson(SafetyFacts safety) => jsonEncode({
     'guards': [for (final guard in safety.guards) guard.name],
     'camera': safety.hasCameraDetails,
+    'unread': safety.hasUnreadWords,
     'faces': [
       for (final f in safety.faces) [f.left, f.top, f.right, f.bottom],
     ],
@@ -661,6 +671,7 @@ final class ScanStore {
           Guard.values.byName(name! as String),
       ],
       hasCameraDetails: map['camera'] as bool?,
+      hasUnreadWords: map['unread'] as bool? ?? false,
       faces: <FaceBox>[
         for (final face in map['faces']! as List<Object?>)
           if ((face! as List<Object?>).cast<num>() case [

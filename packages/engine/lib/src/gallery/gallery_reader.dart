@@ -24,22 +24,32 @@ final class GalleryImage {
   final bool isFavourite;
 }
 
-/// Lists the phone's images a page at a time, last added first.
-class GalleryReader {
+/// The phone's images, a page at a time and the newest first.
+abstract interface class Gallery {
+  /// Fails without permission: the phone would answer with an empty list, and
+  /// that would look like an empty gallery.
+  Stream<List<GalleryImage>> pages();
+}
+
+/// Throws unless the person lets us see at least some photos.
+Future<void> checkAccess(PhoneApi phone) async {
+  final access = photoAccessFrom(await phone.permissionFacts());
+  if (access != PhotoAccess.full && access != PhotoAccess.selectedOnly) {
+    throw StateError('The gallery cannot be read: access is ${access.name}.');
+  }
+}
+
+/// The gallery of an Android phone.
+class GalleryReader implements Gallery {
   GalleryReader(this._phone, {this.pageSize = 500});
 
   final PhoneApi _phone;
   final int pageSize;
 
   /// Asks the phone for the next page only when the listener is ready for it.
-  ///
-  /// Fails without permission: the phone would answer with an empty list, and
-  /// that would look like an empty gallery.
+  @override
   Stream<List<GalleryImage>> pages() async* {
-    final access = photoAccessFrom(await _phone.permissionFacts());
-    if (access != PhotoAccess.full && access != PhotoAccess.selectedOnly) {
-      throw StateError('The gallery cannot be read: access is ${access.name}.');
-    }
+    await checkAccess(_phone);
     int? before;
     while (true) {
       final rows = await _phone.listImages(before, pageSize);

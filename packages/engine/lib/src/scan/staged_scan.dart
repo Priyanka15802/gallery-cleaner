@@ -19,10 +19,38 @@ abstract interface class ImageSource {
   /// Equal only for files with equal bytes.
   Future<String?> contentKey(String id);
 
-  Future<SafetyRow?> look(String id);
+  Future<OpenedImage?> open(String id);
+
+  /// JPEG or PNG.
+  Future<Uint8List?> thumbnail(String id, int size);
+}
+
+/// One image after the phone has looked at it.
+final class OpenedImage {
+  const OpenedImage({
+    required this.row,
+    required this.text,
+    this.hasUnreadWords = false,
+    this.fileWasRead = true,
+    this.bytes,
+    this.contentKey,
+  });
+
+  final SafetyRow row;
 
   /// All the words on the image, empty when there are none.
-  Future<String?> words(String id);
+  final String text;
+
+  /// There is writing that could not be read, such as Hindi on an iPhone.
+  final bool hasUnreadWords;
+
+  /// False when only a smaller copy is on the phone. Whether a camera took it
+  /// is then not known.
+  final bool fileWasRead;
+
+  /// Known only now, when the list did not say it.
+  final int? bytes;
+  final String? contentKey;
 }
 
 /// One run through the gallery: list, then copies, then open every image.
@@ -37,7 +65,7 @@ final class StagedScan {
     required this.canRead,
   });
 
-  final GalleryReader gallery;
+  final Gallery gallery;
   final ImageSource images;
 
   /// Whether the person still lets us see their photos.
@@ -169,26 +197,23 @@ final class StagedScan {
 
   Future<ImageReading?> _open(String id) async {
     try {
-      final (row, text) = await (images.look(id), images.words(id)).wait;
-      if (row == null || text == null) return null;
-      final (safety, fingerprint) = await _measureInBackground(row);
+      final opened = await images.open(id);
+      if (opened == null) return null;
+      final (safety, fingerprint) = await _measureInBackground(opened);
       return ImageReading(
         id: id,
-        text: text,
+        text: opened.text,
         safety: safety,
-        isFavourite: row.isFavourite,
+        isFavourite: opened.row.isFavourite,
         fingerprint: fingerprint,
+        bytes: opened.bytes,
+        contentKey: opened.contentKey,
       );
-    } on ParallelWaitError<Object?, (AsyncError?, AsyncError?)> catch (error) {
-      final cause = error.errors.$1 ?? error.errors.$2!;
+    } on PlatformException catch (error) {
       // One bad image must not end the scan. Losing the permission, or nobody
       // answering at the other end, must.
-      final isOnlyThisImage =
-          cause.error is PlatformException &&
-          (cause.error as PlatformException).code != 'channel-error' &&
-          await canRead();
-      if (isOnlyThisImage) return null;
-      Error.throwWithStackTrace(cause.error, cause.stackTrace);
+      if (error.code == 'channel-error' || !await canRead()) rethrow;
+      return null;
     }
   }
 }
@@ -196,24 +221,27 @@ final class StagedScan {
 // These run away from the screen's own thread, so that it stays smooth. They
 // stand outside the class, so that nothing else is sent along.
 
-Future<(SafetyFacts, ImageFingerprint?)> _measureInBackground(SafetyRow row) =>
-    Isolate.run(() {
-      final facts = SafetyFacts.fromPhone(row, keptByPerson: false);
-      return (
-        // Without the favourite: the store adds that itself, because it can
-        // change at any time.
-        SafetyFacts(
-          hasCameraDetails: facts.hasCameraDetails,
-          faces: facts.faces,
-          look: facts.look,
-        ),
-        ImageFingerprint.fromRgba(
-          row.previewRgba,
-          width: row.previewWidth,
-          height: row.previewHeight,
-        ),
-      );
-    });
+Future<(SafetyFacts, ImageFingerprint?)> _measureInBackground(
+  OpenedImage opened,
+) => Isolate.run(() {
+  final row = opened.row;
+  final facts = SafetyFacts.fromPhone(row, keptByPerson: false);
+  return (
+    // Without the favourite: the store adds that itself, because it can
+    // change at any time.
+    SafetyFacts(
+      hasCameraDetails: opened.fileWasRead ? facts.hasCameraDetails : null,
+      hasUnreadWords: opened.hasUnreadWords,
+      faces: facts.faces,
+      look: facts.look,
+    ),
+    ImageFingerprint.fromRgba(
+      row.previewRgba,
+      width: row.previewWidth,
+      height: row.previewHeight,
+    ),
+  );
+});
 
 Future<Map<String, CopyPlace>> _joinInBackground(
   List<RepeatGroup> exact,

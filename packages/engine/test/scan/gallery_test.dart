@@ -152,7 +152,7 @@ class _Files implements ImageSource {
       images[int.parse(id)]['sha256'];
 
   @override
-  Future<SafetyRow?> look(String id) async {
+  Future<OpenedImage?> open(String id) async {
     final buffer = await ImmutableBuffer.fromUint8List(
       _file(id).readAsBytesSync(),
     );
@@ -176,9 +176,9 @@ class _Files implements ImageSource {
     );
     image.dispose();
     codec.dispose();
-    return row;
+    return OpenedImage(text: images[int.parse(id)]['text']!, row: row);
   }
 
   @override
-  Future<String?> words(String id) async => images[int.parse(id)]['text'];
+  Future<Uint8List?> thumbnail(String id, int size) async => null;
 }
