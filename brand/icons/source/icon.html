@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <!-- The app icon as a 3D scene. Run make.mjs to turn it into the PNG files. -->
-<body style="margin:0;background:transparent"><script src="family.js"></script><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<body style="margin:0;background:transparent"><script src="photo.js"></script><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
 <script type="module">
 import * as T from 'three';import {RoundedBoxGeometry as RB} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';import {RoomEnvironment} from './node_modules/three/examples/jsm/environments/RoomEnvironment.js';
 const U=new URLSearchParams(location.search);const mode=U.get('m')||'icon',SZ=2048,lensType='dark';
@@ -41,13 +41,13 @@ const bub=()=>new T.MeshPhysicalMaterial({color:'#ffffff',transparent:true,opaci
 const hl=new T.MeshBasicMaterial({color:'#ffffff'});
 const B=lensType==='bubble'?[[-.3,-.22,.5],[.42,.2,.36],[.42,-.5,.27],[-.44,.55,.2],[.06,.68,.13],[-.82,.2,.12],[.02,-.84,.1]]:lensType==='photo'?[[.72,.42,.13],[-.74,.4,.1],[.5,.78,.07]]:[[.34,.42,.2],[-.2,.62,.12],[.64,.12,.1],[.06,.24,.08],[-.52,.36,.09],[.1,.86,.06]];
 B.forEach(([x,y,r])=>{const m=new T.Mesh(new T.SphereGeometry(r,48,32),bub());m.position.set(x,cy+y,1.06);s.add(m);const e=new T.Mesh(new T.TorusGeometry(r*.97,r*.035+.004,10,60),new T.MeshBasicMaterial({color:deep?'#d8f4ff':'#ffffff',transparent:true,opacity:.85}));e.position.set(x,cy+y,1.07);s.add(e);const h=new T.Mesh(new T.SphereGeometry(r*.17,20,14),hl);h.scale.set(1.5,.8,.3);h.rotation.z=.8;h.position.set(x-r*.42,cy+y+r*.48,1.09+r*.7);s.add(h)});
-if(lensType==='photo'){const t2=cv(x=>{x.fillStyle='#fffdf6';x.fillRect(0,0,1024,1024);x.save();x.beginPath();x.rect(80,80,864,700);x.clip();x.translate(80,80);memory(x,864,700);x.restore()});const w2=new T.MeshStandardMaterial({color:'#fffdf6'});add(new T.BoxGeometry(1.02,1.02,.03),[w2,w2,w2,w2,new T.MeshStandardMaterial({map:t2,roughness:.5}),w2],0,cy+.2,.96,0,0,.16)}
+if(lensType==='photo'){const t2=cv(x=>{x.fillStyle='#fffdf6';x.fillRect(0,0,1024,1024);x.save();x.beginPath();x.rect(80,80,864,700);x.clip();x.translate(80,80);drawPhoto(x,864,700);x.restore()});const w2=new T.MeshStandardMaterial({color:'#fffdf6'});add(new T.BoxGeometry(1.02,1.02,.03),[w2,w2,w2,w2,new T.MeshStandardMaterial({map:t2,roughness:.5}),w2],0,cy+.2,.96,0,0,.16)}
 // glass glare
 const gt=cv(x=>{x.clearRect(0,0,1024,1024);x.lineCap='round';x.filter='blur(5px)';x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=44;x.beginPath();x.arc(512,512,418,3.5,4.35);x.stroke();x.lineWidth=36;x.beginPath();x.arc(512,512,418,4.52,4.62);x.stroke();x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=26;x.beginPath();x.arc(512,512,440,.35,1.2);x.stroke()});
 {const m=new T.Mesh(new T.CircleGeometry(1.1,96),new T.MeshBasicMaterial({map:gt,transparent:true,depthWrite:false,toneMapped:false}));m.position.set(0,cy,1.24);m.renderOrder=9;s.add(m)}
 add(new RB(.86,.44,.2,8,.12),M(Z.flash,{roughness:.15}),-1.72,Y0+1.2,.74);{const m=add(new T.SphereGeometry(.25,48,32),M('#e9b755',{metalness:1,roughness:.24,envMapIntensity:1.7}),1.86,Y0+1.2,.74);m.scale.z=.7;add(new T.TorusGeometry(.27,.04,14,60),M('#b98232',{metalness:1,roughness:.3,envMapIntensity:1.6}),1.86,Y0+1.2,.77)}
 // the photo, gently curled
-const c=document.createElement('canvas');c.width=1000;c.height=1000;const x=c.getContext('2d');x.fillStyle='#fffdf6';x.fillRect(0,0,1000,1000);x.save();x.translate(80,190);x.beginPath();x.rect(0,0,840,660);x.clip();memory(x,840,660);x.restore();
+const c=document.createElement('canvas');c.width=1000;c.height=1000;const x=c.getContext('2d');x.fillStyle='#fffdf6';x.fillRect(0,0,1000,1000);x.save();x.translate(80,190);x.beginPath();x.rect(0,0,840,660);x.clip();drawPhoto(x,840,660);x.restore();
 const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
 const pg=new T.BoxGeometry(2.45,2.45,.05,1,40,1),p=pg.attributes.position;for(let i=0;i<p.count;i++){const d=(1.225-p.getY(i))/2.45;p.setZ(i,p.getZ(i)+d*d*.62)}pg.computeVertexNormals();
 const w=new T.MeshStandardMaterial({color:'#fffdf6',roughness:.7}),f=new T.MeshStandardMaterial({map:t,color:'#e9e4de',roughness:.6});add(pg,[w,w,w,w,f,w],0,Y0-2.18,.42);
