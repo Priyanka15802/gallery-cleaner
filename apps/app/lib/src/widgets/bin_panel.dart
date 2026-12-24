@@ -7,6 +7,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../words.dart';
+import 'steps.dart';
 import 'thumbnail.dart';
 
 /// What is in the bin and what can be done about it. Done and Bin share it,
@@ -298,14 +299,14 @@ class _BinPanelState extends State<BinPanel> {
             style: KitType.body,
           ),
         if (full && !bin.canEmptyInApp)
-          _Steps(text.binStepsEmptyTitle, <String>[
+          Steps(text.binStepsEmptyTitle, <String>[
             text.binStepOpen,
             text.binStepFind,
             text.binStepSelect,
             text.binStepDelete,
           ]),
         if (full && !bin.canRestoreInApp)
-          _Steps(text.binStepsRestoreTitle, <String>[
+          Steps(text.binStepsRestoreTitle, <String>[
             text.binStepOpen,
             text.binStepFind,
             text.binStepSelect,
@@ -345,32 +346,4 @@ class _Actions extends StatelessWidget {
             children: children,
           ),
         );
-}
-
-/// What to do in the iPhone's own Photos app, one step per line.
-class _Steps extends StatelessWidget {
-  const _Steps(this.title, this.steps);
-
-  final String title;
-  final List<String> steps;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: KitSpace.xs,
-    children: <Widget>[
-      Semantics(header: true, child: Text(title, style: KitType.label)),
-      for (final (i, step) in steps.indexed)
-        MergeSemantics(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: KitSpace.s,
-            children: <Widget>[
-              Text('${i + 1}.', style: KitType.body),
-              Expanded(child: Text(step, style: KitType.body)),
-            ],
-          ),
-        ),
-    ],
-  );
 }

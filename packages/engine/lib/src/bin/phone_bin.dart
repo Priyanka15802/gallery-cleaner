@@ -1,0 +1,61 @@
+import 'bin_messages.g.dart';
+
+/// An image as the phone sees it now.
+typedef FileInBin = ({String id, String name, int bytes, bool inBin});
+
+/// The phone's side of the bin. Android and iPhone each have their own.
+///
+/// The phone asks the person once for each call that changes something, and it
+/// may still leave some images as they were.
+abstract interface class PhoneBin {
+  /// Whether an app may look inside, bring images back and empty it. When
+  /// false, [look] leaves out what is in the bin, and [bringBack] and
+  /// [deleteForGood] are never called.
+  bool get isOpenToApps;
+
+  /// The most images the phone takes in one question.
+  int get batchSize;
+
+  /// Leaves out images that are gone or not shared with us.
+  Future<List<FileInBin>> look(List<String> ids);
+
+  Future<BinAnswer> moveIn(List<String> ids);
+
+  Future<BinAnswer> bringBack(List<String> ids);
+
+  Future<BinAnswer> deleteForGood(List<String> ids);
+}
+
+final class AndroidBin implements PhoneBin {
+  AndroidBin([BinApi? api]) : _api = api ?? BinApi();
+
+  final BinApi _api;
+
+  @override
+  bool get isOpenToApps => true;
+
+  /// Android refuses a longer list from apps built for Android 16 and later.
+  @override
+  int get batchSize => 2000;
+
+  @override
+  Future<List<FileInBin>> look(List<String> ids) async => <FileInBin>[
+    for (final row in await _api.look(_numbers(ids)))
+      (id: '${row.id}', name: row.name, bytes: row.bytes, inBin: row.inBin),
+  ];
+
+  @override
+  Future<BinAnswer> moveIn(List<String> ids) => _api.moveIn(_numbers(ids));
+
+  @override
+  Future<BinAnswer> bringBack(List<String> ids) =>
+      _api.bringBack(_numbers(ids));
+
+  @override
+  Future<BinAnswer> deleteForGood(List<String> ids) =>
+      _api.deleteForGood(_numbers(ids));
+
+  /// An id that is not a number is no image of this phone.
+  static List<int> _numbers(List<String> ids) =>
+      ids.map(int.tryParse).nonNulls.toList();
+}

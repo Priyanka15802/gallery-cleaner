@@ -8,6 +8,7 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../widgets/bin_panel.dart';
+import '../widgets/share_card.dart';
 import '../words.dart';
 
 class DoneScreen extends StatefulWidget {
@@ -46,12 +47,30 @@ class _DoneScreenState extends State<DoneScreen> {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final moved = widget.result.changedIds.length;
     return Scaffold(
       appBar: AppBar(),
       body: BinPanel(
         heading: text.doneTitle,
         failedCount: widget.result.failedIds.length,
-        extra: _showPro ? const _ProCard() : null,
+        extra: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: KitSpace.m,
+          children: <Widget>[
+            if (moved > 0)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: KitButton(
+                  label: text.shareOffer,
+                  icon: Icons.share_rounded,
+                  kind: KitButtonKind.quiet,
+                  wide: false,
+                  onPressed: () => showShareCard(context, moved),
+                ),
+              ),
+            if (_showPro) const _ProCard(),
+          ],
+        ),
         lastAction: KitButton(
           label: text.backToShelves,
           kind: KitButtonKind.quiet,

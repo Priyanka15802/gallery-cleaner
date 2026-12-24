@@ -6,11 +6,14 @@ import 'package:contracts/contracts.dart';
 import 'package:meta/meta.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 
+import 'bin/bin.dart';
+import 'bin/phone_bin.dart';
 import 'gallery/gallery_reader.dart';
 import 'gallery/photo_access.dart';
 import 'guards/safety_messages.g.dart';
 import 'guards/safety_reader.dart';
 import 'messages.g.dart';
+import 'reminders/real_reminders.dart';
 import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
@@ -19,29 +22,46 @@ import 'scan/staged_scan.dart';
 import 'text/text_reader.dart';
 
 /// The engine that works on the phone's own gallery.
-///
-/// A call that has not been built yet throws an [UnimplementedError] naming its
-/// task, so it can never be mistaken for an empty gallery or a finished job.
 class RealEngine implements EngineApi {
   RealEngine({
     @visibleForTesting PhoneApi? phone,
     @visibleForTesting ImageSource? images,
+    @visibleForTesting PhoneBin? bin,
     @visibleForTesting sqflite.DatabaseFactory? databases,
+    @visibleForTesting RealReminders? reminders,
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
-  }) : this._(phone ?? PhoneApi(), images, databases, loadRules);
+  }) : this._(
+         phone ?? PhoneApi(),
+         images,
+         bin,
+         databases,
+         reminders,
+         loadRules,
+       );
 
   RealEngine._(
     this._phone,
     ImageSource? images,
+    PhoneBin? bin,
     this._databases,
+    RealReminders? reminders,
     this._loadRules,
-  ) : _images = images ?? _PhoneImages(_phone);
+  ) : _images = images ?? _PhoneImages(_phone),
+      _phoneBin = bin ?? AndroidBin(),
+      _reminders = reminders ?? RealReminders(phone: _phone);
 
   final PhoneApi _phone;
   final ImageSource _images;
+  final PhoneBin _phoneBin;
   final sqflite.DatabaseFactory? _databases;
+  final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
   late final GalleryReader _gallery = GalleryReader(_phone);
+  late final Bin _bin = Bin(
+    phone: _phoneBin,
+    store: _store,
+    seesEverything: () async => await access() == PhotoAccess.full,
+  );
 
   Future<ScanStore>? _opened;
   StagedScan? _scan;
@@ -91,6 +111,31 @@ class RealEngine implements EngineApi {
     }
   }
 
+  /// The newest images from chat apps, to try the bin on many at once in the
+  /// lab app. Not part of the contract.
+  Future<List<String>> chatImageIds(int limit) async {
+    final ids = <String>[];
+    await for (final page in _gallery.pages()) {
+      for (final MediaItem(:id, :source) in page.map((image) => image.item)) {
+        if (_chats.contains(source)) ids.add(id);
+        if (ids.length == limit) return ids;
+      }
+    }
+    return ids;
+  }
+
+  static const Set<MediaSource> _chats = <MediaSource>{
+    MediaSource.whatsapp,
+    MediaSource.whatsappBusiness,
+    MediaSource.telegram,
+  };
+
+  /// Brings back everything that we moved, for the lab app. Not part of the
+  /// contract.
+  Future<BinResult> restoreAll() async => _bin.bringBack(<String>[
+    for (final note in await (await _store()).binNotes()) note.file.id,
+  ]);
+
   @override
   Future<void> openSystemSettings() => _phone.openSystemSettings();
 
@@ -121,6 +166,8 @@ class RealEngine implements EngineApi {
       );
       return;
     }
+    // Images may have come back from the bin in another app.
+    await _bin.settle();
     yield* scan.run(await _store(), fresh: fresh);
   }
 
@@ -157,16 +204,20 @@ class RealEngine implements EngineApi {
   }
 
   @override
-  Future<BinResult> moveToBin(List<String> ids) async => _notBuilt('A9');
+  Future<BinResult> moveToBin(List<String> ids) async {
+    final result = await _bin.moveIn(ids);
+    if (result.changedIds.isNotEmpty) await _reminders.cleaned();
+    return result;
+  }
 
   @override
-  Future<BinResult> restoreFromBin(List<String> ids) async => _notBuilt('A9');
+  Future<BinResult> restoreFromBin(List<String> ids) => _bin.bringBack(ids);
 
   @override
-  Future<BinState> binState() async => _notBuilt('A9');
+  Future<BinState> binState() => _bin.state();
 
   @override
-  Future<BinResult> emptyBin() async => _notBuilt('A9');
+  Future<BinResult> emptyBin() => _bin.empty();
 
   @override
   Future<void> keep(List<String> ids) async => (await _store()).keep(ids);
@@ -183,6 +234,7 @@ class RealEngine implements EngineApi {
         // It could not be opened, so there is nothing to close.
       }
       await _factory.deleteDatabase(await _databasePath());
+      await _reminders.wipe();
       return _open();
     }();
     return after.then<void>(
@@ -193,9 +245,6 @@ class RealEngine implements EngineApi {
       },
     );
   }
-
-  static Never _notBuilt(String task) =>
-      throw UnimplementedError('Not built yet. It arrives with task $task.');
 }
 
 /// Opens images through the bridge.
