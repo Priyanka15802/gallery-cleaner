@@ -36,3 +36,8 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: An image is announced in the database before it is opened, and after three failed tries it is left alone until a fresh scan. So one damaged image cannot stop or crash every scan. To undo, change `_maxTries`.
 - 25 Dec: An image the person keeps moves to the Kept safe shelf. The pretend engine leaves it on its old shelf, unticked. To undo, handle `keptByUser` in `decision_rules.dart`.
 - 25 Dec: iPhone builds run on GitHub's Intel Macs (`macos-26-intel`, free for public repositories, Xcode 26). GitHub gave up on our jobs for Apple Silicon Macs after 15 minutes because none were free. To undo, change `runs-on` back to `macos-latest` in `iphone.yml` and `nightly.yml`.
+- 25 Dec: At most 2,000 images go into one question to Android. Android's documentation sets that limit for apps built for Android 16 and later, and a longer list is refused. The largest batch means the fewest questions. To undo, change `batchSize` in `phone_bin.dart`.
+- 25 Dec: Emptying the bin deletes only the images that this app moved there and that still have the same name and size, never what the person or another app put there. To undo, change `_settle` in `bin.dart`.
+- 25 Dec: If the person says no to a later batch, the earlier ones stay in the bin and the result has both `changedIds` and `cancelledByPerson`. To undo, change `_Outcome` in `bin.dart`.
+- 25 Dec: What is in the bin is on no shelf, and its copies leave the copies shelf when the best one is moved. Otherwise the last copy could be ticked. To undo, change `_dropBrokenGroups` in `scan_store.dart`.
+- 25 Dec: `integration_test` (BSD-3-Clause, part of the Flutter SDK) runs the bin test on an emulator. It is a development dependency of `engine_lab` only.
