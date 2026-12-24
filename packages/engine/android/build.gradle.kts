@@ -43,13 +43,8 @@ android {
 
     defaultConfig {
         minSdk = 30
+        consumerProguardFiles("consumer-rules.pro")
     }
-}
-
-dependencies {
-    // The models are inside these libraries, so nothing is downloaded on the phone.
-    implementation("com.google.mlkit:text-recognition:16.0.1")
-    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
 }
 
 kotlin {
@@ -59,8 +54,10 @@ kotlin {
 }
 
 dependencies {
-    // The model is inside the library, so nothing is downloaded on the phone.
+    // The models are inside these libraries, so nothing is downloaded on the phone.
     implementation("com.google.mlkit:face-detection:16.1.7")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
     // The generated bridge runs its slow calls on coroutines.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }

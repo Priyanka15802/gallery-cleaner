@@ -14,18 +14,19 @@ log=out/text/logcat.txt
 
 fail() {
   echo "::error::$1"
-  grep -aE "TEXT_RUN|FATAL|F DEBUG| ${pid:-none} " "$log" | tail -80 || true
+  grep -aE "TEXT_RUN|FATAL|F DEBUG| ${pid:-none} " "$log" | grep -avE "ComponentDiscovery: +.*at " | tail -80 || true
   exit 1
 }
 
-# start <query>: opens the reading page.
+# start <settings>: opens the lab app, which reads the images when it finds the file.
 start() {
   adb shell am force-stop "$app"
-  adb shell "am start -W -n $app/.MainActivity --es route '/read-text?$1'"
+  adb shell "echo '$1' > $home/text-run.txt"
+  adb shell am start -W -n "$app/.MainActivity"
   sleep 3
   pid="$(adb shell pidof "$app" || true)"
   [ -n "$pid" ] || fail "The app did not start."
-  sleep 30
+  sleep 20
   grep -aq "TEXT_RUN" "$log" || fail "The app started, but not the reading."
 }
 
@@ -41,9 +42,9 @@ push_reports() {
 # wait_for_end <finished runs> <seconds>: the same process must still be there.
 wait_for_end() {
   local runs="$1" end=$((SECONDS + $2)) tick=0
-  while [ "$(grep -c 'TEXT_RUN finished' "$log" || true)" -lt "$runs" ]; do
+  while [ "$(grep -ac 'TEXT_RUN finished' "$log" || true)" -lt "$runs" ]; do
     [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
-    ! grep -q 'TEXT_RUN failed' "$log" || fail "Reading failed."
+    ! grep -aq 'TEXT_RUN failed' "$log" || fail "Reading failed."
     [ "$(adb shell pidof "$app" || true)" = "$pid" ] || fail "The app stopped or restarted."
     tick=$((tick + 1))
     if [ $((tick % 6)) -eq 0 ]; then
@@ -76,8 +77,9 @@ wait_for_end 2 $((minutes * 60 + 300))
 
 adb pull "$home/." out/text/files >/dev/null 2>&1 || true
 rm -rf out/text/files/gallery
-grep "TEXT_RUN" "$log"
+grep -a "TEXT_RUN" "$log"
+echo "READ_TEXT $(tar cJ -C out/text/files . | base64 -w0)"
 echo "What the usage reports did:"
-grep -E "Transport|CctTransport|SafeLogging|Executor|INTERNET|JobInfoScheduler" "$log" | cut -c1-220 | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ //' | sort | uniq -c | sort -rn | head -40 || true
-if grep -E "FATAL EXCEPTION|Fatal signal" -A3 "$log" | grep -q "$app"; then fail "The app crashed."; fi
+grep -aE "Transport|CctTransport|SafeLogging|Executor|INTERNET|JobInfoScheduler" "$log" | cut -c1-220 | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ //' | sort | uniq -c | sort -rn | head -40 || true
+if grep -aE "FATAL EXCEPTION|Fatal signal" -A3 "$log" | grep -q "$app"; then fail "The app crashed."; fi
 python3 tool/score_text.py out/text/files/read-*.jsonl

@@ -2,8 +2,6 @@ package app.shuddhify.engine
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.ColorSpace
-import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -13,7 +11,6 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import java.io.IOException
 import java.util.concurrent.Executors
 import kotlin.math.sqrt
 
@@ -33,7 +30,12 @@ internal class TextReader(
         callback: (Result<List<TextLine>?>) -> Unit,
     ) {
         workers.execute {
-            val result = runCatching { open(uri, maxPixels)?.let { read(it, script) } }
+            val result =
+                runCatching {
+                    openImage(context, Uri.parse(uri)) { width, height ->
+                        sqrt(maxPixels.toDouble() / width / height)
+                    }?.let { read(it, script) }
+                }
             main.post { callback(result) }
         }
     }
@@ -45,31 +47,6 @@ internal class TextReader(
             recognizers.clear()
         }
     }
-
-    /** Null when the image is gone or damaged. Turns it upright by itself. */
-    private fun open(
-        uri: String,
-        maxPixels: Long,
-    ): Bitmap? =
-        try {
-            ImageDecoder.decodeBitmap(
-                ImageDecoder.createSource(context.contentResolver, Uri.parse(uri)),
-            ) { decoder, info, _ ->
-                val pixels = info.size.width.toDouble() * info.size.height
-                if (pixels > maxPixels) {
-                    val scale = sqrt(maxPixels / pixels)
-                    decoder.setTargetSize(
-                        (info.size.width * scale).toInt().coerceAtLeast(1),
-                        (info.size.height * scale).toInt().coerceAtLeast(1),
-                    )
-                }
-                // ML Kit reads ordinary memory and ordinary colours.
-                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
-            }
-        } catch (_: IOException) {
-            null
-        }
 
     private fun read(
         bitmap: Bitmap,
@@ -105,8 +82,4 @@ internal class TextReader(
                 )
             }
         }
-
-    private companion object {
-        const val SMALLEST_SIDE = 32
-    }
 }

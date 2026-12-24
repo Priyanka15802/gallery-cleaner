@@ -16,6 +16,13 @@ class TextRunPage extends StatefulWidget {
   static const String folder =
       '/sdcard/Android/data/app.shuddhify.engine_lab/files';
 
+  /// Null unless the script has left its settings on the phone.
+  static Map<String, String>? settings() {
+    final file = File('$folder/text-run.txt');
+    if (!file.existsSync()) return null;
+    return Uri.splitQueryString(file.readAsStringSync().trim());
+  }
+
   @override
   State<TextRunPage> createState() => _TextRunPageState();
 }

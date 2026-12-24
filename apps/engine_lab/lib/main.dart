@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,18 +6,13 @@ import 'lab_page.dart';
 import 'text_run.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  final route = Uri.parse(PlatformDispatcher.instance.defaultRouteName);
-  // ignore: avoid_print
-  print('TEXT_ROUTE $route');
-  if (route.path == '/read-text') {
+  final settings = TextRunPage.settings();
+  if (settings != null) {
     runApp(
       MaterialApp(
         home: TextRunPage(
-          bench: route.queryParameters['bench'] == '1',
-          time: Duration(
-            minutes: int.parse(route.queryParameters['minutes'] ?? '0'),
-          ),
+          bench: settings['bench'] == '1',
+          time: Duration(minutes: int.parse(settings['minutes'] ?? '0')),
         ),
       ),
     );
