@@ -33,6 +33,9 @@ const Set<String> _pictured = <String>{
   'pro',
   'settings',
   'how',
+  'settings_reminders_blocked',
+  'source',
+  'source_iphone',
 };
 
 void main() {

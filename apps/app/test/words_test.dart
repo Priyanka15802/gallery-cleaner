@@ -38,10 +38,10 @@ void main() {
     final hindi = jsonDecode(
       File('lib/l10n/app_hi.arb').readAsStringSync(),
     ) as Map<String, dynamic>;
-    // The other language's own name, units, and names of buttons on a phone
+    // The other language's own name, WhatsApp, units, and names of buttons on a phone
     // that is set to English.
     final allowed = RegExp(
-      r'^English$|\b(MB|KB|GB)\b|\([A-Z][A-Za-z ]+\)|'
+      r'^English$|\bWhatsApp\b|\b(MB|KB|GB)\b|\([A-Z][A-Za-z -]+\)|'
       r'\{[a-z]+(, plural,|, select,)?|\b[a-z_]+\{',
     );
     for (final MapEntry(:key, :value) in hindi.entries) {

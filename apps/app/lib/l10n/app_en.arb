@@ -325,6 +325,41 @@
   "settingsLargest": "Largest",
   "settingsAbout": "About",
   "settingsVersion": "Version",
+  "settingsNewForwards": "New forwards",
+  "remindersTitle": "Festival reminders",
+  "remindersDetail": "One quiet notice after a festival, two a month at most.",
+  "remindersPro": "Part of Pro.",
+  "remindersBlocked": "Your phone does not let this app show notices. Allow them in your phone's settings.",
+  "remindersFailed": "That did not work. Please try again.",
+  "reminderNoticeTitle": "After the festival",
+  "reminderNotice": "{count} new images have come in on chat apps. Would you like to look through them?",
+  "@reminderNotice": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNoticePlain": "New forwards may have come in. Would you like to look through them?",
+  "sourceTitle": "Stop it at the source",
+  "sourceDetail": "Two WhatsApp settings for fewer forwards on your phone.",
+  "sourceIntro": "WhatsApp can save the images it receives without asking you. You can change that inside WhatsApp. This app cannot do it for you.",
+  "sourceAllTitle": "Download only what you tap",
+  "sourceAll": "This is for all your chats and groups. It saves space, because an image is downloaded only when you tap it.",
+  "sourceOpenAndroid": "Open WhatsApp. Tap the three dots at the top, then “Settings”.",
+  "sourceOpenIphone": "Open WhatsApp and go to “Settings”.",
+  "sourceStorage": "Tap “Storage and data”.",
+  "sourceUntick": "Under “Media auto-download”, tap “When using mobile data”. Untick “Photos” and tap “OK”.",
+  "sourceRepeat": "Do the same for “When connected on Wi-Fi” and “When roaming”.",
+  "sourceNever": "Under “Media auto-download”, tap “Photos” and choose “Never”.",
+  "sourceGroupTitle": "Keep one noisy group out of your gallery",
+  "sourceGroup": "New images from that group no longer appear in your gallery. If WhatsApp still downloads them, they still take up space inside WhatsApp.",
+  "sourceGroupOpen": "Open the group in WhatsApp.",
+  "sourceGroupName": "Tap the group's name at the top.",
+  "sourceGroupAndroid": "Tap “Media visibility”, choose “No” and tap “OK”.",
+  "sourceGroupIphone": "Tap “Save to Photos” and choose “Never”.",
+  "sourceNote": "Images you already have stay where they are. WhatsApp changes its menus now and then, so a name may look a little different on your phone.",
+  "proReminders": "It also adds festival reminders.",
   "howTitle": "How it works",
   "howLookTitle": "It looks through your photos on your phone",
   "howLook": "It checks where an image came from, reads the words on it, and finds exact copies. Nothing leaves your phone.",
@@ -339,7 +374,7 @@
   "eraseTitle": "Erase this app's data",
   "eraseDetail": "Your photos stay as they are.",
   "eraseAsk": "Erase this app's data?",
-  "eraseWhat": "The app forgets everything it found, and the language and text size you chose. Your photos stay as they are.",
+  "eraseWhat": "The app forgets everything it found, and your choices here: language, text size and reminders. Your photos stay as they are.",
   "eraseBin": "{count, plural, =1{1 image is in the bin. It stays there for the rest of its 30 days, but this app can no longer bring it back.} other{{number} images are in the bin. They stay there for the rest of their 30 days, but this app can no longer bring them back.}}",
   "@eraseBin": {
     "placeholders": {

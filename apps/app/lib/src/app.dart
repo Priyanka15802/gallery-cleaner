@@ -11,6 +11,8 @@ import 'routes.dart';
 import 'state/app_settings.dart';
 import 'state/bin_log.dart';
 import 'state/phone_notes.dart';
+import 'state/phone_reminders.dart';
+import 'state/reminder_controller.dart';
 import 'state/scan_controller.dart';
 
 class GalleryApp extends StatefulWidget {
@@ -18,6 +20,7 @@ class GalleryApp extends StatefulWidget {
     required this.engine,
     required this.store,
     this.notes,
+    this.reminders,
     this.locale,
     super.key,
   });
@@ -27,6 +30,9 @@ class GalleryApp extends StatefulWidget {
 
   /// What the app remembers between starts. Null: only until it closes.
   final PhoneNotes? notes;
+
+  /// Festival reminders. Null: this build has none, and nothing offers them.
+  final PhoneReminders? reminders;
 
   /// Only the first language. The person can change it afterwards.
   final Locale? locale;
@@ -41,6 +47,11 @@ class _GalleryAppState extends State<GalleryApp> {
   late final BinLog _binLog = BinLog(_notes);
   late final AppSettings _settings = AppSettings(_notes, locale: widget.locale);
 
+  late final ReminderController _reminders = ReminderController(
+    widget.reminders,
+    widget.store,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +64,7 @@ class _GalleryAppState extends State<GalleryApp> {
   void dispose() {
     _scan.dispose();
     _settings.dispose();
+    _reminders.dispose();
     super.dispose();
   }
 
@@ -62,6 +74,7 @@ class _GalleryAppState extends State<GalleryApp> {
     store: widget.store,
     notes: _notes,
     settings: _settings,
+    reminders: _reminders,
     scan: _scan,
     binLog: _binLog,
     child: ListenableBuilder(
@@ -82,7 +95,7 @@ class _GalleryAppState extends State<GalleryApp> {
               _settings.textSize.factor,
             ),
           ),
-          child: child!,
+          child: ReminderWords(reminders: _reminders, child: child!),
         ),
       ),
     ),
