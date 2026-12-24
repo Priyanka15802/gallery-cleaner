@@ -46,6 +46,12 @@ android {
     }
 }
 
+dependencies {
+    // The models are inside these libraries, so nothing is downloaded on the phone.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
