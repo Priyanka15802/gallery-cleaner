@@ -1,0 +1,250 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
+
+import '../scan/scan_store.dart';
+import 'bin_messages.g.dart';
+import 'phone_bin.dart';
+
+/// Moves images to the phone's bin, and remembers which ones we moved. Images
+/// that the person or another app put there are never touched.
+final class Bin {
+  Bin({
+    required this.phone,
+    required this.store,
+    required this.seesEverything,
+    this.now = DateTime.now,
+  });
+
+  final PhoneBin phone;
+  final Future<ScanStore> Function() store;
+
+  /// Whether we may see every image. If not, one that we cannot find may still
+  /// be there.
+  final Future<bool> Function() seesEverything;
+  final DateTime Function() now;
+
+  /// Both phones empty their bin by themselves after this time.
+  static const Duration keptFor = Duration(days: 30);
+
+  Future<void> _last = Future<void>.value();
+
+  /// One after the other. Otherwise the bin could be read while the phone is
+  /// still asking about it.
+  Future<T> _inTurn<T>(Future<T> Function() work) {
+    final result = _last.then((_) => work());
+    _last = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<BinResult> moveIn(List<String> ids) => _inTurn(() async {
+    final store = await this.store();
+    final outcome = _Outcome();
+    final wanted = ids.toSet().toList();
+    for (final batch in _batches(wanted)) {
+      final known = await store.files(batch);
+      final ready = <SavedFile>[
+        for (final file in await phone.look(batch))
+          // A phone can number its images anew. Then this is another image
+          // than the one the person saw.
+          if (!file.inBin &&
+              (known[file.id] == null || _same(known[file.id]!, file)))
+            (id: file.id, name: file.name, bytes: file.bytes),
+      ];
+      outcome.failed.addAll(_without(batch, ready));
+      if (ready.isEmpty) continue;
+      // Noted first, so that we still know them if the app is closed while the
+      // phone is asking.
+      await store.noteAsked(ready, now());
+      final answer = await _ask(phone.moveIn, ready);
+      final seen = await _look(ready);
+      final done = <SavedFile>[
+        for (final file in ready)
+          if (seen[file.id]?.inBin ?? answer == BinAnswer.yes) file,
+      ];
+      await store.markMoved(_ids(done));
+      // Without an answer the question may still be open, so the notes stay.
+      if (answer != BinAnswer.noAnswer) {
+        await store.leaveBin(_without(_ids(ready), done));
+      }
+      if (!outcome.add(ready, done, answer)) break;
+    }
+    return outcome.result(wanted);
+  });
+
+  Future<BinResult> bringBack(List<String> ids) => _inTurn(() async {
+    final store = await this.store();
+    final outcome = _Outcome();
+    final wanted = ids.toSet();
+    final ready = <SavedFile>[
+      for (final file in (await _settle(store)).seen)
+        if (wanted.contains(file.id)) file,
+    ];
+    outcome.failed.addAll(_without(wanted, ready));
+    for (final batch in _batches(ready)) {
+      final answer = await _ask(phone.bringBack, batch);
+      final seen = await _look(batch);
+      final done = <SavedFile>[
+        for (final file in batch)
+          if (!(seen[file.id]?.inBin ?? answer != BinAnswer.yes)) file,
+      ];
+      await store.leaveBin(_ids(done));
+      if (!outcome.add(batch, done, answer)) break;
+    }
+    return outcome.result(wanted);
+  });
+
+  /// Deletes for good what we moved, and nothing else that is in the bin.
+  Future<BinResult> empty() => _inTurn(() async {
+    final store = await this.store();
+    final outcome = _Outcome();
+    final (:seen, :unseen) = await _settle(store);
+    outcome.failed.addAll(_ids(unseen));
+    for (final batch in _batches(seen)) {
+      final answer = await _ask(phone.deleteForGood, batch);
+      final left = await _look(batch);
+      final done = <SavedFile>[
+        for (final file in batch)
+          if (!left.containsKey(file.id)) file,
+      ];
+      await store.forget(_ids(done));
+      if (!outcome.add(batch, done, answer)) break;
+    }
+    return outcome.result(<String>[..._ids(seen), ..._ids(unseen)]);
+  });
+
+  Future<BinState> state() => _inTurn(() async {
+    final (:seen, :unseen) = await _settle(await store());
+    final inside = <SavedFile>[...seen, ...unseen];
+    return BinState(
+      count: inside.length,
+      bytes: _sum(inside),
+      canRestoreInApp: phone.isOpenToApps,
+      canEmptyInApp: phone.isOpenToApps,
+    );
+  });
+
+  /// Brings our notes in line with the phone: the person may have emptied the
+  /// bin or brought images back in another app.
+  Future<void> settle() => _inTurn(() async => await _settle(await store()));
+
+  Future<({List<SavedFile> seen, List<SavedFile> unseen})> _settle(
+    ScanStore store,
+  ) async {
+    final seen = <SavedFile>[];
+    final unseen = <SavedFile>[];
+    final notes = await store.binNotes();
+    if (notes.isEmpty) return (seen: seen, unseen: unseen);
+    final files = await _look(notes.map((n) => n.file).toList());
+    final allSeen = await seesEverything();
+    final moved = <String>[];
+    final back = <String>[];
+    final gone = <String>[];
+    for (final (:file, :at) in notes) {
+      final found = files[file.id];
+      if (found == null) {
+        final isGone = phone.isOpenToApps
+            ? allSeen
+            : now().difference(at) > keptFor;
+        if (isGone) {
+          gone.add(file.id);
+        } else {
+          unseen.add(file);
+          moved.add(file.id);
+        }
+      } else if (!found.inBin) {
+        back.add(file.id);
+      } else if (_same(file, found)) {
+        seen.add(file);
+        moved.add(file.id);
+      } else {
+        // The number belongs to another image now. It is not ours to delete.
+        gone.add(file.id);
+      }
+    }
+    await store.markMoved(moved);
+    await store.leaveBin(back);
+    await store.forget(gone);
+    return (seen: seen, unseen: unseen);
+  }
+
+  Future<Map<String, FileInBin>> _look(List<SavedFile> files) async =>
+      <String, FileInBin>{
+        for (final file in await phone.look(_ids(files))) file.id: file,
+      };
+
+  /// When the phone refuses the question itself, these images have failed, and
+  /// the person is told so.
+  Future<BinAnswer> _ask(
+    Future<BinAnswer> Function(List<String>) question,
+    List<SavedFile> files,
+  ) async {
+    try {
+      return await question(_ids(files));
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'engine',
+          context: ErrorDescription('while asking the phone about its bin'),
+        ),
+      );
+      return BinAnswer.noAnswer;
+    }
+  }
+
+  /// Some phones keep a longer name while an image is in the bin.
+  static bool _same(SavedFile saved, FileInBin found) =>
+      saved.bytes == found.bytes && found.name.endsWith(saved.name);
+
+  Iterable<List<T>> _batches<T>(List<T> all) sync* {
+    for (var from = 0; from < all.length; from += phone.batchSize) {
+      yield all.sublist(from, min(all.length, from + phone.batchSize));
+    }
+  }
+}
+
+List<String> _ids(List<SavedFile> files) => <String>[
+  for (final file in files) file.id,
+];
+
+List<String> _without(Iterable<String> ids, List<SavedFile> files) {
+  final others = _ids(files).toSet();
+  return <String>[
+    for (final id in ids)
+      if (!others.contains(id)) id,
+  ];
+}
+
+int _sum(List<SavedFile> files) => files.fold(0, (sum, f) => sum + f.bytes);
+
+/// Adds up the batches.
+final class _Outcome {
+  final List<SavedFile> changed = <SavedFile>[];
+  final Set<String> failed = <String>{};
+  bool _saidNo = false;
+  bool _stopped = false;
+
+  /// Whether to go on with the next batch.
+  bool add(List<SavedFile> asked, List<SavedFile> done, BinAnswer answer) {
+    changed.addAll(done);
+    if (answer == BinAnswer.no) {
+      _saidNo = true;
+      return false;
+    }
+    failed.addAll(_without(_ids(asked), done));
+    _stopped = answer == BinAnswer.noAnswer;
+    return !_stopped;
+  }
+
+  /// After a no, the images the person was not asked about have not failed.
+  BinResult result(Iterable<String> wanted) => BinResult(
+    changedIds: _ids(changed),
+    failedIds: _stopped ? _without(wanted, changed) : failed.toList(),
+    bytes: _sum(changed),
+    cancelledByPerson: _saidNo,
+  );
+}

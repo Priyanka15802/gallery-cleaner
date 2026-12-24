@@ -2,12 +2,14 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:engine/src/bin/phone_bin.dart';
 import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/messages.g.dart';
 import 'package:engine/src/real_engine.dart';
 import 'package:engine/src/scan/staged_scan.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../bin/fake_bin.dart';
 import '../rules/read_rule_book.dart';
 
 const String whatsapp = 'Android/media/com.whatsapp/WhatsApp/Media/';
@@ -49,6 +51,7 @@ class FakePhone extends PhoneApi {
   /// By id. Higher ids are listed first.
   final Map<int, FakeImage> images;
   final Directory folder;
+  late final FakeBin bin = FakeBin(images);
   bool granted = true;
 
   /// Ids in the order in which they were opened and hashed.
@@ -61,6 +64,7 @@ class FakePhone extends PhoneApi {
   RealEngine engine() => RealEngine(
     phone: this,
     images: _Opener(this),
+    bin: AndroidBin(bin),
     databases: databaseFactoryFfiNoIsolate,
     loadRules: () async => readRuleBook(),
   );
@@ -82,7 +86,10 @@ class FakePhone extends PhoneApi {
   @override
   Future<List<GalleryRow>> listImages(int? beforeId, int limit) async {
     final ids =
-        images.keys.where((id) => beforeId == null || id < beforeId).toList()
+        images.keys
+            .where((id) => beforeId == null || id < beforeId)
+            .where((id) => !bin.inside.contains(id))
+            .toList()
           ..sort((a, b) => b.compareTo(a));
     return <GalleryRow>[
       for (final id in ids.take(limit))
