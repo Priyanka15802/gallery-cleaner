@@ -53,8 +53,10 @@ jobs:
           path: out/
           if-no-files-found: ignore
 
+  # Android goes out first. A Mac can take a long time to become free, and the
+  # Android test build must never wait for it.
   publish:
-    needs: [android, iphone]
+    needs: android
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
@@ -63,6 +65,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
+          pattern: android
           path: files
           merge-multiple: true
       - name: Replace the last test build
@@ -77,3 +80,30 @@ jobs:
           gh release create nightly "${files[@]}" --prerelease --target "$GITHUB_SHA" \
             --title "Test build $(TZ=Asia/Kolkata date '+%d %b, %H:%M')" \
             --notes "For testing only. On an Android phone, open this page and tap app-android.apk."
+
+  add-iphone:
+    needs: [publish, iphone]
+    if: ${{ !cancelled() && needs.iphone.result == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: iphone
+          path: files
+          merge-multiple: true
+      - name: Add the iPhone files to the same page
+        run: |
+          shopt -s nullglob
+          files=(files/*)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "There is no iPhone build yet."
+            exit 0
+          fi
+          if ! gh release view nightly >/dev/null 2>&1; then
+            echo "There is no test build page to add it to."
+            exit 0
+          fi
+          gh release upload nightly "${files[@]}" --clobber
