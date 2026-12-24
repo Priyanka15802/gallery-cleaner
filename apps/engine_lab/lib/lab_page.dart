@@ -1,0 +1,203 @@
+import 'package:contracts/contracts.dart';
+import 'package:engine/engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'describe.dart';
+
+/// One button per engine call. Each press adds its result and timing to a list.
+class LabPage extends StatefulWidget {
+  const LabPage({required this.real, required this.pretend, super.key});
+
+  final EngineApi real;
+  final EngineApi pretend;
+
+  @override
+  State<LabPage> createState() => _LabPageState();
+}
+
+class _LabPageState extends State<LabPage> {
+  final TextEditingController _ids = TextEditingController();
+  final List<_Entry> _log = <_Entry>[];
+  Shelf _shelf = Shelf.goodMorning;
+  bool _pretend = false;
+
+  EngineApi get _engine => _pretend ? widget.pretend : widget.real;
+
+  List<String> get _chosenIds => _ids.text
+      .split(',')
+      .map((id) => id.trim())
+      .where((id) => id.isNotEmpty)
+      .toList();
+
+  @override
+  void dispose() {
+    _ids.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(String name, Future<Object?> Function() call) =>
+      _watch(name, Stream<Object?>.fromFuture(Future.sync(call)));
+
+  /// Shows every value as it arrives, with the time since the button was
+  /// pressed. A normal call is a stream of one.
+  Future<void> _watch(String name, Stream<Object?> values) async {
+    final entry = _Entry(_pretend ? '$name (pretend)' : name);
+    setState(() => _log.insert(0, entry));
+    final clock = Stopwatch()..start();
+    void show(String text, {bool failed = false}) {
+      if (!mounted) return;
+      setState(() {
+        entry
+          ..result = text
+          ..failed = failed
+          ..elapsed = clock.elapsed;
+      });
+    }
+
+    try {
+      await for (final value in values) {
+        show(describe(value));
+      }
+    } on UnimplementedError catch (error) {
+      show(error.message ?? 'Not built yet.', failed: true);
+    } catch (error) {
+      show('$error', failed: true);
+    }
+  }
+
+  /// Fills the ids field, so the calls that need ids have some to work on.
+  Future<List<Finding>> _findings() async {
+    final found = await _engine.findings(_shelf);
+    if (mounted) {
+      _ids.text = found.take(3).map((f) => f.item.id).join(', ');
+    }
+    return found;
+  }
+
+  Future<Object?> _firstThumbnail() async {
+    final ids = _chosenIds;
+    if (ids.isEmpty) return 'Type an id first, or press findings.';
+    return _engine.thumbnail(ids.first);
+  }
+
+  Future<Object?> _withIds(Future<Object?> Function(List<String>) call) async {
+    final ids = _chosenIds;
+    if (ids.isEmpty) return 'Type an id first, or press findings.';
+    return call(ids);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final engine = _engine;
+    final real = widget.real;
+    final buttons = <String, Future<void> Function(String)>{
+      if (real is RealEngine)
+        'describePhone': (name) => _run(name, real.describePhone),
+      'access': (name) => _run(name, engine.access),
+      'requestAccess': (name) => _run(name, engine.requestAccess),
+      'openSystemSettings': (name) => _run(name, engine.openSystemSettings),
+      'scan': (name) => _watch(name, engine.scan()),
+      'scan fresh': (name) => _watch(name, engine.scan(fresh: true)),
+      'cancelScan': (name) => _run(name, engine.cancelScan),
+      'shelves': (name) => _run(name, engine.shelves),
+      'festivals': (name) => _run(name, engine.festivals),
+      'findings': (name) => _run(name, _findings),
+      'thumbnail': (name) => _run(name, _firstThumbnail),
+      'moveToBin': (name) => _run(name, () => _withIds(engine.moveToBin)),
+      'restoreFromBin': (name) =>
+          _run(name, () => _withIds(engine.restoreFromBin)),
+      'binState': (name) => _run(name, engine.binState),
+      'emptyBin': (name) => _run(name, engine.emptyBin),
+      'keep': (name) => _run(
+        name,
+        () => _withIds((ids) => engine.keep(ids).then((_) => null)),
+      ),
+      'wipeAppData': (name) => _run(name, engine.wipeAppData),
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Engine Lab')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(12),
+          children: <Widget>[
+            SwitchListTile(
+              title: const Text('Pretend engine'),
+              value: _pretend,
+              onChanged: (on) => setState(() => _pretend = on),
+            ),
+            Row(
+              children: <Widget>[
+                const Text('Shelf for findings: '),
+                DropdownButton<Shelf>(
+                  value: _shelf,
+                  items: <DropdownMenuItem<Shelf>>[
+                    for (final shelf in Shelf.values)
+                      DropdownMenuItem<Shelf>(
+                        value: shelf,
+                        child: Text(shelf.name),
+                      ),
+                  ],
+                  onChanged: (shelf) =>
+                      setState(() => _shelf = shelf ?? _shelf),
+                ),
+              ],
+            ),
+            TextField(
+              controller: _ids,
+              decoration: const InputDecoration(
+                labelText: 'Ids, with commas between them',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: <Widget>[
+                for (final button in buttons.entries)
+                  FilledButton.tonal(
+                    onPressed: () => button.value(button.key),
+                    child: Text(button.key),
+                  ),
+              ],
+            ),
+            const Divider(height: 24),
+            for (final entry in _log) _EntryTile(entry),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Entry {
+  _Entry(this.name);
+
+  final String name;
+  String result = 'Running';
+  bool failed = false;
+  Duration? elapsed;
+}
+
+class _EntryTile extends StatelessWidget {
+  const _EntryTile(this.entry);
+
+  final _Entry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final elapsed = entry.elapsed;
+    final time = elapsed == null ? '' : ', ${describeTime(elapsed)}';
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      title: Text('${entry.name}$time'),
+      subtitle: SelectableText(
+        entry.result,
+        style: entry.failed
+            ? TextStyle(color: Theme.of(context).colorScheme.error)
+            : null,
+      ),
+    );
+  }
+}
