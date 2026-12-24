@@ -72,6 +72,10 @@ class EnginePlugin :
         limit: Long,
     ) = withContext(background) { gallery.list(beforeId, limit.toInt()) }
 
+    override suspend fun contentKey(id: Long) = withContext(background) { gallery.contentKey(id) }
+
+    override fun privateFolder(): String = context.noBackupFilesDir.path
+
     override suspend fun thumbnail(
         id: Long,
         size: Long,
