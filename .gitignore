@@ -1,0 +1,18 @@
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+out/
+*.iml
+.idea/
+.DS_Store
+
+# Keys and passwords never go into this repository
+*.jks
+*.keystore
+!tool/test.keystore
+key.properties
+*.p12
+*.p8
+*.mobileprovision
+.env*

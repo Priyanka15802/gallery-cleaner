@@ -1,0 +1,109 @@
+import 'package:contracts/contracts.dart';
+import 'package:test/test.dart';
+
+FakeEngine engine({bool iPhone = false, PhotoAccess? access}) => FakeEngine(
+      count: 600,
+      tick: Duration.zero,
+      startAccess: access ?? PhotoAccess.full,
+      behavesLikeIPhone: iPhone,
+    );
+
+void main() {
+  test('a scan ends with done and counts every item', () async {
+    final steps = await engine().scan().toList();
+    expect(steps.last.stage, ScanStage.done);
+    expect(steps.last.done, steps.last.total);
+    expect(steps.where((s) => s.isFinished), hasLength(1));
+  });
+
+  test('a scan without permission fails and finds nothing', () async {
+    final e = engine(access: PhotoAccess.denied);
+    expect((await e.scan().toList()).single.stage, ScanStage.failed);
+    expect(await e.shelves(), isEmpty);
+  });
+
+  test('protected, devotional and unsure items are never ticked', () async {
+    final e = engine();
+    await e.scan().drain<void>();
+    for (final s in await e.shelves()) {
+      final items = await e.findings(s.shelf, limit: 10000);
+      expect(items, hasLength(s.count));
+      expect(items.where((f) => f.tickedInAdvance), hasLength(s.tickedCount));
+      if (<Shelf>{Shelf.protected, Shelf.devotional, Shelf.notSure}
+          .contains(s.shelf)) {
+        expect(s.tickedCount, 0);
+      }
+    }
+  });
+
+  test('the best copy and anything guarded are never ticked', () async {
+    final e = engine();
+    await e.scan().drain<void>();
+    final copies = await e.findings(Shelf.copies, limit: 10000);
+    expect(copies.where((f) => f.isBestCopy), isNotEmpty);
+    expect(copies.where((f) => f.isBestCopy && f.tickedInAdvance), isEmpty);
+    final first = copies.firstWhere((f) => f.tickedInAdvance);
+    await e.keep(<String>[first.item.id]);
+    final again = await e.findings(Shelf.copies, limit: 10000);
+    final kept = again.firstWhere((f) => f.item.id == first.item.id);
+    expect(kept.tickedInAdvance, isFalse);
+  });
+
+  test('moving to the bin does not free space until it is emptied', () async {
+    final e = engine();
+    await e.scan().drain<void>();
+    final items = await e.findings(Shelf.goodMorning, limit: 20);
+    final ids = items.map((f) => f.item.id).toList();
+    final moved = await e.moveToBin(ids);
+    expect(moved.changedIds, ids);
+    expect((await e.binState()).bytes, moved.bytes);
+    await e.restoreFromBin(ids.take(5).toList());
+    expect((await e.binState()).count, 15);
+    final freed = await e.emptyBin();
+    expect(freed.changedIds, hasLength(15));
+    expect((await e.binState()).count, 0);
+  });
+
+  test('an iPhone cannot restore or empty the bin from the app', () async {
+    final e = engine(iPhone: true);
+    await e.scan().drain<void>();
+    final ids = (await e.findings(Shelf.goodMorning, limit: 3))
+        .map((f) => f.item.id)
+        .toList();
+    await e.moveToBin(ids);
+    expect((await e.binState()).canRestoreInApp, isFalse);
+    expect((await e.restoreFromBin(ids)).failedIds, ids);
+    expect((await e.emptyBin()).changedIds, isEmpty);
+    expect((await e.binState()).count, 3);
+  });
+
+  test('saying no in the system box changes nothing', () async {
+    final e = engine()..personSaysNo = true;
+    await e.scan().drain<void>();
+    final ids = (await e.findings(Shelf.goodMorning, limit: 3))
+        .map((f) => f.item.id)
+        .toList();
+    expect((await e.moveToBin(ids)).cancelledByPerson, isTrue);
+    expect((await e.binState()).count, 0);
+  });
+
+  test('a cancelled scan continues from where it stopped', () async {
+    final e = engine();
+    ScanProgress? last;
+    await for (final p in e.scan()) {
+      last = p;
+      if (p.done > 100) await e.cancelScan();
+    }
+    expect(last!.stage, ScanStage.cancelled);
+    final next = await e.scan().first;
+    expect(next.done, last.done);
+  });
+
+  test('buying Pro changes the status once', () async {
+    final store = FakeStore();
+    expect(await store.status().first, ProStatus.free);
+    expect(await store.buy(), PurchaseOutcome.bought);
+    expect(await store.status().first, ProStatus.pro);
+    expect(await store.buy(), PurchaseOutcome.alreadyOwned);
+  });
+}

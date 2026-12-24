@@ -1,0 +1,10 @@
+name: contracts
+description: The agreement between the engine (Track A) and the app (Track B), plus a pretend engine.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+dev_dependencies:
+  test: any

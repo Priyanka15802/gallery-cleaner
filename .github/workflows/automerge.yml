@@ -1,0 +1,55 @@
+name: automerge
+# Merges a track's pull request once every check is green, so work continues
+# while the owner is away. Changes to the contract or the rules wait for the owner.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: write
+  pull-requests: write
+  statuses: read
+
+concurrency:
+  group: automerge-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    # Only branches of this repository. Never a stranger's fork.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'claude/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Merge when every check is green
+        run: |
+          state="$(gh pr view "$BRANCH" --json state,isDraft --jq '"\(.state) \(.isDraft)"')"
+          if [ "$state" != "OPEN false" ]; then
+            echo "Nothing to merge ($state)."
+            exit 0
+          fi
+          files="$(gh pr view "$BRANCH" --json files --jq '.files[].path')"
+          if grep -qE '^(packages/contracts/|CLAUDE\.md$|docs/PRODUCT\.md$|docs/PROJECT_INSTRUCTIONS_[AB]\.md$)' <<<"$files"; then
+            echo "This changes the contract or the rules, so the owner merges it."
+            exit 0
+          fi
+          if ! gh pr checks "$BRANCH" --watch --interval 30 --fail-fast; then
+            echo "A check failed, so this stays open for its author to fix."
+            exit 0
+          fi
+          if ! gh pr merge "$BRANCH" --squash --delete-branch; then
+            gh pr comment "$BRANCH" --body "This could not be merged, most likely because main has moved on. Please update this branch from main and push again."
+            exit 1
+          fi
+          gh workflow run ci.yml --ref main

@@ -1,0 +1,27 @@
+name: iphone
+# Builds for the iPhone simulator when iPhone code or packages change.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "**/ios/**"
+      - "**/pubspec.yaml"
+
+concurrency:
+  group: iphone-${{ github.head_ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash tool/build_ios.sh

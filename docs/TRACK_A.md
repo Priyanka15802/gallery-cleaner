@@ -1,0 +1,48 @@
+# Track A: the Engine
+
+You own `packages/engine`, `apps/engine_lab`, `testdata`, `tool` and `.github`.
+
+Work from the top. The dates are targets. "Must have" comes before everything else. A3, A5 and A7 need no phone and can run beside other tasks.
+
+## Must have
+
+- [ ] **A0. Start the repository** (Fri 25 Dec, night). The starting files are uploaded from the owner's planning chat. Do only what is still missing. Run `dart pub get`, `dart analyze` and `dart test` in `packages/contracts`. Sign test builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones. Then open a tiny pull request.
+  *Done when:* that pull request was checked and merged by itself.
+- [ ] **A1. Skeleton** (Fri 25, night). `packages/engine` is a Flutter plugin, Kotlin and Swift behind a Pigeon bridge, with `RealEngine implements EngineApi`. `apps/engine_lab` is a plain test app with one button per engine call that shows results and timings.
+  *Done when:* the nightly build produces `engine_lab` for Android and for the iPhone simulator.
+- [ ] **A2. Read the Android gallery** (Fri 25, morning). MediaStore in pages. All five `PhotoAccess` answers, including "selected photos only" on Android 14 and later. Work out the source from the folder and file name: `Android/media/com.whatsapp/`, `Android/media/com.whatsapp.w4b/`, the older `WhatsApp/Media/`, `IMG-20261223-WA0001.jpg` names, Telegram, Instagram, Screenshots, `DCIM/Camera`.
+  *Done when:* at least 30 real-looking paths are covered by tests, and the lab app counts images by source.
+- [ ] **A3. Find repeats** (Fri 25, morning). Same size first, then the same content. Then near-copies with a 64-bit difference hash that we write ourselves, made from the small preview. Keep the largest copy, and the oldest if they tie. Never group photos taken with the camera.
+  *Done when:* 10,000 hashes are grouped in under 2 seconds in a Dart test, and resized or re-compressed copies in the tests are caught.
+- [ ] **A4. Read text on Android** (Fri 25, afternoon). ML Kit's bundled Latin and Devanagari text recognition, working from a reduced image. Remove the `INTERNET` permission from the release build with `tools:node="remove"`. Leave `ACCESS_NETWORK_STATE` if a library asks for it: it cannot send anything, and background jobs can crash without it on Android 14 and later.
+  *Done when:* it works in aeroplane mode, `tool/check_no_internet.sh` passes on the release APK, and 30 minutes of running shows that ML Kit's blocked usage reports fail quietly and never crash the app.
+- [ ] **A5. Test gallery** (Fri 25, night). `testdata/make_gallery.py` draws at least 600 images with Pillow and writes `labels.csv`: greetings in English and Hindi, festival cards from several faiths, quotes, birthdays, bills, tickets, medical papers, ID-like cards marked SPECIMEN with invented data, screenshots, and plain photo-like scenes, plus resized and re-compressed copies. Devotional cards use words and simple shapes only. No images from the web, and none of real people.
+  *Done when:* one command rebuilds the same gallery every time.
+- [ ] **A6. Keep things safe** (Fri 25 to Sat 26). Every `Guard`. Words in English and Hindi, layout, camera details, favourites, and faces in real photos (a face inside a designed card is not a guard).
+  *Done when:* no guarded item in the test gallery is ticked.
+- [ ] **A7. Decision rules** (Fri 25 to Sat 26). Pure Dart. Inputs: source, text, repeats, look, guards. Output: `Finding`. Keep words for English, Hindi and Hindi typed in English letters in data files, starting from `docs/input/words.csv` and `docs/input/festivals.csv` if they are there. A festival needs its words and a date near the festival. Include traps: a wedding card with the family's names, a school notice that starts "Good morning parents", a medical report, a temple photo from the camera.
+  *Done when:* at least 300 cases pass, at least 95 of every 100 ticked images are right, and no guarded, devotional or unsure item is ticked. When `docs/input/exam.csv` arrives, measure against it too and log the score. Never write a rule from its rows: it is there to show what the rules miss.
+- [ ] **A8. Staged scan** (Sat 26 to Sun 27). List, then repeats, then text with the newest WhatsApp images first. Save results in a local database. Continue after the app is closed, skip finished images, stop quickly when asked. `keep()` is remembered for good. `wipeAppData()` erases everything we stored.
+  *Done when:* closing the app halfway and opening it again continues from the same place.
+- [ ] **A9. The bin on Android** (Sun 27). Move, bring back, and delete for good, through the system's own confirmation. Work in batches and find the largest safe size. Report what moved and what failed. Add a nightly emulator test: load the test gallery, scan, move 100, bring them back, empty the bin.
+  *Done when:* the emulator test passes, and 2,000 images move and come back on the owner's phone.
+- [ ] **A10. iPhone engine** (Sun 27 to Mon 28). PhotoKit, limited access, the WhatsApp album, repeats, and Apple's Vision for English text, image labels and faces. Delete through the system. `canRestoreInApp` and `canEmptyInApp` are false. Never download photos from iCloud; use the preview on the phone. Do not use ML Kit here: it sends usage data to Google, and it does not run in the simulator on Apple Silicon Macs.
+  *Done when:* `engine_lab` passes the same checklist in the simulator, and on the owner's iPhone from the Mac.
+- [ ] **A11. Speed** (Tue 29). Measure on the owner's phone and write the numbers, phone model and Android version in `docs/BENCH.md`. Compare with the targets in PRODUCT.md and fix the worst one first.
+  *Done when:* the numbers are written down and the targets are met, or the reason they are not is explained.
+
+## Should have
+
+- [ ] **A12. Festival check** (Wed 30 to Thu 31). Once a day while charging, count new forwards since the last clean. Raise at most one notice after a festival and two in a month. On iPhone, use a reminder from the festival calendar when background time is not given. Ask for contract changes early.
+- [ ] **A13. Hindi text on iPhone** (Thu 31 to Fri 1 Jan). Use an open-source model that runs on the phone. Check that its licence allows a paid app, and record its size.
+- [ ] **A14. Videos** (Fri 1). List, source, exact repeats, largest first.
+- [ ] **A15. Learn from Keep** (Fri 1). Near-copies of an image the person kept are not suggested again.
+
+## Finish
+
+- [ ] **A16. New Year fixes** (Sat 2 to Sun 3). The owner runs the app on real New Year forwards. Those notes come before everything else.
+- [ ] **A17. Release builds** (Sat 2). Settings for the Play bundle and the iPhone archive, version numbers, symbol files, and `tool/make_release_key.sh` for the owner to run on the Mac. The real key never enters the repository.
+- [ ] **A18. Hard cases** (Sun 3). Full storage, permission removed during a scan, a phone call, no images at all, 50,000 images, screen rotation, low memory. No crash in any of them.
+
+## Log
+
