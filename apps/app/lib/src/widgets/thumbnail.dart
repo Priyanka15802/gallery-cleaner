@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
@@ -54,30 +55,38 @@ class _ThumbnailState extends State<Thumbnail> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Uint8List?>(
-    future: _bytes,
-    builder: (context, snapshot) {
-      final bytes = snapshot.data;
-      if (bytes != null) {
-        return Image.memory(
-          bytes,
-          fit: widget.fit,
-          gaplessPlayback: true,
-          excludeFromSemantics: true,
-        );
-      }
-      final waiting = snapshot.connectionState != ConnectionState.done;
-      return ColoredBox(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: waiting
-            ? null
+  Widget build(BuildContext context) => ColoredBox(
+    color: KitColors.of(context).surfaceMuted,
+    child: FutureBuilder<Uint8List?>(
+      future: _bytes,
+      builder: (context, snapshot) {
+        final bytes = snapshot.data;
+        if (bytes != null) {
+          return Image.memory(
+            bytes,
+            fit: widget.fit,
+            gaplessPlayback: true,
+            excludeFromSemantics: true,
+            frameBuilder: (context, picture, frame, atOnce) => atOnce
+                ? picture
+                : AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: KitMotion.of(context, KitMotion.quick),
+                    child: picture,
+                  ),
+          );
+        }
+        final waiting = snapshot.connectionState != ConnectionState.done;
+        return waiting
+            ? const SizedBox.expand()
             : Center(
                 child: Icon(
                   Icons.image_not_supported_outlined,
+                  color: KitColors.of(context).textMuted,
                   semanticLabel: AppText.of(context).imageGone,
                 ),
-              ),
-      );
-    },
+              );
+      },
+    ),
   );
 }

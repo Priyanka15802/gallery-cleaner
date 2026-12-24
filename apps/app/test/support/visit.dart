@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'quiet_phone.dart';
+
 /// Around the whole app, so that a picture can be taken of it.
 const Key photographed = Key('photographed');
 
@@ -136,9 +138,26 @@ Future<void> visitScreens(
   await tester.pumpAndSettle();
   await onScreen('scan_stopped');
 
-  await start(gallery(count: 0));
+  // Nothing to show, and things that do not work.
+  final quiet = QuietPhone();
+  await start(quiet);
   await tapOn(button(text.welcomeButton));
   await onScreen('nothing_found');
+  await go('/review', Shelf.goodMorning);
+  await onScreen('review_empty');
+  await back();
+  await go('/bin');
+  await onScreen('bin_empty');
+  await back();
+  quiet.broken = true;
+  await go('/bin');
+  await onScreen('bin_unknown');
+  await start(QuietPhone(startAccess: PhotoAccess.selectedOnly));
+  await tapOn(button(text.welcomeButton));
+  await onScreen('nothing_in_some');
+  await start(QuietPhone(broken: true));
+  await tapOn(button(text.welcomeButton));
+  await onScreen('scan_failed');
 
   // From the shelves to the bin.
   await start(gallery());
