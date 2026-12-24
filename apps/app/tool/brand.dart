@@ -1,5 +1,5 @@
-// Copies the name and the app id from brand/brand.json to the places that
-// cannot read that file themselves. Run it inside apps/app:
+// Copies the name, the app id and the icon from brand/ to the places that
+// cannot read them from there. Run it inside apps/app:
 //   dart run tool/brand.dart
 import 'dart:convert';
 import 'dart:io';
@@ -7,6 +7,16 @@ import 'dart:io';
 const String source = '../../brand/brand.json';
 const String dartFile = 'lib/src/brand.g.dart';
 const String iosFile = 'ios/Flutter/Brand.xcconfig';
+
+const String _res = 'android/app/src/main/res/drawable-xxxhdpi';
+
+/// Icon pictures: where they go, and where they come from.
+const Map<String, String> iconFiles = <String, String>{
+  '$_res/icon_front.png': '../../brand/icons/android_foreground_432.png',
+  '$_res/icon_one_colour.png': '../../brand/icons/android_one_colour_432.png',
+  'ios/Runner/Assets.xcassets/AppIcon.appiconset/icon_1024.png':
+      '../../brand/icons/icon_1024.png',
+};
 
 /// File path to content. A test compares this with what is on disk.
 Map<String, String> brandFiles() {
@@ -38,5 +48,9 @@ void main() {
   for (final MapEntry<String, String> file in brandFiles().entries) {
     File(file.key).writeAsStringSync(file.value);
     stdout.writeln('Wrote ${file.key}');
+  }
+  for (final MapEntry<String, String> icon in iconFiles.entries) {
+    File(icon.value).copySync(icon.key);
+    stdout.writeln('Wrote ${icon.key}');
   }
 }

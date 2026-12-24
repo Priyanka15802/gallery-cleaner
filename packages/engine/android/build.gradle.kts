@@ -55,4 +55,6 @@ kotlin {
 dependencies {
     // The model is inside the library, so nothing is downloaded on the phone.
     implementation("com.google.mlkit:face-detection:16.1.7")
+    // The generated bridge runs its slow calls on coroutines.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }

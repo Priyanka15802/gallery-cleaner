@@ -91,8 +91,10 @@ class _LabPageState extends State<LabPage> {
     final engine = _engine;
     final real = widget.real;
     final buttons = <String, Future<void> Function(String)>{
-      if (real is RealEngine)
+      if (real is RealEngine) ...{
         'describePhone': (name) => _run(name, real.describePhone),
+        'countBySource': (name) => _watch(name, real.countBySource()),
+      },
       'access': (name) => _run(name, engine.access),
       'requestAccess': (name) => _run(name, engine.requestAccess),
       'openSystemSettings': (name) => _run(name, engine.openSystemSettings),

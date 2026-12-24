@@ -14,6 +14,8 @@ dependencies:
   contracts:
     path: ../../packages/contracts
   intl: ^0.20.3
+  ui_kit:
+    path: ../../packages/ui_kit
   material_ui: ^1.14.0
 
 dev_dependencies:

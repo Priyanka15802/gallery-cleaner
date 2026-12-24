@@ -10,6 +10,11 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: `pigeon` 31.1.0 (BSD-3-Clause, released 18 Dec 2026), only while developing: it writes the Dart, Kotlin and Swift sides of the bridge from one file, so they cannot disagree.
 - 25 Dec: `material_ui` 1.14.0 (BSD-3-Clause, released 14 Dec 2026), only in `engine_lab`: Flutter 3.50's own app template takes its Material widgets from there.
 - 25 Dec: `RealEngine` has one call outside the contract, `describePhone()`, because timings in the lab app and `docs/BENCH.md` mean little without the phone's model. To undo, delete it and its button.
+- 25 Dec: `kotlinx-coroutines-android` 1.11.0 (Apache-2.0, released 7 May 2026): the code Pigeon 31 writes for slow calls needs it.
+- 25 Dec: An app's own folder decides the source first, then a WhatsApp file name, then screenshots, camera and downloads. So `IMG-20261223-WA0001.jpg` counts as WhatsApp even inside `DCIM/Camera`, because cameras never use that name. To undo, reorder `mediaSourceOf`.
+- 25 Dec: Two empty marker files outside the phone's backup remember that the photo question was asked and refused, because Android does not say so itself. `wipeAppData()` (A8) should leave them, or a blocked app looks like one that was only refused.
+- 25 Dec: We ask for images only. Videos need `READ_MEDIA_VIDEO`, which arrives with A14.
+- 25 Dec: `RealEngine.countBySource()` is outside the contract, for the lab app only. To undo, delete it and its button.
 - 25 Dec: A greeting that names a god or a holy person goes to Devotional and is never ticked, even "Good Morning, Radhe Radhe". A general "God", "Allah" or "भगवान" inside a wish does not change the shelf, the same for every faith. To undo, change `_topic` in `decision_rules.dart`.
 - 25 Dec: A quote without a heading such as "Suvichar" is put on the Quotes shelf but not ticked, because in a fresh set of cases a shop's slogan and a parent's letter looked the same. To undo, make it `clear` in `_topic`.
 - 25 Dec: A birthday card with any word we do not know is not ticked. The word is probably a name, and the card may be for someone in the family. To undo, change `namesSomeoneAtBirthday`.
