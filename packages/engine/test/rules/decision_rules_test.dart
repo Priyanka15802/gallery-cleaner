@@ -15,6 +15,7 @@ void main() {
     bool? camera = false,
     RepeatFacts? repeat,
     List<Guard> guards = const <Guard>[],
+    bool unread = false,
   }) => rules.decide(
     ImageFacts(
       item: MediaItem(
@@ -28,7 +29,11 @@ void main() {
       text: text,
       designed: designed,
       repeat: repeat,
-      safety: SafetyFacts(guards: guards, hasCameraDetails: camera),
+      safety: SafetyFacts(
+        guards: guards,
+        hasCameraDetails: camera,
+        hasUnreadWords: unread,
+      ),
     ),
   );
 
@@ -117,6 +122,18 @@ void main() {
   test('a long letter that begins with a greeting is not ticked', () {
     final found = decide('Good morning ${'this is a good day for you ' * 10}')!;
     expect(found.shelf, Shelf.notSure);
+  });
+
+  test('nothing with words that could not be read is ticked', () {
+    for (final (text, repeat) in <(String, RepeatFacts?)>[
+      ('Good Morning', null),
+      ('Good Morning', extra),
+      ('', extra),
+    ]) {
+      expect(decide(text, repeat: repeat)!.tickedInAdvance, isTrue);
+      final found = decide(text, repeat: repeat, unread: true)!;
+      expect(found.tickedInAdvance, isFalse, reason: '"$text"');
+    }
   });
 
   test('the reasons say why', () {
