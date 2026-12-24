@@ -36,8 +36,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          # Maven Central refuses a machine that asks for too many files.
-          cache: gradle
+      # Maven Central refuses a machine that asks for too many files.
+      - uses: actions/cache/restore@v5
+        id: gradle
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: bin-gradle-${{ hashFiles('apps/engine_lab/pubspec.lock', 'apps/engine_lab/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: bin-gradle-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -56,6 +63,15 @@ jobs:
             sleep "$wait"
           done
           exit 1
+      # Saved here, so that a failing test does not lose the downloads.
+      - uses: actions/cache/save@v5
+        if: steps.gradle.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
       - name: Let the emulator use the machine's own processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

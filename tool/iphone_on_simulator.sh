@@ -32,27 +32,30 @@ find "$photos" -type f -print0 | sort -z | xargs -0 -n 100 xcrun simctl addmedia
 xcrun simctl install "$phone" "$app"
 xcrun simctl privacy "$phone" grant photos "$id"
 
-# run <part> <seconds>
+# run <part> <seconds>: the app writes what it says and finds into $out, because
+# the simulator sees the computer's own files and prints reach no console.
 run() {
-  local log="$out/$1.txt" launch end=$((SECONDS + $2))
+  local said="$out/$1.txt" launch end=$((SECONDS + $2))
   echo "== $1"
-  SIMCTL_CHILD_LAB_RUN="$1" SIMCTL_CHILD_LAB_LABELS="$out/labels.json" \
-    xcrun simctl launch --console-pty --terminate-running-process "$phone" "$id" >"$log" 2>&1 &
+  : >"$said"
+  SIMCTL_CHILD_LAB_RUN="$1" SIMCTL_CHILD_LAB_OUT="$out" \
+    xcrun simctl launch --console-pty --terminate-running-process "$phone" "$id" >"$out/$1.console.txt" 2>&1 &
   launch=$!
-  until grep -q 'LAB_RUN finished' "$log"; do
-    if grep -q 'LAB_RUN failed' "$log" || [ "$SECONDS" -ge "$end" ] || ! kill -0 "$launch" 2>/dev/null; then
+  until grep -q '^finished' "$said"; do
+    if grep -q '^failed' "$said" || [ "$SECONDS" -ge "$end" ] || ! kill -0 "$launch" 2>/dev/null; then
       echo "::error::The $1 part did not finish."
-      tail -60 "$log"
-      xcrun simctl io "$phone" screenshot "$out/screen.png" || true
-      exit 1
+      cat "$said"
+      tail -40 "$out/$1.console.txt"
+      kill "$launch" 2>/dev/null || true
+      return 1
     fi
     sleep 2
   done
   kill "$launch" 2>/dev/null || true
-  grep LAB_RUN "$log"
-  cp "$(xcrun simctl get_app_container "$phone" "$id" data)/Library/Application Support/engine/"*.json* "$out/"
+  cat "$said"
 }
 
+good=1
 run prepare 600
 if [ "${READINGS:-}" = 1 ]; then
   run read 2400
@@ -72,12 +75,12 @@ PY
   echo "READINGS-END"
   if [ -n "${ONLY_READ:-}" ]; then exit 0; fi
 fi
-run scan 1800
-python3 tool/score_iphone.py "$out"
+run scan 1800 && python3 tool/score_iphone.py "$out" || good=0
 
 echo "== bin"
 cd apps/engine_lab/ios
 xcodebuild test -workspace Runner.xcworkspace -scheme RunnerUITests \
   -destination "id=$phone" -resultBundlePath "$out/bin.xcresult" >"$out/bin.txt" 2>&1 ||
-  { grep -E "error:|LAB_RUN|No button|Button" "$out/bin.txt" | head -80; exit 1; }
-grep -E "Test Case|TEST" "$out/bin.txt"
+  { grep -E "error:|No button|Button|StaticText" "$out/bin.txt" | head -80; good=0; }
+grep -E "Test Case|TEST" "$out/bin.txt" || true
+[ "$good" = 1 ]

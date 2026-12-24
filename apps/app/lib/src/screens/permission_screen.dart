@@ -119,7 +119,7 @@ class _PermissionScreenState extends State<PermissionScreen> {
               style: KitType.title,
             ),
           ),
-          if (answer != null) _Answer(answer),
+          if (answer != null) KitArrive(child: _Answer(answer)),
           if (!selected) ...<Widget>[
             Text(text.permissionWhy, style: KitType.body),
             if (defaultTargetPlatform == TargetPlatform.android)
