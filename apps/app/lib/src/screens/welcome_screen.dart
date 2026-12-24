@@ -12,7 +12,10 @@ import '../widgets/page_body.dart';
 
 /// One line and one button.
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({this.erased = false, super.key});
+
+  /// The person has just erased this app's data.
+  final bool erased;
 
   Future<void> _start(BuildContext context) async {
     final access = await AppScope.of(context).engine.access();
@@ -44,6 +47,15 @@ class WelcomeScreen extends StatelessWidget {
       ),
       body: PageBody(
         actions: <Widget>[
+          if (erased)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                text.eraseDone,
+                textAlign: TextAlign.center,
+                style: KitType.body.copyWith(color: colors.textMuted),
+              ),
+            ),
           KitButton(
             label: text.welcomeButton,
             onPressed: () => _start(context),
