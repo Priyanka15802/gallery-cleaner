@@ -67,8 +67,8 @@ finish() {
   kill "$presser" 2>/dev/null || true
   adb logcat -d >"$out/logcat.txt" || true
   if [ "$code" -ne 0 ]; then
-    grep -E ' [EWF] (MediaProvider|MediaStore|PermissionActivity|AndroidRuntime|FuseDaemon|flutter|DatabaseUtils)' \
-      "$out/logcat.txt" | grep -v isAppCloneUserPair | tail -40 | cut -c1-300 || true
+    grep -E ' [EF] (MediaProvider|MediaStore|PermissionActivity|AndroidRuntime|FuseDaemon|flutter|DatabaseUtils)' \
+      "$out/logcat.txt" | tail -40 | cut -c1-300 || true
   fi
 }
 trap finish EXIT
