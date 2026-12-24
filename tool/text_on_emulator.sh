@@ -66,7 +66,21 @@ adb logcat -G 16M
 adb logcat -c
 adb logcat >"$log" &
 logcat=$!
-trap 'kill $logcat 2>/dev/null || true' EXIT
+
+# Everything that was read, and what the app said, also after a failure.
+collect() {
+  kill "$logcat" 2>/dev/null || true
+  mkdir -p out/text/files
+  for file in $(adb shell ls "$home" | tr -d '\r' | grep '^read-' || true); do
+    adb pull "$home/$file" out/text/files/ >/dev/null || true
+  done
+  grep -a "TEXT_RUN" "$log" || true
+  echo "READ_TEXT $(tar cJ -C out/text/files . | base64 -w0)"
+  echo "What the usage reports did:"
+  grep -aE "Transport|Executor|INTERNET" "$log" | cut -c34-200 |
+    sed -E 's/[0-9]{2,}/N/g' | sort | uniq -c | sort -rn | head -40 || true
+}
+trap collect EXIT
 
 echo "In aeroplane mode, straight after installing"
 adb shell cmd connectivity airplane-mode enable
@@ -79,11 +93,7 @@ sleep 10
 start "minutes=$minutes"
 wait_for_end 2 $((minutes * 60 + 300))
 
-adb pull "$home/." out/text/files >/dev/null 2>&1 || true
-rm -rf out/text/files/gallery
-grep -a "TEXT_RUN" "$log"
-echo "READ_TEXT $(tar cJ -C out/text/files . | base64 -w0)"
-echo "What the usage reports did:"
-grep -aE "Transport|CctTransport|SafeLogging|Executor|INTERNET|JobInfoScheduler" "$log" | cut -c1-220 | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ //' | sort | uniq -c | sort -rn | head -40 || true
 if grep -aE "FATAL EXCEPTION|Fatal signal" -A3 "$log" | grep -q "$app"; then fail "The app crashed."; fi
+collect
+trap - EXIT
 python3 tool/score_text.py out/text/files/read-*.jsonl

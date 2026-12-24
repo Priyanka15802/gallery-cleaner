@@ -54,12 +54,11 @@ class _TextRunPageState extends State<TextRunPage> {
           ..sort();
     _say('images ${files.length}');
     if (widget.bench) {
-      final some = <String>[for (var i = 0; i < files.length; i += 4) files[i]];
+      final some = <String>[for (var i = 0; i < files.length; i += 9) files[i]];
       for (final script in TextScript.values) {
         for (final pixels in <int>[400000, 800000, 1600000]) {
-          for (final lanes in pixels == 800000 ? <int>[1, 2] : <int>[2]) {
-            await _pass(root, some, script, pixels, lanes, save: true);
-          }
+          if (script == TextScript.latin && pixels == 1600000) continue;
+          await _pass(root, some, script, pixels, 2, save: true);
         }
       }
     }
