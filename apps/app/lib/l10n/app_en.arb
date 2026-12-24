@@ -88,6 +88,31 @@
     }
   },
   "reviewMove": "Move to bin",
+  "reviewHint": "Tap an image to tick or untick it. Hold it to see it larger.",
+  "reviewHintProtected": "Tap an image to see why we keep it safe.",
+  "reviewUntickAll": "Untick all",
+  "reviewTickPicks": "Tick our picks",
+  "reviewTickOne": "Tick this image",
+  "reviewUntickOne": "Untick this image",
+  "festivalName": "{festival, select, new_year{New Year} makar_sankranti{Makar Sankranti} pongal{Pongal} lohri{Lohri} republic_day{Republic Day} maha_shivaratri{Maha Shivaratri} holi{Holi} womens_day{Women's Day} ugadi{Ugadi} gudi_padwa{Gudi Padwa} ram_navami{Ram Navami} eid_al_fitr{Eid al-Fitr} eid_al_adha{Eid al-Adha} baisakhi{Baisakhi} vishu{Vishu} bihu{Bihu} easter{Easter} buddha_purnima{Buddha Purnima} mahavir_jayanti{Mahavir Jayanti} mothers_day{Mother's Day} fathers_day{Father's Day} friendship_day{Friendship Day} independence_day{Independence Day} raksha_bandhan{Raksha Bandhan} janmashtami{Janmashtami} teachers_day{Teachers' Day} ganesh_chaturthi{Ganesh Chaturthi} onam{Onam} navratri{Navratri} durga_puja{Durga Puja} dussehra{Dussehra} karwa_chauth{Karwa Chauth} dhanteras{Dhanteras} diwali{Diwali} bhai_dooj{Bhai Dooj} chhath{Chhath} guru_nanak_jayanti{Guru Nanak Jayanti} christmas{Christmas} other{Other festivals}}",
+  "@festivalName": {
+    "placeholders": {
+      "festival": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalGroup": "{name} {year}",
+  "@festivalGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
   "reviewEmpty": "Nothing left on this shelf.",
   "imageFrom": "Image from {date}",
   "@imageFrom": {
@@ -99,6 +124,8 @@
   },
   "imageGone": "This image is no longer on your phone.",
   "whyHere": "Why is this here?",
+  "whyBestCopy": "This is the best copy, so it stays unless you tick it.",
+  "whyNotSure": "We are not sure about this one, so please decide yourself.",
   "reasonReceivedOnChat": "It came in a chat app.",
   "reasonGreetingText": "It has a good morning or good night message.",
   "reasonFestivalText": "It has a festival greeting.",
@@ -157,6 +184,16 @@
     }
   },
   "doneTitle": "Done",
+  "doneProTitle": "More shelves with Pro",
+  "doneProBody": "Pro also clears these shelves: {shelves}. One payment, no subscription.",
+  "@doneProBody": {
+    "placeholders": {
+      "shelves": {
+        "type": "String"
+      }
+    }
+  },
+  "doneProButton": "See Pro",
   "binHolds": "{count, plural, =1{1 image is in the bin. Empty it to free {size}.} other{{number} images are in the bin. Empty it to free {size}.}}",
   "@binHolds": {
     "placeholders": {
@@ -180,12 +217,62 @@
       }
     }
   },
-  "binStepsEmpty": "To free the space now, open Photos, go to Recently Deleted, tap Select, then delete the images.",
-  "binStepsRestore": "To bring images back, open Photos, go to Recently Deleted, tap Select, then recover them.",
+  "binPartlyFreed": "{size} is free. Some images are still in the bin.",
+  "@binPartlyFreed": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "binEmptyNote": "Once you free the space, these images cannot be brought back.",
+  "binHintPick": "To bring back only some, tap them.",
+  "binFailed": "That did not work. Your images are where they were.",
+  "binUnknown": "The app could not look into the bin.",
+  "binImage": "Image {place} of {total} in the bin",
+  "@binImage": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "binStepsEmptyTitle": "To free the space now",
+  "binStepsRestoreTitle": "To bring images back",
+  "binStepOpen": "Open the Photos app.",
+  "binStepFind": "Under Utilities, open Recently Deleted.",
+  "binStepSelect": "Tap Select and choose the images.",
+  "binStepDelete": "Tap Delete.",
+  "binStepRecover": "Tap Recover.",
   "backToShelves": "Back to your forwards",
   "binTitle": "Bin",
   "binNothing": "We have nothing in the bin.",
   "binRestoreAll": "Bring all back",
+  "binRestoreSome": "{count, plural, =1{Bring back 1 image} other{Bring back {number} images}}",
+  "@binRestoreSome": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "binNotRestored": "{count, plural, =1{1 image could not be brought back.} other{{number} images could not be brought back.}}",
+  "@binNotRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "binRestored": "{count, plural, =1{1 image is back in your gallery.} other{{number} images are back in your gallery.}}",
   "@binRestored": {
     "placeholders": {
@@ -220,5 +307,42 @@
   "settingsLanguage": "Language",
   "settingsPhoneLanguage": "Same as the phone",
   "settingsLicences": "Open-source licences",
+  "settingsTextSize": "Text size",
+  "settingsPhoneSize": "Same as the phone",
+  "settingsLarge": "Large",
+  "settingsLargest": "Largest",
+  "settingsAbout": "About",
+  "settingsVersion": "Version",
+  "howTitle": "How it works",
+  "howLookTitle": "It looks through your photos on your phone",
+  "howLook": "It checks where an image came from, reads the words on it, and finds exact copies. Nothing leaves your phone.",
+  "howShelvesTitle": "It sorts forwards into shelves",
+  "howShelves": "On some shelves images are ticked for you. Devotional images, and images the app is not sure about, are never ticked for you.",
+  "howSafeTitle": "It keeps important images safe",
+  "howSafe": "Photos from your camera, favourites, real photos with a face, documents, bills, tickets and medical papers are set aside. No app gets every image right, so please look before you move anything.",
+  "howChooseTitle": "You choose what goes",
+  "howChoose": "Tap an image to tick or untick it. Hold it to see it larger and to read why it is there. Nothing moves until you say so.",
+  "howBinTitle": "Images go to the bin first",
+  "howBin": "You can bring them back for 30 days. They still take up space until the bin is emptied.",
+  "eraseTitle": "Erase this app's data",
+  "eraseDetail": "Your photos stay as they are.",
+  "eraseAsk": "Erase this app's data?",
+  "eraseWhat": "The app forgets everything it found, and the language and text size you chose. Your photos stay as they are.",
+  "eraseBin": "{count, plural, =1{1 image is in the bin. It stays there for the rest of its 30 days, but this app can no longer bring it back.} other{{number} images are in the bin. They stay there for the rest of their 30 days, but this app can no longer bring them back.}}",
+  "@eraseBin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "erasePro": "You keep Pro, because the store remembers it.",
+  "eraseOpenBin": "Open the bin first",
+  "eraseNow": "Erase",
+  "eraseDone": "This app's data is erased.",
+  "eraseFailed": "The app could not erase everything. Please try again.",
   "tryAgain": "Try again"
 }

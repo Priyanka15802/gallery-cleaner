@@ -5,6 +5,7 @@ import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 const Locale english = Locale('en');
 const Locale hindi = Locale('hi');
@@ -52,7 +53,7 @@ Future<BinState> clear(
 ) async {
   await tap(tester, text.shelf(shelf));
   await tap(tester, text.reviewMove);
-  await tester.tap(find.widgetWithText(FilledButton, text.reviewMove).last);
+  await tester.tap(find.widgetWithText(KitButton, text.reviewMove).last);
   await tester.pumpAndSettle();
   return engine.binState();
 }
@@ -98,7 +99,9 @@ void main() {
     final other = await AppText.delegate.load(hindi);
     await tester.tap(find.byTooltip(text.settingsTitle));
     await tester.pumpAndSettle();
-    await tap(tester, text.settingsPhoneLanguage);
+    // Text size has the same words further down.
+    await tester.tap(find.text(text.settingsPhoneLanguage).first);
+    await tester.pumpAndSettle();
     expect(
       tester
           .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
@@ -122,8 +125,8 @@ void main() {
     for (final shelf in <Shelf>[Shelf.devotional, Shelf.notSure]) {
       await tap(tester, text.shelf(shelf));
       expect(find.textContaining(text.reviewPicked(0, '0')), findsOneWidget);
-      final move = find.widgetWithText(FilledButton, text.reviewMove);
-      expect(tester.widget<FilledButton>(move).onPressed, isNull);
+      final move = find.widgetWithText(KitButton, text.reviewMove);
+      expect(tester.widget<KitButton>(move).onPressed, isNull);
       await tester.pageBack();
       await tester.pumpAndSettle();
     }
@@ -187,7 +190,7 @@ void main() {
     expect(find.text(text.permissionNoInternet), findsNothing);
     await tap(tester, text.permissionButton);
     await clear(tester, text, engine, Shelf.goodMorning);
-    expect(find.text(text.binStepsEmpty), findsOneWidget);
+    expect(find.text(text.binStepsEmptyTitle), findsOneWidget);
     expect(find.text(text.binEmptyNow), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

@@ -15,7 +15,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
   *Done when:* the three icons are ready for the owner to choose at 10 am on Friday 25 December. Put them on a page in the website repository at `public/preview/icons.html`, so the owner can open it on a phone. If the owner has not chosen by 2 pm, carry on with (3). The choice can change until Thursday 31 December.
 - [x] **B2. Welcome, permission, scan, reveal** (Fri 25, morning). Follow PRODUCT.md. Shelves appear while the scan runs. All five permission answers have a clear next step.
   *Done when:* tests cover every permission answer and a scan that is cancelled and continued.
-- [ ] **B3. Review, confirm, done, bin** (Fri 25, afternoon, to Sat 26). A smooth grid for 10,000 items, a bar with count and size, hold to enlarge, "Why is this here?" in plain words. The iPhone versions of Done and Bin show steps instead of buttons.
+- [x] **B3. Review, confirm, done, bin** (Fri 25, afternoon, to Sat 26). A smooth grid for 10,000 items, a bar with count and size, hold to enlarge, "Why is this here?" in plain words. The iPhone versions of Done and Bin show steps instead of buttons.
   *Done when:* tests show that nothing says "freed" before the bin is emptied, and that guarded, devotional and unsure items start unticked.
 - [ ] **B4. Hindi, large text, screen readers** (Sat 26). Every string in both languages. Layouts hold at twice the normal text size. Every control has a spoken label.
   *Done when:* picture tests pass for the main screens in both languages at normal and double size.
@@ -24,7 +24,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - [x] **B6. Pro and payments** (Sun 27 to Mon 28). A real `StoreApi` with Flutter's own `in_app_purchase` package. One permanent product, `pro_lifetime`. Prices always come from the store. Handle UPI payments that finish later. Add a local StoreKit file so the iPhone flow can be tested without an account. The payments library may try to add internet access on Android: remove it again and check that buying still works.
   *Done when:* buy, cancel, pending and restore all work on the pretend store, and on the local StoreKit file.
 - [ ] **B6b. Prove payments in the stores' own test shops.** The code is written and tested against a pretend store only. iPhone: Track A is asked to run `ProStoreTests` on a Mac (`docs/input/for_track_a.md`), then walk the Pro screen from Xcode with `STORE=real`. Android: needs the owner's Play Console account, the product `pro_lifetime` and a licence tester. Try buy, cancel, a slow test card that finishes later, restore on a second phone, and a refund, all without internet permission.
-- [ ] **B7. Settings** (Mon 28). Language, text size, erase this app's data, restore purchase, how it works, open-source licences, version.
+- [x] **B7. Settings** (Mon 28). Language, text size, erase this app's data, restore purchase, how it works, open-source licences, version.
 - [ ] **B8. Join the real engine** (Wed 30). Add `packages/engine`, make `ENGINE=real` the default in release builds, which also switches on the real store (`STORE` follows `ENGINE`), and keep the pretend one for tests. Walk the whole path on an emulator with Track A's test gallery.
   *Done when:* the nightly APK finds and moves real images on the owner's phone.
 - [ ] **B9. Polish** (Tue 29 to Thu 31). Motion, small vibrations, dark mode, and calm screens for nothing found, partial access and errors.
@@ -48,4 +48,6 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec: B0. The app walks from Welcome to Done on the pretend engine, in English and Hindi. Simple versions of every screen are there for B2, B3, B6 and B7 to finish.
 - 25 Dec: B2 finished. Welcome, permission, scan and reveal use the new look. Each of the five permission answers has its own words and buttons, and a change made in the phone's settings is noticed on return.
 - 25 Dec, B5: the website is published, six pages in English and Hindi. Still open: the owner's name and email, the app icon, Track C's text (C4), a lawyer's look at Privacy and Terms, and the last check in B15.
+- 25 Dec: B3. Review, confirm, done and bin are finished. Festivals are grouped by name and year, a single image can be brought back, and the bin's list survives a restart.
 - 25 Dec, B6: Pro can be bought through Google Play and the App Store in code, with payments that finish later, restore and refunds. Test builds keep the pretend store. Not yet tried in a real test shop: see B6b.
+- 25 Dec: B7 finished. Settings has language, text size, Pro and restore, how it works, licences, version and erasing the app's data. Choices are kept after a restart. Reminders come with B12, and a contact line when the support address works.

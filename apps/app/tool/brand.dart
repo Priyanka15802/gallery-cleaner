@@ -1,5 +1,6 @@
 // Copies the name, the app id and the icon from brand/ to the places that
-// cannot read them from there. Run it inside apps/app:
+// cannot read them from there, and the version from pubspec.yaml. Run it
+// inside apps/app:
 //   dart run tool/brand.dart
 import 'dart:convert';
 import 'dart:io';
@@ -23,16 +24,21 @@ Map<String, String> brandFiles() {
   final brand =
       jsonDecode(File(source).readAsStringSync()) as Map<String, dynamic>;
   String text(String key) => jsonEncode(brand[key]).replaceAll(r'$', r'\$');
+  final version = RegExp(
+    r'^version: (\S+)\+(\S+)$',
+    multiLine: true,
+  ).firstMatch(File('pubspec.yaml').readAsStringSync())!;
   return <String, String>{
     dartFile:
         '''
-// Made by tool/brand.dart from brand/brand.json. Do not edit.
+// Made by tool/brand.dart from brand/brand.json and pubspec.yaml. Do not edit.
 // ignore_for_file: prefer_single_quotes
 abstract final class Brand {
   static const String name = ${text('name')};
   static const String nameHindi = ${text('nameHindi')};
   static const String taglineEn = ${text('taglineEn')};
   static const String taglineHi = ${text('taglineHi')};
+  static const String version = "${version[1]} (${version[2]})";
 }
 ''',
     iosFile:

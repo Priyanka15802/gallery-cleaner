@@ -37,6 +37,27 @@ extension Words on AppText {
     _ => null,
   };
 
+  /// 23 Dec 2026, in the person's language.
+  String date(DateTime date) => DateFormat.yMMMd(localeName).format(date);
+
+  /// `eid-al-fitr-2026` becomes "Eid al-Fitr 2026".
+  String festival(String? key) {
+    final parts = RegExp(r'^(.+)-(\d{4})$').firstMatch(key ?? '');
+    if (parts == null) return festivalName('other');
+    final name = festivalName(parts[1]!.replaceAll('-', '_'));
+    return festivalGroup(name, parts[2]!);
+  }
+
+  /// Why an item is on its shelf, in the order that matters to a person.
+  List<String> why(Finding finding) => <String>[
+    if (finding.isBestCopy) whyBestCopy,
+    for (final guard in finding.guards) this.guard(guard),
+    for (final reason in finding.reasons) this.reason(reason),
+    if (finding.shelf == Shelf.notSure ||
+        finding.guards.isEmpty && finding.confidence < Finding.tickFrom)
+      whyNotSure,
+  ];
+
   String reason(Reason reason) => switch (reason) {
     Reason.receivedOnChat => reasonReceivedOnChat,
     Reason.greetingText => reasonGreetingText,
