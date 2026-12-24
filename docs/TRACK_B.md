@@ -54,8 +54,5 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec: B7 finished. Settings has language, text size, Pro and restore, how it works, licences, version and erasing the app's data. Choices are kept after a restart. Reminders come with B12, and a contact line when the support address works.
 - 25 Dec: B9 finished. Ticks, moves and problems can be felt, pictures and notes arrive softly, and nothing found, some photos only and errors have calm screens. Dark mode is in the picture tests. Still to try on a real phone: how the vibrations feel, how smooth the movement is, and the first moment after opening the app in dark mode.
 - 25 Dec, B11: "Take a look" can be gone through one image at a time, left for the bin and right to keep, with undo and with buttons that do the same. Not yet swiped on a real phone: try how far a swipe has to go, Android's own back swipe from the screen's edge, and TalkBack or VoiceOver.
-<<<<<<< HEAD
 - 25 Dec, B13: the app speaks Marathi, and Done offers a card with the number of images cleared, which opens the phone's share sheet. Still open: a native speaker has to read the Marathi (`apps/app/lib/l10n/app_mr.arb`), the share sheet has not been tried on a real phone, and the website's privacy page needs a line about the card in B15. Gujarati, Bengali, Tamil and Telugu are not started.
-=======
 - 25 Dec: B10. The store pack is in `store/`, made by one script. Nothing goes to a store until the list "Check first" in `store/README.md` is done. Run the script again after the new icon and after the last change to a screen.
->>>>>>> origin/main
