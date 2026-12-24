@@ -1,0 +1,508 @@
+import 'dart:math';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:contracts/contracts.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+/// The pretend gallery, with pictures drawn for the stores. Nobody is on them,
+/// and there is no real document and no religious sign.
+class StoreGallery extends FakeEngine {
+  StoreGallery(
+    this._cards, {
+    required super.startAccess,
+    required super.behavesLikeIPhone,
+  }) : super(count: 700, tick: Duration.zero);
+
+  final StoreCards _cards;
+  final Map<String, Finding> _known = <String, Finding>{};
+
+  @override
+  Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
+    if (!_known.containsKey(id)) {
+      for (final shelf in Shelf.values) {
+        for (final finding in await findings(shelf, limit: 700)) {
+          _known[finding.item.id] = finding;
+        }
+      }
+    }
+    final finding = _known[id];
+    return finding == null ? null : _cards.of(finding);
+  }
+}
+
+typedef CardDrawing = void Function(Canvas canvas, Size size);
+
+/// All pictures, drawn once.
+class StoreCards {
+  StoreCards._(this._pictures);
+
+  final Map<(Shelf, int, int), Uint8List> _pictures;
+
+  static const double _width = 540;
+
+  static Future<StoreCards> draw() async {
+    final pictures = <(Shelf, int, int), Uint8List>{};
+    for (final MapEntry(key: shelf, value: kinds) in _kinds.entries) {
+      for (final (i, kind) in kinds.indexed) {
+        // The heights that the pretend engine gives its images.
+        for (var height = 1080; height <= 1920; height += 210) {
+          final image = paint(Size(_width, _width * height / 1080), kind);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          pictures[(shelf, i, height)] = bytes!.buffer.asUint8List();
+        }
+      }
+    }
+    return StoreCards._(pictures);
+  }
+
+  Uint8List of(Finding finding) {
+    final shelf = finding.shelf;
+    final number = int.parse(finding.item.id.split('-').last);
+    return _pictures[(shelf, _pick(shelf, number), finding.item.height)]!;
+  }
+
+  static int _pick(Shelf shelf, int number) {
+    final kinds = _kinds[shelf]!.length;
+    // Mixed, or the few images on this shelf would mostly be the same two.
+    return shelf == Shelf.protected
+        ? Random(number).nextInt(kinds)
+        : number % kinds;
+  }
+
+  static ui.Image paint(Size size, CardDrawing draw) {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..clipRect(Offset.zero & size);
+    draw(canvas, size);
+    return recorder.endRecording().toImageSync(
+      size.width.round(),
+      size.height.round(),
+    );
+  }
+
+  /// The cards on the feature graphic.
+  static final List<CardDrawing> forFeature = <CardDrawing>[
+    _card('शुभ\nरात्रि', 0xFF16324F, 0xFF3E5C76, _moon, light: true),
+    _card('Happy\nBirthday', 0xFFF9D5E5, 0xFFF4A9C4, _balloons),
+    _card('सुप्रभात', 0xFFFFE8A3, 0xFFF6B26B, _sun),
+  ];
+  static const CardDrawing photo = _hills;
+
+  static final Map<Shelf, List<CardDrawing>> _kinds =
+      <Shelf, List<CardDrawing>>{
+        Shelf.goodMorning: <CardDrawing>[
+          _card('Good\nMorning', 0xFFFFE8A3, 0xFFF6B26B, _sun),
+          _card('सुप्रभात', 0xFFD7F0F7, 0xFF8ECAE6, _flowers),
+          _card('शुभ\nरात्रि', 0xFF16324F, 0xFF3E5C76, _moon, light: true),
+          _card('Good\nMorning', 0xFFE4F2D5, 0xFFA9CF8E, _cup),
+          _card('सुप्रभात', 0xFFFFD9C7, 0xFFF08A5D, _sun),
+          _card('Good\nNight', 0xFF2B2D5B, 0xFF5B6C9E, _moon, light: true),
+          _card('Have a\nnice day', 0xFFFDE2EC, 0xFFF3A6C0, _flowers),
+        ],
+        Shelf.copies: <CardDrawing>[
+          _card('Good\nMorning', 0xFFD7F0F7, 0xFF8ECAE6, _cup),
+          _card('शुभ\nदिन', 0xFFFFE8A3, 0xFFF3C35B, _flowers),
+        ],
+        Shelf.festivals: <CardDrawing>[
+          _card(
+            'Happy\nNew Year',
+            0xFF16324F,
+            0xFF0B5570,
+            _confetti,
+            light: true,
+          ),
+          _card('नया साल\nमुबारक', 0xFFFFD9C7, 0xFFF08A5D, _confetti),
+          _card('Happy\nHoli', 0xFFFDE2EC, 0xFFC7E9F1, _confetti),
+          _card('शुभ\nदीपावली', 0xFF5A1E3A, 0xFF9C3B52, _confetti, light: true),
+          _card('Eid\nMubarak', 0xFFD9F0E3, 0xFF7DBF9E, _confetti),
+        ],
+        Shelf.birthdays: <CardDrawing>[
+          _card('Happy\nBirthday', 0xFFF9D5E5, 0xFFF4A9C4, _balloons),
+          _card('जन्मदिन\nमुबारक', 0xFFFFE8A3, 0xFFF6C177, _balloons),
+          _card('Happy\nAnniversary', 0xFFD7F0F7, 0xFFA5D3E5, _balloons),
+        ],
+        Shelf.quotes: <CardDrawing>[
+          _card('आज का\nसुविचार', 0xFFF1E9DC, 0xFFDCC7A8, _lines),
+          _card('Thought\nof the day', 0xFFE4ECEF, 0xFFB4C7CF, _lines),
+          _card('दो पल\nकी शायरी', 0xFF3A2E4F, 0xFF6B4B66, _lines, light: true),
+        ],
+        Shelf.devotional: <CardDrawing>[
+          _card('शुभ\nआशीर्वाद', 0xFFFFF0D6, 0xFFF3C98B, _flowers),
+          _card('Blessings', 0xFFE6F3EA, 0xFFA8D0B5, _flowers),
+          _card('आशीर्वाद', 0xFFFDE2EC, 0xFFEBB3C4, _flowers),
+        ],
+        Shelf.notSure: <CardDrawing>[
+          _card('Family\nlunch\nSunday', 0xFFE6EEF1, 0xFFA9C4CE, _balloons),
+          _card('Thank\nyou', 0xFFFFF0D6, 0xFFEBC27F, _flowers),
+          _card('बधाई\nहो', 0xFFE4F2D5, 0xFFA9CF8E, _confetti),
+        ],
+        Shelf.protected: <CardDrawing>[
+          _hills,
+          _paper,
+          _sea,
+          _ticket,
+          _bill,
+          _garden,
+        ],
+      };
+}
+
+const Color _ink = Color(0xFF10262E);
+
+/// A greeting card: two colours, a small drawing above, and words below it.
+CardDrawing _card(
+  String words,
+  int top,
+  int bottom,
+  CardDrawing art, {
+  bool light = false,
+}) => (canvas, size) {
+  canvas.drawRect(
+    Offset.zero & size,
+    Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(0, size.height),
+        <Color>[Color(top), Color(bottom)],
+      ),
+  );
+  // The grid cuts a square from the middle, so everything stays inside it.
+  final side = size.width;
+  canvas
+    ..save()
+    ..translate(0, (size.height - side) / 2);
+  art(canvas, Size.square(side));
+  final longest = words.split('\n').map((line) => line.length).reduce(max);
+  _write(
+    canvas,
+    words,
+    Rect.fromLTRB(side * 0.06, side * 0.42, side * 0.94, side * 0.96),
+    size: side * (longest > 9 ? 0.13 : 0.165),
+    color: light ? const Color(0xFFFFFFFF) : _ink,
+  );
+  canvas.restore();
+};
+
+/// Words in the middle of [box].
+void _write(
+  Canvas canvas,
+  String words,
+  Rect box, {
+  required double size,
+  required Color color,
+}) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: words,
+      style: KitType.title.copyWith(fontSize: size, color: color, height: 1.2),
+    ),
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.ltr,
+  )..layout(minWidth: box.width, maxWidth: box.width);
+  painter.paint(canvas, Offset(box.left, box.center.dy - painter.height / 2));
+}
+
+Paint _fill(int color) => Paint()..color = Color(color);
+
+void _sun(Canvas canvas, Size size) {
+  final middle = Offset(size.width / 2, size.height * 0.27);
+  final ray = Paint()
+    ..color = const Color(0xFFE9862E)
+    ..strokeWidth = size.width * 0.018
+    ..strokeCap = StrokeCap.round;
+  for (var i = 0; i < 12; i++) {
+    final way = Offset.fromDirection(i * pi / 6);
+    canvas.drawLine(
+      middle + way * size.width * 0.14,
+      middle + way * size.width * 0.18,
+      ray,
+    );
+  }
+  canvas.drawCircle(middle, size.width * 0.11, _fill(0xFFFFC531));
+}
+
+void _moon(Canvas canvas, Size size) {
+  final middle = Offset(size.width / 2, size.height * 0.26);
+  // Full, because a crescent is also a religious sign.
+  canvas.drawCircle(middle, size.width * 0.115, _fill(0xFFFFE8A3));
+  for (final (x, y, r) in const <(double, double, double)>[
+    (-0.04, -0.03, 0.024),
+    (0.045, 0.01, 0.032),
+    (-0.02, 0.055, 0.018),
+  ]) {
+    canvas.drawCircle(
+      middle + Offset(size.width * x, size.width * y),
+      size.width * r,
+      _fill(0xFFF0D07C),
+    );
+  }
+  // Clouds and not stars, so that it is only a night sky.
+  final cloud = _fill(0x55FFFFFF);
+  for (final (x, y) in const <(double, double)>[(0.2, 0.2), (0.78, 0.34)]) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(size.width * x, size.height * y),
+          width: size.width * 0.2,
+          height: size.width * 0.05,
+        ),
+        const Radius.circular(40),
+      ),
+      cloud,
+    );
+  }
+}
+
+void _flowers(Canvas canvas, Size size) {
+  for (final (x, y, r, color) in const <(double, double, double, int)>[
+    (0.5, 0.25, 0.075, 0xFFF0386B),
+    (0.28, 0.29, 0.055, 0xFFFFFFFF),
+    (0.72, 0.29, 0.055, 0xFFFFFFFF),
+  ]) {
+    final middle = Offset(size.width * x, size.height * y);
+    for (var i = 0; i < 6; i++) {
+      canvas.drawCircle(
+        middle + Offset.fromDirection(i * pi / 3, size.width * r),
+        size.width * r * 0.6,
+        _fill(color),
+      );
+    }
+    canvas.drawCircle(middle, size.width * r * 0.62, _fill(0xFFFFC531));
+  }
+}
+
+void _cup(Canvas canvas, Size size) {
+  final w = size.width;
+  final cup = Rect.fromCenter(
+    center: Offset(w * 0.48, w * 0.3),
+    width: w * 0.26,
+    height: w * 0.18,
+  );
+  canvas
+    ..drawCircle(
+      cup.centerRight,
+      w * 0.055,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.025
+        ..color = const Color(0xFFB3154F),
+    )
+    ..drawRRect(
+      RRect.fromRectAndCorners(
+        cup,
+        bottomLeft: const Radius.circular(50),
+        bottomRight: const Radius.circular(50),
+      ),
+      _fill(0xFFB3154F),
+    );
+  final steam = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeWidth = w * 0.014
+    ..color = const Color(0xCCFFFFFF);
+  for (final x in const <double>[0.42, 0.48, 0.54]) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(w * x, w * 0.18)
+        ..quadraticBezierTo(w * (x + 0.03), w * 0.15, w * x, w * 0.12)
+        ..quadraticBezierTo(w * (x - 0.03), w * 0.09, w * x, w * 0.06),
+      steam,
+    );
+  }
+}
+
+void _balloons(Canvas canvas, Size size) {
+  final w = size.width;
+  final thread = Paint()
+    ..color = const Color(0x8810262E)
+    ..strokeWidth = w * 0.006;
+  for (final (x, y, color) in const <(double, double, int)>[
+    (0.34, 0.22, 0xFF219EBC),
+    (0.66, 0.22, 0xFFFFC531),
+    (0.5, 0.17, 0xFFF0386B),
+  ]) {
+    final middle = Offset(w * x, w * y);
+    canvas
+      ..drawLine(middle, Offset(w * 0.5, w * 0.42), thread)
+      ..drawOval(
+        Rect.fromCenter(center: middle, width: w * 0.16, height: w * 0.2),
+        _fill(color),
+      );
+  }
+}
+
+void _confetti(Canvas canvas, Size size) {
+  final random = Random(4);
+  const colors = <int>[0xFFF0386B, 0xFFFFC531, 0xFF219EBC, 0xFFFFFFFF];
+  for (var i = 0; i < 46; i++) {
+    final at = Offset(
+      size.width * random.nextDouble(),
+      size.height * 0.4 * random.nextDouble(),
+    );
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..rotate(random.nextDouble() * pi)
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: size.width * 0.045,
+            height: size.width * 0.022,
+          ),
+          const Radius.circular(4),
+        ),
+        _fill(colors[i % colors.length]),
+      )
+      ..restore();
+  }
+}
+
+void _lines(Canvas canvas, Size size) {
+  final w = size.width;
+  final line = Paint()
+    ..color = const Color(0xFFD99A2B)
+    ..strokeWidth = w * 0.012;
+  canvas
+    ..drawLine(Offset(w * 0.36, w * 0.3), Offset(w * 0.64, w * 0.3), line)
+    ..drawCircle(Offset(w * 0.5, w * 0.3), w * 0.028, _fill(0xFFD99A2B));
+}
+
+void _hills(Canvas canvas, Size size) {
+  final w = size.width;
+  final h = size.height;
+  canvas
+    ..drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = ui.Gradient.linear(Offset.zero, Offset(0, h), const <Color>[
+          Color(0xFF7CC4E4),
+          Color(0xFFE9F6FA),
+        ]),
+    )
+    ..drawCircle(Offset(w * 0.72, h * 0.27), w * 0.08, _fill(0xFFFFF3C4))
+    ..drawPath(
+      Path()
+        ..moveTo(0, h * 0.62)
+        ..lineTo(w * 0.3, h * 0.36)
+        ..lineTo(w * 0.55, h * 0.6)
+        ..lineTo(w * 0.78, h * 0.42)
+        ..lineTo(w, h * 0.6)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close(),
+      _fill(0xFF5F8CA3),
+    )
+    ..drawPath(
+      Path()
+        ..moveTo(0, h * 0.72)
+        ..quadraticBezierTo(w * 0.35, h * 0.55, w * 0.65, h * 0.72)
+        ..quadraticBezierTo(w * 0.85, h * 0.8, w, h * 0.7)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close(),
+      _fill(0xFF4F8A5B),
+    );
+}
+
+void _sea(Canvas canvas, Size size) {
+  final w = size.width;
+  final h = size.height;
+  canvas
+    ..drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, h * 0.6),
+          const <Color>[Color(0xFFF7B787), Color(0xFFFDE7C8)],
+        ),
+    )
+    ..drawCircle(Offset(w * 0.4, h * 0.52), w * 0.12, _fill(0xFFFF8F5A))
+    ..drawRect(Rect.fromLTRB(0, h * 0.54, w, h * 0.8), _fill(0xFF2F7E96))
+    ..drawRect(Rect.fromLTRB(0, h * 0.8, w, h), _fill(0xFFE3C99A));
+}
+
+void _garden(Canvas canvas, Size size) {
+  final w = size.width;
+  final h = size.height;
+  canvas
+    ..drawRect(Offset.zero & size, _fill(0xFFCFE6EF))
+    ..drawRect(Rect.fromLTRB(0, h * 0.66, w, h), _fill(0xFF7FAE6B))
+    ..drawRect(
+      Rect.fromLTRB(w * 0.46, h * 0.5, w * 0.54, h * 0.76),
+      _fill(0xFF7A5236),
+    );
+  for (final (x, y) in const <(double, double)>[
+    (0.5, 0.34),
+    (0.36, 0.44),
+    (0.64, 0.44),
+  ]) {
+    canvas.drawCircle(Offset(w * x, h * y), w * 0.17, _fill(0xFF3F7D4E));
+  }
+}
+
+/// A sheet of paper with grey bars in place of words.
+void _sheet(Canvas canvas, Size size, String title, List<double> bars) {
+  final w = size.width;
+  canvas
+    ..drawRect(Offset.zero & size, _fill(0xFF8FA3AB))
+    ..save()
+    ..translate(0, (size.height - w) / 2)
+    ..drawRect(
+      Rect.fromLTRB(w * 0.17, w * 0.08, w * 0.83, w * 0.92),
+      _fill(0xFFFFFFFF),
+    );
+  _write(
+    canvas,
+    title,
+    Rect.fromLTRB(w * 0.2, w * 0.12, w * 0.8, w * 0.28),
+    size: w * 0.095,
+    color: _ink,
+  );
+  for (final (i, length) in bars.indexed) {
+    final y = w * (0.36 + i * 0.085);
+    canvas.drawRect(
+      Rect.fromLTWH(w * 0.24, y, w * 0.52 * length, w * 0.028),
+      _fill(0xFFB9C6CC),
+    );
+  }
+  canvas.restore();
+}
+
+void _paper(Canvas canvas, Size size) =>
+    _sheet(canvas, size, 'Certificate', const <double>[1, 0.9, 1, 0.7, 0.4]);
+
+void _bill(Canvas canvas, Size size) =>
+    _sheet(canvas, size, 'Bill', const <double>[0.6, 1, 1, 1, 0.5, 0.8]);
+
+void _ticket(Canvas canvas, Size size) {
+  final w = size.width;
+  canvas
+    ..drawRect(Offset.zero & size, _fill(0xFFD5E3E8))
+    ..save()
+    ..translate(0, (size.height - w) / 2)
+    ..drawRRect(
+      RRect.fromLTRBR(
+        w * 0.1,
+        w * 0.28,
+        w * 0.9,
+        w * 0.72,
+        const Radius.circular(24),
+      ),
+      _fill(0xFFFFFFFF),
+    )
+    ..drawRect(
+      Rect.fromLTRB(w * 0.1, w * 0.33, w * 0.9, w * 0.4),
+      _fill(0xFF0B5570),
+    );
+  _write(
+    canvas,
+    'Train ticket',
+    Rect.fromLTRB(w * 0.12, w * 0.42, w * 0.88, w * 0.7),
+    size: w * 0.1,
+    color: _ink,
+  );
+  canvas.restore();
+}
