@@ -12,14 +12,19 @@ class EnginePlugin :
     FlutterPlugin,
     PhoneApi {
     private lateinit var context: Context
+    private lateinit var safetyReader: SafetyReader
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         PhoneApi.setUp(binding.binaryMessenger, this)
+        safetyReader = SafetyReader(context)
+        SafetyApi.setUp(binding.binaryMessenger, safetyReader)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         PhoneApi.setUp(binding.binaryMessenger, null)
+        SafetyApi.setUp(binding.binaryMessenger, null)
+        safetyReader.close()
     }
 
     override fun deviceInfo() =
