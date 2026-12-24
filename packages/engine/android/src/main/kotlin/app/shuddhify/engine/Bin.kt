@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Intent
+import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -17,12 +18,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-/** Moves images in and out of the phone's bin. The phone asks the person every time. */
+/** Moves images and videos in and out of the phone's bin. The phone asks the person every time. */
 internal class Bin(
     private val resolver: ContentResolver,
 ) : BinApi,
     PluginRegistry.ActivityResultListener {
+    private val files = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
     private val images = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+    private val videos = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
     private var binding: ActivityPluginBinding? = null
     private var question: CompletableDeferred<BinAnswer>? = null
 
@@ -42,7 +45,16 @@ internal class Bin(
     }
 
     override suspend fun look(ids: List<Long>): List<BinRow> =
-        withContext(Dispatchers.IO) { ids.chunked(LOOK_SIZE).flatMap(::lookAtSome) }
+        withContext(Dispatchers.IO) {
+            lookAt(ids) {
+                BinRow(
+                    id = it.getLong(0),
+                    name = it.getString(1).orEmpty(),
+                    bytes = it.getLong(2),
+                    inBin = it.getInt(3) == 1,
+                )
+            }
+        }
 
     override suspend fun moveIn(ids: List<Long>) =
         ask(ids) { MediaStore.createTrashRequest(resolver, it, true) }
@@ -58,8 +70,7 @@ internal class Bin(
         request: (List<Uri>) -> PendingIntent,
     ): BinAnswer =
         oneAtATime.withLock {
-            val uris = ids.map { ContentUris.withAppendedId(images, it) }
-            val sender = withContext(Dispatchers.IO) { request(uris).intentSender }
+            val sender = withContext(Dispatchers.IO) { request(addresses(ids)).intentSender }
             val activity = binding?.activity ?: return@withLock BinAnswer.NO_ANSWER
             val open = CompletableDeferred<BinAnswer>()
             question = open
@@ -85,31 +96,41 @@ internal class Bin(
         question?.complete(answer)
     }
 
-    private fun lookAtSome(ids: List<Long>): List<BinRow> {
+    /** The phone takes the address of an image or a video here, not that of a plain file. */
+    private fun addresses(ids: List<Long>): List<Uri> {
+        val areVideos =
+            lookAt(ids) { it.getLong(0) to (it.getInt(4) == VIDEO) }.toMap()
+        return ids.map {
+            ContentUris.withAppendedId(if (areVideos[it] == true) videos else images, it)
+        }
+    }
+
+    /** Images and videos share one set of numbers, so one question finds both. */
+    private fun <T> lookAt(
+        ids: List<Long>,
+        read: (Cursor) -> T,
+    ): List<T> = ids.chunked(LOOK_SIZE).flatMap { lookAtSome(it, read) }
+
+    private fun <T> lookAtSome(
+        ids: List<Long>,
+        read: (Cursor) -> T,
+    ): List<T> {
         val query =
             Bundle().apply {
                 // Numbers only, so they can stand in the question itself.
                 putString(
                     ContentResolver.QUERY_ARG_SQL_SELECTION,
-                    "${MediaStore.Images.Media._ID} IN (${ids.joinToString(",")})",
+                    "${MediaStore.Files.FileColumns._ID} IN (${ids.joinToString(",")}) AND " +
+                        "${MediaStore.Files.FileColumns.MEDIA_TYPE} IN ($IMAGE,$VIDEO)",
                 )
                 putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE)
             }
         val cursor =
-            resolver.query(images, COLUMNS, query, null)
+            resolver.query(files, COLUMNS, query, null)
                 ?: throw IOException("The phone's image library did not answer.")
         return cursor.use {
             buildList {
-                while (it.moveToNext()) {
-                    add(
-                        BinRow(
-                            id = it.getLong(0),
-                            name = it.getString(1).orEmpty(),
-                            bytes = it.getLong(2),
-                            inBin = it.getInt(3) == 1,
-                        ),
-                    )
-                }
+                while (it.moveToNext()) add(read(it))
             }
         }
     }
@@ -117,13 +138,16 @@ internal class Bin(
     private companion object {
         const val REQUEST_CODE = 0x5349
         const val LOOK_SIZE = 500
+        const val IMAGE = MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE
+        const val VIDEO = MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
 
         val COLUMNS =
             arrayOf(
-                MediaStore.Images.Media._ID,
-                MediaStore.Images.Media.DISPLAY_NAME,
-                MediaStore.Images.Media.SIZE,
-                MediaStore.Images.Media.IS_TRASHED,
+                MediaStore.Files.FileColumns._ID,
+                MediaStore.Files.FileColumns.DISPLAY_NAME,
+                MediaStore.Files.FileColumns.SIZE,
+                MediaStore.Files.FileColumns.IS_TRASHED,
+                MediaStore.Files.FileColumns.MEDIA_TYPE,
             )
     }
 }

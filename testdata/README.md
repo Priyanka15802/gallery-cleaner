@@ -18,6 +18,7 @@ Everything is drawn by code. There are no images from the web and no people. Nam
 | `art.py` | How it is drawn |
 | `words.py` | Every word that appears on an image |
 | `fonts/` | Open fonts, all under the SIL Open Font License (`fonts/LICENCES.txt`) |
+| `video.mp4` | A two-second test pattern, for the video test on an emulator |
 
 To load it on an Android phone or emulator, push the contents of `testdata/gallery` to `/sdcard/`, then let the phone index them.
 

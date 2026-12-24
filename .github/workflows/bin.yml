@@ -1,12 +1,16 @@
 name: bin
-# Moves images to Android's bin and back on an emulator: every night, and when
+# Moves images and videos to Android's bin and back on an emulator: every night, and when
 # this part changes.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/Bin*"
+      - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/Video*"
+      - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/Gallery.kt"
       - "packages/engine/lib/src/bin/**"
+      - "packages/engine/lib/src/videos/**"
+      - "testdata/video.mp4"
       - "apps/engine_lab/integration_test/**"
       - "tool/bin_on_emulator.sh"
       - "tool/find_button.py"

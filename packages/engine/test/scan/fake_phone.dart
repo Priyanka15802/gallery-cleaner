@@ -8,11 +8,13 @@ import 'package:engine/src/messages.g.dart';
 import 'package:engine/src/real_engine.dart';
 import 'package:engine/src/reminders/real_reminders.dart';
 import 'package:engine/src/scan/staged_scan.dart';
+import 'package:engine/src/videos/phone_videos.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../bin/fake_bin.dart';
 import '../reminders/fake_notices.dart';
 import '../rules/read_rule_book.dart';
+import '../videos/fake_videos.dart';
 
 const String whatsapp = 'Android/media/com.whatsapp/WhatsApp/Media/';
 
@@ -26,6 +28,7 @@ class FakeImage {
     this.camera,
     this.pattern = 0,
     this.width = 1000,
+    this.isVideo = false,
     DateTime? addedAt,
   }) : addedAt = addedAt ?? DateTime(2026, 6, 10, 8);
 
@@ -40,6 +43,7 @@ class FakeImage {
   /// Two images look alike when this is equal. Zero is an image of its own.
   final int pattern;
   final int width;
+  final bool isVideo;
   final DateTime addedAt;
   int changedAt = 1;
   bool isFavourite = false;
@@ -55,6 +59,7 @@ class FakePhone extends PhoneApi {
   final Directory folder;
   final FakeNotices notices = FakeNotices();
   late final FakeBin bin = FakeBin(images);
+  late final FakeVideos videos = FakeVideos(this);
   bool granted = true;
 
   /// Ids in the order in which they were opened and hashed.
@@ -68,6 +73,7 @@ class FakePhone extends PhoneApi {
     phone: this,
     images: _Opener(this),
     bin: AndroidBin(bin),
+    videos: AndroidVideos(videos, 2),
     databases: databaseFactoryFfiNoIsolate,
     reminders: RealReminders(phone: this, notices: notices),
     loadRules: () async => readRuleBook(),
@@ -92,7 +98,7 @@ class FakePhone extends PhoneApi {
     final ids =
         images.keys
             .where((id) => beforeId == null || id < beforeId)
-            .where((id) => !bin.inside.contains(id))
+            .where((id) => !bin.inside.contains(id) && !images[id]!.isVideo)
             .toList()
           ..sort((a, b) => b.compareTo(a));
     return <GalleryRow>[
