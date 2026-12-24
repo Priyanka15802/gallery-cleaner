@@ -1,0 +1,210 @@
+import 'package:app/l10n/app_text.dart';
+import 'package:app/src/app.dart';
+import 'package:app/src/pretend_gallery.dart';
+import 'package:app/src/words.dart';
+import 'package:contracts/contracts.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+/// Around the whole app, so that a picture can be taken of it.
+const Key photographed = Key('photographed');
+
+/// Without these every letter is a box in a test.
+Future<void> loadFonts() async {
+  final anek = FontLoader('packages/ui_kit/Anek')
+    ..addFont(
+      rootBundle.load('packages/ui_kit/fonts/Anek-Devanagari-Latin.ttf'),
+    );
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await Future.wait(<Future<void>>[anek.load(), icons.load()]);
+}
+
+/// One way in which a person may hold the app.
+class Look {
+  const Look({
+    required this.locale,
+    this.textScale = 1,
+    this.size = const Size(360, 740),
+    this.brightness = Brightness.light,
+  });
+
+  final Locale locale;
+  final double textScale;
+  final Size size;
+  final Brightness brightness;
+
+  @override
+  String toString() =>
+      '${locale.languageCode}, text ${textScale.toStringAsFixed(0)}x, '
+      '${size.width.toInt()} wide, ${brightness.name}';
+}
+
+/// Opens every main screen in turn and calls [onScreen] on each one.
+///
+/// A new screen belongs here. Then it is checked in both languages, at double
+/// text size and for screen readers, and gets its pictures.
+Future<void> visitScreens(
+  WidgetTester tester,
+  Look look,
+  Future<void> Function(String name) onScreen,
+) async {
+  final dispatcher = tester.platformDispatcher
+    ..textScaleFactorTestValue = look.textScale
+    ..platformBrightnessTestValue = look.brightness;
+  tester.view
+    ..physicalSize = look.size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  addTearDown(dispatcher.clearAllTestValues);
+  final text = await AppText.delegate.load(look.locale);
+
+  Future<void> start(FakeEngine engine, {StoreApi? store}) async {
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: photographed,
+        child: GalleryApp(
+          key: UniqueKey(),
+          engine: engine,
+          store: store ?? FakeStore(),
+          locale: look.locale,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  PretendGallery gallery({
+    PhotoAccess access = PhotoAccess.full,
+    Duration tick = Duration.zero,
+    int count = 300,
+  }) => PretendGallery(count: count, startAccess: access, tick: tick);
+
+  final navigator = find.byType(Navigator);
+  Future<void> go(String route, [Object? arguments]) async {
+    tester
+        .state<NavigatorState>(navigator)
+        .pushNamed(route, arguments: arguments)
+        .ignore();
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> back() async {
+    tester.state<NavigatorState>(navigator).pop();
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapOn(Finder target) async {
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  Finder button(String label) => find.widgetWithText(KitButton, label);
+
+  // The start, and three answers to the phone's question.
+  await start(gallery(access: PhotoAccess.notAsked));
+  await onScreen('welcome');
+  await tapOn(button(text.welcomeButton));
+  await onScreen('permission');
+  for (final (name, access) in <(String, PhotoAccess)>[
+    ('permission_refused', PhotoAccess.denied),
+    ('permission_blocked', PhotoAccess.blocked),
+    ('permission_some', PhotoAccess.selectedOnly),
+  ]) {
+    await start(gallery(access: access));
+    await go('/permission');
+    await onScreen(name);
+  }
+
+  // A scan that is still at work, and one that was stopped.
+  await start(gallery(tick: const Duration(milliseconds: 100)));
+  await tester.ensureVisible(button(text.welcomeButton));
+  await tester.pumpAndSettle();
+  await tester.tap(button(text.welcomeButton));
+  // Settling would wait for the end of the scan.
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await onScreen('scan');
+  await tester.ensureVisible(button(text.scanStop));
+  await tester.pump();
+  await tester.tap(button(text.scanStop));
+  await tester.pumpAndSettle();
+  await onScreen('scan_stopped');
+
+  await start(gallery(count: 0));
+  await tapOn(button(text.welcomeButton));
+  await onScreen('nothing_found');
+
+  // From the shelves to the bin.
+  await start(gallery());
+  await tapOn(button(text.welcomeButton));
+  await onScreen('shelves');
+  for (final (name, shelf) in <(String, Shelf)>[
+    ('review_safe', Shelf.protected),
+    ('review_festivals', Shelf.festivals),
+    ('review', Shelf.goodMorning),
+  ]) {
+    if (shelf != Shelf.protected) await back();
+    await tapOn(find.widgetWithText(ShelfTile, text.shelf(shelf)));
+    await onScreen(name);
+  }
+  // With large text the words fill a small phone, and the images come after.
+  while (find.byType(ImageTile).evaluate().isEmpty) {
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+  }
+  await tester.ensureVisible(find.byType(ImageTile).first);
+  await tester.pumpAndSettle();
+  await tester.longPress(find.byType(ImageTile).first);
+  await tester.pumpAndSettle();
+  await onScreen('large_view');
+  await back();
+  await tapOn(button(text.reviewMove));
+  await onScreen('confirm');
+  await tapOn(button(text.reviewMove).last);
+  await onScreen('done');
+  await go('/bin');
+  await onScreen('bin');
+
+  // On an iPhone the bin shows steps instead of buttons.
+  final iPhone = FakeEngine(
+    count: 300,
+    startAccess: PhotoAccess.full,
+    tick: Duration.zero,
+    behavesLikeIPhone: true,
+  );
+  await start(iPhone);
+  await tapOn(button(text.welcomeButton));
+  final some = await iPhone.findings(Shelf.goodMorning, limit: 20);
+  await iPhone.moveToBin(<String>[for (final f in some) f.item.id]);
+  await go('/bin');
+  await onScreen('bin_iphone');
+
+  // Pro, before and after buying, and without a store.
+  await start(gallery());
+  await go('/pro');
+  await onScreen('pro');
+  await start(gallery(), store: FakeStore(start: ProStatus.pro));
+  await go('/pro');
+  await onScreen('pro_owned');
+
+  // Settings, how it works, and the question before erasing.
+  await start(gallery());
+  await go('/how');
+  await onScreen('how');
+  await back();
+  await go('/settings');
+  await onScreen('settings');
+  await tester.scrollUntilVisible(
+    find.text(text.eraseTitle),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tapOn(find.text(text.eraseTitle));
+  await onScreen('erase');
+}
