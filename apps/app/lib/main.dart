@@ -4,6 +4,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 import 'src/app.dart';
 import 'src/pretend_gallery.dart';
+import 'src/state/phone_notes.dart';
 import 'src/store/phone_store.dart';
 import 'src/store/pro_counter.dart';
 
@@ -25,5 +26,11 @@ void main() {
   final store = _store == 'real'
       ? PhoneStore(ProCounter.ofThisPhone())
       : FakeStore();
-  runApp(GalleryApp(engine: PretendGallery(), store: store));
+  runApp(
+    GalleryApp(
+      engine: PretendGallery(),
+      store: store,
+      notes: SavedNotes(),
+    ),
+  );
 }

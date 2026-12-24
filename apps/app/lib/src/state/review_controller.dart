@@ -1,7 +1,19 @@
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
+/// Images shown together under one heading, or a whole shelf.
+class ReviewGroup {
+  ReviewGroup(this.festivalKey);
+
+  /// Null on every shelf but festivals.
+  final String? festivalKey;
+  final List<Finding> items = <Finding>[];
+}
+
 /// The items of one shelf and which of them are ticked.
+///
+/// Listeners hear when the items change. [ticks] tells only about ticks, so
+/// that a tap does not rebuild a grid of 10,000 images.
 class ReviewController extends ChangeNotifier {
   ReviewController(this._engine, this.shelf);
 
@@ -11,51 +23,136 @@ class ReviewController extends ChangeNotifier {
   final Shelf shelf;
   final Map<String, Finding> _items = <String, Finding>{};
   final Set<String> _ticked = <String>{};
+  final ValueNotifier<int> _ticks = ValueNotifier<int>(0);
+  int _tickedBytes = 0;
   bool _disposed = false;
 
-  List<Finding> _list = const <Finding>[];
-  List<Finding> get items => _list;
+  Listenable get ticks => _ticks;
+
+  List<ReviewGroup> _groups = const <ReviewGroup>[];
+  List<ReviewGroup> get groups => _groups;
+  bool get isEmpty => _items.isEmpty;
 
   bool _loading = true;
   bool get isLoading => _loading;
+
+  bool _failed = false;
+  bool get hasFailed => _failed;
 
   bool get canPick => shelf != Shelf.protected;
 
   bool isTicked(String id) => _ticked.contains(id);
   int get tickedCount => _ticked.length;
+  int get tickedBytes => _tickedBytes;
   List<String> get tickedIds => List<String>.unmodifiable(_ticked);
-  int get tickedBytes =>
-      _ticked.fold(0, (sum, id) => sum + _items[id]!.item.bytes);
 
   Future<void> load() async {
-    var offset = 0;
-    while (true) {
-      final page = await _engine.findings(shelf, offset: offset, limit: _page);
-      if (_disposed) return;
-      for (final finding in page) {
-        final id = finding.item.id;
-        if (_items.containsKey(id)) continue;
-        _items[id] = finding;
-        // The contract holds the only rule for ticking in advance.
-        if (finding.tickedInAdvance) _ticked.add(id);
+    _loading = true;
+    _failed = false;
+    notifyListeners();
+    try {
+      var offset = 0;
+      while (true) {
+        final page = await _engine.findings(
+          shelf,
+          offset: offset,
+          limit: _page,
+        );
+        if (_disposed) return;
+        for (final finding in page) {
+          final id = finding.item.id;
+          if (_items.containsKey(id)) continue;
+          _items[id] = finding;
+          // The contract holds the only rule for ticking in advance.
+          if (finding.tickedInAdvance) _set(id, true);
+        }
+        // Shows the first page at once and the rest when it is complete, so
+        // that images do not change places again and again.
+        final first = offset == 0;
+        _loading = page.length == _page;
+        if (first || !_loading) {
+          _groups = _grouped();
+          notifyListeners();
+          _ticks.value++;
+        }
+        if (!_loading) return;
+        offset += _page;
       }
-      _list = _items.values.toList(growable: false);
-      _loading = page.length == _page;
+    } on Exception {
+      if (_disposed) return;
+      _loading = false;
+      _failed = true;
       notifyListeners();
-      if (!_loading) return;
-      offset += _page;
     }
   }
 
   void toggle(String id) {
     if (!canPick || !_items.containsKey(id)) return;
-    if (!_ticked.remove(id)) _ticked.add(id);
-    notifyListeners();
+    _set(id, !_ticked.contains(id));
+    _ticks.value++;
+  }
+
+  bool hasTicks(ReviewGroup group) =>
+      group.items.any((f) => _ticked.contains(f.item.id));
+
+  bool hasPicks(ReviewGroup group) =>
+      canPick && group.items.any((f) => f.tickedInAdvance);
+
+  void untickAll(ReviewGroup group) {
+    for (final finding in group.items) {
+      _set(finding.item.id, false);
+    }
+    _ticks.value++;
+  }
+
+  /// Ticks only what may be ticked in advance. Everything else needs its own
+  /// tap.
+  void tickPicks(ReviewGroup group) {
+    for (final finding in group.items) {
+      if (finding.tickedInAdvance) _set(finding.item.id, true);
+    }
+    _ticks.value++;
+  }
+
+  void _set(String id, bool ticked) {
+    if (!(ticked ? _ticked.add(id) : _ticked.remove(id))) return;
+    final bytes = _items[id]!.item.bytes;
+    _tickedBytes += ticked ? bytes : -bytes;
+  }
+
+  List<ReviewGroup> _grouped() {
+    if (_items.isEmpty) return const <ReviewGroup>[];
+    if (shelf == Shelf.festivals) {
+      final groups = <String?, ReviewGroup>{};
+      for (final finding in _items.values) {
+        final key = finding.festivalKey;
+        groups.putIfAbsent(key, () => ReviewGroup(key)).items.add(finding);
+      }
+      // Images without a known festival come last.
+      final other = groups.remove(null);
+      return <ReviewGroup>[...groups.values, ?other];
+    }
+    final all = ReviewGroup(null);
+    if (shelf != Shelf.copies) {
+      return <ReviewGroup>[all..items.addAll(_items.values)];
+    }
+    // Copies of one image stand together, the one that stays first.
+    final copies = <String, List<Finding>>{};
+    for (final finding in _items.values) {
+      final same = copies.putIfAbsent(
+        finding.copyGroup ?? finding.item.id,
+        () => <Finding>[],
+      );
+      finding.isBestCopy ? same.insert(0, finding) : same.add(finding);
+    }
+    copies.values.forEach(all.items.addAll);
+    return <ReviewGroup>[all];
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _ticks.dispose();
     super.dispose();
   }
 }

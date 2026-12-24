@@ -13,7 +13,7 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: State uses Flutter's own `ChangeNotifier` and routes its own `Navigator`, so there is no package to keep up to date. Undo: change `app_scope.dart` and `routes.dart`.
 - 25 Dec: Android reads the name and app id straight from `brand/brand.json`. iPhone and Dart cannot, so `tool/brand.dart` copies them and a test fails if a copy is old.
 - 25 Dec: Android backup and phone-to-phone transfer are off for this app, so what it finds stays on the phone. Undo: `data_extraction_rules.xml` and the manifest.
-- 25 Dec: The engine can restore ids but cannot list what is in the bin, so the app remembers the ids it moved. In memory for now; B3 has to store them so that "bring back" works after a restart.
+- 25 Dec: The engine can restore ids but cannot list what is in the bin, so the app remembers the ids it moved, also after a restart (B3). Undo: `bin_log.dart`.
 - 25 Dec: `ENGINE=real` stops the app with a clear error until B8, instead of quietly showing pretend photos.
 - 25 Dec: "Allow all photos" opens the phone's settings, because the contract has no call that shows the photo picker again. Undo: change `permission_screen.dart` and `shelves_screen.dart`.
 - 25 Dec: While a scan runs, shelves keep their place and new ones come below, so none moves away under a finger. At the end the largest is first, and "Kept safe" is always last. Undo: `_inOrder` in `scan_controller.dart`.
@@ -24,6 +24,10 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec 2026, B5: check before release that text reading adds no reporting. Google's ML Kit sends usage figures to Google where it has internet, so on iPhone it would make the privacy page untrue. Source: developers.google.com/ml-kit/android-data-disclosure and ios-data-disclosure.
 - 25 Dec 2026, B5: for a lawyer: who is responsible and the complaints contact (Privacy), the limit on our responsibility, refunds, and which law applies (Terms).
 - 25 Dec 2026, B5: the website serves Anek Latin and Anek Devanagari itself, from the Fontsource packages 5.3.1, SIL Open Font License. Undo: delete `public/fonts` and the two font rules.
+- 25 Dec, B3: `shared_preferences` 2.5.6 (BSD-3, 5 Oct 2026, by the Flutter team) for the few things the app remembers: the images in the bin, and that the Pro card was shown. Undo: replace `SavedNotes` in `phone_notes.dart`.
+- 25 Dec, B3: "Tick our picks" ticks only what may be ticked in advance. A guarded, devotional or unsure image always needs its own tap. Undo: `tickPicks` in `review_controller.dart`.
+- 25 Dec, B3: The bin shows its pictures only when the app's list and the phone's count agree, because another app may have brought some back. Otherwise it shows the count and "Bring all back". Undo: `showImages` in `bin_panel.dart`.
+- 25 Dec, B3: The iPhone steps follow support.apple.com/en-us/124460. The Hindi text keeps the English names of Apple's buttons, because Apple's own Hindi names could not be checked here. Someone with an iPhone set to Hindi should read them. Undo: the `binStep` texts.
 - 25 Dec, B6: `in_app_purchase` 3.3.2 (10 Dec 2026), with its two halves `in_app_purchase_android` 0.5.5 (19 Oct 2026) and `in_app_purchase_storekit` 0.4.17+1 (16 Dec 2026) named directly, because only they can tell an unfinished payment from a finished one. By the Flutter team, BSD-3. Undo: remove them and `lib/src/store`.
 - 25 Dec, B6: we do not use the library's own "restore" on Android. It marks a UPI payment that is still waiting as restored, which would give Pro away before the money arrives. `heldOnPlay` reads the real state.
 - 25 Dec, B6: the app keeps no copy of "has Pro". The store on the phone remembers it. If the store does not answer within 8 seconds, the status is unknown and Pro shelves ask again. Undo: store the last answer in `phone_store.dart`.

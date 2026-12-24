@@ -1,13 +1,47 @@
+import 'dart:async';
+
 import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
+import '../app_scope.dart';
+import '../routes.dart';
 import '../widgets/bin_panel.dart';
+import '../words.dart';
 
-class DoneScreen extends StatelessWidget {
+class DoneScreen extends StatefulWidget {
   const DoneScreen({required this.result, super.key});
 
   final BinResult result;
+
+  @override
+  State<DoneScreen> createState() => _DoneScreenState();
+}
+
+class _DoneScreenState extends State<DoneScreen> {
+  static const String _proShown = 'pro_card_shown';
+
+  bool _showPro = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_checkPro());
+  }
+
+  /// The Pro card appears once, after the first free clean, and never again.
+  Future<void> _checkPro() async {
+    final scope = AppScope.of(context);
+    try {
+      if (await scope.notes.read(_proShown) != null) return;
+      if (await scope.store.status().first != ProStatus.free) return;
+      await scope.notes.write(_proShown, 'yes');
+    } on Exception {
+      return;
+    }
+    if (mounted) setState(() => _showPro = true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,11 +50,53 @@ class DoneScreen extends StatelessWidget {
       appBar: AppBar(),
       body: BinPanel(
         heading: text.doneTitle,
-        failedCount: result.failedIds.length,
-        lastAction: TextButton(
+        failedCount: widget.result.failedIds.length,
+        extra: _showPro ? const _ProCard() : null,
+        lastAction: KitButton(
+          label: text.backToShelves,
+          kind: KitButtonKind.quiet,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(text.backToShelves),
         ),
+      ),
+    );
+  }
+}
+
+class _ProCard extends StatelessWidget {
+  const _ProCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final colors = KitColors.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        KitSpace.m,
+        KitSpace.m,
+        KitSpace.m,
+        KitSpace.xs,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: KitShape.card,
+        border: Border.all(color: colors.outlineSoft),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: KitSpace.xs,
+        children: <Widget>[
+          Text(text.doneProTitle, style: KitType.label),
+          Text(
+            text.doneProBody(proShelves.map(text.shelf).join(', ')),
+            style: KitType.small.copyWith(color: colors.textMuted),
+          ),
+          KitButton(
+            label: text.doneProButton,
+            kind: KitButtonKind.quiet,
+            wide: false,
+            onPressed: () => Navigator.of(context).pushNamed(Routes.pro),
+          ),
+        ],
       ),
     );
   }
