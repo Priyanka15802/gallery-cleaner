@@ -79,6 +79,7 @@ class _SwipeScreenState extends State<SwipeScreen>
   void _choose({required bool forBin}) {
     final finding = _session.current;
     if (finding == null) return;
+    KitTouch.tick();
     _from = _offset;
     _side = forBin ? -1 : 1;
     setState(() {
@@ -91,6 +92,7 @@ class _SwipeScreenState extends State<SwipeScreen>
 
   void _undo() {
     if (!_session.canUndo) return;
+    KitTouch.tick();
     setState(() {
       _leaving = null;
       _drag = 0;
@@ -253,9 +255,14 @@ class _Card extends StatelessWidget {
       offset: Offset(offset, 0),
       child: Transform.rotate(
         angle: part * 0.12,
-        child: DecoratedBox(
+        child: Container(
           decoration: BoxDecoration(
             color: colors.surfaceMuted,
+            borderRadius: KitShape.card,
+          ),
+          // Sets it off from the image behind it.
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(color: colors.outlineSoft),
             borderRadius: KitShape.card,
           ),
           child: ClipRRect(
@@ -280,7 +287,8 @@ class _Card extends StatelessWidget {
                   ),
                 if (offset != 0)
                   Align(
-                    alignment: Alignment.topCenter,
+                    // On the side that stays in sight.
+                    alignment: forBin ? Alignment.topRight : Alignment.topLeft,
                     child: Opacity(
                       opacity: (part.abs() * 4).clamp(0.0, 1.0),
                       child: Container(

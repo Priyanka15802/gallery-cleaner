@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// Remembers what it was asked to keep and to move.
-class _Phone extends PretendGallery {
-  _Phone() : super(count: 120, tick: Duration.zero);
+class WatchedPhone extends PretendGallery {
+  WatchedPhone() : super(count: 120, tick: Duration.zero);
 
   final List<String> kept = <String>[];
   final List<String> moved = <String>[];
@@ -42,7 +42,7 @@ Future<void> press(WidgetTester tester, String label) async {
 }
 
 /// Starts the app and opens the first undecided image of "Take a look".
-Future<_Phone> start(WidgetTester tester, {bool calm = false}) async {
+Future<WatchedPhone> start(WidgetTester tester, {bool calm = false}) async {
   tester.view
     ..physicalSize = const Size(360, 740)
     ..devicePixelRatio = 1;
@@ -53,7 +53,7 @@ Future<_Phone> start(WidgetTester tester, {bool calm = false}) async {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
   }
   text = await AppText.delegate.load(const Locale('en'));
-  final phone = _Phone();
+  final phone = WatchedPhone();
   await tester.pumpWidget(
     GalleryApp(engine: phone, store: FakeStore(), locale: const Locale('en')),
   );
