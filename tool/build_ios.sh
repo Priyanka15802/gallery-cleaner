@@ -10,5 +10,7 @@ for app in app engine_lab; do
     continue
   fi
   (cd "$dir" && flutter pub get && flutter build ios --simulator --debug)
+  # The runner may be an Intel Mac, and the owner's Mac may not be.
+  lipo "$dir/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/App" -verify_arch arm64
   ditto -c -k --keepParent "$dir/build/ios/iphonesimulator/Runner.app" "out/$app-iphone-simulator.zip"
 done

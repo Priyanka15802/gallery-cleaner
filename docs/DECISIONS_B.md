@@ -15,6 +15,8 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: Android backup and phone-to-phone transfer are off for this app, so what it finds stays on the phone. Undo: `data_extraction_rules.xml` and the manifest.
 - 25 Dec: The engine can restore ids but cannot list what is in the bin, so the app remembers the ids it moved, also after a restart (B3). Undo: `bin_log.dart`.
 - 25 Dec: `ENGINE=real` stops the app with a clear error until B8, instead of quietly showing pretend photos.
+- 25 Dec: "Allow all photos" opens the phone's settings, because the contract has no call that shows the photo picker again. Undo: change `permission_screen.dart` and `shelves_screen.dart`.
+- 25 Dec: While a scan runs, shelves keep their place and new ones come below, so none moves away under a finger. At the end the largest is first, and "Kept safe" is always last. Undo: `_inOrder` in `scan_controller.dart`.
 - 25 Dec 2026, B5: Track C's website text was not here, so the pages were written from `docs/PRODUCT.md`. Undo: replace the words when `docs/input/site/` arrives.
 - 25 Dec 2026, B5: every page carries `noindex` until the owner's name and email are filled in, so that search engines do not list unfinished legal pages. Undo: delete that line from each page.
 - 25 Dec 2026, B5: every page says that the app is not out yet, because the privacy page may only describe what is true on the day. Undo: remove the notices on release day, after checking each line against the finished app.
