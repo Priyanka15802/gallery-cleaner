@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Our main promise. If a library asks for internet access, take it out again. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+</manifest>
