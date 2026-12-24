@@ -21,6 +21,8 @@ dev_dependencies:
   pigeon: ^31.1.0
 
 flutter:
+  assets:
+    - assets/rules/
   plugin:
     platforms:
       android:

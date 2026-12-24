@@ -1,0 +1,129 @@
+import 'package:contracts/contracts.dart';
+import 'package:engine/src/rules/decision_rules.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'read_rule_book.dart';
+
+void main() {
+  final rules = DecisionRules(readRuleBook());
+
+  Finding? decide(
+    String? text, {
+    MediaSource source = MediaSource.whatsapp,
+    double? designed = 1,
+    bool? camera = false,
+    RepeatFacts? repeat,
+    List<Guard> guards = const <Guard>[],
+  }) => rules.decide(
+    ImageFacts(
+      item: MediaItem(
+        id: 'one',
+        source: source,
+        bytes: 1000,
+        width: 100,
+        height: 100,
+        addedAt: DateTime(2026, 11, 8, 9),
+      ),
+      text: text,
+      designed: designed,
+      hasCameraDetails: camera,
+      repeat: repeat,
+      guards: guards,
+    ),
+  );
+
+  const extra = RepeatFacts(group: 'g', sameBytes: true);
+  const best = RepeatFacts(group: 'g', isBest: true, sameBytes: true);
+  const near = RepeatFacts(group: 'g', bestText: 'Lake view point one');
+
+  group('a guard always wins', () {
+    for (final guard in Guard.values) {
+      for (final text in <String>['Good Morning', 'Happy Diwali', '']) {
+        test('${guard.name} over "$text"', () {
+          final found = decide(text, guards: <Guard>[guard], repeat: extra)!;
+          expect(found.shelf, Shelf.protected);
+          expect(found.guards, contains(guard));
+          expect(found.tickedInAdvance, isFalse);
+        });
+      }
+    }
+
+    test('camera details are enough, wherever the photo came from', () {
+      final found = decide('Good Morning', camera: true)!;
+      expect(found.guards, <Guard>[Guard.takenWithCamera]);
+    });
+
+    test('a copy of a bill is protected', () {
+      final found = decide('Tax Invoice Total 200', repeat: extra)!;
+      expect(found.guards, <Guard>[Guard.bill]);
+      expect(found.tickedInAdvance, isFalse);
+    });
+  });
+
+  group('repeats', () {
+    test('an exact copy is ticked, the best one is not', () {
+      expect(decide('', designed: 0, repeat: extra)!.shelf, Shelf.copies);
+      expect(decide('', designed: 0, repeat: extra)!.tickedInAdvance, isTrue);
+      final kept = decide('', designed: 0, repeat: best)!;
+      expect(kept.shelf, Shelf.copies);
+      expect(kept.isBestCopy, isTrue);
+      expect(kept.tickedInAdvance, isFalse);
+    });
+
+    test('nothing is ticked before the text was read', () {
+      final found = decide(null, repeat: extra)!;
+      expect(found.shelf, Shelf.copies);
+      expect(found.tickedInAdvance, isFalse);
+    });
+
+    test('a near copy needs the same text', () {
+      expect(decide('', designed: 0, repeat: near)!.tickedInAdvance, isFalse);
+      final other = decide('Lake view point two', designed: 0, repeat: near)!;
+      expect(other.tickedInAdvance, isFalse);
+      final same = decide('Lake view point one', designed: 0, repeat: near)!;
+      expect(same.shelf, Shelf.copies);
+      expect(same.tickedInAdvance, isTrue);
+    });
+
+    test('no copy of a greeting is worth keeping', () {
+      for (final repeat in <RepeatFacts>[extra, best]) {
+        final found = decide('Good Morning', repeat: repeat)!;
+        expect(found.shelf, Shelf.goodMorning);
+        expect(found.reasons, contains(Reason.sameImageAgain));
+        expect(found.tickedInAdvance, isTrue);
+      }
+    });
+
+    test('a copy of a devotional image stays devotional', () {
+      final found = decide('Jai Shri Ram', repeat: extra)!;
+      expect(found.shelf, Shelf.devotional);
+      expect(found.tickedInAdvance, isFalse);
+    });
+
+    test('a copy of an invitation is not ticked', () {
+      final found = decide('Rohan weds Neha', repeat: extra)!;
+      expect(found.shelf, Shelf.notSure);
+      expect(found.tickedInAdvance, isFalse);
+    });
+  });
+
+  test('a card without a quote heading is gathered, never ticked', () {
+    final found = decide('Trust your heart and never lose hope in life')!;
+    expect(found.shelf, Shelf.quotes);
+    expect(found.tickedInAdvance, isFalse);
+  });
+
+  test('a long letter that begins with a greeting is not ticked', () {
+    final found = decide('Good morning ${'this is a good day for you ' * 10}')!;
+    expect(found.shelf, Shelf.notSure);
+  });
+
+  test('the reasons say why', () {
+    expect(decide('Happy Diwali')!.reasons, <Reason>[
+      Reason.receivedOnChat,
+      Reason.festivalText,
+      Reason.designedCard,
+      Reason.noCameraDetails,
+    ]);
+  });
+}

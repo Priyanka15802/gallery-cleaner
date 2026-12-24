@@ -1,0 +1,414 @@
+import 'dart:math';
+
+import 'package:contracts/contracts.dart';
+
+import 'normalise.dart';
+import 'rule_book.dart';
+
+/// What is known about one image when the rules look at it.
+final class ImageFacts {
+  const ImageFacts({
+    required this.item,
+    this.text,
+    this.designed,
+    this.hasCameraDetails,
+    this.repeat,
+    this.guards = const <Guard>[],
+  });
+
+  final MediaItem item;
+
+  /// Everything read from the image. Empty when there was nothing to read, null
+  /// when nobody has looked yet. Nothing is ticked before the text is known,
+  /// because a copy of a bill looks like any other copy.
+  final String? text;
+
+  /// 0 for a photo, 1 for a drawn card. Null when it was not measured.
+  final double? designed;
+
+  /// Whether the file says which camera took it. Null when not known.
+  final bool? hasCameraDetails;
+
+  final RepeatFacts? repeat;
+
+  /// Found by other parts of the engine: favourites, faces, layout, the
+  /// person's own Keep. The rules add what the text and the source tell them.
+  final List<Guard> guards;
+}
+
+/// This image's place in a group of repeats.
+final class RepeatFacts {
+  const RepeatFacts({
+    required this.group,
+    this.isBest = false,
+    this.sameBytes = false,
+    this.bestText,
+  });
+
+  final String group;
+
+  /// The copy we keep.
+  final bool isBest;
+
+  /// An exact copy. False for a picture that was resized or compressed again:
+  /// that match can be wrong, so it needs the same text as well.
+  final bool sameBytes;
+
+  /// The text of the copy we keep, for near copies.
+  final String? bestText;
+}
+
+/// Decides the shelf, the confidence and the reasons for one image.
+///
+/// The order matters: guards, then notices written for this person, then faith,
+/// then forwards, then repeats. Only a clear forward or an exact copy reaches
+/// [Finding.tickFrom].
+final class DecisionRules {
+  const DecisionRules(this.book);
+
+  final RuleBook book;
+
+  /// Null when there is nothing to say about the image. It is then left alone.
+  Finding? decide(ImageFacts facts) {
+    final text = facts.text ?? '';
+    final read = _Reading(book, text, facts.item.addedAt);
+
+    final guards = <Guard>{
+      ...facts.guards,
+      if (facts.item.source == MediaSource.camera ||
+          (facts.hasCameraDetails ?? false))
+        Guard.takenWithCamera,
+      ...read.guards,
+    };
+    if (guards.isNotEmpty) {
+      return _finding(facts, Shelf.protected, 95, guards: guards.toList());
+    }
+
+    final topic = _topic(read);
+    final reasons = <Reason>[?topic?.reason];
+    final sure = topic == null ? 0 : _confidence(facts, read, topic);
+
+    if (read.isPersonal) {
+      if (topic == null && !_looksForwarded(facts)) return _repeat(facts);
+      return _finding(facts, Shelf.notSure, 40, reasons: reasons);
+    }
+    if (topic != null && topic.shelf == Shelf.devotional) {
+      return _finding(facts, Shelf.devotional, max(sure, 50), reasons: reasons);
+    }
+    if (topic != null && sure >= Finding.tickFrom) {
+      return _finding(
+        facts,
+        topic.shelf,
+        sure,
+        reasons: reasons,
+        festivalKey: topic.festivalKey,
+      );
+    }
+    final repeat = _repeat(facts);
+    if (repeat != null) return repeat;
+    if (read.isUnlabelledQuote && _looksForwarded(facts)) {
+      return _finding(facts, Shelf.quotes, sure, reasons: reasons);
+    }
+    if (sure >= _worthALook) {
+      return _finding(facts, Shelf.notSure, sure, reasons: reasons);
+    }
+    if (_looksForwarded(facts) && read.words.length >= 2) {
+      return _finding(facts, Shelf.notSure, _worthALook);
+    }
+    return null;
+  }
+
+  static const int _worthALook = 40;
+
+  static bool _fromChat(MediaSource source) => switch (source) {
+    MediaSource.whatsapp ||
+    MediaSource.whatsappBusiness ||
+    MediaSource.telegram => true,
+    _ => false,
+  };
+
+  static bool _isCard(ImageFacts facts) => (facts.designed ?? 0) >= 0.6;
+
+  static bool _isPhoto(ImageFacts facts) => (facts.designed ?? 1) < 0.3;
+
+  static bool _looksForwarded(ImageFacts facts) =>
+      _fromChat(facts.item.source) && _isCard(facts);
+
+  _Topic? _topic(_Reading read) {
+    if (read.has(Heading.devotional) || read.namesTheHoly) {
+      return const _Topic(Shelf.devotional, Reason.devotionalText);
+    }
+    final festival = read.festival;
+    if (festival != null && festival.isNear && read.has(Heading.wish)) {
+      return _Topic(
+        Shelf.festivals,
+        Reason.festivalText,
+        festivalKey: '${festival.slug}-${festival.year}',
+      );
+    }
+    if (read.has(Heading.birthday)) {
+      return _Topic(
+        Shelf.birthdays,
+        Reason.birthdayText,
+        clear: !read.namesSomeoneAtBirthday,
+      );
+    }
+    if (read.has(Heading.goodMorning) || read.has(Heading.goodNight)) {
+      return const _Topic(Shelf.goodMorning, Reason.greetingText);
+    }
+    // A festival's words on the wrong day, or without a wish.
+    if (festival != null) {
+      return const _Topic(Shelf.festivals, Reason.festivalText, clear: false);
+    }
+    if (read.has(Heading.quote) || read.quoteWords >= 3) {
+      return _Topic(
+        Shelf.quotes,
+        Reason.quoteText,
+        clear: read.has(Heading.quote),
+      );
+    }
+    if (read.has(Heading.god)) {
+      return const _Topic(Shelf.devotional, Reason.devotionalText);
+    }
+    if (read.has(Heading.otherDay) || read.quoteWords == 2) {
+      return const _Topic(Shelf.quotes, Reason.quoteText, clear: false);
+    }
+    return null;
+  }
+
+  int _confidence(ImageFacts facts, _Reading read, _Topic topic) {
+    var points = topic.clear ? 70 : 45;
+    if (_fromChat(facts.item.source)) points += 15;
+    if (facts.item.source == MediaSource.screenshot) points -= 40;
+    if (_isCard(facts)) points += 10;
+    if (_isPhoto(facts)) points -= 25;
+    if (facts.hasCameraDetails == false) points += 5;
+    if (read.words.length > _longText) points -= 25;
+    points -= 15 * read.everydayPaperWords;
+    if (topic.shelf != Shelf.quotes && read.isMostlyUnfamiliar) points -= 35;
+    return points.clamp(0, topic.clear ? 99 : Finding.tickFrom - 5);
+  }
+
+  /// More words than this is a letter or an article, not a card.
+  static const int _longText = 60;
+
+  Finding? _repeat(ImageFacts facts) {
+    final repeat = facts.repeat;
+    if (repeat == null) return null;
+    final bestText = repeat.bestText;
+    final text = facts.text;
+    final certain =
+        text != null &&
+        (repeat.sameBytes || (bestText != null && saysTheSame(text, bestText)));
+    return _finding(facts, Shelf.copies, repeat.isBest || certain ? 95 : 70);
+  }
+
+  Finding _finding(
+    ImageFacts facts,
+    Shelf shelf,
+    int confidence, {
+    List<Reason> reasons = const <Reason>[],
+    List<Guard> guards = const <Guard>[],
+    String? festivalKey,
+  }) {
+    final repeat = facts.repeat;
+    return Finding(
+      item: facts.item,
+      shelf: shelf,
+      confidence: confidence,
+      reasons: <Reason>[
+        if (_fromChat(facts.item.source)) Reason.receivedOnChat,
+        ...reasons,
+        if (repeat != null) Reason.sameImageAgain,
+        if (_isCard(facts)) Reason.designedCard,
+        if (facts.hasCameraDetails == false) Reason.noCameraDetails,
+      ],
+      guards: guards,
+      copyGroup: repeat?.group,
+      // A forward is picked for what it says, so we keep no copy of it.
+      isBestCopy: (repeat?.isBest ?? false) && !_isForward(shelf),
+      festivalKey: festivalKey,
+    );
+  }
+
+  static bool _isForward(Shelf shelf) => switch (shelf) {
+    Shelf.goodMorning ||
+    Shelf.festivals ||
+    Shelf.birthdays ||
+    Shelf.quotes => true,
+    _ => false,
+  };
+}
+
+final class _Topic {
+  const _Topic(this.shelf, this.reason, {this.festivalKey, this.clear = true});
+
+  final Shelf shelf;
+  final Reason reason;
+  final String? festivalKey;
+
+  /// False when the words alone leave doubt. Such an image is never ticked.
+  final bool clear;
+}
+
+typedef _FestivalSeen = ({String slug, int year, bool isNear});
+
+/// Everything the text of one image says.
+final class _Reading {
+  _Reading(RuleBook book, this._raw, DateTime day) : words = book.read(_raw) {
+    _matches = book.find(words);
+    for (final match in _matches) {
+      _headings.addAll(match.meaning.headings);
+    }
+    for (final match in book.findSafety(words)) {
+      for (final heading in match.meaning.headings) {
+        _safety
+            .putIfAbsent(heading, () => <String>{})
+            .add(words.sublist(match.start, match.end).join(' '));
+      }
+    }
+    festival = _findFestival(day);
+  }
+
+  final String _raw;
+  final List<String> words;
+  late final List<Match> _matches;
+  late final _FestivalSeen? festival;
+  final Set<Heading> _headings = <Heading>{};
+  final Map<Heading, Set<String>> _safety = <Heading, Set<String>>{};
+
+  bool has(Heading heading) => _headings.contains(heading);
+
+  int _count(Heading heading) => _safety[heading]?.length ?? 0;
+
+  /// The nearest festival named. On equal terms, the one named first.
+  _FestivalSeen? _findFestival(DateTime day) {
+    _FestivalSeen? best;
+    var bestDistance = 1000;
+    for (final match in _matches) {
+      for (final festival in match.meaning.festivals) {
+        final near = festival.near(day);
+        if (near == null) {
+          best ??= (slug: festival.slug, year: day.year, isNear: false);
+        } else if (near.distance < bestDistance) {
+          bestDistance = near.distance;
+          best = (slug: festival.slug, year: near.year, isNear: true);
+        }
+      }
+    }
+    return best;
+  }
+
+  late final List<Guard> guards = <Guard>[
+    if (_isPaper(Heading.document, Heading.documentMaybe) ||
+        _idNumbers.any((p) => p.hasMatch(_raw)))
+      Guard.document,
+    if (_isPaper(Heading.bill, Heading.billMaybe) ||
+        (_money.hasMatch(_raw) && _count(Heading.billMaybe) > 0))
+      Guard.bill,
+    if (_isPaper(Heading.ticket, Heading.ticketMaybe)) Guard.ticket,
+    if (_isPaper(Heading.medical, Heading.medicalMaybe)) Guard.medical,
+  ];
+
+  bool _isPaper(Heading sure, Heading maybe) =>
+      _count(sure) > 0 || _count(maybe) >= 2;
+
+  /// Words that are on papers but also in ordinary sentences.
+  int get everydayPaperWords =>
+      _count(Heading.documentMaybe) +
+      _count(Heading.billMaybe) +
+      _count(Heading.ticketMaybe) +
+      _count(Heading.medicalMaybe);
+
+  /// Written for this person or their group, or about someone who died.
+  bool get isPersonal {
+    if (_count(Heading.notice) > 0 || _count(Heading.memorial) > 0) return true;
+    if (_clock.hasMatch(_raw) ||
+        _phone.hasMatch(_raw) ||
+        _money.hasMatch(_raw) ||
+        _percent.hasMatch(_raw)) {
+      return true;
+    }
+    final allowed = _isGreeting || has(Heading.quote) ? 0 : 1;
+    return _count(Heading.noticeMaybe) > allowed;
+  }
+
+  bool get _isGreeting =>
+      has(Heading.goodMorning) ||
+      has(Heading.goodNight) ||
+      has(Heading.birthday) ||
+      festival != null;
+
+  /// Nothing says "quote", but it is full of the words quotes use. A shop's
+  /// slogan and a letter from a parent can be too, so it is never ticked.
+  bool get isUnlabelledQuote =>
+      !_isGreeting && !has(Heading.quote) && quoteWords >= 3;
+
+  late final int quoteWords = <String>{
+    for (final match in _matches)
+      if (match.meaning.headings.contains(Heading.quoteWord))
+        words.sublist(match.start, match.end).join(' '),
+  }.length;
+
+  /// "Jai", "Lord" or "Devi" and then a word we do not know.
+  late final bool namesTheHoly = _matches.any(
+    (m) =>
+        m.meaning.headings.contains(Heading.faithTitle) &&
+        m.end < words.length &&
+        !_known[m.end],
+  );
+
+  /// A greeting around a message of its own, such as "Good morning all, yoga
+  /// at the park". Counted in Latin letters only: our Hindi list is shorter.
+  late final bool isMostlyUnfamiliar = () {
+    var latin = 0;
+    var unknown = 0;
+    for (final (i, word) in words.indexed) {
+      if (isDevanagari(word) || isNumber(word)) continue;
+      latin++;
+      if (!_known[i]) unknown++;
+    }
+    return unknown >= 3 && unknown * 10 >= latin * 3;
+  }();
+
+  late final List<bool> _known = () {
+    final known = List<bool>.filled(words.length, false);
+    for (final match in _matches) {
+      known.fillRange(match.start, match.end, true);
+    }
+    return known;
+  }();
+
+  /// "Happy Birthday Rohan", "रोहन को जन्मदिन की बधाई". A card with a name was
+  /// made for one person, who may be family.
+  bool get namesSomeoneAtBirthday => _known.contains(false);
+
+  // Digits can be written in Devanagari, and recognition drops or adds spaces.
+  static const String _d = '[0-9०-९]';
+
+  static final List<RegExp> _idNumbers = <RegExp>[
+    // Aadhaar: 1234 5678 9012. Bank cards: four groups of four.
+    RegExp('(?<!$_d)$_d{4}[ -]$_d{4}[ -]$_d{4}(?!$_d)'),
+    // PAN.
+    RegExp(r'\b[A-Z]{5}[0-9]{4}[A-Z]\b'),
+    // IFSC.
+    RegExp(r'\b[A-Z]{4}0[A-Z0-9]{6}\b'),
+    // The machine-readable lines of a passport.
+    RegExp(r'P<[A-Z]{3}'),
+  ];
+
+  static final RegExp _money = RegExp(
+    '(?:₹|\\brs\\.?|\\binr|रु\\.?|रुपये) *$_d|$_d *(?:/-|रुपये|rupees)',
+    caseSensitive: false,
+  );
+  static final RegExp _percent = RegExp('$_d *%');
+  static final RegExp _phone = RegExp(
+    '(?<!$_d)(?:\\+?91[ -]?)?[6-9६-९]$_d{4}[ -]?$_d{5}(?!$_d)',
+  );
+  static final RegExp _clock = RegExp(
+    '(?<!$_d)$_d{1,2}[:.]$_d{2} *(?:am|pm|a\\.m|p\\.m|बजे|baje)|'
+    '(?<!$_d)$_d{1,2} *(?:am\\b|pm\\b|बजे|baje|o.?clock)|'
+    '(?<!$_d)$_d{1,2}:$_d{2}(?!$_d)',
+    caseSensitive: false,
+  );
+}
