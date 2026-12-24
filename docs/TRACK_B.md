@@ -6,7 +6,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 ## Must have
 
-- [ ] **B0. App on the pretend engine** (Fri 25 Dec, night). The starting files of both repositories are uploaded from the owner's planning chat. `apps/app` starts with `--dart-define=ENGINE=fake`, which is also the default for now. Navigation, state, and text files in English and Hindi from the first screen. The name and app id come from `brand/brand.json`. Release builds must not ask for internet access. Sign the Android builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones.
+- [x] **B0. App on the pretend engine** (Fri 25 Dec, night). The starting files of both repositories are uploaded from the owner's planning chat. `apps/app` starts with `--dart-define=ENGINE=fake`, which is also the default for now. Navigation, state, and text files in English and Hindi from the first screen. The name and app id come from `brand/brand.json`. Release builds must not ask for internet access. Sign the Android builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones.
   *Done when:* the nightly APK opens on a phone and walks from Welcome to Done with pretend photos.
 - [x] **B1. The look** (Fri 25, night). `packages/ui_kit`: colour, type, spacing, shape and motion as named values, in light and dark, then buttons, tiles, sheets and progress. Type: the Anek family, one design that covers English and nine Indian scripts, under a free licence. Offer three app icons as SVG on one preview page: (1) the letter शु as one bold, simple shape; (2) a stack of photos fading away behind one clear photo; (3) a photo tile with one swipe wiped clean across it.
   Limits: no broom, no sparkle, no purple or indigo gradient, no religious sign, and no saffron-with-green pair, which reads as politics. No tick on a card and no dark-with-gold colours, because another photo app called Shuddhi uses them. Text contrast of at least 4.5 to 1. The icon must be clear at 48 pixels beside WhatsApp and Gmail.
@@ -41,4 +41,5 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 ## Log
 
-- 25 Dec: B1 finished. `packages/ui_kit` has the colours, type, measures, motion and widgets. The three icons are in `brand/icons` and on the website preview page. The owner still has to choose one.
+- 25 Dec: B1 finished. `packages/ui_kit` has the colours, type, measures, motion and widgets. The first three icons are in `brand/icons`. The owner liked none of them, so six more are on the website preview page to choose from.
+- 25 Dec: B0. The app walks from Welcome to Done on the pretend engine, in English and Hindi. Simple versions of every screen are there for B2, B3, B6 and B7 to finish.
