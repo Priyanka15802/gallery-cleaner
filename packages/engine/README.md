@@ -8,6 +8,7 @@ The real `EngineApi` from `packages/contracts`. Decisions live in Dart, with tes
 | `lib/src/<part>/` | One folder per part, such as `repeats`. Pure Dart, tested in `test/<part>/` with `flutter_test`. |
 | `lib/src/gallery/` | Photo permission, listing in pages, and where an image came from. |
 | `lib/src/scan/` | The scan: its stages, and the database that remembers them. |
+| `lib/src/reminders/` | The notice after a festival. |
 | `assets/rules/` | Words, festivals and festival dates, as data. `tool/make_festival_dates.py` writes the dates and checks each one against a second source. |
 | `pigeon/messages.dart` | What Dart may ask of the phone. |
 | `android/`, `ios/` | The phone's side of the bridge. |
@@ -47,3 +48,13 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - A photo from the camera folder is never opened. It is always kept safe.
 
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
+
+## Festival reminders
+
+`RealReminders` shows a quiet notice after a festival. `NoticeCalendar` picks the days: one to three days after a festival, once each, a week apart, two in a calendar month, and never while the next festival is on or starts tomorrow.
+
+- **Android** starts `festivalCheck()` once a day while charging, in `FestivalCheckService`, without the app's screens. It counts images that came in on chat apps since the last clean, and stays silent when fewer than 20 are new. It does not open the images, so the number includes ordinary photos from chats: call them "images", not "forwards".
+- **iPhone** gives no dependable time for that. `RealReminders` plans a year of notices from the calendar instead, without a count, and plans again when the app opens.
+- The check shares only small files with the app (`ReminderNotes`), never `scan.db`, because the app may be scanning at the same moment.
+
+`tool/reminders_on_emulator.sh` tries the whole path on an emulator.

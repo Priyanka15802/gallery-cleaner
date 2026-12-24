@@ -20,6 +20,7 @@ class _LabPageState extends State<LabPage> {
   final List<_Entry> _log = <_Entry>[];
   Shelf _shelf = Shelf.goodMorning;
   bool _pretend = false;
+  final RealReminders _reminders = RealReminders();
 
   EngineApi get _engine => _pretend ? widget.pretend : widget.real;
 
@@ -86,6 +87,13 @@ class _LabPageState extends State<LabPage> {
     return call(ids);
   }
 
+  Future<Object?> _turnOnReminders() => _reminders.turnOn(
+    channelName: 'Festival reminders',
+    title: 'After the festival',
+    body: '{count} new images have come in since your last clean.',
+    bodyWithoutCount: 'New images may have come in. Have a look?',
+  );
+
   @override
   Widget build(BuildContext context) {
     final engine = _engine;
@@ -94,6 +102,10 @@ class _LabPageState extends State<LabPage> {
       if (real is RealEngine) ...{
         'describePhone': (name) => _run(name, real.describePhone),
         'countBySource': (name) => _watch(name, real.countBySource()),
+        'turnOnReminders': (name) => _run(name, _turnOnReminders),
+        'reminderStatus': (name) => _run(name, _reminders.status),
+        'checkToday': (name) => _run(name, _reminders.checkToday),
+        'turnOffReminders': (name) => _run(name, _reminders.turnOff),
       },
       'access': (name) => _run(name, engine.access),
       'requestAccess': (name) => _run(name, engine.requestAccess),

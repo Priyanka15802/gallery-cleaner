@@ -11,6 +11,7 @@ import 'gallery/photo_access.dart';
 import 'guards/safety_messages.g.dart';
 import 'guards/safety_reader.dart';
 import 'messages.g.dart';
+import 'reminders/real_reminders.dart';
 import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
@@ -26,19 +27,23 @@ class RealEngine implements EngineApi {
     @visibleForTesting PhoneApi? phone,
     @visibleForTesting ImageSource? images,
     @visibleForTesting sqflite.DatabaseFactory? databases,
+    @visibleForTesting RealReminders? reminders,
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
-  }) : this._(phone ?? PhoneApi(), images, databases, loadRules);
+  }) : this._(phone ?? PhoneApi(), images, databases, reminders, loadRules);
 
   RealEngine._(
     this._phone,
     ImageSource? images,
     this._databases,
+    RealReminders? reminders,
     this._loadRules,
-  ) : _images = images ?? _PhoneImages(_phone);
+  ) : _images = images ?? _PhoneImages(_phone),
+      _reminders = reminders ?? RealReminders(phone: _phone);
 
   final PhoneApi _phone;
   final ImageSource _images;
   final sqflite.DatabaseFactory? _databases;
+  final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
   late final GalleryReader _gallery = GalleryReader(_phone);
 
@@ -182,6 +187,7 @@ class RealEngine implements EngineApi {
         // It could not be opened, so there is nothing to close.
       }
       await _factory.deleteDatabase(await _databasePath());
+      await _reminders.wipe();
       return _open();
     }();
     return after.then<void>(
