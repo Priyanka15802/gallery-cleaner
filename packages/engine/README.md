@@ -60,3 +60,15 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Before iOS 27 the phone does not say how large a file is. The scan counts it when it opens the image, so equal files are found at the end and not at the start.
 - Apple's Vision reads no Hindi. `SafetyFacts.hasUnreadWords` says that there is writing that could not be read, and such an image is never ticked.
 - An app that uses the engine needs `NSPhotoLibraryUsageDescription` in its `Info.plist`, or the iPhone closes it at the permission question.
+
+## The bin
+
+`Bin` moves images to the phone's bin, brings them back and deletes them for good. The phone asks the person each time, once for every 2,000 images. `PhoneBin` is the phone's side of it, and each phone has its own.
+
+- `ScanStore` notes the images before the phone asks, so we still know them if the app is closed meanwhile. The notes stay when `ScanStore.version` goes up. `wipeAppData()` erases them, and the images stay in the phone's bin.
+- After every question `Bin` looks at the images again and reports what really moved. Before every use it compares its notes with the phone, because the person can empty the bin in another app.
+- Emptying deletes only what we moved. An image whose name or size no longer fits our note is left alone, because a phone can number its images anew.
+- A no ends the call. Images from earlier batches stay moved and are in `changedIds`, and the ones not asked about are not in `failedIds`.
+- When the best copy goes to the bin, the other copies stop being suggested as copies until the next scan.
+
+`tool/bin_on_emulator.sh` tries all of it on a real Android, every night and when this part changes. It runs the tests in `apps/engine_lab/integration_test` and presses the buttons in Android's own questions.

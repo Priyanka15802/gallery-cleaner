@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-  List<Object?>? replyList,
-  String channelName, {
-  required bool isNullValid,
+    List<Object?>? replyList,
+    String channelName, {
+    required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -46,9 +46,8 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed.every(
-          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
-        );
+        a.indexed
+            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -97,9 +96,13 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+
 /// The phone the engine runs on. Shown in the lab app next to timings.
 class DeviceInfo {
-  DeviceInfo({required this.model, required this.systemVersion});
+  DeviceInfo({
+    required this.model,
+    required this.systemVersion,
+  });
 
   String model;
 
@@ -107,12 +110,14 @@ class DeviceInfo {
   String systemVersion;
 
   List<Object?> _toList() {
-    return <Object?>[model, systemVersion];
+    return <Object?>[
+      model,
+      systemVersion,
+    ];
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static DeviceInfo decode(Object result) {
     result as List<Object?>;
@@ -131,8 +136,7 @@ class DeviceInfo {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(model, other.model) &&
-        _deepEquals(systemVersion, other.systemVersion);
+    return _deepEquals(model, other.model) && _deepEquals(systemVersion, other.systemVersion);
   }
 
   @override
@@ -172,12 +176,17 @@ class PermissionFacts {
   bool? wouldExplain;
 
   List<Object?> _toList() {
-    return <Object?>[all, selected, asked, refused, wouldExplain];
+    return <Object?>[
+      all,
+      selected,
+      asked,
+      refused,
+      wouldExplain,
+    ];
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static PermissionFacts decode(Object result) {
     result as List<Object?>;
@@ -199,11 +208,7 @@ class PermissionFacts {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(all, other.all) &&
-        _deepEquals(selected, other.selected) &&
-        _deepEquals(asked, other.asked) &&
-        _deepEquals(refused, other.refused) &&
-        _deepEquals(wouldExplain, other.wouldExplain);
+    return _deepEquals(all, other.all) && _deepEquals(selected, other.selected) && _deepEquals(asked, other.asked) && _deepEquals(refused, other.refused) && _deepEquals(wouldExplain, other.wouldExplain);
   }
 
   @override
@@ -266,8 +271,7 @@ class GalleryRow {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static GalleryRow decode(Object result) {
     result as List<Object?>;
@@ -293,15 +297,7 @@ class GalleryRow {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(id, other.id) &&
-        _deepEquals(folder, other.folder) &&
-        _deepEquals(name, other.name) &&
-        _deepEquals(bytes, other.bytes) &&
-        _deepEquals(width, other.width) &&
-        _deepEquals(height, other.height) &&
-        _deepEquals(addedAtSeconds, other.addedAtSeconds) &&
-        _deepEquals(changedAtSeconds, other.changedAtSeconds) &&
-        _deepEquals(isFavourite, other.isFavourite);
+    return _deepEquals(id, other.id) && _deepEquals(folder, other.folder) && _deepEquals(name, other.name) && _deepEquals(bytes, other.bytes) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(addedAtSeconds, other.addedAtSeconds) && _deepEquals(changedAtSeconds, other.changedAtSeconds) && _deepEquals(isFavourite, other.isFavourite);
   }
 
   @override
@@ -314,6 +310,7 @@ class GalleryRow {
   }
 }
 
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -321,13 +318,13 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    } else if (value is DeviceInfo) {
+    }    else if (value is DeviceInfo) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
-    } else if (value is PermissionFacts) {
+    }    else if (value is PermissionFacts) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    } else if (value is GalleryRow) {
+    }    else if (value is GalleryRow) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
     } else {
@@ -354,20 +351,21 @@ class PhoneApi {
   /// Constructor for [PhoneApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  PhoneApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-    : pigeonVar_binaryMessenger = binaryMessenger,
-      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
-          ? '.$messageChannelSuffix'
-          : '';
+  PhoneApi({
+      BinaryMessenger? binaryMessenger, 
+      String messageChannelSuffix = '', 
+      })
+      : pigeonVar_binaryMessenger = binaryMessenger,
+        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
+
   Future<DeviceInfo> deviceInfo() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.PhoneApi.deviceInfo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.deviceInfo$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -376,17 +374,17 @@ class PhoneApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as DeviceInfo;
   }
 
   /// Opens this app's page in the system settings.
   Future<void> openSystemSettings() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.PhoneApi.openSystemSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.openSystemSettings$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -395,15 +393,15 @@ class PhoneApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
   }
 
   Future<PermissionFacts> permissionFacts() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.PhoneApi.permissionFacts$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.permissionFacts$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -412,17 +410,17 @@ class PhoneApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as PermissionFacts;
   }
 
   /// Shows the system's question if it still can, then says how things stand.
   Future<PermissionFacts> requestPermission() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.PhoneApi.requestPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.requestPermission$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -431,61 +429,57 @@ class PhoneApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as PermissionFacts;
   }
 
   /// Up to [limit] images with an id below [beforeId], highest id first.
   /// Ids only go up, so images that arrive or leave meanwhile shift nothing.
   Future<List<GalleryRow>> listImages(int? beforeId, int limit) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.PhoneApi.listImages$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.listImages$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[beforeId, limit],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[beforeId, limit]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return (pigeonVar_replyValue! as List<Object?>).cast<GalleryRow>();
   }
 
   /// A SHA-256 of the whole file, the same only for equal files. Null when it
   /// cannot be read.
   Future<Uint8List?> contentKey(int id) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.PhoneApi.contentKey$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.contentKey$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[id],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
     return pigeonVar_replyValue as Uint8List?;
   }
 
   /// A folder of this app's own that the phone leaves out of its backups.
   Future<String> privateFolder() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.PhoneApi.privateFolder$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.privateFolder$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -494,31 +488,30 @@ class PhoneApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as String;
   }
 
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.
   Future<Uint8List?> thumbnail(int id, int size) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.PhoneApi.thumbnail$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.PhoneApi.thumbnail$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[id, size],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, size]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
     return pigeonVar_replyValue as Uint8List?;
   }
 }

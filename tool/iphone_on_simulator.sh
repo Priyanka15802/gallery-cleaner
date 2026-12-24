@@ -54,7 +54,23 @@ run() {
 }
 
 run prepare 600
-if [ "${READINGS:-}" = 1 ]; then run read 1800; fi
+if [ "${READINGS:-}" = 1 ]; then
+  run read 2400
+  echo "READINGS-BEGIN"
+  python3 - "$out" <<'PY'
+import base64, json, lzma, pathlib, sys
+folder = pathlib.Path(sys.argv[1])
+paths = json.loads((folder / "paths.json").read_text())
+rows = [json.loads(line) for line in (folder / "readings.jsonl").read_text().splitlines()]
+for row in rows:
+    row.pop("rgba")
+    row["path"] = paths.get(row.pop("id"))
+packed = base64.b64encode(lzma.compress(json.dumps(rows).encode())).decode()
+for at in range(0, len(packed), 4000):
+    print(packed[at:at + 4000])
+PY
+  echo "READINGS-END"
+fi
 run scan 1800
 python3 tool/score_iphone.py "$out"
 

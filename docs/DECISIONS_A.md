@@ -42,3 +42,8 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: An image with writing that the phone could not read is never ticked, not even as a copy. On an iPhone that is all Hindi until A13. It may be a prayer, a name or an amount. To undo, change `hasUnreadWords` in `decision_rules.dart`.
 - 25 Dec: Live, panorama, bright (HDR) and portrait photos on an iPhone count as taken with the camera and are never opened, because forwarding loses these extras. To undo, change `hasCameraExtras` in `PhotoLibrary.swift`.
 - 25 Dec: On iPhone the bin's count is what we moved in the last 30 days and has not come back to the library. If the person empties Recently Deleted sooner, the count is too high, because no app may look inside.
+- 25 Dec: At most 2,000 images go into one question to Android. Android's documentation sets that limit for apps built for Android 16 and later, and a longer list is refused. The largest batch means the fewest questions. To undo, change `batchSize` in `phone_bin.dart`.
+- 25 Dec: Emptying the bin deletes only the images that this app moved there and that still have the same name and size, never what the person or another app put there. To undo, change `_settle` in `bin.dart`.
+- 25 Dec: If the person says no to a later batch, the earlier ones stay in the bin and the result has both `changedIds` and `cancelledByPerson`. To undo, change `_Outcome` in `bin.dart`.
+- 25 Dec: What is in the bin is on no shelf, and its copies leave the copies shelf when the best one is moved. Otherwise the last copy could be ticked. To undo, change `_dropBrokenGroups` in `scan_store.dart`.
+- 25 Dec: `integration_test` (BSD-3-Clause, part of the Flutter SDK) runs the bin test on an emulator. It is a development dependency of `engine_lab` only.

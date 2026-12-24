@@ -14,22 +14,37 @@ permissions:
   contents: read
 
 jobs:
-  simulator:
-    runs-on: macos-26-intel
-    timeout-minutes: 110
+  # The fonts are set by a library that Macs do not have.
+  gallery:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
       - name: Draw the test gallery
         run: |
           python3 -m venv /tmp/pillow
           /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
-          /tmp/pillow/bin/python testdata/make_gallery.py &
-          (cd apps/engine_lab && flutter pub get && flutter build ios --simulator --debug)
-          wait
+          /tmp/pillow/bin/python testdata/make_gallery.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gallery
+          path: testdata/gallery
+          retention-days: 1
+
+  simulator:
+    needs: gallery
+    runs-on: macos-26-intel
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: gallery
+          path: testdata/gallery
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: cd apps/engine_lab && flutter build ios --simulator --debug
       - name: The lab checklist
         env:
           READINGS: "1"
