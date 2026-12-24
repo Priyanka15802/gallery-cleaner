@@ -26,11 +26,12 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository &&
       startsWith(github.event.workflow_run.head_branch, 'claude/')
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       BRANCH: ${{ github.event.workflow_run.head_branch }}
+      CHECKED: ${{ github.event.workflow_run.head_sha }}
     steps:
       - name: Merge when every check is green
         run: |
@@ -39,16 +40,30 @@ jobs:
             echo "Nothing to merge ($state)."
             exit 0
           fi
-          files="$(gh pr view "$BRANCH" --json files --jq '.files[].path')"
+          head="$(gh pr view "$BRANCH" --json headRefOid --jq .headRefOid)"
+          if [ "$head" != "$CHECKED" ]; then
+            echo "A newer commit has arrived. It gets its own check and its own merge."
+            exit 0
+          fi
+          number="$(gh pr view "$BRANCH" --json number --jq .number)"
+          files="$(gh api "repos/$GH_REPO/pulls/$number/files" --paginate --jq '.[].filename')"
           if grep -qE '^(packages/contracts/|CLAUDE\.md$|docs/PRODUCT\.md$|docs/PROJECT_INSTRUCTIONS_[AB]\.md$)' <<<"$files"; then
             echo "This changes the contract or the rules, so the owner merges it."
             exit 0
           fi
-          if ! gh pr checks "$BRANCH" --watch --interval 30 --fail-fast; then
+          # A free Mac can take a long time to become available, so an iPhone build
+          # that is still waiting does not hold up the merge. One that has already
+          # failed does. The nightly run builds main for the iPhone as well.
+          checks="$(gh pr checks "$BRANCH" --json workflow,name,bucket || true)"
+          if jq -e 'any(.[]; .bucket == "fail" or (.bucket == "cancel" and .workflow != "iphone"))' <<<"$checks" >/dev/null; then
             echo "A check failed, so this stays open for its author to fix."
             exit 0
           fi
-          if ! gh pr merge "$BRANCH" --squash --delete-branch; then
+          if ! jq -e 'any(.[]; .workflow == "ci" and .bucket == "pass") and all(.[]; .bucket != "pending" or .workflow == "iphone")' <<<"$checks" >/dev/null; then
+            echo "Another check is still running. This starts again when it has finished."
+            exit 0
+          fi
+          if ! gh pr merge "$BRANCH" --squash --delete-branch --match-head-commit "$CHECKED"; then
             gh pr comment "$BRANCH" --body "This could not be merged, most likely because main has moved on. Please update this branch from main and push again."
             exit 1
           fi
