@@ -1,0 +1,70 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:app/l10n/app_text_en.dart';
+import 'package:app/l10n/app_text_hi.dart';
+import 'package:app/src/words.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../tool/brand.dart';
+
+Set<String> _keys(String language) => (jsonDecode(
+  File('lib/l10n/app_$language.arb').readAsStringSync(),
+) as Map<String, dynamic>).keys.where((key) => !key.startsWith('@')).toSet();
+
+void main() {
+  test('the copied brand files match brand/brand.json', () {
+    for (final file in brandFiles().entries) {
+      expect(
+        File(file.key).readAsStringSync(),
+        file.value,
+        reason: 'Run: dart run tool/brand.dart',
+      );
+    }
+  });
+
+  test('every text exists in English and Hindi', () {
+    expect(_keys('hi'), _keys('en'));
+  });
+
+  test('no text belittles an image or promises speed', () {
+    final words = RegExp(
+      r'\b(junk|trash|spam|useless|best app|boost|speed up)\b|कचरा|बेकार|कबाड़',
+      caseSensitive: false,
+    );
+    for (final language in <String>['en', 'hi']) {
+      final file = File('lib/l10n/app_$language.arb').readAsStringSync();
+      expect(words.stringMatch(file), isNull);
+    }
+  });
+
+  test('the main sentences are the ones in PRODUCT.md', () {
+    final en = AppTextEn();
+    final hi = AppTextHi();
+    expect(
+      '${en.confirmTitle(214, '214')} ${en.confirmBody(214)}',
+      'Move 214 images to the bin? You can bring them back for 30 days.',
+    );
+    expect(
+      '${hi.confirmTitle(214, '214')} ${hi.confirmBody(214)}',
+      '214 तस्वीरें बिन में डालें? 30 दिन तक आप इन्हें वापस ला सकते हैं।',
+    );
+    expect(
+      en.binHolds(214, '214', '62 MB'),
+      '214 images are in the bin. Empty it to free 62 MB.',
+    );
+    expect(
+      hi.binHolds(214, '214', '62 MB'),
+      '214 तस्वीरें बिन में हैं। बिन ख़ाली करने पर 62 MB जगह बनेगी।',
+    );
+  });
+
+  test('numbers and sizes', () {
+    final en = AppTextEn();
+    expect(en.number(123456), '1,23,456');
+    expect(en.size(900), '1 KB');
+    expect(en.size(61600000), '62 MB');
+    expect(en.size(1540000000), '1.5 GB');
+    expect(en.confirmTitle(1, '1'), 'Move 1 image to the bin?');
+  });
+}

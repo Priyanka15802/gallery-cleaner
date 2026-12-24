@@ -1,0 +1,46 @@
+import 'package:contracts/contracts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'screens/bin_screen.dart';
+import 'screens/done_screen.dart';
+import 'screens/permission_screen.dart';
+import 'screens/pro_screen.dart';
+import 'screens/review_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/shelves_screen.dart';
+import 'screens/welcome_screen.dart';
+
+/// Every screen a person can go to.
+///
+/// Welcome > Permission > Shelves > Review > Done. Bin, Pro and Settings open
+/// on top and go back to where the person was.
+abstract final class Routes {
+  static const String welcome = '/';
+  static const String permission = '/permission';
+
+  /// Scan and reveal: shelves grow here while the scan runs.
+  static const String shelves = '/shelves';
+
+  /// Takes a [Shelf].
+  static const String review = '/review';
+
+  /// Takes the [BinResult] of the move.
+  static const String done = '/done';
+  static const String bin = '/bin';
+  static const String pro = '/pro';
+  static const String settings = '/settings';
+
+  static Route<void> make(RouteSettings to) => MaterialPageRoute<void>(
+    settings: to,
+    builder: (_) => switch (to.name) {
+      permission => const PermissionScreen(),
+      shelves => const ShelvesScreen(),
+      review => ReviewScreen(shelf: to.arguments! as Shelf),
+      done => DoneScreen(result: to.arguments! as BinResult),
+      bin => const BinScreen(),
+      pro => const ProScreen(),
+      settings => const SettingsScreen(),
+      _ => const WelcomeScreen(),
+    },
+  );
+}
