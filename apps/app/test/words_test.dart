@@ -34,6 +34,23 @@ void main() {
     expect(_keys('hi'), _keys('en'));
   });
 
+  test('Hindi is really Hindi', () {
+    final hindi = jsonDecode(
+      File('lib/l10n/app_hi.arb').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    // The other language's own name, units, and names of buttons on a phone
+    // that is set to English.
+    final allowed = RegExp(
+      r'^English$|\b(MB|KB|GB)\b|\([A-Z][A-Za-z ]+\)|'
+      r'\{[a-z]+(, plural,|, select,)?|\b[a-z_]+\{',
+    );
+    for (final MapEntry(:key, :value) in hindi.entries) {
+      if (key.startsWith('@')) continue;
+      final rest = (value as String).replaceAll(allowed, '');
+      expect(RegExp('[A-Za-z]+').stringMatch(rest), isNull, reason: key);
+    }
+  });
+
   test('no text belittles an image or promises speed', () {
     final words = RegExp(
       r'\b(junk|trash|spam|useless|best app|boost|speed up)\b|कचरा|बेकार|कबाड़',

@@ -17,7 +17,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
   *Done when:* tests cover every permission answer and a scan that is cancelled and continued.
 - [x] **B3. Review, confirm, done, bin** (Fri 25, afternoon, to Sat 26). A smooth grid for 10,000 items, a bar with count and size, hold to enlarge, "Why is this here?" in plain words. The iPhone versions of Done and Bin show steps instead of buttons.
   *Done when:* tests show that nothing says "freed" before the bin is emptied, and that guarded, devotional and unsure items start unticked.
-- [ ] **B4. Hindi, large text, screen readers** (Sat 26). Every string in both languages. Layouts hold at twice the normal text size. Every control has a spoken label.
+- [x] **B4. Hindi, large text, screen readers** (Sat 26). Every string in both languages. Layouts hold at twice the normal text size. Every control has a spoken label.
   *Done when:* picture tests pass for the main screens in both languages at normal and double size.
 - [x] **B5. Website** (Fri 25 to Sun 27). It will live at https://shuddhify.app. Plain HTML and CSS in `public/`, relative links, English and Hindi. Home, How it works, Privacy, Terms, Support, Questions (including what the name means). No cookies, trackers or outside scripts. The privacy page says exactly what the app does and nothing more. Use the text in `docs/input/site/` when it is there. Leave the owner's name and email as clearly marked blanks and list them in your report. The owner will say when support@shuddhify.app receives mail.
   *Done when:* the site is live on GitHub Pages and works on a small phone.
@@ -50,3 +50,4 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec, B5: the website is published, six pages in English and Hindi. Still open: the owner's name and email, the app icon, Track C's text (C4), a lawyer's look at Privacy and Terms, and the last check in B15.
 - 25 Dec: B3. Review, confirm, done and bin are finished. Festivals are grouped by name and year, a single image can be brought back, and the bin's list survives a restart.
 - 25 Dec, B6: Pro can be bought through Google Play and the App Store in code, with payments that finish later, restore and refunds. Test builds keep the pretend store. Not yet tried in a real test shop: see B6b.
+- 25 Dec, B4: every main screen is opened by tests in English and Hindi, at normal and double text size, down to 320 pixels wide, and checked for cut words, small buttons, weak contrast and missing spoken labels. Pictures are in `apps/app/test/pictures`. A new screen goes into `apps/app/test/support/visit.dart`. Not yet tried with TalkBack or VoiceOver on a real phone, and the Hindi has not been read by a native speaker.
