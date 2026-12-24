@@ -41,7 +41,7 @@ The pack describes the finished app. These have to be true before anything is se
 - Whether to release under this name, after the lawyer's answer. If the name changes, the app id and the web address change with it.
 - The icon.
 - A personal or a company account at Google. A personal account that sells something shows the owner's full address to everyone, and a new one needs a closed test with 12 people for 14 days before it can publish.
-- The countries. India only is suggested for the start.
+- The countries. The texts speak to Indian and desi families everywhere, and `ready/forms/google_play_forms.md` suggests where to start.
 - The age group on Google Play. 18 and over is suggested.
 
 **Fill in**

@@ -50,3 +50,4 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec, B10: The store texts leave out videos and festival reminders until the app has them, and give no price, because the store shows it. Undo: `store/words`.
 - 25 Dec, B10: WhatsApp is named once in the Android text, to say what happens in a chat, and never in a title, keyword or picture, because it is another company's trademark. Undo: `store/words`.
 - 25 Dec, B10: The pictures in the screenshots are drawn, with no people, no real papers and no religious sign. Undo: `store_cards.dart`.
+- 25 Dec, B10: The store texts speak first to Indian and desi families all over the world, and start with good-morning messages, because the owner wants that focus. Others are welcome but not addressed. So the suggested countries are India and those with many Indian families, with the European Union second. Undo: `store/words`.

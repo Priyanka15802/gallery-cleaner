@@ -90,7 +90,16 @@ Monetise > Products > One-time products.
 
 ## Countries
 
-India first. The words, festivals and prices are made for India, and other countries can be added at any time.
+The app is for Indian and desi families everywhere, so do not limit it to India. Suggested for the start:
+
+- India
+- United States, Canada, United Kingdom, Australia, New Zealand
+- United Arab Emirates, Saudi Arabia, Qatar, Kuwait, Oman, Bahrain
+- Singapore, Malaysia, Mauritius, South Africa, Nepal
+
+Everyone else is welcome later, and countries can be added at any time. The European Union comes second, because the stores ask there whether you are a trader. Set the price in India by hand. For other countries, start from the price the store works out and look at it once.
+
+The texts do not say "only for Indians", and they must not promise more languages than the app reads: English and Devanagari on Android, English on iPhone.
 
 ## Before Google lets you publish
 
