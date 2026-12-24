@@ -106,4 +106,20 @@ void main() {
     expect(await store.status().first, ProStatus.pro);
     expect(await store.buy(), PurchaseOutcome.alreadyOwned);
   });
+
+  test('reminders are on only when the phone allows notices', () async {
+    final reminders = FakeReminders(phoneAllows: false);
+    expect(await reminders.status(), ReminderStatus.off);
+    final answer = await reminders.turnOn(
+      channelName: 'Festival reminders',
+      title: 'After the festival',
+      body: '{count} new images have come in.',
+      bodyWithoutCount: 'Time for a look at the new images?',
+    );
+    expect(answer, ReminderStatus.blocked);
+    reminders.phoneAllows = true;
+    expect(await reminders.status(), ReminderStatus.on);
+    await reminders.turnOff();
+    expect(await reminders.status(), ReminderStatus.off);
+  });
 }

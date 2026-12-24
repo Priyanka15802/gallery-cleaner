@@ -29,6 +29,11 @@ abstract final class KitType {
   static final body = _style(18, 400, 1.5);
   static final small = _style(16, 400, 1.45);
 
+  /// True when the person reads with so large a text that things side by side
+  /// should go one under another.
+  static bool isLarge(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 14;
+
   static TextTheme theme(Color color) => TextTheme(
     displayLarge: number,
     displayMedium: number,

@@ -88,6 +88,7 @@ class _BinPanelState extends State<BinPanel> {
       await scope.binLog.left(result.changedIds);
       if (result.changedIds.isNotEmpty) {
         _freedBytes = (_freedBytes ?? 0) + result.bytes;
+        KitTouch.done();
       } else if (!result.cancelledByPerson) {
         _sayFailed();
       }
@@ -108,6 +109,7 @@ class _BinPanelState extends State<BinPanel> {
       final back = result.changedIds.length;
       final failed = result.failedIds.length;
       if (!result.cancelledByPerson) {
+        back > 0 ? KitTouch.done() : KitTouch.failed();
         _say(
           <String>[
             if (back > 0) text.binRestored(back, text.number(back)),
@@ -127,7 +129,9 @@ class _BinPanelState extends State<BinPanel> {
   }
 
   void _sayFailed() {
-    if (mounted) _say(AppText.of(context).binFailed);
+    if (!mounted) return;
+    KitTouch.failed();
+    _say(AppText.of(context).binFailed);
   }
 
   void _say(String message) {
@@ -232,8 +236,7 @@ class _BinPanelState extends State<BinPanel> {
   }
 
   static bool _buttonsScroll(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10) > 14 ||
-      MediaQuery.sizeOf(context).height < 500;
+      KitType.isLarge(context) || MediaQuery.sizeOf(context).height < 500;
 
   Widget _words(AppText text, BinState? bin, {required bool showImages}) {
     final heading = widget.heading;
@@ -245,11 +248,22 @@ class _BinPanelState extends State<BinPanel> {
       children: <Widget>[
         if (heading != null)
           Semantics(header: true, child: Text(heading, style: KitType.title)),
-        if (_failed) ...<Widget>[
-          Text(text.binUnknown, style: KitType.body),
+        if (_failed && bin == null)
+          CalmNote(
+            icon: Icons.refresh_rounded,
+            title: text.binUnknown,
+            action: KitButton(label: text.tryAgain, onPressed: _load),
+          )
+        else if (_failed) ...<Widget>[
+          Semantics(
+            liveRegion: true,
+            child: Text(text.binUnknown, style: KitType.body),
+          ),
           KitButton(label: text.tryAgain, onPressed: _load),
         ],
-        if (bin != null)
+        if (bin != null && !full && freed == null)
+          CalmNote(icon: Icons.photo_library_outlined, title: text.binNothing)
+        else if (bin != null)
           Semantics(
             liveRegion: true,
             child: Column(
@@ -262,9 +276,7 @@ class _BinPanelState extends State<BinPanel> {
                         ? text.binPartlyFreed(text.size(freed))
                         : text.binFreed(text.size(freed)),
                     style: KitType.body,
-                  )
-                else if (!full)
-                  Text(text.binNothing, style: KitType.body),
+                  ),
                 if (full)
                   Text(
                     text.binHolds(

@@ -61,7 +61,10 @@
   "scanNothingMoves": "Nothing moves until you say so.",
   "scanNothingPicked": "Nothing is ticked for you. Have a look at the shelves below.",
   "scanSelectedNote": "You shared only some photos, so the app looks only through those.",
-  "nothingFound": "No forwards here. Your gallery is clean.",
+  "nothingFound": "No forwards here.",
+  "calmGalleryClean": "Your gallery is clean.",
+  "calmLookAgain": "Look again",
+  "calmNothingChanged": "Nothing on your phone has changed.",
   "nothingFoundSelected": "No forwards in the photos you shared.",
   "shelfGoodMorning": "Good morning and good night",
   "shelfCopies": "Exact copies",
@@ -94,6 +97,24 @@
   "reviewTickPicks": "Tick our picks",
   "reviewTickOne": "Tick this image",
   "reviewUntickOne": "Untick this image",
+  "swipeStart": "Go one by one",
+  "swipeHow": "Swipe left for the bin, right to keep.",
+  "swipeBin": "Bin",
+  "swipeKeep": "Keep",
+  "swipeUndo": "Undo",
+  "swipeOver": "You have seen them all",
+  "swipeSeeAll": "See them together",
+  "swipeKept": "{count, plural, =1{You keep 1 image. We will not suggest it again.} other{You keep {number} images. We will not suggest them again.}}",
+  "@swipeKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "festivalName": "{festival, select, new_year{New Year} makar_sankranti{Makar Sankranti} pongal{Pongal} lohri{Lohri} republic_day{Republic Day} maha_shivaratri{Maha Shivaratri} holi{Holi} womens_day{Women's Day} ugadi{Ugadi} gudi_padwa{Gudi Padwa} ram_navami{Ram Navami} eid_al_fitr{Eid al-Fitr} eid_al_adha{Eid al-Adha} baisakhi{Baisakhi} vishu{Vishu} bihu{Bihu} easter{Easter} buddha_purnima{Buddha Purnima} mahavir_jayanti{Mahavir Jayanti} mothers_day{Mother's Day} fathers_day{Father's Day} friendship_day{Friendship Day} independence_day{Independence Day} raksha_bandhan{Raksha Bandhan} janmashtami{Janmashtami} teachers_day{Teachers' Day} ganesh_chaturthi{Ganesh Chaturthi} onam{Onam} navratri{Navratri} durga_puja{Durga Puja} dussehra{Dussehra} karwa_chauth{Karwa Chauth} dhanteras{Dhanteras} diwali{Diwali} bhai_dooj{Bhai Dooj} chhath{Chhath} guru_nanak_jayanti{Guru Nanak Jayanti} christmas{Christmas} other{Other festivals}}",
   "@festivalName": {
     "placeholders": {
@@ -122,6 +143,15 @@
       }
     }
   },
+  "videoFrom": "Video from {date}",
+  "@videoFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewEnlarge": "See it larger",
   "imageGone": "This image is no longer on your phone.",
   "whyHere": "Why is this here?",
   "whyBestCopy": "This is the best copy, so it stays unless you tick it.",
@@ -307,5 +337,42 @@
   "settingsLanguage": "Language",
   "settingsPhoneLanguage": "Same as the phone",
   "settingsLicences": "Open-source licences",
+  "settingsTextSize": "Text size",
+  "settingsPhoneSize": "Same as the phone",
+  "settingsLarge": "Large",
+  "settingsLargest": "Largest",
+  "settingsAbout": "About",
+  "settingsVersion": "Version",
+  "howTitle": "How it works",
+  "howLookTitle": "It looks through your photos on your phone",
+  "howLook": "It checks where an image came from, reads the words on it, and finds exact copies. Nothing leaves your phone.",
+  "howShelvesTitle": "It sorts forwards into shelves",
+  "howShelves": "On some shelves images are ticked for you. Devotional images, and images the app is not sure about, are never ticked for you.",
+  "howSafeTitle": "It keeps important images safe",
+  "howSafe": "Photos from your camera, favourites, real photos with a face, documents, bills, tickets and medical papers are set aside. No app gets every image right, so please look before you move anything.",
+  "howChooseTitle": "You choose what goes",
+  "howChoose": "Tap an image to tick or untick it. Hold it to see it larger and to read why it is there. Nothing moves until you say so.",
+  "howBinTitle": "Images go to the bin first",
+  "howBin": "You can bring them back for 30 days. They still take up space until the bin is emptied.",
+  "eraseTitle": "Erase this app's data",
+  "eraseDetail": "Your photos stay as they are.",
+  "eraseAsk": "Erase this app's data?",
+  "eraseWhat": "The app forgets everything it found, and the language and text size you chose. Your photos stay as they are.",
+  "eraseBin": "{count, plural, =1{1 image is in the bin. It stays there for the rest of its 30 days, but this app can no longer bring it back.} other{{number} images are in the bin. They stay there for the rest of their 30 days, but this app can no longer bring them back.}}",
+  "@eraseBin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "erasePro": "You keep Pro, because the store remembers it.",
+  "eraseOpenBin": "Open the bin first",
+  "eraseNow": "Erase",
+  "eraseDone": "This app's data is erased.",
+  "eraseFailed": "The app could not erase everything. Please try again.",
   "tryAgain": "Try again"
 }
