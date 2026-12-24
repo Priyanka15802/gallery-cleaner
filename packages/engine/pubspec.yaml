@@ -1,0 +1,30 @@
+name: engine
+description: The real engine. Reads the phone's gallery and sorts it, all on the phone.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  contracts:
+    path: ../contracts
+  flutter:
+    sdk: flutter
+  meta: ^1.17.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  pigeon: ^31.1.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: app.shuddhify.engine
+        pluginClass: EnginePlugin
+      ios:
+        pluginClass: EnginePlugin
