@@ -9,6 +9,7 @@ import 'screens/pro_screen.dart';
 import 'screens/review_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/shelves_screen.dart';
+import 'screens/source_screen.dart';
 import 'screens/welcome_screen.dart';
 
 /// Every screen a person can go to.
@@ -33,6 +34,9 @@ abstract final class Routes {
   static const String settings = '/settings';
   static const String how = '/how';
 
+  /// How to get fewer forwards in the first place.
+  static const String source = '/source';
+
   static Route<void> make(RouteSettings to) => MaterialPageRoute<void>(
     settings: to,
     builder: (_) => switch (to.name) {
@@ -44,6 +48,7 @@ abstract final class Routes {
       pro => const ProScreen(),
       settings => const SettingsScreen(),
       how => const HowScreen(),
+      source => const SourceScreen(),
       _ => WelcomeScreen(erased: to.arguments == true),
     },
   );

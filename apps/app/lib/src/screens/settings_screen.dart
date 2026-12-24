@@ -111,6 +111,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     var erased = false;
     try {
       await _app.scan.erase();
+      await _app.reminders.forget();
       await _app.binLog.clear();
       await _app.notes.forgetAll();
       _app.settings.reset();
@@ -132,6 +133,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
         context,
       ).pushNamedAndRemoveUntil(Routes.welcome, (_) => false, arguments: true),
     );
+  }
+
+  Future<void> _remind(bool on) async {
+    if (await _app.reminders.choose(on: on) || !mounted) return;
+    KitTouch.failed();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppText.of(context).remindersFailed)),
+    );
+  }
+
+  /// A switch for people who have Pro, and the way to Pro for others. Whoever
+  /// has reminders can always turn them off, also while the store is silent.
+  List<Widget> _reminders(AppText text) {
+    final reminders = _app.reminders;
+    if (!reminders.exist) return const <Widget>[];
+    if (!reminders.hasPro && reminders.state == ReminderStatus.off) {
+      return <Widget>[
+        _Row(
+          title: text.remindersTitle,
+          detail: '${text.remindersDetail} ${text.remindersPro}',
+          opens: true,
+          onTap: () => Navigator.of(context).pushNamed(Routes.pro),
+        ),
+      ];
+    }
+    final blocked = reminders.state == ReminderStatus.blocked;
+    return <Widget>[
+      _Switch(
+        title: text.remindersTitle,
+        detail: blocked ? text.remindersBlocked : text.remindersDetail,
+        on: reminders.state != ReminderStatus.off,
+        onChanged: reminders.busy ? null : _remind,
+      ),
+      if (blocked)
+        _Row(
+          title: text.permissionOpenSettings,
+          opens: true,
+          onTap: _app.engine.openSystemSettings,
+        ),
+    ];
   }
 
   String? _restoreAnswer(AppText text) => switch (_restored) {
@@ -156,7 +197,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           body: SafeArea(
             top: false,
             child: ListenableBuilder(
-              listenable: settings,
+              listenable: Listenable.merge(<Listenable>[
+                settings,
+                _app.reminders,
+              ]),
               builder: (context, _) => ListView(
                 padding: const EdgeInsets.only(bottom: KitSpace.l),
                 children: <Widget>[
@@ -201,6 +245,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ],
                     ),
+                  ),
+                  const Divider(),
+                  _Heading(text.settingsNewForwards),
+                  ..._reminders(text),
+                  _Row(
+                    title: text.sourceTitle,
+                    detail: text.sourceDetail,
+                    opens: true,
+                    onTap: () => Navigator.of(context).pushNamed(Routes.source),
                   ),
                   const Divider(),
                   _Row(
@@ -294,6 +347,38 @@ class _Choice<T> extends StatelessWidget {
       title: Text(words, style: KitType.body),
     ),
   );
+}
+
+class _Switch extends StatelessWidget {
+  const _Switch({
+    required this.title,
+    required this.detail,
+    required this.on,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String detail;
+  final bool on;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = KitColors.of(context);
+    return SwitchListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: KitSpace.screen),
+      title: Text(title, style: KitType.body.copyWith(color: colors.text)),
+      subtitle: Semantics(
+        liveRegion: true,
+        child: Text(
+          detail,
+          style: KitType.small.copyWith(color: colors.textMuted),
+        ),
+      ),
+      value: on,
+      onChanged: onChanged,
+    );
+  }
 }
 
 class _Row extends StatelessWidget {
