@@ -46,7 +46,7 @@ class Look {
 
 /// Opens every main screen in turn and calls [onScreen] on each one.
 ///
-/// A new screen belongs here. Then it is checked in both languages, at double
+/// A new screen belongs here. Then it is checked in every language, at double
 /// text size and for screen readers, and gets its pictures.
 Future<void> visitScreens(
   WidgetTester tester,
@@ -187,6 +187,9 @@ Future<void> visitScreens(
   await onScreen('confirm');
   await tapOn(button(text.reviewMove).last);
   await onScreen('done');
+  await tapOn(button(text.shareOffer));
+  await onScreen('share_card');
+  await back();
   await go('/bin');
   await onScreen('bin');
 

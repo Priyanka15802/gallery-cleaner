@@ -6,13 +6,14 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:app/src/brand.g.dart';
+import 'package:app/src/widgets/share_card.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/visit.dart';
 
-/// Pictures of the main screens, in both languages, at normal and double text
+/// Pictures of the main screens, in every language, at normal and double text
 /// size, and once in dark. When a screen was changed on purpose, draw them again and look at
 /// them:
 ///
@@ -32,6 +33,7 @@ const Set<String> _pictured = <String>{
   'swipe_over',
   'confirm',
   'done',
+  'share_card',
   'bin',
   'pro',
   'settings',
@@ -46,6 +48,8 @@ void main() {
     Look(locale: Locale('en'), textScale: 2),
     Look(locale: Locale('hi')),
     Look(locale: Locale('hi'), textScale: 2),
+    Look(locale: Locale('mr')),
+    Look(locale: Locale('mr'), textScale: 2),
     Look(locale: Locale('en'), brightness: Brightness.dark),
   ]) {
     testWidgets('pictures: $look', (tester) async {
@@ -69,14 +73,15 @@ void main() {
   }
 }
 
-/// The screen as it is now. The app's name and version are covered, so that
-/// a new one does not change any picture.
+/// The screen as it is now. The app's name, version and icon are covered, so
+/// that a new one does not change any picture.
 Future<ui.Image> _picture(WidgetTester tester) async {
   final names = <Rect>[
     for (final element
         in find
             .byWidgetPredicate(
               (w) =>
+                  w is Image && w.image == const AssetImage(ShareCard.icon) ||
                   w is RichText &&
                   <String>[
                     Brand.name,

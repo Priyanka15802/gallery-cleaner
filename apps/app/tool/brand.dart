@@ -15,6 +15,8 @@ const String _res = 'android/app/src/main/res/drawable-xxxhdpi';
 const Map<String, String> iconFiles = <String, String>{
   '$_res/icon_front.png': '../../brand/icons/android_foreground_432.png',
   '$_res/icon_one_colour.png': '../../brand/icons/android_one_colour_432.png',
+  // Shown on the share card.
+  'assets/icon.png': '../../brand/icons/icon_1024.png',
   'ios/Runner/Assets.xcassets/AppIcon.appiconset/icon_1024.png':
       '../../brand/icons/icon_1024.png',
 };
@@ -38,6 +40,7 @@ abstract final class Brand {
   static const String nameHindi = ${text('nameHindi')};
   static const String taglineEn = ${text('taglineEn')};
   static const String taglineHi = ${text('taglineHi')};
+  static const String taglineMr = ${text('taglineMr')};
   static const String version = "${version[1]} (${version[2]})";
 }
 ''',

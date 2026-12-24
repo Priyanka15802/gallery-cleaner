@@ -2,9 +2,19 @@ import 'package:contracts/contracts.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/app_text.dart';
+import 'brand.g.dart';
 
 /// Turns numbers and engine values into words for a person.
 extension Words on AppText {
+  /// The app's name, in the script of the language.
+  String get appName => localeName == 'en' ? Brand.name : Brand.nameHindi;
+
+  String get tagline => switch (localeName) {
+    'hi' => Brand.taglineHi,
+    'mr' => Brand.taglineMr,
+    _ => Brand.taglineEn,
+  };
+
   /// Grouped the Indian way: 1,00,000.
   String number(int value) =>
       NumberFormat.decimalPattern('en_IN').format(value);
@@ -38,8 +48,12 @@ extension Words on AppText {
   };
 
   /// 23 December 2026, in the person's language and the Indian order. Whole
-  /// words, because screen readers stumble over short ones.
-  String date(DateTime date) => DateFormat('d MMMM y', localeName).format(date);
+  /// words, because screen readers stumble over short ones. The digits are the
+  /// same as everywhere else in the app, also in Marathi.
+  String date(DateTime date) => (DateFormat(
+    'd MMMM y',
+    localeName,
+  )..useNativeDigits = false).format(date);
 
   /// What a screen reader says about one image or video.
   String spoken(MediaItem item) {

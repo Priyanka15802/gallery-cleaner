@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:app/l10n/app_text_en.dart';
 import 'package:app/l10n/app_text_hi.dart';
+import 'package:app/l10n/app_text_mr.dart';
 import 'package:app/src/words.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../tool/brand.dart';
 
@@ -30,33 +32,35 @@ void main() {
     }
   });
 
-  test('every text exists in English and Hindi', () {
+  test('every text exists in every language', () {
     expect(_keys('hi'), _keys('en'));
+    expect(_keys('mr'), _keys('en'));
   });
 
-  test('Hindi is really Hindi', () {
-    final hindi = jsonDecode(
-      File('lib/l10n/app_hi.arb').readAsStringSync(),
-    ) as Map<String, dynamic>;
-    // The other language's own name, units, and names of buttons on a phone
-    // that is set to English.
-    final allowed = RegExp(
-      r'^English$|\b(MB|KB|GB)\b|\([A-Z][A-Za-z ]+\)|'
-      r'\{[a-z]+(, plural,|, select,)?|\b[a-z_]+\{',
-    );
-    for (final MapEntry(:key, :value) in hindi.entries) {
-      if (key.startsWith('@')) continue;
-      final rest = (value as String).replaceAll(allowed, '');
-      expect(RegExp('[A-Za-z]+').stringMatch(rest), isNull, reason: key);
-    }
-  });
+  for (final language in <String>['hi', 'mr']) {
+    test('no English is left in $language', () {
+      final texts = jsonDecode(
+        File('lib/l10n/app_$language.arb').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      // Units, and names of buttons on a phone that is set to English.
+      final allowed = RegExp(
+        r'\b(MB|KB|GB)\b|\([A-Z][A-Za-z ]+\)|'
+        r'\{[a-z]+(, plural,|, select,)?|\b[a-z_]+\{',
+      );
+      for (final MapEntry(:key, :value) in texts.entries) {
+        if (key.startsWith('@')) continue;
+        final rest = (value as String).replaceAll(allowed, '');
+        expect(RegExp('[A-Za-z]+').stringMatch(rest), isNull, reason: key);
+      }
+    });
+  }
 
   test('no text belittles an image or promises speed', () {
     final words = RegExp(
-      r'\b(junk|trash|spam|useless|best app|boost|speed up)\b|कचरा|बेकार|कबाड़',
+      r'\b(junk|trash|spam|useless|best app|boost|speed up)\b|कचरा|बेकार|कबाड़|टाकाऊ|निरुपयोगी',
       caseSensitive: false,
     );
-    for (final language in <String>['en', 'hi']) {
+    for (final language in <String>['en', 'hi', 'mr']) {
       final file = File('lib/l10n/app_$language.arb').readAsStringSync();
       expect(words.stringMatch(file), isNull);
     }
@@ -81,6 +85,14 @@ void main() {
       hi.binHolds(214, '214', '62 MB'),
       '214 तस्वीरें बिन में हैं। बिन ख़ाली करने पर 62 MB जगह बनेगी।',
     );
+  });
+
+  test('dates use the same digits as the rest', () async {
+    await initializeDateFormatting();
+    final day = DateTime(2026, 12, 23);
+    expect(AppTextEn().date(day), '23 December 2026');
+    expect(AppTextHi().date(day), '23 दिसंबर 2026');
+    expect(AppTextMr().date(day), '23 डिसेंबर 2026');
   });
 
   test('numbers and sizes', () {

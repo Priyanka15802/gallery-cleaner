@@ -9,6 +9,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 const Locale english = Locale('en');
 const Locale hindi = Locale('hi');
+const Locale marathi = Locale('mr');
 
 PretendGallery gallery({PhotoAccess startAccess = PhotoAccess.notAsked}) =>
     PretendGallery(count: 300, tick: Duration.zero, startAccess: startAccess);
@@ -59,7 +60,7 @@ Future<BinState> clear(
 }
 
 void main() {
-  for (final locale in <Locale>[english, hindi]) {
+  for (final locale in <Locale>[english, hindi, marathi]) {
     testWidgets('walks from Welcome to Done in ${locale.languageCode}', (
       tester,
     ) async {
@@ -87,11 +88,18 @@ void main() {
     });
   }
 
-  testWidgets('the language button changes the words at once', (tester) async {
-    final text = await open(tester, gallery());
-    final other = await AppText.delegate.load(hindi);
-    await tap(tester, text.otherLanguage);
-    expect(find.text(other.welcomeLine), findsOneWidget);
+  testWidgets('a language button changes the words at once', (tester) async {
+    await open(tester, gallery());
+    for (final (name, locale) in <(String, Locale)>[
+      ('हिन्दी', hindi),
+      ('मराठी', marathi),
+      ('English', english),
+    ]) {
+      await tap(tester, name);
+      final other = await AppText.delegate.load(locale);
+      expect(find.text(other.welcomeLine), findsOneWidget);
+      expect(find.text(name), findsNothing);
+    }
   });
 
   testWidgets('settings show which language is chosen', (tester) async {

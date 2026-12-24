@@ -11,9 +11,12 @@ const List<Look> looks = <Look>[
   Look(locale: Locale('hi'), brightness: ui.Brightness.dark),
   Look(locale: Locale('en'), textScale: 2, brightness: ui.Brightness.dark),
   Look(locale: Locale('hi'), textScale: 2),
+  Look(locale: Locale('mr')),
+  Look(locale: Locale('mr'), textScale: 2, brightness: ui.Brightness.dark),
   // The narrowest phones we may meet.
   Look(locale: Locale('en'), textScale: 2, size: Size(320, 568)),
   Look(locale: Locale('hi'), textScale: 2, size: Size(320, 568)),
+  Look(locale: Locale('mr'), textScale: 2, size: Size(320, 568)),
 ];
 
 void main() {
