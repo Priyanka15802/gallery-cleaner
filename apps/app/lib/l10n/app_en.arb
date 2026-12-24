@@ -189,6 +189,8 @@
     }
   },
   "proRestore": "Restore purchase",
+  "proAsking": "Asking the store for the price",
+  "proTryAgain": "Try again",
   "proOwned": "You have Pro. Thank you.",
   "proPending": "Your payment is not finished yet. Pro opens when it is.",
   "proNotFound": "No earlier purchase was found.",
