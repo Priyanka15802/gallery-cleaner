@@ -6,13 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {EngineApi? real}) async {
     tester.view.physicalSize = const Size(1200, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       LabApp(
-        real: RealEngine(),
+        real: real ?? RealEngine(),
         pretend: FakeEngine(count: 200, tick: Duration.zero),
       ),
     );
@@ -60,11 +60,11 @@ void main() {
   });
 
   testWidgets('a call that fails says so, with its time', (tester) async {
-    await open(tester);
-    await press(tester, 'describePhone');
-    expect(find.textContaining('Exception'), findsOneWidget);
+    await open(tester, real: _Broken());
+    await press(tester, 'binState');
+    expect(find.textContaining('The phone did not answer'), findsOneWidget);
     expect(
-      find.textContaining(RegExp(r'^describePhone, [\d.]+ ms$')),
+      find.textContaining(RegExp(r'^binState, [\d.]+ ms$')),
       findsOneWidget,
     );
   });
@@ -89,4 +89,9 @@ void main() {
     await press(tester, 'restoreFromBin');
     expect(find.textContaining('changed 3, failed 0'), findsNWidgets(2));
   });
+}
+
+class _Broken extends FakeEngine {
+  @override
+  Future<BinState> binState() => throw StateError('The phone did not answer');
 }
