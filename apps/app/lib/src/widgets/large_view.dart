@@ -19,7 +19,7 @@ class LargeView extends StatelessWidget {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
     final item = finding.item;
-    final date = text.imageFrom(text.date(item.addedAt));
+    final about = '${text.spoken(item)}, ${text.size(item.bytes)}';
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -45,7 +45,7 @@ class LargeView extends StatelessWidget {
                       : 1,
                   child: Semantics(
                     image: true,
-                    label: date,
+                    label: about,
                     child: ClipRRect(
                       borderRadius: KitShape.picture,
                       child: Thumbnail(
@@ -61,7 +61,7 @@ class LargeView extends StatelessWidget {
             const SizedBox(height: KitSpace.s),
             ExcludeSemantics(
               child: Text(
-                '$date, ${text.size(item.bytes)}',
+                about,
                 style: KitType.small.copyWith(color: colors.textMuted),
               ),
             ),

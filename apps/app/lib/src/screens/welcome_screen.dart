@@ -12,7 +12,10 @@ import '../widgets/page_body.dart';
 
 /// One line and one button.
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({this.erased = false, super.key});
+
+  /// The person has just erased this app's data.
+  final bool erased;
 
   Future<void> _start(BuildContext context) async {
     final access = await AppScope.of(context).engine.access();
@@ -33,28 +36,45 @@ class WelcomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         actions: <Widget>[
-          TextButton(
-            onPressed: () => AppScope.of(context).settings.locale = Locale(
-              hindi ? 'en' : 'hi',
+          // Said in its own language, or it could not be understood.
+          Semantics(
+            localeForSubtree: Locale(hindi ? 'en' : 'hi'),
+            container: true,
+            child: TextButton(
+              onPressed: () => AppScope.of(context).settings.locale = Locale(
+                hindi ? 'en' : 'hi',
+              ),
+              child: Text(text.otherLanguage),
             ),
-            child: Text(text.otherLanguage),
           ),
           const SizedBox(width: KitSpace.s),
         ],
       ),
       body: PageBody(
         actions: <Widget>[
+          if (erased)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                text.eraseDone,
+                textAlign: TextAlign.center,
+                style: KitType.body.copyWith(color: colors.textMuted),
+              ),
+            ),
           KitButton(
             label: text.welcomeButton,
             onPressed: () => _start(context),
           ),
         ],
         children: <Widget>[
-          const Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _GallerySketch(),
-          ),
-          const SizedBox(height: KitSpace.s),
+          // Large text needs the room more than a drawing does.
+          if (!KitType.isLarge(context)) ...<Widget>[
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _GallerySketch(),
+            ),
+            const SizedBox(height: KitSpace.s),
+          ],
           Text(
             hindi ? Brand.nameHindi : Brand.name,
             style: KitType.label.copyWith(color: colors.primary),

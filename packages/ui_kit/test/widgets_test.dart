@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,6 +66,7 @@ void main() {
           semanticLabel: 'Greeting',
           onTap: safe ? null : () => taps++,
           onHold: () => holds++,
+          holdLabel: 'See it larger',
         ),
       ),
     );
@@ -76,6 +78,7 @@ void main() {
         isChecked: true,
         hasTapAction: true,
         hasLongPressAction: true,
+        customActions: const [CustomSemanticsAction(label: 'See it larger')],
       ),
     );
     await tester.tap(find.byType(ImageTile));
@@ -86,9 +89,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.getSemantics(find.byType(ImageTile)),
-      isSemantics(hasCheckedState: false, hasTapAction: false),
+      isSemantics(hasCheckedState: false, isButton: true, hasTapAction: true),
     );
+    // Nothing to tick, so a tap opens the large view.
+    await tester.tap(find.byType(ImageTile));
+    expect((taps, holds), (1, 2));
     expect(find.byIcon(Icons.check_rounded), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('a shelf is spoken as one button', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      host(
+        ShelfTile(
+          title: 'Quotes',
+          detail: '3 images',
+          mark: 'Pro',
+          onTap: () {},
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byType(ShelfTile)),
+      isSemantics(
+        label: 'Quotes\nPro\n3 images',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
     handle.dispose();
   });
 

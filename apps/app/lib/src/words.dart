@@ -37,8 +37,15 @@ extension Words on AppText {
     _ => null,
   };
 
-  /// 23 Dec 2026, in the person's language.
-  String date(DateTime date) => DateFormat.yMMMd(localeName).format(date);
+  /// 23 December 2026, in the person's language and the Indian order. Whole
+  /// words, because screen readers stumble over short ones.
+  String date(DateTime date) => DateFormat('d MMMM y', localeName).format(date);
+
+  /// What a screen reader says about one image or video.
+  String spoken(MediaItem item) {
+    final day = date(item.addedAt);
+    return item.isVideo ? videoFrom(day) : imageFrom(day);
+  }
 
   /// `eid-al-fitr-2026` becomes "Eid al-Fitr 2026".
   String festival(String? key) {

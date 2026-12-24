@@ -99,7 +99,9 @@ void main() {
     final other = await AppText.delegate.load(hindi);
     await tester.tap(find.byTooltip(text.settingsTitle));
     await tester.pumpAndSettle();
-    await tap(tester, text.settingsPhoneLanguage);
+    // Text size has the same words further down.
+    await tester.tap(find.text(text.settingsPhoneLanguage).first);
+    await tester.pumpAndSettle();
     expect(
       tester
           .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
