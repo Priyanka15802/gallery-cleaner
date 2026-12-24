@@ -47,17 +47,24 @@ jobs:
           channel: stable
           cache: true
       - run: bash tool/build_ios.sh
+      # The builds are ready before the app's tests run, so a failing test keeps them.
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: iphone
           path: out/
           if-no-files-found: ignore
 
-  # The test build goes out even if this fails.
+  # The test build goes out even if these two fail.
   bin:
     permissions:
       contents: read
     uses: ./.github/workflows/bin.yml
+
+  walk:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/walk.yml
 
   # Android goes out first. A Mac can take a long time to become free, and the
   # Android test build must never wait for it.
@@ -89,7 +96,7 @@ jobs:
 
   add-iphone:
     needs: [publish, iphone]
-    if: ${{ !cancelled() && needs.iphone.result == 'success' }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
