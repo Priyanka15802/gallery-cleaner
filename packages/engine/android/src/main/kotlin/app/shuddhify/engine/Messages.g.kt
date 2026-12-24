@@ -11,6 +11,12 @@ import io.flutter.plugin.common.MessageCodec
 import io.flutter.plugin.common.StandardMessageCodec
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 private object MessagesPigeonUtils {
 
   fun wrapResult(result: Any?): List<Any?> {
@@ -235,12 +241,154 @@ data class DeviceInfo (
     return "DeviceInfo(model=$model, systemVersion=$systemVersion)"
   }
 }
+
+/**
+ * What the phone says about photo permission. Dart turns it into an answer.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PermissionFacts (
+  /** The app may read every photo. */
+  val all: Boolean,
+  /** The app may read the photos the person picked. */
+  val selected: Boolean,
+  /** The system's question has been answered or closed at least once. */
+  val asked: Boolean,
+  /** The person has said no since the app last had access. */
+  val refused: Boolean,
+  /**
+   * The system will ask again after a refusal. Null when no screen is open,
+   * because only a screen can find out.
+   */
+  val wouldExplain: Boolean? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PermissionFacts {
+      val all = pigeonVar_list[0] as Boolean
+      val selected = pigeonVar_list[1] as Boolean
+      val asked = pigeonVar_list[2] as Boolean
+      val refused = pigeonVar_list[3] as Boolean
+      val wouldExplain = pigeonVar_list[4] as Boolean?
+      return PermissionFacts(all, selected, asked, refused, wouldExplain)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      all,
+      selected,
+      asked,
+      refused,
+      wouldExplain,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PermissionFacts
+    return MessagesPigeonUtils.deepEquals(this.all, other.all) && MessagesPigeonUtils.deepEquals(this.selected, other.selected) && MessagesPigeonUtils.deepEquals(this.asked, other.asked) && MessagesPigeonUtils.deepEquals(this.refused, other.refused) && MessagesPigeonUtils.deepEquals(this.wouldExplain, other.wouldExplain)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.all)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.selected)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.asked)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.refused)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.wouldExplain)
+    return result
+  }
+  override fun toString(): String {
+    return "PermissionFacts(all=$all, selected=$selected, asked=$asked, refused=$refused, wouldExplain=$wouldExplain)"
+  }
+}
+
+/**
+ * One image as the gallery lists it.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class GalleryRow (
+  val id: Long,
+  /** Relative to the storage it is on, for example `DCIM/Camera/`. */
+  val folder: String,
+  val name: String,
+  /** Zero, like the width and height, when the gallery does not know. */
+  val bytes: Long,
+  val width: Long,
+  val height: Long,
+  val addedAtSeconds: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): GalleryRow {
+      val id = pigeonVar_list[0] as Long
+      val folder = pigeonVar_list[1] as String
+      val name = pigeonVar_list[2] as String
+      val bytes = pigeonVar_list[3] as Long
+      val width = pigeonVar_list[4] as Long
+      val height = pigeonVar_list[5] as Long
+      val addedAtSeconds = pigeonVar_list[6] as Long
+      return GalleryRow(id, folder, name, bytes, width, height, addedAtSeconds)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      folder,
+      name,
+      bytes,
+      width,
+      height,
+      addedAtSeconds,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as GalleryRow
+    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.folder, other.folder) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.bytes, other.bytes) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.addedAtSeconds, other.addedAtSeconds)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.id)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.folder)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.name)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.bytes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.width)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.height)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.addedAtSeconds)
+    return result
+  }
+  override fun toString(): String {
+    return "GalleryRow(id=$id, folder=$folder, name=$name, bytes=$bytes, width=$width, height=$height, addedAtSeconds=$addedAtSeconds)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           DeviceInfo.fromList(it)
+        }
+      }
+      130.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PermissionFacts.fromList(it)
+        }
+      }
+      131.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          GalleryRow.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -252,16 +400,35 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(129)
         writeValue(stream, value.toList())
       }
+      is PermissionFacts -> {
+        stream.write(130)
+        writeValue(stream, value.toList())
+      }
+      is GalleryRow -> {
+        stream.write(131)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
 }
+
 
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface PhoneApi {
   fun deviceInfo(): DeviceInfo
   /** Opens this app's page in the system settings. */
   fun openSystemSettings()
+  fun permissionFacts(): PermissionFacts
+  /** Shows the system's question if it still can, then says how things stand. */
+  suspend fun requestPermission(): PermissionFacts
+  /**
+   * Up to [limit] images with an id below [beforeId], highest id first.
+   * Ids only go up, so images that arrive or leave meanwhile shift nothing.
+   */
+  suspend fun listImages(beforeId: Long?, limit: Long): List<GalleryRow>
+  /** JPEG, or PNG when it is see-through. Null when it cannot be read. */
+  suspend fun thumbnail(id: Long, size: Long): ByteArray?
 
   companion object {
     /** The codec used by PhoneApi. */
@@ -298,6 +465,78 @@ interface PhoneApi {
               MessagesPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.PhoneApi.permissionFacts$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.permissionFacts())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.PhoneApi.requestPermission$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.requestPermission())
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.PhoneApi.listImages$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val beforeIdArg = args[0] as Long?
+            val limitArg = args[1] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.listImages(beforeIdArg, limitArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.PhoneApi.thumbnail$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as Long
+            val sizeArg = args[1] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.thumbnail(idArg, sizeArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

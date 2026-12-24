@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:contracts/contracts.dart';
 import 'package:meta/meta.dart';
 
+import 'gallery/gallery_reader.dart';
+import 'gallery/photo_access.dart';
 import 'messages.g.dart';
 
 /// The engine that works on the phone's own gallery.
@@ -14,6 +16,7 @@ class RealEngine implements EngineApi {
     : _phone = phone ?? PhoneApi();
 
   final PhoneApi _phone;
+  late final GalleryReader _gallery = GalleryReader(_phone);
 
   /// Phone model and system version, for the lab app and `docs/BENCH.md`.
   /// Not part of the contract.
@@ -22,14 +25,28 @@ class RealEngine implements EngineApi {
     return '${info.model}, ${info.systemVersion}';
   }
 
+  /// How many images came from each place, for the lab app. Adds up as it reads.
+  /// Not part of the contract.
+  Stream<Map<MediaSource, int>> countBySource() async* {
+    final counts = <MediaSource, int>{};
+    await for (final page in _gallery.pages()) {
+      for (final image in page) {
+        counts.update(image.item.source, (n) => n + 1, ifAbsent: () => 1);
+      }
+      yield Map.of(counts);
+    }
+  }
+
   @override
   Future<void> openSystemSettings() => _phone.openSystemSettings();
 
   @override
-  Future<PhotoAccess> access() async => _notBuilt('A2');
+  Future<PhotoAccess> access() async =>
+      photoAccessFrom(await _phone.permissionFacts());
 
   @override
-  Future<PhotoAccess> requestAccess() async => _notBuilt('A2');
+  Future<PhotoAccess> requestAccess() async =>
+      photoAccessFrom(await _phone.requestPermission());
 
   @override
   Stream<ScanProgress> scan({bool fresh = false}) async* {
@@ -54,8 +71,10 @@ class RealEngine implements EngineApi {
   }) async => _notBuilt('A8');
 
   @override
-  Future<Uint8List?> thumbnail(String id, {int size = 256}) async =>
-      _notBuilt('A2');
+  Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
+    final number = int.tryParse(id);
+    return number == null ? null : _phone.thumbnail(number, size);
+  }
 
   @override
   Future<BinResult> moveToBin(List<String> ids) async => _notBuilt('A9');

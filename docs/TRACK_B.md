@@ -4,7 +4,7 @@ You own `apps/app`, `packages/ui_kit`, `store`, `brand`, and everything in the w
 
 Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must have" comes before everything else. You never wait for Track A: until task B8, every screen runs on `FakeEngine` and `FakeStore`.
 
-**The icon is still open.** The owner likes idea 2 and is choosing between it and ideas 4 to 9, on `public/preview/icons-2.html` in the website repository. Do not use idea 3 by default. Until the choice is written here, use idea 2.
+**The icon is chosen:** the washing line. The owner picked it on 25 December, and its files are in `brand/icons`. Use it everywhere.
 
 ## Must have
 
@@ -39,7 +39,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 ## Finish
 
 - [ ] **B14. New Year fixes** (Sat 2 to Sun 3). The owner's notes from real New Year forwards come before everything else.
-- [ ] **B15. Last pass** (Sun 3). Final website, every word read once more in both languages, and an accessibility check of every screen.
+- [ ] **B15. Last pass** (Sun 3). Remove `public/preview/` from the website. Final website, every word read once more in both languages, and an accessibility check of every screen.
 
 ## Log
 

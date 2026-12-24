@@ -13,6 +13,7 @@ void main() {
   if (_engine != 'fake') {
     throw UnsupportedError('ENGINE=$_engine does not exist yet. Use fake.');
   }
+  WidgetsFlutterBinding.ensureInitialized();
   addKitLicences();
   runApp(
     GalleryApp(
