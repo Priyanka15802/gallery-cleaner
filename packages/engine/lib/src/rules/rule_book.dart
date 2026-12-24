@@ -89,6 +89,9 @@ final class Meaning {
 
   final Set<Heading> headings = <Heading>{};
   final List<Festival> festivals = <Festival>[];
+
+  /// Hindi in English letters.
+  bool isHinglish = false;
 }
 
 final class Match {
@@ -115,7 +118,8 @@ final class RuleBook {
         throw FormatException('Unknown heading in words.csv: $row');
       }
       final list = _safety.contains(heading) ? book._safetyWords : book._words;
-      list.meaningOf(row['phrase']!).headings.add(heading);
+      final meaning = list.meaningOf(row['phrase']!)..headings.add(heading);
+      if (row['language'] == 'hinglish') meaning.isHinglish = true;
     }
     final dates = <String, List<({DateTime start, DateTime end})>>{};
     for (final row in _rows(festivalDates)) {

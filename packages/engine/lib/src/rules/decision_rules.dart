@@ -225,19 +225,10 @@ final class DecisionRules {
       ],
       guards: guards,
       copyGroup: repeat?.group,
-      // A forward is picked for what it says, so we keep no copy of it.
-      isBestCopy: (repeat?.isBest ?? false) && !_isForward(shelf),
+      isBestCopy: repeat?.isBest ?? false,
       festivalKey: festivalKey,
     );
   }
-
-  static bool _isForward(Shelf shelf) => switch (shelf) {
-    Shelf.goodMorning ||
-    Shelf.festivals ||
-    Shelf.birthdays ||
-    Shelf.quotes => true,
-    _ => false,
-  };
 }
 
 final class _Topic {
@@ -359,8 +350,9 @@ final class _Reading {
   );
 
   /// A greeting around a message of its own, such as "Good morning all, yoga
-  /// at the park". Counted in Latin letters only: our Hindi list is shorter.
+  /// at the park". For English only: our Hindi lists are shorter.
   late final bool isMostlyUnfamiliar = () {
+    final hindiInLatin = _matches.where((m) => m.meaning.isHinglish).length;
     var latin = 0;
     var unknown = 0;
     for (final (i, word) in words.indexed) {
@@ -368,7 +360,7 @@ final class _Reading {
       latin++;
       if (!_known[i]) unknown++;
     }
-    return unknown >= 3 && unknown * 10 >= latin * 3;
+    return hindiInLatin < 2 && unknown >= 3 && unknown * 10 >= latin * 3;
   }();
 
   late final List<bool> _known = () {

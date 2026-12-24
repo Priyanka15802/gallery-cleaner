@@ -85,13 +85,14 @@ void main() {
       expect(same.tickedInAdvance, isTrue);
     });
 
-    test('no copy of a greeting is worth keeping', () {
-      for (final repeat in <RepeatFacts>[extra, best]) {
-        final found = decide('Good Morning', repeat: repeat)!;
-        expect(found.shelf, Shelf.goodMorning);
-        expect(found.reasons, contains(Reason.sameImageAgain));
-        expect(found.tickedInAdvance, isTrue);
-      }
+    test('one copy of a greeting stays, as the contract promises', () {
+      final other = decide('Good Morning', repeat: extra)!;
+      expect(other.shelf, Shelf.goodMorning);
+      expect(other.reasons, contains(Reason.sameImageAgain));
+      expect(other.tickedInAdvance, isTrue);
+      final kept = decide('Good Morning', repeat: best)!;
+      expect(kept.shelf, Shelf.goodMorning);
+      expect(kept.tickedInAdvance, isFalse);
     });
 
     test('a copy of a devotional image stays devotional', () {

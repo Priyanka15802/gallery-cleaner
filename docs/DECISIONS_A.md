@@ -10,3 +10,8 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: `pigeon` 31.1.0 (BSD-3-Clause, released 18 Dec 2026), only while developing: it writes the Dart, Kotlin and Swift sides of the bridge from one file, so they cannot disagree.
 - 25 Dec: `material_ui` 1.14.0 (BSD-3-Clause, released 14 Dec 2026), only in `engine_lab`: Flutter 3.50's own app template takes its Material widgets from there.
 - 25 Dec: `RealEngine` has one call outside the contract, `describePhone()`, because timings in the lab app and `docs/BENCH.md` mean little without the phone's model. To undo, delete it and its button.
+- 25 Dec: A greeting that names a god or a holy person goes to Devotional and is never ticked, even "Good Morning, Radhe Radhe". A general "God", "Allah" or "भगवान" inside a wish does not change the shelf, the same for every faith. To undo, change `_topic` in `decision_rules.dart`.
+- 25 Dec: A quote without a heading such as "Suvichar" is put on the Quotes shelf but not ticked, because in a fresh set of cases a shop's slogan and a parent's letter looked the same. To undo, make it `clear` in `_topic`.
+- 25 Dec: A birthday card with any word we do not know is not ticked. The word is probably a name, and the card may be for someone in the family. To undo, change `namesSomeoneAtBirthday`.
+- 25 Dec: One copy of a repeated greeting stays unticked, because the contract says the best copy is never ticked. To undo, change `isBestCopy` in `_finding`.
+- 25 Dec: Festival dates come from the `holidays` Python package (MIT), checked against our own sun and moon calculation. Where they differ by a day, the package's date is used. Neither tool is in the app. To undo, edit `festival_dates.csv`.
