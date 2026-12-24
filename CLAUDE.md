@@ -27,7 +27,8 @@ A private gallery cleaner for Indian phones, Android and iPhone. It finds forwar
 4. Before you open the pull request, run `bash tool/each_package.sh` and paste its last lines into the description.
 5. Open the pull request when the task is finished, as a normal pull request and not a draft. In the same pull request, tick the task and add one line to the log in your track file.
 6. A green pull request merges by itself. Do not merge by hand. If a check fails or a conflict appears, fix it on the same branch.
-7. If `main` is red, the track whose folder fails repairs it before doing anything else.
+7. The iPhone check does not hold up a merge, because a free Mac can take an hour to become available. Track A looks at the latest `iphone` and `nightly` runs before each new task. A failed iPhone build comes first.
+8. If `main` is red, the track whose folder fails repairs it before doing anything else.
 
 ## The contract
 

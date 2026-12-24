@@ -1,0 +1,82 @@
+import 'package:contracts/contracts.dart';
+import 'package:engine/engine.dart';
+import 'package:engine_lab/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  Future<void> open(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      LabApp(
+        real: RealEngine(),
+        pretend: FakeEngine(count: 200, tick: Duration.zero),
+      ),
+    );
+  }
+
+  Future<void> press(WidgetTester tester, String button) async {
+    await tester.tap(find.widgetWithText(FilledButton, button));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('there is a button for every call in the contract', (
+    tester,
+  ) async {
+    await open(tester);
+    for (final call in <String>[
+      'access',
+      'requestAccess',
+      'openSystemSettings',
+      'scan',
+      'cancelScan',
+      'shelves',
+      'festivals',
+      'findings',
+      'thumbnail',
+      'moveToBin',
+      'restoreFromBin',
+      'binState',
+      'emptyBin',
+      'keep',
+      'wipeAppData',
+    ]) {
+      expect(find.widgetWithText(FilledButton, call), findsOneWidget);
+    }
+  });
+
+  testWidgets('a call that is not built says which task brings it', (
+    tester,
+  ) async {
+    await open(tester);
+    await press(tester, 'shelves');
+    expect(find.textContaining('arrives with task A8'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^shelves, [\d.]+ ms$')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('scan, find, bin and restore with the pretend engine', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    await press(tester, 'moveToBin');
+    expect(find.textContaining('Type an id first'), findsOneWidget);
+    await press(tester, 'requestAccess');
+    expect(find.text('full'), findsOneWidget);
+    await press(tester, 'scan');
+    expect(find.textContaining('done: 200 of 200'), findsOneWidget);
+    await press(tester, 'findings');
+    await press(tester, 'moveToBin');
+    expect(find.textContaining('changed 3, failed 0'), findsOneWidget);
+    await press(tester, 'binState');
+    expect(find.textContaining('3 in the bin'), findsOneWidget);
+    await press(tester, 'restoreFromBin');
+    expect(find.textContaining('changed 3, failed 0'), findsNWidgets(2));
+  });
+}
