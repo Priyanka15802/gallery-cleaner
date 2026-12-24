@@ -44,6 +44,8 @@ GalleryRow _row(int id) => GalleryRow(
   width: 720,
   height: 1280,
   addedAtSeconds: 1766463330,
+  changedAtSeconds: 1766463300,
+  isFavourite: false,
 );
 
 void main() {

@@ -303,6 +303,9 @@ struct GalleryRow: Hashable, CustomStringConvertible {
   var width: Int64
   var height: Int64
   var addedAtSeconds: Int64
+  /// When the file itself last changed.
+  var changedAtSeconds: Int64
+  var isFavourite: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -314,6 +317,8 @@ struct GalleryRow: Hashable, CustomStringConvertible {
     let width = pigeonVar_list[4] as! Int64
     let height = pigeonVar_list[5] as! Int64
     let addedAtSeconds = pigeonVar_list[6] as! Int64
+    let changedAtSeconds = pigeonVar_list[7] as! Int64
+    let isFavourite = pigeonVar_list[8] as! Bool
 
     return GalleryRow(
       id: id,
@@ -322,7 +327,9 @@ struct GalleryRow: Hashable, CustomStringConvertible {
       bytes: bytes,
       width: width,
       height: height,
-      addedAtSeconds: addedAtSeconds
+      addedAtSeconds: addedAtSeconds,
+      changedAtSeconds: changedAtSeconds,
+      isFavourite: isFavourite
     )
   }
   func toList() -> [Any?] {
@@ -334,13 +341,15 @@ struct GalleryRow: Hashable, CustomStringConvertible {
       width,
       height,
       addedAtSeconds,
+      changedAtSeconds,
+      isFavourite,
     ]
   }
   static func == (lhs: GalleryRow, rhs: GalleryRow) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && MessagesPigeonInternal.deepEquals(lhs.folder, rhs.folder) && MessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && MessagesPigeonInternal.deepEquals(lhs.bytes, rhs.bytes) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.addedAtSeconds, rhs.addedAtSeconds)
+    return MessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && MessagesPigeonInternal.deepEquals(lhs.folder, rhs.folder) && MessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && MessagesPigeonInternal.deepEquals(lhs.bytes, rhs.bytes) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.addedAtSeconds, rhs.addedAtSeconds) && MessagesPigeonInternal.deepEquals(lhs.changedAtSeconds, rhs.changedAtSeconds) && MessagesPigeonInternal.deepEquals(lhs.isFavourite, rhs.isFavourite)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -352,10 +361,12 @@ struct GalleryRow: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: width, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: height, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: addedAtSeconds, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: changedAtSeconds, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: isFavourite, hasher: &hasher)
   }
 
   public var description: String {
-    return "GalleryRow(id: \(String(describing: id)), folder: \(String(describing: folder)), name: \(String(describing: name)), bytes: \(String(describing: bytes)), width: \(String(describing: width)), height: \(String(describing: height)), addedAtSeconds: \(String(describing: addedAtSeconds)))"
+    return "GalleryRow(id: \(String(describing: id)), folder: \(String(describing: folder)), name: \(String(describing: name)), bytes: \(String(describing: bytes)), width: \(String(describing: width)), height: \(String(describing: height)), addedAtSeconds: \(String(describing: addedAtSeconds)), changedAtSeconds: \(String(describing: changedAtSeconds)), isFavourite: \(String(describing: isFavourite)))"
   }
 }
 
@@ -417,6 +428,11 @@ protocol PhoneApi {
   /// Up to [limit] images with an id below [beforeId], highest id first.
   /// Ids only go up, so images that arrive or leave meanwhile shift nothing.
   func listImages(beforeId: Int64?, limit: Int64) async throws -> [GalleryRow]
+  /// A SHA-256 of the whole file, the same only for equal files. Null when it
+  /// cannot be read.
+  func contentKey(id: Int64) async throws -> FlutterStandardTypedData?
+  /// A folder of this app's own that the phone leaves out of its backups.
+  func privateFolder() throws -> String
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.
   func thumbnail(id: Int64, size: Int64) async throws -> FlutterStandardTypedData?
 }
@@ -502,6 +518,39 @@ class PhoneApiSetup {
       }
     } else {
       listImagesChannel.setMessageHandler(nil)
+    }
+    /// A SHA-256 of the whole file, the same only for equal files. Null when it
+    /// cannot be read.
+    let contentKeyChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.PhoneApi.contentKey\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      contentKeyChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.contentKey(id: idArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      contentKeyChannel.setMessageHandler(nil)
+    }
+    /// A folder of this app's own that the phone leaves out of its backups.
+    let privateFolderChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.PhoneApi.privateFolder\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      privateFolderChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.privateFolder()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      privateFolderChannel.setMessageHandler(nil)
     }
     /// JPEG, or PNG when it is see-through. Null when it cannot be read.
     let thumbnailChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.PhoneApi.thumbnail\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

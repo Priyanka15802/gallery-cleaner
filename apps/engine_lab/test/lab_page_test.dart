@@ -63,10 +63,10 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await press(tester, 'shelves');
-    expect(find.textContaining('arrives with task A8'), findsOneWidget);
+    await press(tester, 'binState');
+    expect(find.textContaining('arrives with task A9'), findsOneWidget);
     expect(
-      find.textContaining(RegExp(r'^shelves, [\d.]+ ms$')),
+      find.textContaining(RegExp(r'^binState, [\d.]+ ms$')),
       findsOneWidget,
     );
   });
