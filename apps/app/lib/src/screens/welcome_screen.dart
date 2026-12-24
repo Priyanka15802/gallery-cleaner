@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
@@ -9,6 +10,7 @@ import '../brand.g.dart';
 import '../routes.dart';
 import '../widgets/page_body.dart';
 
+/// One line and one button.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -26,7 +28,7 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final style = Theme.of(context).textTheme;
+    final colors = KitColors.of(context);
     final hindi = Localizations.localeOf(context).languageCode == 'hi';
     return Scaffold(
       appBar: AppBar(
@@ -37,19 +39,113 @@ class WelcomeScreen extends StatelessWidget {
             ),
             child: Text(text.otherLanguage),
           ),
+          const SizedBox(width: KitSpace.s),
         ],
       ),
       body: PageBody(
         actions: <Widget>[
-          FilledButton(
+          KitButton(
+            label: text.welcomeButton,
             onPressed: () => _start(context),
-            child: Text(text.welcomeButton),
           ),
         ],
         children: <Widget>[
-          Text(hindi ? Brand.nameHindi : Brand.name, style: style.titleLarge),
-          Text(text.welcomeLine, style: style.headlineMedium),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _GallerySketch(),
+          ),
+          const SizedBox(height: KitSpace.s),
+          Text(
+            hindi ? Brand.nameHindi : Brand.name,
+            style: KitType.label.copyWith(color: colors.primary),
+          ),
+          Semantics(
+            header: true,
+            child: Text(text.welcomeLine, style: KitType.title),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// A small gallery in which the written cards step back and the photos stay.
+/// Decoration only: it has no words, so screen readers skip it.
+class _GallerySketch extends StatelessWidget {
+  const _GallerySketch();
+
+  static const int _columns = 4;
+
+  /// The places of the photos. All others are cards.
+  static const Set<int> _photos = <int>{1, 4, 7};
+
+  @override
+  Widget build(BuildContext context) {
+    final time = KitMotion.of(context, KitMotion.arrive * 2);
+    // Small enough that the button stays in sight on a small phone.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 280),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 1, end: 0.35),
+        duration: time,
+        curve: KitMotion.curve,
+        builder: (context, cards, _) => Column(
+          spacing: KitSpace.s,
+          children: <Widget>[
+            for (var row = 0; row < 2; row++)
+              Row(
+                spacing: KitSpace.s,
+                children: <Widget>[
+                  for (var i = row * _columns; i < (row + 1) * _columns; i++)
+                    Expanded(
+                      child: _photos.contains(i)
+                          ? const _SketchTile(photo: true)
+                          : Opacity(
+                              opacity: cards,
+                              child: const _SketchTile(photo: false),
+                            ),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SketchTile extends StatelessWidget {
+  const _SketchTile({required this.photo});
+
+  final bool photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = KitColors.of(context);
+    Widget line(double width) => FractionallySizedBox(
+      widthFactor: width,
+      child: Container(
+        height: 4,
+        margin: const EdgeInsets.symmetric(vertical: 3),
+        decoration: BoxDecoration(
+          color: colors.outline,
+          borderRadius: KitShape.picture,
+        ),
+      ),
+    );
+    return AspectRatio(
+      aspectRatio: 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: photo ? colors.primary : colors.surfaceMuted,
+          borderRadius: KitShape.picture,
+        ),
+        child: photo
+            ? Icon(Icons.landscape_rounded, size: 32, color: colors.onPrimary)
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[line(0.6), line(0.4)],
+              ),
       ),
     );
   }

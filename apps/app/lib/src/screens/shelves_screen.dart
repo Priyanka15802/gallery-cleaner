@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
@@ -20,26 +21,66 @@ class ShelvesScreen extends StatefulWidget {
 }
 
 class _ShelvesScreenState extends State<ShelvesScreen> {
+  late final EngineApi _engine = AppScope.of(context).engine;
   late final ScanController _scan = AppScope.of(context).scan;
+  late final AppLifecycleListener _lifecycle;
+
+  /// Null until the phone has answered.
+  PhotoAccess? _access;
 
   @override
   void initState() {
     super.initState();
+    // The person may have changed the access in the phone's settings.
+    _lifecycle = AppLifecycleListener(onResume: _checkAccess);
     // Not during the first build, because starting tells listeners at once.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _scan.start();
+      if (!mounted) return;
+      _scan.start();
+      unawaited(_checkAccess());
     });
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// True when the app can still see photos. Otherwise goes back to asking.
+  Future<bool> _checkAccess() async {
+    final access = await _engine.access();
+    if (!mounted) return false;
+    final before = _access;
+    setState(() => _access = access);
+    if (access == PhotoAccess.full || access == PhotoAccess.selectedOnly) {
+      if (before == PhotoAccess.selectedOnly && access == PhotoAccess.full) {
+        _scan.lookAgain();
+      }
+      return true;
+    }
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      unawaited(Navigator.of(context).pushReplacementNamed(Routes.permission));
+    }
+    return false;
+  }
+
+  Future<void> _continue() async {
+    if (await _checkAccess()) _scan.start();
   }
 
   Future<void> _open(String route, [Object? arguments]) async {
     await Navigator.of(context).pushNamed(route, arguments: arguments);
+    if (!mounted) return;
     // Items may have been moved or brought back in the meantime.
-    if (mounted) unawaited(_scan.refresh());
+    unawaited(_scan.refresh());
+    unawaited(_checkAccess());
   }
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final onlySome = _access == PhotoAccess.selectedOnly;
     return Scaffold(
       appBar: AppBar(
         title: Text(text.shelvesTitle),
@@ -56,120 +97,207 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
           ),
         ],
       ),
-      body: ListenableBuilder(
-        listenable: _scan,
-        builder: (context, _) {
-          final shelves = _scan.shelves;
-          return ListView(
-            children: <Widget>[
-              _Header(_scan),
-              for (final shelf in shelves)
-                _ShelfTile(
-                  shelf,
-                  key: ValueKey<Shelf>(shelf.shelf),
-                  onTap: () => _open(Routes.review, shelf.shelf),
-                ),
-              if (shelves.isEmpty && _scan.progress?.stage == ScanStage.done)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(text.nothingFound),
-                ),
-            ],
-          );
-        },
+      body: SafeArea(
+        top: false,
+        child: ListenableBuilder(
+          listenable: _scan,
+          // At most eight shelves, so all are built. A lazy list would let
+          // them arrive again each time they scroll into view.
+          builder: (context, _) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              KitSpace.screen,
+              KitSpace.s,
+              KitSpace.screen,
+              KitSpace.l,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _Header(_scan, onlySome: onlySome, onContinue: _continue),
+                if (onlySome)
+                  _OnlySomeNote(onAllowAll: _engine.openSystemSettings),
+                const SizedBox(height: KitSpace.l),
+                for (final shelf in _scan.shelves)
+                  Padding(
+                    key: ValueKey<Shelf>(shelf.shelf),
+                    padding: const EdgeInsets.only(bottom: KitSpace.m),
+                    child: _Arrive(child: _tile(text, shelf)),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
+    );
+  }
+
+  Widget _tile(AppText text, ShelfSummary shelf) => ShelfTile(
+    title: text.shelf(shelf.shelf),
+    detail: text.scanFound(
+      shelf.count,
+      text.number(shelf.count),
+      text.size(shelf.bytes),
+    ),
+    note: text.shelfNote(shelf.shelf),
+    mark: proShelves.contains(shelf.shelf) ? text.proBadge : null,
+    pictures: <Widget>[
+      for (final id in shelf.coverIds) Thumbnail(id, key: ValueKey<String>(id)),
+    ],
+    onTap: () => _open(Routes.review, shelf.shelf),
+  );
+}
+
+/// What the scan is doing, and at the end what it found.
+class _Header extends StatelessWidget {
+  const _Header(this.scan, {required this.onlySome, required this.onContinue});
+
+  final ScanController scan;
+  final bool onlySome;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final progress = scan.progress;
+    final total = progress?.total ?? 0;
+    final done = progress?.done ?? 0;
+    final stage = progress?.stage;
+    final failed = stage == ScanStage.failed;
+    final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: KitSpace.m,
+      children: <Widget>[
+        if (scan.pickedCount > 0) _Picked(scan),
+        if (scan.isRunning || progress == null) ...<Widget>[
+          KitProgress(
+            label: total == 0
+                ? text.scanLooking
+                : '${text.scanLooking}\n'
+                      '${text.scanProgress(text.number(done), text.number(total))}',
+            value: total == 0 ? null : done / total,
+          ),
+          if (scan.shelves.isNotEmpty) Text(text.scanOpenNow, style: muted),
+          KitButton(
+            label: text.scanStop,
+            kind: KitButtonKind.secondary,
+            busy: scan.isStopping,
+            onPressed: scan.stop,
+          ),
+        ] else if (failed || stage == ScanStage.cancelled) ...<Widget>[
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              failed ? text.scanFailed : text.scanStopped,
+              style: KitType.body,
+            ),
+          ),
+          KitButton(
+            label: failed ? text.tryAgain : text.scanContinue,
+            onPressed: onContinue,
+          ),
+        ] else
+          Semantics(
+            liveRegion: true,
+            child: scan.pickedCount > 0
+                ? Text(text.scanNothingMoves, style: muted)
+                : Text(
+                    scan.hasForwards
+                        ? text.scanNothingPicked
+                        : onlySome
+                        ? text.nothingFoundSelected
+                        : text.nothingFound,
+                    style: KitType.heading,
+                  ),
+          ),
+      ],
     );
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header(this.scan);
+/// How many images and how much space, as measured on this phone.
+class _Picked extends StatelessWidget {
+  const _Picked(this.scan);
 
   final ScanController scan;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final style = Theme.of(context).textTheme;
-    final progress = scan.progress;
-    final total = progress?.total ?? 0;
-    final done = progress?.done ?? 0;
-    final stage = progress?.stage;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+    final count = scan.pickedCount;
+    return MergeSemantics(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            text.scanFound(
-              scan.pickedCount,
-              text.number(scan.pickedCount),
-              text.size(scan.pickedBytes),
+            text.number(count),
+            style: KitType.number.copyWith(
+              color: KitColors.of(context).primary,
             ),
-            style: style.headlineMedium,
           ),
-          Text(text.scanFoundNote, style: style.bodyLarge),
-          if (scan.isRunning) ...<Widget>[
-            LinearProgressIndicator(value: total == 0 ? null : done / total),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    '${text.scanLooking}\n'
-                    '${text.scanProgress(text.number(done), text.number(total))}',
-                  ),
-                ),
-                TextButton(onPressed: scan.stop, child: Text(text.scanStop)),
-              ],
-            ),
-          ] else if (stage == ScanStage.cancelled ||
-              stage == ScanStage.failed) ...<Widget>[
-            Text(
-              stage == ScanStage.failed ? text.scanFailed : text.scanStopped,
-            ),
-            FilledButton.tonal(
-              onPressed: scan.start,
-              child: Text(
-                stage == ScanStage.failed ? text.tryAgain : text.scanContinue,
-              ),
-            ),
-          ],
+          Text(
+            text.scanPicked(count, text.size(scan.pickedBytes)),
+            style: KitType.label,
+          ),
         ],
       ),
     );
   }
 }
 
-class _ShelfTile extends StatelessWidget {
-  const _ShelfTile(this.summary, {required this.onTap, super.key});
+class _OnlySomeNote extends StatelessWidget {
+  const _OnlySomeNote({required this.onAllowAll});
 
-  final ShelfSummary summary;
-  final VoidCallback onTap;
+  final VoidCallback onAllowAll;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    return ListTile(
-      onTap: onTap,
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: SizedBox.square(
-          dimension: 56,
-          child: summary.coverIds.isEmpty
-              ? null
-              : Thumbnail(summary.coverIds.first),
-        ),
+    final colors = KitColors.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: KitSpace.m),
+      padding: const EdgeInsets.all(KitSpace.m),
+      decoration: BoxDecoration(
+        color: colors.primarySoft,
+        borderRadius: KitShape.card,
       ),
-      title: Text(text.shelf(summary.shelf)),
-      subtitle: Text(
-        text.scanFound(
-          summary.count,
-          text.number(summary.count),
-          text.size(summary.bytes),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: KitSpace.s,
+        children: <Widget>[
+          Text(
+            text.scanSelectedNote,
+            style: KitType.body.copyWith(color: colors.onPrimarySoft),
+          ),
+          KitButton(
+            label: text.permissionAllowAll,
+            kind: KitButtonKind.secondary,
+            onPressed: onAllowAll,
+          ),
+        ],
       ),
-      trailing: proShelves.contains(summary.shelf) ? Text(text.proBadge) : null,
     );
   }
+}
+
+/// A shelf fades in and rises a little, once.
+class _Arrive extends StatelessWidget {
+  const _Arrive({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween<double>(begin: 0, end: 1),
+    duration: KitMotion.of(context, KitMotion.arrive),
+    curve: KitMotion.curve,
+    builder: (context, t, child) => Opacity(
+      opacity: t,
+      child: Transform.translate(
+        offset: Offset(0, KitSpace.m * (1 - t)),
+        child: child,
+      ),
+    ),
+    child: child,
+  );
 }
