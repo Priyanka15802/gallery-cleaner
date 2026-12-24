@@ -44,6 +44,8 @@ void main() {
     final back = await timed('bring back', () => later.restoreFromBin(ids));
     expect(back.changedIds, unorderedEquals(ids));
     expect((await later.binState()).count, 0);
+    // The scan puts copies back into their groups.
+    await _scan(later);
     expect(await _shown(later), containsAll(ids));
     expect(await later.thumbnail(ids.first), isNotNull);
 
