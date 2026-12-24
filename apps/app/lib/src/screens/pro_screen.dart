@@ -38,6 +38,8 @@ class _ProScreenState extends State<ProScreen> {
     if (!mounted) return;
     final text = AppText.of(context);
     final restoring = what == _Busy.restoring;
+    if (outcome == PurchaseOutcome.bought) KitTouch.done();
+    if (outcome == PurchaseOutcome.failed) KitTouch.failed();
     setState(() {
       _busy = null;
       _note = switch (outcome) {
@@ -76,7 +78,7 @@ class _ProScreenState extends State<ProScreen> {
         _note ?? (waiting || price != null ? null : text.proUnavailable);
     return PageBody(
       actions: <Widget>[
-        if (note != null) _Note(note),
+        if (note != null) KitArrive(child: _Note(note)),
         if (price != null)
           KitButton(
             label: text.proBuy(price),
