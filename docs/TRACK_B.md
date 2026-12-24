@@ -4,6 +4,8 @@ You own `apps/app`, `packages/ui_kit`, `store`, `brand`, and everything in the w
 
 Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must have" comes before everything else. You never wait for Track A: until task B8, every screen runs on `FakeEngine` and `FakeStore`.
 
+**The icon is chosen:** the washing line. The owner picked it on 25 December, and its files are in `brand/icons`. Use it everywhere.
+
 ## Must have
 
 - [x] **B0. App on the pretend engine** (Fri 25 Dec, night). The starting files of both repositories are uploaded from the owner's planning chat. `apps/app` starts with `--dart-define=ENGINE=fake`, which is also the default for now. Navigation, state, and text files in English and Hindi from the first screen. The name and app id come from `brand/brand.json`. Release builds must not ask for internet access. Sign the Android builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones.
@@ -37,7 +39,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 ## Finish
 
 - [ ] **B14. New Year fixes** (Sat 2 to Sun 3). The owner's notes from real New Year forwards come before everything else.
-- [ ] **B15. Last pass** (Sun 3). Final website, every word read once more in both languages, and an accessibility check of every screen.
+- [ ] **B15. Last pass** (Sun 3). Remove `public/preview/` from the website. Final website, every word read once more in both languages, and an accessibility check of every screen.
 
 ## Log
 
