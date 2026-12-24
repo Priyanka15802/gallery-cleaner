@@ -6,6 +6,8 @@ import 'package:contracts/contracts.dart';
 import 'package:meta/meta.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 
+import 'bin/bin.dart';
+import 'bin/phone_bin.dart';
 import 'gallery/gallery_reader.dart';
 import 'gallery/photo_access.dart';
 import 'guards/safety_messages.g.dart';
@@ -18,29 +20,35 @@ import 'scan/scan_store.dart';
 import 'scan/staged_scan.dart';
 
 /// The engine that works on the phone's own gallery.
-///
-/// A call that has not been built yet throws an [UnimplementedError] naming its
-/// task, so it can never be mistaken for an empty gallery or a finished job.
 class RealEngine implements EngineApi {
   RealEngine({
     @visibleForTesting PhoneApi? phone,
     @visibleForTesting ImageSource? images,
+    @visibleForTesting PhoneBin? bin,
     @visibleForTesting sqflite.DatabaseFactory? databases,
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
-  }) : this._(phone ?? PhoneApi(), images, databases, loadRules);
+  }) : this._(phone ?? PhoneApi(), images, bin, databases, loadRules);
 
   RealEngine._(
     this._phone,
     ImageSource? images,
+    PhoneBin? bin,
     this._databases,
     this._loadRules,
-  ) : _images = images ?? _PhoneImages(_phone);
+  ) : _images = images ?? _PhoneImages(_phone),
+      _phoneBin = bin ?? AndroidBin();
 
   final PhoneApi _phone;
   final ImageSource _images;
+  final PhoneBin _phoneBin;
   final sqflite.DatabaseFactory? _databases;
   final Future<RuleBook> Function() _loadRules;
   late final GalleryReader _gallery = GalleryReader(_phone);
+  late final Bin _bin = Bin(
+    phone: _phoneBin,
+    store: _store,
+    seesEverything: () async => await access() == PhotoAccess.full,
+  );
 
   Future<ScanStore>? _opened;
   StagedScan? _scan;
@@ -120,6 +128,8 @@ class RealEngine implements EngineApi {
       );
       return;
     }
+    // Images may have come back from the bin in another app.
+    await _bin.settle();
     yield* scan.run(await _store(), fresh: fresh);
   }
 
@@ -156,16 +166,16 @@ class RealEngine implements EngineApi {
   }
 
   @override
-  Future<BinResult> moveToBin(List<String> ids) async => _notBuilt('A9');
+  Future<BinResult> moveToBin(List<String> ids) => _bin.moveIn(ids);
 
   @override
-  Future<BinResult> restoreFromBin(List<String> ids) async => _notBuilt('A9');
+  Future<BinResult> restoreFromBin(List<String> ids) => _bin.bringBack(ids);
 
   @override
-  Future<BinState> binState() async => _notBuilt('A9');
+  Future<BinState> binState() => _bin.state();
 
   @override
-  Future<BinResult> emptyBin() async => _notBuilt('A9');
+  Future<BinResult> emptyBin() => _bin.empty();
 
   @override
   Future<void> keep(List<String> ids) async => (await _store()).keep(ids);
@@ -192,9 +202,6 @@ class RealEngine implements EngineApi {
       },
     );
   }
-
-  static Never _notBuilt(String task) =>
-      throw UnimplementedError('Not built yet. It arrives with task $task.');
 }
 
 /// Opens images through the bridge.
