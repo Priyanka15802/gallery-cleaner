@@ -36,6 +36,11 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Draw the test gallery, so that the guards are tested on it
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/make_gallery.py
       - run: bash tool/each_package.sh
 
   android:
