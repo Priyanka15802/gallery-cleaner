@@ -6,7 +6,6 @@ import 'dart:io';
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:engine/src/iphone/iphone_messages.g.dart';
-import 'package:engine/src/messages.g.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +26,6 @@ class IphoneRunPage extends StatefulWidget {
 class _IphoneRunPageState extends State<IphoneRunPage> {
   static const MethodChannel _lab = MethodChannel('lab');
 
-  final PhoneApi _phone = PhoneApi();
   final IphoneApi _photos = IphoneApi();
   final RealEngine _engine = RealEngine();
   final Stopwatch _clock = Stopwatch()..start();
@@ -39,13 +37,20 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _run().catchError((Object e, StackTrace s) => _say('failed $e $s'));
   }
 
+  /// A folder on the computer, which the simulator can write to. Null when the
+  /// UI test has started us.
+  static final String? _out = Platform.environment['LAB_OUT'];
+
   void _say(String text) {
-    // ignore: avoid_print
-    print('LAB_RUN $text');
+    if (_out != null) {
+      File('$_out/${IphoneRunPage.part}.txt')
+          .writeAsStringSync('$text\n', mode: FileMode.append);
+    }
     if (mounted) setState(() => _status = text);
   }
 
   Future<void> _run() async {
+    _say('started');
     _say('${await _engine.describePhone()}, ${(await _engine.access()).name}');
     switch (IphoneRunPage.part) {
       case 'prepare':
@@ -67,11 +72,8 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
 
   /// Puts back the dates and the album that the drawn files stand for.
   Future<void> _prepare() async {
-    // The simulator sees the computer's own files.
     final labels = <String, List<Map<String, Object?>>>{};
-    final all = jsonDecode(
-      File(Platform.environment['LAB_LABELS']!).readAsStringSync(),
-    );
+    final all = jsonDecode(File('$_out/labels.json').readAsStringSync());
     for (final label in (all as List<Object?>).cast<Map<String, Object?>>()) {
       labels.putIfAbsent(label['sha256']! as String, () => []).add(label);
     }
@@ -79,6 +81,7 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     final albums = <String, List<String>>{};
     final pathOf = <String, Object?>{};
     final ids = await _photos.imageIds(null);
+    _say('${ids.length} images are listed');
     for (final id in ids) {
       final key = await _photos.contentKey(id);
       final label = labels[_hex(key!)]?.removeLast();
@@ -213,7 +216,7 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
   }
 
   Future<void> _save(String name, String text) async =>
-      File('${await _phone.privateFolder()}/$name').writeAsString(text);
+      File('$_out/$name').writeAsString(text);
 
   static String _hex(Uint8List bytes) =>
       bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
