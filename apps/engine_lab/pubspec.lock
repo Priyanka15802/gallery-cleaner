@@ -221,6 +221,7 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.8"
+<<<<<<< HEAD
   process:
     dependency: transitive
     description:
@@ -229,6 +230,8 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.0.6"
+=======
+>>>>>>> origin/main
   sky_engine:
     dependency: transitive
     description: flutter
@@ -306,6 +309,7 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+<<<<<<< HEAD
   sync_http:
     dependency: transitive
     description:
@@ -314,6 +318,8 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.3.2"
+=======
+>>>>>>> origin/main
   synchronized:
     dependency: transitive
     description:

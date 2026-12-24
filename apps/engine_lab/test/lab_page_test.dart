@@ -59,10 +59,19 @@ void main() {
     );
   });
 
+<<<<<<< HEAD
   testWidgets('a call that fails says so, with its time', (tester) async {
     await open(tester, real: _Broken());
     await press(tester, 'binState');
     expect(find.textContaining('The phone did not answer'), findsOneWidget);
+=======
+  testWidgets('a call that is not built says which task brings it', (
+    tester,
+  ) async {
+    await open(tester);
+    await press(tester, 'binState');
+    expect(find.textContaining('arrives with task A9'), findsOneWidget);
+>>>>>>> origin/main
     expect(
       find.textContaining(RegExp(r'^binState, [\d.]+ ms$')),
       findsOneWidget,

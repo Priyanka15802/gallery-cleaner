@@ -24,14 +24,21 @@ class RealEngine implements EngineApi {
   RealEngine({
     @visibleForTesting PhoneApi? phone,
     @visibleForTesting ImageSource? images,
+<<<<<<< HEAD
     @visibleForTesting PhoneBin? bin,
     @visibleForTesting sqflite.DatabaseFactory? databases,
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
   }) : this._(phone ?? PhoneApi(), images, bin, databases, loadRules);
+=======
+    @visibleForTesting sqflite.DatabaseFactory? databases,
+    @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
+  }) : this._(phone ?? PhoneApi(), images, databases, loadRules);
+>>>>>>> origin/main
 
   RealEngine._(
     this._phone,
     ImageSource? images,
+<<<<<<< HEAD
     PhoneBin? bin,
     this._databases,
     this._loadRules,
@@ -41,6 +48,14 @@ class RealEngine implements EngineApi {
   final PhoneApi _phone;
   final ImageSource _images;
   final PhoneBin _phoneBin;
+=======
+    this._databases,
+    this._loadRules,
+  ) : _images = images ?? _PhoneImages(_phone);
+
+  final PhoneApi _phone;
+  final ImageSource _images;
+>>>>>>> origin/main
   final sqflite.DatabaseFactory? _databases;
   final Future<RuleBook> Function() _loadRules;
   late final GalleryReader _gallery = GalleryReader(_phone);
@@ -48,6 +63,35 @@ class RealEngine implements EngineApi {
     phone: _phoneBin,
     store: _store,
     seesEverything: () async => await access() == PhotoAccess.full,
+  );
+
+  Future<ScanStore>? _opened;
+  StagedScan? _scan;
+
+  sqflite.DatabaseFactory get _factory => _databases ?? sqflite.databaseFactory;
+
+  Future<String> _databasePath() async =>
+      '${await _phone.privateFolder()}/scan.db';
+
+  Future<ScanStore> _store() {
+    final opened = _opened;
+    if (opened != null) return opened;
+    final opening = _open();
+    _opened = opening;
+    // Let the next call try again.
+    opening.then<void>(
+      (_) {},
+      onError: (_) {
+        if (identical(_opened, opening)) _opened = null;
+      },
+    );
+    return opening;
+  }
+
+  Future<ScanStore> _open() async => ScanStore.open(
+    _factory,
+    await _databasePath(),
+    DecisionRules(await _loadRules()),
   );
 
   Future<ScanStore>? _opened;
@@ -153,8 +197,11 @@ class RealEngine implements EngineApi {
       );
       return;
     }
+<<<<<<< HEAD
     // Images may have come back from the bin in another app.
     await _bin.settle();
+=======
+>>>>>>> origin/main
     yield* scan.run(await _store(), fresh: fresh);
   }
 
@@ -227,6 +274,36 @@ class RealEngine implements EngineApi {
       },
     );
   }
+<<<<<<< HEAD
+}
+
+/// Opens images through the bridge.
+final class _PhoneImages implements ImageSource {
+  _PhoneImages(this._phone);
+
+  final PhoneApi _phone;
+  final SafetyReader _safety = SafetyReader();
+
+  static String _address(String id) =>
+      'content://media/external/images/media/$id';
+
+  @override
+  Future<String?> contentKey(String id) async {
+    final key = await _phone.contentKey(int.parse(id));
+    return key == null ? null : base64Encode(key);
+  }
+
+  @override
+  Future<SafetyRow?> look(String id) => _safety.read(_address(id));
+
+  @override
+  Future<String?> words(String id) =>
+      throw UnimplementedError('Not built yet. It arrives with task A4.');
+=======
+
+  static Never _notBuilt(String task) =>
+      throw UnimplementedError('Not built yet. It arrives with task $task.');
+>>>>>>> origin/main
 }
 
 /// Opens images through the bridge.

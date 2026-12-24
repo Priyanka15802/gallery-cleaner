@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../state/review_controller.dart';
+import '../widgets/large_view.dart';
 import '../widgets/thumbnail.dart';
 import '../words.dart';
 
@@ -24,6 +26,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
     AppScope.of(context).engine,
     widget.shelf,
   );
+
+  /// From the first press until everything is decided.
+  bool _asking = false;
+
+  /// The phone is at work.
   bool _moving = false;
 
   @override
@@ -39,17 +46,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Future<void> _move() async {
-    if (_moving) return;
-    setState(() => _moving = true);
+    if (_asking) return;
+    _asking = true;
     try {
       await _moveTicked();
     } finally {
+      _asking = false;
       if (mounted) setState(() => _moving = false);
     }
   }
 
   Future<void> _moveTicked() async {
     final scope = AppScope.of(context);
+    final text = AppText.of(context);
     final navigator = Navigator.of(context);
     if (proShelves.contains(widget.shelf) &&
         await scope.store.status().first != ProStatus.pro) {
@@ -58,267 +67,335 @@ class _ReviewScreenState extends State<ReviewScreen> {
     }
     if (!mounted) return;
     final ids = _review.tickedIds;
-    final yes = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) =>
-          _ConfirmSheet(count: ids.length, bytes: _review.tickedBytes),
+    final yes = await showKitSheet<bool>(
+      context,
+      title: text.confirmTitle(ids.length, text.number(ids.length)),
+      message: text.confirmBody(ids.length),
+      child: Text(
+        text.confirmSize(text.size(_review.tickedBytes)),
+        style: KitType.label,
+      ),
+      actions: (context) => <Widget>[
+        KitButton(
+          label: text.reviewMove,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+        KitButton(
+          label: text.cancel,
+          kind: KitButtonKind.quiet,
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+      ],
     );
     if (yes != true || !mounted) return;
-    final result = await scope.engine.moveToBin(ids);
-    scope.binLog.moved(result.changedIds);
+    setState(() => _moving = true);
+    final BinResult result;
+    try {
+      result = await scope.engine.moveToBin(ids);
+    } on Exception {
+      _say(text.someFailed(ids.length, text.number(ids.length)));
+      return;
+    }
+    // First of all, so that they can be brought back whatever happens next.
+    await scope.binLog.moved(result.changedIds);
     if (!mounted) return;
     if (result.changedIds.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppText.of(context).moveCancelled)),
+      final failed = result.failedIds.length;
+      _say(
+        result.cancelledByPerson || failed == 0
+            ? text.moveCancelled
+            : text.someFailed(failed, text.number(failed)),
       );
       return;
     }
     unawaited(navigator.pushReplacementNamed(Routes.done, arguments: result));
   }
 
-  Future<void> _enlarge(Finding finding) =>
-      showDialog<void>(context: context, builder: (_) => _LargeView(finding));
+  void _say(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _enlarge(Finding finding) => unawaited(
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => LargeView(finding, review: _review),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final note = text.shelfNote(widget.shelf);
     return Scaffold(
-      appBar: AppBar(title: Text(text.shelf(widget.shelf))),
-      body: ListenableBuilder(
-        listenable: _review,
-        builder: (context, _) {
-          final items = _review.items;
-          return CustomScrollView(
-            slivers: <Widget>[
-              if (note != null)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Text(note),
-                  ),
-                ),
-              if (items.isEmpty && !_review.isLoading)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(text.reviewEmpty),
-                  ),
-                ),
-              SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 140,
-                  mainAxisSpacing: 2,
-                  crossAxisSpacing: 2,
-                ),
-                itemCount: items.length,
-                itemBuilder: (context, i) {
-                  final id = items[i].item.id;
-                  return _ReviewTile(
-                    items[i],
-                    key: ValueKey<String>(id),
-                    ticked: _review.canPick ? _review.isTicked(id) : null,
-                    onTap: _review.canPick
-                        ? () => _review.toggle(id)
-                        : () => _enlarge(items[i]),
-                    onHold: () => _enlarge(items[i]),
-                  );
-                },
-              ),
-            ],
-          );
-        },
+      appBar: AppBar(
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text.shelf(widget.shelf)),
+        ),
       ),
-      bottomNavigationBar: !_review.canPick
-          ? null
-          : ListenableBuilder(
-              listenable: _review,
-              builder: (context, _) => SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    spacing: 16,
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          '${text.reviewPicked(_review.tickedCount, text.number(_review.tickedCount))}\n'
-                          '${text.size(_review.tickedBytes)}',
+      body: SafeArea(
+        top: false,
+        bottom: !_review.canPick,
+        child: ListenableBuilder(
+          listenable: _review,
+          builder: (context, _) => CustomScrollView(
+            slivers: <Widget>[
+              SliverToBoxAdapter(child: _Top(_review)),
+              for (final group in _review.groups) ...<Widget>[
+                if (_review.canPick)
+                  SliverToBoxAdapter(child: _GroupHead(group, review: _review)),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: KitSpace.xs),
+                  sliver: SliverGrid.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 140,
+                          mainAxisSpacing: KitSpace.xs,
+                          crossAxisSpacing: KitSpace.xs,
                         ),
-                      ),
-                      Flexible(
-                        child: FilledButton(
-                          onPressed:
-                              _review.isLoading ||
-                                  _review.tickedCount == 0 ||
-                                  _moving
-                              ? null
-                              : _move,
-                          child: Text(text.reviewMove),
-                        ),
-                      ),
-                    ],
+                    itemCount: group.items.length,
+                    itemBuilder: (context, i) => _ReviewTile(
+                      group.items[i],
+                      key: ValueKey<String>(group.items[i].item.id),
+                      review: _review,
+                      onEnlarge: _enlarge,
+                    ),
                   ),
                 ),
-              ),
-            ),
+              ],
+              const SliverToBoxAdapter(child: SizedBox(height: KitSpace.l)),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: _review.canPick
+          ? _MoveBar(_review, moving: _moving, onMove: _move)
+          : null,
     );
   }
 }
 
-String _date(BuildContext context, Finding finding) => AppText.of(context)
-    .imageFrom(
-      MaterialLocalizations.of(context).formatMediumDate(finding.item.addedAt),
+/// What this shelf is about and how to use it, or why it is empty.
+class _Top extends StatelessWidget {
+  const _Top(this.review);
+
+  final ReviewController review;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final note = text.shelfNote(review.shelf);
+    final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        KitSpace.screen,
+        0,
+        KitSpace.screen,
+        KitSpace.m,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: KitSpace.s,
+        children: <Widget>[
+          if (note != null) Text(note, style: KitType.label),
+          if (review.hasFailed) ...<Widget>[
+            Text(text.scanFailed, style: KitType.body),
+            KitButton(label: text.tryAgain, onPressed: review.load),
+          ] else if (!review.isEmpty)
+            Text(
+              review.canPick ? text.reviewHint : text.reviewHintProtected,
+              style: muted,
+            )
+          else if (!review.isLoading)
+            Text(text.reviewEmpty, style: KitType.body),
+        ],
+      ),
     );
+  }
+}
+
+/// The festival's name, where there is one, and one button for all its ticks.
+class _GroupHead extends StatelessWidget {
+  const _GroupHead(this.group, {required this.review});
+
+  final ReviewGroup group;
+  final ReviewController review;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final count = group.items.length;
+    final bytes = group.items.fold(0, (sum, f) => sum + f.item.bytes);
+    final named = review.shelf == Shelf.festivals;
+    return ListenableBuilder(
+      listenable: review.ticks,
+      builder: (context, _) {
+        final hasTicks = review.hasTicks(group);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            KitSpace.screen,
+            KitSpace.s,
+            KitSpace.xs,
+            KitSpace.s,
+          ),
+          child: OverflowBar(
+            alignment: named
+                ? MainAxisAlignment.spaceBetween
+                : MainAxisAlignment.end,
+            overflowAlignment: OverflowBarAlignment.start,
+            children: <Widget>[
+              if (named)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        text.festival(group.festivalKey),
+                        style: KitType.heading,
+                      ),
+                    ),
+                    Text(
+                      text.scanFound(
+                        count,
+                        text.number(count),
+                        text.size(bytes),
+                      ),
+                      style: KitType.small.copyWith(
+                        color: KitColors.of(context).textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              if (hasTicks || review.hasPicks(group))
+                KitButton(
+                  label: hasTicks ? text.reviewUntickAll : text.reviewTickPicks,
+                  kind: KitButtonKind.quiet,
+                  wide: false,
+                  onPressed: () => hasTicks
+                      ? review.untickAll(group)
+                      : review.tickPicks(group),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
 
 class _ReviewTile extends StatelessWidget {
   const _ReviewTile(
     this.finding, {
-    required this.ticked,
-    required this.onTap,
-    required this.onHold,
+    required this.review,
+    required this.onEnlarge,
     super.key,
   });
 
   final Finding finding;
-
-  /// Null when this shelf offers no ticks.
-  final bool? ticked;
-  final VoidCallback onTap;
-  final VoidCallback onHold;
-
-  @override
-  Widget build(BuildContext context) {
-    final colours = Theme.of(context).colorScheme;
-    return Semantics(
-      label: _date(context, finding),
-      checked: ticked,
-      button: ticked == null,
-      child: GestureDetector(
-        onTap: onTap,
-        onLongPress: onHold,
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            Thumbnail(finding.item.id),
-            if (ticked != null)
-              Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: Container(
-                  margin: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: ticked! ? colours.primary : colours.surface,
-                    border: Border.all(color: colours.outline),
-                  ),
-                  child: Icon(
-                    Icons.check,
-                    size: 20,
-                    color: ticked! ? colours.onPrimary : Colors.transparent,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LargeView extends StatelessWidget {
-  const _LargeView(this.finding);
-
-  final Finding finding;
+  final ReviewController review;
+  final ValueChanged<Finding> onEnlarge;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final lines = <String>[
-      ...finding.guards.map(text.guard),
-      ...finding.reasons.map(text.reason),
-    ];
-    return Dialog(
-      clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            AspectRatio(
-              aspectRatio: finding.item.width / finding.item.height,
-              child: Semantics(
-                image: true,
-                label: _date(context, finding),
-                child: Thumbnail(
-                  finding.item.id,
-                  size: 1024,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
+    final id = finding.item.id;
+    final stays = finding.guards.isNotEmpty || finding.isBestCopy;
+    final label = <String>[
+      text.imageFrom(text.date(finding.item.addedAt)),
+      if (finding.isBestCopy) text.whyBestCopy,
+      for (final guard in finding.guards) text.guard(guard),
+    ].join('. ');
+    final picture = Thumbnail(id);
+    final tile = ListenableBuilder(
+      listenable: review.ticks,
+      builder: (context, _) => ImageTile(
+        image: picture,
+        ticked: review.isTicked(id),
+        semanticLabel: label,
+        badge: stays
+            ? Icons.shield_outlined
+            : finding.item.isVideo
+            ? Icons.play_arrow_rounded
+            : null,
+        onTap: review.canPick ? () => review.toggle(id) : null,
+        onHold: () => onEnlarge(finding),
+      ),
+    );
+    if (review.canPick) return tile;
+    // Nothing to tick here, so a tap does what a hold does.
+    return GestureDetector(
+      onTap: () => onEnlarge(finding),
+      excludeFromSemantics: true,
+      child: tile,
+    );
+  }
+}
+
+/// How many are ticked, how large they are, and the one button.
+class _MoveBar extends StatelessWidget {
+  const _MoveBar(this.review, {required this.moving, required this.onMove});
+
+  final ReviewController review;
+  final bool moving;
+  final VoidCallback onMove;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final colors = KitColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.outlineSoft)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: KitSpace.screen,
+            vertical: KitSpace.s,
+          ),
+          child: ListenableBuilder(
+            listenable: Listenable.merge(<Listenable>[review, review.ticks]),
+            builder: (context, _) {
+              final count = review.tickedCount;
+              return OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: KitSpace.m,
+                overflowSpacing: KitSpace.s,
                 children: <Widget>[
-                  Text(
-                    text.whyHere,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  for (final line in lines) Text(line),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(
-                        MaterialLocalizations.of(context).closeButtonLabel,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        text.reviewPicked(count, text.number(count)),
+                        style: KitType.label,
                       ),
-                    ),
+                      if (count > 0)
+                        Text(
+                          text.size(review.tickedBytes),
+                          style: KitType.small.copyWith(
+                            color: colors.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                  KitButton(
+                    label: text.reviewMove,
+                    wide: false,
+                    busy: moving,
+                    onPressed: review.isLoading || count == 0 ? null : onMove,
                   ),
                 ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ConfirmSheet extends StatelessWidget {
-  const _ConfirmSheet({required this.count, required this.bytes});
-
-  final int count;
-  final int bytes;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppText.of(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: <Widget>[
-            Text(
-              text.confirmTitle(count, text.number(count)),
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            Text(text.confirmBody(count)),
-            Text(text.confirmSize(text.size(bytes))),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(text.reviewMove),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(text.cancel),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );

@@ -8,18 +8,23 @@ import 'brand.g.dart';
 import 'routes.dart';
 import 'state/app_settings.dart';
 import 'state/bin_log.dart';
+import 'state/phone_notes.dart';
 import 'state/scan_controller.dart';
 
 class GalleryApp extends StatefulWidget {
   const GalleryApp({
     required this.engine,
     required this.store,
+    this.notes,
     this.locale,
     super.key,
   });
 
   final EngineApi engine;
   final StoreApi store;
+
+  /// What the app remembers between starts. Null: only until it closes.
+  final PhoneNotes? notes;
 
   /// Only the first language. The person can change it afterwards.
   final Locale? locale;
@@ -31,7 +36,8 @@ class GalleryApp extends StatefulWidget {
 class _GalleryAppState extends State<GalleryApp> {
   late final AppSettings _settings = AppSettings()..locale = widget.locale;
   late final ScanController _scan = ScanController(widget.engine);
-  final BinLog _binLog = BinLog();
+  late final PhoneNotes _notes = widget.notes ?? MemoryNotes();
+  late final BinLog _binLog = BinLog(_notes);
 
   @override
   void dispose() {
@@ -44,6 +50,7 @@ class _GalleryAppState extends State<GalleryApp> {
   Widget build(BuildContext context) => AppScope(
     engine: widget.engine,
     store: widget.store,
+    notes: _notes,
     settings: _settings,
     scan: _scan,
     binLog: _binLog,

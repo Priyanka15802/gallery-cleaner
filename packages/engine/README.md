@@ -47,6 +47,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - A photo from the camera folder is never opened. It is always kept safe.
 
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
+<<<<<<< HEAD
 
 ## The bin
 
@@ -59,3 +60,5 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - When the best copy goes to the bin, the other copies stop being suggested as copies until the next scan.
 
 `tool/bin_on_emulator.sh` tries all of it on a real Android, every night and when this part changes. It runs the tests in `apps/engine_lab/integration_test` and presses the buttons in Android's own questions.
+=======
+>>>>>>> origin/main
