@@ -25,6 +25,7 @@ void main() {
         (c.onPrimarySoft, c.primarySoft),
         (c.onAccent, c.accent),
         (c.onError, c.error),
+        (c.background, c.text),
       ]) {
         expect(contrast(ink, fill), greaterThanOrEqualTo(4.5));
       }

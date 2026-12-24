@@ -93,6 +93,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     try {
       result = await scope.engine.moveToBin(ids);
     } on Exception {
+      KitTouch.failed();
       _say(text.someFailed(ids.length, text.number(ids.length)));
       return;
     }
@@ -101,13 +102,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
     if (!mounted) return;
     if (result.changedIds.isEmpty) {
       final failed = result.failedIds.length;
-      _say(
-        result.cancelledByPerson || failed == 0
-            ? text.moveCancelled
-            : text.someFailed(failed, text.number(failed)),
-      );
+      if (result.cancelledByPerson || failed == 0) {
+        _say(text.moveCancelled);
+      } else {
+        KitTouch.failed();
+        _say(text.someFailed(failed, text.number(failed)));
+      }
       return;
     }
+    KitTouch.done();
     unawaited(navigator.pushReplacementNamed(Routes.done, arguments: result));
   }
 
@@ -209,7 +212,14 @@ class _Top extends StatelessWidget {
               child: Text(text.shelf(review.shelf), style: KitType.heading),
             ),
           if (note != null) Text(note, style: KitType.label),
-          if (review.hasFailed) ...<Widget>[
+          if (review.hasFailed && review.isEmpty)
+            CalmNote(
+              icon: Icons.refresh_rounded,
+              title: text.scanFailed,
+              message: text.calmNothingChanged,
+              action: KitButton(label: text.tryAgain, onPressed: review.load),
+            )
+          else if (review.hasFailed) ...<Widget>[
             Semantics(
               liveRegion: true,
               child: Text(text.scanFailed, style: KitType.body),
@@ -221,7 +231,15 @@ class _Top extends StatelessWidget {
               style: muted,
             )
           else if (!review.isLoading)
-            Text(text.reviewEmpty, style: KitType.body),
+            CalmNote(
+              icon: Icons.photo_library_outlined,
+              title: text.reviewEmpty,
+              action: KitButton(
+                label: text.backToShelves,
+                kind: KitButtonKind.secondary,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
         ],
       ),
     );

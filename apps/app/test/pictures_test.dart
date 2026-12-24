@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/visit.dart';
 
 /// Pictures of the main screens, in both languages, at normal and double text
-/// size. When a screen was changed on purpose, draw them again and look at
+/// size, and once in dark. When a screen was changed on purpose, draw them again and look at
 /// them:
 ///
 ///     flutter test --update-goldens test/pictures_test.dart
@@ -21,6 +21,9 @@ const Set<String> _pictured = <String>{
   'welcome',
   'permission',
   'scan',
+  'scan_failed',
+  'nothing_found',
+  'nothing_in_some',
   'shelves',
   'review',
   'large_view',
@@ -35,22 +38,31 @@ const Set<String> _pictured = <String>{
 void main() {
   setUpAll(loadFonts);
 
-  for (final locale in const <Locale>[Locale('en'), Locale('hi')]) {
-    for (final scale in const <double>[1, 2]) {
-      final look = Look(locale: locale, textScale: scale);
-      testWidgets('pictures: $look', (tester) async {
-        final usual = goldenFileComparator as LocalFileComparator;
-        goldenFileComparator = _Eye(usual.basedir);
-        addTearDown(() => goldenFileComparator = usual);
-        await visitScreens(tester, look, (name) async {
-          if (!_pictured.contains(name)) return;
-          final file =
-              'pictures/${name}_${locale.languageCode}_${scale.toInt()}x.png';
-          final picture = await _picture(tester);
-          await expectLater(picture, matchesGoldenFile(file));
-        });
+  for (final look in const <Look>[
+    Look(locale: Locale('en')),
+    Look(locale: Locale('en'), textScale: 2),
+    Look(locale: Locale('hi')),
+    Look(locale: Locale('hi'), textScale: 2),
+    Look(locale: Locale('en'), brightness: Brightness.dark),
+  ]) {
+    testWidgets('pictures: $look', (tester) async {
+      final usual = goldenFileComparator as LocalFileComparator;
+      goldenFileComparator = _Eye(usual.basedir);
+      addTearDown(() => goldenFileComparator = usual);
+      final kind = <String>[
+        look.locale.languageCode,
+        '${look.textScale.toInt()}x',
+        if (look.brightness == Brightness.dark) 'dark',
+      ].join('_');
+      await visitScreens(tester, look, (name) async {
+        if (!_pictured.contains(name)) return;
+        final picture = await _picture(tester);
+        await expectLater(
+          picture,
+          matchesGoldenFile('pictures/${name}_$kind.png'),
+        );
       });
-    }
+    });
   }
 }
 
@@ -81,6 +93,8 @@ Future<ui.Image> _picture(WidgetTester tester) async {
     }
   });
   await tester.pump();
+  // Pictures fade in. A scan still at work never settles, so only a moment.
+  await tester.pump(const Duration(milliseconds: 200));
   final image = await tester.runAsync(page.toImage);
   if (names.isEmpty) return image!;
   final recorder = ui.PictureRecorder();
