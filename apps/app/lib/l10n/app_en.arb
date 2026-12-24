@@ -1,0 +1,202 @@
+{
+  "@@locale": "en",
+  "otherLanguage": "हिन्दी",
+  "welcomeLine": "Your gallery is full of forwards. Let's clear them out.",
+  "welcomeButton": "Start",
+  "permissionTitle": "Let the app see your photos",
+  "permissionWhy": "To find forwards, this app has to see your photos. Nothing leaves your phone.",
+  "permissionNoInternet": "It does not even have permission to use the internet.",
+  "permissionButton": "Continue",
+  "permissionDenied": "Without your permission, the app cannot look for forwards.",
+  "permissionBlocked": "Your phone will not ask again. Please allow photos for this app in your phone's settings, then come back here.",
+  "permissionOpenSettings": "Open phone settings",
+  "shelvesTitle": "Your forwards",
+  "scanLooking": "Looking through your photos",
+  "scanProgress": "{done} of {total}",
+  "@scanProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "scanStop": "Stop",
+  "scanStopped": "You stopped the search. What it found so far is below.",
+  "scanFailed": "The app could not look through your photos.",
+  "scanContinue": "Continue",
+  "scanFound": "{count, plural, =1{1 image} other{{number} images}}, {size}",
+  "@scanFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "scanFoundNote": "Picked for you to check",
+  "nothingFound": "No forwards found. Your gallery is clean.",
+  "shelfGoodMorning": "Good morning and good night",
+  "shelfCopies": "Exact copies",
+  "shelfFestivals": "Festivals",
+  "shelfBirthdays": "Birthdays and anniversaries",
+  "shelfQuotes": "Quotes and shayari",
+  "shelfDevotional": "Devotional",
+  "shelfNotSure": "Take a look",
+  "shelfProtected": "Kept safe",
+  "proBadge": "Pro",
+  "devotionalNote": "We never tick these for you.",
+  "notSureNote": "We are not sure about these, so nothing is ticked.",
+  "protectedNote": "These look important, so we leave them alone.",
+  "copiesNote": "The best copy of each image stays.",
+  "reviewPicked": "{count, plural, =0{Nothing ticked} =1{1 image ticked} other{{number} images ticked}}",
+  "@reviewPicked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMove": "Move to bin",
+  "reviewEmpty": "Nothing left on this shelf.",
+  "imageFrom": "Image from {date}",
+  "@imageFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "imageGone": "This image is no longer on your phone.",
+  "whyHere": "Why is this here?",
+  "reasonReceivedOnChat": "It came in a chat app.",
+  "reasonGreetingText": "It has a good morning or good night message.",
+  "reasonFestivalText": "It has a festival greeting.",
+  "reasonBirthdayText": "It has a birthday or anniversary message.",
+  "reasonQuoteText": "It has a quote or shayari.",
+  "reasonDevotionalText": "It has devotional words.",
+  "reasonSameImageAgain": "The same image is on your phone more than once.",
+  "reasonDesignedCard": "It looks like a designed card, not a photo.",
+  "reasonNoCameraDetails": "It has no camera details.",
+  "guardTakenWithCamera": "You took it with your phone's camera.",
+  "guardFavourite": "It is one of your favourites.",
+  "guardFaceInPhoto": "It is a real photo with a face.",
+  "guardDocument": "It looks like a document.",
+  "guardBill": "It looks like a bill or receipt.",
+  "guardTicket": "It looks like a ticket.",
+  "guardMedical": "It looks like a medical paper.",
+  "guardKeptByUser": "You chose to keep it.",
+  "confirmTitle": "{count, plural, =1{Move 1 image to the bin?} other{Move {number} images to the bin?}}",
+  "@confirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmBody": "{count, plural, =1{You can bring it back for 30 days.} other{You can bring them back for 30 days.}}",
+  "@confirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmSize": "Size: {size}",
+  "@confirmSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "moveCancelled": "Nothing was moved.",
+  "someFailed": "{count, plural, =1{1 image could not be moved.} other{{number} images could not be moved.}}",
+  "@someFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "doneTitle": "Done",
+  "binHolds": "{count, plural, =1{1 image is in the bin. Empty it to free {size}.} other{{number} images are in the bin. Empty it to free {size}.}}",
+  "@binHolds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "binEmptyNow": "Free the space now",
+  "binFreed": "The bin is empty. {size} is free.",
+  "@binFreed": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "binStepsEmpty": "To free the space now, open Photos, go to Recently Deleted, tap Select, then delete the images.",
+  "binStepsRestore": "To bring images back, open Photos, go to Recently Deleted, tap Select, then recover them.",
+  "backToShelves": "Back to your forwards",
+  "binTitle": "Bin",
+  "binNothing": "We have nothing in the bin.",
+  "binRestoreAll": "Bring all back",
+  "binRestored": "{count, plural, =1{1 image is back in your gallery.} other{{number} images are back in your gallery.}}",
+  "@binRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "proTitle": "Pro",
+  "proWhat": "Clear these shelves too:",
+  "proOnce": "One payment. No subscription, no adverts.",
+  "proBuy": "Get Pro for {price}",
+  "@proBuy": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proRestore": "Restore purchase",
+  "proOwned": "You have Pro. Thank you.",
+  "proPending": "Your payment is not finished yet. Pro opens when it is.",
+  "proNotFound": "No earlier purchase was found.",
+  "proFailed": "The payment did not go through.",
+  "proUnavailable": "The store cannot be reached right now.",
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsPhoneLanguage": "Same as the phone",
+  "settingsLicences": "Open-source licences",
+  "tryAgain": "Try again"
+}
