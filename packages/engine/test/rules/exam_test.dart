@@ -81,6 +81,14 @@ void main() {
     expect(wrong.length / ticked.length, lessThan(0.05));
   });
 
+  test('an album that only a gallery app knows is still out of reach', () {
+    // Android names the WhatsApp folder and nothing else for E347. If this
+    // fails, the gap is closed: take E347 out of the list below.
+    final kept = rows.singleWhere((r) => r['id'] == 'E347');
+    expect(_isInOwnAlbum(kept), isFalse);
+    expect(ticks(kept), isTrue);
+  });
+
   test('nothing is ticked that must not be', () {
     const outOfReach = <String>{
       'E347', // kept in a gallery app's own album, which Android does not show us
@@ -118,7 +126,8 @@ ImageFacts _facts(_Row row, Set<String> copied) {
     safety: SafetyFacts(
       guards: <Guard>[
         if (clues.contains('marked as favourite')) Guard.favourite,
-        if (clues.contains('tapped Keep in this app')) Guard.keptByUser,
+        if (clues.contains('tapped Keep in this app') || _isInOwnAlbum(row))
+          Guard.keptByUser,
       ],
       hasCameraDetails: RegExp('(?<!no )camera details from').hasMatch(clues),
       faces: <FaceBox>[
@@ -142,6 +151,15 @@ MediaSource _source(_Row row) {
         : MediaSource.other;
   }
   return mediaSourceOf(folder: '$folder/', name: row['file_name']!);
+}
+
+/// As the galleries say it. "Recents" is not an album.
+bool _isInOwnAlbum(_Row row) {
+  final folder = row['folder']!;
+  final album = RegExp(r'^iPhone Photos, (.+) album$').firstMatch(folder);
+  return album == null
+      ? isInOwnFolder(folder: '$folder/', name: row['file_name']!)
+      : isOwnAlbum(album[1]!);
 }
 
 /// Clues about a picture in which the phone would find a large face.

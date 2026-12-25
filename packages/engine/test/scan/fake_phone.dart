@@ -25,6 +25,7 @@ class FakeImage {
   FakeImage({
     this.words = '',
     this.folder = whatsapp,
+    this.name,
     this.content,
     this.bytes = 100000,
     this.camera,
@@ -35,7 +36,10 @@ class FakeImage {
     DateTime? addedAt,
   }) : addedAt = addedAt ?? DateTime(2026, 6, 10, 8);
 
-  final String folder;
+  String folder;
+
+  /// Null for a name that says nothing.
+  final String? name;
 
   /// Null when it cannot be opened.
   String? words;
@@ -122,7 +126,7 @@ class FakePhone extends PhoneApi {
         GalleryRow(
           id: id,
           folder: images[id]!.folder,
-          name: 'image-$id.jpg',
+          name: images[id]!.name ?? 'image-$id.jpg',
           bytes: images[id]!.bytes,
           width: images[id]!.width,
           height: images[id]!.width,

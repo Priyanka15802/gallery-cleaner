@@ -10,6 +10,7 @@ export 'src/image_tile.dart';
 export 'src/licences.dart';
 export 'src/line_icon.dart';
 export 'src/measures.dart';
+export 'src/page_width.dart';
 export 'src/progress.dart';
 export 'src/sheet.dart';
 export 'src/shelf_tile.dart';

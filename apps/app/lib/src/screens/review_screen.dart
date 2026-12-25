@@ -202,9 +202,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
           listenable: _review,
           builder: (context, _) => CustomScrollView(
             slivers: <Widget>[
-              SliverToBoxAdapter(child: _Top(_review)),
+              SliverToBoxAdapter(
+                child: KitPageWidth(
+                  // Words start where the images do. A shelf without images
+                  // has its note in the middle.
+                  alignment: _review.isEmpty
+                      ? Alignment.topCenter
+                      : AlignmentDirectional.topStart,
+                  child: _Top(_review),
+                ),
+              ),
               if (widget.shelf == Shelf.notSure && !_review.isLoading)
-                SliverToBoxAdapter(child: _OneByOne(_review, onStart: _swipe)),
+                SliverToBoxAdapter(
+                  child: KitPageWidth(
+                    alignment: AlignmentDirectional.topStart,
+                    child: _OneByOne(_review, onStart: _swipe),
+                  ),
+                ),
               for (final group in _review.groups) ...<Widget>[
                 if (_review.canPick)
                   SliverToBoxAdapter(child: _GroupHead(group, review: _review)),
@@ -665,6 +679,7 @@ class _MoveBar extends StatelessWidget {
                     // count, or the bar leaves no room for a message above it.
                     wide:
                         KitType.isLarge(context) &&
+                        !KitSpace.isSideways(context) &&
                         MediaQuery.sizeOf(context).width < 600,
                     busy: moving,
                     onPressed: review.isLoading || count == 0 ? null : onMove,

@@ -66,7 +66,8 @@ class SourceScreen extends StatelessWidget {
           ),
           itemCount: parts.length,
           separatorBuilder: (_, _) => const SizedBox(height: KitSpace.l),
-          itemBuilder: (_, i) => parts[i],
+          itemBuilder: (_, i) =>
+              KitPageWidth(insideMargins: true, child: parts[i]),
         ),
       ),
     );

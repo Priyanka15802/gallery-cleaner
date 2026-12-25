@@ -13,6 +13,16 @@ abstract final class KitSpace {
   /// The side margin of every screen.
   static const double screen = 20;
 
+  /// The widest a page of text gets, its margins included. On a tablet longer
+  /// lines would be hard to read.
+  static const double page = 600;
+
+  /// A phone lying on its side: wide, with little height.
+  static bool isSideways(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return size.height < 500 && size.width > size.height;
+  }
+
   /// The smallest size of anything a person can press.
   static const double touch = 48;
 }

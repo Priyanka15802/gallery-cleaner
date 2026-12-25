@@ -90,4 +90,56 @@ void main() {
   test('an image with neither folder nor name is "other"', () {
     expect(mediaSourceOf(folder: '', name: ''), MediaSource.other);
   });
+
+  group('the person filed it in a folder of their own', () {
+    const sent = 'IMG-20261223-WA0001.jpg';
+    bool isOwn(String folder, [String name = sent]) =>
+        isInOwnFolder(folder: folder, name: name);
+
+    for (final folder in <String>[
+      'Pictures/Lohri 2027/',
+      'DCIM/Family/',
+      'Family/',
+      'Download/Cards for Nani/',
+      'Pictures/Our WhatsApp group trip/',
+      'Pictures/दिवाली/',
+    ]) {
+      test('yes: $folder', () => expect(isOwn(folder), isTrue));
+    }
+
+    for (final folder in <String>[
+      '',
+      'Pictures/',
+      'DCIM/',
+      'DCIM/Camera/',
+      'DCIM/100ANDRO/',
+      'Download/',
+      'Pictures/Screenshots/',
+      'Pictures/Telegram/',
+      'WhatsApp/Media/WhatsApp Images/',
+      'Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/Sent/',
+      'Old phone/WhatsApp Images/',
+      'Download/Quick Share/',
+      'Pictures/.thumbnails/',
+    ]) {
+      test('no: "$folder"', () => expect(isOwn(folder), isFalse));
+    }
+
+    test('only a name from a chat app is a sign', () {
+      expect(isOwn('Pictures/PicsArt/', '12-23-10.15.30.jpg'), isFalse);
+      expect(
+        isOwn('Pictures/Family/', 'WhatsApp Image 2026-12-23 at 10.15.30.jpeg'),
+        isTrue,
+      );
+    });
+  });
+
+  test('an iPhone album is the person\'s own unless an app made it', () {
+    for (final title in ['Family', 'Goa trip', 'Work/Screenshots', 'परिवार']) {
+      expect(isOwnAlbum(title), isTrue, reason: title);
+    }
+    for (final title in ['WhatsApp', 'Instagram', 'ShareChat', 'Snapchat']) {
+      expect(isOwnAlbum(title), isFalse, reason: title);
+    }
+  });
 }

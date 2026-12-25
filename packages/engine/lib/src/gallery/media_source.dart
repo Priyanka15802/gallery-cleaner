@@ -27,6 +27,69 @@ MediaSource mediaSourceOf({required String folder, required String name}) {
   return MediaSource.other;
 }
 
+/// Whether the person filed this image in a folder of their own: it has the
+/// name that WhatsApp gives its files, but is in a folder that neither the
+/// phone nor an app we know made. Android does not say who made a folder, so an
+/// unknown app's folder counts too. That only leaves an image unticked.
+bool isInOwnFolder({required String folder, required String name}) {
+  if (!_whatsappName.hasMatch(name)) return false;
+  final parts = folder
+      .toLowerCase()
+      .split('/')
+      .where((part) => part.isNotEmpty)
+      .toList();
+  return !_isCameraFolder(parts) &&
+      !parts.any(_isAppFolder) &&
+      parts.any((part) => !_phoneFolders.contains(part));
+}
+
+/// Whether the person made this iPhone album, and not an app we know. Photos
+/// does not say who made an album.
+bool isOwnAlbum(String title) {
+  final album = title.trim().toLowerCase();
+  return !_isAppFolder(album) && !_downloadFolders.contains(album);
+}
+
+bool _isAppFolder(String part) =>
+    // Hidden folders and `Android` belong to apps.
+    part.startsWith('.') ||
+    part == 'android' ||
+    _appFolders.containsKey(part) ||
+    _telegramPackage.hasMatch(part) ||
+    _screenshotFolders.contains(part) ||
+    _otherAppFolders.contains(part);
+
+/// Made by apps that receive, bring back or save images under their old names.
+const Set<String> _otherAppFolders = <String>{
+  'bluetooth',
+  'facebook',
+  'files by google',
+  'messenger',
+  'nearby share',
+  'pinterest',
+  'quick share',
+  'restored',
+  'sharechat',
+  'shareit',
+  'shareme',
+  'signal',
+  'smart switch',
+  'snapchat',
+  'twitter',
+  'x',
+  'xender',
+};
+
+/// The folders every phone starts with.
+const Set<String> _phoneFolders = <String>{
+  'dcim',
+  'documents',
+  'movies',
+  'music',
+  'pictures',
+  ..._downloadFolders,
+};
+
 const Map<String, MediaSource> _appFolders = <String, MediaSource>{
   'com.whatsapp.w4b': MediaSource.whatsappBusiness,
   'whatsapp business': MediaSource.whatsappBusiness,
