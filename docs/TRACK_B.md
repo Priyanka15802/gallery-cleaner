@@ -42,7 +42,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 - [ ] **B17. A newcomer's eye** (Fri 25 to Sat 26). Look at every picture in `apps/app/test/pictures`, in light and dark, at normal and double text size, as a 55-year-old who opens the app for the first time. Write the ten worst problems in the pull request, worst first, and fix them.
 - [ ] **B18. Videos** (after the contract change for videos has merged). A place for videos on `VideoApi`, a part of Pro: its own question for permission when the person opens it, largest first, only an extra copy ticked. The privacy page and the store forms then mention videos.
-- [ ] **B19. Four more languages (Track C)** (Sat 26 to Sun 27). Gujarati, Bengali, Tamil and Telugu in the app, with the same tests as Hindi. A native speaker reads each one before it is switched on, so keep them hidden behind one list until then.
+- [x] **B19. Four more languages (Track C)** (Sat 26 to Sun 27). Gujarati, Bengali, Tamil and Telugu in the app, with the same tests as Hindi. A native speaker reads each one before it is switched on, so keep them hidden behind one list until then.
 
 ## Finish
 
@@ -65,3 +65,4 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec: B10. The store pack is in `store/`, made by one script. Nothing goes to a store until the list "Check first" in `store/README.md` is done. Run the script again after the new icon and after the last change to a screen.
 - 25 Dec: the icon changed to the wooden camera that washes, in `brand/icons` and in the app. The store pictures were made again with it.
 - 25 Dec: B12 finished on pretend reminders. Settings has a switch for festival reminders, a part of Pro, and "Stop it at the source", a guide to two WhatsApp settings for the phone it runs on. No real notice is shown before B8. Still to check on real phones: WhatsApp's menu names, because its help pages could not be opened from the cloud, and above all the Hindi ones. When real reminders join, the website's privacy page and the store forms must mention the daily check.
+- 25 Dec, B19 (Track C): Gujarati, Bengali, Tamil and Telugu are in the app, hidden in `waitingForReader` until a native speaker reads each one, with screen checks and pictures. Tamil and Telugu still need shorter words at double text size. How to read and switch one on: `docs/input/languages_b19.md`.

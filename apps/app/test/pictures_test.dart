@@ -54,6 +54,11 @@ void main() {
     Look(locale: Locale('mr')),
     Look(locale: Locale('mr'), textScale: 2),
     Look(locale: Locale('en'), brightness: Brightness.dark),
+    // Waiting for a native speaker: the pictures are what they read first.
+    Look(locale: Locale('gu')),
+    Look(locale: Locale('bn')),
+    Look(locale: Locale('ta')),
+    Look(locale: Locale('te')),
   ]) {
     testWidgets('pictures: $look', (tester) async {
       final usual = goldenFileComparator as LocalFileComparator;

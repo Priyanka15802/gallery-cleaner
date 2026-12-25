@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:app/l10n/app_text_en.dart';
 import 'package:app/l10n/app_text_hi.dart';
 import 'package:app/l10n/app_text_mr.dart';
+import 'package:app/src/state/app_settings.dart';
 import 'package:app/src/words.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -35,9 +36,12 @@ void main() {
   test('every text exists in every language', () {
     expect(_keys('hi'), _keys('en'));
     expect(_keys('mr'), _keys('en'));
+    for (final language in waitingForReader.keys) {
+      expect(_keys(language), _keys('en'), reason: language);
+    }
   });
 
-  for (final language in <String>['hi', 'mr']) {
+  for (final language in <String>['hi', 'mr', ...waitingForReader.keys]) {
     test('no English is left in $language', () {
       final texts = jsonDecode(
         File('lib/l10n/app_$language.arb').readAsStringSync(),

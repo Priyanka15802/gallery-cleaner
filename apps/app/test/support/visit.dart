@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
@@ -22,8 +24,29 @@ Future<void> loadFonts() async {
     );
   final icons = FontLoader('MaterialIcons')
     ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
-  await Future.wait(<Future<void>>[anek.load(), icons.load()]);
+  // The phone's own fonts draw Gujarati, Bengali, Tamil and Telugu. A test has
+  // none, so it loads Anek's fonts for them from test/fonts.
+  final scripts = <FontLoader>[
+    for (final name in <String>[
+      'AnekGujarati',
+      'AnekBangla',
+      'AnekTamil',
+      'AnekTelugu',
+    ])
+      FontLoader('packages/ui_kit/$name')
+        ..addFont(_fontFile('test/fonts/$name-400.ttf'))
+        ..addFont(_fontFile('test/fonts/$name-600.ttf'))
+        ..addFont(_fontFile('test/fonts/$name-700.ttf')),
+  ];
+  await Future.wait(<Future<void>>[
+    anek.load(),
+    icons.load(),
+    for (final loader in scripts) loader.load(),
+  ]);
 }
+
+Future<ByteData> _fontFile(String path) async =>
+    ByteData.sublistView(await File(path).readAsBytes());
 
 /// One way in which a person may hold the app.
 class Look {
