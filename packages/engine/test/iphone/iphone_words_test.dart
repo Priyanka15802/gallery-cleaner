@@ -90,8 +90,18 @@ void main() {
     expect(read.hasUnread, isFalse);
   });
 
-  test('an image without writing has no words', () {
+  test('a guess of Apple counts as read only when our reader is sure too', () {
+    final guess = [line('Good morning', 0.5, top)];
+    expect(words(apple: guess).hasUnread, isTrue);
+    expect(words(apple: guess, own: null).hasUnread, isTrue);
+    expect(
+      words(apple: guess, own: [line('Good morning', 0.95, top)]).hasUnread,
+      isFalse,
+    );
+  });
+
+  test('an image without a word may have been overlooked', () {
     expect(words().text, isEmpty);
-    expect(words().hasUnread, isFalse);
+    expect(words().hasUnread, isTrue);
   });
 }

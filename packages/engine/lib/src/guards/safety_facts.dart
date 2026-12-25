@@ -46,9 +46,15 @@ final class SafetyFacts {
   final List<FaceBox> faces;
   final ImageLook look;
 
-  /// There is writing on it that the phone could not read. It may say anything:
+  /// There may be writing on it that the phone could not read. It can say anything:
   /// a name, a prayer, an amount.
   final bool hasUnreadWords;
+
+  /// True when the image is kept safe whatever its words say: a photo from a
+  /// camera, or of people. Reading them would cost time and change nothing.
+  bool get isSafeWithoutWords =>
+      hasCameraDetails == true ||
+      (faces.isNotEmpty && !(look.isSmooth && facesCouldBeOnCard));
 
   /// True when the faces are few and small, as on a card. A large face is
   /// someone's portrait, and many faces are a group of people the person may

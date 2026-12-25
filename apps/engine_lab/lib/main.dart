@@ -2,18 +2,25 @@ import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'hard_run.dart';
 import 'iphone_run.dart';
 import 'lab_page.dart';
+import 'speed_page.dart';
 import 'text_run.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final time = TextRunPage.timeFromScript();
+  final Widget? run;
   if (time != null) {
-    runApp(MaterialApp(home: TextRunPage(time: time)));
-    return;
+    run = TextRunPage(time: time);
+  } else if (HardRunPage.isWanted) {
+    run = const HardRunPage();
+  } else if (SpeedPage.isWanted) {
+    run = SpeedPage(engine: RealEngine(), startNow: true);
+  } else {
+    run = await IphoneRunPage.ifWanted();
   }
-  final run = await IphoneRunPage.ifWanted();
   runApp(
     run == null
         ? LabApp(real: RealEngine(), pretend: FakeEngine())

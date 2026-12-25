@@ -1,0 +1,49 @@
+name: release
+# Rehearses the bundle for Google Play with a key that is thrown away. It
+# publishes nothing. The iPhone archive is rehearsed in iphone.yml.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "apps/app/android/**"
+      - "apps/app/pubspec.yaml"
+      - "packages/engine/android/**"
+      - "tool/build_release.sh"
+      - "tool/check_bundle.py"
+      - "tool/make_release_key.sh"
+      - "tool/release_common.sh"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The build number counts the changes.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Maven Central refuses a machine that asks for too many files. ci.yml saves these on main.
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash tool/build_release.sh android --rehearsal

@@ -89,7 +89,9 @@ void main() {
     expect(open([line(1, top: 0.8)]).hasUnreadWords, isTrue);
     expect(open([line(0.3)]).hasUnreadWords, isTrue);
     expect(open([line(0.3)]).text, isEmpty);
-    expect(openedImageFrom(reading('')).hasUnreadWords, isFalse);
+    expect(open([line(1), line(0.5, top: 0.8)]).hasUnreadWords, isTrue);
+    // Vision may have overlooked something.
+    expect(openedImageFrom(reading('', textAreas: [])).hasUnreadWords, isTrue);
   });
 
   test('moves to Recently Deleted, and asks once', () async {

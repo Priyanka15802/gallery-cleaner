@@ -200,6 +200,7 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
             'ticked': f.tickedInAdvance,
             'guards': [for (final g in f.guards) g.name],
             'festival': f.festivalKey,
+            'group': f.copyGroup,
           },
     ];
     await _save('findings.json', jsonEncode(findings));

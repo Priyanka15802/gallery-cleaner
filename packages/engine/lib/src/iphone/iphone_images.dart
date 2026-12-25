@@ -32,6 +32,9 @@ final class IphoneImages implements ImageSource {
     final reading = await _photos.read(id, _readingSide, ImageLook.previewSide);
     return reading == null ? null : openedImageFrom(reading);
   }
+
+  @override
+  Future<String?> words(String id) async => (await open(id))?.text;
 }
 
 /// Turns the iPhone's answer into what the scan works with.

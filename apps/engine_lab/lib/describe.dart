@@ -21,6 +21,9 @@ String describe(Object? value) => switch (value) {
   final ShelfSummary s =>
     '${s.shelf.name}: ${s.count} (${describeSize(s.bytes)}), '
         'ticked ${s.tickedCount} (${describeSize(s.tickedBytes)})',
+  final VideoSummary v =>
+    '${v.count} videos (${describeSize(v.bytes)}), '
+        'ticked ${v.tickedCount} (${describeSize(v.tickedBytes)})',
   final FestivalSummary f => '${f.key}: ${f.count} (${describeSize(f.bytes)})',
   final Finding f =>
     '${f.item.id}, ${f.item.source.name}, '
@@ -53,3 +56,8 @@ String describeSize(int bytes) => bytes < 1000000
 
 String describeTime(Duration time) =>
     '${(time.inMicroseconds / 1000).toStringAsFixed(1)} ms';
+
+/// Such as `8.2 s` or `4 min 12 s`.
+String describeLong(Duration time) => time < const Duration(minutes: 1)
+    ? '${(time.inMilliseconds / 1000).toStringAsFixed(1)} s'
+    : '${time.inMinutes} min ${time.inSeconds % 60} s';

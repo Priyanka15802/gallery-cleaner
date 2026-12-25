@@ -9,36 +9,38 @@ import 'iphone_messages.g.dart';
 /// line, that line counts.
 final class IphoneWords {
   factory IphoneWords.from(PhotoReading reading) {
-    final own = reading.hindiLines;
-    final lines = <ReadLine>[
-      for (final line in own ?? const <ReadLine>[])
-        if (line.confidence >= surelyHindi && _isHindi(line.text)) line,
-    ];
+    final own = reading.hindiLines ?? const <ReadLine>[];
+    bool isSureHindi(ReadLine line) =>
+        line.confidence >= surelyHindi && _isHindi(line.text);
+    // Our reader knows Latin letters too, and sees some that Apple overlooks.
+    bool isSureLatin(ReadLine line) =>
+        line.confidence >= surelyOwnLatin && _isWriting(line.text);
+
+    final lines = own.where(isSureHindi).toList();
     void addMissing(Iterable<ReadLine> more) => lines.addAll(<ReadLine>[
       for (final line in more)
-        if (!lines.any((other) => _samePlace(line.box, other.box))) line,
+        if (!_isCovered(line.box, lines)) line,
     ]);
-    addMissing(reading.lines.where((l) => l.confidence >= surelyLatin));
-    // Our reader knows Latin letters too, and sees some that Apple overlooks.
-    addMissing(<ReadLine>[
-      for (final line in own ?? const <ReadLine>[])
-        if (line.confidence >= surelyOwnLatin && _isWriting(line.text)) line,
-    ]);
+    addMissing(reading.lines.where((l) => l.confidence >= probablyLatin));
+    addMissing(own.where(isSureLatin));
+    final text = _inOrder(lines);
 
-    final writing = own == null
-        ? reading.textAreas
-        : <FoundBox>[
-            for (final line in own)
-              if (_isWriting(line.text) || _isStrange(line, reading)) line.box,
-            // Apple sees writing where our finder found nothing to look at.
-            for (final area in reading.textAreas)
-              if (!own.any((line) => _samePlace(area, line.box))) area,
-          ];
+    final writing = <FoundBox>[
+      for (final line in own)
+        if (_isWriting(line.text) || _isStrange(line, reading)) line.box,
+      // Apple sees writing where our finder found nothing to look at.
+      for (final area in reading.textAreas)
+        if (!_isCovered(area, own)) area,
+    ];
+    final sure = own.where((l) => isSureHindi(l) || isSureLatin(l)).toList();
+    final guesses = reading.lines.where((l) => l.confidence < surelyLatin);
     return IphoneWords._(
-      _inOrder(lines),
-      hasUnread: writing.any(
-        (box) => !lines.any((line) => _samePlace(box, line.box)),
-      ),
+      text,
+      hasUnread:
+          // An image without a word may have been overlooked by both.
+          text.trim().isEmpty ||
+          writing.any((box) => !_isCovered(box, lines)) ||
+          guesses.any((guess) => !_isCovered(guess.box, sure)),
     );
   }
 
@@ -46,15 +48,18 @@ final class IphoneWords {
 
   final String text;
 
-  /// There is writing that neither of the two could read, such as Tamil.
+  /// There is, or may be, writing that neither of the two could read, such as
+  /// Tamil.
   final bool hasUnread;
 
   /// Gujarati or Punjabi letters come out as Hindi ones too, but mostly less
   /// sure than this.
   static const double surelyHindi = 0.8;
 
-  /// Vision answers with 0.3, 0.5 or 1.
-  static const double surelyLatin = 0.5;
+  /// Vision answers with 0.3, 0.5 or 1. A guess of 0.5 is used for its words,
+  /// but only our reader can confirm it.
+  static const double probablyLatin = 0.5;
+  static const double surelyLatin = 0.9;
   static const double surelyOwnLatin = 0.9;
 
   /// Mostly Devanagari. The reader knows some Latin too, but Apple reads that
@@ -84,6 +89,9 @@ final class IphoneWords {
   }
 
   static final RegExp _letter = RegExp('[A-Za-z\u0900-\u097f]');
+
+  static bool _isCovered(FoundBox box, List<ReadLine> lines) =>
+      lines.any((line) => _samePlace(box, line.box));
 
   /// At least half of the smaller box lies in the other one.
   static bool _samePlace(FoundBox a, FoundBox b) {

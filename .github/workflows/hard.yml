@@ -1,0 +1,106 @@
+name: hard
+# Makes life hard for a scan on Android emulators: no images, 50,000 images, turning,
+# a phone call, little memory, no permission and full storage. Every night, and when
+# the scan or the phone's side of it changes.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "packages/engine/android/src/main/kotlin/**"
+      - "packages/engine/lib/src/scan/**"
+      - "packages/engine/lib/src/gallery/**"
+      - "packages/engine/lib/src/repeats/**"
+      - "packages/engine/lib/src/real_engine.dart"
+      - "apps/engine_lab/lib/hard_run.dart"
+      - "tool/hard_cases_on_emulator.sh"
+      - ".github/workflows/hard.yml"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: hard-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Maven Central refuses a machine that asks for too many files. ci.yml saves these on main.
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build the release app for the emulator
+        run: |
+          cd apps/engine_lab
+          # Maven Central sometimes answers "too many requests" for a minute.
+          for wait in 60 120 0; do
+            flutter build apk --release --target-platform android-x64 && exit 0
+            sleep "$wait"
+          done
+          exit 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hard-apk
+          path: apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Android we support, and the newest that this runs on.
+          - { api: 30, part: cases }
+          - { api: 36, part: cases }
+          - { api: 36, part: many }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: hard-apk
+          path: out
+      - name: Draw the test gallery
+        if: matrix.part == 'cases'
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/make_gallery.py
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          script: bash tool/hard_cases_on_emulator.sh out/app-release.apk ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hard-${{ matrix.part }}-${{ matrix.api }}
+          path: out/hard
+          if-no-files-found: ignore

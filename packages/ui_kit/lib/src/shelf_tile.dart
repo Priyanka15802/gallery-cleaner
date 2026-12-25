@@ -77,9 +77,18 @@ class ShelfTile extends StatelessWidget {
                         _Mark(mark),
                       ],
                     ),
-                  Text(
-                    detail,
-                    style: KitType.body.copyWith(color: c.textMuted),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          detail,
+                          style: KitType.body.copyWith(color: c.textMuted),
+                        ),
+                      ),
+                      // Says that the shelf opens.
+                      if (onTap != null)
+                        Icon(Icons.chevron_right_rounded, color: c.primary),
+                    ],
                   ),
                   if (note != null)
                     Text(

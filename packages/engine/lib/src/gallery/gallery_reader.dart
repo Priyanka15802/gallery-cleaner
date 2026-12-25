@@ -54,7 +54,11 @@ class GalleryReader implements Gallery {
     while (true) {
       final rows = await _phone.listImages(before, pageSize);
       if (rows.isNotEmpty) yield rows.map(_image).toList();
-      if (rows.length < pageSize) return;
+      if (rows.length < pageSize) {
+        // The list also ends early when the permission is taken away meanwhile.
+        await checkAccess(_phone);
+        return;
+      }
       before = rows.last.id;
     }
   }

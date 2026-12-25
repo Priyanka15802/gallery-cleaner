@@ -3,9 +3,18 @@ import 'package:material_ui/material_ui.dart';
 /// Text styles. One family, Anek, covers English and Hindi with one design.
 abstract final class KitType {
   static const _family = 'Anek';
+  static const _scripts = <String>[
+    'AnekGujarati',
+    'AnekBangla',
+    'AnekTamil',
+    'AnekTelugu',
+  ];
 
   static TextStyle _style(double size, int weight, double height) => TextStyle(
     fontFamily: _family,
+    // Only for letters Anek Devanagari does not have. The phone's own fonts
+    // draw these scripts; tests load Anek's matching fonts under these names.
+    fontFamilyFallback: _scripts,
     package: 'ui_kit',
     fontSize: size,
     fontWeight: FontWeight(weight),

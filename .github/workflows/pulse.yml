@@ -1,0 +1,38 @@
+name: pulse
+
+# Checks whether the three helpers are still sending work, and writes the answer
+# in the issue "Is everything running?". It uses no Claude allowance.
+#
+# It runs after every check of new work, so the page is fresh while work arrives.
+# When nothing arrives, only the timer is left. GitHub starts timers late and
+# drops some of them, so there are four an hour to get about one every 30 minutes.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pulse
+  cancel-in-progress: false
+
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Look and tell
+        run: python3 tool/pulse.py
+        env:
+          GH_TOKEN: ${{ github.token }}

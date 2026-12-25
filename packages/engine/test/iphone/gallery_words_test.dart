@@ -56,6 +56,34 @@ void main() {
     expect(wrong.map(describe), isEmpty);
   });
 
+  // The iPhone once ticked a copy of a Hindi prayer that nobody had read.
+  test('an equal copy is ticked only if its true words allow it', () {
+    bool isTicked(GalleryImage image, String text, {bool unread = false}) =>
+        rules
+            .decide(
+              ImageFacts(
+                item: gallery.facts(image, const SafetyFacts()).item,
+                text: text,
+                safety: SafetyFacts(hasUnreadWords: unread),
+                repeat: RepeatFacts(
+                  group: 'a',
+                  sameBytes: true,
+                  bestText: text,
+                ),
+              ),
+            )
+            ?.tickedInAdvance ??
+        false;
+
+    final wrong = <GalleryImage>[
+      for (final MapEntry(key: image, value: words) in read.entries)
+        if (isTicked(image, words.text, unread: words.hasUnread) &&
+            !isTicked(image, image['text']!))
+          image,
+    ];
+    expect(wrong.map(describe), isEmpty);
+  });
+
   test('most Hindi forwards are ticked', () {
     final may = read.keys.where(
       (image) => image['may_tick'] == 'yes' && image['language'] == 'hi',

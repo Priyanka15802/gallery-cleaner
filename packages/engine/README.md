@@ -28,7 +28,9 @@ After changing a file in `pigeon/`, run `dart run pigeon --input pigeon/<file>` 
 - Leave `designed` null, unless something measures it better than `ImageLook`. A smooth image with words then counts as a drawn card.
 - For `RepeatFacts.sameBytes`, say true for exact copies only. A near copy is ticked only if `bestText` says the same.
 
-To teach the rules a new word, add a line to `assets/rules/words.csv` and a case to `test/rules/cases.csv`.
+To teach the rules a new word, add a line to `assets/rules/words.csv` and a case to `test/rules/cases.csv`. If it is also a first name or a word for a relative, add a second line with the heading `name`, so that a birthday card with it is not ticked.
+
+`test/rules/exam_test.dart` prints the score on Track C's exam, `docs/input/exam.csv`. Never write a rule or a word from its rows.
 
 ## Guards
 
@@ -42,17 +44,26 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 
 `StagedScan` runs three stages. It lists the gallery, finds equal files, then opens every image that no earlier run has finished, WhatsApp first and the newest first. Copies that were resized or compressed again are found at the end, because that needs a look at every image.
 
-- `ScanStore` saves eight images at a time together with their findings, so the app can be closed at any moment. The database is `scan.db`, in a folder that the phone leaves out of its backups.
+- `ScanStore` saves the first image at once and then up to eight at a time, together with their findings, so the app can be closed at any moment. The database is `scan.db`, in a folder that the phone leaves out of its backups.
 - Raise `ScanStore.version` when the tables, the rules or a reader change enough that every image should be looked at again. What the person kept stays.
 - Findings come from what is saved. A new favourite or a Keep changes them without opening the image again.
 - Keep also covers images that look like the kept one, now and later, even when the kept one has left the gallery. They get the same guard and move to Kept safe. Only an extra file with exactly the same bytes is still offered, as a copy, and never on Devotional or Take a look. `kept_looks` holds what is needed for this, a hash and 24 by 24 colours, until `wipeAppData()`. A mostly plain image has no such look, so only its equal files are recognised.
 - The words of bills, documents, tickets and medical papers are used once and not stored.
+- Reading words is by far the slowest part (`docs/BENCH.md`). It is left out when `SafetyFacts.isSafeWithoutWords`, and of files with equal bytes only one is opened.
+- `scanTimes` says what the latest scan spent its time on. `ScanTimes` collects it.
 - An image that cannot be opened is tried in three scans and then left alone until a fresh one.
 - A photo from the camera folder is never opened. It is always kept safe.
 
+- Any failure ends the scan with `ScanStage.failed`, never with an error in the stream. What was saved stays on the shelves, and the next scan goes on from there.
+- A full phone or a lost permission does not count as a failed try of the images that were open.
+- Without permission Android gives an empty list and no error. So the permission is checked again after the last page, before images that were not listed are forgotten.
+- Only images whose hash is close to another one have their colours loaded for the search for near-copies. All of them would not fit well in memory with 50,000 images.
+
+`tool/hard_cases_on_emulator.sh` tries the hard cases on a real Android: no images, 50,000 images, turning, a phone call, little memory, no permission and full storage.
+
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
 
-`tool/iphone_on_simulator.sh` runs the scan and the bin on the same gallery in an iPhone simulator. The `iphone-engine` workflow does this on GitHub.
+`tool/iphone_on_simulator.sh` runs the scan and the bin on the same gallery in an iPhone simulator. The `iphone-engine` workflow does this on GitHub every night. It is too slow for every pull request, so start it by hand on a branch that changes the iPhone side.
 
 ## The iPhone
 
@@ -62,10 +73,11 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - An image counts as WhatsApp's only if it is in WhatsApp's album.
 - Before iOS 27 the phone does not say how large a file is. The scan counts it when it opens the image, so equal files are found at the end and not at the start.
 - Apple's Vision reads no Hindi and overlooks many Hindi lines. Two models from PaddleOCR do that instead: `TextFinder` finds lines in any script, `DevanagariLines` reads them. Together they add 6.6 MB. `IphoneWords` puts both readings together.
-- `SafetyFacts.hasUnreadWords` says that there is writing that neither could read, such as Tamil, and such an image is never ticked.
+- `SafetyFacts.hasUnreadWords` says that there is, or may be, writing that neither could read: a line in Tamil, a guess, or no word at all. Such an image is never ticked, not even as a copy.
 - `tool/make_hindi_model.py` makes the model files from PaddleOCR's own. Keep one fixed input size: with several sizes, Core ML crashed on every processor we tried except an Intel Mac's graphics chip.
 - `tool/hindi_on_mac.sh` in the main folder reads the test gallery on a Mac without a simulator. The `iphone` workflow does it for 60 images. Its full result is `test/iphone/gallery_readings.jsonl.gz`.
 - `LICENSE` holds the models' licence. Flutter shows it on the app's licence page, and it has to stay.
+- In the simulator, `ImageLabel` has the same low values for every image. The labels can only be judged on a real iPhone, and no rule uses them yet.
 - An app that uses the engine needs `NSPhotoLibraryUsageDescription` in its `Info.plist`, or the iPhone closes it at the permission question.
 
 ## Videos
@@ -75,7 +87,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Videos have their own permission from Android 13 on. Ask for it when the person opens their videos.
 - `VideoScan` compares only files of equal size, and reads each of them whole. The answer is saved in `scan.db` and used until the file changes.
 - Images and videos share one set of ids on Android. So the bin, Keep and `thumbnail` take both, also in one question.
-- On iPhone these calls say that they are not built yet. That part needs A10.
+- On iPhone these calls say that they are not built yet. That part is still to come in A14.
 
 `apps/engine_lab/integration_test/video_test.dart` tries it on an emulator with `testdata/video.mp4`.
 
@@ -97,6 +109,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - After every question `Bin` looks at the images again and reports what really moved. Before every use it compares its notes with the phone, because the person can empty the bin in another app.
 - Emptying deletes only what we moved. An image whose name or size no longer fits our note is left alone, because a phone can number its images anew.
 - A no ends the call. Images from earlier batches stay moved and are in `changedIds`, and the ones not asked about are not in `failedIds`.
+- On a full phone nothing new is moved, because we could not remember it. Bringing back and emptying still work, and the notes are put right later.
 - When the best copy goes to the bin, the other copies stop being suggested as copies until the next scan.
 
 `tool/bin_on_emulator.sh` tries all of it on a real Android, every night and when this part changes. It runs the tests in `apps/engine_lab/integration_test` and presses the buttons in Android's own questions.

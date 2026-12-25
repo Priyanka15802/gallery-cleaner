@@ -2,7 +2,7 @@
 
 Everything for the Google Play and App Store pages, in English and Hindi.
 
-> **Nothing goes to a store yet.** Before the first release, a trademark lawyer should look at the name: "Shuddhi" is a registered trademark for software in India (class 9, no. 5862572). The owner wants to keep the app's name. The icon is final: the wooden camera that washes. The app id can never change after the first upload, so do not upload a build until the name is settled.
+> **Nothing goes to a store yet.** The owner chose the name Tidymento on 25 December 2026. No trademark register has been searched for it, so a trademark lawyer should look at it before the first release. The icon is final: the wooden camera that washes. The app id can never change after the first upload, so do not upload a build until the name and the id are settled.
 
 ## After a new name, a new icon or a changed screen
 
@@ -38,7 +38,7 @@ The pack describes the finished app. These have to be true before anything is se
 ## Only the owner can do these
 
 **Decide**
-- Whether to release under this name, after the lawyer's answer. If the name changes, the app id and the web address change with it.
+- Whether to release under this name, after the lawyer's answer. If the name changes again, the app id and the web address change with it.
 - The icon.
 - A personal or a company account at Google. A personal account that sells something shows the owner's full address to everyone, and a new one needs a closed test with 12 people for 14 days before it can publish.
 - The countries. The texts speak to Indian and desi families everywhere, and `ready/forms/google_play_forms.md` suggests where to start.
@@ -46,12 +46,12 @@ The pack describes the finished app. These have to be true before anything is se
 
 **Fill in**
 - `supportEmail` in `brand/brand.json`, once the address receives mail. Until then the forms say "not filled in yet".
-- The owner's name for the copyright line, the website and both accounts.
+- `ownerName` in `brand/brand.json`, spelled as in both store accounts. The app's Privacy policy page shows who is responsible as soon as the name and the email are there. The same name goes into the copyright line and the website.
 - Address, phone number, bank and tax details in both accounts.
 - A name, phone number and email for Apple's reviewers.
 
 **Do**
 - Pay for and open the two accounts, and create the product `pro_lifetime` in each.
-- Connect the web address, so that the links to the privacy page work.
+- Buy a web address for the new name and connect it, then put it in `siteUrl` in `brand/brand.json`. Until then `siteUrl` is the page on GitHub, which works.
 - Take the picture of the Pro page for Apple, on a real iPhone.
 - Record the short video, if Google asks for one.

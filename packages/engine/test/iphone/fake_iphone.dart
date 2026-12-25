@@ -24,28 +24,23 @@ PhotoRow photo(
   hasCameraExtras: hasCameraExtras,
 );
 
+final FoundBox _middle = FoundBox(left: 0.1, top: 0.4, right: 0.9, bottom: 0.6);
+
 /// A smooth card in two colours with these words on it.
 PhotoReading reading(
   String words, {
   PhotoFile? file,
   List<ReadLine>? lines,
   List<ReadLine>? hindiLines = const <ReadLine>[],
-  List<FoundBox> textAreas = const <FoundBox>[],
+  List<FoundBox>? textAreas,
   List<ImageLabel> labels = const <ImageLabel>[],
 }) => PhotoReading(
   isFavourite: false,
   file: file,
   faces: <FoundBox>[],
   lines:
-      lines ??
-      <ReadLine>[
-        ReadLine(
-          text: words,
-          confidence: 1,
-          box: FoundBox(left: 0.1, top: 0.4, right: 0.9, bottom: 0.6),
-        ),
-      ],
-  textAreas: textAreas,
+      lines ?? <ReadLine>[ReadLine(text: words, confidence: 1, box: _middle)],
+  textAreas: textAreas ?? <FoundBox>[_middle],
   hindiLines: hindiLines,
   labels: labels,
   previewWidth: 64,

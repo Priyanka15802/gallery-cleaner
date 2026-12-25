@@ -20,6 +20,7 @@ import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
 import 'scan/scan_store.dart';
+import 'scan/scan_times.dart';
 import 'scan/staged_scan.dart';
 import 'text/text_reader.dart';
 import 'videos/phone_videos.dart';
@@ -27,7 +28,7 @@ import 'videos/video_findings.dart';
 import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
-class RealEngine implements EngineApi {
+class RealEngine implements EngineApi, VideoApi {
   RealEngine({
     @visibleForTesting PhoneApi? phone,
     @visibleForTesting Gallery? gallery,
@@ -89,6 +90,7 @@ class RealEngine implements EngineApi {
 
   Future<ScanStore>? _opened;
   StagedScan? _scan;
+  ScanTimes _times = ScanTimes();
   VideoScan? _videoScan;
 
   late final PhoneVideos _videos =
@@ -96,7 +98,7 @@ class RealEngine implements EngineApi {
       (_hasVideos
           ? AndroidVideos()
           : throw UnimplementedError(
-              'Videos on the iPhone are not built yet. They need task A10.',
+              'Videos on the iPhone are not built yet. They come with task A14.',
             ));
 
   bool get _hasVideos =>
@@ -146,6 +148,40 @@ class RealEngine implements EngineApi {
   /// app. Null when it cannot be opened. Android only. Not part of the contract.
   Future<String?> readText(String address) async =>
       (await _text.read(address))?.text;
+
+  /// What the latest scan spent its time on, for the lab app and
+  /// `docs/BENCH.md`. Not part of the contract.
+  Map<String, ({int count, Duration time})> get scanTimes => _times.byLabel;
+
+  /// Reads the same chat images with one, two and three readers at once, to see
+  /// for the lab app what this phone gains. Gives the milliseconds per image.
+  /// Android only. Not part of the contract.
+  Future<Map<int, double>> compareReaders({int images = 40}) async {
+    final ids = await chatImageIds(images);
+    final result = <int, double>{};
+    if (ids.isEmpty) return result;
+    for (final readers in const <int>[1, 2, 3]) {
+      // Loads the models, which must not count.
+      await Future.wait(<Future<void>>[
+        for (var reader = 0; reader < readers; reader++)
+          _text.read(_PhoneImages._address(ids.first), reader: reader),
+      ]);
+      var next = 0;
+      Future<void> read(int reader) async {
+        while (next < ids.length) {
+          final address = _PhoneImages._address(ids[next++]);
+          await _text.read(address, reader: reader);
+        }
+      }
+
+      final clock = Stopwatch()..start();
+      await Future.wait(<Future<void>>[
+        for (var reader = 0; reader < readers; reader++) read(reader),
+      ]);
+      result[readers] = clock.elapsedMicroseconds / 1000 / ids.length;
+    }
+    return result;
+  }
 
   /// How many images came from each place, for the lab app. Adds up as it reads.
   /// Not part of the contract.
@@ -203,6 +239,7 @@ class RealEngine implements EngineApi {
       gallery: _gallery,
       images: _images,
       canRead: () async => _canRead(await access()),
+      times: _times = ScanTimes(),
     );
     if (!_canRead(await access())) {
       yield const ScanProgress(
@@ -214,9 +251,11 @@ class RealEngine implements EngineApi {
       );
       return;
     }
-    // Images may have come back from the bin in another app.
-    await _bin.settle();
-    yield* scan.run(await _store(), fresh: fresh);
+    yield* scan.run(() async {
+      // Images may have come back from the bin in another app.
+      await _bin.settle();
+      return _store();
+    }, fresh: fresh);
   }
 
   static bool _canRead(PhotoAccess access) =>
@@ -228,15 +267,13 @@ class RealEngine implements EngineApi {
     _videoScan?.stop();
   }
 
-  // Videos. These become the contract's `VideoApi` when the owner has merged it
-  // (see docs/CONTRACT_REQUESTS.md).
-
+  @override
   Future<PhotoAccess> videoAccess() => _videos.access();
 
-  /// Shows the system's question if it still can, then returns the answer.
+  @override
   Future<PhotoAccess> requestVideoAccess() => _videos.requestAccess();
 
-  /// Lists the videos, then finds the ones that are on the phone more than once.
+  @override
   Stream<ScanProgress> scanVideos() async* {
     // Only one at a time. The earlier one says that it was cancelled.
     _videoScan?.stop();
@@ -251,20 +288,22 @@ class RealEngine implements EngineApi {
       );
       return;
     }
-    // Videos may have come back from the bin in another app.
-    await _bin.settle();
-    yield* scan.run(() async => (await _store()).videos);
+    yield* scan.run(() async {
+      // Videos may have come back from the bin in another app.
+      await _bin.settle();
+      return (await _store()).videos;
+    });
   }
 
   Future<List<Finding>> _videoFindings() async =>
       videoFindings(await (await _store()).videos.all());
 
-  Future<({int count, int bytes, int tickedCount, int tickedBytes})>
-  videoSummary() async {
+  @override
+  Future<VideoSummary> videoSummary() async {
     final all = await _videoFindings();
     final ticked = all.where((f) => f.tickedInAdvance).toList();
     int sum(List<Finding> found) => found.fold(0, (n, f) => n + f.item.bytes);
-    return (
+    return VideoSummary(
       count: all.length,
       bytes: sum(all),
       tickedCount: ticked.length,
@@ -272,7 +311,7 @@ class RealEngine implements EngineApi {
     );
   }
 
-  /// The largest first.
+  @override
   Future<List<Finding>> videos({int offset = 0, int limit = 120}) async =>
       (await _videoFindings()).skip(offset).take(limit).toList();
 
@@ -373,17 +412,11 @@ final class _PhoneImages implements ImageSource {
 
   @override
   Future<OpenedImage?> open(String id) async {
-    try {
-      final (row, text) = await (_safety.read(_address(id)), words(id)).wait;
-      if (row == null || text == null) return null;
-      return OpenedImage(row: row, text: text);
-    } on ParallelWaitError<Object?, (AsyncError?, AsyncError?)> catch (error) {
-      final cause = error.errors.$1 ?? error.errors.$2!;
-      Error.throwWithStackTrace(cause.error, cause.stackTrace);
-    }
+    final row = await _safety.read(_address(id));
+    return row == null ? null : OpenedImage(row: row);
   }
 
-  /// All the words on the image, empty when there are none.
+  @override
   Future<String?> words(String id) async =>
       (await _text.read(_address(id)))?.text;
 }
