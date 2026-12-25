@@ -150,7 +150,7 @@ Future<void> toImages(WidgetTester tester) async {
 }
 
 Future<void> openBin(WidgetTester tester) async {
-  await tester.tap(find.byTooltip(text.binTitle));
+  await tester.tap(find.widgetWithText(TextButton, text.binTitle));
   await tester.pumpAndSettle();
 }
 
