@@ -6,14 +6,14 @@ It is made for Indian and desi families, at home and around the world. It knows 
 
 HOW IT WORKS
 • Let the app see your photos. You can also share only some of them.
-• It looks through them on your iPhone. It reads the words on an image and finds exact copies.
+• It looks through them on your iPhone. It reads the words on an image and finds copies of the same image.
 • Open a shelf. Tap an image to tick or untick it. Hold it to see it larger and to read why it is there.
 • Move the ticked images to the bin. Your iPhone asks you once more.
 • For 30 days you can bring them back in the Photos app, under Recently Deleted. The app shows you the steps. The images still take up space until you delete them there.
 
 THE SHELVES
 • Good morning and good night
-• Exact copies. The largest copy of each image stays.
+• Exact copies. The largest copy of each image stays. Copies the app is less sure about are not ticked.
 • Festivals, grouped by festival and year
 • Birthdays and anniversaries
 • Quotes and shayari
@@ -36,5 +36,5 @@ GOOD TO KNOW
 • The app sees images from a chat only if they were saved to Photos. The copy inside the chat stays, with the space it uses.
 • If you use iCloud Photos, an image you move to the bin on one device leaves your other devices too.
 • A video that is only in iCloud may not be compared with the others.
-• On iPhone the app reads English words on images. Cards with only Hindi words may not be found.
+• Cards with only Hindi words may be missed.
 • The app is in English, Hindi and Marathi, and you can make the text larger.
