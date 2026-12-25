@@ -26,18 +26,35 @@ print(max(phones)[2] if phones else "")')"
 [ -n "$phone" ] || { echo "::error::This Mac has no iPhone simulator."; exit 1; }
 mkdir -p build
 log="$PWD/build/ios_tests.txt"
-# A simulator that hangs would otherwise use up the Mac's time without a word.
-within() { perl -e 'alarm shift; exec @ARGV or die "$!\n"' "$@"; }
-echo "$(date +%T) Starting the simulator $phone"
-within 420 xcrun simctl bootstatus "$phone" -b
-echo "$(date +%T) Running the app's iPhone tests"
-if ! (cd apps/app/ios && within 900 xcodebuild test -project Runner.xcodeproj -scheme Runner \
-  -only-testing:RunnerTests -destination "platform=iOS Simulator,id=$phone") >"$log" 2>&1; then
-  echo "$(date +%T) They failed or took longer than 15 minutes."
-  grep -E "error:|Test Case .*failed" "$log" | sort -u | head -40 || true
+products="$PWD/apps/app/build/ios"
+# within <minutes> <command>: a Mac that hangs would otherwise say nothing for an hour.
+within() { perl -e 'alarm 60 * shift; exec @ARGV or die "$!\n"' "$@"; }
+
+# try <what> <minutes> <command>: runs it in apps/app/ios, and shows its output only if it fails.
+try() {
+  local what="$1" code=0
+  shift
+  echo "$(date +%T) $what"
+  (cd apps/app/ios && within "$@") >"$log" 2>&1 || code=$?
+  [ "$code" -eq 0 ] && return
+  grep -E "error:|Test Case .*(passed|failed)" "$log" | sort -u | head -40 || true
   tail -60 "$log" | cut -c1-400
-  echo "::error::The app's iPhone tests failed. They belong to Track B."
+  if [ "$code" -eq 142 ]; then echo "::error::$what: this took too long and was stopped."
+  elif grep -qE "Test Case .*failed|RunnerTests.*error:" "$log"; then
+    echo "::error::$what: this failed in apps/app/ios/RunnerTests, which belongs to Track B."
+  else echo "::error::$what: this failed."; fi
   exit 1
-fi
-echo "$(date +%T) They passed"
+}
+
+# Built like Flutter builds the app, so that its work is used again, and before the
+# simulator starts, because GitHub's Macs are too slow for both at once.
+try "Building the app's iPhone tests" 15 xcodebuild build-for-testing -quiet \
+  -workspace Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator \
+  -destination "generic/platform=iOS Simulator" "BUILD_DIR=$products" COMPILER_INDEX_STORE_ENABLE=NO
+plan="$(find "$products" -maxdepth 1 -name '*.xctestrun' | head -1)"
+[ -n "$plan" ] || { echo "::error::The tests were built, but Xcode left no .xctestrun file."; exit 1; }
+try "Starting an iPhone simulator" 10 xcrun simctl bootstatus "$phone" -b
+try "Running the app's iPhone tests" 10 xcodebuild test-without-building -xctestrun "$plan" \
+  -only-testing:RunnerTests -parallel-testing-enabled NO -destination "platform=iOS Simulator,id=$phone"
 grep -E "^Test Case .*passed|Executed [0-9]+ test" "$log"
+echo "$(date +%T) The app's iPhone tests passed"
