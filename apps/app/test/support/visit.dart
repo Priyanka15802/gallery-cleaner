@@ -158,7 +158,11 @@ Future<void> visitScreens(
   await tester.pumpAndSettle();
   await tester.tap(button(text.welcomeButton));
   // Settling would wait for the end of the scan.
-  for (var i = 0; i < 30; i++) {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await onScreen('scan_start');
+  for (var i = 0; i < 22; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
   await onScreen('scan');
@@ -167,6 +171,33 @@ Future<void> visitScreens(
   await tester.tap(button(text.scanStop));
   await tester.pumpAndSettle();
   await onScreen('scan_stopped');
+  await tapOn(button(text.scanContinue));
+  for (var i = 0; i < 70; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await tester.pumpAndSettle();
+  tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position
+      .jumpTo(0);
+  await tester.pump();
+  // Over, with the first images still to clear.
+  await onScreen('scan_over');
+
+  // The first clean while the search goes on. So slow that settling does not
+  // reach its end.
+  const slow = Duration(seconds: 5);
+  await start(gallery(tick: slow));
+  await tapOn(button(text.welcomeButton));
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(slow);
+  }
+  await tapOn(button(text.firstSee));
+  await tapOn(button(text.reviewMove));
+  await tapOn(button(text.reviewMove).last);
+  await onScreen('done_early');
+  await back();
+  await onScreen('scan_after_first');
 
   // Nothing to show, and things that do not work.
   final quiet = QuietPhone();

@@ -21,7 +21,10 @@ import 'support/visit.dart';
 const Set<String> _pictured = <String>{
   'welcome',
   'permission',
+  'scan_start',
   'scan',
+  'scan_over',
+  'done_early',
   'scan_failed',
   'nothing_found',
   'nothing_in_some',

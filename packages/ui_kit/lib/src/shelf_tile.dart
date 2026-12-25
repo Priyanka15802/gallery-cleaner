@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
 import 'measures.dart';
+import 'picture_row.dart';
 import 'type.dart';
 
 /// One shelf in the list: its name, one line about it, and a few pictures.
@@ -22,7 +23,7 @@ class ShelfTile extends StatelessWidget {
   final String detail;
   final VoidCallback? onTap;
 
-  /// The first four are shown.
+  /// The first four are shown. With keys, a new one slides in.
   final List<Widget> pictures;
 
   /// One more quiet line, for example that these are never ticked.
@@ -97,29 +98,7 @@ class ShelfTile extends StatelessWidget {
                     ),
                   if (pictures.isNotEmpty) ...[
                     const SizedBox(height: KitSpace.m),
-                    ExcludeSemantics(
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < 4; i++) ...[
-                            if (i > 0) const SizedBox(width: KitSpace.s),
-                            Expanded(
-                              child: i < pictures.length
-                                  ? AspectRatio(
-                                      aspectRatio: 1,
-                                      child: ClipRRect(
-                                        borderRadius: KitShape.picture,
-                                        child: ColoredBox(
-                                          color: c.surfaceMuted,
-                                          child: pictures[i],
-                                        ),
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                    KitPictureRow(pictures),
                   ],
                 ],
               ),

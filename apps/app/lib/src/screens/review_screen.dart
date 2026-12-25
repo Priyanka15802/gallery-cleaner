@@ -144,6 +144,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       return;
     }
     KitTouch.done();
+    if (!videos) unawaited(scope.scan.firstCleanDone());
     unawaited(
       navigator.pushReplacementNamed(
         Routes.done,

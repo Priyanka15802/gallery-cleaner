@@ -17,9 +17,18 @@
   "permissionOpenSettings": "Open phone settings",
   "shelvesTitle": "Your forwards",
   "scanLooking": "Looking through your photos",
-  "scanOrder": "Images from chats come first, starting with the newest. Thousands of photos take a while.",
+  "scanStill": "Still looking, images from chats first. You don't have to wait.",
+  "firstWaiting": "What the app finds shows up here.",
+  "firstReady": "Your first {number} are ready",
+  "@firstReady": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "firstSee": "See them",
   "scanCharging": "If you close the app, the search can go on by itself while your phone charges.",
-  "scanOpenNow": "You can open a shelf while the app is still looking.",
   "scanOpenShelf": "Tap a shelf to see its images.",
   "scanProgress": "{done} of {total}",
   "@scanProgress": {
@@ -218,6 +227,7 @@
     }
   },
   "doneTitle": "Done",
+  "doneGoesOn": "The app is still looking. What it finds next will be on your shelves.",
   "doneProTitle": "More shelves with Pro",
   "doneProBody": "Pro also clears these shelves: {shelves}. One payment, no subscription.",
   "@doneProBody": {

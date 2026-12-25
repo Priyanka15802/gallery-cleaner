@@ -37,6 +37,9 @@ class _DoneScreenState extends State<DoneScreen> {
 
   bool _showPro = false;
 
+  /// The search still ran when this screen opened.
+  late final bool _searchGoesOn = AppScope.of(context).scan.isRunning;
+
   @override
   void initState() {
     super.initState();
@@ -71,6 +74,7 @@ class _DoneScreenState extends State<DoneScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: KitSpace.m,
           children: <Widget>[
+            if (_searchGoesOn) const _GoesOn(),
             // The card speaks of images only.
             if (moved > 0 && !widget.videos)
               Align(
@@ -90,6 +94,28 @@ class _DoneScreenState extends State<DoneScreen> {
           label: text.backToShelves,
           kind: KitButtonKind.quiet,
           onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+    );
+  }
+}
+
+/// The search that still runs behind this screen.
+class _GoesOn extends StatelessWidget {
+  const _GoesOn();
+
+  @override
+  Widget build(BuildContext context) {
+    final scan = AppScope.of(context).scan;
+    final text = AppText.of(context);
+    return ListenableBuilder(
+      listenable: scan,
+      // Keeps its room when the search ends, so that no button moves.
+      builder: (context, _) => Visibility.maintain(
+        visible: scan.isRunning,
+        child: Text(
+          '${text.doneGoesOn} ${text.scanCharging}',
+          style: KitType.body.copyWith(color: KitColors.of(context).textMuted),
         ),
       ),
     );
