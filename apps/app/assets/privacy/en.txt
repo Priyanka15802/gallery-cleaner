@@ -1,0 +1,39 @@
+Your photos stay on your phone. We never receive them, and we have no server for them to go to.
+Last changed on 25 December 2026.
+# What the app looks at
+With your permission, the app looks at the images in your gallery. It uses:
+- the picture itself, to read the words on it, to notice faces, and to find copies
+- details your phone keeps about it, such as its date, size, folder and file name, and whether it is a favourite
+It notices whether a photo has a face so that it can protect that photo. It does not work out whose face it is.
+If you share only some photos, the app sees only those. You can change or remove the permission at any time in your phone's settings.
+# What stays on your phone
+All of this work happens on your phone. The app keeps its own notes there: what it found and why, the words it read on cards, which images you asked it to keep and a very small copy of how they look, which ones you moved to the bin, and your settings. It uses the words on bills, documents, tickets and medical papers once and does not note them down. “Erase this app's data” in Settings removes these notes and does not touch your photos.
+android: The app's notes are left out of your phone's backups.
+iphone: If you back up to iCloud or a computer, that backup may include the app's notes. Your iPhone makes that backup, and we cannot see it.
+# If you turn on festival reminders
+Reminders are a part of Pro. They are off until you turn them on in Settings, and you can turn them off there at any time.
+android: The app then counts, once a day while your phone is charging, how many new images have come in on chat apps. It does not open them for this. After a festival it may show you a quiet notice with that number. All of this stays on your phone.
+iphone: The app does not count anything while it is closed. It plans its notices from a calendar of festivals. All of this stays on your phone.
+# If you share a card
+After a move, the app can make a card with the number of images. It has none of your photos on it. It goes only where you send it from your phone's share menu.
+# What the app does not do
+- It does not send your photos, or anything about them, to us or to anyone else.
+android: - It does not have permission to use the internet.
+iphone: - It has no code that sends your data. iPhone has no internet permission that we could show you.
+- It has no account and no sign-in.
+- It has no adverts, no trackers, and we receive no reports of how you use it.
+android: # Software from Google in the app
+android: Words and faces are read by ML Kit, software from Google that is part of the app and runs on your phone. ML Kit is made to send usage figures to Google where an app may use the internet. This app may not, so your phone lets nothing out.
+# Moving and deleting
+The app moves images to your phone's bin only after you choose them and confirm. Your phone keeps them there for 30 days unless you empty the bin sooner. If another app or service also keeps your photos, that service's own rules decide what happens to its copies.
+# If you buy Pro
+android: Google Play takes the payment, under its own privacy policy. We never see your card or UPI details. The app learns from the store only whether Pro has been bought. The store gives us sales records, such as the order number, the date, the price, and the buyer's country, state, city and postcode, so that we can keep accounts and help with refunds.
+iphone: Apple's App Store takes the payment, under its own privacy policy. We never see your card or UPI details. The app learns from the store only whether Pro has been bought. The store gives us sales records, such as the date, the price and the buyer's country, so that we can keep accounts and help with refunds.
+# What the store may show us
+The store shows every app maker totals, such as the number of downloads. If you have chosen in your phone's settings to share diagnostics, it may also show us reports about crashes. These come from the store, not from our app, and do not contain your photos.
+# If you write to us
+We receive your email address and whatever you write, and use them only to answer you. Please do not attach photos of documents. You can ask us to delete your messages.
+# Children
+The app collects nothing from anyone, and that includes children.
+# If this page changes
+We will change the date at the top. If the app ever starts to handle your data differently, this page will say so before that version is released.
