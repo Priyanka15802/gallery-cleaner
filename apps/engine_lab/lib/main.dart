@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'hard_run.dart';
 import 'lab_page.dart';
+import 'speed_page.dart';
 import 'text_run.dart';
 
 void main() {
@@ -14,6 +15,10 @@ void main() {
   }
   if (HardRunPage.isWanted) {
     runApp(const MaterialApp(home: HardRunPage()));
+    return;
+  }
+  if (SpeedPage.isWanted) {
+    runApp(MaterialApp(home: SpeedPage(engine: RealEngine(), startNow: true)));
     return;
   }
   runApp(LabApp(real: RealEngine(), pretend: FakeEngine()));
