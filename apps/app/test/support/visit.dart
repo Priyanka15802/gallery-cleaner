@@ -199,6 +199,15 @@ Future<void> visitScreens(
   await back();
   await onScreen('scan_after_first');
 
+  // So few forwards that the first card offers what there is to look at.
+  await start(gallery(tick: slow, count: 30));
+  await tapOn(button(text.welcomeButton));
+  for (var i = 0; i < 13; i++) {
+    await tester.pump(slow);
+  }
+  await tester.pumpAndSettle();
+  await onScreen('scan_few');
+
   // Nothing to show, and things that do not work.
   final quiet = QuietPhone();
   await start(quiet);

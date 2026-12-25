@@ -300,9 +300,11 @@ class _Header extends StatelessWidget {
     final failed = stage == ScanStage.failed;
     final running = scan.isRunning || progress == null;
     final first = scan.firstWin;
+    final look = scan.firstLook;
     // Until one is ready, the finds of a shelf that may become it.
     final shown =
         first ??
+        look ??
         scan.shelves
             .where((s) => s.tickedCount > 0 && !proShelves.contains(s.shelf))
             .firstOrNull;
@@ -314,6 +316,7 @@ class _Header extends StatelessWidget {
         if (first != null || running && scan.beforeFirstClean)
           FirstWin(
             ready: first,
+            look: look,
             sources: scan.sources,
             pictures: shown == null
                 ? const <String>[]
