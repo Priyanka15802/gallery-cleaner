@@ -40,6 +40,8 @@ class IphoneGallery implements Gallery {
           if (rows[id] case final row?) _image(row, albums[id]),
       ];
     }
+    // Without permission the lists above are empty, and no error says so.
+    await checkAccess(_phone);
   }
 
   /// Which app's album each image is in, by its title.
