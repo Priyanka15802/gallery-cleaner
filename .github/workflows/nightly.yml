@@ -26,6 +26,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Maven Central refuses a machine that asks for too many files. ci.yml saves these on main.
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
