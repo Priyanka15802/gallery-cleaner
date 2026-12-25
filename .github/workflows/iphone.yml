@@ -9,6 +9,7 @@ on:
       - ".github/workflows/iphone.yml"
       - "tool/build_ios.sh"
       - "tool/hindi_on_mac*"
+      - "tool/pack_readings.py"
       - "tool/build_release.sh"
       - "tool/release_common.sh"
       - "tool/export_options.plist"
@@ -46,17 +47,34 @@ jobs:
           cache: true
       - run: bash tool/build_release.sh iphone --rehearsal
 
-  # The fonts are set by a library that Macs do not have.
+  # Reading Hindi needs an Apple processor, and those Macs are rarely free. So it
+  # runs only when its own files change. The nightly scan in the simulator reads
+  # the whole gallery anyway.
   gallery:
     runs-on: ubuntu-latest
+    outputs:
+      hindi: ${{ steps.changed.outputs.hindi }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # The pull request merged into main, and main itself.
+      - id: changed
+        run: |
+          files="$(git diff --name-only HEAD^1)"
+          if grep -qE '/(HindiReader|LineFinder|LocalModel)\.swift$|\.mlpackage/|^tool/(hindi_on_mac|pack_readings)' <<<"$files"; then
+            echo "hindi=yes" >>"$GITHUB_OUTPUT"
+          else
+            echo "Nothing about Hindi changed."
+          fi
+      # The fonts are set by a library that Macs do not have.
       - name: Draw the test gallery
+        if: steps.changed.outputs.hindi
         run: |
           python3 -m venv /tmp/pillow
           /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
           /tmp/pillow/bin/python testdata/make_gallery.py
       - uses: actions/upload-artifact@v7
+        if: steps.changed.outputs.hindi
         with:
           name: gallery
           path: testdata/gallery
@@ -65,6 +83,7 @@ jobs:
   # An Apple processor, as in every iPhone. Core ML behaves differently on Intel.
   hindi:
     needs: gallery
+    if: needs.gallery.outputs.hindi
     runs-on: macos-26
     timeout-minutes: 20
     steps:
