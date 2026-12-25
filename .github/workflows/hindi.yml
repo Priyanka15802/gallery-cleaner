@@ -41,7 +41,8 @@ jobs:
           name: gallery
           path: testdata/gallery
       - run: bash tool/hindi_on_mac.sh
-      - run: |
+      - if: always()
+        run: |
           echo READINGS-BEGIN
           python3 -c "
           import base64, json, lzma

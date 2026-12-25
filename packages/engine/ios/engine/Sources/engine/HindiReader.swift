@@ -46,12 +46,17 @@ final class HindiReader {
 
     // The model answers for every narrow strip. The same letter in a row is one
     // letter, and 0 stands for none.
+    if ProcessInfo.processInfo.environment["HINDI_DEBUG"] != nil {
+      let all = (0..<steps.count).map { steps[$0].intValue }
+      FileHandle.standardError.write(
+        Data("\(input.shape) \(steps.shape) \(steps.strides) \(steps.dataType.rawValue) \(all)\n".utf8))
+    }
     var text = String.UnicodeScalarView()
     var total = 0.0
     var last = 0
     for step in 0..<steps.count {
       let letter = steps[step].intValue
-      if letter != 0 && letter != last && letter <= letters.count {
+      if letter != last && letters.indices.contains(letter - 1) {
         text.append(letters[letter - 1])
         total += sure[step].doubleValue
       }
