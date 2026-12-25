@@ -91,6 +91,19 @@ void main() {
     expect(phone.opened, isNot(contains(3)), reason: 'a camera photo is safe');
   });
 
+  test('words that cannot change the answer are not read', () async {
+    final phone = phoneWith({
+      1: FakeImage(words: morning, bytes: 1000, camera: 'Some camera'),
+      2: FakeImage(words: morning, bytes: 2000),
+    });
+    final engine = phone.engine();
+    expect((await engine.scan().last).done, 2);
+    expect(phone.read, [2]);
+    final now = await found(engine);
+    expect(now['1']!.guards, [Guard.takenWithCamera]);
+    expect(now['2']!.tickedInAdvance, isTrue);
+  });
+
   test('without permission it fails and opens nothing', () async {
     final phone = greetings(3)..granted = false;
     final progress = await phone.engine().scan().toList();

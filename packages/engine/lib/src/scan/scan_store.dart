@@ -30,7 +30,9 @@ final class ImageReading {
   });
 
   final String id;
-  final String text;
+
+  /// Null when it was not read, because the image is safe without it.
+  final String? text;
   final SafetyFacts safety;
   final bool isFavourite;
   final ImageFingerprint? fingerprint;

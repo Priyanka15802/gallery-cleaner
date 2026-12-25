@@ -234,15 +234,18 @@ final class StagedScan {
 
   Future<ImageReading?> _open(String id) async {
     try {
-      final (row, text) = await (
-        times.measure(ScanPart.look, () => images.look(id)),
-        times.measure(ScanPart.words, () => images.words(id)),
-      ).wait;
-      if (row == null || text == null) return null;
+      final row = await times.measure(ScanPart.look, () => images.look(id));
+      if (row == null) return null;
       final (safety, fingerprint) = await times.measure(
         ScanPart.measure,
         () => _measureInBackground(row),
       );
+      String? text;
+      // Reading takes far longer than everything else.
+      if (!safety.isSafeWithoutWords) {
+        text = await times.measure(ScanPart.words, () => images.words(id));
+        if (text == null) return null;
+      }
       return ImageReading(
         id: id,
         text: text,
@@ -250,16 +253,11 @@ final class StagedScan {
         isFavourite: row.isFavourite,
         fingerprint: fingerprint,
       );
-    } on ParallelWaitError<Object?, (AsyncError?, AsyncError?)> catch (error) {
-      final cause = error.errors.$1 ?? error.errors.$2!;
+    } on PlatformException catch (error) {
       // One bad image must not end the scan. Losing the permission, or nobody
       // answering at the other end, must.
-      final isOnlyThisImage =
-          cause.error is PlatformException &&
-          (cause.error as PlatformException).code != 'channel-error' &&
-          await canRead();
-      if (isOnlyThisImage) return null;
-      Error.throwWithStackTrace(cause.error, cause.stackTrace);
+      if (error.code == 'channel-error' || !await canRead()) rethrow;
+      return null;
     }
   }
 }
