@@ -61,7 +61,7 @@ let folder = CommandLine.arguments[1]
 FileManager.default.createFile(atPath: CommandLine.arguments[2], contents: nil)
 // Not to the console, where the system prints as well.
 let out = FileHandle(forWritingAtPath: CommandLine.arguments[2])!
-let reader = HindiReader(on: CommandLine.arguments[3] == "cpu" ? .cpuOnly : .all)
+let reader = HindiReader(on: ["cpu": .cpuOnly, "gpu": .cpuAndGPU][CommandLine.arguments[3]] ?? .all)
 while let path = readLine() {
   try autoreleasepool {
     guard var found = try look(folder + "/" + path) else { throw CocoaError(.fileReadCorruptFile) }
