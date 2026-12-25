@@ -8,6 +8,7 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../state/scan_controller.dart';
+import '../widgets/screen_on.dart';
 import '../widgets/thumbnail.dart';
 import '../words.dart';
 
@@ -115,58 +116,61 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
           listenable: _scan,
           // At most eight shelves, so all are built. A lazy list would let
           // them arrive again each time they scroll into view.
-          builder: (context, _) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              KitSpace.screen,
-              KitSpace.s,
-              KitSpace.screen,
-              KitSpace.l,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                _Header(_scan, onlySome: onlySome, onContinue: _continue),
-                if (onlySome)
-                  _OnlySomeNote(onAllowAll: _engine.openSystemSettings),
-                const SizedBox(height: KitSpace.l),
-                StreamBuilder<ProStatus>(
-                  stream: _pro,
-                  builder: (context, pro) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      for (final shelf in _scan.shelves)
-                        Padding(
-                          key: ValueKey<Shelf>(shelf.shelf),
-                          padding: const EdgeInsets.only(bottom: KitSpace.m),
-                          child: KitArrive(
-                            child: _tile(
-                              text,
-                              shelf,
-                              hasPro: pro.data == ProStatus.pro,
+          builder: (context, _) => ScreenOn(
+            when: _scan.isRunning && (ModalRoute.isCurrentOf(context) ?? false),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                KitSpace.screen,
+                KitSpace.s,
+                KitSpace.screen,
+                KitSpace.l,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _Header(_scan, onlySome: onlySome, onContinue: _continue),
+                  if (onlySome)
+                    _OnlySomeNote(onAllowAll: _engine.openSystemSettings),
+                  const SizedBox(height: KitSpace.l),
+                  StreamBuilder<ProStatus>(
+                    stream: _pro,
+                    builder: (context, pro) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        for (final shelf in _scan.shelves)
+                          Padding(
+                            key: ValueKey<Shelf>(shelf.shelf),
+                            padding: const EdgeInsets.only(bottom: KitSpace.m),
+                            child: KitArrive(
+                              child: _tile(
+                                text,
+                                shelf,
+                                hasPro: pro.data == ProStatus.pro,
+                              ),
                             ),
                           ),
-                        ),
-                      // Once the search is over, so that it does not move
-                      // down while shelves arrive. Opening it asks for the
-                      // videos, never before.
-                      if (_engine is VideoApi &&
-                          _scan.progress != null &&
-                          !_scan.isRunning)
-                        KitArrive(
-                          key: const ValueKey<String>('videos'),
-                          child: ShelfTile(
-                            title: text.videosTitle,
-                            detail: text.videosDetail,
-                            mark: pro.data == ProStatus.pro
-                                ? null
-                                : text.proBadge,
-                            onTap: () => _open(Routes.videos),
+                        // Once the search is over, so that it does not move
+                        // down while shelves arrive. Opening it asks for the
+                        // videos, never before.
+                        if (_engine is VideoApi &&
+                            _scan.progress != null &&
+                            !_scan.isRunning)
+                          KitArrive(
+                            key: const ValueKey<String>('videos'),
+                            child: ShelfTile(
+                              title: text.videosTitle,
+                              detail: text.videosDetail,
+                              mark: pro.data == ProStatus.pro
+                                  ? null
+                                  : text.proBadge,
+                              onTap: () => _open(Routes.videos),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -224,7 +228,10 @@ class _Header extends StatelessWidget {
                       '${text.scanProgress(text.number(done), text.number(total))}',
             value: total == 0 ? null : done / total,
           ),
-          if (scan.shelves.isNotEmpty) Text(text.scanOpenNow, style: muted),
+          // There from the start, so that Stop does not move when the first
+          // shelf arrives.
+          Text(text.scanOrder, style: muted),
+          Text(text.scanOpenNow, style: muted),
           KitButton(
             label: text.scanStop,
             kind: KitButtonKind.secondary,

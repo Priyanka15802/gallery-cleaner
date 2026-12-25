@@ -17,6 +17,7 @@
   "permissionOpenSettings": "Open phone settings",
   "shelvesTitle": "Your forwards",
   "scanLooking": "Looking through your photos",
+  "scanOrder": "Images from chats come first, starting with the newest. Thousands of photos take a while.",
   "scanOpenNow": "You can open a shelf while the app is still looking.",
   "scanOpenShelf": "Tap a shelf to see its images.",
   "scanProgress": "{done} of {total}",
