@@ -1,6 +1,5 @@
 import 'package:contracts/contracts.dart';
 import 'package:engine/src/real_engine.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -198,14 +197,5 @@ void main() {
     await engine.scanVideos().drain<void>();
     await engine.scan().drain<void>();
     expect(phone.opened, [1]);
-  });
-
-  test('on an iPhone it says that it is not built yet', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    expect(
-      () => RealEngine(phone: FakePhone({})).videoAccess(),
-      throwsUnimplementedError,
-    );
   });
 }

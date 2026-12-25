@@ -10,6 +10,10 @@ on:
         description: Also print all that the iPhone says about each image
         type: boolean
         default: false
+      quick:
+        description: Leave out the scan of all images, which takes most of the hour
+        type: boolean
+        default: false
 
 concurrency:
   group: iphone-lab-${{ github.head_ref || github.ref }}
@@ -54,6 +58,7 @@ jobs:
       - name: The lab checklist
         env:
           READINGS: ${{ inputs.readings && '1' || '' }}
+          QUICK: ${{ inputs.quick && '1' || '' }}
         run: bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
       - uses: actions/upload-artifact@v7
         if: always()

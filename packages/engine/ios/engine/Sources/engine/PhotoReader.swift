@@ -11,7 +11,7 @@ final class PhotoReader {
   func read(_ asset: PHAsset, side: Int, previewSide: Int) async throws -> PhotoReading? {
     var data = Data()
     var isOnPhone = false
-    if let resource = asset.currentImage {
+    if let resource = asset.currentFile {
       isOnPhone = await resource.readOnPhone { data.append($0) }
     }
     // Damaged when the file is here and cannot be opened.
