@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
+import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/state/scan_controller.dart';
 import 'package:app/src/widgets/screen_on.dart';
 import 'package:contracts/contracts.dart';
@@ -142,7 +143,7 @@ void main() {
   test('the end of a search is told when shelves cannot be read', () async {
     final told = <bool>[];
     await runZonedGuarded(() async {
-      final scan = ScanController(BrokenPhone());
+      final scan = ScanController(BrokenPhone(), MemoryNotes());
       scan
         ..addListener(() => told.add(scan.isRunning))
         ..start();

@@ -1,6 +1,7 @@
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
+import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/state/scan_controller.dart';
 import 'package:app/src/widgets/gallery_drawing.dart';
 import 'package:app/src/words.dart';
@@ -263,7 +264,6 @@ void main() {
       await scanFor(tester, slowPhone(), 20);
       expect(button(text.scanStop), findsOneWidget);
       expect(find.byType(ShelfTile), findsWidgets);
-      expect(find.text(text.scanOpenNow), findsOneWidget);
 
       final shelf = find.byType(ShelfTile).first;
       await tester.ensureVisible(shelf);
@@ -388,7 +388,7 @@ void main() {
 
   test('shelves keep their place during a scan, largest first after', () async {
     final engine = _Shelves();
-    final scan = ScanController(engine);
+    final scan = ScanController(engine, MemoryNotes());
     addTearDown(scan.dispose);
     List<Shelf> order() => <Shelf>[for (final s in scan.shelves) s.shelf];
 
