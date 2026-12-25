@@ -30,6 +30,19 @@ for i, label in enumerate(labels):
 PY
 find "$photos" -type f -print0 | sort -z | xargs -0 -n 100 xcrun simctl addmedia "$phone"
 
+# One small video, made longer with an empty part, so that each has its own size.
+videos="$(mktemp -d)"
+python3 - "$videos" <<'PY'
+import pathlib, struct, sys
+video = pathlib.Path("testdata/video.mp4").read_bytes()
+for name, extra, filler in [("a.mp4", 300_000, b"a"), ("a_again.mp4", 300_000, b"a"),
+                            ("b.mp4", 300_000, b"b"), ("c.mp4", 900_000, b"c"),
+                            ("IMG_9001.MOV", 200_000, b"d")]:
+    pathlib.Path(sys.argv[1], name).write_bytes(
+        video + struct.pack(">I", 8 + extra) + b"free" + filler * extra)
+PY
+xcrun simctl addmedia "$phone" "$videos"/*
+
 # ui <test>: presses the buttons in the phone's own questions, which an app
 # cannot do. Also installs the app. "simctl privacy" does not grant photos.
 ui() {
@@ -85,7 +98,13 @@ if [ "${ONLY_HARD:-}" = 1 ]; then
   hard_cases
   exit
 fi
-ui testSayingNoAndThenYes || good=0
+# The next part moves one of the videos.
+run videos 300 && ui testSayingNoAndThenYes || good=0
+if [ "${QUICK:-}" = 1 ]; then
+  echo "Without the scan of all images, as asked."
+  [ "$good" = 1 ]
+  exit
+fi
 run scan 2700 && python3 tool/score_iphone.py "$out" || good=0
 if [ "${READINGS:-}" = 1 ]; then
   run read 2400

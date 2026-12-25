@@ -89,9 +89,9 @@ An iPhone can keep its graphics chip from an app that is not on the screen, and 
 - Videos have their own permission from Android 13 on, `READ_MEDIA_VIDEO`. An app that shows videos adds it to its own manifest, as `engine_lab` does. The engine leaves it out, because Google Play wants a reason for it. Ask for it when the person opens their videos.
 - `VideoScan` compares only files of equal size, and reads each of them whole. The answer is saved in `scan.db` and used until the file changes.
 - Images and videos share one set of ids on Android. So the bin, Keep and `thumbnail` take both, also in one question.
-- On iPhone these calls say that they are not built yet. That part is still to come in A14.
+- On iPhone, `IphoneVideos` asks for the size of each video before iOS 27, because the list does not say it. A video that is only in iCloud has size 0 then: it comes last and is never compared. A video counts as the person's own when it is a MOV file, slow motion, a time-lapse or cinematic, and is not in a chat app's album.
 
-`apps/engine_lab/integration_test/video_test.dart` tries it on an emulator with `testdata/video.mp4`.
+`apps/engine_lab/integration_test/video_test.dart` tries it on an emulator with `testdata/video.mp4`, and the `videos` part of `apps/engine_lab/lib/iphone_run.dart` in an iPhone simulator.
 
 ## Festival reminders
 

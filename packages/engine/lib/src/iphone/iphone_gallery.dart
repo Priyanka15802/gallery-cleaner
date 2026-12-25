@@ -10,17 +10,25 @@ import 'iphone_messages.g.dart';
 /// There are no folders here. An image came from a chat only if the chat app
 /// put it in its own album, as WhatsApp does when it saves to Photos.
 class IphoneGallery implements Gallery {
-  IphoneGallery(this._phone, this._photos, {this.pageSize = 500});
+  IphoneGallery(
+    this._phone,
+    this._photos, {
+    this.pageSize = 500,
+    Future<List<String>> Function(String? albumId)? idsIn,
+  }) : _idsIn = idsIn ?? _photos.imageIds;
 
   final PhoneApi _phone;
   final IphoneApi _photos;
   final int pageSize;
 
+  /// Lists the ids in one album, or all of them.
+  final Future<List<String>> Function(String? albumId) _idsIn;
+
   @override
   Stream<List<GalleryImage>> pages() async* {
     await checkAccess(_phone);
     final albums = await _appAlbums();
-    final ids = await _photos.imageIds(null);
+    final ids = await _idsIn(null);
     for (var at = 0; at < ids.length; at += pageSize) {
       final part = ids.skip(at).take(pageSize).toList();
       final rows = <String, PhotoRow>{
@@ -41,7 +49,7 @@ class IphoneGallery implements Gallery {
     final albumOf = <String, String>{};
     for (final album in await _photos.albums()) {
       if (_appOf(album.title) == null) continue;
-      for (final id in await _photos.imageIds(album.id)) {
+      for (final id in await _idsIn(album.id)) {
         albumOf[id] = album.title;
       }
     }
