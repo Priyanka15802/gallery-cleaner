@@ -75,6 +75,20 @@ void main() {
       '${wrong.map(describe).join('\n')}',
     );
   });
+
+  test('ticked images are forwards', () {
+    expect(ticked.length, greaterThanOrEqualTo(120));
+    expect(wrong.length / ticked.length, lessThan(0.05));
+  });
+
+  test('nothing is ticked that must not be', () {
+    const outOfReach = <String>{
+      'E347', // only the name of an iPhone album says that it was kept
+      'E348', // the sign of faith is in the picture, not in the words
+    };
+    final others = wrong.where((r) => !outOfReach.contains(r['id']));
+    expect(others.map(describe), isEmpty);
+  });
 }
 
 typedef _Row = Map<String, String>;
