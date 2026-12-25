@@ -22,6 +22,7 @@
   "firstInAll": "মোট {number}টি ছবি।",
   "firstFromChats": "মোট {number}টি ছবি, তার মধ্যে {chats}টি চ্যাট থেকে।",
   "firstReady": "আপনার প্রথম {number}টি ছবি তৈরি",
+  "firstLook": "দেখার জন্য এ পর্যন্ত {number}টি ছবি",
   "firstSee": "ছবিগুলো দেখুন",
   "scanCharging": "অ্যাপ বন্ধ করলেও, ফোন চার্জ হওয়ার সময় খোঁজা নিজে থেকেই চলতে পারে।",
   "scanOpenShelf": "ছবি দেখতে কোনো তাক ছুঁয়ে দিন।",

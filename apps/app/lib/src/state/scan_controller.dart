@@ -63,6 +63,7 @@ class ScanController extends ChangeNotifier {
   /// Null until the phone's note has been read.
   bool? _hasCleaned;
   Shelf? _first;
+  Shelf? _look;
   Timer? _untilLess;
   bool _lessIsEnough = false;
 
@@ -72,9 +73,16 @@ class ScanController extends ChangeNotifier {
 
   /// A free shelf that is ready for the first clean. It stays the same one
   /// once it was offered, also after the scan.
-  ShelfSummary? get firstWin {
+  ShelfSummary? get firstWin => _found(_first);
+
+  /// Where the person can begin when [firstWinWait] is over and too little is
+  /// picked for a [firstWin]: the fullest free shelf, picked or not. Only while
+  /// the scan runs. Afterwards the shelves speak for themselves.
+  ShelfSummary? get firstLook => _found(_look);
+
+  ShelfSummary? _found(Shelf? shelf) {
     for (final s in _shelves) {
-      if (s.shelf == _first) return s;
+      if (s.shelf == shelf) return s;
     }
     return null;
   }
@@ -82,6 +90,7 @@ class ScanController extends ChangeNotifier {
   Future<void> firstCleanDone() async {
     _hasCleaned = true;
     _first = null;
+    _look = null;
     _notify();
     try {
       await _notes.write(_cleaned, 'yes');
@@ -103,6 +112,28 @@ class ScanController extends ChangeNotifier {
   }
 
   void _chooseFirst() {
+    _chooseReady();
+    _chooseLook();
+  }
+
+  void _chooseLook() {
+    if (!beforeFirstClean || !isRunning || !_lessIsEnough || _first != null) {
+      _look = null;
+      return;
+    }
+    // The one that is offered already stays when another is just as full.
+    var fullest = firstLook;
+    for (final s in _shelves) {
+      if (!proShelves.contains(s.shelf) &&
+          s.shelf != Shelf.protected &&
+          s.count > (fullest?.count ?? 0)) {
+        fullest = s;
+      }
+    }
+    _look = fullest?.shelf;
+  }
+
+  void _chooseReady() {
     if (!beforeFirstClean) {
       _first = null;
       return;
@@ -273,6 +304,7 @@ class ScanController extends ChangeNotifier {
     _progress = null;
     _hasCleaned = null;
     _first = null;
+    _look = null;
     _lessIsEnough = false;
     _sources = null;
     _askedSources = false;
