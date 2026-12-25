@@ -10,6 +10,7 @@ on:
       - "packages/engine/android/**"
       - "tool/build_release.sh"
       - "tool/check_bundle.py"
+      - "tool/check_bundle_test.py"
       - "tool/make_release_key.sh"
       - "tool/release_common.sh"
       - ".github/workflows/release.yml"
@@ -30,6 +31,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # The build number counts the changes.
+      - run: python3 tool/check_bundle_test.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

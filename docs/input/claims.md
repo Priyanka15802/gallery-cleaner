@@ -31,7 +31,7 @@
 | P4 | Fixed: "Find", not "Clear", in English and Hindi. |
 | P5 | Fixed on the website: "after a festival". The app already said so. |
 | P7 | Fixed: the sentence names Apple's Vision, our two models and no network code. |
-| C5 | Track A is asked to check for `AD_ID` in every bundle (`for_track_a.md`). |
+| C5 | `tool/check_bundle.py` now stops a bundle that asks for the advertising ID (A23). |
 | C6 | The website now separates Google's sales records from Apple's, like the app. What the consoles really show is still to be checked there. |
 
 ---
