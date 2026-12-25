@@ -34,6 +34,10 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
   /// Set to true to act out "Cancel" in the phone's own confirmation box.
   bool personSaysNo;
 
+  /// Set this during a scan to act out a phone that is hot or nearly empty, and
+  /// to null to let the scan go on.
+  ScanRest? rest;
+
   /// Pause between progress updates. Use [Duration.zero] in tests.
   final Duration tick;
 
@@ -91,7 +95,7 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
         yield _progress(ScanStage.cancelled);
         return;
       }
-      _scanned = min(_all.length, _scanned + step);
+      if (rest == null) _scanned = min(_all.length, _scanned + step);
       final early = _scanned < _all.length ~/ 5;
       yield _progress(early ? ScanStage.copies : ScanStage.reading);
     }
@@ -287,6 +291,7 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
   }
 
   ScanProgress _progress(ScanStage stage) {
+    final canRest = stage == ScanStage.copies || stage == ScanStage.reading;
     final ticked = _visible.where((f) => f.tickedInAdvance).toList();
     return ScanProgress(
       stage: stage,
@@ -294,6 +299,7 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
       total: _all.length,
       foundCount: ticked.length,
       foundBytes: _sum(ticked),
+      rest: canRest ? rest : null,
     );
   }
 
