@@ -4,14 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import 'iphone_run.dart';
 import 'lab_page.dart';
+import 'speed_page.dart';
 import 'text_run.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final time = TextRunPage.timeFromScript();
-  final run = time == null
-      ? await IphoneRunPage.ifWanted()
-      : TextRunPage(time: time);
+  final Widget? run;
+  if (time != null) {
+    run = TextRunPage(time: time);
+  } else if (SpeedPage.isWanted) {
+    run = SpeedPage(engine: RealEngine(), startNow: true);
+  } else {
+    run = await IphoneRunPage.ifWanted();
+  }
   runApp(
     run == null
         ? LabApp(real: RealEngine(), pretend: FakeEngine())

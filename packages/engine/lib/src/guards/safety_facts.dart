@@ -50,6 +50,12 @@ final class SafetyFacts {
   /// a name, a prayer, an amount.
   final bool hasUnreadWords;
 
+  /// True when the image is kept safe whatever its words say: a photo from a
+  /// camera, or of people. Reading them would cost time and change nothing.
+  bool get isSafeWithoutWords =>
+      hasCameraDetails == true ||
+      (faces.isNotEmpty && !(look.isSmooth && facesCouldBeOnCard));
+
   /// True when the faces are few and small, as on a card. A large face is
   /// someone's portrait, and many faces are a group of people the person may
   /// know, even if there are words across it.

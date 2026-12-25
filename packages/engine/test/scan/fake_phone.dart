@@ -66,6 +66,9 @@ class FakePhone extends PhoneApi {
   final List<int> opened = <int>[];
   final List<int> hashed = <int>[];
 
+  /// Those whose words were read.
+  final List<int> read = <int>[];
+
   /// Runs before an image is opened.
   Future<void> Function(int id)? beforeOpening;
 
@@ -135,10 +138,8 @@ class _Opener implements ImageSource {
     phone.opened.add(number);
     await phone.beforeOpening?.call(number);
     final image = phone.images[number];
-    final words = image?.words;
-    if (image == null || words == null) return null;
+    if (image == null || image.words == null) return null;
     return OpenedImage(
-      text: words,
       row: SafetyRow(
         isFavourite: image.isFavourite,
         cameraMake: image.camera,
@@ -154,6 +155,12 @@ class _Opener implements ImageSource {
 
   @override
   Future<Uint8List?> thumbnail(String id, int size) async => null;
+
+  @override
+  Future<String?> words(String id) async {
+    phone.read.add(int.parse(id));
+    return phone.images[int.parse(id)]?.words;
+  }
 }
 
 /// Coloured squares, different for every [seed]. Smooth, like a drawn card.

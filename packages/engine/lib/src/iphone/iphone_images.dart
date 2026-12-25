@@ -32,6 +32,9 @@ final class IphoneImages implements ImageSource {
     final reading = await _photos.read(id, _readingSide, ImageLook.previewSide);
     return reading == null ? null : openedImageFrom(reading);
   }
+
+  @override
+  Future<String?> words(String id) async => (await open(id))?.text;
 }
 
 /// Vision answers with 0.3, 0.5 or 1. Hindi comes out as Latin letters that

@@ -191,10 +191,8 @@ final class DecisionRules {
       topic != null &&
       (topic.clear || topic.shelf == Shelf.quotes) &&
       !read.isPersonal &&
-      safety.hasCameraDetails != true &&
       !_isPhoto(facts) &&
-      safety.look.isSmooth &&
-      safety.facesCouldBeOnCard;
+      !safety.isSafeWithoutWords;
 
   _Topic? _topic(_Reading read) {
     if (read.has(Heading.devotional) || read.namesTheHoly) {
