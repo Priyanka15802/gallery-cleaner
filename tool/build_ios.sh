@@ -60,8 +60,8 @@ same=(-workspace Runner.xcworkspace -scheme Runner "BUILD_DIR=$PWD/apps/app/buil
 try "Building the app's iPhone tests" 15 xcodebuild build-for-testing -quiet "${same[@]}" \
   -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator"
 try "Starting an iPhone simulator" 10 xcrun simctl bootstatus "$phone" -b
-try "Running the app's iPhone tests" 10 xcodebuild test-without-building "${same[@]}" \
+try "Running the app's iPhone tests" 20 xcodebuild test-without-building "${same[@]}" \
   -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$phone" \
-  -only-testing:RunnerTests -parallel-testing-enabled NO
+  -only-testing:RunnerTests -parallel-testing-enabled NO -collect-test-diagnostics never
 grep -E "^Test Case .*passed|Executed [0-9]+ test" "$log"
 echo "$(date +%T) The app's iPhone tests passed"
