@@ -35,32 +35,36 @@ class HowScreen extends StatelessWidget {
             final (icon, title, body) = steps[i];
             return KitPageWidth(
               insideMargins: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: KitSpace.xs,
-                children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: KitSpace.m,
-                    children: <Widget>[
-                      LineIcon(
-                        icon,
-                        beside: KitType.label,
-                        color: colors.primary,
-                      ),
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(title, style: KitType.label),
+              // Two stops, or all of it would be one long heading.
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: KitSpace.xs,
+                  children: <Widget>[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: KitSpace.m,
+                      children: <Widget>[
+                        LineIcon(
+                          icon,
+                          beside: KitType.label,
+                          color: colors.primary,
                         ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    body,
-                    style: KitType.body.copyWith(color: colors.textMuted),
-                  ),
-                ],
+                        Expanded(
+                          child: KitHeading(
+                            child: Text(title, style: KitType.label),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      body,
+                      style: KitType.body.copyWith(color: colors.textMuted),
+                    ),
+                  ],
+                ),
               ),
             );
           },

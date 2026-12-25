@@ -113,8 +113,8 @@ class _PermissionScreenState extends State<PermissionScreen> {
           ],
         },
         children: <Widget>[
-          Semantics(
-            header: true,
+          KitHeading(
+            ofScreen: true,
             child: Text(
               selected ? text.permissionSelectedTitle : text.permissionTitle,
               style: KitType.title,

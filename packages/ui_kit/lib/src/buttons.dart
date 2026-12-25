@@ -27,6 +27,8 @@ class KitButton extends StatelessWidget {
     this.busy = false,
     this.wide = true,
     this.room = const [],
+    this.spoken,
+    this.live = false,
   });
 
   final String label;
@@ -45,6 +47,13 @@ class KitButton extends StatelessWidget {
   /// Other words that may come to stand here. The button is always tall enough
   /// for them.
   final List<String> room;
+
+  /// What a screen reader says instead of [label], where the label alone does
+  /// not tell what it is for. It begins with the label.
+  final String? spoken;
+
+  /// Reads the words out when they change.
+  final bool live;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +120,12 @@ class KitButton extends StatelessWidget {
             const SizedBox(width: KitSpace.s),
           ],
           Flexible(
-            child: KitRoom(label, room: room, textAlign: TextAlign.center),
+            child: Semantics(
+              liveRegion: live,
+              label: spoken,
+              excludeSemantics: spoken != null,
+              child: KitRoom(label, room: room, textAlign: TextAlign.center),
+            ),
           ),
         ],
       ),

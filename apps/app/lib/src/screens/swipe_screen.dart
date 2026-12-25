@@ -473,6 +473,7 @@ class _Over extends StatelessWidget {
       children: <Widget>[
         Semantics(
           header: true,
+          namesRoute: KitHeading.namesScreens ? true : null,
           liveRegion: true,
           child: Text(text.swipeOver, style: KitType.title),
         ),
