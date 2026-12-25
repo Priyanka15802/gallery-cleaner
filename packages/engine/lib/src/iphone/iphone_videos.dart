@@ -74,6 +74,7 @@ final class IphoneVideos implements PhoneVideos {
       name: row.name,
       changedAt: row.changedAt,
       isFavourite: row.isFavourite,
+      isInOwnAlbum: row.isInOwnAlbum,
       item: MediaItem(
         id: item.id,
         source: isOwn ? MediaSource.camera : item.source,
