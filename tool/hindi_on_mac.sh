@@ -7,7 +7,7 @@ engine=packages/engine/ios/engine/Sources/engine
 out="$PWD/out/hindi"
 mkdir -p "$out"
 xcrun coremlcompiler compile "$engine/DevanagariLines.mlpackage" "$out"
-xcrun swiftc -O -o "$out/read" tool/hindi_on_mac/main.swift "$engine/HindiReader.swift"
+xcrun swiftc -O -g -o "$out/read" tool/hindi_on_mac/main.swift "$engine/HindiReader.swift"
 python3 - >"$out/paths.txt" <<'PY'
 import csv
 # Everything in Hindi and a third of the rest, because Apple's part is slow here.
@@ -17,6 +17,9 @@ hindi = [x["path"] for x in labels if x["language"] == "hi"]
 print(*hindi, *[x["path"] for x in labels if x["language"] != "hi"][::3], sep="\n")
 PY
 sysctl -n machdep.cpu.brand_string
+head -1 "$out/paths.txt" >"$out/one.txt"
+lldb --batch -o "process launch -i $out/one.txt -- testdata/gallery $out/one.jsonl all" -k "bt 25" -k "frame variable" -k quit "$out/read" 2>&1 | cut -c1-300 || true
+wc "$out/one.jsonl"
 for units in all gpu cpu; do
   echo "== the first 10 images, on: $units"
   head -2 "$out/paths.txt" | HINDI_DEBUG=1 "$out/read" testdata/gallery "$out/$units.jsonl" "$units" 2>&1 | cut -c1-400 || true
