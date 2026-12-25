@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-  List<Object?>? replyList,
-  String channelName, {
-  required bool isNullValid,
+    List<Object?>? replyList,
+    String channelName, {
+    required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -46,9 +46,8 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed.every(
-          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
-        );
+        a.indexed
+            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -97,6 +96,7 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+
 /// The same facts as `PermissionFacts` in `messages.dart`, about videos.
 class VideoPermissionFacts {
   VideoPermissionFacts({
@@ -118,12 +118,17 @@ class VideoPermissionFacts {
   bool? wouldExplain;
 
   List<Object?> _toList() {
-    return <Object?>[all, selected, asked, refused, wouldExplain];
+    return <Object?>[
+      all,
+      selected,
+      asked,
+      refused,
+      wouldExplain,
+    ];
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static VideoPermissionFacts decode(Object result) {
     result as List<Object?>;
@@ -145,11 +150,7 @@ class VideoPermissionFacts {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(all, other.all) &&
-        _deepEquals(selected, other.selected) &&
-        _deepEquals(asked, other.asked) &&
-        _deepEquals(refused, other.refused) &&
-        _deepEquals(wouldExplain, other.wouldExplain);
+    return _deepEquals(all, other.all) && _deepEquals(selected, other.selected) && _deepEquals(asked, other.asked) && _deepEquals(refused, other.refused) && _deepEquals(wouldExplain, other.wouldExplain);
   }
 
   @override
@@ -209,8 +210,7 @@ class VideoRow {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static VideoRow decode(Object result) {
     result as List<Object?>;
@@ -236,15 +236,7 @@ class VideoRow {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(id, other.id) &&
-        _deepEquals(folder, other.folder) &&
-        _deepEquals(name, other.name) &&
-        _deepEquals(bytes, other.bytes) &&
-        _deepEquals(width, other.width) &&
-        _deepEquals(height, other.height) &&
-        _deepEquals(addedAtSeconds, other.addedAtSeconds) &&
-        _deepEquals(changedAtSeconds, other.changedAtSeconds) &&
-        _deepEquals(isFavourite, other.isFavourite);
+    return _deepEquals(id, other.id) && _deepEquals(folder, other.folder) && _deepEquals(name, other.name) && _deepEquals(bytes, other.bytes) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(addedAtSeconds, other.addedAtSeconds) && _deepEquals(changedAtSeconds, other.changedAtSeconds) && _deepEquals(isFavourite, other.isFavourite);
   }
 
   @override
@@ -257,6 +249,7 @@ class VideoRow {
   }
 }
 
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -264,10 +257,10 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    } else if (value is VideoPermissionFacts) {
+    }    else if (value is VideoPermissionFacts) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
-    } else if (value is VideoRow) {
+    }    else if (value is VideoRow) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
     } else {
@@ -293,21 +286,20 @@ class VideoPhoneApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   VideoPhoneApi({
-    BinaryMessenger? binaryMessenger,
-    String messageChannelSuffix = '',
-  }) : pigeonVar_binaryMessenger = binaryMessenger,
-       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
-           ? '.$messageChannelSuffix'
-           : '';
+      BinaryMessenger? binaryMessenger, 
+      String messageChannelSuffix = '', 
+      })
+      : pigeonVar_binaryMessenger = binaryMessenger,
+        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
+
   Future<VideoPermissionFacts> permissionFacts() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.VideoPhoneApi.permissionFacts$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.VideoPhoneApi.permissionFacts$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -316,17 +308,17 @@ class VideoPhoneApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as VideoPermissionFacts;
   }
 
   /// Shows the system's question if it still can, then says how things stand.
   Future<VideoPermissionFacts> requestPermission() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.VideoPhoneApi.requestPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.VideoPhoneApi.requestPermission$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -335,73 +327,68 @@ class VideoPhoneApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as VideoPermissionFacts;
   }
 
   /// Up to [limit] videos with an id below [beforeId], highest id first.
   Future<List<VideoRow>> list(int? beforeId, int limit) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.VideoPhoneApi.list$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.VideoPhoneApi.list$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[beforeId, limit],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[beforeId, limit]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return (pigeonVar_replyValue! as List<Object?>).cast<VideoRow>();
   }
 
   /// A SHA-256 of the whole file. Null when it cannot be read.
   Future<Uint8List?> contentKey(int id) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.VideoPhoneApi.contentKey$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.VideoPhoneApi.contentKey$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[id],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
     return pigeonVar_replyValue as Uint8List?;
   }
 
   /// A still from the video. Null when there is none.
   Future<Uint8List?> thumbnail(int id, int size) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.VideoPhoneApi.thumbnail$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.VideoPhoneApi.thumbnail$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[id, size],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, size]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
     return pigeonVar_replyValue as Uint8List?;
   }
 }

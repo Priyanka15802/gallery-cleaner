@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-  List<Object?>? replyList,
-  String channelName, {
-  required bool isNullValid,
+    List<Object?>? replyList,
+    String channelName, {
+    required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -46,9 +46,8 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed.every(
-          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
-        );
+        a.indexed
+            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -97,6 +96,7 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+
 /// One line of text and where it is. Positions go from 0 to 1 across and down
 /// the image, so they do not depend on the size it was read at.
 class TextLine {
@@ -119,12 +119,17 @@ class TextLine {
   double bottom;
 
   List<Object?> _toList() {
-    return <Object?>[text, left, top, right, bottom];
+    return <Object?>[
+      text,
+      left,
+      top,
+      right,
+      bottom,
+    ];
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static TextLine decode(Object result) {
     result as List<Object?>;
@@ -146,11 +151,7 @@ class TextLine {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(text, other.text) &&
-        _deepEquals(left, other.left) &&
-        _deepEquals(top, other.top) &&
-        _deepEquals(right, other.right) &&
-        _deepEquals(bottom, other.bottom);
+    return _deepEquals(text, other.text) && _deepEquals(left, other.left) && _deepEquals(top, other.top) && _deepEquals(right, other.right) && _deepEquals(bottom, other.bottom);
   }
 
   @override
@@ -163,6 +164,7 @@ class TextLine {
   }
 }
 
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -170,7 +172,7 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    } else if (value is TextLine) {
+    }    else if (value is TextLine) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
     } else {
@@ -193,42 +195,38 @@ class TextApi {
   /// Constructor for [TextApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  TextApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-    : pigeonVar_binaryMessenger = binaryMessenger,
-      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
-          ? '.$messageChannelSuffix'
-          : '';
+  TextApi({
+      BinaryMessenger? binaryMessenger, 
+      String messageChannelSuffix = '', 
+      })
+      : pigeonVar_binaryMessenger = binaryMessenger,
+        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
+
   /// Reads the image at [uri], a `content://` or `file://` address, after
   /// reducing it to at most [maxPixels] pixels. Null when the image is gone or
   /// damaged. An image without words gives an empty list. Each [reader] counts
   /// from 0, reads one image at a time and takes memory of its own.
-  Future<List<TextLine>?> readText(
-    String uri,
-    int maxPixels,
-    int reader,
-  ) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.engine.TextApi.readText$pigeonVar_messageChannelSuffix';
+  Future<List<TextLine>?> readText(String uri, int maxPixels, int reader) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.TextApi.readText$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[uri, maxPixels, reader],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uri, maxPixels, reader]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
     return (pigeonVar_replyValue as List<Object?>?)?.cast<TextLine>();
   }
 }
