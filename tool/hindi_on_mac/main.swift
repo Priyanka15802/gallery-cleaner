@@ -18,7 +18,7 @@ func hindi(_ picture: CGImage, _ boxes: [[Double]]) throws -> [[Any]] {
   let height = Double(picture.height)
   return try boxes.map { b in
     let start = Date()
-    let (text, confidence) = try HindiReader.shared.read(
+    let (text, confidence) = try reader.read(
       picture,
       CGRect(
         x: b[0] * width, y: b[1] * height, width: (b[2] - b[0]) * width,
@@ -58,12 +58,15 @@ func look(_ path: String) throws -> [String: Any]? {
 }
 
 let folder = CommandLine.arguments[1]
+FileManager.default.createFile(atPath: CommandLine.arguments[2], contents: nil)
+// Not to the console, where the system prints as well.
+let out = FileHandle(forWritingAtPath: CommandLine.arguments[2])!
+let reader = HindiReader(on: CommandLine.arguments[3] == "cpu" ? .cpuOnly : .all)
 while let path = readLine() {
   try autoreleasepool {
     guard var found = try look(folder + "/" + path) else { throw CocoaError(.fileReadCorruptFile) }
     found["path"] = path
-    let row = try JSONSerialization.data(withJSONObject: found)
-    print(String(decoding: row, as: UTF8.self))
+    out.write(try JSONSerialization.data(withJSONObject: found) + Data("\n".utf8))
   }
 }
 let note = "\(lineCount) lines, \(Int(seconds * 1000) / max(1, lineCount)) ms each\n"

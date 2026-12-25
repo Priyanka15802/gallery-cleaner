@@ -5,14 +5,23 @@ import Foundation
 /// Reads lines in Devanagari, which Apple's Vision cannot. The model comes from
 /// PaddleOCR and runs on the phone. `tool/make_hindi_model.py` makes the file.
 final class HindiReader {
-  static let shared = HindiReader()
+  #if targetEnvironment(simulator)
+    static let shared = HindiReader(on: .cpuOnly)
+  #else
+    static let shared = HindiReader(on: .all)
+  #endif
 
   private static let height = 48
   private static let widths = [320, 640, 1280]
 
   /// One at a time, because two lanes share the model.
   private let turn = NSLock()
+  private let units: MLComputeUnits
   private var loaded: (model: MLModel, letters: [Unicode.Scalar])?
+
+  init(on units: MLComputeUnits) {
+    self.units = units
+  }
 
   /// The line inside [box], in pixels from the top left. Confidence runs from
   /// 0 to 1, and is 0 when there are no letters.
@@ -65,9 +74,7 @@ final class HindiReader {
       throw Problem.noModel
     }
     let settings = MLModelConfiguration()
-    #if targetEnvironment(simulator)
-      settings.computeUnits = .cpuOnly
-    #endif
+    settings.computeUnits = units
     let model = try MLModel(contentsOf: file, configuration: settings)
     let notes = model.modelDescription.metadata[.creatorDefinedKey] as? [String: String]
     guard let letters = notes?["letters"] else { throw Problem.noModel }
