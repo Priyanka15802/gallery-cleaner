@@ -22,9 +22,10 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | Field | Answer |
 | --- | --- |
 | Promotional text, description, keywords | The text files in the same two folders |
+| If Apple says the Hindi keywords are too long | Remove words from the end, up to a comma, until it takes them. The most searched words come first. Apple's help pages disagree on whether the limit is 100 characters or 100 bytes. |
 | Support address | {siteUrl}support.html, and {siteUrl}hi/support.html for Hindi |
 | Website | {siteUrl} |
-| Screenshots | `iphone_medium` for the 6.3 inch group, which Apple asks for, and `iphone_large` for the 6.9 inch group |
+| Screenshots | `iphone_medium` for the 6.3 inch group, which Apple asks for, and `iphone_large` for the 6.9 inch group. Upload them in the order of their numbers. |
 | Copyright | 2027 and the owner's name |
 | Sign-in needed for review | No |
 | Notes for the reviewers | `forms/notes_for_apple.txt` |

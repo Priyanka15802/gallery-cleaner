@@ -117,6 +117,18 @@ Ratings and installs as shown on the page on the day read.
 
 ## 3. Changes, best first
 
+**What Track B did (B24, 25 December 2026).** Changes 1 to 5, 9 and 10, in English and Hindi. The others are not store texts.
+
+| # | Now |
+|---|---|
+| 1 | Both descriptions open with it. "No adverts" is also in the Play short description and starts Apple's promotional text, which stands above the description. The payment did not fit into the 80 letters. |
+| 2 | The short description starts with "Storage full?". It says "Find", not "Clear", because clearing festivals needs Pro (B23), and "copies" gave way to "No adverts". |
+| 3 | In the paragraph that says what the app does, with "only when you tap". It adds "until you empty the bin", or on iPhone "until you delete them there", because 30 days alone would not be true. The Confirm picture already said "Bring them back for 30 days". |
+| 4 | 100 letters, typed without the dot. गैलरी and फ़ॉरवर्ड are left out, because the name and the subtitle have them; फॉरवर्ड without the dot is in. Apple's own pages disagree on whether the limit is 100 letters or 100 bytes, and a Thai list of 100 letters was accepted, so our check now counts letters. The most searched words come first, in case the end has to go. |
+| 5 | Done as suggested. |
+| 9 | The Play description says it in its fourth paragraph, above the lists. The answers in both forms were compared with it: no data collected, none shared. The App Store text does not name a permission, because an iPhone has none for the internet. |
+| 10 | Shelves, why, kept safe, review, confirm, private. |
+
 Each change keeps to PRODUCT.md and the CLAUDE.md "Never" list: no unmeasured claims, no "best", no other app's name in our store text, the chat app's name kept out of titles and keywords.
 
 1. **Put "no adverts, one payment, no subscription" in the first lines and the short description, not near the bottom.** Ads and surprise subscriptions are the top two complaints, and Sponge's ratings show what an ad-free app with one payment earns. Today "No account, no adverts" sits under PRIVATE in the full description. Suggested opening line, English: "No adverts. Clearing good morning cards and exact copies is free. Pro is one payment." Hindi: "कोई विज्ञापन नहीं। सुप्रभात कार्ड और एक जैसी कॉपी साफ़ करना मुफ़्त है। प्रो के लिए एक ही बार भुगतान।"
