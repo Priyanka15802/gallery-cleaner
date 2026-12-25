@@ -89,6 +89,8 @@ Iterable<String> cutWords() sync* {
     if (box is! RenderParagraph || !box.hasSize) continue;
     final words = box.text.toPlainText();
     if (box.didExceedMaxLines) yield 'cut off: "$words"';
+    // A web address has no spaces, so it may go on in the next line.
+    if (words.startsWith('https://')) continue;
     if (box.getMinIntrinsicWidth(double.infinity) > box.size.width + 0.5) {
       yield 'a word is broken: "$words"';
     }

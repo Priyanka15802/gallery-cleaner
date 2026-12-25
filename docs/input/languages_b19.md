@@ -15,6 +15,7 @@
 - Add its double-size looks to `apps/app/test/every_screen_test.dart` and `apps/app/test/pictures_test.dart`, then draw the pictures again.
 - Tamil and Telugu: at double text size on a 320-wide phone, many words are still wider than the screen (for example பண்டிகைகள் and పూర్తయింది in titles). Shorter words from the native speaker, or titles that may shrink, must fix this first.
 - Decide whether the app carries the script's font (Anek Gujarati, Bangla, Tamil or Telugu, about 0.2 to 0.7 MB each) or uses the phone's own. Today only the tests have them, in `apps/app/test/fonts`.
+- Translate the privacy policy into `apps/app/assets/privacy/<code>.txt`, with the same kinds of line as `en.txt`, and have it checked. Until then the privacy screen shows the English policy under translated headings.
 - Decide how the app's name is written in the script. Until then these languages show the name in English letters (Tidymento).
 
 ## Gujarati (`gu`)

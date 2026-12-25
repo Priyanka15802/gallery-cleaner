@@ -3,7 +3,7 @@ Tidymento finds forwarded images in the person's photo library, such as greeting
 No account is needed. Everything happens on the iPhone. The app sends no data to anyone.
 
 To try it:
-1. Save a few greeting cards to Photos, for example images with the words "Good morning" or "Happy New Year" in English, and save one of them twice.
+1. Open https://priyanka15802.github.io/gallery-cleaner-site/samples.html on the iPhone. It has made-up greeting cards for this test. Hold a card and choose "Save to Photos". Save at least five with English words, and the last two, which are the same.
 2. Open the app, tap Start, then Continue, and allow all photos. The app also works with only some photos.
 3. Open a shelf. Tap an image to tick or untick it. Hold it to see why it is there.
 4. Tap "Move to bin" and confirm. iOS asks once more. The images are then in Recently Deleted.
@@ -12,4 +12,6 @@ To try it:
 What is free: every shelf can be opened and seen. Clearing "Good morning and good night", "Exact copies" and "Take a look" is free.
 What Pro adds: clearing Festivals, Birthdays and anniversaries, Quotes and shayari, and Devotional. It is one non-consumable purchase, pro_lifetime. Tap "Move to bin" on one of these shelves to see the Pro page, with "Restore purchase".
 
-Why it asks for all photos: Forwarded images are spread among all other images, and a copy can only be found by comparing images with each other. With a photo picker the person would have to find and pick every forward first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.
+The privacy policy is in the app under Settings > Privacy policy, and at https://priyanka15802.github.io/gallery-cleaner-site/privacy.html.
+
+Why it asks for all photos: The app manages and maintains the person's whole photo library, like a gallery app. Forwarded images are spread among all other images, and a copy can only be found by comparing images with each other. With a photo picker the person would have to find and pick every forward first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.

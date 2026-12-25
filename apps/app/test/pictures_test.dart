@@ -40,6 +40,7 @@ const Set<String> _pictured = <String>{
   'pro',
   'settings',
   'how',
+  'privacy',
   'settings_reminders_blocked',
   'source',
   'source_iphone',

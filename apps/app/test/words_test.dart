@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:app/l10n/app_text_en.dart';
 import 'package:app/l10n/app_text_hi.dart';
 import 'package:app/l10n/app_text_mr.dart';
+import 'package:app/src/screens/privacy_screen.dart';
 import 'package:app/src/state/app_settings.dart';
 import 'package:app/src/words.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,32 @@ void main() {
       }
     });
   }
+
+  test('the privacy policy says the same in every language', () {
+    // The kind of each line: for which phone, heading, item or sentence.
+    List<String?> kinds(String language) => <String?>[
+      for (final line in File('assets/privacy/$language.txt').readAsLinesSync())
+        RegExp('^(android: |iphone: )?(# |- )?').stringMatch(line),
+    ];
+    expect(kinds('hi'), kinds('en'));
+    expect(kinds('mr'), kinds('en'));
+  });
+
+  test('the privacy policy on one phone does not speak of the other', () {
+    for (final language in <String>['en', 'hi', 'mr']) {
+      final policy = File('assets/privacy/$language.txt').readAsStringSync();
+      expect(
+        privacyLines(policy, iPhone: true).join(),
+        isNot(
+          matches(RegExp('Google|Android|एंड्रॉइड|अँड्रॉइड|android:|iphone:')),
+        ),
+      );
+      expect(
+        privacyLines(policy, iPhone: false).join(),
+        isNot(matches(RegExp('Apple|iPhone|आईफ़ोन|आयफोन|android:|iphone:'))),
+      );
+    }
+  });
 
   test('no text belittles an image or promises speed', () {
     final words = RegExp(
