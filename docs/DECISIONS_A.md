@@ -48,7 +48,7 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: If the person says no to a later batch, the earlier ones stay in the bin and the result has both `changedIds` and `cancelledByPerson`. To undo, change `_Outcome` in `bin.dart`.
 - 25 Dec: What is in the bin is on no shelf, and its copies leave the copies shelf when the best one is moved. Otherwise the last copy could be ticked. To undo, change `_dropBrokenGroups` in `scan_store.dart`.
 - 25 Dec: `integration_test` (BSD-3-Clause, part of the Flutter SDK) runs the bin test on an emulator. It is a development dependency of `engine_lab` only.
-- 25 Dec: Videos are a list of their own, not on the shelves, because they are a part of Pro and the copies shelf is free. The contract change is asked for in pull request 33. Until it is merged, `RealEngine` has the calls without the interface. To undo, delete them.
+- 25 Dec: Videos are a list of their own, not on the shelves, because they are a part of Pro and the copies shelf is free. `RealEngine` is also the contract's `VideoApi`. To undo, delete those calls.
 - 25 Dec: Only an extra video with exactly the same bytes is ticked. All others are on "Take a look", because we do not look at what a video shows. To undo, change `videoFindings`.
 - 25 Dec: Two videos are compared by a SHA-256 of the whole file, not of its beginning and end, because one of them may be deleted. It costs reading time for videos of equal size only, once each. To undo, change `contentKey` in `Gallery.kt`.
 - 25 Dec: `READ_MEDIA_VIDEO` is asked for apart from the photo permission, when the person opens their videos. Google Play and the privacy page must then mention videos. To undo, remove it from the engine's manifest.

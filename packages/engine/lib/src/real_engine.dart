@@ -25,7 +25,7 @@ import 'videos/video_findings.dart';
 import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
-class RealEngine implements EngineApi {
+class RealEngine implements EngineApi, VideoApi {
   RealEngine({
     @visibleForTesting PhoneApi? phone,
     @visibleForTesting ImageSource? images,
@@ -252,15 +252,13 @@ class RealEngine implements EngineApi {
     _videoScan?.stop();
   }
 
-  // Videos. These become the contract's `VideoApi` when the owner has merged it
-  // (see docs/CONTRACT_REQUESTS.md).
-
+  @override
   Future<PhotoAccess> videoAccess() => _videos.access();
 
-  /// Shows the system's question if it still can, then returns the answer.
+  @override
   Future<PhotoAccess> requestVideoAccess() => _videos.requestAccess();
 
-  /// Lists the videos, then finds the ones that are on the phone more than once.
+  @override
   Stream<ScanProgress> scanVideos() async* {
     // Only one at a time. The earlier one says that it was cancelled.
     _videoScan?.stop();
@@ -285,12 +283,12 @@ class RealEngine implements EngineApi {
   Future<List<Finding>> _videoFindings() async =>
       videoFindings(await (await _store()).videos.all());
 
-  Future<({int count, int bytes, int tickedCount, int tickedBytes})>
-  videoSummary() async {
+  @override
+  Future<VideoSummary> videoSummary() async {
     final all = await _videoFindings();
     final ticked = all.where((f) => f.tickedInAdvance).toList();
     int sum(List<Finding> found) => found.fold(0, (n, f) => n + f.item.bytes);
-    return (
+    return VideoSummary(
       count: all.length,
       bytes: sum(all),
       tickedCount: ticked.length,
@@ -298,7 +296,7 @@ class RealEngine implements EngineApi {
     );
   }
 
-  /// The largest first.
+  @override
   Future<List<Finding>> videos({int offset = 0, int limit = 120}) async =>
       (await _videoFindings()).skip(offset).take(limit).toList();
 
