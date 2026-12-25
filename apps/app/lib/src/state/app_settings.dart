@@ -13,6 +13,16 @@ const Map<String, String> languages = <String, String>{
   'mr': 'मराठी',
 };
 
+/// Written, but waiting for a native speaker to read them. They are never
+/// offered and never chosen for a phone in that language. Move one into
+/// [languages] once it has been read.
+const Map<String, String> waitingForReader = <String, String>{
+  'gu': 'ગુજરાતી',
+  'bn': 'বাংলা',
+  'ta': 'தமிழ்',
+  'te': 'తెలుగు',
+};
+
 /// How much larger than the phone's own text this app writes.
 enum TextSize {
   phone(1),

@@ -5,6 +5,7 @@ import 'screens/bin_screen.dart';
 import 'screens/done_screen.dart';
 import 'screens/how_screen.dart';
 import 'screens/permission_screen.dart';
+import 'screens/privacy_screen.dart';
 import 'screens/pro_screen.dart';
 import 'screens/review_screen.dart';
 import 'screens/settings_screen.dart';
@@ -33,6 +34,7 @@ abstract final class Routes {
   static const String pro = '/pro';
   static const String settings = '/settings';
   static const String how = '/how';
+  static const String privacy = '/privacy';
 
   /// How to get fewer forwards in the first place.
   static const String source = '/source';
@@ -48,6 +50,7 @@ abstract final class Routes {
       pro => const ProScreen(),
       settings => const SettingsScreen(),
       how => const HowScreen(),
+      privacy => const PrivacyScreen(),
       source => const SourceScreen(),
       _ => WelcomeScreen(erased: to.arguments == true),
     },

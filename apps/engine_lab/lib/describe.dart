@@ -21,6 +21,9 @@ String describe(Object? value) => switch (value) {
   final ShelfSummary s =>
     '${s.shelf.name}: ${s.count} (${describeSize(s.bytes)}), '
         'ticked ${s.tickedCount} (${describeSize(s.tickedBytes)})',
+  final VideoSummary v =>
+    '${v.count} videos (${describeSize(v.bytes)}), '
+        'ticked ${v.tickedCount} (${describeSize(v.tickedBytes)})',
   final FestivalSummary f => '${f.key}: ${f.count} (${describeSize(f.bytes)})',
   final Finding f =>
     '${f.item.id}, ${f.item.source.name}, '

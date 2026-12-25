@@ -8,3 +8,4 @@ export 'src/fake_store.dart';
 export 'src/models.dart';
 export 'src/reminder_api.dart';
 export 'src/store_api.dart';
+export 'src/video_api.dart';

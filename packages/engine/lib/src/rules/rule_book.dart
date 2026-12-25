@@ -39,7 +39,11 @@ enum Heading {
 
   /// Ordinary words of greeting cards. Anything else on a birthday card is
   /// probably a name, and a greeting full of other words is probably news.
-  common;
+  common,
+
+  /// Known words that are also a first name or a relative, such as "Khushi" or
+  /// "Didi". On a birthday card they name someone.
+  name;
 
   static Heading? _named(String csvName) {
     final wanted = csvName.replaceAll('_', '').toLowerCase();

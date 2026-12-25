@@ -271,6 +271,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => Navigator.of(context).pushNamed(Routes.how),
                   ),
                   _Row(
+                    title: text.privacyTitle,
+                    opens: true,
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(Routes.privacy),
+                  ),
+                  _Row(
                     title: text.settingsLicences,
                     opens: true,
                     onTap: () => showLicensePage(
