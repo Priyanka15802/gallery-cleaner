@@ -77,6 +77,11 @@ jobs:
       contents: read
     uses: ./.github/workflows/iphone_engine.yml
 
+  hard:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/hard.yml
+
   # Android goes out first. A Mac can take a long time to become free, and the
   # Android test build must never wait for it.
   publish:

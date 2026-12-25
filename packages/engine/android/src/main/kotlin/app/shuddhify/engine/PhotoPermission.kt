@@ -8,6 +8,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.PluginRegistry
 import kotlinx.coroutines.CompletableDeferred
 import java.io.File
+import java.io.IOException
 
 /** Reads the permission for photos, or for videos, and shows the system's question. Dart decides what the facts mean. */
 internal class PhotoPermission(
@@ -26,8 +27,8 @@ internal class PhotoPermission(
 
     // Android does not remember these for us. They live outside the phone's backup, because
     // a phone restored from one has not been asked yet.
-    private val asked = File(context.noBackupFilesDir, "${noteName}_permission_asked")
-    private val refused = File(context.noBackupFilesDir, "${noteName}_permission_refused")
+    private val asked = Note(File(context.noBackupFilesDir, "${noteName}_permission_asked"))
+    private val refused = Note(File(context.noBackupFilesDir, "${noteName}_permission_refused"))
 
     private val fullPermission =
         if (isSeparate) {
@@ -59,9 +60,9 @@ internal class PhotoPermission(
                 !(isSeparate && isGranted(Manifest.permission.READ_MEDIA_IMAGES))
         val wouldExplain = binding?.activity?.shouldShowRequestPermissionRationale(fullPermission)
         if (all || selected) {
-            refused.delete()
+            refused.erase()
         } else if (wouldExplain == true) {
-            refused.createNewFile()
+            refused.write()
         }
         return PermissionFacts(
             all = all,
@@ -99,7 +100,7 @@ internal class PhotoPermission(
     ): Boolean {
         if (requestCode != this.requestCode) return false
         // Empty means the question was interrupted, not answered.
-        if (grantResults.isNotEmpty()) asked.createNewFile()
+        if (grantResults.isNotEmpty()) asked.write()
         finishQuestion()
         return true
     }
@@ -111,6 +112,30 @@ internal class PhotoPermission(
 
     private fun isGranted(permission: String) =
         context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    /** An empty file that says yes by being there. */
+    private class Note(
+        private val file: File,
+    ) {
+        // Enough until the app is closed, when the phone has no room for the file.
+        private var isWritten = false
+
+        fun exists() = isWritten || file.exists()
+
+        fun write() {
+            isWritten = true
+            try {
+                file.createNewFile()
+            } catch (_: IOException) {
+                // The phone is full. The question is asked once more another day.
+            }
+        }
+
+        fun erase() {
+            isWritten = false
+            file.delete()
+        }
+    }
 
     private companion object {
         const val PHOTO_REQUEST_CODE = 0x5348

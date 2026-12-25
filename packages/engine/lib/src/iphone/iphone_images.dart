@@ -37,9 +37,21 @@ final class IphoneImages implements ImageSource {
   Future<String?> words(String id) async => (await open(id))?.text;
 }
 
-/// Vision answers with 0.3, 0.5 or 1. Hindi comes out as Latin letters that
-/// mean nothing, mostly with 0.3.
-const double _surelyRead = 0.5;
+/// Vision answers with 0.3, 0.5 or 1.
+const double _probablyRead = 0.5;
+const double _surelyRead = 0.9;
+
+/// Whether the image may say something that [PhotoReading.lines] does not.
+///
+/// Vision overlooks one Hindi image in four altogether, and gives others Latin
+/// letters that mean nothing. So only an image with writing on it, every line
+/// of it read for sure, counts as read.
+bool _mayHaveUnreadWords(PhotoReading reading) =>
+    reading.textAreas.isEmpty ||
+    reading.lines.any((line) => line.confidence < _surelyRead) ||
+    reading.textAreas.any(
+      (area) => !reading.lines.any((line) => _coversHalf(line.box, area)),
+    );
 
 /// Whether at least half of [area] lies in [line].
 bool _coversHalf(FoundBox line, FoundBox area) {
@@ -53,12 +65,10 @@ bool _coversHalf(FoundBox line, FoundBox area) {
 /// Turns the iPhone's answer into what the scan works with.
 OpenedImage openedImageFrom(PhotoReading reading) {
   final file = reading.file;
-  final read = reading.lines.where((line) => line.confidence >= _surelyRead);
+  final read = reading.lines.where((line) => line.confidence >= _probablyRead);
   return OpenedImage(
     text: read.map((line) => line.text).join('\n'),
-    hasUnreadWords: reading.textAreas.any(
-      (area) => !read.any((line) => _coversHalf(line.box, area)),
-    ),
+    hasUnreadWords: _mayHaveUnreadWords(reading),
     fileWasRead: file != null,
     bytes: file?.bytes,
     contentKey: file == null ? null : base64Encode(file.contentKey),

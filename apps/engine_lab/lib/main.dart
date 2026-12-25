@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'hard_run.dart';
 import 'iphone_run.dart';
 import 'lab_page.dart';
 import 'speed_page.dart';
@@ -13,6 +14,8 @@ Future<void> main() async {
   final Widget? run;
   if (time != null) {
     run = TextRunPage(time: time);
+  } else if (HardRunPage.isWanted) {
+    run = const HardRunPage();
   } else if (SpeedPage.isWanted) {
     run = SpeedPage(engine: RealEngine(), startNow: true);
   } else {

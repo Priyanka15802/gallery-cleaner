@@ -21,7 +21,10 @@ def main():
     right = collections.Counter()
     for finding in ticked:
         label = labels.get(paths.get(finding["id"]))
-        if label is None or label["may_tick"] != "yes":
+        # A greeting whose other copy was not recognised is one like any other.
+        alone = (label is not None and label["copy_kind"] == "original"
+                 and finding["group"] is None and finding["shelf"] == label["shelf"])
+        if label is None or label["may_tick"] != "yes" and not alone:
             wrong.append((finding, label))
         else:
             right[label["language"]] += 1

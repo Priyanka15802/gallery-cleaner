@@ -46,7 +46,7 @@ final class SafetyFacts {
   final List<FaceBox> faces;
   final ImageLook look;
 
-  /// There is writing on it that the phone could not read. It may say anything:
+  /// There may be writing on it that the phone could not read. It can say anything:
   /// a name, a prayer, an amount.
   final bool hasUnreadWords;
 
