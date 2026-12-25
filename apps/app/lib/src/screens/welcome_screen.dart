@@ -68,21 +68,21 @@ class WelcomeScreen extends StatelessWidget {
       ),
       body: PageBody(
         actions: <Widget>[
-          if (erased)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                text.eraseDone,
-                textAlign: TextAlign.center,
-                style: KitType.body.copyWith(color: colors.textMuted),
-              ),
-            ),
           KitButton(
             label: text.welcomeButton,
             onPressed: () => _start(context),
           ),
         ],
         children: <Widget>[
+          // Not beside the button, which stays in sight only when it is alone.
+          if (erased)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                text.eraseDone,
+                style: KitType.body.copyWith(color: colors.textMuted),
+              ),
+            ),
           // Large text needs the room more than a drawing does.
           if (!KitType.isLarge(context)) ...<Widget>[
             const GalleryDrawing(),
