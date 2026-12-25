@@ -1,9 +1,9 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/holds.dart';
 import 'support/visit.dart';
 
 const List<Look> looks = <Look>[
@@ -31,43 +31,7 @@ const List<Look> looks = <Look>[
 void main() {
   setUpAll(loadFonts);
 
-  for (final look in looks) {
-    testWidgets('every screen holds: $look', (tester) async {
-      final spoken = tester.ensureSemantics();
-      final problems = <String>[];
-
-      void note(String name, Object? problem) {
-        if (problem != null) problems.add('$name: $problem');
-      }
-
-      await visitScreens(tester, look, (name) async {
-        note(name, tester.takeException());
-        for (final problem in cutWords()) {
-          note(name, problem);
-        }
-        // So tall that everything is in sight, because the rules below only
-        // look at what is on the screen.
-        tester.view.physicalSize = Size(look.size.width, 5000);
-        await tester.pump();
-        note(name, tester.takeException());
-        for (final problem in cutWords()) {
-          note(name, problem);
-        }
-        for (final rule in <AccessibilityGuideline>[
-          androidTapTargetGuideline,
-          labeledTapTargetGuideline,
-          textContrastGuideline,
-        ]) {
-          final result = await rule.evaluate(tester);
-          if (!result.passed) note(name, result.reason);
-        }
-        tester.view.physicalSize = look.size;
-        await tester.pump();
-      });
-      spoken.dispose();
-      expect(problems.toSet().join('\n'), isEmpty);
-    });
-  }
+  everyScreenHolds(looks);
 
   testWidgets('the other language is spoken as that language', (tester) async {
     final spoken = tester.ensureSemantics();
@@ -80,19 +44,4 @@ void main() {
     });
     spoken.dispose();
   });
-}
-
-/// Texts that lost their end, or have a word broken in the middle.
-Iterable<String> cutWords() sync* {
-  for (final element in find.byType(RichText).evaluate()) {
-    final box = element.renderObject;
-    if (box is! RenderParagraph || !box.hasSize) continue;
-    final words = box.text.toPlainText();
-    if (box.didExceedMaxLines) yield 'cut off: "$words"';
-    // A web address has no spaces, so it may go on in the next line.
-    if (words.startsWith('https://')) continue;
-    if (box.getMinIntrinsicWidth(double.infinity) > box.size.width + 0.5) {
-      yield 'a word is broken: "$words"';
-    }
-  }
 }

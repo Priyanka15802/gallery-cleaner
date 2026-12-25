@@ -47,6 +47,7 @@ ThemeData kitTheme(Brightness brightness) {
       titleTextStyle: text.titleLarge,
     ),
     bottomSheetTheme: BottomSheetThemeData(
+      constraints: const BoxConstraints(maxWidth: KitSpace.page),
       backgroundColor: c.surface,
       surfaceTintColor: const Color(0x00000000),
       shape: const RoundedRectangleBorder(borderRadius: KitShape.sheet),

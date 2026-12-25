@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,6 +80,17 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     unawaited(_checkAccess());
   }
 
+  /// The space between two shelves.
+  static const double _gap = KitSpace.m;
+
+  /// How wide a shelf is on a page of [width]: two stand beside each other on
+  /// a tablet and on a phone lying on its side, one on a phone held upright.
+  static double _shelfWidth(BuildContext context, double width) {
+    final half = ((width - _gap) / 2).floorToDouble();
+    final least = KitType.isLarge(context) ? 500 : 340;
+    return half < least ? width : half;
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
@@ -118,61 +130,100 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
           // them arrive again each time they scroll into view.
           builder: (context, _) => ScreenOn(
             when: _scan.isRunning && (ModalRoute.isCurrentOf(context) ?? false),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                KitSpace.screen,
-                KitSpace.s,
-                KitSpace.screen,
-                KitSpace.l,
+            child: LayoutBuilder(
+              builder: (context, space) => SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  KitSpace.screen,
+                  KitSpace.s,
+                  KitSpace.screen,
+                  KitSpace.l,
+                ),
+                child: _page(
+                  context,
+                  onlySome: onlySome,
+                  room: space.maxWidth - 2 * KitSpace.screen,
+                ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _page(
+    BuildContext context, {
+    required bool onlySome,
+    required double room,
+  }) {
+    final text = AppText.of(context);
+    const column = KitSpace.page - 2 * KitSpace.screen;
+    final most = math.min(room, 2 * column + _gap);
+    // With nothing found, the note about it stands in the middle.
+    final two =
+        _shelfWidth(context, most) < most &&
+        (_scan.isRunning || _scan.shelves.isNotEmpty);
+    final width = two ? most : math.min(room, column);
+    return Center(
+      child: SizedBox(
+        width: width,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(
+              width: math.min(width, column),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   _Header(_scan, onlySome: onlySome, onContinue: _continue),
                   if (onlySome)
                     _OnlySomeNote(onAllowAll: _engine.openSystemSettings),
-                  const SizedBox(height: KitSpace.l),
-                  StreamBuilder<ProStatus>(
-                    stream: _pro,
-                    builder: (context, pro) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        for (final shelf in _scan.shelves)
-                          Padding(
-                            key: ValueKey<Shelf>(shelf.shelf),
-                            padding: const EdgeInsets.only(bottom: KitSpace.m),
-                            child: KitArrive(
-                              child: _tile(
-                                text,
-                                shelf,
-                                hasPro: pro.data == ProStatus.pro,
-                              ),
-                            ),
-                          ),
-                        // Once the search is over, so that it does not move
-                        // down while shelves arrive. Opening it asks for the
-                        // videos, never before.
-                        if (_engine is VideoApi &&
-                            _scan.progress != null &&
-                            !_scan.isRunning)
-                          KitArrive(
-                            key: const ValueKey<String>('videos'),
-                            child: ShelfTile(
-                              title: text.videosTitle,
-                              detail: text.videosDetail,
-                              mark: pro.data == ProStatus.pro
-                                  ? null
-                                  : text.proBadge,
-                              onTap: () => _open(Routes.videos),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: KitSpace.l),
+            StreamBuilder<ProStatus>(
+              stream: _pro,
+              builder: (context, pro) {
+                final hasPro = pro.data == ProStatus.pro;
+                final shelfWidth = two ? _shelfWidth(context, width) : width;
+                // One parent for all, so that no shelf arrives a second time
+                // when the phone is turned.
+                return Wrap(
+                  spacing: _gap,
+                  runSpacing: _gap,
+                  children: <Widget>[
+                    for (final shelf in _scan.shelves)
+                      SizedBox(
+                        key: ValueKey<Shelf>(shelf.shelf),
+                        width: shelfWidth,
+                        child: KitArrive(
+                          child: _tile(text, shelf, hasPro: hasPro),
+                        ),
+                      ),
+                    // Once the search is over, so that it does not move down
+                    // while shelves arrive. Opening it asks for the videos,
+                    // never before.
+                    if (_engine is VideoApi &&
+                        _scan.progress != null &&
+                        !_scan.isRunning)
+                      SizedBox(
+                        key: const ValueKey<String>('videos'),
+                        width: shelfWidth,
+                        child: KitArrive(
+                          child: ShelfTile(
+                            title: text.videosTitle,
+                            detail: text.videosDetail,
+                            mark: hasPro ? null : text.proBadge,
+                            onTap: () => _open(Routes.videos),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
         ),
       ),
     );
