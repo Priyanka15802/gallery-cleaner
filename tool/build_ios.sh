@@ -25,12 +25,19 @@ phones = [([int(n) for n in re.findall(r"\d+", runtime)], phone["name"], phone["
 print(max(phones)[2] if phones else "")')"
 [ -n "$phone" ] || { echo "::error::This Mac has no iPhone simulator."; exit 1; }
 mkdir -p build
-echo "Running the app's iPhone tests"
-if ! (cd apps/app/ios && xcodebuild test -project Runner.xcodeproj -scheme Runner \
-  -only-testing:RunnerTests -destination "platform=iOS Simulator,id=$phone") >build/ios_tests.txt 2>&1; then
-  grep -E "error:|Test Case .*failed" build/ios_tests.txt | sort -u | head -40 || true
-  tail -40 build/ios_tests.txt
+log="$PWD/build/ios_tests.txt"
+# A simulator that hangs would otherwise use up the Mac's time without a word.
+within() { perl -e 'alarm shift; exec @ARGV or die "$!\n"' "$@"; }
+echo "$(date +%T) Starting the simulator $phone"
+within 420 xcrun simctl bootstatus "$phone" -b
+echo "$(date +%T) Running the app's iPhone tests"
+if ! (cd apps/app/ios && within 900 xcodebuild test -project Runner.xcodeproj -scheme Runner \
+  -only-testing:RunnerTests -destination "platform=iOS Simulator,id=$phone") >"$log" 2>&1; then
+  echo "$(date +%T) They failed or took longer than 15 minutes."
+  grep -E "error:|Test Case .*failed" "$log" | sort -u | head -40 || true
+  tail -60 "$log" | cut -c1-400
   echo "::error::The app's iPhone tests failed. They belong to Track B."
   exit 1
 fi
-grep -E "^Test Case .*(passed|failed)|Executed [0-9]+ test" build/ios_tests.txt
+echo "$(date +%T) They passed"
+grep -E "^Test Case .*passed|Executed [0-9]+ test" "$log"
