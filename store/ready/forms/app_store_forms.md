@@ -10,7 +10,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | --- | --- |
 | Name, subtitle | `name.txt` and `subtitle.txt` in `app_store/english` and `app_store/hindi` |
 | Main language | English (U.K.). Apple has no English (India). Then add Hindi. |
-| Bundle id | `app.shuddhify.gallery`. It can never change after the first upload. |
+| Bundle id | `app.tidymento.gallery`. It can never change after the first upload. |
 | SKU | `gallery-cleaner-1`. Only you see it. |
 | Category | Utilities. Second: Photo & Video |
 | Content rights | No, the app contains no content from others. It shows only what is on the person's phone. |
