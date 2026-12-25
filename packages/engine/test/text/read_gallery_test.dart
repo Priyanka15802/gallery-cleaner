@@ -33,7 +33,7 @@ void main() {
         image: rules.decide(
           gallery.facts(
             image,
-            const SafetyFacts(),
+            const SafetyFacts(lookedTwice: true),
             text: read[image['path']]!,
             bestText: best[image['copy_group']],
           ),

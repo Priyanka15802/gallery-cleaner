@@ -341,6 +341,13 @@ interface SafetyApi {
    * Null when the image is gone or damaged.
    */
   fun inspect(uri: String, faceSide: Long, smallestFace: Double, previewSide: Long, callback: (Result<SafetyRow?>) -> Unit)
+  /**
+   * Looks for faces with the slower, more accurate mode, after reducing the
+   * longer side to [side] pixels. A smaller image is not enlarged.
+   *
+   * Null when the image is gone or damaged.
+   */
+  fun findFaces(uri: String, side: Long, smallestFace: Double, callback: (Result<List<FaceBox>?>) -> Unit)
 
   companion object {
     /** The codec used by SafetyApi. */
@@ -361,6 +368,28 @@ interface SafetyApi {
             val smallestFaceArg = args[2] as Double
             val previewSideArg = args[3] as Long
             api.inspect(uriArg, faceSideArg, smallestFaceArg, previewSideArg) { result: Result<SafetyRow?> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(SafetyMessagesPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(SafetyMessagesPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.SafetyApi.findFaces$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val uriArg = args[0] as String
+            val sideArg = args[1] as Long
+            val smallestFaceArg = args[2] as Double
+            api.findFaces(uriArg, sideArg, smallestFaceArg) { result: Result<List<FaceBox>?> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(SafetyMessagesPigeonUtils.wrapError(error))

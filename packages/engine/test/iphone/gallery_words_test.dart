@@ -38,7 +38,7 @@ void main() {
       image: rules.decide(
         gallery.facts(
           image,
-          SafetyFacts(hasUnreadWords: words.hasUnread),
+          SafetyFacts(hasUnreadWords: words.hasUnread, lookedTwice: true),
           text: words.text,
         ),
       ),
@@ -64,7 +64,7 @@ void main() {
               ImageFacts(
                 item: gallery.facts(image, const SafetyFacts()).item,
                 text: text,
-                safety: SafetyFacts(hasUnreadWords: unread),
+                safety: SafetyFacts(hasUnreadWords: unread, lookedTwice: true),
                 repeat: RepeatFacts(
                   group: 'a',
                   sameBytes: true,

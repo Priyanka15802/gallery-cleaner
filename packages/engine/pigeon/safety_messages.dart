@@ -74,4 +74,11 @@ abstract class SafetyApi {
     double smallestFace,
     int previewSide,
   );
+
+  /// Looks for faces with the slower, more accurate mode, after reducing the
+  /// longer side to [side] pixels. A smaller image is not enlarged.
+  ///
+  /// Null when the image is gone or damaged.
+  @asyncCallback
+  List<FaceBox>? findFaces(String uri, int side, double smallestFace);
 }

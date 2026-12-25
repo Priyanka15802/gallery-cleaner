@@ -34,7 +34,10 @@ void main() {
         ),
         text: text,
         designed: designed.isEmpty ? null : double.parse(designed),
-        safety: SafetyFacts(hasCameraDetails: source == 'camera'),
+        safety: SafetyFacts(
+          hasCameraDetails: source == 'camera',
+          lookedTwice: true,
+        ),
       ),
     );
     final allowed = answer.split('|');

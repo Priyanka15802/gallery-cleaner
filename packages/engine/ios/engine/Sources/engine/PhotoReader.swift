@@ -13,6 +13,37 @@ final class PhotoReader {
   func read(
     _ asset: PHAsset, side: Int, previewSide: Int, onProcessor: Bool
   ) async throws -> PhotoReading? {
+    let isFavourite = asset.isFavorite
+    return try await open(asset, side: side) { file, small in
+      try Self.look(
+        file: file, small: small, isFavourite: isFavourite,
+        side: side, previewSide: previewSide, onProcessor: onProcessor)
+    }
+  }
+
+  /// The second look, before an image is ticked. It wants only people, on a larger
+  /// picture, and also finds those whose face cannot be seen.
+  func findPeople(_ asset: PHAsset, side: Int, onProcessor: Bool) async throws -> FoundPeople? {
+    try await open(asset, side: side) { file, small in
+      guard let image = Self.picture(file: file, small: small, side: side) else { return nil }
+      let faces = VNDetectFaceRectanglesRequest()
+      let upperBodies = VNDetectHumanRectanglesRequest()
+      upperBodies.upperBodyOnly = true
+      let wholeBodies = VNDetectHumanRectanglesRequest()
+      wholeBodies.upperBodyOnly = false
+      try Self.perform([faces, upperBodies, wholeBodies], on: image, onProcessor: onProcessor)
+      return FoundPeople(
+        faces: (faces.results ?? []).map { Self.box($0.boundingBox) },
+        bodies: ((upperBodies.results ?? []) + (wholeBodies.results ?? [])).map {
+          Self.box($0.boundingBox)
+        })
+    }
+  }
+
+  /// Gives [look] the file, or a smaller copy when the file is not on the phone.
+  private func open<T>(
+    _ asset: PHAsset, side: Int, look: @escaping (Data?, UIImage?) throws -> T?
+  ) async throws -> T? {
     var data = Data()
     var isOnPhone = false
     if let resource = asset.currentFile {
@@ -22,20 +53,39 @@ final class PhotoReader {
     let small = isOnPhone ? nil : await asset.imageOnPhone(side: side)
     if !isOnPhone && small == nil { return nil }
     let file = isOnPhone ? data : nil
-    let isFavourite = asset.isFavorite
 
     return try await withCheckedThrowingContinuation { done in
       DispatchQueue.global(qos: .userInitiated).async {
         done.resume(
           with: Result {
-            try autoreleasepool {
-              try Self.look(
-                file: file, small: small, isFavourite: isFavourite,
-                side: side, previewSide: previewSide, onProcessor: onProcessor)
-            }
+            try autoreleasepool { try look(file, small) }
           })
       }
     }
+  }
+
+  /// On white and the right way up, so that everything sees one picture. Nil when
+  /// damaged.
+  private static func picture(file: Data?, small: UIImage?, side: Int) -> CGImage? {
+    let source = file.flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
+    guard let opened = source.flatMap({ decode($0, side: side) }) ?? small?.cgImage else {
+      return nil
+    }
+    return draw(opened, turned: source == nil ? small : nil, side: side)?.picture
+  }
+
+  /// When one fails, the image counts as not looked at. "No face found" must
+  /// never stand for "nobody looked".
+  private static func perform(
+    _ requests: [VNImageBasedRequest], on image: CGImage, onProcessor: Bool
+  ) throws {
+    #if targetEnvironment(simulator)
+      // The simulator has no chip for this.
+      requests.forEach(useProcessor)
+    #else
+      if onProcessor { requests.forEach(useProcessor) }
+    #endif
+    try VNImageRequestHandler(cgImage: image).perform(requests)
   }
 
   private static func look(
@@ -43,10 +93,8 @@ final class PhotoReader {
     onProcessor: Bool
   ) throws -> PhotoReading? {
     let source = file.flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
-    let opened = source.flatMap { decode($0, side: side) } ?? small?.cgImage
-    // On white and the right way up, so that everything below sees one picture.
-    guard let opened, let image = draw(opened, turned: source == nil ? small : nil, side: side),
-      let preview = draw(image.picture, turned: nil, side: previewSide)
+    guard let image = picture(file: file, small: small, side: side),
+      let preview = draw(image, turned: nil, side: previewSide)
     else { return nil }
 
     let faces = VNDetectFaceRectanglesRequest()
@@ -56,16 +104,7 @@ final class PhotoReader {
     words.recognitionLevel = .accurate
     words.usesLanguageCorrection = true
     words.recognitionLanguages = try languages(of: words)
-    let requests: [VNImageBasedRequest] = [faces, areas, labels, words]
-    #if targetEnvironment(simulator)
-      // The simulator has no chip for this.
-      requests.forEach(useProcessor)
-    #else
-      if onProcessor { requests.forEach(useProcessor) }
-    #endif
-    // When one fails, the image counts as not looked at. "No face found" must
-    // never stand for "nobody looked".
-    try VNImageRequestHandler(cgImage: image.picture).perform(requests)
+    try perform([faces, areas, labels, words], on: image, onProcessor: onProcessor)
 
     return PhotoReading(
       isFavourite: isFavourite,
@@ -78,7 +117,7 @@ final class PhotoReader {
         }
       },
       textAreas: (areas.results ?? []).map { box($0.boundingBox) },
-      hindiLines: hindi(image.picture, onProcessor: onProcessor),
+      hindiLines: hindi(image, onProcessor: onProcessor),
       labels: (labels.results ?? []).filter { $0.confidence >= 0.1 }.map {
         ImageLabel(name: $0.identifier, confidence: Double($0.confidence))
       },

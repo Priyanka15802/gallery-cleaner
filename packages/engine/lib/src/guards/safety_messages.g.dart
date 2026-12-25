@@ -313,4 +313,26 @@ class SafetyApi {
     ;
     return pigeonVar_replyValue as SafetyRow?;
   }
+
+  /// Looks for faces with the slower, more accurate mode, after reducing the
+  /// longer side to [side] pixels. A smaller image is not enlarged.
+  ///
+  /// Null when the image is gone or damaged.
+  Future<List<FaceBox>?> findFaces(String uri, int side, double smallestFace) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.SafetyApi.findFaces$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uri, side, smallestFace]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+    return (pigeonVar_replyValue as List<Object?>?)?.cast<FaceBox>();
+  }
 }

@@ -3,6 +3,16 @@ import 'package:contracts/contracts.dart';
 import 'image_look.dart';
 import 'safety_messages.g.dart';
 
+/// What the second, careful look for people found.
+final class CloserLook {
+  const CloserLook({this.faces = const <FaceBox>[], this.showsPerson = false});
+
+  final List<FaceBox> faces;
+
+  /// A whole person or an upper body, with or without a face.
+  final bool showsPerson;
+}
+
 /// What is known about an image besides its words. `DecisionRules` turns it
 /// into guards.
 final class SafetyFacts {
@@ -12,6 +22,8 @@ final class SafetyFacts {
     this.faces = const <FaceBox>[],
     this.look = ImageLook.unknown,
     this.hasUnreadWords = false,
+    this.showsPerson = false,
+    this.lookedTwice = false,
   });
 
   /// Turns the phone's answer into facts. [keptByPerson] is our own memory of
@@ -50,13 +62,37 @@ final class SafetyFacts {
   /// a name, a prayer, an amount.
   final bool hasUnreadWords;
 
+  /// Somebody is on it, but no face was found: from behind, or far away.
+  final bool showsPerson;
+
+  /// The second, careful look for people has been done as well. The first one
+  /// is quick and misses some. Nothing is ticked before this.
+  final bool lookedTwice;
+
+  /// Whoever it is, only the person can say whether they matter. So such an
+  /// image is never ticked, whatever its words say.
+  bool get hasPeople => faces.isNotEmpty || showsPerson;
+
+  /// The same facts after the second look.
+  SafetyFacts after(CloserLook look) => SafetyFacts(
+    guards: guards,
+    hasCameraDetails: hasCameraDetails,
+    // It may miss what the first look saw.
+    faces: look.faces.isEmpty ? faces : look.faces,
+    look: this.look,
+    hasUnreadWords: hasUnreadWords,
+    showsPerson: showsPerson || look.showsPerson,
+    lookedTwice: true,
+  );
+
   /// True when the image is kept safe whatever its words say: a photo from a
   /// camera, or of people. Reading them would cost time and change nothing.
   bool get isSafeWithoutWords =>
       hasCameraDetails == true ||
       (faces.isNotEmpty && !(look.isSmooth && facesCouldBeOnCard));
 
-  /// True when the faces are few and small, as on a card. A large face is
+  /// True when the faces are few and small, as on a card. The image then goes
+  /// to Take a look instead of Kept safe, and is not ticked either. A large face is
   /// someone's portrait, and many faces are a group of people the person may
   /// know, even if there are words across it.
   bool get facesCouldBeOnCard =>

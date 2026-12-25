@@ -26,7 +26,7 @@ internal class SafetyReader(
     // Two threads, so that one image can be opened while another is being looked at.
     private val workers = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
-    private val detectors = mutableMapOf<Float, FaceDetector>()
+    private val detectors = mutableMapOf<Pair<Int, Float>, FaceDetector>()
 
     override fun inspect(
         uri: String,
@@ -39,6 +39,31 @@ internal class SafetyReader(
             val result =
                 runCatching {
                     look(Uri.parse(uri), faceSide.toInt(), smallestFace.toFloat(), previewSide.toInt())
+                }
+            main.post { callback(result) }
+        }
+    }
+
+    override fun findFaces(
+        uri: String,
+        side: Long,
+        smallestFace: Double,
+        callback: (Result<List<FaceBox>?>) -> Unit,
+    ) {
+        workers.execute {
+            val result =
+                runCatching {
+                    val bitmap =
+                        openImage(context, Uri.parse(uri)) { width, height ->
+                            side.toDouble() / max(width, height)
+                        }
+                    try {
+                        bitmap?.let {
+                            faces(it, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, smallestFace.toFloat())
+                        }
+                    } finally {
+                        bitmap?.recycle()
+                    }
                 }
             main.post { callback(result) }
         }
@@ -67,7 +92,7 @@ internal class SafetyReader(
         val previewHeight: Int
         val pixels: ByteBuffer
         try {
-            faces = faces(bitmap, smallestFace)
+            faces = faces(bitmap, FaceDetectorOptions.PERFORMANCE_MODE_FAST, smallestFace)
             val preview = shrink(bitmap, previewSide)
             previewWidth = preview.width
             previewHeight = preview.height
@@ -112,11 +137,12 @@ internal class SafetyReader(
 
     private fun faces(
         bitmap: Bitmap,
+        mode: Int,
         smallestFace: Float,
     ): List<FaceBox> {
         // ML Kit refuses anything smaller.
         if (bitmap.width < SMALLEST_SIDE || bitmap.height < SMALLEST_SIDE) return emptyList()
-        val found = Tasks.await(detector(smallestFace).process(InputImage.fromBitmap(bitmap, 0)))
+        val found = Tasks.await(detector(mode, smallestFace).process(InputImage.fromBitmap(bitmap, 0)))
         return found.map {
             val box = it.boundingBox
             FaceBox(
@@ -128,13 +154,16 @@ internal class SafetyReader(
         }
     }
 
-    private fun detector(smallestFace: Float): FaceDetector =
+    private fun detector(
+        mode: Int,
+        smallestFace: Float,
+    ): FaceDetector =
         synchronized(detectors) {
-            detectors.getOrPut(smallestFace) {
+            detectors.getOrPut(mode to smallestFace) {
                 FaceDetection.getClient(
                     FaceDetectorOptions
                         .Builder()
-                        .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                        .setPerformanceMode(mode)
                         .setMinFaceSize(smallestFace)
                         .build(),
                 )

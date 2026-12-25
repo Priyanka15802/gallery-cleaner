@@ -148,6 +148,16 @@ class PhotoReading {
   final Uint8List previewRgba;
 }
 
+/// Where people are on an image.
+class FoundPeople {
+  FoundPeople({required this.faces, required this.bodies});
+
+  final List<FoundBox> faces;
+
+  /// Whole people and upper bodies, also from behind.
+  final List<FoundBox> bodies;
+}
+
 @HostApi()
 abstract class IphoneApi {
   @async
@@ -170,6 +180,11 @@ abstract class IphoneApi {
   /// enlarged. Null when the image is gone or damaged.
   @async
   PhotoReading? read(String id, int side, int previewSide);
+
+  /// Looks only for people, after reducing the longer side to [side] pixels.
+  /// Null when the image is gone or damaged.
+  @async
+  FoundPeople? findPeople(String id, int side);
 
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.
   @async

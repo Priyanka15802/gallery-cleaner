@@ -43,6 +43,17 @@ final class ImageReading {
   /// Null when the list has said it already, or when it is not known.
   final int? bytes;
   final String? contentKey;
+
+  /// The same reading after the second look for people.
+  ImageReading after(CloserLook look) => ImageReading(
+    id: id,
+    text: text,
+    safety: safety.after(look),
+    isFavourite: isFavourite,
+    fingerprint: fingerprint,
+    bytes: bytes,
+    contentKey: contentKey,
+  );
 }
 
 /// What the scan remembers, in a database on the phone.
@@ -55,7 +66,10 @@ final class ScanStore {
   /// Raise it when the tables change, or when the rules or readers become
   /// better and every image should be looked at again. What the person kept and
   /// what is in the bin are never forgotten by this.
-  static const int version = 4;
+  static const int version = 5;
+
+  /// From here on the results are kept and only judged again.
+  static const int _sameTables = 4;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -80,7 +94,8 @@ final class ScanStore {
           await _createBin(db);
           await _createResults(db);
         },
-        onUpgrade: (db, _, _) => _startAgain(db),
+        onUpgrade: (db, before, _) =>
+            before < _sameTables ? _startAgain(db) : _judgeAgain(db),
         onDowngrade: (db, _, _) => _startAgain(db),
         onOpen: (db) async {
           await VideoStore.create(db);
@@ -89,7 +104,49 @@ final class ScanStore {
         },
       ),
     );
-    return ScanStore._(db, rules);
+    final store = ScanStore._(db, rules);
+    await store._judge();
+    return store;
+  }
+
+  /// Until version 5 a small face did not stop a tick, and nobody looked twice.
+  /// So every tick goes at once, and what was read and seen is judged again.
+  /// The next scan looks closer and gives most ticks back.
+  static Future<void> _judgeAgain(Database db) async {
+    await db.execute(
+      'ALTER TABLE images ADD COLUMN second_look INTEGER NOT NULL DEFAULT 0',
+    );
+    await db.execute(_secondLookIndex);
+    await db.rawUpdate(
+      '''
+      UPDATE images SET second_look = $_toJudge, ticked = 0,
+        confidence = min(confidence, ?)
+      WHERE shelf IS NOT NULL AND shelf <> '${Shelf.protected.name}' ''',
+      [Finding.tickFrom - 5],
+    );
+  }
+
+  static const String _secondLookIndex =
+      'CREATE INDEX waiting ON images (second_look, added_at)';
+
+  /// Values of `second_look`. Zero when there is nothing to do.
+  static const int _isWaiting = 1;
+  static const int _toJudge = 2;
+
+  /// Goes on where it was if the app was closed meanwhile.
+  Future<void> _judge() async {
+    while (true) {
+      final rows = await _db.query(
+        'images',
+        columns: ['id'],
+        where: 'second_look = $_toJudge',
+        limit: 200,
+      );
+      if (rows.isEmpty) return;
+      await _db.transaction(
+        (txn) => _decide(txn, [for (final row in rows) row['id']! as String]),
+      );
+    }
   }
 
   /// What we moved to the phone's bin. While `moved` is 0, the person has only
@@ -184,8 +241,10 @@ final class ScanStore {
         reasons TEXT,
         guards TEXT,
         festival_key TEXT,
-        ticked INTEGER NOT NULL DEFAULT 0
+        ticked INTEGER NOT NULL DEFAULT 0,
+        second_look INTEGER NOT NULL DEFAULT 0
       )''');
+    await db.execute(_secondLookIndex);
     // These hold every column their question needs, so that the words are not
     // read each time.
     await db.execute(
@@ -580,6 +639,89 @@ final class ScanStore {
     return equal;
   });
 
+  // The second look for people.
+
+  /// Whether this image, or an equal file, is about to be ticked. Then it needs
+  /// a second look first.
+  Future<bool> needsSecondLook(ImageReading reading) async {
+    final row = (await _rowsToDecide(_db, [reading.id])).firstOrNull;
+    if (row == null || reading.text == null) return false;
+    return _rules.waitsForSecondLook(
+      _facts({
+        ...row,
+        'words': reading.text,
+        'safety': _safetyToJson(reading.safety),
+        if (reading.isFavourite) 'favourite': 1,
+        // Its equal files are not opened, so this look is theirs too.
+        if (row['same_bytes'] == 1) 'best_copy': 0,
+      }, looksKept: false),
+    );
+  }
+
+  static const String _waiting =
+      'second_look = $_isWaiting AND tries < $_maxTries AND $_notInBin';
+
+  /// Images that only the second look keeps from being ticked, the newest
+  /// first. Announce them with [startReading].
+  Future<List<String>> waiting() async {
+    if (_owedTries.isNotEmpty) await giveBackTries();
+    final rows = await _db.query(
+      'images',
+      columns: ['id'],
+      where: _waiting,
+      orderBy: 'added_at DESC, id DESC',
+    );
+    return <String>[for (final row in rows) row['id']! as String];
+  }
+
+  /// Saves what the second look found, also for equal files. [notTried] were
+  /// announced but not looked at. Returns everything that is settled now.
+  Future<Set<String>> saveLooks(
+    Map<String, CloserLook> looks, {
+    List<String> notTried = const <String>[],
+  }) async {
+    final settled = await _db.transaction((txn) async {
+      final ids = <String>{};
+      final batch = txn.batch();
+      for (final MapEntry(key: id, value: look) in looks.entries) {
+        final rows = await txn.rawQuery(
+          '''
+          SELECT id, safety FROM images
+          WHERE second_look = $_isWaiting AND safety IS NOT NULL AND (id = ?1 OR
+            content_key = (SELECT content_key FROM images WHERE id = ?1))''',
+          [id],
+        );
+        for (final row in rows) {
+          final safety = _safetyFromJson(
+            row['safety']! as String,
+            const <Guard>[],
+          );
+          batch.update(
+            'images',
+            {'safety': _safetyToJson(safety.after(look))},
+            where: 'id = ?',
+            whereArgs: [row['id']],
+          );
+          ids.add(row['id']! as String);
+        }
+      }
+      if (notTried.isNotEmpty) {
+        batch.rawUpdate(
+          'UPDATE images SET tries = tries - 1 '
+          'WHERE id IN (${_marks(notTried)})',
+          notTried,
+        );
+      }
+      await batch.commit(noResult: true);
+      await _decide(txn, ids.toList());
+      return ids;
+    });
+    _trying
+      ..removeAll(notTried)
+      ..removeAll(looks.keys);
+    return settled;
+  }
+
   /// Finishes the images whose bytes equal a file that an earlier scan opened.
   Future<void> finishEqualFiles() => _db.transaction((txn) async {
     final known = await txn.rawQuery(
@@ -861,7 +1003,8 @@ final class ScanStore {
     final row = (await _db.rawQuery(
       '''
       SELECT count(*) AS total,
-        coalesce(sum(finished = 1 OR tries >= ?), 0) AS done,
+        coalesce(sum(
+          (finished = 1 AND second_look = 0) OR tries >= ?), 0) AS done,
         coalesce(sum(ticked), 0) AS ticked,
         coalesce(sum(ticked * bytes), 0) AS ticked_bytes
       FROM images WHERE $_notInBin''',
@@ -1014,10 +1157,10 @@ final class ScanStore {
       row['id']! as String: _item(row),
   };
 
-  /// Lets the rules decide again from what is saved, and saves their answer.
-  Future<void> _decide(Transaction txn, List<String> ids) async {
-    for (final part in _parts(ids)) {
-      final rows = await txn.rawQuery('''
+  static Future<List<Map<String, Object?>>> _rowsToDecide(
+    DatabaseExecutor db,
+    List<String> ids,
+  ) => db.rawQuery('''
         SELECT ${_itemColumns.map((c) => 'i.$c').join(', ')},
           i.favourite, i.own_album, i.words, i.safety, i.copy_group, i.best_copy,
           i.same_bytes, best.words AS best_words,
@@ -1026,7 +1169,12 @@ final class ScanStore {
           EXISTS (SELECT 1 FROM images k WHERE k.content_key = i.content_key
             AND k.id <> i.id AND ${_isKept('k')}) AS equals_kept
         FROM images i LEFT JOIN images best ON best.id = i.copy_group
-        WHERE i.id IN (${_marks(part)})''', part);
+        WHERE i.id IN (${_marks(ids)})''', ids);
+
+  /// Lets the rules decide again from what is saved, and saves their answer.
+  Future<void> _decide(Transaction txn, List<String> ids) async {
+    for (final part in _parts(ids)) {
+      final rows = await _rowsToDecide(txn, part);
       final likeKept = await _likeKept(txn, part);
       final batch = txn.batch();
       for (final row in rows) {
@@ -1044,39 +1192,42 @@ final class ScanStore {
     }
   }
 
-  Map<String, Object?> _decideOne(
-    Map<String, Object?> row, {
-    required bool looksKept,
-  }) {
+  ImageFacts _facts(Map<String, Object?> row, {required bool looksKept}) {
     final own = <Guard>[
       if (row['favourite'] == 1) Guard.favourite,
       if (row['is_kept'] == 1 || row['own_album'] == 1) Guard.keptByUser,
     ];
-    final item = _item(row);
-    final text = row['words'] as String?;
     final saved = row['safety'] as String?;
     final place = _place(row);
-    final finding = _rules.decide(
-      ImageFacts(
-        item: item,
-        text: text,
-        safety: saved != null
-            ? _safetyFromJson(saved, own)
-            : own.isEmpty
-            ? null
-            : SafetyFacts(guards: own),
-        repeat: place == null
-            ? null
-            : RepeatFacts(
-                group: place.group,
-                isBest: place.isBest,
-                sameBytes: place.sameBytes,
-                bestText: row['best_words'] as String?,
-              ),
-        looksKept: looksKept,
-        wasBroughtBack: row['was_brought_back'] == 1,
-      ),
+    return ImageFacts(
+      item: _item(row),
+      text: row['words'] as String?,
+      safety: saved != null
+          ? _safetyFromJson(saved, own)
+          : own.isEmpty
+          ? null
+          : SafetyFacts(guards: own),
+      repeat: place == null
+          ? null
+          : RepeatFacts(
+              group: place.group,
+              isBest: place.isBest,
+              sameBytes: place.sameBytes,
+              bestText: row['best_words'] as String?,
+            ),
+      looksKept: looksKept,
+      wasBroughtBack: row['was_brought_back'] == 1,
     );
+  }
+
+  Map<String, Object?> _decideOne(
+    Map<String, Object?> row, {
+    required bool looksKept,
+  }) {
+    final facts = _facts(row, looksKept: looksKept);
+    final finding = _rules.decide(facts);
+    final text = facts.text;
+    final saved = row['safety'] as String?;
     return <String, Object?>{
       'shelf': finding?.shelf.name,
       'confidence': finding?.confidence,
@@ -1084,11 +1235,12 @@ final class ScanStore {
       'guards': finding?.guards.map((g) => g.name).join(' '),
       'festival_key': finding?.festivalKey,
       'ticked': (finding?.tickedInAdvance ?? false) ? 1 : 0,
+      'second_look': _rules.waitsForSecondLook(facts) ? _isWaiting : 0,
       // Better rules can see a paper where older ones saw none.
       if (saved != null &&
           text != null &&
           (finding?.guards.any(_papers.contains) ?? false))
-        ..._notes(item, text, _safetyFromJson(saved, const <Guard>[])),
+        ..._notes(facts.item, text, _safetyFromJson(saved, const <Guard>[])),
     };
   }
 
@@ -1144,6 +1296,8 @@ final class ScanStore {
     'guards': [for (final guard in safety.guards) guard.name],
     'camera': safety.hasCameraDetails,
     'unread': safety.hasUnreadWords,
+    'person': safety.showsPerson,
+    'twice': safety.lookedTwice,
     'faces': [
       for (final f in safety.faces) [f.left, f.top, f.right, f.bottom],
     ],
@@ -1163,6 +1317,8 @@ final class ScanStore {
       ],
       hasCameraDetails: map['camera'] as bool?,
       hasUnreadWords: map['unread'] as bool? ?? false,
+      showsPerson: map['person'] as bool? ?? false,
+      lookedTwice: map['twice'] as bool? ?? false,
       faces: <FaceBox>[
         for (final face in map['faces']! as List<Object?>)
           if ((face! as List<Object?>).cast<num>() case [
