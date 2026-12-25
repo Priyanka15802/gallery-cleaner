@@ -211,15 +211,17 @@ class TextApi {
   /// Reads the image at [uri], a `content://` or `file://` address, after
   /// reducing it to at most [maxPixels] pixels. Null when the image is gone or
   /// damaged. An image without words gives an empty list. Each [reader] counts
-  /// from 0, reads one image at a time and takes memory of its own.
-  Future<List<TextLine>?> readText(String uri, int maxPixels, int reader) async {
+  /// from 0, reads one image at a time and takes memory of its own. Only the
+  /// part from [top] to [bottom] is read, both from 0 to 1 down the image. The
+  /// places in the answer are those on the whole image.
+  Future<List<TextLine>?> readText(String uri, int maxPixels, int reader, double top, double bottom) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.engine.TextApi.readText$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uri, maxPixels, reader]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uri, maxPixels, reader, top, bottom]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
         pigeonVar_replyList,

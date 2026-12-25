@@ -13,6 +13,8 @@ class _Phone extends TextApi {
     String uri,
     int maxPixels,
     int reader,
+    double top,
+    double bottom,
   ) async => answer();
 }
 

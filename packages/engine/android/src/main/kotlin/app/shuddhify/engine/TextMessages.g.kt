@@ -264,9 +264,11 @@ interface TextApi {
    * Reads the image at [uri], a `content://` or `file://` address, after
    * reducing it to at most [maxPixels] pixels. Null when the image is gone or
    * damaged. An image without words gives an empty list. Each [reader] counts
-   * from 0, reads one image at a time and takes memory of its own.
+   * from 0, reads one image at a time and takes memory of its own. Only the
+   * part from [top] to [bottom] is read, both from 0 to 1 down the image. The
+   * places in the answer are those on the whole image.
    */
-  fun readText(uri: String, maxPixels: Long, reader: Long, callback: (Result<List<TextLine>?>) -> Unit)
+  fun readText(uri: String, maxPixels: Long, reader: Long, top: Double, bottom: Double, callback: (Result<List<TextLine>?>) -> Unit)
 
   companion object {
     /** The codec used by TextApi. */
@@ -285,7 +287,9 @@ interface TextApi {
             val uriArg = args[0] as String
             val maxPixelsArg = args[1] as Long
             val readerArg = args[2] as Long
-            api.readText(uriArg, maxPixelsArg, readerArg) { result: Result<List<TextLine>?> ->
+            val topArg = args[3] as Double
+            val bottomArg = args[4] as Double
+            api.readText(uriArg, maxPixelsArg, readerArg, topArg, bottomArg) { result: Result<List<TextLine>?> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(TextMessagesPigeonUtils.wrapError(error))
