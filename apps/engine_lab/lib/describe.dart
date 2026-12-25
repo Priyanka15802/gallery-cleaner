@@ -53,3 +53,8 @@ String describeSize(int bytes) => bytes < 1000000
 
 String describeTime(Duration time) =>
     '${(time.inMicroseconds / 1000).toStringAsFixed(1)} ms';
+
+/// Such as `8.2 s` or `4 min 12 s`.
+String describeLong(Duration time) => time < const Duration(minutes: 1)
+    ? '${(time.inMilliseconds / 1000).toStringAsFixed(1)} s'
+    : '${time.inMinutes} min ${time.inSeconds % 60} s';

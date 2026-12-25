@@ -3,6 +3,7 @@ import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'describe.dart';
+import 'speed_page.dart';
 
 /// One button per engine call. Each press adds its result and timing to a list.
 class LabPage extends StatefulWidget {
@@ -181,6 +182,19 @@ class _LabPageState extends State<LabPage> {
         child: ListView(
           padding: const EdgeInsets.all(12),
           children: <Widget>[
+            if (real is RealEngine)
+              Card(
+                child: ListTile(
+                  title: const Text('Speed run'),
+                  subtitle: const Text('Measures a whole scan on this phone'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SpeedPage(engine: real),
+                    ),
+                  ),
+                ),
+              ),
             SwitchListTile(
               title: const Text('Pretend engine'),
               value: _pretend,
