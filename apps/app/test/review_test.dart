@@ -14,6 +14,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 const Locale english = Locale('en');
 const Locale hindi = Locale('hi');
+const Locale marathi = Locale('mr');
 
 /// A pretend phone on which things can go wrong.
 class Phone extends PretendGallery {
@@ -165,7 +166,7 @@ String allWords(WidgetTester tester) => <String>[
 
 /// Any claim that space is already free.
 final RegExp freed = RegExp(
-  r'\bfreed\b|\b(is|are|now) free\b|जगह (बन गई|ख़ाली हुई|ख़ाली हो गई)',
+  r'\bfreed\b|\b(is|are|now) free\b|जगह (बन गई|ख़ाली हुई|ख़ाली हो गई)|मोकळी झाली',
   caseSensitive: false,
 );
 
@@ -176,7 +177,7 @@ final TargetPlatformVariant bothPhones = TargetPlatformVariant(<TargetPlatform>{
 
 void main() {
   group('nothing says "freed" before the bin is emptied', () {
-    for (final locale in <Locale>[english, hindi]) {
+    for (final locale in <Locale>[english, hindi, marathi]) {
       testWidgets(locale.languageCode, (tester) async {
         final phone = Phone();
         await start(tester, phone, locale: locale);
@@ -382,7 +383,7 @@ void main() {
   });
 
   test('"Why is this here?" always has an answer', () async {
-    for (final locale in <Locale>[english, hindi]) {
+    for (final locale in <Locale>[english, hindi, marathi]) {
       final words = await AppText.delegate.load(locale);
       final phone = Phone(count: 1200);
       await phone.scan().drain<void>();
@@ -614,7 +615,7 @@ void main() {
     expect(find.text(text.doneProTitle), findsNothing);
   });
 
-  for (final locale in <Locale>[english, hindi]) {
+  for (final locale in <Locale>[english, hindi, marathi]) {
     testWidgets('twice the text size fits, ${locale.languageCode}', (
       tester,
     ) async {

@@ -35,17 +35,22 @@ xcrun simctl privacy "$phone" grant photos "$id"
 # run <part> <seconds>: the app writes what it says and finds into $out, because
 # the simulator sees the computer's own files and prints reach no console.
 run() {
-  local said="$out/$1.txt" launch end=$((SECONDS + $2))
+  local said="$out/$1.txt" launch start=$SECONDS
   echo "== $1"
   : >"$said"
   SIMCTL_CHILD_LAB_RUN="$1" SIMCTL_CHILD_LAB_OUT="$out" \
     xcrun simctl launch --console-pty --terminate-running-process "$phone" "$id" >"$out/$1.console.txt" 2>&1 &
   launch=$!
   until grep -q '^finished' "$said"; do
-    if grep -q '^failed' "$said" || [ "$SECONDS" -ge "$end" ] || ! kill -0 "$launch" 2>/dev/null; then
+    if grep -q '^failed' "$said" || [ $((SECONDS - start)) -ge "$2" ] ||
+      { [ ! -s "$said" ] && [ $((SECONDS - start)) -ge 180 ]; } || ! kill -0 "$launch" 2>/dev/null; then
       echo "::error::The $1 part did not finish."
       cat "$said"
       tail -40 "$out/$1.console.txt"
+      xcrun simctl io "$phone" screenshot "$out/screen.png" >/dev/null 2>&1 || true
+      sips -s format jpeg -Z 500 "$out/screen.png" --out "$out/screen.jpg" >/dev/null 2>&1 || true
+      echo "The screen, as base64:"
+      base64 -i "$out/screen.jpg" || true
       kill "$launch" 2>/dev/null || true
       return 1
     fi

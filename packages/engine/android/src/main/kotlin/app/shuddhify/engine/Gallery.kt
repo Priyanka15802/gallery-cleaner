@@ -3,6 +3,7 @@ package app.shuddhify.engine
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Size
@@ -10,12 +11,13 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.security.MessageDigest
 
-/** Reads the phone's image library. Call it away from the main thread. */
+/**
+ * Reads the phone's image library, or its [videos][collection]. Call it away from the main thread.
+ */
 internal class Gallery(
     private val resolver: ContentResolver,
+    private val collection: Uri = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL),
 ) {
-    private val images = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
-
     /** Images in the bin and unfinished downloads are left out by the system itself. */
     fun list(
         beforeId: Long?,
@@ -40,7 +42,7 @@ internal class Gallery(
                 putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
             }
         val cursor =
-            resolver.query(images, COLUMNS, query, null)
+            resolver.query(collection, COLUMNS, query, null)
                 ?: throw IOException("The phone's image library did not answer.")
         return cursor.use {
             // An empty column reads as zero, or as null for text.
@@ -66,7 +68,7 @@ internal class Gallery(
 
     fun contentKey(id: Long): ByteArray? =
         try {
-            resolver.openInputStream(ContentUris.withAppendedId(images, id))?.use { file ->
+            resolver.openInputStream(ContentUris.withAppendedId(collection, id))?.use { file ->
                 val digest = MessageDigest.getInstance("SHA-256")
                 val part = ByteArray(PART_SIZE)
                 while (true) {
@@ -90,7 +92,7 @@ internal class Gallery(
     ): ByteArray? {
         val bitmap =
             try {
-                resolver.loadThumbnail(ContentUris.withAppendedId(images, id), Size(size, size), null)
+                resolver.loadThumbnail(ContentUris.withAppendedId(collection, id), Size(size, size), null)
             } catch (_: IOException) {
                 // Deleted meanwhile, not shared with us, or damaged.
                 return null

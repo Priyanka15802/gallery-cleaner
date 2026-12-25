@@ -33,10 +33,10 @@ Work from the top. The dates are targets. "Must have" comes before everything el
 
 ## Should have
 
-- [ ] **A12. Festival check** (Wed 30 to Thu 31). Once a day while charging, count new forwards since the last clean. Raise at most one notice after a festival and two in a month. On iPhone, use a reminder from the festival calendar when background time is not given. Ask for contract changes early.
+- [x] **A12. Festival check** (Wed 30 to Thu 31). Once a day while charging, count new forwards since the last clean. Raise at most one notice after a festival and two in a month. On iPhone, use a reminder from the festival calendar when background time is not given. Ask for contract changes early.
 - [ ] **A13. Hindi text on iPhone** (Thu 31 to Fri 1 Jan). Use an open-source model that runs on the phone. Check that its licence allows a paid app, and record its size.
 - [ ] **A14. Videos** (Fri 1). List, source, exact repeats, largest first.
-- [ ] **A15. Learn from Keep** (Fri 1). Near-copies of an image the person kept are not suggested again.
+- [x] **A15. Learn from Keep** (Fri 1). Near-copies of an image the person kept are not suggested again.
 
 ## Finish
 
@@ -55,3 +55,6 @@ Work from the top. The dates are targets. "Must have" comes before everything el
 - 25 Dec: A6. Every guard is in place, and no guarded image in the test gallery is ticked, even when none of its words can be read. The gallery has no real faces or favourites, so those need a check on the owner's phone once A8 connects them.
 - 25 Dec: A8. The scan lists, finds equal files, reads the newest WhatsApp images first, saves as it goes and carries on after the app was closed. On the drawn gallery with its true words it ticks 376 images, none wrongly, and finds all 70 exact and 55 of 70 changed copies. Tested without a phone. Until A4 connects text reading in `_PhoneImages.words` (`real_engine.dart`), a scan on a phone stops with `failed` after the copies stage.
 - 25 Dec: A9. Images move to Android's bin, come back and are deleted for good, up to 2,000 in one question, which is Android's own limit. On emulators with Android 11 and 16, 100 images made the whole trip and 2,100 moved and came back in about 10 to 15 seconds each way. This runs every night. Still open: 2,000 images on the owner's phone, with "move 2000 and bring back" in the lab app. Until A4 connects text reading, the scan in this test ends after the copies stage.
+- 25 Dec: A12. A silent notice comes after a festival when at least 20 images arrived on chat apps since the last clean, at most two in a calendar month. On emulators with Android 11 and 16 the daily check ran with the app closed, told the person once with the right number, and stayed silent the next day. On iPhone the notices are planned from the calendar, without a count: this compiles but has not run yet, because it needs A10. Track B can turn it on with `RealReminders` (B12). Still open: whether 20 is the right number, and how dependably real phones start the check.
+- 25 Dec: A14, the Android part. The engine lists videos with their source, the largest first, and ticks only an extra file with exactly the same bytes. They share the bin, Keep and previews with the images. On emulators with Android 11 and 16 six small videos were listed, and one moved, came back and was deleted. Still open: the iPhone part, which needs A10, so the task is not ticked yet. The contract change waits for the owner in pull request 33.
+- 25 Dec: A15. When a person keeps an image, the ones that look like it are not suggested again, also those that arrive later. On the drawn gallery this covers the same 55 of 70 changed copies that the repeat finder knows, and no other picture. Exact extra files are still offered as copies. Still open: how well it works on real forwards, and mostly plain images, which are recognised only by equal bytes.

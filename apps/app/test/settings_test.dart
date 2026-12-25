@@ -261,7 +261,7 @@ void main() {
     expect(find.byType(LicensePage), findsOneWidget);
   });
 
-  for (final language in <String>['en', 'hi']) {
+  for (final language in <String>['en', 'hi', 'mr']) {
     testWidgets('nothing is cut off at double text size in $language', (
       tester,
     ) async {

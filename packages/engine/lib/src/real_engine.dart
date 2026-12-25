@@ -15,11 +15,15 @@ import 'iphone/iphone_gallery.dart';
 import 'iphone/iphone_images.dart';
 import 'iphone/iphone_messages.g.dart';
 import 'messages.g.dart';
+import 'reminders/real_reminders.dart';
 import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
 import 'scan/scan_store.dart';
 import 'scan/staged_scan.dart';
+import 'videos/phone_videos.dart';
+import 'videos/video_findings.dart';
+import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
 class RealEngine implements EngineApi {
@@ -28,16 +32,29 @@ class RealEngine implements EngineApi {
     @visibleForTesting Gallery? gallery,
     @visibleForTesting ImageSource? images,
     @visibleForTesting PhoneBin? bin,
+    @visibleForTesting PhoneVideos? videos,
     @visibleForTesting sqflite.DatabaseFactory? databases,
+    @visibleForTesting RealReminders? reminders,
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
-  }) : this._(phone ?? PhoneApi(), gallery, images, bin, databases, loadRules);
+  }) : this._(
+         phone ?? PhoneApi(),
+         gallery,
+         images,
+         bin,
+         videos,
+         databases,
+         reminders,
+         loadRules,
+       );
 
   RealEngine._(
     this._phone,
     Gallery? gallery,
     ImageSource? images,
     PhoneBin? bin,
+    PhoneVideos? videos,
     this._databases,
+    RealReminders? reminders,
     this._loadRules,
   ) : _gallery =
           gallery ??
@@ -47,7 +64,9 @@ class RealEngine implements EngineApi {
       _images =
           images ??
           (_isIphone ? IphoneImages(IphoneApi()) : _PhoneImages(_phone)),
-      _phoneBin = bin ?? (_isIphone ? IphoneBin(IphoneApi()) : AndroidBin());
+      _phoneBin = bin ?? (_isIphone ? IphoneBin(IphoneApi()) : AndroidBin()),
+      _givenVideos = videos,
+      _reminders = reminders ?? RealReminders(phone: _phone);
 
   static bool get _isIphone => defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -55,16 +74,37 @@ class RealEngine implements EngineApi {
   final Gallery _gallery;
   final ImageSource _images;
   final PhoneBin _phoneBin;
+  final PhoneVideos? _givenVideos;
   final sqflite.DatabaseFactory? _databases;
+  final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
   late final Bin _bin = Bin(
     phone: _phoneBin,
     store: _store,
-    seesEverything: () async => await access() == PhotoAccess.full,
+    seesEverything: _seesEverything,
   );
 
   Future<ScanStore>? _opened;
   StagedScan? _scan;
+  VideoScan? _videoScan;
+
+  late final PhoneVideos _videos =
+      _givenVideos ??
+      (_hasVideos
+          ? AndroidVideos()
+          : throw UnimplementedError(
+              'Videos on the iPhone are not built yet. They need task A10.',
+            ));
+
+  bool get _hasVideos =>
+      _givenVideos != null || defaultTargetPlatform == TargetPlatform.android;
+
+  /// Android can take back the videos and leave us the photos. A video in the
+  /// bin that we cannot see is then not gone.
+  Future<bool> _seesEverything() async =>
+      await access() == PhotoAccess.full &&
+      (!await (await _store()).videos.anyInBin() ||
+          await videoAccess() == PhotoAccess.full);
 
   sqflite.DatabaseFactory get _factory => _databases ?? sqflite.databaseFactory;
 
@@ -175,7 +215,58 @@ class RealEngine implements EngineApi {
       access == PhotoAccess.full || access == PhotoAccess.selectedOnly;
 
   @override
-  Future<void> cancelScan() async => _scan?.stop();
+  Future<void> cancelScan() async {
+    _scan?.stop();
+    _videoScan?.stop();
+  }
+
+  // Videos. These become the contract's `VideoApi` when the owner has merged it
+  // (see docs/CONTRACT_REQUESTS.md).
+
+  Future<PhotoAccess> videoAccess() => _videos.access();
+
+  /// Shows the system's question if it still can, then returns the answer.
+  Future<PhotoAccess> requestVideoAccess() => _videos.requestAccess();
+
+  /// Lists the videos, then finds the ones that are on the phone more than once.
+  Stream<ScanProgress> scanVideos() async* {
+    // Only one at a time. The earlier one says that it was cancelled.
+    _videoScan?.stop();
+    final scan = _videoScan = VideoScan(_videos);
+    if (!_canRead(await videoAccess())) {
+      yield const ScanProgress(
+        stage: ScanStage.failed,
+        done: 0,
+        total: 0,
+        foundCount: 0,
+        foundBytes: 0,
+      );
+      return;
+    }
+    // Videos may have come back from the bin in another app.
+    await _bin.settle();
+    yield* scan.run(() async => (await _store()).videos);
+  }
+
+  Future<List<Finding>> _videoFindings() async =>
+      videoFindings(await (await _store()).videos.all());
+
+  Future<({int count, int bytes, int tickedCount, int tickedBytes})>
+  videoSummary() async {
+    final all = await _videoFindings();
+    final ticked = all.where((f) => f.tickedInAdvance).toList();
+    int sum(List<Finding> found) => found.fold(0, (n, f) => n + f.item.bytes);
+    return (
+      count: all.length,
+      bytes: sum(all),
+      tickedCount: ticked.length,
+      tickedBytes: sum(ticked),
+    );
+  }
+
+  /// The largest first.
+  Future<List<Finding>> videos({int offset = 0, int limit = 120}) async =>
+      (await _videoFindings()).skip(offset).take(limit).toList();
 
   @override
   Future<List<ShelfSummary>> shelves() async => (await _store()).shelves();
@@ -198,11 +289,18 @@ class RealEngine implements EngineApi {
   );
 
   @override
-  Future<Uint8List?> thumbnail(String id, {int size = 256}) =>
-      _images.thumbnail(id, size);
+  Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
+    final image = await _images.thumbnail(id, size);
+    if (image != null || !_hasVideos) return image;
+    return _videos.thumbnail(id, size);
+  }
 
   @override
-  Future<BinResult> moveToBin(List<String> ids) => _bin.moveIn(ids);
+  Future<BinResult> moveToBin(List<String> ids) async {
+    final result = await _bin.moveIn(ids);
+    if (result.changedIds.isNotEmpty) await _reminders.cleaned();
+    return result;
+  }
 
   @override
   Future<BinResult> restoreFromBin(List<String> ids) => _bin.bringBack(ids);
@@ -219,6 +317,7 @@ class RealEngine implements EngineApi {
   @override
   Future<void> wipeAppData() {
     _scan?.stop();
+    _videoScan?.stop();
     final before = _opened;
     // Whoever asks for the store meanwhile waits for the new, empty one.
     final after = _opened = () async {
@@ -228,6 +327,7 @@ class RealEngine implements EngineApi {
         // It could not be opened, so there is nothing to close.
       }
       await _factory.deleteDatabase(await _databasePath());
+      await _reminders.wipe();
       return _open();
     }();
     return after.then<void>(

@@ -14,6 +14,7 @@ final class ImageFacts {
     this.designed,
     this.repeat,
     this.safety,
+    this.looksKept = false,
   });
 
   final MediaItem item;
@@ -33,6 +34,9 @@ final class ImageFacts {
   /// Favourites, faces, camera details and layout. Null when nobody has looked
   /// yet. Nothing is ticked before that, because it may be someone's photo.
   final SafetyFacts? safety;
+
+  /// The person kept another image that looks the same as this one.
+  final bool looksKept;
 }
 
 /// This image's place in a group of repeats.
@@ -69,6 +73,29 @@ final class DecisionRules {
 
   /// Null when there is nothing to say about the image. It is then left alone.
   Finding? decide(ImageFacts facts) {
+    final finding = _decide(facts);
+    if (!facts.looksKept || finding == null || finding.guards.isNotEmpty) {
+      return finding;
+    }
+    // The person chose to keep this picture, so do not ask about it again. Only
+    // a second file with the same bytes may go, as a copy, because the best one
+    // stays. Never one that would not be ticked for its own sake.
+    final repeat = facts.repeat;
+    final isExtraFile = repeat != null && repeat.sameBytes && !repeat.isBest;
+    if (isExtraFile &&
+        finding.shelf != Shelf.devotional &&
+        finding.shelf != Shelf.notSure) {
+      return _repeat(facts);
+    }
+    return _finding(
+      facts,
+      Shelf.protected,
+      95,
+      guards: const <Guard>[Guard.keptByUser],
+    );
+  }
+
+  Finding? _decide(ImageFacts facts) {
     final text = facts.text ?? '';
     final read = _Reading(book, text, facts.item.addedAt);
 

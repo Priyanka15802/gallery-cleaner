@@ -16,6 +16,7 @@ void main() {
     RepeatFacts? repeat,
     List<Guard> guards = const <Guard>[],
     bool unread = false,
+    bool looksKept = false,
   }) => rules.decide(
     ImageFacts(
       item: MediaItem(
@@ -34,12 +35,49 @@ void main() {
         hasCameraDetails: camera,
         hasUnreadWords: unread,
       ),
+      looksKept: looksKept,
     ),
   );
 
   const extra = RepeatFacts(group: 'g', sameBytes: true);
   const best = RepeatFacts(group: 'g', isBest: true, sameBytes: true);
   const near = RepeatFacts(group: 'g', bestText: 'Lake view point one');
+
+  group('an image that looks like a kept one', () {
+    test('is not suggested, whatever it says', () {
+      for (final repeat in <RepeatFacts?>[null, near, best]) {
+        for (final text in <String>[
+          'Good Morning',
+          'Jai Shri Ram',
+          'Hello there',
+        ]) {
+          final found = decide(text, repeat: repeat, looksKept: true)!;
+          expect(found.shelf, Shelf.protected, reason: text);
+          expect(found.guards, <Guard>[Guard.keptByUser]);
+        }
+      }
+    });
+
+    test('is a copy when it is an extra file with the same bytes', () {
+      final found = decide('Good Morning', repeat: extra, looksKept: true)!;
+      expect(found.shelf, Shelf.copies);
+      expect(found.tickedInAdvance, isTrue);
+    });
+
+    test('is never offered as a copy when it is devotional', () {
+      final found = decide('Jai Shri Ram', repeat: extra, looksKept: true)!;
+      expect(found.shelf, Shelf.protected);
+    });
+
+    test('keeps its own guard', () {
+      final found = decide(
+        'Good Morning',
+        guards: <Guard>[Guard.favourite],
+        looksKept: true,
+      )!;
+      expect(found.guards, <Guard>[Guard.favourite]);
+    });
+  });
 
   group('a guard always wins', () {
     for (final guard in Guard.values) {

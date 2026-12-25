@@ -6,9 +6,10 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
-import '../brand.g.dart';
 import '../routes.dart';
+import '../state/app_settings.dart';
 import '../widgets/page_body.dart';
+import '../words.dart';
 
 /// One line and one button.
 class WelcomeScreen extends StatelessWidget {
@@ -32,19 +33,33 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
-    final hindi = Localizations.localeOf(context).languageCode == 'hi';
     return Scaffold(
       appBar: AppBar(
         actions: <Widget>[
-          // Said in its own language, or it could not be understood.
-          Semantics(
-            localeForSubtree: Locale(hindi ? 'en' : 'hi'),
-            container: true,
-            child: TextButton(
-              onPressed: () => AppScope.of(context).settings.locale = Locale(
-                hindi ? 'en' : 'hi',
+          // Very large letters shrink a little rather than leave the screen.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                children: <Widget>[
+                  for (final MapEntry(key: code, value: name)
+                      in languages.entries)
+                    if (code != text.localeName)
+                      // Said in its own language, or it could not be
+                      // understood.
+                      Semantics(
+                        localeForSubtree: Locale(code),
+                        container: true,
+                        child: TextButton(
+                          onPressed: () =>
+                              AppScope.of(context).settings.locale = Locale(
+                                code,
+                              ),
+                          child: Text(name),
+                        ),
+                      ),
+                ],
               ),
-              child: Text(text.otherLanguage),
             ),
           ),
           const SizedBox(width: KitSpace.s),
@@ -76,7 +91,7 @@ class WelcomeScreen extends StatelessWidget {
             const SizedBox(height: KitSpace.s),
           ],
           Text(
-            hindi ? Brand.nameHindi : Brand.name,
+            text.appName,
             style: KitType.label.copyWith(color: colors.primary),
           ),
           Semantics(

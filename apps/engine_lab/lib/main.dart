@@ -5,8 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'iphone_run.dart';
 import 'lab_page.dart';
 
-void main() {
-  runApp(LabApp(real: RealEngine(), pretend: FakeEngine()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final run = await IphoneRunPage.ifWanted();
+  runApp(
+    run == null
+        ? LabApp(real: RealEngine(), pretend: FakeEngine())
+        : MaterialApp(home: run),
+  );
 }
 
 class LabApp extends StatelessWidget {
@@ -18,8 +24,6 @@ class LabApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Engine Lab',
-    home: IphoneRunPage.part != null
-        ? const IphoneRunPage()
-        : LabPage(real: real, pretend: pretend),
+    home: LabPage(real: real, pretend: pretend),
   );
 }
