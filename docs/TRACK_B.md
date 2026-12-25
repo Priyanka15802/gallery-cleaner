@@ -8,6 +8,9 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 ## Must have
 
+- [ ] **B16. What the checks found** (Fri 25). Do this first. Claude Duet read the app, the website and the store pack with fresh eyes: `docs/input/store.md`, `docs/input/website.md` and `docs/input/hindi.md`. Check each point yourself. Fix every one that could get the app rejected, then the Hindi lines, then the rest, one pull request for each file. Leave what needs the owner (the name, the address, a lawyer) and list it in your report.
+  *Done when:* each point in the three files is fixed, or has one line saying why not.
+
 - [x] **B0. App on the pretend engine** (Fri 25 Dec, night). The starting files of both repositories are uploaded from the owner's planning chat. `apps/app` starts with `--dart-define=ENGINE=fake`, which is also the default for now. Navigation, state, and text files in English and Hindi from the first screen. The name and app id come from `brand/brand.json`. Release builds must not ask for internet access. Sign the Android builds with `tool/test.keystore` (see `tool/TEST_KEY.md`), so that new test builds install over old ones.
   *Done when:* the nightly APK opens on a phone and walks from Welcome to Done with pretend photos.
 - [x] **B1. The look** (Fri 25, night). `packages/ui_kit`: colour, type, spacing, shape and motion as named values, in light and dark, then buttons, tiles, sheets and progress. Type: the Anek family, one design that covers English and nine Indian scripts, under a free licence. Offer three app icons as SVG on one preview page: (1) the letter शु as one bold, simple shape; (2) a stack of photos fading away behind one clear photo; (3) a photo tile with one swipe wiped clean across it.
@@ -36,6 +39,10 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - [x] **B11. Swipe through "Take a look"** (Thu 31 to Fri 1 Jan). Left for the bin, right to keep, with undo.
 - [x] **B12. Reminders and "Stop it at the source"** (Fri 1). Settings for festival reminders, and a short guide to turning off automatic downloads for noisy WhatsApp groups.
 - [x] **B13. Marathi and a share card** (Fri 1 to Sat 2). The card opens the share sheet. It is never saved to the gallery by itself. Gujarati, Bengali, Tamil and Telugu only if everything else is finished, and marked for a native speaker to check.
+
+- [ ] **B17. A newcomer's eye** (Fri 25 to Sat 26). Look at every picture in `apps/app/test/pictures`, in light and dark, at normal and double text size, as a 55-year-old who opens the app for the first time. Write the ten worst problems in the pull request, worst first, and fix them.
+- [ ] **B18. Videos** (after the contract change for videos has merged). A place for videos on `VideoApi`, a part of Pro: its own question for permission when the person opens it, largest first, only an extra copy ticked. The privacy page and the store forms then mention videos.
+- [ ] **B19. Four more languages (Track C)** (Sat 26 to Sun 27). Gujarati, Bengali, Tamil and Telugu in the app, with the same tests as Hindi. A native speaker reads each one before it is switched on, so keep them hidden behind one list until then.
 
 ## Finish
 

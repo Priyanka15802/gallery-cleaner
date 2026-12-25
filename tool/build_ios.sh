@@ -60,8 +60,14 @@ same=(-workspace Runner.xcworkspace -scheme Runner "BUILD_DIR=$PWD/apps/app/buil
 try "Building the app's iPhone tests" 15 xcodebuild build-for-testing -quiet "${same[@]}" \
   -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator"
 try "Starting an iPhone simulator" 10 xcrun simctl bootstatus "$phone" -b
+# The test shop sometimes signs its first purchase with a certificate that iOS calls
+# expired, so a failed test gets two more tries, and a warning tells about it.
 try "Running the app's iPhone tests" 20 xcodebuild test-without-building "${same[@]}" \
   -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$phone" \
-  -only-testing:RunnerTests -parallel-testing-enabled NO -collect-test-diagnostics never
-grep -E "^Test Case .*passed|Executed [0-9]+ test" "$log"
+  -only-testing:RunnerTests -parallel-testing-enabled NO -collect-test-diagnostics never \
+  -retry-tests-on-failure -test-iterations 3
+grep -E "error:|^Test Case .*(passed|failed)" "$log" | sort -u
+if grep -q "^Test Case .*failed" "$log"; then
+  echo "::warning::An iPhone test of the app failed first and passed when it was tried again."
+fi
 echo "$(date +%T) The app's iPhone tests passed"
