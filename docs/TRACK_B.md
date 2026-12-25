@@ -42,7 +42,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 - [x] **B17. A newcomer's eye** (Fri 25 to Sat 26). Look at every picture in `apps/app/test/pictures`, in light and dark, at normal and double text size, as a 55-year-old who opens the app for the first time. Write the ten worst problems in the pull request, worst first, and fix them.
 - [ ] **B18. Videos** (after the contract change for videos has merged). A place for videos on `VideoApi`, a part of Pro: its own question for permission when the person opens it, largest first, only an extra copy ticked. The privacy page and the store forms then mention videos.
-- [ ] **B19. Four more languages (Track C)** (Sat 26 to Sun 27). Gujarati, Bengali, Tamil and Telugu in the app, with the same tests as Hindi. A native speaker reads each one before it is switched on, so keep them hidden behind one list until then.
+- [x] **B19. Four more languages (Track C)** (Sat 26 to Sun 27). Gujarati, Bengali, Tamil and Telugu in the app, with the same tests as Hindi. A native speaker reads each one before it is switched on, so keep them hidden behind one list until then.
 
 ## Finish
 
@@ -68,3 +68,4 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec: B17. The ten worst problems a newcomer meets are fixed; the list is in the pull request. Among them: the shelves say how to go on, each image has a magnifier, a Pro shelf says so before the work starts, and the warning about emptying the bin stands above the button. Still to try on a real phone: whether people hit the magnifier when they mean the tick. The new Hindi and Marathi lines (`permissionNext`, `scanOpenShelf`, `reviewProNote`) need a native speaker.
 - 25 Dec: the app is now called Tidymento (टाइडीमेंटो), chosen by the owner. Changed in `brand/brand.json`, the app, the store pack, the launch texts and the website. Still open: the app id, a web address for the new name, and a search of the trademark registers.
 - 25 Dec: B16 finished. Every point of the three checks is fixed or answered in `docs/input/b16_answers.md`. The app now shows the privacy policy itself: its words are in `apps/app/assets/privacy`, and the website's Privacy page must change together with them. Still open: the owner's name and email, a lawyer, and a Hindi and a Marathi reader.
+- 25 Dec, B19 (Track C): Gujarati, Bengali, Tamil and Telugu are in the app, hidden in `waitingForReader` until a native speaker reads each one, with screen checks and pictures. Tamil and Telugu still need shorter words at double text size. How to read and switch one on: `docs/input/languages_b19.md`.

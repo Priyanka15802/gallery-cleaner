@@ -44,6 +44,10 @@ abstract final class Brand {
   static const String taglineEn = ${text('taglineEn')};
   static const String taglineHi = ${text('taglineHi')};
   static const String taglineMr = ${text('taglineMr')};
+  static const String taglineGu = ${text('taglineGu')};
+  static const String taglineBn = ${text('taglineBn')};
+  static const String taglineTa = ${text('taglineTa')};
+  static const String taglineTe = ${text('taglineTe')};
   static const String version = "${version[1]} (${version[2]})";
 }
 ''',
