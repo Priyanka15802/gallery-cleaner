@@ -26,6 +26,7 @@ internal class SafetyReader(
     // Two threads, so that one image can be opened while another is being looked at.
     private val workers = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
+    private val people = PeopleModel(context)
     private val detectors = mutableMapOf<Pair<Int, Float>, FaceDetector>()
 
     override fun inspect(
@@ -44,11 +45,11 @@ internal class SafetyReader(
         }
     }
 
-    override fun findFaces(
+    override fun findPeople(
         uri: String,
         side: Long,
         smallestFace: Double,
-        callback: (Result<List<FaceBox>?>) -> Unit,
+        callback: (Result<PeopleRow?>) -> Unit,
     ) {
         workers.execute {
             val result =
@@ -59,7 +60,10 @@ internal class SafetyReader(
                         }
                     try {
                         bitmap?.let {
-                            faces(it, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, smallestFace.toFloat())
+                            PeopleRow(
+                                faces = faces(it, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, smallestFace.toFloat()),
+                                person = people.look(it),
+                            )
                         }
                     } finally {
                         bitmap?.recycle()
@@ -71,6 +75,7 @@ internal class SafetyReader(
 
     fun close() {
         workers.shutdownNow()
+        people.close()
         synchronized(detectors) {
             detectors.values.forEach { it.close() }
             detectors.clear()

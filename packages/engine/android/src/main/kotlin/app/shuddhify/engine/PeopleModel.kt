@@ -1,0 +1,76 @@
+package app.shuddhify.engine
+
+import android.content.Context
+import android.graphics.Bitmap
+import org.tensorflow.lite.Interpreter
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+/**
+ * Says how sure it is that somebody is on an image, also from behind or far away, where no face can
+ * be seen. The model is EfficientDet-Lite0 with whole numbers (Apache 2.0), a file in this package.
+ * It runs on the processor and downloads nothing.
+ */
+internal class PeopleModel(
+    private val context: Context,
+) {
+    private var model: Interpreter? = null
+
+    /** From 0 to 1. */
+    @Synchronized
+    fun look(bitmap: Bitmap): Double {
+        val interpreter = model ?: open().also { model = it }
+        // Two answers, the places and the scores, in an order that the file decides.
+        val outputs = (0 until interpreter.outputTensorCount).map { interpreter.getOutputTensor(it) }
+        val answers =
+            outputs.map { ByteBuffer.allocateDirect(it.numBytes()).order(ByteOrder.nativeOrder()) }
+        interpreter.runForMultipleInputsOutputs(
+            arrayOf<Any>(pixels(bitmap)),
+            answers.withIndex().associate { (index, answer) -> index to answer as Any },
+        )
+        val place = outputs.indexOfFirst { it.shape().last() == KINDS }
+        check(place >= 0) { "The model for people has changed." }
+        answers[place].rewind()
+        val scores = answers[place].asFloatBuffer()
+        var best = 0f
+        // People are the first of the kinds of things it knows.
+        for (at in 0 until scores.limit() step KINDS) best = maxOf(best, scores.get(at))
+        return best.toDouble()
+    }
+
+    @Synchronized
+    fun close() {
+        model?.close()
+        model = null
+    }
+
+    private fun open(): Interpreter {
+        val file = context.assets.open("people.tflite").use { it.readBytes() }
+        val buffer = ByteBuffer.allocateDirect(file.size).order(ByteOrder.nativeOrder())
+        buffer.put(file).rewind()
+        return Interpreter(buffer, Interpreter.Options().setNumThreads(2))
+    }
+
+    /** The whole image squeezed into the model's square, three bytes for each pixel. */
+    private fun pixels(bitmap: Bitmap): ByteBuffer {
+        // Halves first, so that a person far away fades instead of breaking up.
+        var small = bitmap
+        while (small.width >= SIDE * 2 && small.height >= SIDE * 2) {
+            small = Bitmap.createScaledBitmap(small, small.width / 2, small.height / 2, true)
+        }
+        small = Bitmap.createScaledBitmap(small, SIDE, SIDE, true)
+        val colours = IntArray(SIDE * SIDE)
+        small.getPixels(colours, 0, SIDE, 0, 0, SIDE, SIDE)
+        val result = ByteBuffer.allocateDirect(SIDE * SIDE * 3)
+        for (colour in colours) {
+            result.put((colour shr 16).toByte()).put((colour shr 8).toByte()).put(colour.toByte())
+        }
+        result.rewind()
+        return result
+    }
+
+    private companion object {
+        const val SIDE = 320
+        const val KINDS = 90
+    }
+}

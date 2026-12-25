@@ -38,7 +38,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 
 `DecisionRules` decides what these facts mean. Nothing with a face on it is ever ticked. A face is a guard unless everything says it could be on a card: the words are a greeting, a festival, a quote or faith, there are at most two faces, each is small, the image is smooth, and no camera details are in the file. Then the person decides, on Take a look.
 
-The look for faces in `read` is quick and misses some. So `ImageSource.lookCloser` looks again, slowly and on a larger picture, before an image gets its tick. On an iPhone it also finds people whose face cannot be seen. The rules tick nothing without it (`SafetyFacts.lookedTwice`). `tool/people_photos.py` tries both on real photos with greetings on them.
+The look for faces in `read` is quick and misses some. So `ImageSource.lookCloser` looks again, slowly and on a larger picture, before an image gets its tick. It also finds people whose face cannot be seen, on Android with `PeopleModel.kt` and on an iPhone with Apple's Vision. The rules tick nothing without it (`SafetyFacts.lookedTwice`). `tool/people_photos.py` tries both on real photos with greetings on them.
 
 `test/guards/gallery_test.dart` needs the drawn test gallery (`python3 testdata/make_gallery.py`) and is skipped without it. GitHub always draws it.
 

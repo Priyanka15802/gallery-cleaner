@@ -7,6 +7,8 @@ on:
     paths:
       - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/ImageOpener.kt"
       - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/Safety*"
+      - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/PeopleModel.kt"
+      - "packages/engine/android/src/main/assets/**"
       - "packages/engine/android/build.gradle.kts"
       - "packages/engine/lib/src/guards/**"
       - "packages/engine/lib/src/rules/decision_rules.dart"

@@ -20,6 +20,10 @@ final class SafetyReader {
   static const int _closerSide = 2048;
   static const double _closerSmallestFace = 0.02;
 
+  /// Most photos of people get more than 0.5 and most others less than 0.1.
+  /// Lower it to miss fewer people and lose more ticks.
+  static const double _surelySomebody = 0.25;
+
   /// Null when the image is gone, damaged, or could not be looked at. The rules
   /// tick nothing without these facts. The preview in the answer also suits
   /// `ImageFingerprint`.
@@ -38,12 +42,21 @@ final class SafetyReader {
     }
   }
 
-  /// Looks for faces once more, with ML Kit's accurate mode. Null when it could
+  /// Looks for people once more: for faces with ML Kit's accurate mode, and for
+  /// whole people with a model of its own. Null when it could
   /// not be done: that must never pass for "nobody there".
   Future<CloserLook?> lookCloser(String uri) async {
     try {
-      final faces = await _api.findFaces(uri, _closerSide, _closerSmallestFace);
-      return faces == null ? null : CloserLook(faces: faces);
+      final people = await _api.findPeople(
+        uri,
+        _closerSide,
+        _closerSmallestFace,
+      );
+      if (people == null) return null;
+      return CloserLook(
+        faces: people.faces,
+        showsPerson: people.person >= _surelySomebody,
+      );
     } on PlatformException catch (error) {
       if (error.code == 'channel-error') rethrow;
       return null;

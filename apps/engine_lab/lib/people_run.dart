@@ -104,7 +104,8 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
     return names;
   }
 
-  /// How many faces the quick and the careful mode see, and how long it takes.
+  /// How many faces the quick and the careful look see, how long both take, and
+  /// how sure the model for whole people is.
   static Future<String> _looks(String id) async {
     final api = SafetyApi();
     final uri = 'content://media/external/images/media/$id';
@@ -118,20 +119,12 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
       'quick',
       () async => (await api.inspect(uri, 1024, 0.05, 256))!.faces.length,
     );
-    for (final (side, least) in [
-      (1024, 0.05),
-      (1024, 0.02),
-      (2048, 0.05),
-      (2048, 0.02),
-      (640, 0.05),
-      (400, 0.1),
-    ]) {
-      await look(
-        '$side/$least',
-        () async => (await api.findFaces(uri, side, least))!.length,
-      );
-    }
-    return said.join(', ');
+    late PeopleRow people;
+    await look('careful', () async {
+      people = (await api.findPeople(uri, 2048, 0.02))!;
+      return people.faces.length;
+    });
+    return '${said.join(', ')}, somebody ${people.person.toStringAsFixed(2)}';
   }
 
   static Future<String> _iphoneLooks(String id) async {

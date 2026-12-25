@@ -59,6 +59,17 @@ class SafetyRow {
   final Uint8List previewRgba;
 }
 
+/// What the second look for people found.
+class PeopleRow {
+  PeopleRow({required this.faces, required this.person});
+
+  final List<FaceBox> faces;
+
+  /// How sure the model is that somebody is there, from 0 to 1. It also knows
+  /// people from behind and from far away.
+  final double person;
+}
+
 @HostApi()
 abstract class SafetyApi {
   /// Looks at the image at [uri], a `content://` or `file://` address. Faces
@@ -75,10 +86,11 @@ abstract class SafetyApi {
     int previewSide,
   );
 
-  /// Looks for faces with the slower, more accurate mode, after reducing the
-  /// longer side to [side] pixels. A smaller image is not enlarged.
+  /// Looks only for people: for faces with the slower, more accurate mode, and
+  /// for whole people. The longer side is reduced to [side] pixels first. A
+  /// smaller image is not enlarged.
   ///
   /// Null when the image is gone or damaged.
   @asyncCallback
-  List<FaceBox>? findFaces(String uri, int side, double smallestFace);
+  PeopleRow? findPeople(String uri, int side, double smallestFace);
 }

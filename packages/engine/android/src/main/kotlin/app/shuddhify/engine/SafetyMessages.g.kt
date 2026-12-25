@@ -298,6 +298,55 @@ data class SafetyRow (
     return "SafetyRow(isFavourite=$isFavourite, cameraMake=$cameraMake, cameraModel=$cameraModel, hasExposure=$hasExposure, faces=$faces, previewWidth=$previewWidth, previewHeight=$previewHeight, previewRgba=${previewRgba.contentToString()})"
   }
 }
+
+/**
+ * What the second look for people found.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PeopleRow (
+  val faces: List<FaceBox>,
+  /**
+   * How sure the model is that somebody is there, from 0 to 1. It also knows
+   * people from behind and from far away.
+   */
+  val person: Double
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PeopleRow {
+      val faces = pigeonVar_list[0] as List<FaceBox>
+      val person = pigeonVar_list[1] as Double
+      return PeopleRow(faces, person)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      faces,
+      person,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PeopleRow
+    return SafetyMessagesPigeonUtils.deepEquals(this.faces, other.faces) && SafetyMessagesPigeonUtils.deepEquals(this.person, other.person)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + SafetyMessagesPigeonUtils.deepHash(this.faces)
+    result = 31 * result + SafetyMessagesPigeonUtils.deepHash(this.person)
+    return result
+  }
+  override fun toString(): String {
+    return "PeopleRow(faces=$faces, person=$person)"
+  }
+}
 private open class SafetyMessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -311,6 +360,11 @@ private open class SafetyMessagesPigeonCodec : StandardMessageCodec() {
           SafetyRow.fromList(it)
         }
       }
+      131.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PeopleRow.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -322,6 +376,10 @@ private open class SafetyMessagesPigeonCodec : StandardMessageCodec() {
       }
       is SafetyRow -> {
         stream.write(130)
+        writeValue(stream, value.toList())
+      }
+      is PeopleRow -> {
+        stream.write(131)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -342,12 +400,13 @@ interface SafetyApi {
    */
   fun inspect(uri: String, faceSide: Long, smallestFace: Double, previewSide: Long, callback: (Result<SafetyRow?>) -> Unit)
   /**
-   * Looks for faces with the slower, more accurate mode, after reducing the
-   * longer side to [side] pixels. A smaller image is not enlarged.
+   * Looks only for people: for faces with the slower, more accurate mode, and
+   * for whole people. The longer side is reduced to [side] pixels first. A
+   * smaller image is not enlarged.
    *
    * Null when the image is gone or damaged.
    */
-  fun findFaces(uri: String, side: Long, smallestFace: Double, callback: (Result<List<FaceBox>?>) -> Unit)
+  fun findPeople(uri: String, side: Long, smallestFace: Double, callback: (Result<PeopleRow?>) -> Unit)
 
   companion object {
     /** The codec used by SafetyApi. */
@@ -382,14 +441,14 @@ interface SafetyApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.SafetyApi.findFaces$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.SafetyApi.findPeople$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val uriArg = args[0] as String
             val sideArg = args[1] as Long
             val smallestFaceArg = args[2] as Double
-            api.findFaces(uriArg, sideArg, smallestFaceArg) { result: Result<List<FaceBox>?> ->
+            api.findPeople(uriArg, sideArg, smallestFaceArg) { result: Result<PeopleRow?> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(SafetyMessagesPigeonUtils.wrapError(error))
