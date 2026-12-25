@@ -13,6 +13,8 @@ What is free: every shelf can be opened and seen. Clearing "Good morning and goo
 What Pro adds: clearing Festivals, Birthdays and anniversaries, Quotes and shayari, Devotional, and videos. Videos is at the end of the list of shelves. Anyone can open it and look. Android 13 and later ask for videos only then. Only an exact extra copy of a video is ticked for the person. It is one permanent purchase, pro_lifetime. Tap "Move to bin" on one of these shelves to see the Pro page.
 Pro also adds festival reminders. They are off until the person turns them on in Settings. Only then does the app ask to show notices. Once a day while the phone charges, it counts new images from chat apps, and it may show one silent notice after a festival.
 
+If the person starts a search and closes the app before it is done, the app can finish that search while the phone charges. It only looks and sorts. It never moves or deletes anything, and it does not run after Stop.
+
 The privacy policy is in the app under Settings > Privacy policy, and at {siteUrl}privacy.html.
 
 Why it needs all photos: {photoReasonLong}

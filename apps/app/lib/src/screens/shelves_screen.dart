@@ -317,6 +317,12 @@ class _Header extends StatelessWidget {
                       '${text.scanProgress(text.number(done), text.number(total))}',
             value: total == 0 ? null : done / total,
           ),
+          Text(
+            text.scanCharging,
+            style: KitType.small.copyWith(
+              color: KitColors.of(context).textMuted,
+            ),
+          ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: KitButton(

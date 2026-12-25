@@ -325,7 +325,8 @@ class ScanController extends ChangeNotifier {
     _disposed = true;
     _untilRefresh?.cancel();
     _untilLess?.cancel();
-    if (isRunning) unawaited(_engine.cancelScan());
+    // Not cancelScan, which is the person's Stop. Without a listener the engine
+    // stops as well, and the phone may finish the search while it charges.
     unawaited(_running?.cancel());
     super.dispose();
   }

@@ -114,7 +114,7 @@ class _GoesOn extends StatelessWidget {
       builder: (context, _) => Visibility.maintain(
         visible: scan.isRunning,
         child: Text(
-          text.doneGoesOn,
+          '${text.doneGoesOn} ${text.scanCharging}',
           style: KitType.body.copyWith(color: KitColors.of(context).textMuted),
         ),
       ),

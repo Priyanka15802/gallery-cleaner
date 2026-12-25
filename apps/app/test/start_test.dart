@@ -26,6 +26,7 @@ class Phone extends PretendGallery {
   int settingsOpened = 0;
   int asked = 0;
   int scans = 0;
+  int stops = 0;
 
   @override
   Future<PhotoAccess> access() async => changed ?? await super.access();
@@ -43,6 +44,12 @@ class Phone extends PretendGallery {
   Stream<ScanProgress> scan({bool fresh = false}) {
     scans++;
     return super.scan(fresh: fresh);
+  }
+
+  @override
+  Future<void> cancelScan() {
+    stops++;
+    return super.cancelScan();
   }
 }
 
@@ -267,11 +274,24 @@ void main() {
       await pumpSteps(tester, 70);
     });
 
+    testWidgets('closing the app is not Stop, so it can go on later', (
+      tester,
+    ) async {
+      final phone = slowPhone();
+      await scanFor(tester, phone, 20);
+      await tester.pumpWidget(const SizedBox());
+      await pumpSteps(tester, 5);
+      expect(phone.stops, 0);
+      // The engine no longer works for the app, or a timer would be left here.
+    });
+
     testWidgets('is cancelled, then continues where it stopped', (
       tester,
     ) async {
       final phone = slowPhone();
       await scanFor(tester, phone, 25);
+      await tester.ensureVisible(button(text.scanStop));
+      await tester.pump();
       await tester.tap(button(text.scanStop));
       await tester.pumpAndSettle();
       expect(find.text(text.scanStopped), findsOneWidget);
@@ -279,6 +299,8 @@ void main() {
       final found = (await phone.shelves()).fold(0, (n, s) => n + s.count);
       expect(found, inExclusiveRange(0, 300));
 
+      await tester.ensureVisible(button(text.scanContinue));
+      await tester.pump();
       await tester.tap(button(text.scanContinue));
       await tester.pump();
       await tester.pump();

@@ -217,7 +217,7 @@ void main() {
     expect((await phone.binState()).count, greaterThanOrEqualTo(count));
     expect(find.text(text.doneTitle), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text(text.doneGoesOn),
+      find.textContaining(text.doneGoesOn),
       100,
       scrollable: find.byType(Scrollable).first,
     );
@@ -243,7 +243,10 @@ void main() {
     await tester.tap(button(text.reviewMove).last);
     await tester.pumpAndSettle();
     expect((await phone.binState()).count, greaterThan(0));
-    expect(find.text(text.doneGoesOn, skipOffstage: false), findsNothing);
+    expect(
+      find.textContaining(text.doneGoesOn, skipOffstage: false),
+      findsNothing,
+    );
   });
 
   for (final scale in <double>[1, 2]) {
