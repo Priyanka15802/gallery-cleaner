@@ -443,5 +443,165 @@
     }
   },
   "shareNow": "Share",
-  "shareFailed": "The card could not be shared."
+  "shareFailed": "The card could not be shared.",
+  "videosTitle": "Videos",
+  "@videosTitle": {
+    "description": "The place for the person's videos, on the shelves screen, its title and its line on the Pro screen's list."
+  },
+  "videosDetail": "Your videos, largest first.",
+  "@videosDetail": {
+    "description": "Under \"Videos\" on the shelves screen, before the app has looked at them."
+  },
+  "videosAskTitle": "Let the app see your videos",
+  "@videosAskTitle": {
+    "description": "Title of the question for video access, shown only when the person opens Videos."
+  },
+  "videosWhy": "To show your largest videos and the ones you have more than once, this app has to see your videos. Nothing leaves your phone.",
+  "@videosWhy": {
+    "description": "Why the app asks for videos, before the phone asks."
+  },
+  "videosNext": "Next, your phone may ask you. Please allow all videos.",
+  "@videosNext": {
+    "description": "Before the phone's own question for videos. On an iPhone the photo answer may already cover videos, so the phone may not ask."
+  },
+  "videosDenied": "Without your permission, the app cannot show your videos. You can still allow it.",
+  "@videosDenied": {
+    "description": "The person said no to videos. The button below asks again."
+  },
+  "videosBlocked": "Your phone will not ask again. Please allow videos for this app in your phone's settings, then come back here.",
+  "@videosBlocked": {
+    "description": "The phone will not ask about videos again. The button below opens the phone's settings."
+  },
+  "videosSelectedTitle": "You shared only some videos",
+  "@videosSelectedTitle": {
+    "description": "Title when the person shared only some videos."
+  },
+  "videosSelected": "The app can look only through those. To include the rest, allow all videos in your phone's settings.",
+  "@videosSelected": {
+    "description": "When the person shared only some videos."
+  },
+  "videosUseSelected": "Look through these videos",
+  "@videosUseSelected": {
+    "description": "Button: go on with only the videos the person shared."
+  },
+  "videosAllowAll": "Allow all videos",
+  "@videosAllowAll": {
+    "description": "Button: opens the phone's settings to allow all videos."
+  },
+  "videosLooking": "Looking through your videos",
+  "@videosLooking": {
+    "description": "While the app lists the videos and looks for copies."
+  },
+  "videosFailed": "The app could not look through your videos.",
+  "@videosFailed": {
+    "description": "The look through the videos did not work."
+  },
+  "videosNone": "No videos here.",
+  "@videosNone": {
+    "description": "No videos to show, also after all were moved to the bin."
+  },
+  "videosNote": "Only extra copies are ticked for you. Everything else waits for you to choose.",
+  "@videosNote": {
+    "description": "At the top of the videos: only an exact extra copy is ticked in advance."
+  },
+  "videosHint": "Tap a video to tick or untick it. Hold it to see it larger.",
+  "@videosHint": {
+    "description": "How to use the grid of videos."
+  },
+  "videosPicked": "{count, plural, =0{Nothing ticked} =1{1 video ticked} other{{number} videos ticked}}",
+  "@videosPicked": {
+    "description": "The bar under the videos: how many are ticked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "videosConfirmTitle": "{count, plural, =1{Move 1 video to the bin?} other{Move {number} videos to the bin?}}",
+  "@videosConfirmTitle": {
+    "description": "The question before ticked videos go to the bin. confirmBody and confirmSize follow it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "videosNotMoved": "{count, plural, =1{The phone did not confirm that 1 video was moved. If it was, it is in the bin.} other{The phone did not confirm that {number} videos were moved. Any that were are in the bin.}}",
+  "@videosNotMoved": {
+    "description": "Videos the phone did not move to the bin.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "videosTickOne": "Tick this video",
+  "@videosTickOne": {
+    "description": "Button in the large view of one video."
+  },
+  "videosUntickOne": "Untick this video",
+  "@videosUntickOne": {
+    "description": "Button in the large view of one ticked video."
+  },
+  "reasonSameVideoAgain": "The same video is on your phone more than once.",
+  "@reasonSameVideoAgain": {
+    "description": "Why a video is here: it is an exact copy."
+  },
+  "whyVideoNotSure": "The app does not look at what a video shows, so please decide yourself.",
+  "@whyVideoNotSure": {
+    "description": "Why a video that is not a copy is not ticked: the app does not look at what a video shows."
+  },
+  "proVideos": "You can clear your videos too.",
+  "@proVideos": {
+    "description": "On the Pro screen, under the list of Pro shelves."
+  },
+  "doneProBodyVideos": "Pro also clears your videos and these shelves: {shelves}. One payment, no subscription.",
+  "@doneProBodyVideos": {
+    "description": "The quiet Pro card on Done, in an app that has videos. Same as doneProBody, with videos.",
+    "placeholders": {
+      "shelves": {
+        "type": "String"
+      }
+    }
+  },
+  "binHoldsVideos": "{count, plural, =1{1 video is in the bin. Empty it to free {size}.} other{{number} videos are in the bin. Empty it to free {size}.}}",
+  "@binHoldsVideos": {
+    "description": "Like binHolds, when everything this app put in the bin is a video. Space is free only after emptying.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "binHoldsMixed": "{number} images and videos are in the bin. Empty it to free {size}.",
+  "@binHoldsMixed": {
+    "description": "Like binHolds, when the bin holds both images and videos from this app, so always two or more.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "binEmptyNoteVideos": "Emptying the bin deletes these for good. They cannot be brought back.",
+  "@binEmptyNoteVideos": {
+    "description": "Like binEmptyNote, when the bin holds videos too."
+  }
 }

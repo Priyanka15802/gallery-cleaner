@@ -659,6 +659,16 @@ void main() {
       expect(await BinLog(notes).unconfirmed(), <String>['b']);
     });
 
+    test('videos are still known as videos', () async {
+      final notes = MemoryNotes();
+      await BinLog(notes).asking(<String>['a', 'b', 'c'], videos: true);
+      expect(await BinLog(notes).videoIds(), <String>{'a', 'b', 'c'});
+      await BinLog(notes).answered(moved: <String>['a'], notMoved: ['b']);
+      expect(await BinLog(notes).videoIds(), <String>{'a', 'c'});
+      await BinLog(notes).binIsEmpty();
+      expect(await BinLog(notes).videoIds(), <String>{'c'});
+    });
+
     testWidgets('a no from the person leaves nothing open', (tester) async {
       final phone = Phone()..personSaysNo = true;
       final notes = MemoryNotes();

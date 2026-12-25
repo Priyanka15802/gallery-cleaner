@@ -9,10 +9,15 @@ class BinLog {
   final Set<String> _moved = <String>{};
   final Set<String> _unconfirmed = <String>{};
   final Set<String> _broughtBack = <String>{};
+
+  /// The videos among [_moved] and [_unconfirmed], so that the bin can call
+  /// them so.
+  final Set<String> _videos = <String>{};
   late final Map<String, Set<String>> _lists = <String, Set<String>>{
     'moved_to_bin': _moved,
     'asked_to_move': _unconfirmed,
     'brought_back': _broughtBack,
+    'videos_moved_to_bin': _videos,
   };
   late final Future<void> _ready = _read();
 
@@ -29,6 +34,12 @@ class BinLog {
     return List<String>.unmodifiable(_unconfirmed);
   }
 
+  /// The videos among [ids] and [unconfirmed].
+  Future<Set<String>> videoIds() async {
+    await _ready;
+    return Set<String>.unmodifiable(_videos);
+  }
+
   /// The person wanted these out of the bin again, so the app does not tick
   /// them any more.
   Future<Set<String>> broughtBack() async {
@@ -38,8 +49,9 @@ class BinLog {
 
   /// Written down before the phone asks. If Android closes the app meanwhile,
   /// the answer never reaches us, but the images can still go to the bin.
-  Future<void> asking(Iterable<String> ids) async {
+  Future<void> asking(Iterable<String> ids, {bool videos = false}) async {
     await _ready;
+    if (videos) _videos.addAll(ids);
     _unconfirmed.addAll(ids.where((id) => !_moved.contains(id)));
     await _write();
   }
@@ -54,6 +66,7 @@ class BinLog {
     _unconfirmed
       ..removeAll(moved.toSet())
       ..removeAll(notMoved.toSet());
+    _dropVideos();
     await _write();
   }
 
@@ -77,6 +90,7 @@ class BinLog {
     await _ready;
     if (_moved.isEmpty) return;
     _moved.clear();
+    _dropVideos();
     await _write();
   }
 
@@ -92,7 +106,12 @@ class BinLog {
     final gone = ids.toSet();
     _moved.removeAll(gone);
     _unconfirmed.removeAll(gone);
+    _dropVideos();
   }
+
+  void _dropVideos() => _videos.removeWhere(
+    (id) => !_moved.contains(id) && !_unconfirmed.contains(id),
+  );
 
   Future<void> _read() async {
     for (final MapEntry(:key, value: list) in _lists.entries) {

@@ -37,6 +37,8 @@ FOLDERS = {
     "b": r"^(apps/app/|packages/ui_kit/|store/|brand/|docs/(TRACK|DECISIONS)_B\.md$)",
     "c": r"^(docs/input/|docs/TRACK_C\.md$)",
 }
+IN_THE_BUILD = r"^(apps|packages|brand)/"
+BUILD_EVERY = 120
 OWNER_FILES = r"^(packages/contracts/|CLAUDE\.md$|docs/PRODUCT\.md$|docs/PROJECT_INSTRUCTIONS_[AB]\.md$)"
 
 
@@ -176,6 +178,22 @@ def tasks(key):
     return f"{done} of {done + len(re.findall(r'^- \[ \]', text, re.M))}"
 
 
+def fresh_build():
+    """Starts a test build when the app has changed and the last one is two hours
+    old. The builds have a timer too, but GitHub starts timers late or not at all."""
+    build = f"repos/{REPO}/actions/workflows/nightly.yml"
+    last = next(iter(api(f"{build}/runs?per_page=1")["workflow_runs"]), None)
+    if last:
+        if last["status"] != "completed" or minutes(when(last["created_at"])) < BUILD_EVERY:
+            return
+        since = run("git", "diff", "--name-only", last["head_sha"], "origin/main", check=False).split()
+        if not any(re.search(IN_THE_BUILD, f) for f in since):
+            return
+    print("Starting a fresh test build.")
+    if not DRY_RUN:
+        api(f"{build}/dispatches", "POST", ref="main")
+
+
 def main():
     if NOW > LAST_DAY:
         print("The build is over, so there is nothing to check.")
@@ -256,6 +274,7 @@ def main():
     if DRY_RUN:
         print(text)
         print("\n--- would tell the owner:\n" + ("\n".join(news) or "nothing"))
+        fresh_build()
         return
 
     if issue is None:
@@ -266,6 +285,7 @@ def main():
     if news:
         say(f"repos/{REPO}/issues/{issue['number']}/comments", f"@{OWNER}\n\n" + "\n".join(news))
     print(f"Updated {issue['html_url']}")
+    fresh_build()
 
 
 def say(path, text):

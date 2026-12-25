@@ -1,8 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <!-- The engine can look at videos, but this app has no screen for them yet.
-         Take this line out when it does. -->
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 13 and later: videos, asked for only when the person opens
+         Videos (B18). The engine asks for it but its manifest does not declare
+         it, so the app does. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <application
         android:label="${brandName}"
         android:allowBackup="false"

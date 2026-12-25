@@ -12,17 +12,32 @@ class ReviewGroup {
   final List<Finding> items = <Finding>[];
 }
 
-/// The items of one shelf and which of them are ticked.
+/// The items of one shelf, or the person's videos, and which of them are
+/// ticked.
 ///
 /// Listeners hear when the items change. [ticks] tells only about ticks, so
 /// that a tap does not rebuild a grid of 10,000 images.
 class ReviewController extends ChangeNotifier {
-  ReviewController(this._engine, this.shelf, {this.binLog});
+  ReviewController(EngineApi engine, Shelf this.shelf, {this.binLog})
+    : _engine = engine,
+      _fetch = ((offset, limit) =>
+          engine.findings(shelf, offset: offset, limit: limit));
+
+  /// The person's videos, largest first as the engine gives them. A copy that
+  /// may be ticked in advance is ticked; the rest wait for the person.
+  ReviewController.videos(this._engine, VideoApi videos, {this.binLog})
+    : shelf = null,
+      _fetch = ((offset, limit) => videos.videos(offset: offset, limit: limit));
 
   static const int _page = 500;
 
   final EngineApi _engine;
-  final Shelf shelf;
+  final Future<List<Finding>> Function(int offset, int limit) _fetch;
+
+  /// Null for videos, which are on no shelf of their own.
+  final Shelf? shelf;
+
+  bool get isVideos => shelf == null;
 
   /// Knows which images the person brought back from the bin.
   final BinLog? binLog;
@@ -48,6 +63,10 @@ class ReviewController extends ChangeNotifier {
 
   bool get canPick => shelf != Shelf.protected;
 
+  /// Videos that are kept safe stand among the others, but cannot be ticked.
+  bool canTick(Finding finding) =>
+      canPick && !(isVideos && finding.shelf == Shelf.protected);
+
   bool isTicked(String id) => _ticked.contains(id);
   int get tickedCount => _ticked.length;
   int get tickedBytes => _tickedBytes;
@@ -61,11 +80,7 @@ class ReviewController extends ChangeNotifier {
       _broughtBack = await binLog?.broughtBack() ?? const <String>{};
       var offset = 0;
       while (true) {
-        final page = await _engine.findings(
-          shelf,
-          offset: offset,
-          limit: _page,
-        );
+        final page = await _fetch(offset, _page);
         if (_disposed) return;
         for (final finding in page) {
           final id = finding.item.id;
@@ -98,13 +113,15 @@ class ReviewController extends ChangeNotifier {
   }
 
   void toggle(String id) {
-    if (!canPick || !_items.containsKey(id)) return;
+    final finding = _items[id];
+    if (finding == null || !canTick(finding)) return;
     _set(id, !_ticked.contains(id));
     _ticks.value++;
   }
 
   void setTicked(String id, bool ticked) {
-    if (!canPick || !_items.containsKey(id)) return;
+    final finding = _items[id];
+    if (finding == null || !canTick(finding)) return;
     _set(id, ticked);
     _ticks.value++;
   }
@@ -182,6 +199,7 @@ class ReviewController extends ChangeNotifier {
       return <ReviewGroup>[...groups.values, ?other];
     }
     final all = ReviewGroup(null);
+    // Videos stay largest first, as the engine sends them.
     if (shelf != Shelf.copies) {
       return <ReviewGroup>[all..items.addAll(_items.values)];
     }

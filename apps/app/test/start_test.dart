@@ -284,9 +284,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(KitButton), findsNothing);
-      expect(find.byType(ShelfTile), findsNWidgets(shelves.length));
-      final last = tester.widget<ShelfTile>(find.byType(ShelfTile).last);
-      expect(last.title, text.shelfProtected);
+      // Every shelf, then Videos.
+      expect(find.byType(ShelfTile), findsNWidgets(shelves.length + 1));
+      final tiles = tester.widgetList<ShelfTile>(find.byType(ShelfTile));
+      expect(tiles.elementAt(shelves.length - 1).title, text.shelfProtected);
+      expect(tiles.last.title, text.videosTitle);
     });
 
     for (final access in <PhotoAccess>[

@@ -79,14 +79,22 @@ extension Words on AppText {
   }
 
   /// Why an item is on its shelf, in the order that matters to a person.
-  List<String> why(Finding finding) => <String>[
-    if (finding.isBestCopy) whyBestCopy,
-    for (final guard in finding.guards) this.guard(guard),
-    for (final reason in finding.reasons) this.reason(reason),
-    if (finding.shelf == Shelf.notSure ||
-        finding.guards.isEmpty && finding.confidence < Finding.tickFrom)
-      whyNotSure,
-  ];
+  List<String> why(Finding finding) {
+    final video = finding.item.isVideo;
+    return <String>[
+      if (finding.isBestCopy) whyBestCopy,
+      for (final guard in finding.guards) this.guard(guard),
+      for (final reason in finding.reasons)
+        video && reason == Reason.sameImageAgain
+            ? reasonSameVideoAgain
+            : this.reason(reason),
+      if (finding.shelf == Shelf.notSure ||
+          finding.guards.isEmpty && finding.confidence < Finding.tickFrom)
+        // The engine does not look at what a video shows, so it cannot be
+        // sure about one.
+        video ? whyVideoNotSure : whyNotSure,
+    ];
+  }
 
   String reason(Reason reason) => switch (reason) {
     Reason.receivedOnChat => reasonReceivedOnChat,

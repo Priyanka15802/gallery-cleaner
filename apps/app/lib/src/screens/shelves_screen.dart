@@ -146,6 +146,23 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                             ),
                           ),
                         ),
+                      // Once the search is over, so that it does not move
+                      // down while shelves arrive. Opening it asks for the
+                      // videos, never before.
+                      if (_engine is VideoApi &&
+                          _scan.progress != null &&
+                          !_scan.isRunning)
+                        KitArrive(
+                          key: const ValueKey<String>('videos'),
+                          child: ShelfTile(
+                            title: text.videosTitle,
+                            detail: text.videosDetail,
+                            mark: pro.data == ProStatus.pro
+                                ? null
+                                : text.proBadge,
+                            onTap: () => _open(Routes.videos),
+                          ),
+                        ),
                     ],
                   ),
                 ),
