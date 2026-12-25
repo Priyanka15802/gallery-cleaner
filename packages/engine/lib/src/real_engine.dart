@@ -22,6 +22,7 @@ import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
 import 'scan/later_search_messages.g.dart';
+import 'scan/reading_order.dart';
 import 'scan/scan_store.dart';
 import 'scan/scan_times.dart';
 import 'scan/staged_scan.dart';
@@ -31,7 +32,7 @@ import 'videos/video_findings.dart';
 import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
-class RealEngine implements EngineApi, VideoApi {
+class RealEngine implements EngineApi, OverviewApi, VideoApi {
   /// [later] arranges that the phone finishes a search without the app. Only
   /// that search itself passes its own.
   RealEngine({
@@ -207,18 +208,12 @@ class RealEngine implements EngineApi, VideoApi {
     final ids = <String>[];
     await for (final page in _gallery.pages()) {
       for (final MediaItem(:id, :source) in page.map((image) => image.item)) {
-        if (_chats.contains(source)) ids.add(id);
+        if (ReadingOrder.chats.contains(source)) ids.add(id);
         if (ids.length == limit) return ids;
       }
     }
     return ids;
   }
-
-  static const Set<MediaSource> _chats = <MediaSource>{
-    MediaSource.whatsapp,
-    MediaSource.whatsappBusiness,
-    MediaSource.telegram,
-  };
 
   /// Brings back everything that we moved, for the lab app. Not part of the
   /// contract.
@@ -362,6 +357,10 @@ class RealEngine implements EngineApi, VideoApi {
   @override
   Future<List<Finding>> videos({int offset = 0, int limit = 120}) async =>
       (await _videoFindings()).skip(offset).take(limit).toList();
+
+  @override
+  Future<Map<MediaSource, int>> imagesBySource() async =>
+      (await _store()).imagesBySource();
 
   @override
   Future<List<ShelfSummary>> shelves() async => (await _store()).shelves();

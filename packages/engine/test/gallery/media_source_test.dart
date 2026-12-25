@@ -134,6 +134,23 @@ void main() {
     });
   });
 
+  group('the day in a file name', () {
+    for (final (name, day) in [
+      ('IMG-20261223-WA0001.jpg', DateTime(2026, 12, 23)),
+      ('IMG-20261223-WA0001(1).jpg', DateTime(2026, 12, 23)),
+      ('WhatsApp Image 2026-12-23 at 10.15.30.jpeg', DateTime(2026, 12, 23)),
+      ('photo_2026-01-02_07-10-11.jpg', DateTime(2026, 1, 2)),
+      ('IMG_20240229_071011_123.jpg', DateTime(2024, 2, 29)),
+      ('IMG-20260231-WA0001.jpg', null),
+      ('IMG-20261323-WA0001.jpg', null),
+      ('5782620261223991.jpg', null),
+      ('image-42.jpg', null),
+      ('', null),
+    ]) {
+      test('"$name"', () => expect(dayInName(name), day));
+    }
+  });
+
   test('an iPhone album is the person\'s own unless an app made it', () {
     for (final title in ['Family', 'Goa trip', 'Work/Screenshots', 'परिवार']) {
       expect(isOwnAlbum(title), isTrue, reason: title);

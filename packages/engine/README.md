@@ -42,9 +42,10 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 
 ## The scan
 
-`StagedScan` runs three stages. It lists the gallery, finds equal files, then opens every image that no earlier run has finished, WhatsApp first and the newest first. Copies that were resized or compressed again are found at the end, because that needs a look at every image.
+`StagedScan` runs three stages. It lists the gallery, finds equal files, then opens every image that no earlier run has finished, the likeliest forwards first (`ReadingOrder`): chat images from a morning or a festival day, then other chat images, then the rest. Copies that were resized or compressed again are found at the end, because that needs a look at every image.
 
 - `ScanStore` saves the first image at once and then up to eight at a time, together with their findings, so the app can be closed at any moment. The database is `scan.db`, in a folder that the phone leaves out of its backups.
+- `imagesBySource()` counts what the search has listed so far, without listing the gallery again.
 - Raise `ScanStore.version` when the tables, the rules or a reader change enough that every image should be looked at again. What the person kept stays.
 - Findings come from what is saved. A new favourite or a Keep changes them without opening the image again.
 - Keep also covers images that look like the kept one, now and later, even when the kept one has left the gallery. They get the same guard and move to Kept safe. Only an extra file with exactly the same bytes is still offered, as a copy, and never on Devotional or Take a look. `kept_looks` holds what is needed for this, a hash and 24 by 24 colours, until `wipeAppData()`. A mostly plain image has no such look, so only its equal files are recognised.

@@ -32,6 +32,9 @@ final class SpeedReport {
   Duration slowestFrame = Duration.zero;
   int timesLeft = 0;
 
+  /// How many ticked images a person should soon have in front of them.
+  static const int firstTicks = 50;
+
   /// As in `docs/PRODUCT.md`.
   static const int targetImages = 3000;
 
@@ -52,10 +55,13 @@ final class SpeedReport {
       (counts[MediaSource.whatsapp] ?? 0) +
       (counts[MediaSource.whatsappBusiness] ?? 0);
 
+  /// They are all read before the rest, those from WhatsApp and Telegram mixed.
+  int get _chat => _whatsapp + (counts[MediaSource.telegram] ?? 0);
+
   /// Photos from the camera count as done before anything is opened.
   int get _camera => counts[MediaSource.camera] ?? 0;
 
-  /// When the first [count] images had been opened. WhatsApp images come first.
+  /// When the first [count] images had been opened. Chat images come first.
   Duration? _readAt(int count) {
     for (final (:at, :progress) in steps) {
       final isReading =
@@ -66,12 +72,12 @@ final class SpeedReport {
     return null;
   }
 
-  String get _whatsappLine {
-    if (_whatsapp == 0) return 'WhatsApp images read: there are none';
-    final count = _whatsapp < targetImages ? _whatsapp : targetImages;
+  String get _chatLine {
+    if (_chat == 0) return 'Chat images read: there are none';
+    final count = _chat < targetImages ? _chat : targetImages;
     final time = _readAt(count);
-    if (time == null) return 'WhatsApp images read: stopped before $count';
-    final line = '$count WhatsApp images read after ${describeLong(time)}';
+    if (time == null) return 'Chat images read: stopped before $count';
+    final line = '$count chat images read after ${describeLong(time)}';
     if (count == targetImages) return '$line (target 5 min)';
     final start = steps
         .lastWhere(
@@ -87,9 +93,6 @@ final class SpeedReport {
   @override
   String toString() {
     final end = steps.lastOrNull;
-    final firstTicked = steps
-        .where((s) => s.progress.foundCount > 0)
-        .firstOrNull;
     return <String>[
       'Speed run on $phone',
       build,
@@ -100,8 +103,9 @@ final class SpeedReport {
             '${end.progress.total} after ${describeLong(end.at)}',
         '$_all images: $_whatsapp from WhatsApp, $_camera from the camera',
         'First shelf: ${_orNever(firstShelf)} (target 10 s)',
-        'First ticked image: ${_orNever(firstTicked?.at)}',
-        _whatsappLine,
+        'First ticked image: ${_orNever(_tickedAt(1))}',
+        'First $firstTicks ticked images: ${_orNever(_tickedAt(firstTicks))}',
+        _chatLine,
         memorySamples == 0
             ? 'Most memory: not known'
             : 'Most memory: ${describeSize(mostMemory)} (target 300 MB)',
@@ -121,6 +125,10 @@ final class SpeedReport {
       ],
     ].join('\n');
   }
+
+  /// When [count] images were ticked.
+  Duration? _tickedAt(int count) =>
+      steps.where((s) => s.progress.foundCount >= count).firstOrNull?.at;
 
   static String _orNever(Duration? time) =>
       time == null ? 'none' : describeLong(time);

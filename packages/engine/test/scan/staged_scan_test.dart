@@ -123,19 +123,111 @@ void main() {
     expect(first.foundCount, 1);
   });
 
-  test('WhatsApp first, the newest first', () async {
+  test('chat images first, the newest first', () async {
     final phone = phoneWith({
       1: FakeImage(folder: 'Pictures/', addedAt: DateTime(2026, 12, 9)),
       2: FakeImage(folder: 'Telegram/', addedAt: DateTime(2026, 12, 8)),
       3: FakeImage(addedAt: DateTime(2026, 12, 1)),
-      4: FakeImage(addedAt: DateTime(2026, 12, 3)),
+      4: FakeImage(addedAt: DateTime(2026, 12, 9)),
       5: FakeImage(
         folder: 'Android/media/com.whatsapp.w4b/',
         addedAt: DateTime(2026, 12, 2),
       ),
     });
     await phone.engine().scan().drain<void>();
-    expect(phone.opened, [4, 5, 3, 2, 1]);
+    expect(phone.opened, [4, 2, 5, 3, 1]);
+  });
+
+  test('images from mornings and festivals come before newer ones', () async {
+    final phone = phoneWith({
+      1: FakeImage(addedAt: DateTime(2026, 6, 10, 7)),
+      2: FakeImage(addedAt: DateTime(2026, 11, 8, 15)),
+      3: FakeImage(addedAt: DateTime(2026, 12, 9, 15)),
+      4: FakeImage(folder: 'Pictures/', addedAt: DateTime(2026, 12, 10, 7)),
+    });
+    final engine = phone.engine();
+    expect((await engine.scan().last).foundCount, 0);
+    expect(phone.opened, [2, 1, 3, 4]);
+  });
+
+  test('images copied from an old phone, some of them read before', () async {
+    final moved = DateTime(2026, 12, 9, 7);
+    final phone = phoneWith({
+      for (var id = 1; id <= 30; id++) id: FakeImage(addedAt: moved),
+      31: FakeImage(
+        name: 'IMG-20261108-WA0001.jpg',
+        words: null,
+        addedAt: moved,
+      ),
+      32: FakeImage(addedAt: DateTime(2026, 6, 10, 7)),
+    });
+    final engine = phone.engine();
+    // Thirty of the crowd are finished by the time of the second search.
+    await engine.scan().drain<void>();
+    expect(phone.opened.take(2), [31, 32]);
+    phone.opened.clear();
+    phone.images[33] = FakeImage(addedAt: moved);
+    phone.images[34] = FakeImage(addedAt: DateTime(2026, 6, 11, 7));
+    await engine.scan().drain<void>();
+    expect(phone.opened, [31, 34, 33]);
+  });
+
+  group('images by source', () {
+    test('are counted while a search is running, without a new list', () async {
+      final phone = phoneWith({
+        1: FakeImage(),
+        2: FakeImage(),
+        3: FakeImage(folder: 'Telegram/'),
+        4: FakeImage(folder: 'DCIM/Camera/'),
+        5: FakeImage(isVideo: true),
+      });
+      final engine = phone.engine();
+      expect(await engine.imagesBySource(), isEmpty);
+      const all = {
+        MediaSource.whatsapp: 2,
+        MediaSource.telegram: 1,
+        MediaSource.camera: 1,
+      };
+      final seen = <ScanStage>{};
+      await for (final now in engine.scan()) {
+        if (now.stage == ScanStage.listing) continue;
+        seen.add(now.stage);
+        expect(await engine.imagesBySource(), all, reason: now.stage.name);
+      }
+      expect(seen, {ScanStage.copies, ScanStage.reading, ScanStage.done});
+      // It answers from what is saved, also after the app was closed.
+      phone.images[6] = FakeImage();
+      expect(await phone.engine().imagesBySource(), all);
+    });
+
+    test('grow with every page of the list', () async {
+      final engine = greetings(1100).engine();
+      final counts = <int>{};
+      await for (final now in engine.scan()) {
+        if (now.stage != ScanStage.listing) break;
+        counts.add((await engine.imagesBySource())[MediaSource.whatsapp] ?? 0);
+      }
+      expect(counts, [0, 500, 1000, 1100]);
+    });
+
+    test('leave out what is in the bin and what has left', () async {
+      final phone = phoneWith({
+        1: FakeImage(words: morning),
+        2: FakeImage(words: morning, bytes: 2000),
+        3: FakeImage(folder: 'Telegram/'),
+      });
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      await engine.moveToBin(['1']);
+      expect(await engine.imagesBySource(), {
+        MediaSource.whatsapp: 1,
+        MediaSource.telegram: 1,
+      });
+      await engine.restoreFromBin(['1']);
+      phone.images.remove(3);
+      await engine.scan().drain<void>();
+      expect(await engine.imagesBySource(), {MediaSource.whatsapp: 2});
+    });
   });
 
   test('closing the app halfway loses at most one batch', () async {
