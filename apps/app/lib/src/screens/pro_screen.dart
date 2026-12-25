@@ -114,7 +114,11 @@ class _ProScreenState extends State<ProScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: KitSpace.m,
             children: <Widget>[
-              Icon(Icons.check, color: colours.accent),
+              LineIcon(
+                Icons.check,
+                beside: KitType.body,
+                color: colours.accent,
+              ),
               Expanded(
                 child: Text(
                   text.shelf(shelf),

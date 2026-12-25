@@ -14,6 +14,7 @@ import '../repeats/find_repeats.dart';
 import '../repeats/image_fingerprint.dart';
 import 'scan_store.dart';
 import 'scan_times.dart';
+import 'without_values.dart';
 
 /// What the scan asks the phone about one image. Null when the image is gone or
 /// cannot be opened.
@@ -115,7 +116,7 @@ final class StagedScan {
       if (!_stopped) {
         FlutterError.reportError(
           FlutterErrorDetails(
-            exception: error,
+            exception: withoutValues(error),
             stack: stack,
             library: 'engine',
             context: ErrorDescription('while scanning the gallery'),

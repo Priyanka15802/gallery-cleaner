@@ -369,13 +369,13 @@ class _Choices extends StatelessWidget {
     final large = KitType.isLarge(context);
     final bin = KitButton(
       label: text.swipeBin,
-      icon: large ? null : Icons.arrow_back_rounded,
+      icon: Icons.delete_outline_rounded,
       kind: KitButtonKind.secondary,
       onPressed: onBin,
     );
     final keep = KitButton(
       label: text.swipeKeep,
-      icon: large ? null : Icons.arrow_forward_rounded,
+      icon: Icons.photo_outlined,
       kind: KitButtonKind.secondary,
       onPressed: onKeep,
     );

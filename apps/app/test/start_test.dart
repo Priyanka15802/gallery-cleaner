@@ -121,6 +121,7 @@ void main() {
       await open(tester, phone);
       await press(tester, text.welcomeButton);
       expect(find.text(text.permissionWhy), findsOneWidget);
+      expect(find.text(text.permissionNext), findsOneWidget);
       expect(find.text(text.permissionNoInternet), findsOneWidget);
       expect(phone.asked, 0);
       expect(button(text.permissionButton), findsOneWidget);
@@ -241,6 +242,7 @@ void main() {
       expect((await phone.shelves()).fold(0, (n, s) => n + s.count), 300);
       expect(find.byType(KitProgress), findsNothing);
       expect(find.text(text.scanNothingMoves), findsOneWidget);
+      expect(find.text(text.scanOpenShelf), findsOneWidget);
     });
 
     testWidgets('leaving and coming back does not start a second one', (

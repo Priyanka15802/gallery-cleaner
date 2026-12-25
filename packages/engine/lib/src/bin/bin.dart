@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../scan/scan_store.dart';
+import '../scan/without_values.dart';
 import 'bin_messages.g.dart';
 import 'phone_bin.dart';
 
@@ -189,7 +190,7 @@ final class Bin {
     } on DatabaseException catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
-          exception: error,
+          exception: withoutValues(error),
           stack: stack,
           library: 'engine',
           context: ErrorDescription('while noting what is in the bin'),
@@ -210,7 +211,7 @@ final class Bin {
     } catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
-          exception: error,
+          exception: withoutValues(error),
           stack: stack,
           library: 'engine',
           context: ErrorDescription('while asking the phone about its bin'),

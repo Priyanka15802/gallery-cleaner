@@ -75,6 +75,13 @@ void main() {
       for (var i = 0; i < 5; i++) {
         expect((await engine.scan().last).stage, ScanStage.failed);
       }
+      expect(reported, hasLength(5));
+      expect(
+        reported.map((details) => '${details.exception}'),
+        everyElement(matches(r'^The database failed with code \d+\.$')),
+        reason: 'the log must not repeat the words on an image',
+      );
+
       phone.beforeOpening = null;
       await setFull(phone, false);
       expect(await onShelves(engine), inInclusiveRange(8, 24));

@@ -1,39 +1,39 @@
 festival,name_en,name_hi,days_before,days_after,words
-new-year,New Year,नया साल,8,14,new year|newyear|naya saal|naya sal|naye saal|nav varsh|nav varsh ki|nutan varsh|नया साल|नए साल|नये साल|नव वर्ष|नववर्ष|नूतन वर्ष|happy 2024|happy 2025|happy 2026|happy 2027|happy 2028|welcome 2024|welcome 2025|welcome 2026|welcome 2027|welcome 2028|new year eve
-makar-sankranti,Makar Sankranti,मकर संक्रांति,5,4,makar sankranti|makar sankranthi|makara sankranti|makar sakranti|sankranti|sankranthi|uttarayan|til gul|kite festival|मकर संक्रांति|मकर संक्रान्ति|मकर सक्रांति|संक्रांति|उत्तरायण|तिल गुल|तिळगुळ
-pongal,Pongal,पोंगल,5,4,pongal|thai pongal|mattu pongal|पोंगल
-lohri,Lohri,लोहड़ी,5,4,lohri|lohdi|lohri di|sunder mundriye|लोहड़ी|लोहरी
-republic-day,Republic Day,गणतंत्र दिवस,5,4,republic day|gantantra diwas|gantantra divas|26 january|26th january|गणतंत्र दिवस|गणतन्त्र दिवस|26 जनवरी
-maha-shivaratri,Maha Shivaratri,महाशिवरात्रि,5,4,maha shivratri|maha shivaratri|mahashivratri|mahashivaratri|shivratri|shivaratri|महाशिवरात्रि|महा शिवरात्रि|शिवरात्रि
-holi,Holi,होली,7,6,holi|happy holi|holika dahan|dhulandi|dhuleti|rang panchami|festival of colours|festival of colors|rangon ka tyohar|होली|होलिका दहन|धुलंडी|धुलेंडी|रंग पंचमी|रंगों का त्योहार
-womens-day,Women's Day,महिला दिवस,4,4,womens day|women day|women's day|mahila diwas|mahila divas|महिला दिवस|नारी दिवस
-ugadi,Ugadi,उगादी,5,4,ugadi|yugadi|उगादी|उगादि|युगादि
-gudi-padwa,Gudi Padwa,गुड़ी पड़वा,5,4,gudi padwa|gudhi padwa|gudi parwa|hindu nav varsh|hindu new year|nav samvatsar|vikram samvat|गुड़ी पड़वा|गुडी पाडवा|गुढी पाडवा|हिंदू नव वर्ष|हिंदू नववर्ष|नव संवत्सर|विक्रम संवत
-ram-navami,Ram Navami,राम नवमी,5,4,ram navami|ram navmi|rama navami|ramnavmi|ramnavami|राम नवमी|रामनवमी
-eid-al-fitr,Eid al-Fitr,ईद उल फ़ित्र,5,6,eid ul fitr|eid al fitr|id ul fitr|eidul fitr|meethi eid|chand raat|eid mubarak|eid|ईद उल फितर|ईद उल फ़ित्र|मीठी ईद|चांद रात|ईद मुबारक|ईद
-eid-al-adha,Eid al-Adha,ईद उल अज़हा,5,6,eid ul adha|eid al adha|eid ul azha|eid ul zuha|eidul adha|bakrid|bakra eid|bakri eid|eid mubarak|eid|ईद उल अजहा|ईद उल अज़हा|ईद उल जुहा|बकरीद|बकरा ईद|ईद मुबारक|ईद
-baisakhi,Baisakhi,बैसाखी,5,4,baisakhi|vaisakhi|besakhi|बैसाखी|वैसाखी
-vishu,Vishu,विषु,5,4,vishu|vishu ashamsakal|विषु
-bihu,Bihu,बिहू,5,4,bihu|bohag bihu|rongali bihu|बिहू
-easter,Easter,ईस्टर,4,4,easter|easter sunday|ईस्टर
-buddha-purnima,Buddha Purnima,बुद्ध पूर्णिमा,5,4,buddha purnima|budh purnima|buddh purnima|buddha poornima|buddha jayanti|vesak|बुद्ध पूर्णिमा|बुद्ध जयंती
-mahavir-jayanti,Mahavir Jayanti,महावीर जयंती,5,4,mahavir jayanti|mahaveer jayanti|mahavir jayanthi|mahavir janma kalyanak|महावीर जयंती|महावीर जन्म कल्याणक
-mothers-day,Mother's Day,मातृ दिवस,4,4,mothers day|mother day|mother's day|matri diwas|मातृ दिवस|मदर्स डे
-fathers-day,Father's Day,पितृ दिवस,4,4,fathers day|father day|father's day|pitra diwas|पितृ दिवस|फादर्स डे
-friendship-day,Friendship Day,मित्रता दिवस,4,4,friendship day|friendship's day|friendships day|mitrata diwas|मित्रता दिवस|फ्रेंडशिप डे
-independence-day,Independence Day,स्वतंत्रता दिवस,5,4,independence day|swatantrata diwas|swatantrata divas|15 august|15th august|azadi ka din|स्वतंत्रता दिवस|स्वतन्त्रता दिवस|15 अगस्त|आजादी का अमृत महोत्सव
-raksha-bandhan,Raksha Bandhan,रक्षाबंधन,5,4,raksha bandhan|rakshabandhan|rakhi|raksha bandhan ki|रक्षाबंधन|रक्षा बंधन|राखी
-janmashtami,Janmashtami,जन्माष्टमी,5,4,janmashtami|janmashtmi|krishna janmashtami|shri krishna janmashtami|shree krishna janmashtami|krishna jayanti|gokulashtami|जन्माष्टमी|कृष्ण जन्माष्टमी|श्री कृष्ण जन्माष्टमी|श्रीकृष्ण जन्माष्टमी|गोकुलाष्टमी
-teachers-day,Teachers' Day,शिक्षक दिवस,4,4,teachers day|teacher day|teacher's day|shikshak diwas|shikshak divas|शिक्षक दिवस|टीचर्स डे
-ganesh-chaturthi,Ganesh Chaturthi,गणेश चतुर्थी,5,4,ganesh chaturthi|ganesha chaturthi|ganesh chaturti|vinayaka chaturthi|vinayak chaturthi|ganesh utsav|ganeshotsav|गणेश चतुर्थी|विनायक चतुर्थी|गणेश उत्सव|गणेशोत्सव
-onam,Onam,ओणम,7,4,onam|thiruvonam|onam ashamsakal|ओणम
-navratri,Navratri,नवरात्रि,5,4,navratri|navaratri|navratra|chaitra navratri|sharad navratri|shardiya navratri|नवरात्रि|नवरात्र|चैत्र नवरात्रि|शारदीय नवरात्रि
-durga-puja,Durga Puja,दुर्गा पूजा,5,4,durga puja|durga pooja|durga pujo|subho saptami|subho ashtami|subho nabami|durga ashtami|maha ashtami|maha navami|दुर्गा पूजा|दुर्गा अष्टमी|महाष्टमी|महा अष्टमी|महानवमी
-dussehra,Dussehra,दशहरा,5,4,dussehra|dussera|dasara|dushera|dashahara|vijayadashami|vijaya dashami|vijay dashmi|subho bijoya|दशहरा|विजयादशमी|विजय दशमी|विजयदशमी
-karwa-chauth,Karwa Chauth,करवा चौथ,4,3,karwa chauth|karva chauth|karwa chouth|karwachauth|करवा चौथ|करवाचौथ
-dhanteras,Dhanteras,धनतेरस,4,2,dhanteras|dhantrayodashi|dhan teras|धनतेरस|धन तेरस|धनत्रयोदशी
-diwali,Diwali,दिवाली,9,5,diwali|deepavali|deepawali|dipawali|dipavali|divali|shubh deepawali|festival of lights|choti diwali|chhoti diwali|दिवाली|दीपावली|दीवाली|दीपावाली|छोटी दिवाली|दीपोत्सव|दीपों का त्योहार
-bhai-dooj,Bhai Dooj,भाई दूज,4,3,bhai dooj|bhai duj|bhaiya dooj|bhaidooj|bhau beej|bhai phonta|bhai phota|भाई दूज|भैया दूज|भाईदूज|भाऊबीज
-chhath,Chhath,छठ,5,3,chhath|chhath puja|chhath pooja|chath puja|chhat puja|छठ|छठ पूजा|छठ महापर्व|छठ पर्व
-guru-nanak-jayanti,Guru Nanak Jayanti,गुरु नानक जयंती,5,4,guru nanak jayanti|guru nanak jayanthi|gurpurab|guru purab|gurupurab|guru nanak dev ji jayanti|prakash parv|prakash utsav|गुरु नानक जयंती|गुरुपर्व|गुरु पर्व|गुरपुरब|प्रकाश पर्व|प्रकाश उत्सव
-christmas,Christmas,क्रिसमस,10,5,christmas|xmas|x mas|merry christmas|christmas eve|क्रिसमस|मेरी क्रिसमस|बड़ा दिन|बड़े दिन
+new-year,New Year,नया साल,8,14,new year|newyear|naya saal|naya sal|naye saal|nav varsh|nav varsh ki|nutan varsh|नया साल|नए साल|नये साल|नव वर्ष|नववर्ष|नूतन वर्ष|happy 2024|happy 2025|happy 2026|happy 2027|happy 2028|welcome 2024|welcome 2025|welcome 2026|welcome 2027|welcome 2028|new year eve|new years|new years eve|hny|new yr|navvarsh|nootan varsh|नए वर्ष|नये वर्ष|नव वर्ष की
+makar-sankranti,Makar Sankranti,मकर संक्रांति,5,4,makar sankranti|makar sankranthi|makara sankranti|makar sakranti|sankranti|sankranthi|uttarayan|til gul|kite festival|मकर संक्रांति|मकर संक्रान्ति|मकर सक्रांति|संक्रांति|उत्तरायण|तिल गुल|तिळगुळ|sakranti|sankrati|makar sankrati|makar sakranthi|uttarayana|til gud|magh bihu|bhogali bihu|तिलगुल|तिल गुड़|उत्तरायणी
+pongal,Pongal,पोंगल,5,4,pongal|thai pongal|mattu pongal|पोंगल|bhogi|bhogi pongal|pongalo pongal|maattu pongal|kaanum pongal|kanum pongal
+lohri,Lohri,लोहड़ी,5,4,lohri|lohdi|lohri di|sunder mundriye|लोहड़ी|लोहरी|lohari|lohadi|लोहिड़ी
+republic-day,Republic Day,गणतंत्र दिवस,5,4,republic day|gantantra diwas|gantantra divas|26 january|26th january|गणतंत्र दिवस|गणतन्त्र दिवस|26 जनवरी|26 jan|26th jan|gantantr diwas|ganatantra diwas|ganatantra divas|गणतंत्र दिवस की
+maha-shivaratri,Maha Shivaratri,महाशिवरात्रि,5,4,maha shivratri|maha shivaratri|mahashivratri|mahashivaratri|shivratri|shivaratri|महाशिवरात्रि|महा शिवरात्रि|शिवरात्रि|maha shiv ratri|shiv ratri|mahashivrathri|shivarathri|maha shivarathri|शिवरात्री|महाशिवरात्री|महा शिवरात्री|शिव रात्रि
+holi,Holi,होली,7,6,holi|happy holi|holika dahan|dhulandi|dhuleti|rang panchami|festival of colours|festival of colors|rangon ka tyohar|होली|होलिका दहन|धुलंडी|धुलेंडी|रंग पंचमी|रंगों का त्योहार|holi hai|choti holi|chhoti holi|holika|rangpanchami|dhulivandan|dol jatra|dol purnima|phagwa|rangotsav|होली है|होलिका|छोटी होली|रंगोत्सव|फगुआ
+womens-day,Women's Day,महिला दिवस,4,4,womens day|women day|women's day|mahila diwas|mahila divas|महिला दिवस|नारी दिवस|international womens day|womans day|woman day|वुमन्स डे|विमेंस डे
+ugadi,Ugadi,उगादी,5,4,ugadi|yugadi|उगादी|उगादि|युगादि|ugadhi|yugaadi
+gudi-padwa,Gudi Padwa,गुड़ी पड़वा,5,4,gudi padwa|gudhi padwa|gudi parwa|hindu nav varsh|hindu new year|nav samvatsar|vikram samvat|गुड़ी पड़वा|गुडी पाडवा|गुढी पाडवा|हिंदू नव वर्ष|हिंदू नववर्ष|नव संवत्सर|विक्रम संवत|gudi padva|gudhi padva|marathi new year|भारतीय नववर्ष|भारतीय नव वर्ष
+ram-navami,Ram Navami,राम नवमी,5,4,ram navami|ram navmi|rama navami|ramnavmi|ramnavami|राम नवमी|रामनवमी|sri rama navami|srirama navami|ram janmotsav|राम जन्मोत्सव
+eid-al-fitr,Eid al-Fitr,ईद उल फ़ित्र,5,6,eid ul fitr|eid al fitr|id ul fitr|eidul fitr|meethi eid|chand raat|eid mubarak|eid|ईद उल फितर|ईद उल फ़ित्र|मीठी ईद|चांद रात|ईद मुबारक|ईद|eid ul fiter|eid ul fitar|idul fitri|eid mubark|eid mubaraq|eid saeed|chaand raat|chand mubarak|ramzan eid|ramadan eid|ramjan eid|ramzan id|ईदुल फितर|रमजान ईद|चांद मुबारक
+eid-al-adha,Eid al-Adha,ईद उल अज़हा,5,6,eid ul adha|eid al adha|eid ul azha|eid ul zuha|eidul adha|bakrid|bakra eid|bakri eid|eid mubarak|eid|ईद उल अजहा|ईद उल अज़हा|ईद उल जुहा|बकरीद|बकरा ईद|ईद मुबारक|ईद|bakreid|bakri id|bakra id|bakreed|idul adha|idul azha|eid al azha|eid ul qurban|eid e qurban|qurbani eid|eid mubark|eid mubaraq|ईदुल अजहा|ईद उल अदहा|बकरा ईद मुबारक
+baisakhi,Baisakhi,बैसाखी,5,4,baisakhi|vaisakhi|besakhi|बैसाखी|वैसाखी|vaishakhi|baishakhi|khalsa sajna diwas
+vishu,Vishu,विषु,5,4,vishu|vishu ashamsakal|विषु|vishu kani|vishukkani|विशु
+bihu,Bihu,बिहू,5,4,bihu|bohag bihu|rongali bihu|बिहू|bohaag bihu|rangali bihu|बीहू
+easter,Easter,ईस्टर,4,4,easter|easter sunday|ईस्टर|he is risen|resurrection sunday
+buddha-purnima,Buddha Purnima,बुद्ध पूर्णिमा,5,4,buddha purnima|budh purnima|buddh purnima|buddha poornima|buddha jayanti|vesak|बुद्ध पूर्णिमा|बुद्ध जयंती|budha purnima|buddh jayanti|buddha jayanthi|budh poornima|vesak day|wesak|बुद्ध पुर्णिमा|वैशाख पूर्णिमा
+mahavir-jayanti,Mahavir Jayanti,महावीर जयंती,5,4,mahavir jayanti|mahaveer jayanti|mahavir jayanthi|mahavir janma kalyanak|महावीर जयंती|महावीर जन्म कल्याणक|mahaveer jayanthi|mahavira jayanti|mahavir swami jayanti|mahavir janam kalyanak|महावीर जन्मोत्सव|महावीर स्वामी जयंती
+mothers-day,Mother's Day,मातृ दिवस,4,4,mothers day|mother day|mother's day|matri diwas|मातृ दिवस|मदर्स डे|mom day|moms day|मदर डे
+fathers-day,Father's Day,पितृ दिवस,4,4,fathers day|father day|father's day|pitra diwas|पितृ दिवस|फादर्स डे|pitru diwas|pitra divas|पिता दिवस|फादर डे
+friendship-day,Friendship Day,मित्रता दिवस,4,4,friendship day|friendship's day|friendships day|mitrata diwas|मित्रता दिवस|फ्रेंडशिप डे|dosti diwas|maitri diwas|फ्रेंडशिप दिवस|मैत्री दिवस
+independence-day,Independence Day,स्वतंत्रता दिवस,5,4,independence day|swatantrata diwas|swatantrata divas|15 august|15th august|azadi ka din|स्वतंत्रता दिवस|स्वतन्त्रता दिवस|15 अगस्त|आजादी का अमृत महोत्सव|swatantra diwas|swatantra divas|svatantrata divas|15 aug|15th aug|har ghar tiranga|jashn e azadi|स्वाधीनता दिवस|आजादी दिवस|हर घर तिरंगा|जश्न ए आजादी
+raksha-bandhan,Raksha Bandhan,रक्षाबंधन,5,4,raksha bandhan|rakshabandhan|rakhi|raksha bandhan ki|रक्षाबंधन|रक्षा बंधन|राखी|raksha bandan|rakshya bandhan|rakhi purnima|narali purnima|राखी पूर्णिमा
+janmashtami,Janmashtami,जन्माष्टमी,5,4,janmashtami|janmashtmi|krishna janmashtami|shri krishna janmashtami|shree krishna janmashtami|krishna jayanti|gokulashtami|जन्माष्टमी|कृष्ण जन्माष्टमी|श्री कृष्ण जन्माष्टमी|श्रीकृष्ण जन्माष्टमी|गोकुलाष्टमी|janmastami|janamashtami|janamashtmi|janmasthami|krishnashtami|krishna ashtami|gokul ashtami|dahi handi|dahihandi|कृष्ण जन्मोत्सव|श्री कृष्ण जन्मोत्सव|दही हांडी|दहीहंडी|जन्माष्टमी की
+teachers-day,Teachers' Day,शिक्षक दिवस,4,4,teachers day|teacher day|teacher's day|shikshak diwas|shikshak divas|शिक्षक दिवस|टीचर्स डे|टीचर डे
+ganesh-chaturthi,Ganesh Chaturthi,गणेश चतुर्थी,5,4,ganesh chaturthi|ganesha chaturthi|ganesh chaturti|vinayaka chaturthi|vinayak chaturthi|ganesh utsav|ganeshotsav|गणेश चतुर्थी|विनायक चतुर्थी|गणेश उत्सव|गणेशोत्सव|ganesh chathurthi|ganesh chaturthy|vinayaka chavithi|vinayaka chathurthi|vinayak chavithi|ganpati utsav|ganapati utsav|गणेश चतुर्थि|गणपति उत्सव|गणेश चतुर्थी की
+onam,Onam,ओणम,7,4,onam|thiruvonam|onam ashamsakal|ओणम|onam asamsakal|onam sadya|ओनम
+navratri,Navratri,नवरात्रि,5,4,navratri|navaratri|navratra|chaitra navratri|sharad navratri|shardiya navratri|नवरात्रि|नवरात्र|चैत्र नवरात्रि|शारदीय नवरात्रि|navratre|navarathri|navrathri|नवरात्री|नवरात्रे|नवरात्रों
+durga-puja,Durga Puja,दुर्गा पूजा,5,4,durga puja|durga pooja|durga pujo|subho saptami|subho ashtami|subho nabami|durga ashtami|maha ashtami|maha navami|दुर्गा पूजा|दुर्गा अष्टमी|महाष्टमी|महा अष्टमी|महानवमी|subho shashthi|subho sasthi|subho maha saptami|subho mahasaptami|subho maha ashtami|subho mahashtami|subho maha navami|subho mahanavami|durgotsav|durgotsava|sharodotsav|दुर्गोत्सव
+dussehra,Dussehra,दशहरा,5,4,dussehra|dussera|dasara|dushera|dashahara|vijayadashami|vijaya dashami|vijay dashmi|subho bijoya|दशहरा|विजयादशमी|विजय दशमी|विजयदशमी|dusshera|dashara|dasera|dashehra|dussehera|vijaya dasami|vijayadasami|vijayadashmi|vijaya dashmi|vijay dashami|विजया दशमी|दसरा
+karwa-chauth,Karwa Chauth,करवा चौथ,4,3,karwa chauth|karva chauth|karwa chouth|karwachauth|करवा चौथ|करवाचौथ|karva chouth|karwa choth|karva choth|करवा चोथ
+dhanteras,Dhanteras,धनतेरस,4,2,dhanteras|dhantrayodashi|dhan teras|धनतेरस|धन तेरस|धनत्रयोदशी|dhanatrayodashi|dhan trayodashi|धन त्रयोदशी
+diwali,Diwali,दिवाली,9,5,diwali|deepavali|deepawali|dipawali|dipavali|divali|shubh deepawali|festival of lights|choti diwali|chhoti diwali|दिवाली|दीपावली|दीवाली|दीपावाली|छोटी दिवाली|दीपोत्सव|दीपों का त्योहार|deewali|diwaali|deepotsav|shubh deepavali|narak chaturdashi|naraka chaturdashi|roop chaudas|kali chaudas|दिपावली|दीपावलि|दीपावली की|नरक चतुर्दशी|रूप चौदस
+bhai-dooj,Bhai Dooj,भाई दूज,4,3,bhai dooj|bhai duj|bhaiya dooj|bhaidooj|bhau beej|bhai phonta|bhai phota|भाई दूज|भैया दूज|भाईदूज|भाऊबीज|bhaiyya dooj|bhaiya duj|bhai beej|bhai teeka|bhai tika|yama dwitiya|yam dwitiya|भैयादूज|भाई बीज|भाई टीका|यम द्वितीया
+chhath,Chhath,छठ,5,3,chhath|chhath puja|chhath pooja|chath puja|chhat puja|छठ|छठ पूजा|छठ महापर्व|छठ पर्व|chhath parv|chhath mahaparv|chhath maiya|chhathi maiya|chhath maiyya|chhathi maiyya|chhat pooja|dala chhath|surya shashthi|छठी मैया|छठ मैया|छठ माई|डाला छठ|सूर्य षष्ठी
+guru-nanak-jayanti,Guru Nanak Jayanti,गुरु नानक जयंती,5,4,guru nanak jayanti|guru nanak jayanthi|gurpurab|guru purab|gurupurab|guru nanak dev ji jayanti|prakash parv|prakash utsav|गुरु नानक जयंती|गुरुपर्व|गुरु पर्व|गुरपुरब|प्रकाश पर्व|प्रकाश उत्सव|gurpurb|guru parv|prakash purab|gurunanak jayanti|guru nanak dev jayanti|गुरु नानक देव जयंती|गुरुनानक जयंती
+christmas,Christmas,क्रिसमस,10,5,christmas|xmas|x mas|merry christmas|christmas eve|क्रिसमस|मेरी क्रिसमस|बड़ा दिन|बड़े दिन|krismas|christmas day|क्रिस्मस|मैरी क्रिसमस
