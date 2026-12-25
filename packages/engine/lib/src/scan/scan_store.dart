@@ -520,15 +520,18 @@ final class ScanStore {
     List<ImageReading> readings,
     List<String> notTried,
   ) => _db.transaction((txn) async {
+    final items = await _items(txn, [for (final r in readings) r.id]);
     final batch = txn.batch();
     for (final reading in readings) {
+      final item = items[reading.id];
+      // Forgotten since the scan opened it.
+      if (item == null) continue;
       batch.update(
         'images',
         {
           'finished': 1,
           'favourite': reading.isFavourite ? 1 : 0,
-          'words': reading.text,
-          'safety': _safetyToJson(reading.safety),
+          ..._notes(item, reading.text, reading.safety),
           'bytes': ?reading.bytes,
           'content_key': ?reading.contentKey,
         },
@@ -577,37 +580,46 @@ final class ScanStore {
 
   /// Equal bytes hold the same words and the same picture, so what [opened]
   /// told us is true for every equal file. Returns the ones that were unread.
-  static Future<Set<String>> _shareWithEqualFiles(
+  Future<Set<String>> _shareWithEqualFiles(
     Transaction txn,
     List<String> opened,
   ) async {
     final rows = await txn.rawQuery('''
-      SELECT i.id, seen.id AS seen FROM images seen
+      SELECT ${_itemColumns.map((c) => 'i.$c').join(', ')},
+        seen.id AS seen, seen.words, seen.safety
+      FROM images seen
       JOIN images i ON i.content_key = seen.content_key
       WHERE seen.id IN (${_marks(opened)}) AND i.finished = 0''', opened);
-    final sources = <String, String>{
-      for (final row in rows) row['id']! as String: row['seen']! as String,
-    };
     final batch = txn.batch();
-    for (final MapEntry(key: id, value: seen) in sources.entries) {
+    for (final row in rows) {
+      final item = _item(row);
+      final safety = row['safety'] as String?;
       batch
-        ..rawUpdate(
-          '''
-          UPDATE images SET finished = 1,
-            words = (SELECT words FROM images WHERE id = ?1),
-            safety = (SELECT safety FROM images WHERE id = ?1)
-          WHERE id = ?2''',
-          [seen, id],
+        ..update(
+          'images',
+          {
+            'finished': 1,
+            // Decided anew, because a page in a screenshot is no paper, but
+            // the same page from a chat is.
+            if (safety != null)
+              ..._notes(
+                item,
+                row['words'] as String?,
+                _safetyFromJson(safety, const <Guard>[]),
+              ),
+          },
+          where: 'id = ?',
+          whereArgs: [item.id],
         )
         ..rawInsert(
           '''
           INSERT OR REPLACE INTO prints (id, hash, colours, aspect_ratio)
           SELECT ?2, hash, colours, aspect_ratio FROM prints WHERE id = ?1''',
-          [seen, id],
+          [row['seen'], item.id],
         );
     }
     await batch.commit(noResult: true);
-    return sources.keys.toSet();
+    return <String>{for (final row in rows) row['id']! as String};
   }
 
   /// Makes the next scan look at every image again.
@@ -941,6 +953,40 @@ final class ScanStore {
     Guard.medical,
   };
 
+  /// What may be written down about an image that was read. We need to know
+  /// that it is a bill, not what is written on it. So this is decided before
+  /// anything is saved: what the database never held, no file of it can show.
+  Map<String, Object?> _notes(
+    MediaItem item,
+    String? text,
+    SafetyFacts safety,
+  ) {
+    final guards = text == null
+        ? const <Guard>[]
+        : _rules
+                  .decide(ImageFacts(item: item, text: text, safety: safety))
+                  ?.guards ??
+              const <Guard>[];
+    final isPaper = guards.any(_papers.contains);
+    return <String, Object?>{
+      'words': isPaper ? null : text,
+      'safety': _safetyToJson(isPaper ? SafetyFacts(guards: guards) : safety),
+    };
+  }
+
+  static Future<Map<String, MediaItem>> _items(
+    Transaction txn,
+    List<String> ids,
+  ) async => <String, MediaItem>{
+    for (final row in await txn.query(
+      'images',
+      columns: _itemColumns,
+      where: 'id IN (${_marks(ids)})',
+      whereArgs: ids,
+    ))
+      row['id']! as String: _item(row),
+  };
+
   /// Lets the rules decide again from what is saved, and saves their answer.
   Future<void> _decide(Transaction txn, List<String> ids) async {
     for (final part in _parts(ids)) {
@@ -979,12 +1025,14 @@ final class ScanStore {
       if (row['favourite'] == 1) Guard.favourite,
       if (row['is_kept'] == 1) Guard.keptByUser,
     ];
+    final item = _item(row);
+    final text = row['words'] as String?;
     final saved = row['safety'] as String?;
     final place = _place(row);
     final finding = _rules.decide(
       ImageFacts(
-        item: _item(row),
-        text: row['words'] as String?,
+        item: item,
+        text: text,
         safety: saved != null
             ? _safetyFromJson(saved, own)
             : own.isEmpty
@@ -1009,20 +1057,11 @@ final class ScanStore {
       'guards': finding?.guards.map((g) => g.name).join(' '),
       'festival_key': finding?.festivalKey,
       'ticked': (finding?.tickedInAdvance ?? false) ? 1 : 0,
-      // We need to know that it is a bill, not what is written on it.
-      if (finding != null &&
-          row['words'] != null &&
-          finding.guards.any(_papers.contains)) ...{
-        'words': null,
-        'safety': _safetyToJson(
-          SafetyFacts(
-            guards: <Guard>[
-              for (final guard in finding.guards)
-                if (!own.contains(guard)) guard,
-            ],
-          ),
-        ),
-      },
+      // Better rules can see a paper where older ones saw none.
+      if (saved != null &&
+          text != null &&
+          (finding?.guards.any(_papers.contains) ?? false))
+        ..._notes(item, text, _safetyFromJson(saved, const <Guard>[])),
     };
   }
 

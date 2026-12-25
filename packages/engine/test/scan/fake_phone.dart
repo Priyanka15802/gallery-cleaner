@@ -31,6 +31,7 @@ class FakeImage {
     this.pattern = 0,
     this.width = 1000,
     this.isVideo = false,
+    this.isPage = false,
     DateTime? addedAt,
   }) : addedAt = addedAt ?? DateTime(2026, 6, 10, 8);
 
@@ -46,6 +47,9 @@ class FakeImage {
   final int pattern;
   final int width;
   final bool isVideo;
+
+  /// Looks like a sheet with small print, whatever its words say.
+  final bool isPage;
   final DateTime addedAt;
   int changedAt = 1;
   bool isFavourite = false;
@@ -175,7 +179,9 @@ class _Opener implements ImageSource {
         faces: <FaceBox>[],
         previewWidth: 64,
         previewHeight: 64,
-        previewRgba: _drawing(image.pattern == 0 ? number : image.pattern),
+        previewRgba: image.isPage
+            ? _page()
+            : _drawing(image.pattern == 0 ? number : image.pattern),
       ),
     );
   }
@@ -199,6 +205,17 @@ Uint8List _drawing(int seed) {
     final square = (i ~/ 64 ~/ 8) * 8 + (i % 64) ~/ 8;
     rgba.setRange(i * 4, i * 4 + 3, squares, square * 3);
     rgba[i * 4 + 3] = 255;
+  }
+  return rgba;
+}
+
+/// White paper with seven lines of small print.
+Uint8List _page() {
+  final rgba = Uint8List(64 * 64 * 4)..fillRange(0, 64 * 64 * 4, 255);
+  for (var y = 8; y < 64; y += 8) {
+    for (var x = 8; x < 56; x += 2) {
+      rgba.fillRange((y * 64 + x) * 4, (y * 64 + x) * 4 + 3, 0);
+    }
   }
   return rgba;
 }
