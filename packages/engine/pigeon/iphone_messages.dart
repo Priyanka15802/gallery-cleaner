@@ -136,9 +136,9 @@ class PhotoReading {
   /// Where there is writing, also in scripts that cannot be read.
   final List<FoundBox> textAreas;
 
-  /// Each of [textAreas] and [lines], read once more by a model that knows
-  /// Devanagari. Where nothing was read, there is no line. Null when the
-  /// model could not run.
+  /// Every place where our own models see writing, read by one that knows
+  /// Devanagari. The text is empty where it knows no letter. Null when the
+  /// models could not run.
   final List<ReadLine>? hindiLines;
   final List<ImageLabel> labels;
 

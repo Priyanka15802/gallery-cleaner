@@ -10,22 +10,21 @@ func box(_ found: CGRect) -> [Double] {
   [found.minX, 1 - found.maxY, found.maxX, 1 - found.minY].map { Double($0) }
 }
 
-var lineCount = 0
+var images = 0
 var seconds = 0.0
 
-func hindi(_ picture: CGImage, _ boxes: [[Double]]) throws -> [[Any]] {
+func hindi(_ picture: CGImage) throws -> [[Any]] {
+  let start = Date()
+  let lines = try reader.read(picture)
+  seconds += Date().timeIntervalSince(start)
+  images += 1
   let width = Double(picture.width)
   let height = Double(picture.height)
-  return try boxes.map { b in
-    let start = Date()
-    let (text, confidence) = try reader.read(
-      picture,
-      CGRect(
-        x: b[0] * width, y: b[1] * height, width: (b[2] - b[0]) * width,
-        height: (b[3] - b[1]) * height))
-    seconds += Date().timeIntervalSince(start)
-    lineCount += 1
-    return [text, confidence] + b
+  return lines.map { line in
+    let box = [
+      line.box.minX / width, line.box.minY / height, line.box.maxX / width, line.box.maxY / height,
+    ]
+    return [line.text, line.confidence] + box.map { Double($0) }
   }
 }
 
@@ -51,9 +50,9 @@ func look(_ path: String) throws -> [String: Any]? {
   }
   return [
     "size": [picture.width, picture.height],
-    "areas": try hindi(picture, areaBoxes),
+    "areas": areaBoxes,
     "lines": lines.map { [$0.text.string, Double($0.text.confidence)] + $0.box as [Any] },
-    "hindi": try hindi(picture, lines.map(\.box)),
+    "hindi": try hindi(picture),
   ]
 }
 
@@ -69,5 +68,5 @@ while let path = readLine() {
     out.write(try JSONSerialization.data(withJSONObject: found) + Data("\n".utf8))
   }
 }
-let note = "\(lineCount) lines, \(Int(seconds * 1000) / max(1, lineCount)) ms each\n"
+let note = "\(images) images, \(Int(seconds * 1000) / max(1, images)) ms of Hindi each\n"
 FileHandle.standardError.write(Data(note.utf8))

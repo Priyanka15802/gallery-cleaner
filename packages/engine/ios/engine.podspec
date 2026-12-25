@@ -9,7 +9,7 @@ Pod::Spec.new do |s|
   s.source_files     = 'engine/Sources/engine/**/*.swift'
   s.resource_bundles = {
     'engine_privacy' => ['engine/Sources/engine/PrivacyInfo.xcprivacy'],
-    'engine_models' => ['engine/Sources/engine/DevanagariLines.mlpackage'],
+    'engine_models' => ['engine/Sources/engine/*.mlpackage'],
   }
   s.dependency 'Flutter'
   s.platform         = :ios, '16.0'

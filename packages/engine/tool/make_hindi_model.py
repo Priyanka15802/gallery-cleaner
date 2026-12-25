@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Turns PaddleOCR's Devanagari line reader into the Core ML file the iPhone uses.
+"""Turns two of PaddleOCR's models into the Core ML files the iPhone uses.
 
     pip install torch==2.7.0 coremltools==9.0 onnx2torch==1.5.15 onnx onnxruntime \
         paddlepaddle==3.3.1 paddle2onnx==2.1.0 pyyaml
-    python3 make_hindi_model.py <folder>
+    python3 make_hindi_model.py <finder folder> <reader folder>
 
-<folder> holds inference.json, inference.pdiparams and inference.yml from
-https://huggingface.co/PaddlePaddle/devanagari_PP-OCRv5_mobile_rec (Apache 2.0).
+Each folder holds inference.json, inference.pdiparams and inference.yml, from
+https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det and
+https://huggingface.co/PaddlePaddle/devanagari_PP-OCRv5_mobile_rec (both Apache 2.0).
 """
 import hashlib
 import pathlib
@@ -19,13 +20,28 @@ import onnx
 import onnxruntime as ort
 import torch
 import yaml
-from onnx import numpy_helper
 from onnx2torch import convert
 
-WEIGHTS = "719be7d20bfe9530e2deae324c999e9911087496bce5e70846767c448d023a01"
-# How wide a line may be when it is 48 pixels high.
-WIDTHS = (320, 640, 1280)
-OUT = pathlib.Path(__file__).parent.parent / "ios/engine/Sources/engine/DevanagariLines.mlpackage"
+FINDER_WEIGHTS = "afa1820cb16c1fd0dad589d0f8b389139061c1ef6d68019685fd07be997dda5b"
+READER_WEIGHTS = "719be7d20bfe9530e2deae324c999e9911087496bce5e70846767c448d023a01"
+SIDE = 640
+# The width of a line that is 48 pixels high. It is fixed, because on Apple's
+# processors a Core ML model with several sizes crashes (macOS 26, in BNNS).
+WIDTH = 480
+OUT = pathlib.Path(__file__).parent.parent / "ios/engine/Sources/engine"
+
+
+class Finder(torch.nn.Module):
+    """Takes the same colours as the reader, from -1 to 1."""
+
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+        self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
+        self.register_buffer("spread", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
+
+    def forward(self, picture):
+        return self.net(((picture + 1) / 2 - self.mean) / self.spread)
 
 
 class Reader(torch.nn.Module):
@@ -40,8 +56,10 @@ class Reader(torch.nn.Module):
         return letters.int(), confidence
 
 
-def as_torch(folder):
-    """The same network. It reads one line at a time, of any width."""
+def as_onnx(folder, weights, height, width):
+    """The original network, and a plain copy for one size."""
+    if hashlib.sha256((folder / "inference.pdiparams").read_bytes()).hexdigest() != weights:
+        sys.exit(f"{folder} does not hold the weights we checked.")
     whole, plain = folder / "whole.onnx", folder / "plain.onnx"
     subprocess.run([str(pathlib.Path(sys.executable).parent / "paddle2onnx"), "--model_dir", str(folder),
                     "--model_filename", "inference.json", "--params_filename", "inference.pdiparams",
@@ -49,56 +67,64 @@ def as_torch(folder):
     options = ort.SessionOptions()
     options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
     options.optimized_model_filepath = str(plain)
-    options.add_free_dimension_override_by_name("DynamicDimension.0", 1)
-    options.add_free_dimension_override_by_name("DynamicDimension.1", WIDTHS[0])
+    sizes = [d for d in onnx.load(str(whole)).graph.input[0].type.tensor_type.shape.dim if d.dim_param]
+    values = {2: (1, width), 3: (1, height, width)}[len(sizes)]
+    for size, value in zip(sizes, values):
+        options.add_free_dimension_override_by_name(size.dim_param, value)
     ort.InferenceSession(str(whole), options)
+    return ort.InferenceSession(str(whole)), onnx.load(str(plain))
 
-    model = onnx.load(str(plain))
-    values = {i.name: i for i in model.graph.initializer}
-    steps = WIDTHS[0] // 8
-    for number, node in enumerate(model.graph.node):
-        if node.op_type != "Reshape":
-            continue
-        shape = numpy_helper.to_array(values[node.input[1]]).copy()
-        if steps in shape and -1 not in shape:
-            shape[shape == steps] = -1
-            model.graph.initializer.append(numpy_helper.from_array(shape, f"shape{number}"))
-            node.input[1] = f"shape{number}"
-    net = Reader(convert(model)).eval()
 
-    original = ort.InferenceSession(str(whole))
-    for width in WIDTHS:
-        line = np.random.default_rng(1).random((1, 3, 48, width), np.float32) * 2 - 1
-        expected = original.run(None, {"x": line})[0]
-        letters, confidence = net(torch.tensor(line))
-        assert (letters.numpy() == expected.argmax(2)).all()
-        assert np.abs(confidence.detach().numpy() - expected.max(2)).max() < 1e-4
+def pictures(height, width):
+    return np.random.default_rng(1).random((1, 3, height, width), np.float32) * 2 - 1
+
+
+def finder(folder):
+    original, plain = as_onnx(folder, FINDER_WEIGHTS, SIDE, SIDE)
+    net = Finder(convert(plain)).eval()
+    picture = pictures(SIDE, SIDE)
+    scaled = ((picture + 1) / 2 - net.mean.numpy()) / net.spread.numpy()
+    expected = original.run(None, {original.get_inputs()[0].name: scaled.astype(np.float32)})[0]
+    assert np.abs(net(torch.tensor(picture)).detach().numpy() - expected).max() < 1e-3
     return net
 
 
-def main():
-    folder = pathlib.Path(sys.argv[1])
-    if hashlib.sha256((folder / "inference.pdiparams").read_bytes()).hexdigest() != WEIGHTS:
-        sys.exit("These are not the weights we checked.")
-    settings = yaml.safe_load((folder / "inference.yml").read_text(encoding="utf-8"))
-    letters = "".join(str(x) for x in settings["PostProcess"]["character_dict"]) + " "
+def reader(folder):
+    original, plain = as_onnx(folder, READER_WEIGHTS, 48, WIDTH)
+    net = Reader(convert(plain)).eval()
+    line = pictures(48, WIDTH)
+    expected = original.run(None, {"x": line})[0]
+    letters, confidence = net(torch.tensor(line))
+    assert (letters.numpy() == expected.argmax(2)).all()
+    assert np.abs(confidence.detach().numpy() - expected.max(2)).max() < 1e-4
+    return net
 
-    traced = torch.jit.trace(as_torch(folder), torch.zeros(1, 3, 48, WIDTHS[0]))
+
+def save(name, about, net, example, inputs, outputs, **notes):
     model = ct.convert(
-        traced,
-        convert_to="mlprogram",
-        minimum_deployment_target=ct.target.iOS16,
-        compute_precision=ct.precision.FLOAT16,
-        inputs=[ct.TensorType("line", dtype=np.float32, shape=ct.EnumeratedShapes(
-            [[1, 3, 48, width] for width in WIDTHS], default=[1, 3, 48, WIDTHS[0]]))],
-        outputs=[ct.TensorType("letters", dtype=np.int32), ct.TensorType("confidence", dtype=np.float32)],
-    )
+        torch.jit.trace(net, torch.zeros(example)), convert_to="mlprogram",
+        minimum_deployment_target=ct.target.iOS16, compute_precision=ct.precision.FLOAT16,
+        inputs=inputs, outputs=outputs)
     model.author = "PaddlePaddle Authors"
     model.license = "Apache License 2.0"
-    model.short_description = "PP-OCRv5 mobile, Devanagari line reader, from PaddleOCR. Converted to Core ML."
+    model.short_description = f"{about}, from PaddleOCR. Converted to Core ML."
+    model.user_defined_metadata.update(notes)
+    model.save(str(OUT / f"{name}.mlpackage"))
+
+
+def main():
+    folders = [pathlib.Path(x) for x in sys.argv[1:3]]
+    save("TextFinder", "PP-OCRv5 mobile text detection", finder(folders[0]), (1, 3, SIDE, SIDE),
+         [ct.TensorType("picture", dtype=np.float32, shape=(1, 3, SIDE, SIDE))],
+         [ct.TensorType("writing", dtype=np.float32)])
+
+    settings = yaml.safe_load((folders[1] / "inference.yml").read_text(encoding="utf-8"))
     # Number 0 means no letter, so the first of these is number 1.
-    model.user_defined_metadata["letters"] = letters
-    model.save(str(OUT))
+    letters = "".join(str(x) for x in settings["PostProcess"]["character_dict"]) + " "
+    save("DevanagariLines", "PP-OCRv5 mobile text recognition, Devanagari", reader(folders[1]), (1, 3, 48, WIDTH),
+         [ct.TensorType("line", dtype=np.float32, shape=(1, 3, 48, WIDTH))],
+         [ct.TensorType("letters", dtype=np.int32), ct.TensorType("confidence", dtype=np.float32)],
+         letters=letters)
 
 
 if __name__ == "__main__":

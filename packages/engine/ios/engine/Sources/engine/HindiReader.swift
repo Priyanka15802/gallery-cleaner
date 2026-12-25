@@ -2,9 +2,19 @@ import CoreGraphics
 import CoreML
 import Foundation
 
-/// Reads lines in Devanagari, which Apple's Vision cannot. The model comes from
-/// PaddleOCR and runs on the phone. `tool/make_hindi_model.py` makes the file.
+/// Finds and reads lines in Devanagari, which Apple's Vision cannot. Both models
+/// come from PaddleOCR and run on the phone. `tool/make_hindi_model.py` makes
+/// the files.
 final class HindiReader {
+  struct Line {
+    /// Empty when there are no letters the model knows.
+    let text: String
+    /// From 0 to 1.
+    let confidence: Double
+    /// In pixels from the top left.
+    let box: CGRect
+  }
+
   #if targetEnvironment(simulator)
     static let shared = HindiReader(on: .cpuOnly)
   #else
@@ -12,45 +22,38 @@ final class HindiReader {
   #endif
 
   private static let height = 48
-  private static let widths = [320, 640, 1280]
+  private static let width = 480
 
-  /// One at a time, because two lanes share the model.
-  private let turn = NSLock()
-  private let units: MLComputeUnits
-  private var loaded: (model: MLModel, letters: [Unicode.Scalar])?
+  private let finder: TextFinder
+  private let model: LocalModel
 
   init(on units: MLComputeUnits) {
-    self.units = units
+    finder = TextFinder(on: units)
+    model = LocalModel("DevanagariLines", on: units)
   }
 
-  /// The line inside [box], in pixels from the top left. Confidence runs from
-  /// 0 to 1, and is 0 when there are no letters.
-  func read(_ picture: CGImage, _ box: CGRect) throws -> (text: String, confidence: Double) {
-    // A little air around the letters, as in the lines the model learned from.
-    let air = box.height * 0.12
-    let around = box.insetBy(dx: -air, dy: -air).integral
-      .intersection(CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
-    guard around.width >= 4, around.height >= 4, let line = picture.cropping(to: around) else {
-      return ("", 0)
+  /// Every place with writing, in no order.
+  func read(_ picture: CGImage) throws -> [Line] {
+    let whole = CGRect(x: 0, y: 0, width: picture.width, height: picture.height)
+    return try finder.find(picture).compactMap { place in
+      let box = place.bounds.intersection(whole)
+      guard box.width >= 4, box.height >= 4 else { return nil }
+      let (text, confidence) = try read(picture, place)
+      return Line(text: text, confidence: confidence, box: box)
     }
-    let input = try Self.input(line)
+  }
 
-    turn.lock()
-    defer { turn.unlock() }
-    let (model, letters) = try open()
-    let answer = try model.prediction(
-      from: MLDictionaryFeatureProvider(dictionary: ["line": input]))
+  private func read(
+    _ picture: CGImage, _ place: WritingPlace
+  ) throws -> (text: String, confidence: Double) {
+    let answer = try model.answer(["line": Self.input(picture, place)])
     guard let steps = answer.featureValue(for: "letters")?.multiArrayValue,
       let sure = answer.featureValue(for: "confidence")?.multiArrayValue
-    else { throw Problem.noAnswer }
+    else { throw LocalModel.Problem.noAnswer }
 
     // The model answers for every narrow strip. The same letter in a row is one
     // letter, and 0 stands for none.
-    if ProcessInfo.processInfo.environment["HINDI_DEBUG"] != nil {
-      let all = (0..<steps.count).map { steps[$0].intValue }
-      FileHandle.standardError.write(
-        Data("\(input.shape) \(steps.shape) \(steps.strides) \(steps.dataType.rawValue) \(all)\n".utf8))
-    }
+    let letters = Array(try model.note("letters").unicodeScalars)
     var text = String.UnicodeScalarView()
     var total = 0.0
     var last = 0
@@ -65,61 +68,23 @@ final class HindiReader {
     return (String(text), text.isEmpty ? 0 : total / Double(text.count))
   }
 
-  private func open() throws -> (model: MLModel, letters: [Unicode.Scalar]) {
-    if let loaded { return loaded }
-    #if SWIFT_PACKAGE
-      let bundle = Bundle.module
-    #else
-      let own = Bundle(for: HindiReader.self)
-      let bundle =
-        own.url(forResource: "engine_models", withExtension: "bundle").flatMap(Bundle.init(url:))
-        ?? own
-    #endif
-    guard let file = bundle.url(forResource: "DevanagariLines", withExtension: "mlmodelc") else {
-      throw Problem.noModel
+  /// The line turned level, at the height the model wants. A line that is too
+  /// long is squeezed.
+  private static func input(_ picture: CGImage, _ place: WritingPlace) throws -> MLMultiArray {
+    let wanted = (place.width * Double(height) / place.height).rounded(.up)
+    let used = min(Double(width), max(8, wanted))
+    // Only the part around the line, so that nothing large is drawn.
+    let part = place.bounds.insetBy(dx: -4, dy: -4).integral
+      .intersection(CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
+    guard let near = picture.cropping(to: part) else { throw LocalModel.Problem.noMemory }
+    return try modelInput(width: width, height: height) { context in
+      context.clip(to: CGRect(x: 0, y: 0, width: used, height: Double(height)))
+      context.translateBy(x: used / 2, y: Double(height) / 2)
+      context.scaleBy(x: used / place.width, y: Double(height) / place.height)
+      // Core Graphics counts upwards, so the same turn goes the other way.
+      context.rotate(by: place.angle)
+      context.translateBy(x: -(place.centre.x - part.minX), y: -(part.maxY - place.centre.y))
+      context.draw(near, in: CGRect(origin: .zero, size: part.size))
     }
-    let settings = MLModelConfiguration()
-    settings.computeUnits = units
-    let model = try MLModel(contentsOf: file, configuration: settings)
-    let notes = model.modelDescription.metadata[.creatorDefinedKey] as? [String: String]
-    guard let letters = notes?["letters"] else { throw Problem.noModel }
-    let ready = (model: model, letters: Array(letters.unicodeScalars))
-    loaded = ready
-    return ready
   }
-
-  /// The line at the height the model wants, blue first, from -1 to 1. What is
-  /// left of the width stays grey.
-  private static func input(_ line: CGImage) throws -> MLMultiArray {
-    let wanted = (Double(line.width) * Double(height) / Double(line.height)).rounded(.up)
-    let width = widths.first { Double($0) >= wanted } ?? widths.last!
-    let used = min(width, max(8, Int(wanted)))
-    guard
-      let context = CGContext(
-        data: nil, width: used, height: height, bitsPerComponent: 8, bytesPerRow: used * 4,
-        space: CGColorSpace(name: CGColorSpace.sRGB)!,
-        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
-    else { throw Problem.noMemory }
-    context.interpolationQuality = .high
-    context.draw(line, in: CGRect(x: 0, y: 0, width: used, height: height))
-    guard let memory = context.data else { throw Problem.noMemory }
-    let rgba = memory.assumingMemoryBound(to: UInt8.self)
-
-    let input = try MLMultiArray(
-      shape: [1, 3, height as NSNumber, width as NSNumber], dataType: .float32)
-    let values = input.dataPointer.assumingMemoryBound(to: Float32.self)
-    let plane = height * width
-    values.update(repeating: 0, count: 3 * plane)
-    for y in 0..<height {
-      for x in 0..<used {
-        let from = (y * used + x) * 4
-        for colour in 0..<3 {
-          values[colour * plane + y * width + x] = Float32(rgba[from + 2 - colour]) / 127.5 - 1
-        }
-      }
-    }
-    return input
-  }
-
-  enum Problem: Error { case noModel, noMemory, noAnswer }
 }

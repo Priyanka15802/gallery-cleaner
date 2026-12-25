@@ -507,9 +507,9 @@ struct PhotoReading: Hashable, CustomStringConvertible {
   var lines: [ReadLine]
   /// Where there is writing, also in scripts that cannot be read.
   var textAreas: [FoundBox]
-  /// Each of [textAreas] and [lines], read once more by a model that knows
-  /// Devanagari. Where nothing was read, there is no line. Null when the
-  /// model could not run.
+  /// Every place where our own models see writing, read by one that knows
+  /// Devanagari. The text is empty where it knows no letter. Null when the
+  /// models could not run.
   var hindiLines: [ReadLine]? = nil
   var labels: [ImageLabel]
   /// A small copy without see-through parts, the right way up.

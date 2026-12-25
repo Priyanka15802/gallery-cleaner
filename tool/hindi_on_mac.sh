@@ -6,8 +6,11 @@ cd "$(dirname "$0")/.."
 engine=packages/engine/ios/engine/Sources/engine
 out="$PWD/out/hindi"
 mkdir -p "$out"
-xcrun coremlcompiler compile "$engine/DevanagariLines.mlpackage" "$out"
-xcrun swiftc -O -g -o "$out/read" tool/hindi_on_mac/main.swift "$engine/HindiReader.swift"
+for model in TextFinder DevanagariLines; do
+  xcrun coremlcompiler compile "$engine/$model.mlpackage" "$out"
+done
+xcrun swiftc -O -g -o "$out/read" tool/hindi_on_mac/main.swift \
+  "$engine/HindiReader.swift" "$engine/TextFinder.swift" "$engine/LocalModel.swift"
 python3 - >"$out/paths.txt" <<'PY'
 import csv
 # Everything in Hindi and a third of the rest, because Apple's part is slow here.
@@ -18,11 +21,10 @@ print(*hindi, *[x["path"] for x in labels if x["language"] != "hi"][::3], sep="\
 PY
 sysctl -n machdep.cpu.brand_string
 head -1 "$out/paths.txt" >"$out/one.txt"
-lldb --batch -o "process launch -i $out/one.txt -- testdata/gallery $out/one.jsonl all" -k "bt 25" -k "frame variable" -k quit "$out/read" 2>&1 | cut -c1-300 || true
-wc "$out/one.jsonl"
+lldb --batch -o "process launch -i $out/one.txt -- testdata/gallery $out/one.jsonl cpu" -k "bt 25" -k quit "$out/read" 2>&1 | cut -c1-300 || true
 for units in all gpu cpu; do
   echo "== the first 10 images, on: $units"
-  head -2 "$out/paths.txt" | HINDI_DEBUG=1 "$out/read" testdata/gallery "$out/$units.jsonl" "$units" 2>&1 | cut -c1-400 || true
+  head -2 "$out/paths.txt" | "$out/read" testdata/gallery "$out/$units.jsonl" "$units" 2>&1 | cut -c1-900 || true
   cat "$out/$units.jsonl"
   head -10 "$out/paths.txt" | "$out/read" testdata/gallery "$out/$units.jsonl" "$units" || true
 done

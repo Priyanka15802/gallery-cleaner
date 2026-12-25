@@ -22,6 +22,7 @@ let package = Package(
             ],
             resources: [
                 .process("PrivacyInfo.xcprivacy"),
+                .process("TextFinder.mlpackage"),
                 .process("DevanagariLines.mlpackage"),
             ]
         )
