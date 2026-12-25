@@ -12,6 +12,7 @@
 
 - Move it from `waitingForReader` to `languages` in `app_settings.dart`.
 - Add it to `CFBundleLocalizations` in `apps/app/ios/Runner/Info.plist`.
+- Add `apps/app/ios/Runner/<code>.lproj/InfoPlist.strings` with its `permissionWhy`, and its lines in `project.pbxproj` beside the Marathi ones. `test/iphone_words_test.dart` fails until this is done.
 - Add its double-size looks to `apps/app/test/every_screen_test.dart` and `apps/app/test/pictures_test.dart`, then draw the pictures again.
 - Tamil and Telugu: at double text size on a 320-wide phone, many words are still wider than the screen (for example பண்டிகைகள் and పూర్తయింది in titles). Shorter words from the native speaker, or titles that may shrink, must fix this first.
 - Decide whether the app carries the script's font (Anek Gujarati, Bangla, Tamil or Telugu, about 0.2 to 0.7 MB each) or uses the phone's own. Today only the tests have them, in `apps/app/test/fonts`.
