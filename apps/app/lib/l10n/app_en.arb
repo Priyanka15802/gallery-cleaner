@@ -387,6 +387,8 @@
   "settingsLarge": "Large",
   "settingsLargest": "Largest",
   "settingsAbout": "About",
+  "settingsWrite": "Write to us",
+  "settingsWriteCopied": "No mail app opened. The address is copied.",
   "settingsVersion": "Version",
   "settingsNewForwards": "New forwards",
   "remindersTitle": "Festival reminders",
@@ -440,6 +442,12 @@
   "@privacyContact": {
     "placeholders": {
       "name": {"type": "String"},
+      "email": {"type": "String"}
+    }
+  },
+  "privacyWrite": "For a question or a complaint about privacy, write to {email}.",
+  "@privacyWrite": {
+    "placeholders": {
       "email": {"type": "String"}
     }
   },

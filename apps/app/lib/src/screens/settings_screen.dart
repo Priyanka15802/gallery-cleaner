@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:contracts/contracts.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -9,6 +10,7 @@ import '../app_scope.dart';
 import '../brand.g.dart';
 import '../routes.dart';
 import '../state/app_settings.dart';
+import '../state/mail_app.dart';
 import '../words.dart';
 
 /// Language, text size, Pro, erasing, and what the app is.
@@ -140,6 +142,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     KitTouch.failed();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppText.of(context).remindersFailed)),
+    );
+  }
+
+  Future<void> _write() async {
+    if (await MailApp.write()) return;
+    await Clipboard.setData(const ClipboardData(text: Brand.supportEmail));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppText.of(context).settingsWriteCopied)),
     );
   }
 
@@ -276,6 +287,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () =>
                         Navigator.of(context).pushNamed(Routes.privacy),
                   ),
+                  if (Brand.supportEmail.isNotEmpty)
+                    _Row(
+                      title: text.settingsWrite,
+                      detail: Brand.supportEmail,
+                      opens: true,
+                      onTap: _write,
+                    ),
                   _Row(
                     title: text.settingsLicences,
                     opens: true,

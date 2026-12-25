@@ -25,5 +25,28 @@ import engine
       UIApplication.shared.isIdleTimerDisabled = on
       result(nil)
     }
+    // The other side is lib/src/state/mail_app.dart.
+    FlutterMethodChannel(
+      name: "app/mail",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler { call, result in
+      switch call.method {
+      case "model":
+        // Such as "iPhone17,3". UIDevice only says "iPhone".
+        var system = utsname()
+        uname(&system)
+        result(
+          withUnsafeBytes(of: &system.machine) {
+            String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self)
+          })
+      case "open":
+        guard let link = call.arguments as? String, let mail = URL(string: link) else {
+          return result(false)
+        }
+        UIApplication.shared.open(mail) { opened in result(opened) }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
   }
 }

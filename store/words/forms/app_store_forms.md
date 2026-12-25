@@ -23,7 +23,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | --- | --- |
 | Promotional text, description, keywords | The text files in the same two folders |
 | If Apple says the Hindi keywords are too long | Remove words from the end, up to a comma, until it takes them. The most searched words come first. Apple's help pages disagree on whether the limit is 100 characters or 100 bytes. |
-| Support address | {siteUrl}support.html, and {siteUrl}hi/support.html for Hindi |
+| Support address | {siteUrl}support.html, and {siteUrl}hi/support.html for Hindi. Both show {supportEmail}. |
 | Website | {siteUrl} |
 | Screenshots | `iphone_medium` for the 6.3 inch group, which Apple asks for, and `iphone_large` for the 6.9 inch group. Upload them in the order of their numbers. |
 | Copyright | 2027 and the owner's name |
@@ -37,7 +37,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | --- | --- |
 | Do you or your partners collect data from this app? | **No, we do not collect data from this app.** |
 
-Apple counts data as collected only when it leaves the phone. Images and videos are read on the phone. Apple takes the payment, and the app never sees the details.
+Apple counts data as collected only when it leaves the phone. Images and videos are read on the phone. Apple takes the payment, and the app never sees the details. “Write to us” in Settings opens the person's own mail app, with the app's version and the phone's model in the text. The person can read and change them, and sends the mail themselves.
 
 This is true only while the iPhone app has no network code and reads images only on the phone, as it does now, with Apple's own Vision and two models that are part of the app. Google's ML Kit sends usage figures to Google where there is internet.
 
