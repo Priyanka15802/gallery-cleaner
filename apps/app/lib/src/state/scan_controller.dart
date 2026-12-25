@@ -148,7 +148,9 @@ class ScanController extends ChangeNotifier {
     if (_again) {
       start();
     } else {
-      unawaited(refresh());
+      // Also when the shelves cannot be read, or everyone who listens would go
+      // on thinking that the search still runs.
+      unawaited(refresh().whenComplete(_notify));
     }
   }
 

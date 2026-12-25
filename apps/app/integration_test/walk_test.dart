@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:app/l10n/app_text.dart';
 import 'package:app/main.dart' as app;
+import 'package:app/src/widgets/screen_on.dart';
 import 'package:app/src/widgets/thumbnail.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
@@ -33,6 +34,8 @@ void main() {
     );
     await walk.see(shelf, within: const Duration(minutes: 15));
     _say('good-morning shelf after ${clock.elapsed.inSeconds} s');
+    // The app hides it when the phone does not answer, so ask once here.
+    await ScreenOn.phone.invokeMethod<void>('keepOn', true);
     await walk.see(
       find.text(text.scanNothingMoves),
       within: const Duration(minutes: 15),
