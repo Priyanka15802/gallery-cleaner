@@ -19,20 +19,38 @@
 // Problems that are known and written up are in [knownBugs]: they are
 // reported, not failed, so that the test guards everything else.
 //
+// Since C23 the person also starts and stops the search, watches it, leaves
+// the app while it runs (for a moment, closed by the phone, closed with Back,
+// or closed while the phone charges and searches on by itself), uses the
+// first card of Your forwards, and holds phones upright, on their side and
+// wide screens, at normal and double text size. One more thing is checked:
+// while the search runs and the person only watches, no shelf moves away
+// under a finger.
+//
 // To repeat a failure, run the seed and step from its message:
 //   flutter test test/random_use_test.dart \
 //     --dart-define=RANDOM_SEED=4 --dart-define=RANDOM_STEPS=213
 //
-// What it found is in docs/input/random_use.md.
+// A long run outside CI, for example seeds 1 to 16 at 1,500 steps each:
+//   flutter test test/random_use_test.dart \
+//     --dart-define=RANDOM_SEEDS=1-16 --dart-define=RANDOM_STEPS=1500
+//
+// What it found is in docs/input/random_use.md (C13) and
+// docs/input/random_use2.md (C23).
 
 import 'dart:math';
 
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
+import 'package:app/src/app_scope.dart';
 import 'package:app/src/screens/review_screen.dart';
+import 'package:app/src/screens/shelves_screen.dart';
 import 'package:app/src/screens/swipe_screen.dart';
 import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/state/review_controller.dart';
+import 'package:app/src/state/scan_controller.dart';
+import 'package:app/src/widgets/bin_panel.dart';
+import 'package:app/src/widgets/first_win.dart';
 import 'package:app/src/widgets/large_view.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
@@ -43,6 +61,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'support/random_phone.dart';
+import 'support/visit.dart' show loadFonts;
 
 /// One phone and one person.
 class Setup {
@@ -56,6 +75,8 @@ class Setup {
     this.iPhone = false,
     this.flaky = false,
     this.locale = 'en',
+    this.size = const Size(360, 740),
+    this.textScale = 1,
   });
 
   /// Any other seed: a phone and a person chosen by the seed itself.
@@ -65,7 +86,13 @@ class Setup {
     return Setup(
       seed,
       count: one(const <int>[60, 300, 300, 600, 1200]),
-      tick: one(const <Duration>[Duration.zero, Duration(milliseconds: 30)]),
+      tick: one(const <Duration>[
+        Duration.zero,
+        Duration(milliseconds: 30),
+        Duration(seconds: 1),
+        Duration(seconds: 10),
+        Duration(seconds: 30),
+      ]),
       startAccess: one(const <PhotoAccess>[
         PhotoAccess.notAsked,
         PhotoAccess.notAsked,
@@ -91,6 +118,10 @@ class Setup {
         'ta',
         'te',
       ]),
+      // Drawn last, so that each seed keeps the phone and person it had in
+      // C13. Only the speed of the search changed.
+      size: one(const <Size>[...upright, ...sideways, ...wide]),
+      textScale: one(const <double>[1, 1, 1.3, 2]),
     );
   }
 
@@ -98,6 +129,8 @@ class Setup {
   final int count;
 
   /// Above zero, the scan is still at work while the person looks around.
+  /// From a second up, it goes on for many steps, as on a phone with many
+  /// photos.
   final Duration tick;
   final PhotoAccess startAccess;
   final PhotoAccess answer;
@@ -106,11 +139,17 @@ class Setup {
   final bool flaky;
   final String locale;
 
+  /// The screen at the start. An iPhone is held upright, an iPad any way.
+  final Size size;
+  final double textScale;
+
   @override
   String toString() => <String>[
     'seed $seed',
     '$count images',
     if (tick > Duration.zero) 'scan ${tick.inMilliseconds} ms a step',
+    'screen ${size.width.round()}x${size.height.round()}',
+    if (textScale != 1) 'text ${textScale}x',
     'access ${startAccess.name}',
     if (startAccess == PhotoAccess.notAsked) 'answer ${answer.name}',
     if (pro) 'Pro' else 'free',
@@ -120,28 +159,84 @@ class Setup {
   ].join(', ');
 }
 
+/// Phones held upright.
+const List<Size> upright = <Size>[
+  Size(360, 740),
+  Size(412, 915),
+  Size(390, 844),
+  Size(320, 568),
+];
+
+/// Phones on their side, from small to large.
+const List<Size> sideways = <Size>[
+  Size(568, 320),
+  Size(640, 360),
+  Size(844, 390),
+  Size(915, 412),
+];
+
+/// Tablets and an unfolded phone, both ways. An iPad turns, an iPhone never.
+const List<Size> wide = <Size>[
+  Size(800, 1280),
+  Size(1280, 800),
+  Size(1024, 768),
+  Size(884, 1104),
+];
+
 const List<Setup> setups = <Setup>[
   Setup(1),
   Setup(
     2,
     count: 600,
-    tick: Duration(milliseconds: 30),
+    tick: Duration(seconds: 10),
     answer: PhotoAccess.selectedOnly,
     pro: true,
+    size: Size(844, 390),
   ),
-  Setup(3, iPhone: true, startAccess: PhotoAccess.full, locale: 'hi'),
-  Setup(4, count: 1800, flaky: true, pro: true, locale: 'mr'),
-  Setup(5, pro: true, startAccess: PhotoAccess.full),
-  Setup(6, count: 120, tick: Duration(milliseconds: 30), locale: 'ta'),
+  Setup(
+    3,
+    iPhone: true,
+    startAccess: PhotoAccess.full,
+    locale: 'hi',
+    tick: Duration(seconds: 30),
+    size: Size(390, 844),
+    textScale: 2,
+  ),
+  Setup(
+    4,
+    count: 1800,
+    flaky: true,
+    pro: true,
+    locale: 'mr',
+    size: Size(915, 412),
+  ),
+  Setup(
+    5,
+    pro: true,
+    startAccess: PhotoAccess.full,
+    tick: Duration(seconds: 30),
+    size: Size(1280, 800),
+  ),
+  Setup(
+    6,
+    count: 120,
+    tick: Duration(seconds: 10),
+    locale: 'ta',
+    size: Size(568, 320),
+    textScale: 2,
+  ),
 ];
 
-/// Steps for each seed: 3,600 in all, about 2 minutes 20 seconds on the
-/// machine that wrote this test.
+/// Steps for each seed in CI. See the note in docs/input/random_use2.md for
+/// the time it takes.
 const int stepsEach = 600;
 
 /// Set to run one seed, for example to repeat a failure.
 const int onlySeed = int.fromEnvironment('RANDOM_SEED');
 const int onlySteps = int.fromEnvironment('RANDOM_STEPS');
+
+/// A range of seeds, such as "1-16", for a long run outside CI.
+const String seedRange = String.fromEnvironment('RANDOM_SEEDS');
 
 /// Lists every new kind of problem instead of stopping at the first. For
 /// looking for bugs, never for CI.
@@ -154,15 +249,32 @@ class KnownBug {
 
   final String name;
 
-  /// Its entry in docs/input/random_use.md.
+  /// Its entry in docs/input/random_use.md or random_use2.md.
   final String doc;
   final String pattern;
 
   bool matches(String problem) => RegExp(pattern).hasMatch(problem);
 }
 
-/// None now. The first four were fixed in B28.
-const List<KnownBug> knownBugs = <KnownBug>[];
+/// The four of C13 were fixed in B28. These three came with C23. Each has a
+/// failing test in docs/input/c23_tests.
+const List<KnownBug> knownBugs = <KnownBug>[
+  KnownBug(
+    'shelves move while the search runs',
+    'docs/input/random_use2.md#1-shelves-move-while-the-search-runs',
+    r'^shelf-jump: .*because words above it changed their height$',
+  ),
+  KnownBug(
+    'Kept safe moves when a shelf comes in before it',
+    'docs/input/random_use2.md#2-kept-safe-moves-when-a-shelf-comes-in-before-it',
+    r'^shelf-jump: .*arrived before it$',
+  ),
+  KnownBug(
+    "the bin's images move under the finger",
+    'docs/input/random_use2.md#3-the-bins-images-move-under-the-finger',
+    r'^jump: .*in the bin$',
+  ),
+];
 
 /// What one step does, and what pressing it allows.
 class Act {
@@ -172,6 +284,7 @@ class Act {
     this.gate,
     this.touches = const <Touch>[],
     this.after,
+    this.still = false,
   });
 
   final String what;
@@ -182,6 +295,9 @@ class Act {
   /// Looks once more when the step is over.
   final List<String> Function()? after;
 
+  /// The person only watches, so nothing on Your forwards may move.
+  final bool still;
+
   /// Seen before the press, for example a question with the wrong count.
   final List<String> problems = <String>[];
 }
@@ -190,17 +306,23 @@ class Act {
 typedef Touch = (ReviewController review, String id);
 
 void main() {
-  final chosen = switch (onlySeed) {
-    0 => setups,
-    final seed when setups.any((s) => s.seed == seed) => <Setup>[
-      setups.firstWhere((s) => s.seed == seed),
+  // Real letters, so that words wrap and overflow as on a phone.
+  setUpAll(loadFonts);
+
+  Setup of(int seed) =>
+      setups.firstWhere((s) => s.seed == seed, orElse: () => Setup.from(seed));
+  final range = seedRange.split('-').map(int.tryParse).toList();
+  final chosen = switch ((onlySeed, range)) {
+    (0, [final int from?, final int to?]) => <Setup>[
+      for (var seed = from; seed <= to; seed++) of(seed),
     ],
-    final seed => <Setup>[Setup.from(seed)],
+    (0, _) => setups,
+    (final seed, _) => <Setup>[of(seed)],
   };
   for (final setup in chosen) {
     testWidgets('random use, $setup', (tester) async {
       await Walk(tester, setup).go(onlySteps > 0 ? onlySteps : stepsEach);
-    }, timeout: const Timeout(Duration(minutes: 5)));
+    }, timeout: const Timeout(Duration(minutes: 20)));
   }
 }
 
@@ -236,6 +358,17 @@ class Walk {
   int unsettled = 0;
   int checked = 0;
 
+  /// Steps that began while the search ran, and steps on each kind of screen.
+  int searching = 0;
+  final Map<String, int> screens = <String, int>{};
+
+  /// The person's own moments with the search.
+  final Map<String, int> search = <String, int>{};
+
+  /// Where the shelves of Your forwards stood before the step, while the
+  /// search ran.
+  Map<Shelf, Rect>? _shelvesBefore;
+
   static const Map<String, int> _weights = <String, int>{
     'button': 6,
     'tile': 5,
@@ -255,8 +388,9 @@ class Walk {
 
   Future<void> go(int steps) async {
     tester.view
-      ..physicalSize = const Size(360, 740)
+      ..physicalSize = _allowed(setup.size)
       ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = setup.textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     if (setup.iPhone) debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -264,6 +398,15 @@ class Walk {
       await _start();
       for (step = 1; step <= steps; step++) {
         store.nextOutcome = _outcomes[random.nextInt(_outcomes.length)];
+        final running = _scan?.isRunning ?? false;
+        if (running) searching++;
+        if (find.byType(FirstWin).hitTestable().evaluate().firstOrNull
+            case Element(widget: FirstWin(ready: _?))) {
+          search.update('first card ready', (n) => n + 1, ifAbsent: () => 1);
+        }
+        screens.update(_sizeKind(), (n) => n + 1, ifAbsent: () => 1);
+        _shelvesBefore = running ? _shelfRects() : null;
+        final viewBefore = _view();
         final act = _choose();
         log.add('$step: ${act.what}');
         final words = act.what.split(' ');
@@ -297,6 +440,7 @@ class Walk {
                 '${'$error'.split('\n').take(14).join('\n  ')}',
           ...phone.problems,
           ...?act.after?.call(),
+          if (act.still && _view() == viewBefore) ..._shelvesStayed(),
           ...await _look(),
         ];
         phone.problems.clear();
@@ -308,7 +452,12 @@ class Walk {
         'emptyings ${phone.empties}, '
         'phone said yes ${phone.phoneYes} and no ${phone.phoneNo} times, '
         '${phone.inBin.length} in the bin at the end, '
-        '$unsettled steps did not settle. Actions: $counts'
+        '$unsettled steps did not settle. '
+        '$searching steps began while the search ran; search: $search; '
+        'scans the app started ${phone.scans}, stopped ${phone.stops}, '
+        'searches while charging ${phone.chargeRuns} '
+        '(${phone.chargeSteps} steps of it). Screens: $screens. '
+        'Actions: $counts'
         '${known.isEmpty ? '' : '. Known bugs seen: $known'}',
       );
     } finally {
@@ -414,13 +563,93 @@ class Walk {
   NavigatorState get _navigator =>
       tester.state<NavigatorState>(find.byType(Navigator).first);
 
+  /// The app's search, while the app is open.
+  ScanController? get _scan {
+    final navigators = find.byType(Navigator).evaluate();
+    return navigators.isEmpty ? null : AppScope.of(navigators.first).scan;
+  }
+
+  /// An iPhone stays upright. An iPad turns.
+  Size _allowed(Size size) =>
+      setup.iPhone && size.height < 500 ? Size(size.height, size.width) : size;
+
+  String _sizeKind() {
+    final size = tester.view.physicalSize;
+    final kind = size.width >= 700 && size.height >= 700
+        ? 'wide'
+        : size.width > size.height
+        ? 'sideways'
+        : 'upright';
+    final scale = tester.platformDispatcher.textScaleFactor;
+    return scale == 1 ? kind : '$kind ${scale}x';
+  }
+
+  /// Where each shelf of Your forwards stands, when that screen is in front.
+  Map<Shelf, Rect>? _shelfRects() {
+    final screen = find.byType(ShelvesScreen).evaluate();
+    if (screen.isEmpty) return null;
+    if (!(ModalRoute.isCurrentOf(screen.first) ?? false)) return null;
+    final rects = <Shelf, Rect>{};
+    _walk(screen.first, (e) {
+      if (e.widget.key case ValueKey<Shelf>(:final value)) {
+        rects[value] = tester.getRect(_the(e));
+      }
+    });
+    return rects;
+  }
+
+  /// While the search runs, a shelf keeps its place and new ones come after
+  /// it, so that nothing moves away under a finger.
+  List<String> _shelvesStayed() {
+    final before = _shelvesBefore;
+    if (before == null || !(_scan?.isRunning ?? false)) return const <String>[];
+    final now = _shelfRects();
+    if (now == null) return const <String>[];
+    search.update('watched shelves', (n) => n + 1, ifAbsent: () => 1);
+    final moved = <String>[
+      for (final MapEntry(key: shelf, value: was) in before.entries)
+        if (now[shelf] case final Rect rect?
+            when (rect.top - was.top).abs() > 1 ||
+                (rect.left - was.left).abs() > 1)
+          '${shelf.name} ${(rect.left - was.left).round()},'
+              '${(rect.top - was.top).round()} px',
+    ];
+    if (moved.isEmpty) return const <String>[];
+    // Why: words above it took more or fewer lines, or a shelf came in
+    // before it.
+    final first = before.values.map((r) => r.top).fold(double.infinity, min);
+    final firstNow = now.values.map((r) => r.top).fold(double.infinity, min);
+    final taller =
+        (first - firstNow).abs() > 1 ||
+        before.entries.any(
+          (e) =>
+              now[e.key] != null &&
+              (now[e.key]!.height - e.value.height).abs() > 1,
+        );
+    final arrived = now.keys.where((s) => !before.containsKey(s)).toList();
+    final why = taller
+        ? 'words above it changed their height'
+        : arrived.isNotEmpty
+        ? '${arrived.map((s) => s.name).join(', ')} arrived before it'
+        : 'nothing the test can name';
+    return <String>[
+      'shelf-jump: while the search ran and the person only watched, '
+          '${moved.join('; ')} moved on Your forwards, because $why',
+    ];
+  }
+
   // Choosing ------------------------------------------------------------------
 
   Act _choose() {
     final roll = random.nextDouble();
-    if (roll < 0.02) return _change();
-    if (roll < 0.09 && _navigator.canPop()) {
-      return Act('back', () async => _navigator.maybePop());
+    // More often while the search runs, to leave it in every way.
+    final searching = _scan?.isRunning ?? false;
+    if (roll < (searching ? 0.08 : 0.04)) return _change(midSearch: searching);
+    if (roll < 0.10 && _navigator.canPop()) {
+      // The app's own arrow, or the phone's Back.
+      return random.nextBool()
+          ? Act('back', () async => _navigator.maybePop())
+          : Act('phone back', () async => tester.binding.handlePopRoute());
     }
     final swipe = find.byType(SwipeScreen).evaluate();
     if (roll < 0.30 && swipe.isNotEmpty) {
@@ -454,6 +683,32 @@ class Walk {
         () async => tester.tapAt(const Offset(8, 8)),
       );
     }
+    if (roll >= 0.46 && roll < 0.53) {
+      // Start, stop or continue the search, or the first card's button.
+      final text = _text;
+      final words = <String>{
+        text.scanStop,
+        text.scanContinue,
+        text.tryAgain,
+        text.calmLookAgain,
+        text.firstSee,
+      };
+      final controls = targets['button']!
+          .where((e) => words.contains((e.widget as KitButton).label))
+          .toList();
+      if (controls.isNotEmpty) {
+        return _tap('button', controls[random.nextInt(controls.length)]);
+      }
+    }
+    if (roll >= 0.53 && roll < 0.62 && (_scan?.isRunning ?? false)) {
+      // The person watches the search for a while.
+      final time = Duration(milliseconds: 500 + random.nextInt(8000));
+      return Act(
+        'wait ${time.inMilliseconds} ms',
+        () => _wait(time),
+        still: true,
+      );
+    }
     final kinds = targets.keys.where((k) => targets[k]!.isNotEmpty).toList();
     if (kinds.isEmpty) {
       return _navigator.canPop()
@@ -471,10 +726,13 @@ class Walk {
     return _tap(kind, list[random.nextInt(list.length)]);
   }
 
-  /// Something about the phone changes: text size, its side, a trip to
-  /// another app, or the app starts again.
-  Act _change() {
-    switch (random.nextInt(4)) {
+  /// Something about the phone changes: text size, its side or screen, a
+  /// trip to another app, the phone closing the app, perhaps to go on with
+  /// the search while it charges, Back out of the app, or a restart.
+  Act _change({bool midSearch = false}) {
+    switch (midSearch && random.nextBool()
+        ? 3 + random.nextInt(5)
+        : random.nextInt(8)) {
       case 0:
         final scale = const <double>[1, 1.3, 2][random.nextInt(3)];
         return Act('text size ${scale}x', () async {
@@ -482,27 +740,106 @@ class Walk {
         });
       case 1:
         final size = tester.view.physicalSize;
+        final turned = _allowed(Size(size.height, size.width));
         return Act(
-          'turn the phone',
-          () async => tester.view.physicalSize = Size(size.height, size.width),
+          'turn the phone to ${turned.width.round()}x${turned.height.round()}',
+          () async => tester.view.physicalSize = turned,
         );
       case 2:
-        return Act('away and back', () async {
-          for (final state in <AppLifecycleState>[
-            AppLifecycleState.inactive,
-            AppLifecycleState.hidden,
-            AppLifecycleState.paused,
-            AppLifecycleState.hidden,
-            AppLifecycleState.inactive,
-            AppLifecycleState.resumed,
-          ]) {
-            tester.binding.handleAppLifecycleStateChanged(state);
-            await tester.pump();
+        const all = <Size>[...upright, ...sideways, ...wide];
+        final size = _allowed(all[random.nextInt(all.length)]);
+        return Act(
+          'screen ${size.width.round()}x${size.height.round()}',
+          () async => tester.view.physicalSize = size,
+        );
+      case 3:
+        final time = _awayFor();
+        return Act('away ${time.inSeconds} s and back', () async {
+          _countIfSearching('away');
+          await _lifecycle(_leaving);
+          await _wait(time);
+          await _lifecycle(_returning);
+        }, still: true);
+      case 4:
+        final time = _awayFor();
+        final charging = random.nextBool();
+        return Act(
+          '${charging ? 'closed while charging' : 'closed by the phone'} '
+          '${time.inSeconds} s',
+          () => _closeAndOpen(time, charging: charging),
+        );
+      case 5:
+        final time = _awayFor();
+        return Act('Back out of the app, ${time.inSeconds} s', () async {
+          // Back until the first screen, then once more, which closes the
+          // app on Android.
+          for (var i = 0; i < 12 && _navigator.canPop(); i++) {
+            await tester.binding.handlePopRoute();
+            await _settle();
           }
+          await _closeAndOpen(time, charging: random.nextBool());
         });
       default:
-        return Act('restart', _start);
+        return Act('restart', () async {
+          _countIfSearching('restart');
+          await _start();
+        });
     }
+  }
+
+  static const List<AppLifecycleState> _leaving = <AppLifecycleState>[
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+  ];
+
+  static const List<AppLifecycleState> _returning = <AppLifecycleState>[
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ];
+
+  /// Mostly a moment, sometimes long enough for a search to end.
+  Duration _awayFor() => Duration(
+    seconds: random.nextInt(4) == 0
+        ? 30 + random.nextInt(150)
+        : random.nextInt(10),
+  );
+
+  void _countIfSearching(String what) {
+    if (_scan?.isRunning ?? false) {
+      search.update('$what mid-search', (n) => n + 1, ifAbsent: () => 1);
+    }
+  }
+
+  Future<void> _lifecycle(List<AppLifecycleState> states) async {
+    for (final state in states) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+      await tester.pump();
+    }
+  }
+
+  /// Lets time pass in small slices, so that every frame is drawn.
+  Future<void> _wait(Duration time) async {
+    const slice = Duration(milliseconds: 250);
+    for (var left = time; left > Duration.zero; left -= slice) {
+      await tester.pump(left < slice ? left : slice);
+    }
+  }
+
+  /// The phone closes the app. While it charges, it goes on with an
+  /// unfinished search by itself. Then the person opens the app again.
+  Future<void> _closeAndOpen(Duration time, {required bool charging}) async {
+    _countIfSearching(charging ? 'closed on charge' : 'closed');
+    await _lifecycle(_leaving);
+    await tester.pumpWidget(const SizedBox.shrink());
+    if (charging) {
+      await phone.searchWhileClosed(_wait, time);
+    } else {
+      await _wait(time);
+    }
+    await _lifecycle(_returning);
+    await _start();
   }
 
   Act _swipe(SwipeScreen screen, Finding current) {
@@ -538,11 +875,34 @@ class Walk {
     final list = lists[random.nextInt(lists.length)];
     final at = _centre(list);
     final dy = (random.nextDouble() * 2 - 1) * 700;
-    return Act('scroll ${dy.round()}', () async {
-      // A short drag is a tap.
-      if (dy.abs() < kTouchSlop) _touchAt(at);
+    // A short drag is a tap, also on a button.
+    final short = dy.abs() < kTouchSlop;
+    final problems = <String>[];
+    final button = short ? _buttonAt(at) : null;
+    final act = Act('scroll ${dy.round()}', () async {
+      if (short) _touchAt(at);
       await tester.dragFrom(at, Offset(0, dy));
-    });
+    }, gate: button == null ? null : _gateFor(button, problems));
+    act.problems.addAll(problems);
+    return act;
+  }
+
+  /// The button under a finger, if there is one.
+  Element? _buttonAt(Offset at) {
+    for (final entry in tester.hitTestOnBinding(at).path) {
+      final target = entry.target;
+      if (target is! RenderObject) continue;
+      final creator = target.debugCreator;
+      if (creator is! DebugCreator) continue;
+      Element? button;
+      if (creator.element.widget is KitButton) button = creator.element;
+      creator.element.visitAncestorElements((e) {
+        if (e.widget is KitButton) button ??= e;
+        return button == null;
+      });
+      return button;
+    }
+    return null;
   }
 
   /// Everything a finger can reach now, by kind.
@@ -597,7 +957,6 @@ class Walk {
       IconButton(:final tooltip) => tooltip ?? 'icon',
       _ => _words(target).take(1).join(),
     };
-    Gate? gate;
     final problems = <String>[];
 
     // Nothing may move away under a finger: after a tap on an image, the
@@ -607,6 +966,7 @@ class Walk {
       final id = _idOf(target);
       final before = tester.getRect(_the(target));
       final where = _reviewAround(target);
+      final inBin = _above<BinPanel>(target) != null;
       jumped = () {
         final now = find
             .byType(ImageTile)
@@ -618,54 +978,25 @@ class Walk {
         return <String>[
           if (moved.abs() > 1)
             'jump: after a tap on $id the grid moved ${moved.round()} px '
-                'under the finger, on ${_shelfName(where)}',
+                'under the finger, '
+                '${inBin ? 'in the bin' : 'on ${_shelfName(where)}'}',
         ];
       };
     }
 
     if (widget is KitButton) {
-      final sheet = _above<KitSheet>(target);
-      if (widget.label == text.reviewMove && sheet != null) {
-        // The question "Move N images to the bin?" and the shelf behind it.
-        final screens = find.byType(ReviewScreen).evaluate().toList();
-        final review = screens.isEmpty ? null : _reviewIn(screens.last);
-        if (review == null) {
-          problems.add('question: a question to move with no shelf behind it');
-          gate = const Gate(Allowed.move);
-        } else {
-          final seen = _visibleTicks(review);
-          final n = seen.length;
-          final title = (review.isVideos
-              ? text.videosConfirmTitle
-              : text.confirmTitle)(n, text.number(n));
-          if (sheet.title != title) {
-            problems.add(
-              'question: it asks "${sheet.title}", but $n are ticked in sight',
-            );
-          }
-          gate = Gate(Allowed.move, ids: seen.keys.toSet());
-        }
-      } else if (widget.label == text.binRestoreAll) {
-        gate = const Gate(Allowed.restore);
-      } else if (widget.label == text.binEmptyNow) {
-        gate = const Gate(Allowed.empty);
-      } else {
-        final restoreSome = RegExp(
-          '^${RegExp.escape(text.binRestoreSome(7, '#'))}\$'.replaceAll(
-            '#',
-            r'[\d,]+',
-          ),
-        );
-        if (restoreSome.hasMatch(widget.label) ||
-            widget.label == text.binRestoreSome(1, text.number(1))) {
-          final said = widget.label;
-          gate = Gate(
-            Allowed.restore,
-            fits: (n) => said == text.binRestoreSome(n, text.number(n)),
-          );
-        }
+      final name = <String, String>{
+        text.scanStop: 'stop',
+        text.scanContinue: 'continue',
+        text.tryAgain: 'try again',
+        text.calmLookAgain: 'look again',
+        text.firstSee: 'first card',
+      }[widget.label];
+      if (name != null) {
+        search.update(name, (n) => n + 1, ifAbsent: () => 1);
       }
     }
+    final gate = _gateFor(target, problems);
 
     final act = Act(
       '${twice ? 'double-tap' : 'tap'} $kind $label',
@@ -684,6 +1015,58 @@ class Walk {
     );
     act.problems.addAll(problems);
     return act;
+  }
+
+  /// What a press on [target] allows the phone to do, if it is one of the
+  /// buttons that change the bin. Problems seen before the press go into
+  /// [problems].
+  Gate? _gateFor(Element target, List<String> problems) {
+    final widget = target.widget;
+    if (widget is! KitButton) return null;
+    final text = _text;
+    Gate? gate;
+    final sheet = _above<KitSheet>(target);
+    if (widget.label == text.reviewMove && sheet != null) {
+      // The question "Move N images to the bin?" and the shelf behind it.
+      final screens = find.byType(ReviewScreen).evaluate().toList();
+      final review = screens.isEmpty ? null : _reviewIn(screens.last);
+      if (review == null) {
+        problems.add('question: a question to move with no shelf behind it');
+        gate = const Gate(Allowed.move);
+      } else {
+        final seen = _visibleTicks(review);
+        final n = seen.length;
+        final title = (review.isVideos
+            ? text.videosConfirmTitle
+            : text.confirmTitle)(n, text.number(n));
+        if (sheet.title != title) {
+          problems.add(
+            'question: it asks "${sheet.title}", but $n are ticked in sight',
+          );
+        }
+        gate = Gate(Allowed.move, ids: seen.keys.toSet());
+      }
+    } else if (widget.label == text.binRestoreAll) {
+      gate = const Gate(Allowed.restore);
+    } else if (widget.label == text.binEmptyNow) {
+      gate = const Gate(Allowed.empty);
+    } else {
+      final restoreSome = RegExp(
+        '^${RegExp.escape(text.binRestoreSome(7, '#'))}\$'.replaceAll(
+          '#',
+          r'[\d,]+',
+        ),
+      );
+      if (restoreSome.hasMatch(widget.label) ||
+          widget.label == text.binRestoreSome(1, text.number(1))) {
+        final said = widget.label;
+        gate = Gate(
+          Allowed.restore,
+          fits: (n) => said == text.binRestoreSome(n, text.number(n)),
+        );
+      }
+    }
+    return gate;
   }
 
   // Looking -------------------------------------------------------------------

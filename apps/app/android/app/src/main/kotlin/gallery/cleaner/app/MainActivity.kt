@@ -1,6 +1,9 @@
 package gallery.cleaner.app
 
 import android.app.LocaleManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.LocaleList
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
@@ -21,6 +24,24 @@ class MainActivity : FlutterActivity() {
                     window.clearFlags(FLAG_KEEP_SCREEN_ON)
                 }
                 result.success(null)
+            }
+        // The other side is lib/src/state/mail_app.dart.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app/mail")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "model" -> result.success("${Build.MANUFACTURER} ${Build.MODEL}")
+                    "open" -> {
+                        val mail =
+                            Intent(Intent.ACTION_SENDTO, Uri.parse(call.arguments as String))
+                        try {
+                            startActivity(mail)
+                            result.success(true)
+                        } catch (noMailApp: ActivityNotFoundException) {
+                            result.success(false)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
             }
         // The other side is lib/src/state/phone_language.dart.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app/language")

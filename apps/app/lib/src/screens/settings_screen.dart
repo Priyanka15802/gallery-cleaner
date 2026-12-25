@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:contracts/contracts.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -9,6 +10,7 @@ import '../app_scope.dart';
 import '../brand.g.dart';
 import '../routes.dart';
 import '../state/app_settings.dart';
+import '../state/mail_app.dart';
 import '../words.dart';
 
 /// Language, text size, Pro, erasing, and what the app is.
@@ -140,6 +142,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     KitTouch.failed();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppText.of(context).remindersFailed)),
+    );
+  }
+
+  Future<void> _write() async {
+    if (await MailApp.write()) return;
+    await Clipboard.setData(const ClipboardData(text: Brand.supportEmail));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppText.of(context).settingsWriteCopied)),
     );
   }
 
@@ -276,6 +287,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () =>
                         Navigator.of(context).pushNamed(Routes.privacy),
                   ),
+                  if (Brand.supportEmail.isNotEmpty)
+                    _Row(
+                      title: text.settingsWrite,
+                      detail: Brand.supportEmail,
+                      oneWord: true,
+                      opens: true,
+                      onTap: _write,
+                    ),
                   _Row(
                     title: text.settingsLicences,
                     opens: true,
@@ -386,6 +405,7 @@ class _Row extends StatelessWidget {
     this.onTap,
     this.opens = false,
     this.busy = false,
+    this.oneWord = false,
   });
 
   final String title;
@@ -396,22 +416,32 @@ class _Row extends StatelessWidget {
   final bool opens;
   final bool busy;
 
+  /// [detail] has no space to break at, such as a mail address. Where it does
+  /// not fit in large letters, it gets smaller instead of breaking anywhere.
+  final bool oneWord;
+
   @override
   Widget build(BuildContext context) {
     final colors = KitColors.of(context);
     final detail = this.detail;
+    final words = detail == null
+        ? null
+        : Text(detail, style: KitType.small.copyWith(color: colors.textMuted));
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: KitSpace.screen),
       minTileHeight: 56,
       title: Text(title, style: KitType.body.copyWith(color: colors.text)),
-      subtitle: detail == null
+      subtitle: words == null
           ? null
           : Semantics(
               liveRegion: true,
-              child: Text(
-                detail,
-                style: KitType.small.copyWith(color: colors.textMuted),
-              ),
+              child: oneWord
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: words,
+                    )
+                  : words,
             ),
       trailing: busy
           ? const SizedBox.square(
