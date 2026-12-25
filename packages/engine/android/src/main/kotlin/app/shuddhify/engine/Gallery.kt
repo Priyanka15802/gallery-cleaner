@@ -96,6 +96,9 @@ internal class Gallery(
             } catch (_: IOException) {
                 // Deleted meanwhile, not shared with us, or damaged.
                 return null
+            } catch (_: SecurityException) {
+                // Not shared with us any more.
+                return null
             }
         val format = if (bitmap.hasAlpha()) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
         val out = ByteArrayOutputStream()

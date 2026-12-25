@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
 import '../gallery/gallery_reader.dart';
+import '../scan/without_values.dart';
 import 'phone_videos.dart';
 import 'video_findings.dart';
 import 'video_store.dart';
@@ -54,7 +55,7 @@ final class VideoScan {
       if (!_stopped) {
         FlutterError.reportError(
           FlutterErrorDetails(
-            exception: error,
+            exception: withoutValues(error),
             stack: stack,
             library: 'engine',
             context: ErrorDescription('while scanning the videos'),

@@ -1,0 +1,286 @@
+#!/usr/bin/env bash
+# Makes life hard for a scan on a connected emulator with the release build of
+# engine_lab. Fills the phone, takes the permission away and deletes images, so
+# it refuses to run on a real phone. Needs an emulator image that allows root.
+# Usage: hard_cases_on_emulator.sh <engine_lab.apk> cases   the drawn test gallery
+#        hard_cases_on_emulator.sh <engine_lab.apk> many    50,000 small images
+set -euo pipefail
+cd "$(dirname "$0")/.."
+apk="${1:?apk missing}"
+part="${2:?cases or many}"
+app=app.shuddhify.engine_lab
+data="/data/user/0/$app"
+out="out/hard"
+log="$out/run.txt"
+chats="Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images"
+mkdir -p "$out"
+[ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1 ] \
+  || [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] \
+  || { echo "::error::This is not an emulator."; exit 1; }
+
+fail() {
+  echo "::error::$1"
+  adb logcat -d >"$out/logcat.txt" || true
+  adb exec-out screencap -p >"$out/screen.png" || true
+  adb shell df /data || true
+  grep -aE "HARD_RUN|FATAL|F DEBUG|AndroidRuntime|ANR in| E flutter" "$out/logcat.txt" | tail -60 | cut -c1-300 || true
+  exit 1
+}
+
+# What the app has said since it was last opened or tapped. Emptying the system log
+# would not do: on Android 11 old lines sometimes stay.
+said() {
+  adb logcat -d -s flutter 2>/dev/null | tr -d '\r' | sed -n 's/.*HARD_RUN //p' \
+    | awk '/^start / { text = "" } { text = text $0 "\n" } END { printf "%s", text }' >"$log" || true
+}
+is_new_run() { said && grep -qE '^start ' "$log" && [ "$(head -1 "$log")" != "$last_run" ]; }
+has_said() { said && grep -aqE "$1" "$log"; }
+done_now() { said; grep -aE '^(copies|reading) ' "$log" | tail -1 | cut -d' ' -f2; }
+has_read() { [ "$(done_now || echo 0)" -ge "$1" ] 2>/dev/null; }
+pid_now() { adb shell pidof "$app" | tr -d '\r' || true; }
+is_closed() { [ -z "$(pid_now)" ]; }
+same_app() { [ "$(pid_now)" = "$pid" ] || fail "The app stopped or restarted: $1."; }
+db() { adb shell "sqlite3 $data/no_backup/scan.db '$1'" | tr -d '\r'; }
+
+# wait_for <what> <seconds> <command...>
+wait_for() {
+  local what="$1" end=$((SECONDS + $2))
+  shift 2
+  until "$@"; do
+    [ "$SECONDS" -lt "$end" ] || fail "Waited in vain: $what."
+    sleep 1
+  done
+}
+
+no_crash() {
+  adb logcat -d >"$out/logcat-$1.txt"
+  if grep -aE "FATAL EXCEPTION|Fatal signal|ANR in" -A3 "$out/logcat-$1.txt" | grep -aq "$app"; then
+    fail "The app crashed: $1."
+  fi
+  if grep -aq "HARD_RUN error" "$out/logcat-$1.txt"; then fail "The engine threw an error: $1."; fi
+}
+
+# Opens the app, which starts to scan.
+open_app() {
+  adb shell am start -W -n "$app/.MainActivity" >/dev/null
+  wait_for "the app to open" 60 is_new_run
+  last_run="$(head -1 "$log")"
+  pid="$(pid_now)"
+}
+
+# Scans once more in the app that is open.
+tap() {
+  adb shell input tap 300 600
+  wait_for "the next scan" 30 is_new_run
+  last_run="$(head -1 "$log")"
+}
+
+allow() {
+  adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES 2>/dev/null \
+    || adb shell pm grant "$app" android.permission.READ_EXTERNAL_STORAGE
+}
+forbid() {
+  adb shell pm revoke "$app" android.permission.READ_MEDIA_IMAGES 2>/dev/null \
+    || adb shell pm revoke "$app" android.permission.READ_EXTERNAL_STORAGE
+}
+
+listed() { adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true; }
+all_listed() { [ "$(listed)" -ge "$1" ]; }
+rescan() { adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; }
+
+copy_gallery() { adb push testdata/gallery/. /sdcard/ >"$out/push.txt" 2>&1; }
+
+adb install -r "$apk" >/dev/null
+adb root >/dev/null && sleep 3 && adb wait-for-device
+adb logcat -G 16M
+adb logcat -c
+last_run=""
+adb shell svc power stayon true
+owner="$(adb shell stat -c %u "$data" | tr -d '\r')"
+adb shell "mkdir -p $data/files; echo yes > $data/files/hard-run.txt; chown -R $owner:$owner $data/files; restorecon -R $data/files"
+allow
+
+if [ "$part" = many ]; then
+  count=50000
+  echo "== $count images"
+  python3 - "$out/many.tar" "$count" <<'PY'
+import io, random, struct, sys, tarfile, zlib
+def chunk(kind, data):
+    body = kind + data
+    return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+draw = random.Random(7)
+with tarfile.open(sys.argv[1], "w") as tar:
+    for i in range(int(sys.argv[2])):
+        # One in ten is large enough for the models and for the search for
+        # near-copies. The rest are quick, and all have their own bytes.
+        side = 40 if i % 10 == 0 else 31
+        rows = b"".join(b"\0" + draw.randbytes(side * 3) for _ in range(side))
+        png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", side, side, 8, 2, 0, 0, 0))
+               + chunk(b"IDAT", zlib.compress(rows, 0)) + chunk(b"IEND", b""))
+        file = tarfile.TarInfo(f"IMG-20261201-WA{i:05}.png")
+        file.size, file.mode, file.uid, file.gid = len(png), 0o664, 1023, 1023
+        tar.addfile(file, io.BytesIO(png))
+PY
+  wait_for "the phone's storage" 60 adb shell mkdir -p "'/sdcard/$chats'"
+  adb push "$out/many.tar" /data/local/tmp/many.tar | tail -1
+  rm "$out/many.tar"
+  adb shell "cd '/data/media/0/$chats' && tar -xf /data/local/tmp/many.tar && rm /data/local/tmp/many.tar && restorecon -R ."
+  start=$SECONDS
+  rescan
+  wait_for "the phone to list them" 1200 all_listed "$count"
+  echo "Listed by the phone after $((SECONDS - start)) s"
+
+  start=$SECONDS
+  open_app
+  most=0
+  next=0
+  while ! has_said '^ended '; do
+    same_app "with $count images"
+    [ $((SECONDS - start)) -lt 3000 ] || fail "The scan did not end in time."
+    used="$(adb shell dumpsys meminfo "$app" | grep -oE 'TOTAL PSS: +[0-9]+' | grep -oE '[0-9]+' || echo 0)"
+    [ "$used" -le "$most" ] || most="$used"
+    if [ "$SECONDS" -ge "$next" ]; then
+      echo "$((SECONDS - start)) s: $(tail -1 "$log"), $((used / 1024)) MB"
+      next=$((SECONDS + 60))
+    fi
+    sleep 5
+  done
+  echo "The scan took $((SECONDS - start)) s and at most $((most / 1024)) MB"
+  tail -2 "$log"
+  has_said "^done $count of $count" || fail "Not every image was counted."
+  has_said '^ended done' || fail "The scan did not finish."
+  [ "$(db 'SELECT count(*) FROM images WHERE finished = 1')" = "$count" ] || fail "Some images were left out."
+  no_crash many
+  echo "Good: $count images."
+  exit 0
+fi
+
+echo "== No images at all"
+open_app
+wait_for "the scan to end" 60 has_said '^ended done, 0 on the shelves, 0 in the bin'
+has_said '^done 0 of 0' || fail "It should have found nothing."
+no_crash empty
+
+total="$(($(wc -l <testdata/labels.csv) - 1))"
+# Shortly after starting, the phone's storage still refuses new files.
+wait_for "copying the images" 120 copy_gallery
+rescan
+wait_for "the phone to list them" 180 all_listed "$total"
+
+echo "== Turning the phone, $total images"
+tap
+wait_for "the first images" 120 has_read 8
+adb shell settings put system accelerometer_rotation 0
+for turn in 1 0 3 0; do
+  before="$(done_now)"
+  adb shell settings put system user_rotation "$turn"
+  wait_for "the scan to go on" 60 has_read $((before + 1))
+  same_app "turning"
+done
+no_crash turning
+
+echo "== A phone call"
+adb emu gsm call 5550100 >/dev/null
+is_call() { adb shell dumpsys telephony.registry | grep -q "mCallState=$1"; }
+wait_for "the phone to ring" 30 is_call 1
+sleep 2
+adb shell input keyevent KEYCODE_CALL
+wait_for "the call to start" 30 is_call 2
+before="$(done_now)"
+sleep 8
+echo "During the call it went from $before to $(done_now)"
+adb emu gsm cancel 5550100 >/dev/null
+wait_for "the call to end" 30 is_call 0
+same_app "a call"
+adb shell am start -W -n "$app/.MainActivity" >/dev/null
+wait_for "the scan to go on" 60 has_read $((before + 1))
+same_app "after a call"
+no_crash call
+
+# goes_on <done before>: the app was closed and opens again.
+goes_on() {
+  open_app
+  # Two groups of eight may have been on their way when it closed.
+  wait_for "the scan to go on where it was" 120 has_read $(($1 - 16))
+  echo "It had read $1, and went on from $(grep -aE '^(copies|reading) ' "$log" | head -1)"
+  first="$(grep -aE '^(copies|reading) ' "$log" | head -1 | cut -d' ' -f2)"
+  [ "$first" -ge $(($1 - 16)) ] || fail "It started again from the beginning."
+}
+
+echo "== Little memory"
+adb shell am send-trim-memory "$app" RUNNING_CRITICAL || true
+sleep 2
+same_app "asked to use less memory"
+adb shell settings put global always_finish_activities 1
+adb shell input keyevent KEYCODE_HOME
+sleep 5
+no_crash screen-closed
+adb shell settings put global always_finish_activities 0
+before="$(done_now)"
+adb shell am kill "$app"
+wait_for "the phone to close the app" 30 is_closed
+goes_on "$before"
+no_crash memory
+
+echo "== The permission is taken away"
+wait_for "a few more images" 60 has_read $(($(done_now) + 8))
+before="$(done_now)"
+forbid
+wait_for "the phone to close the app" 30 is_closed
+no_crash revoked
+open_app
+wait_for "the scan to end" 60 has_said '^ended failed'
+grep -a '^ended' "$log"
+if grep -aq 'ended failed, 0 on' "$log"; then fail "What was found is gone."; fi
+same_app "without permission"
+no_crash forbidden
+allow
+adb shell am force-stop "$app"
+goes_on "$before"
+
+echo "== Full storage"
+# As the app, because the system keeps some room for itself.
+fill() {
+  adb shell "su $owner sh -c '
+    cd $data/files
+    free=\$(df -k . | tail -1 | tr -s \" \" | cut -d\" \" -f4)
+    [ \$free -lt 1000 ] || fallocate -l \$((free * 1024 - 500000)) fill-\$RANDOM\$RANDOM
+    for size in 65536 4096 512; do dd if=/dev/zero bs=\$size of=fill-\$RANDOM\$RANDOM; done
+  ' >/dev/null 2>&1" || true
+}
+full_and_ended() {
+  has_said "$1" && return 0
+  # The system may have made some room meanwhile.
+  fill
+  false
+}
+fill
+adb shell df "$data"
+wait_for "the scan to end" 120 full_and_ended '^ended failed'
+grep -a '^ended' "$log"
+adb logcat -d -s flutter | grep -aiE "exception|no space|full" | tail -3 | cut -c1-250 || true
+same_app "a full phone"
+for _ in 1 2 3 4; do
+  tap
+  fill
+  wait_for "the scan to end again" 60 full_and_ended '^ended failed'
+  same_app "a full phone"
+done
+adb shell am force-stop "$app"
+open_app
+wait_for "a new start to end" 60 full_and_ended '^ended failed'
+if grep -aq 'ended failed, 0 on' "$log"; then fail "What was found cannot be seen."; fi
+adb exec-out screencap -p >"$out/full.png"
+no_crash full
+
+echo "== There is room again"
+adb shell "rm -f $data/files/fill-*"
+tap
+wait_for "the scan to end" 1500 has_said '^ended '
+same_app "until the end"
+tail -2 "$log"
+has_said "^done $total of $total" || fail "The scan did not finish."
+left="$(db 'SELECT count(*) FROM images WHERE finished = 0')"
+[ "$left" = 0 ] || fail "$left images were left out."
+no_crash end
+echo "Good: every hard case, and all $total images were read."

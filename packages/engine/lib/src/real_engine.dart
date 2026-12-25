@@ -236,9 +236,11 @@ class RealEngine implements EngineApi {
       );
       return;
     }
-    // Images may have come back from the bin in another app.
-    await _bin.settle();
-    yield* scan.run(await _store(), fresh: fresh);
+    yield* scan.run(() async {
+      // Images may have come back from the bin in another app.
+      await _bin.settle();
+      return _store();
+    }, fresh: fresh);
   }
 
   static bool _canRead(PhotoAccess access) =>
@@ -273,9 +275,11 @@ class RealEngine implements EngineApi {
       );
       return;
     }
-    // Videos may have come back from the bin in another app.
-    await _bin.settle();
-    yield* scan.run(() async => (await _store()).videos);
+    yield* scan.run(() async {
+      // Videos may have come back from the bin in another app.
+      await _bin.settle();
+      return (await _store()).videos;
+    });
   }
 
   Future<List<Finding>> _videoFindings() async =>
