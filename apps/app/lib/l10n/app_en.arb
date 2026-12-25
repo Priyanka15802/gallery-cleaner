@@ -204,7 +204,7 @@
   },
   "cancel": "Cancel",
   "moveCancelled": "Nothing was moved.",
-  "someFailed": "{count, plural, =1{1 image could not be moved.} other{{number} images could not be moved.}}",
+  "someFailed": "{count, plural, =1{The phone did not confirm that 1 image was moved. If it was, it is in the bin.} other{The phone did not confirm that {number} images were moved. Any that were are in the bin.}}",
   "@someFailed": {
     "placeholders": {
       "count": {
@@ -257,6 +257,7 @@
       }
     }
   },
+  "binUnconfirmed": "Some of these may be from a move that the phone did not confirm.",
   "binEmptyNote": "Emptying the bin deletes these images for good. They cannot be brought back.",
   "binHintPick": "To bring back only some, tap them.",
   "binFailed": "That did not work. Your images are where they were.",
@@ -531,7 +532,7 @@
       }
     }
   },
-  "videosNotMoved": "{count, plural, =1{1 video could not be moved.} other{{number} videos could not be moved.}}",
+  "videosNotMoved": "{count, plural, =1{The phone did not confirm that 1 video was moved. If it was, it is in the bin.} other{The phone did not confirm that {number} videos were moved. Any that were are in the bin.}}",
   "@videosNotMoved": {
     "description": "Videos the phone did not move to the bin.",
     "placeholders": {

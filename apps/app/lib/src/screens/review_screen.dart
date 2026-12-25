@@ -32,10 +32,15 @@ class ReviewScreen extends StatefulWidget {
 
 class _ReviewScreenState extends State<ReviewScreen> {
   late final ReviewController _review = switch (widget.shelf) {
-    final Shelf shelf => ReviewController(AppScope.of(context).engine, shelf),
+    final Shelf shelf => ReviewController(
+      AppScope.of(context).engine,
+      shelf,
+      binLog: AppScope.of(context).binLog,
+    ),
     null => ReviewController.videos(
       AppScope.of(context).engine,
       AppScope.of(context).engine as VideoApi,
+      binLog: AppScope.of(context).binLog,
     ),
   };
 
@@ -108,6 +113,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
     if (yes != true || !mounted) return;
     setState(() => _moving = true);
+    await scope.binLog.asking(ids, videos: videos);
     final BinResult result;
     try {
       result = await scope.engine.moveToBin(ids);
@@ -117,7 +123,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
       return;
     }
     // First of all, so that they can be brought back whatever happens next.
-    await scope.binLog.moved(result.changedIds, videos: videos);
+    // Without a no from the person, a failed one may still move: the phone's
+    // question can stay open after we stopped hearing from it.
+    final open = result.failedIds.toSet();
+    await scope.binLog.answered(
+      moved: result.changedIds,
+      notMoved: result.cancelledByPerson
+          ? ids.where((id) => !open.contains(id))
+          : const <String>[],
+    );
     if (!mounted) return;
     if (result.changedIds.isEmpty) {
       final failed = result.failedIds.length;

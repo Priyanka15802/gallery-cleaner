@@ -43,7 +43,10 @@ class _BinPanelState extends State<BinPanel> {
   BinState? _bin;
   List<String> _ids = const <String>[];
 
-  /// How many of [_ids] are videos.
+  /// The phone never said whether it moved these.
+  List<String> _unconfirmed = const <String>[];
+
+  /// How many of those in the bin are videos.
   int _videos = 0;
   final Set<String> _picked = <String>{};
   bool _emptying = false;
@@ -73,16 +76,22 @@ class _BinPanelState extends State<BinPanel> {
     final scope = AppScope.of(context);
     try {
       final bin = await scope.engine.binState();
-      if (bin.count == 0) await scope.binLog.clear();
+      if (bin.count == 0) await scope.binLog.binIsEmpty();
       final ids = await scope.binLog.ids();
+      final unconfirmed = await scope.binLog.unconfirmed();
       final videos = await scope.binLog.videoIds();
       if (!mounted) return;
       setState(() {
         _failed = false;
         _bin = bin;
         _ids = ids;
-        _videos = videos.length;
-        _picked.retainAll(ids.toSet());
+        _unconfirmed = unconfirmed;
+        // Those the phone did not confirm count only if they seem to be there.
+        _videos = <String>[
+          ...ids,
+          if (bin.count > ids.length) ...unconfirmed,
+        ].where(videos.contains).length;
+        _picked.retainAll(<String>{...ids, ...unconfirmed});
       });
     } on Exception {
       if (mounted) setState(() => _failed = true);
@@ -95,7 +104,7 @@ class _BinPanelState extends State<BinPanel> {
     setState(() => _emptying = true);
     try {
       final result = await scope.engine.emptyBin();
-      await scope.binLog.left(result.changedIds);
+      await scope.binLog.deleted(result.changedIds);
       if (result.changedIds.isNotEmpty) {
         _freedBytes = (_freedBytes ?? 0) + result.bytes;
         KitTouch.done();
@@ -115,9 +124,13 @@ class _BinPanelState extends State<BinPanel> {
     setState(() => _restoring = true);
     try {
       final result = await scope.engine.restoreFromBin(ids);
-      await scope.binLog.left(result.changedIds);
+      await scope.binLog.restored(result.changedIds);
       final back = result.changedIds.length;
-      final failed = result.failedIds.length;
+      // An unconfirmed one was perhaps never in the bin. That is no failure,
+      // unless nothing came back at all.
+      final maybe = _unconfirmed.toSet();
+      final known = result.failedIds.where((id) => !maybe.contains(id)).length;
+      final failed = back == 0 ? result.failedIds.length : known;
       if (!result.cancelledByPerson) {
         back > 0 ? KitTouch.done() : KitTouch.failed();
         _say(
@@ -159,11 +172,17 @@ class _BinPanelState extends State<BinPanel> {
     final text = AppText.of(context);
     final bin = _bin;
     final full = bin != null && bin.count > 0;
+    final all = <String>[..._ids, ..._unconfirmed];
     final canRestore =
-        widget.offerRestore && full && bin.canRestoreInApp && _ids.isNotEmpty;
+        widget.offerRestore && full && bin.canRestoreInApp && all.isNotEmpty;
     // Images brought back or deleted in another app are still on our list.
     // Then the pictures could be wrong, so only the count is shown.
-    final showImages = canRestore && _ids.length == bin.count;
+    final images = canRestore
+        ? <List<String>>[_ids, all].firstWhere(
+            (list) => list.length == bin.count,
+            orElse: () => const <String>[],
+          )
+        : const <String>[];
     final actions = <Widget>[
       if (canRestore)
         KitButton(
@@ -177,7 +196,7 @@ class _BinPanelState extends State<BinPanel> {
           busy: _restoring,
           onPressed: _emptying
               ? null
-              : () => _restore(_picked.isEmpty ? _ids : _picked.toList()),
+              : () => _restore(_picked.isEmpty ? all : _picked.toList()),
         ),
       if (full && bin.canEmptyInApp) ...<Widget>[
         // Before the button, because nobody can take this step back.
@@ -213,7 +232,7 @@ class _BinPanelState extends State<BinPanel> {
                 // because there can be thousands of those.
                 if (_buttonsScroll(context))
                   SliverToBoxAdapter(child: _Actions(actions)),
-                if (showImages) ...<Widget>[
+                if (images.isNotEmpty) ...<Widget>[
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
                       KitSpace.screen,
@@ -241,16 +260,16 @@ class _BinPanelState extends State<BinPanel> {
                             mainAxisSpacing: KitSpace.xs,
                             crossAxisSpacing: KitSpace.xs,
                           ),
-                      itemCount: _ids.length,
+                      itemCount: images.length,
                       itemBuilder: (context, i) => ImageTile(
-                        key: ValueKey<String>(_ids[i]),
-                        image: Thumbnail(_ids[i]),
-                        ticked: _picked.contains(_ids[i]),
+                        key: ValueKey<String>(images[i]),
+                        image: Thumbnail(images[i]),
+                        ticked: _picked.contains(images[i]),
                         semanticLabel: text.binImage(
                           text.number(i + 1),
-                          text.number(_ids.length),
+                          text.number(images.length),
                         ),
-                        onTap: _busy ? () {} : () => _toggle(_ids[i]),
+                        onTap: _busy ? () {} : () => _toggle(images[i]),
                       ),
                     ),
                   ),
@@ -319,6 +338,10 @@ class _BinPanelState extends State<BinPanel> {
                     style: KitType.body,
                   ),
                 if (full) Text(_holds(text, bin), style: KitType.body),
+                // Said before anyone empties the bin: these can be images that
+                // the person believes are still in the gallery.
+                if (full && _unconfirmed.isNotEmpty && bin.count > _ids.length)
+                  Text(text.binUnconfirmed, style: KitType.body),
               ],
             ),
           ),
