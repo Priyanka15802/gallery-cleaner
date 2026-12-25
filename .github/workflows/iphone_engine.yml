@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
       only_people:
-        description: Only the real photos of people, about 20 minutes
+        description: Only the real photos of people, about 20 minutes, or an hour on an Intel Mac
         type: boolean
         default: false
       mac:
@@ -86,7 +86,7 @@ jobs:
   # Real photos of people with a greeting on them. None may be ticked.
   people:
     runs-on: ${{ inputs.mac || 'macos-26' }}
-    timeout-minutes: 90
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2

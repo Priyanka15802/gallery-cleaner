@@ -128,11 +128,9 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
   }
 
   static Future<String> _iphoneLooks(String id) async {
-    final photos = IphoneApi();
-    final first = await photos.read(id, 1600, 256);
-    final second = await photos.findPeople(id, 2400);
-    return '${first?.faces.length} faces, then ${second?.faces.length} faces '
-        'and ${second?.bodies.length} bodies';
+    // Only the second one, because reading takes long in the simulator.
+    final people = await IphoneApi().findPeople(id, 2400);
+    return '${people?.faces.length} faces, ${people?.bodies.length} bodies';
   }
 
   @override

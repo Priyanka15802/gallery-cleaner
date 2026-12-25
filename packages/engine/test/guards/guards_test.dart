@@ -257,6 +257,23 @@ void main() {
       }
     });
 
+    test('somebody without a face counts from a quarter on', () async {
+      for (final (person, shows) in <(double, bool)>[
+        (0.1, false),
+        (0.25, true),
+        (0.9, true),
+      ]) {
+        final look = await SafetyReader(_Phone('', person: person))
+            .lookCloser('content://1');
+        expect(look!.showsPerson, shows, reason: '$person');
+      }
+    });
+
+    test('a second look that fails is not "nobody there"', () async {
+      final reader = SafetyReader(_Phone('damaged'));
+      expect(await reader.lookCloser('content://1'), isNull);
+    });
+
     test('an image that cannot be looked at gives nothing', () async {
       expect(await SafetyReader(_Phone('damaged')).read('content://1'), isNull);
     });
@@ -271,9 +288,21 @@ void main() {
 }
 
 class _Phone extends SafetyApi {
-  _Phone(this.error);
+  _Phone(this.error, {this.person});
 
   final String error;
+
+  /// Null when the second look fails too.
+  final double? person;
+
+  @override
+  Future<PeopleRow?> findPeople(
+    String uri,
+    int side,
+    double smallestFace,
+  ) async => person == null
+      ? throw PlatformException(code: error)
+      : PeopleRow(faces: <FaceBox>[], person: person!);
 
   @override
   Future<SafetyRow?> inspect(

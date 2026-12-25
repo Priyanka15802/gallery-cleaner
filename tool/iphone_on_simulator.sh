@@ -95,7 +95,7 @@ good=1
 ui testAllowingAllPhotos
 if [ "${ONLY_PEOPLE:-}" = 1 ]; then
   find out/people -name '*.jpg' -print0 | sort -z | xargs -0 xcrun simctl addmedia "$phone"
-  run people 2400
+  run people 5400
   python3 tool/people_photos.py score out/people "$out/people.txt"
   exit
 fi

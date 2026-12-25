@@ -80,5 +80,11 @@ done
 {
   echo "EMULATOR, not a phone. $(nproc) processors of $(lscpu | sed -n 's/^Model name: *//p')"
   sed -n 's/.*SPEED_RUN //p' "$log"
+  # What the second look for people did.
+  adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT 'Ticked: ' || sum(ticked)
+    || ', looked at twice: ' || sum(safety LIKE '%\\\"twice\\\":true%')
+    || ', held back because of people: ' || sum(safety LIKE '%\\\"twice\\\":true%'
+      AND (safety LIKE '%\\\"person\\\":true%' OR safety NOT LIKE '%\\\"faces\\\":[]%'))
+    FROM images\"" | tr -d '\r'
 } | tee "$out/numbers.txt"
 [ -z "${GITHUB_STEP_SUMMARY:-}" ] || { echo '```'; cat "$out/numbers.txt"; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
