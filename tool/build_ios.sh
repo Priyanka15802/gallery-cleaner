@@ -17,12 +17,21 @@ for app in app engine_lab; do
 done
 
 # The tests in apps/app/ios/RunnerTests, such as buying Pro in Apple's local test shop.
+# That shop does not open in the simulators of iOS 26.3 to 26.5 (SKInternalErrorDomain 3,
+# github.com/flutter/flutter/issues/184678), so an older one goes first when there is one.
 phone="$(xcrun simctl list devices available --json | python3 -c '
 import json, re, sys
-phones = [([int(n) for n in re.findall(r"\d+", runtime)], phone["name"], phone["udid"])
-          for runtime, found in json.load(sys.stdin)["devices"].items() if "iOS" in runtime
-          for phone in found if phone["name"].startswith("iPhone")]
-print(max(phones)[2] if phones else "")')"
+phones = []
+for runtime, found in json.load(sys.stdin)["devices"].items():
+    version = [int(n) for n in re.findall(r"\d+", runtime.split("iOS-")[-1])]
+    for phone in found:
+        if "iOS-" in runtime and phone["name"].startswith("iPhone"):
+            broken = [26, 3] <= version[:2] <= [26, 5]
+            phones.append((not broken, version, phone["name"], phone["udid"]))
+if phones:
+    _, version, name, udid = max(phones)
+    print(name, "with iOS", ".".join(map(str, version)), file=sys.stderr)
+    print(udid)')"
 [ -n "$phone" ] || { echo "::error::This Mac has no iPhone simulator."; exit 1; }
 mkdir -p build
 log="$PWD/build/ios_tests.txt"
