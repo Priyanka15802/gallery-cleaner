@@ -8,7 +8,7 @@ Do not ask for pictures from their gallery. Keep the answers outside the reposit
 
 ## English
 
-Thank you for trying Shuddhify! 🙏 Please reply with the number and your answer, like this:
+Thank you for trying Tidymento! 🙏 Please reply with the number and your answer, like this:
 *1 yes, 2 no, 3 no, 4 4, 5 5, 6 yes, 7 Hindi, 8 maybe*
 
 1. Did the app finish looking through your photos? (yes / no)
@@ -26,7 +26,7 @@ Optional: your phone's name and Android version, if you know them.
 
 ## Hindi
 
-शुद्धिफ़ाई चलाकर देखने के लिए धन्यवाद! 🙏 कृपया सवाल का नंबर और अपना जवाब भेजिए, ऐसे:
+टाइडीमेंटो चलाकर देखने के लिए धन्यवाद! 🙏 कृपया सवाल का नंबर और अपना जवाब भेजिए, ऐसे:
 *1 हाँ, 2 नहीं, 3 नहीं, 4 4, 5 5, 6 हाँ, 7 हिंदी, 8 शायद*
 
 1. क्या ऐप ने आपकी सारी फ़ोटो देख लीं, यानी खोज पूरी हुई? (हाँ / नहीं)

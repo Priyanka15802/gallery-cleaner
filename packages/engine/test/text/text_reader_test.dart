@@ -9,7 +9,11 @@ class _Phone extends TextApi {
   final List<TextLine>? Function() answer;
 
   @override
-  Future<List<TextLine>?> readText(String uri, int maxPixels) async => answer();
+  Future<List<TextLine>?> readText(
+    String uri,
+    int maxPixels,
+    int reader,
+  ) async => answer();
 }
 
 TextLine _line(String text) =>
