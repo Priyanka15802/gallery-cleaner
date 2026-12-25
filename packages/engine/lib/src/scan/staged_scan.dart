@@ -50,6 +50,9 @@ final class StagedScan {
   /// Saved together. Closing the app loses at most this many images' work.
   static const int batchSize = 8;
 
+  /// Saved earlier than that on a slow phone, so that the shelves keep growing.
+  static const Duration _longestWait = Duration(seconds: 2);
+
   /// Images that are open at the same time.
   static const int _lanes = 2;
 
@@ -173,6 +176,8 @@ final class StagedScan {
     final known = <String>{};
     var next = 0;
     var announced = 0;
+    // Null before the first save. The first image is shown at once.
+    Stopwatch? sinceSave;
 
     void start(String id) {
       late final Future<void> one;
@@ -213,8 +218,12 @@ final class StagedScan {
         if (open.isNotEmpty) await Future.any(open);
         // Closing the app would also lose the images that are open now.
         final isFull = ready.length + open.length >= batchSize;
-        if (open.isNotEmpty && !isFull) continue;
+        final isLate = sinceSave == null || sinceSave.elapsed > _longestWait;
+        if (open.isNotEmpty && !isFull && !(isLate && ready.isNotEmpty)) {
+          continue;
+        }
         await save(isLast: _stopped);
+        sinceSave = Stopwatch()..start();
         yield ids.length - next + open.length + ready.length - known.length;
         if (open.isEmpty && (_stopped || next == ids.length)) break;
       }

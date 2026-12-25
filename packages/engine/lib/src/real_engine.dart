@@ -138,6 +138,36 @@ class RealEngine implements EngineApi {
   /// `docs/BENCH.md`. Not part of the contract.
   Map<String, ({int count, Duration time})> get scanTimes => _times.byLabel;
 
+  /// Reads the same chat images with one, two and three readers at once, to see
+  /// for the lab app what this phone gains. Gives the milliseconds per image.
+  /// Android only. Not part of the contract.
+  Future<Map<int, double>> compareReaders({int images = 40}) async {
+    final ids = await chatImageIds(images);
+    final result = <int, double>{};
+    if (ids.isEmpty) return result;
+    for (final readers in const <int>[1, 2, 3]) {
+      // Loads the models, which must not count.
+      await Future.wait(<Future<void>>[
+        for (var reader = 0; reader < readers; reader++)
+          _text.read(_PhoneImages._address(ids.first), reader: reader),
+      ]);
+      var next = 0;
+      Future<void> read(int reader) async {
+        while (next < ids.length) {
+          final address = _PhoneImages._address(ids[next++]);
+          await _text.read(address, reader: reader);
+        }
+      }
+
+      final clock = Stopwatch()..start();
+      await Future.wait(<Future<void>>[
+        for (var reader = 0; reader < readers; reader++) read(reader),
+      ]);
+      result[readers] = clock.elapsedMicroseconds / 1000 / ids.length;
+    }
+    return result;
+  }
+
   /// How many images came from each place, for the lab app. Adds up as it reads.
   /// Not part of the contract.
   Stream<Map<MediaSource, int>> countBySource() async* {

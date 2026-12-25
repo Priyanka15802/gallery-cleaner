@@ -6,7 +6,7 @@ on:
 
 concurrency:
   group: trial-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -14,7 +14,11 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        times: [1, 12]
     env:
       MINUTES: ${{ inputs.minutes || '3' }}
     steps:
@@ -52,11 +56,11 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          script: bash tool/trial.sh
+          script: bash tool/speed_on_emulator.sh apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk ${{ matrix.times }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: trial
-          path: out/trial
+          name: speed-${{ matrix.times }}
+          path: out/speed
           if-no-files-found: ignore
 

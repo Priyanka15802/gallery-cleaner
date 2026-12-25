@@ -20,7 +20,8 @@ class SpeedPage extends StatefulWidget {
   final RealEngine engine;
 
   /// Begins without a tap and prints the result to the system log, for
-  /// `tool/speed_on_emulator.sh`.
+  /// `tool/speed_on_emulator.sh`. Nothing moves on the screen then: an emulator
+  /// draws with the processor, and that would nearly double the time.
   final bool startNow;
 
   /// The script leaves this file when it wants a run.
@@ -92,7 +93,9 @@ class _SpeedPageState extends State<SpeedPage> {
       final bytes = await _memoryInUse();
       if (bytes != null) report.sawMemory(bytes);
     });
-    SchedulerBinding.instance.addTimingsCallback(sawFrames);
+    if (!widget.startNow) {
+      SchedulerBinding.instance.addTimingsCallback(sawFrames);
+    }
     try {
       final clock = Stopwatch()..start();
       await for (final progress in widget.engine.scan(fresh: true)) {
@@ -112,6 +115,9 @@ class _SpeedPageState extends State<SpeedPage> {
       listener.dispose();
     }
     report.parts = widget.engine.scanTimes;
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      report.readers = await widget.engine.compareReaders();
+    }
     // Afterwards, because counting before would make the scan's own list quick.
     report.counts = await widget.engine.countBySource().last;
   }
@@ -135,10 +141,16 @@ class _SpeedPageState extends State<SpeedPage> {
             const SizedBox(height: 16),
             if (_isRunning) ...[
               // Something that moves, so that a late frame would be seen.
-              const Center(child: CircularProgressIndicator()),
+              if (!widget.startNow)
+                const Center(child: CircularProgressIndicator()),
               const SizedBox(height: 16),
               if (last != null)
-                Text('${describe(last.progress)}, ${describeLong(last.at)}'),
+                Text(
+                  last.progress.stage == ScanStage.done ||
+                          last.progress.stage == ScanStage.cancelled
+                      ? 'One last comparison'
+                      : '${describe(last.progress)}, ${describeLong(last.at)}',
+                ),
               FilledButton(
                 onPressed: widget.engine.cancelScan,
                 child: const Text('Stop'),

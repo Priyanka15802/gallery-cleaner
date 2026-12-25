@@ -22,6 +22,9 @@ final class SpeedReport {
   Map<String, ({int count, Duration time})> parts =
       const <String, ({int count, Duration time})>{};
 
+  /// Milliseconds per image with one, two and three readers.
+  Map<int, double> readers = const <int, double>{};
+
   int memorySamples = 0;
   int mostMemory = 0;
   int frames = 0;
@@ -102,10 +105,14 @@ final class SpeedReport {
         memorySamples == 0
             ? 'Most memory: not known'
             : 'Most memory: ${describeSize(mostMemory)} (target 300 MB)',
-        'Screen: $frames frames, $lateFrames late, slowest '
-            '${slowestFrame.inMilliseconds} ms',
+        if (frames > 0)
+          'Screen: $frames frames, $lateFrames late, slowest '
+              '${slowestFrame.inMilliseconds} ms',
         if (timesLeft > 0)
           'NOT VALID: the app was left $timesLeft times during the run',
+        for (final MapEntry(key: count, value: time) in readers.entries)
+          'Reading words with $count at once: ${time.toStringAsFixed(0)} ms '
+              'per image',
         'Time spent, several images at once:',
         for (final MapEntry(key: name, value: part) in parts.entries)
           '  $name: ${part.count} times, '

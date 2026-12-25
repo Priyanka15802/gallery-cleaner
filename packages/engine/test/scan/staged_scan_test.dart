@@ -111,6 +111,18 @@ void main() {
     expect(phone.opened, isEmpty);
   });
 
+  test('the first image is on its shelf before the second is done', () async {
+    final phone = greetings(20);
+    final slow = Completer<void>();
+    phone.beforeOpening = (id) => id == 20 ? Future.value() : slow.future;
+    final engine = phone.engine();
+    final first = await engine.scan().firstWhere((p) {
+      if (p.foundCount > 0 && !slow.isCompleted) slow.complete();
+      return p.foundCount > 0;
+    });
+    expect(first.foundCount, 1);
+  });
+
   test('WhatsApp first, the newest first', () async {
     final phone = phoneWith({
       1: FakeImage(folder: 'Pictures/', addedAt: DateTime(2026, 12, 9)),
@@ -150,7 +162,7 @@ void main() {
     expect(again.length, lessThanOrEqualTo(StagedScan.batchSize));
     expect({...openedBefore, ...phone.opened}, hasLength(100));
     final reading = progress.firstWhere((p) => p.stage == ScanStage.reading);
-    expect(reading.done, greaterThanOrEqualTo(40));
+    expect(reading.done, greaterThan(40 - StagedScan.batchSize));
     expect(progress.last.stage, ScanStage.done);
     expect(progress.last.foundCount, 100);
   });
