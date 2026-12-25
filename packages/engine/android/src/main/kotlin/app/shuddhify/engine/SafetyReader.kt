@@ -118,6 +118,7 @@ internal class SafetyReader(
             previewHeight = preview.height
             pixels = ByteBuffer.allocate(previewWidth * previewHeight * 4)
             preview.copyPixelsToBuffer(pixels)
+            if (preview !== bitmap) preview.recycle()
         } finally {
             // About four megabytes. A phone with little memory needs them back at once.
             bitmap.recycle()
@@ -233,21 +234,21 @@ internal class SafetyReader(
     ): Bitmap {
         var small = bitmap
         while (max(small.width, small.height) >= side * 2 && minOf(small.width, small.height) >= 2) {
-            small = Bitmap.createScaledBitmap(small, small.width / 2, small.height / 2, true)
+            small = scaled(small, small.width / 2, small.height / 2, bitmap)
         }
         val scale = side.toDouble() / max(small.width, small.height)
         if (scale >= 1) return small
-        return Bitmap.createScaledBitmap(
+        return scaled(
             small,
             (small.width * scale).roundToInt().coerceAtLeast(1),
             (small.height * scale).roundToInt().coerceAtLeast(1),
-            true,
+            bitmap,
         )
     }
 
     private companion object {
-        /** The side of the picture that the accurate search for faces gets. */
-        const val SQUARE = 1024
+        /** The side of the picture that the accurate search for faces gets. Its memory grows with it. */
+        const val SQUARE = 768
 
         /** How much of the longer side each of the four parts shows. */
         const val PART = 0.6

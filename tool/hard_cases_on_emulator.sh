@@ -91,7 +91,7 @@ rescan() { adb shell content call --uri content://media --method scan_volume --a
 copy_gallery() { adb push testdata/gallery/. /sdcard/ >"$out/push.txt" 2>&1; }
 
 adb install -r "$apk" >/dev/null
-adb root >/dev/null && sleep 3 && adb wait-for-device
+bash tool/adb_root.sh
 adb logcat -G 16M
 adb logcat -c
 last_run=""

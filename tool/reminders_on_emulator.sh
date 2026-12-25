@@ -59,7 +59,7 @@ notices() { adb shell dumpsys notification --noredact | grep -c "NotificationRec
 has_notice() { [ "$(notices)" -ge 1 ]; }
 is_running() { ! is_closed; }
 
-adb root >/dev/null && sleep 3 && adb wait-for-device
+bash tool/adb_root.sh
 adb shell settings put global auto_time 0
 adb shell date 122609002026.00
 adb install -r "$apk"
