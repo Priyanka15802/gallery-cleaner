@@ -51,7 +51,7 @@ db() { adb shell "sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'
 # How many images are read. Empty while the app is just writing.
 count() { db 'SELECT count(*) FROM images WHERE finished = 1' || true; }
 has_read() { [ "$(count)" -ge "$1" ] 2>/dev/null; }
-is_planned() { adb shell dumpsys jobscheduler "$app" | grep -q "JOB #u.*FinishSearchService"; }
+is_planned() { adb shell dumpsys jobscheduler "$app" | grep "JOB #u.*FinishSearchService" >/dev/null; }
 is_not_planned() { ! is_planned; }
 charge() {
   adb shell "dumpsys battery set ac 1; dumpsys battery set level 100"
@@ -94,7 +94,7 @@ prepare() {
   adb shell "mkdir -p $data/files; echo yes > $data/files/hard-run.txt; chown -R $owner:$owner $data/files; restorecon -R $data/files"
   allow
 }
-is_searching() { adb shell dumpsys activity services "$app" | grep -q "ServiceRecord.*FinishSearchService"; }
+is_searching() { adb shell dumpsys activity services "$app" | grep "ServiceRecord.*FinishSearchService" >/dev/null; }
 # Nobody searches for a minute. Android may still start the app's process for
 # something else, so the log says for what.
 stays_closed() {
@@ -181,7 +181,7 @@ no_crash opened
 
 echo "== The person opens another app"
 adb shell input keyevent KEYCODE_HOME
-now="$(grep -aE '^reading ' "$log" | tail -1 | cut -d' ' -f2)"
+now="$(count)"
 wait_for "the app's own search to go on" 120 has_read $((${now:-$first} + 40))
 unplug
 sleep 5
