@@ -9,7 +9,7 @@ It is made for Indian and desi families, at home and around the world. It knows 
 HOW IT WORKS
 • Let the app see your photos. You can also share only some of them.
 • It looks through them on your iPhone. It reads the words on an image and finds copies of the same image.
-• Open a shelf. Tap an image to tick or untick it. Hold it to see it larger and to read why it is there.
+• Open a shelf, even while the app is still looking. Tap an image to tick or untick it. Hold it to see it larger, to read why it is there, or to always keep it.
 • Move the ticked images to the bin. Your iPhone asks you once more.
 • To bring them back, open Recently Deleted in the Photos app. The app shows you the steps. The images still take up space until you delete them there.
 
@@ -32,7 +32,7 @@ PRIVATE
 • No account and no trackers.
 
 FREE AND PRO
-Everyone can open every shelf and see everything in it. Clearing good morning and good night cards, exact copies and "Take a look" is free. With Pro you can also clear festivals, birthdays and anniversaries, quotes and shayari, devotional images, and your videos. It is one payment, not a subscription.
+Everyone can open every shelf and see everything in it. Clearing good morning and good night cards, exact copies and "Take a look" is free. With Pro you can also clear festivals, birthdays and anniversaries, quotes and shayari, devotional images, and your videos. Pro also adds festival reminders: one quiet notice after a festival, two a month at most. It is one payment, not a subscription.
 
 GOOD TO KNOW
 • The app sees images from a chat only if they were saved to Photos. The copy inside the chat stays, with the space it uses.

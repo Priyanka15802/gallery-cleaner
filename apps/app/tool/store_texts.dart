@@ -12,13 +12,14 @@ const Map<String, String> storeLanguages = <String, String>{
   'hi': 'hindi',
 };
 
-/// The screenshots, in the order in which a store shows them. What other
-/// cleaners do not show comes first: the reasons, and what is set aside.
+/// The screenshots, in the order in which a store shows them. The first two say
+/// what the app does. Then comes what other cleaners do not show: the reasons,
+/// and what is set aside.
 const List<String> storeScreens = <String>[
   'shelves',
+  'review',
   'why',
   'safe',
-  'review',
   'confirm',
   'private',
 ];
