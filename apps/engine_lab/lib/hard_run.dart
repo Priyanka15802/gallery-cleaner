@@ -6,9 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// Scans as soon as the app opens, and once more for each tap on the screen.
 /// `tool/hard_cases_on_emulator.sh` makes life hard for it meanwhile, and
-/// follows the system log.
+/// follows the system log. `tool/iphone_hard_cases.sh` does so in the iPhone
+/// simulator, and follows a file.
 class HardRunPage extends StatefulWidget {
-  const HardRunPage({super.key});
+  const HardRunPage({this.out, super.key});
+
+  /// A folder on the computer, in the iPhone simulator only.
+  final String? out;
 
   /// True when the script has left its mark on the phone.
   static bool get isWanted =>
@@ -24,6 +28,9 @@ class _HardRunPageState extends State<HardRunPage> {
   String _status = 'Starting';
   bool _isRunning = false;
 
+  /// Changes only when the app was closed and opened again.
+  final int _openSince = DateTime.now().millisecondsSinceEpoch;
+
   @override
   void initState() {
     super.initState();
@@ -34,6 +41,10 @@ class _HardRunPageState extends State<HardRunPage> {
     // The script reads this from the system log.
     // ignore: avoid_print
     print('HARD_RUN $text');
+    if (widget.out != null) {
+      File('${widget.out}/hard.txt')
+          .writeAsStringSync('$text\n', mode: FileMode.append);
+    }
     if (mounted) setState(() => _status = text);
   }
 
@@ -72,7 +83,12 @@ class _HardRunPageState extends State<HardRunPage> {
     body: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _run,
-      child: Center(child: Text(_status)),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[Text('Open since $_openSince'), Text(_status)],
+        ),
+      ),
     ),
   );
 }

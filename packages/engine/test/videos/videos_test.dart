@@ -1,6 +1,5 @@
 import 'package:contracts/contracts.dart';
 import 'package:engine/src/real_engine.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -158,6 +157,20 @@ void main() {
     expect(await ids(engine), ['1']);
   });
 
+  test('is not ticked again once it was brought back', () async {
+    final phone = phoneWith({
+      for (var id = 1; id <= 3; id++) id: video(content: 'dance', day: id),
+    });
+    final engine = phone.engine();
+    await engine.scanVideos().drain<void>();
+    expect(await ticked(engine), unorderedEquals(['2', '3']));
+    await engine.moveToBin(['2']);
+    await engine.restoreFromBin(['2']);
+    await engine.scanVideos().drain<void>();
+    expect(await ids(engine), hasLength(3));
+    expect(await ticked(engine), ['3']);
+  });
+
   test('a video in the bin is not forgotten when its access goes', () async {
     final phone = phoneWith({1: video(), 2: video(bytes: 7)});
     final engine = phone.engine();
@@ -198,14 +211,5 @@ void main() {
     await engine.scanVideos().drain<void>();
     await engine.scan().drain<void>();
     expect(phone.opened, [1]);
-  });
-
-  test('on an iPhone it says that it is not built yet', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    expect(
-      () => RealEngine(phone: FakePhone({})).videoAccess(),
-      throwsUnimplementedError,
-    );
   });
 }

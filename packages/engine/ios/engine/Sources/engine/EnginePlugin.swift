@@ -7,6 +7,7 @@ public class EnginePlugin: NSObject, FlutterPlugin, PhoneApi {
   public static func register(with registrar: FlutterPluginRegistrar) {
     PhoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: EnginePlugin())
     IphoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: PhotoLibrary())
+    IphoneVideoApiSetup.setUp(binaryMessenger: registrar.messenger(), api: VideoLibrary())
     ReminderPhoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: Reminders())
   }
 
@@ -50,9 +51,13 @@ public class EnginePlugin: NSObject, FlutterPlugin, PhoneApi {
       for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
     ).appendingPathComponent("engine", isDirectory: true)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    var values = URLResourceValues()
-    values.isExcludedFromBackup = true
-    try folder.setResourceValues(values)
+    // Only once, because a full phone may refuse it, and its bin must still open.
+    let known = try? folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
+    if known?.isExcludedFromBackup != true {
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try folder.setResourceValues(values)
+    }
     return folder.path
   }
 

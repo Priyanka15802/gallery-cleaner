@@ -184,8 +184,14 @@ adb emu gsm call 5550100 >/dev/null
 is_call() { adb shell dumpsys telephony.registry | grep -q "mCallState=$1"; }
 wait_for "the phone to ring" 30 is_call 1
 sleep 2
-adb shell input keyevent KEYCODE_CALL
-wait_for "the call to start" 30 is_call 2
+# A busy emulator can lose the key while the call screen is still opening, so
+# press it again for as long as the phone rings.
+answered() {
+  is_call 2 && return
+  if is_call 1; then adb shell input keyevent KEYCODE_CALL; fi
+  return 1
+}
+wait_for "the call to start" 30 answered
 before="$(done_now)"
 sleep 8
 echo "During the call it went from $before to $(done_now)"

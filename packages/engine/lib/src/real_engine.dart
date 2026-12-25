@@ -14,6 +14,8 @@ import 'iphone/iphone_bin.dart';
 import 'iphone/iphone_gallery.dart';
 import 'iphone/iphone_images.dart';
 import 'iphone/iphone_messages.g.dart';
+import 'iphone/iphone_video_messages.g.dart';
+import 'iphone/iphone_videos.dart';
 import 'messages.g.dart';
 import 'reminders/real_reminders.dart';
 import 'rules/decision_rules.dart';
@@ -67,7 +69,11 @@ class RealEngine implements EngineApi, VideoApi {
           images ??
           (_isIphone ? IphoneImages(IphoneApi()) : _PhoneImages(_phone)),
       _phoneBin = bin ?? (_isIphone ? IphoneBin(IphoneApi()) : AndroidBin()),
-      _givenVideos = videos,
+      _videos =
+          videos ??
+          (_isIphone
+              ? IphoneVideos(_phone, IphoneApi(), IphoneVideoApi())
+              : AndroidVideos()),
       _reminders = reminders ?? RealReminders(phone: _phone);
 
   static bool get _isIphone => defaultTargetPlatform == TargetPlatform.iOS;
@@ -76,7 +82,7 @@ class RealEngine implements EngineApi, VideoApi {
   final Gallery _gallery;
   final ImageSource _images;
   final PhoneBin _phoneBin;
-  final PhoneVideos? _givenVideos;
+  final PhoneVideos _videos;
   final sqflite.DatabaseFactory? _databases;
   final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
@@ -92,17 +98,6 @@ class RealEngine implements EngineApi, VideoApi {
   StagedScan? _scan;
   ScanTimes _times = ScanTimes();
   VideoScan? _videoScan;
-
-  late final PhoneVideos _videos =
-      _givenVideos ??
-      (_hasVideos
-          ? AndroidVideos()
-          : throw UnimplementedError(
-              'Videos on the iPhone are not built yet. They come with task A14.',
-            ));
-
-  bool get _hasVideos =>
-      _givenVideos != null || defaultTargetPlatform == TargetPlatform.android;
 
   /// Android can take back the videos and leave us the photos. A video in the
   /// bin that we cannot see is then not gone.
@@ -338,7 +333,8 @@ class RealEngine implements EngineApi, VideoApi {
   @override
   Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
     final image = await _images.thumbnail(id, size);
-    if (image != null || !_hasVideos) return image;
+    // On an iPhone, one call answers for both.
+    if (image != null || _isIphone) return image;
     return _videos.thumbnail(id, size);
   }
 

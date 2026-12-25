@@ -59,7 +59,9 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Without permission Android gives an empty list and no error. So the permission is checked again after the last page, before images that were not listed are forgotten.
 - Only images whose hash is close to another one have their colours loaded for the search for near-copies. All of them would not fit well in memory with 50,000 images.
 
-`tool/hard_cases_on_emulator.sh` tries the hard cases on a real Android: no images, 50,000 images, turning, a phone call, little memory, no permission and full storage.
+`tool/hard_cases_on_emulator.sh` tries the hard cases on a real Android: no images, 50,000 images, turning, a phone call, little memory, no permission and full storage. `tool/iphone_hard_cases.sh` does the same in the iPhone simulator, as far as that allows.
+
+An iPhone can keep its graphics chip from an app that is not on the screen, and Vision then fails. `PhotoLibrary.read` waits until the person is back and tries such an image once more.
 
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
 
@@ -87,9 +89,9 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Videos have their own permission from Android 13 on, `READ_MEDIA_VIDEO`. An app that shows videos adds it to its own manifest, as `engine_lab` does. The engine leaves it out, because Google Play wants a reason for it. Ask for it when the person opens their videos.
 - `VideoScan` compares only files of equal size, and reads each of them whole. The answer is saved in `scan.db` and used until the file changes.
 - Images and videos share one set of ids on Android. So the bin, Keep and `thumbnail` take both, also in one question.
-- On iPhone these calls say that they are not built yet. That part is still to come in A14.
+- On iPhone, `IphoneVideos` asks for the size of each video before iOS 27, because the list does not say it. A video that is only in iCloud has size 0 then: it comes last and is never compared. A video counts as the person's own when it is a MOV file, slow motion, a time-lapse or cinematic, and is not in a chat app's album.
 
-`apps/engine_lab/integration_test/video_test.dart` tries it on an emulator with `testdata/video.mp4`.
+`apps/engine_lab/integration_test/video_test.dart` tries it on an emulator with `testdata/video.mp4`, and the `videos` part of `apps/engine_lab/lib/iphone_run.dart` in an iPhone simulator.
 
 ## Festival reminders
 

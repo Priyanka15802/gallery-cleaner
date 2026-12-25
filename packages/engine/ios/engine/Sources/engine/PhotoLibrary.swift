@@ -20,29 +20,31 @@ final class PhotoLibrary: IphoneApi {
   }
 
   func imageIds(albumId: String?) async throws -> [String] {
-    await inBackground {
-      let options = PHFetchOptions()
-      options.predicate = NSPredicate(
-        format: "mediaType == %d", PHAssetMediaType.image.rawValue)
-      options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-      // Shared albums and images synced from a computer cannot be moved to the bin.
-      options.includeAssetSourceTypes = .typeUserLibrary
-      let found: PHFetchResult<PHAsset>
-      if let albumId {
-        guard
-          let album = PHAssetCollection.fetchAssetCollections(
-            withLocalIdentifiers: [albumId], options: nil
-          ).firstObject
-        else { return [] }
-        found = PHAsset.fetchAssets(in: album, options: options)
-      } else {
-        found = PHAsset.fetchAssets(with: options)
-      }
-      var ids: [String] = []
-      ids.reserveCapacity(found.count)
-      found.enumerateObjects { asset, _, _ in ids.append(asset.localIdentifier) }
-      return ids
+    await inBackground { Self.ids(of: .image, albumId: albumId) }
+  }
+
+  /// The newest first.
+  static func ids(of type: PHAssetMediaType, albumId: String?) -> [String] {
+    let options = PHFetchOptions()
+    options.predicate = NSPredicate(format: "mediaType == %d", type.rawValue)
+    options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+    // Shared albums and images synced from a computer cannot be moved to the bin.
+    options.includeAssetSourceTypes = .typeUserLibrary
+    let found: PHFetchResult<PHAsset>
+    if let albumId {
+      guard
+        let album = PHAssetCollection.fetchAssetCollections(
+          withLocalIdentifiers: [albumId], options: nil
+        ).firstObject
+      else { return [] }
+      found = PHAsset.fetchAssets(in: album, options: options)
+    } else {
+      found = PHAsset.fetchAssets(with: options)
     }
+    var ids: [String] = []
+    ids.reserveCapacity(found.count)
+    found.enumerateObjects { asset, _, _ in ids.append(asset.localIdentifier) }
+    return ids
   }
 
   func images(ids: [String]) async throws -> [PhotoRow] {
@@ -57,7 +59,7 @@ final class PhotoLibrary: IphoneApi {
   }
 
   private static func row(_ asset: PHAsset) -> PhotoRow {
-    let resource = asset.currentImage
+    let resource = asset.currentFile
     // An image without a date has always been there, as far as we know.
     let taken = Int64(asset.creationDate?.timeIntervalSince1970 ?? 0)
     // `modificationDate` alone also moves when an image becomes a favourite.
@@ -74,12 +76,13 @@ final class PhotoLibrary: IphoneApi {
       isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot),
       hasCameraExtras: !asset.mediaSubtypes.isDisjoint(with: [
         .photoLive, .photoPanorama, .photoHDR, .photoDepthEffect,
+        .videoHighFrameRate, .videoTimelapse, .videoCinematic,
       ]) || asset.burstIdentifier != nil
     )
   }
 
   func contentKey(id: String) async throws -> FlutterStandardTypedData? {
-    guard let resource = await inBackground({ PHAsset.find(id)?.currentImage }) else { return nil }
+    guard let resource = await inBackground({ PHAsset.find(id)?.currentFile }) else { return nil }
     var hash = SHA256()
     let isComplete = await resource.readOnPhone { hash.update(data: $0) }
     return isComplete ? FlutterStandardTypedData(bytes: Data(hash.finalize())) : nil
@@ -87,7 +90,16 @@ final class PhotoLibrary: IphoneApi {
 
   func read(id: String, side: Int64, previewSide: Int64) async throws -> PhotoReading? {
     guard let asset = await inBackground({ PHAsset.find(id) }) else { return nil }
-    return try await reader.read(asset, side: Int(side), previewSide: Int(previewSide))
+    let timesLeft = await Presence.shared.timesLeft
+    do {
+      return try await reader.read(asset, side: Int(side), previewSide: Int(previewSide))
+    } catch {
+      // While the person is elsewhere, for example on a call, the phone may keep its
+      // graphics chip from us. That says nothing about the image, so try once more.
+      guard await Presence.shared.timesLeft != timesLeft else { throw error }
+      await Presence.shared.untilBack()
+      return try await reader.read(asset, side: Int(side), previewSide: Int(previewSide))
+    }
   }
 
   func thumbnail(id: String, size: Int64) async throws -> FlutterStandardTypedData? {
@@ -134,10 +146,12 @@ extension PHAsset {
     fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject
   }
 
-  /// The file of the image as the person sees it, with their edits.
-  var currentImage: PHAssetResource? {
+  /// The file of the image or video as the person sees it, with their edits.
+  var currentFile: PHAssetResource? {
     let resources = PHAssetResource.assetResources(for: self)
-    let wanted: [PHAssetResourceType] = hasAdjustments ? [.fullSizePhoto, .photo] : [.photo]
+    let original: PHAssetResourceType = mediaType == .video ? .video : .photo
+    let edited: PHAssetResourceType = mediaType == .video ? .fullSizeVideo : .fullSizePhoto
+    let wanted = hasAdjustments ? [edited, original] : [original]
     return wanted.lazy.compactMap { type in resources.first { $0.type == type } }.first
   }
 
