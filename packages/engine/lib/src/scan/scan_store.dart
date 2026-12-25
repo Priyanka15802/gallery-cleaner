@@ -79,7 +79,10 @@ final class ScanStore {
         },
         onUpgrade: (db, _, _) => _startAgain(db),
         onDowngrade: (db, _, _) => _startAgain(db),
-        onOpen: VideoStore.create,
+        onOpen: (db) async {
+          await VideoStore.create(db);
+          await _createKeptLooks(db);
+        },
       ),
     );
     return ScanStore._(db, rules);
@@ -95,6 +98,31 @@ final class ScanStore {
       asked_at INTEGER NOT NULL,
       moved INTEGER NOT NULL DEFAULT 0
     )''');
+
+  /// What the images that the person kept look like, so that a copy that
+  /// arrives later is recognised, also when the kept one has left the gallery.
+  /// Like `kept`, it stays when [version] goes up.
+  static Future<void> _createKeptLooks(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS kept_looks (
+        id TEXT NOT NULL,
+        hash INTEGER NOT NULL,
+        colours BLOB NOT NULL,
+        aspect_ratio REAL NOT NULL,
+        PRIMARY KEY (id, hash)
+      )''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS same_content ON images (content_key)',
+    );
+  }
+
+  /// Whether the person kept this row of `images`. By name and size too,
+  /// because a phone can number its images anew.
+  static String _isKept(String image) =>
+      '''
+      (EXISTS (SELECT 1 FROM kept WHERE kept.id = $image.id) OR
+      EXISTS (SELECT 1 FROM kept WHERE $image.bytes > 0
+        AND kept.name = $image.name AND kept.bytes = $image.bytes))''';
 
   /// Images in the bin are on no shelf and are not scanned.
   static const String _notInBin =
@@ -156,6 +184,10 @@ final class ScanStore {
 
   final Database _db;
   final DecisionRules _rules;
+
+  /// Everything in `kept_looks`. Null until it is needed.
+  List<ImageFingerprint>? _keptLooks;
+
   late final VideoStore videos = VideoStore(_db);
 
   Future<void> close() => _db.close();
@@ -287,28 +319,30 @@ final class ScanStore {
     await batch.commit(noResult: true);
   }
 
-  Future<Map<String, ImageFingerprint>> fingerprints() async {
-    final result = <String, ImageFingerprint>{};
-    var after = '';
+  Future<Map<String, ImageFingerprint>> fingerprints() async =>
+      Map.fromEntries(await _readPrints(_db, 'prints'));
+
+  /// In parts, because an Android cursor holds only two megabytes.
+  static Future<List<MapEntry<String, ImageFingerprint>>> _readPrints(
+    DatabaseExecutor db,
+    String table,
+  ) async {
+    final result = <MapEntry<String, ImageFingerprint>>[];
+    var after = 0;
     while (true) {
-      final rows = await _db.query(
-        'prints',
-        where: 'id > ?',
+      final rows = await db.query(
+        table,
+        columns: ['rowid AS place', ..._printColumns],
+        where: 'rowid > ?',
         whereArgs: [after],
-        orderBy: 'id',
+        orderBy: 'rowid',
         limit: 500,
       );
       if (rows.isEmpty) return result;
       for (final row in rows) {
-        result[row['id']! as String] = ImageFingerprint(
-          hash: row['hash']! as int,
-          colours: Uint8List.fromList(
-            zlib.decode(row['colours']! as Uint8List),
-          ),
-          aspectRatio: (row['aspect_ratio']! as num).toDouble(),
-        );
+        result.add(MapEntry(row['id']! as String, _print(row)));
       }
-      after = rows.last['id']! as String;
+      after = rows.last['place']! as int;
     }
   }
 
@@ -420,7 +454,8 @@ final class ScanStore {
       );
     }
     await batch.commit(noResult: true);
-    await _decide(txn, <String>[for (final r in readings) r.id]);
+    final ids = <String>[for (final r in readings) r.id];
+    await _decide(txn, {...ids, ...await _learnFromKept(txn, ids)}.toList());
   });
 
   /// Makes the next scan look at every image again.
@@ -449,9 +484,79 @@ final class ScanStore {
           );
         }
         await batch.commit(noResult: true);
-        await _decide(txn, part);
+        await _decide(
+          txn,
+          {...part, ...await _learnFromKept(txn, part)}.toList(),
+        );
       });
     }
+  }
+
+  /// Remembers what the kept ones among [ids] look like, and returns the images
+  /// that may now have to be decided again. An image that was kept before it
+  /// was opened is learned from once it has been.
+  Future<Set<String>> _learnFromKept(Transaction txn, List<String> ids) async {
+    final kept = await txn.rawQuery('''
+      SELECT i.id, i.content_key, p.hash, p.colours, p.aspect_ratio
+      FROM images i LEFT JOIN prints p ON p.id = i.id
+      WHERE i.id IN (${_marks(ids)}) AND ${_isKept('i')}''', ids);
+    if (kept.isEmpty) return const <String>{};
+    final looks = <Map<String, Object?>>[
+      for (final row in kept)
+        if (row['hash'] != null) row,
+    ];
+    final batch = txn.batch();
+    for (final row in looks) {
+      batch.insert('kept_looks', {
+        for (final column in _printColumns) column: row[column],
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+    await batch.commit(noResult: true);
+    _keptLooks = null;
+
+    final keys = <String>[
+      for (final row in kept) ?row['content_key'] as String?,
+    ];
+    final hashes = <int>[for (final row in looks) row['hash']! as int];
+    return <String>{
+      for (final row in await txn.query(
+        'images',
+        columns: ['id'],
+        where: 'content_key IN (${_marks(keys)})',
+        whereArgs: keys,
+      ))
+        row['id']! as String,
+      // Only a first look. [_decide] compares the colours as well.
+      if (hashes.isNotEmpty)
+        for (final row in await txn.query('prints', columns: ['id', 'hash']))
+          if (hashes.any((h) => _isNear(h, row['hash']! as int)))
+            row['id']! as String,
+    };
+  }
+
+  static bool _isNear(int a, int b) =>
+      ImageFingerprint.hashDistance(a, b) <= ImageFingerprint.maxHashDistance;
+
+  /// Which of [ids] look like an image that the person kept.
+  Future<Set<String>> _likeKept(Transaction txn, List<String> ids) async {
+    final looks = _keptLooks ??= [
+      for (final look in await _readPrints(txn, 'kept_looks')) look.value,
+    ];
+    if (looks.isEmpty) return const <String>{};
+    final rows = await txn.query(
+      'prints',
+      columns: _printColumns,
+      where: 'id IN (${_marks(ids)})',
+      whereArgs: ids,
+    );
+    final result = <String>{};
+    for (final row in rows) {
+      final hash = row['hash']! as int;
+      final near = looks.where((look) => _isNear(look.hash, hash));
+      if (near.isEmpty) continue;
+      if (near.any(_print(row).looksLike)) result.add(row['id']! as String);
+    }
+    return result;
   }
 
   // The bin.
@@ -677,16 +782,20 @@ final class ScanStore {
         SELECT ${_itemColumns.map((c) => 'i.$c').join(', ')},
           i.favourite, i.words, i.safety, i.copy_group, i.best_copy,
           i.same_bytes, best.words AS best_words,
-          EXISTS (SELECT 1 FROM kept WHERE kept.id = i.id) OR
-          EXISTS (SELECT 1 FROM kept WHERE i.bytes > 0
-            AND kept.name = i.name AND kept.bytes = i.bytes) AS is_kept
+          ${_isKept('i')} AS is_kept,
+          EXISTS (SELECT 1 FROM images k WHERE k.content_key = i.content_key
+            AND k.id <> i.id AND ${_isKept('k')}) AS equals_kept
         FROM images i LEFT JOIN images best ON best.id = i.copy_group
         WHERE i.id IN (${_marks(part)})''', part);
+      final likeKept = await _likeKept(txn, part);
       final batch = txn.batch();
       for (final row in rows) {
         batch.update(
           'images',
-          _decideOne(row),
+          _decideOne(
+            row,
+            looksKept: row['equals_kept'] == 1 || likeKept.contains(row['id']),
+          ),
           where: 'id = ?',
           whereArgs: [row['id']],
         );
@@ -695,7 +804,10 @@ final class ScanStore {
     }
   }
 
-  Map<String, Object?> _decideOne(Map<String, Object?> row) {
+  Map<String, Object?> _decideOne(
+    Map<String, Object?> row, {
+    required bool looksKept,
+  }) {
     final own = <Guard>[
       if (row['favourite'] == 1) Guard.favourite,
       if (row['is_kept'] == 1) Guard.keptByUser,
@@ -719,6 +831,7 @@ final class ScanStore {
                 sameBytes: place.sameBytes,
                 bestText: row['best_words'] as String?,
               ),
+        looksKept: looksKept,
       ),
     );
     return <String, Object?>{
@@ -763,6 +876,19 @@ final class ScanStore {
     width: row['width']! as int,
     height: row['height']! as int,
     addedAt: DateTime.fromMillisecondsSinceEpoch(row['added_at']! as int),
+  );
+
+  static const List<String> _printColumns = <String>[
+    'id',
+    'hash',
+    'colours',
+    'aspect_ratio',
+  ];
+
+  static ImageFingerprint _print(Map<String, Object?> row) => ImageFingerprint(
+    hash: row['hash']! as int,
+    colours: Uint8List.fromList(zlib.decode(row['colours']! as Uint8List)),
+    aspectRatio: (row['aspect_ratio']! as num).toDouble(),
   );
 
   static CopyPlace? _place(Map<String, Object?> row) {

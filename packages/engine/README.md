@@ -45,6 +45,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - `ScanStore` saves eight images at a time together with their findings, so the app can be closed at any moment. The database is `scan.db`, in a folder that the phone leaves out of its backups.
 - Raise `ScanStore.version` when the tables, the rules or a reader change enough that every image should be looked at again. What the person kept stays.
 - Findings come from what is saved. A new favourite or a Keep changes them without opening the image again.
+- Keep also covers images that look like the kept one, now and later, even when the kept one has left the gallery. They get the same guard and move to Kept safe. Only an extra file with exactly the same bytes is still offered, as a copy, and never on Devotional or Take a look. `kept_looks` holds what is needed for this, a hash and 24 by 24 colours, until `wipeAppData()`. A mostly plain image has no such look, so only its equal files are recognised.
 - The words of bills, documents, tickets and medical papers are used once and not stored.
 - An image that cannot be opened is tried in three scans and then left alone until a fresh one.
 - A photo from the camera folder is never opened. It is always kept safe.

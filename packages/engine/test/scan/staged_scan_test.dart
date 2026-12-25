@@ -331,6 +331,122 @@ void main() {
       });
     });
 
+    group('learns from Keep', () {
+      FakeImage card({int width = 1000, int pattern = 7, String? content}) =>
+          FakeImage(
+            words: morning,
+            pattern: pattern,
+            width: width,
+            bytes: 100 * width + pattern,
+            content: content,
+          );
+
+      void expectSafe(Finding? finding) {
+        expect(finding!.shelf, Shelf.protected);
+        expect(finding.guards, [Guard.keptByUser]);
+        expect(finding.tickedInAdvance, isFalse);
+      }
+
+      test('a copy that is already there is not suggested again', () async {
+        final phone = phoneWith({
+          1: card(),
+          2: card(width: 500),
+          3: card(pattern: 8),
+        });
+        final engine = phone.engine();
+        await engine.scan().drain<void>();
+        expect((await found(engine))['2']!.tickedInAdvance, isTrue);
+
+        await engine.keep(['1']);
+        final now = await found(engine);
+        expectSafe(now['1']);
+        expectSafe(now['2']);
+        expect(now['3']!.tickedInAdvance, isTrue, reason: 'another picture');
+      });
+
+      test('keeping the smaller copy protects the larger one', () async {
+        final phone = phoneWith({1: card(), 2: card(width: 500)});
+        final engine = phone.engine();
+        await engine.scan().drain<void>();
+        await engine.keep(['2']);
+        expectSafe((await found(engine))['1']);
+      });
+
+      test('a copy that arrives later is recognised, also when the kept one '
+          'is gone and everything is read afresh', () async {
+        final phone = phoneWith({1: card()});
+        final engine = phone.engine();
+        await engine.scan().drain<void>();
+        await engine.keep(['1']);
+        phone.images
+          ..remove(1)
+          ..[2] = card(width: 500)
+          ..[3] = card(pattern: 8);
+        await engine.scan().drain<void>();
+        expectSafe((await found(engine))['2']);
+
+        final again = phone.engine();
+        await again.scan(fresh: true).drain<void>();
+        final now = await found(again);
+        expectSafe(now['2']);
+        expect(now['3']!.tickedInAdvance, isTrue);
+      });
+
+      test('an image kept before it was opened teaches once it is', () async {
+        final phone = phoneWith({1: card(), 2: card(width: 500)});
+        final engine = phone.engine();
+        phone.beforeOpening = (id) async {
+          if (id == 2) await engine.keep(['1']);
+        };
+        await engine.scan().drain<void>();
+        expectSafe((await found(engine))['2']);
+      });
+
+      test('an extra file with the same bytes is still a copy', () async {
+        final phone = phoneWith({
+          1: card(content: 'a'),
+          2: card(content: 'a'),
+          3: card(content: 'a'),
+        });
+        final engine = phone.engine();
+        await engine.scan().drain<void>();
+        final best = (await found(engine)).values
+            .firstWhere((f) => f.isBestCopy);
+        await engine.keep([best.item.id]);
+        final now = await found(engine);
+        expectSafe(now.remove(best.item.id));
+        expect(now.values.map((f) => f.shelf), everyElement(Shelf.copies));
+        expect(now.values.where((f) => f.tickedInAdvance), hasLength(2));
+      });
+
+      test('a second file of a kept image is not asked about again', () async {
+        // Too plain or too different to compare by their looks.
+        final phone = phoneWith({
+          for (final id in [1, 2])
+            id: FakeImage(
+              words: 'Good morning parents, school is closed',
+              bytes: 500,
+              content: 'a',
+            ),
+        });
+        final engine = phone.engine();
+        await engine.scan().drain<void>();
+        expect((await found(engine))['2']!.shelf, Shelf.notSure);
+        await engine.keep(['1']);
+        expectSafe((await found(engine))['2']);
+      });
+
+      test('erasing the app data forgets it', () async {
+        final phone = phoneWith({1: card(), 2: card(width: 500)});
+        final engine = phone.engine();
+        await engine.scan().drain<void>();
+        await engine.keep(['1']);
+        await engine.wipeAppData();
+        await engine.scan().drain<void>();
+        expect((await found(engine))['2']!.tickedInAdvance, isTrue);
+      });
+    });
+
     test('a new favourite is safe without being opened again', () async {
       final phone = greetings(3);
       final engine = phone.engine();
