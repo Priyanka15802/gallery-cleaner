@@ -1,0 +1,76 @@
+import 'dart:io';
+
+import 'package:contracts/contracts.dart';
+import 'package:engine/engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Scans as soon as the app opens, and once more for each tap on the screen.
+/// `tool/hard_cases_on_emulator.sh` makes life hard for it meanwhile, and
+/// follows the system log.
+class HardRunPage extends StatefulWidget {
+  const HardRunPage({super.key});
+
+  /// True when the script has left its mark on the phone.
+  static bool get isWanted =>
+      File('/data/user/0/app.shuddhify.engine_lab/files/hard-run.txt')
+          .existsSync();
+
+  @override
+  State<HardRunPage> createState() => _HardRunPageState();
+}
+
+class _HardRunPageState extends State<HardRunPage> {
+  final RealEngine _engine = RealEngine();
+  String _status = 'Starting';
+  bool _isRunning = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _run();
+  }
+
+  void _say(String text) {
+    // The script reads this from the system log.
+    // ignore: avoid_print
+    print('HARD_RUN $text');
+    if (mounted) setState(() => _status = text);
+  }
+
+  Future<void> _run() async {
+    if (_isRunning) return;
+    _isRunning = true;
+    try {
+      _say('access ${(await _engine.access()).name}');
+      final sinceSaid = Stopwatch()..start();
+      ScanProgress? last;
+      await for (final now in _engine.scan()) {
+        final isNews = now.stage != last?.stage || now.isFinished;
+        last = now;
+        if (!isNews && sinceSaid.elapsedMilliseconds < 500) continue;
+        sinceSaid.reset();
+        _say('${now.stage.name} ${now.done} of ${now.total}');
+      }
+      // Whatever happened to the scan, the person can still look and clean.
+      final shelves = await _engine.shelves();
+      final shown = shelves.fold(0, (sum, shelf) => sum + shelf.count);
+      final inBin = (await _engine.binState()).count;
+      _say(
+        'ended ${last?.stage.name}, $shown on the shelves, $inBin in the bin',
+      );
+    } catch (error) {
+      _say('error: $error');
+    } finally {
+      _isRunning = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _run,
+      child: Center(child: Text(_status)),
+    ),
+  );
+}

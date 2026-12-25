@@ -312,8 +312,23 @@ final class ScanStore {
     await batch.commit(noResult: true);
   }
 
-  Future<Map<String, ImageFingerprint>> fingerprints() async =>
-      Map.fromEntries(await _readPrints(_db, 'prints'));
+  /// The hash of every image that has one.
+  Future<Map<String, int>> hashes() async => <String, int>{
+    for (final row in await _db.query('prints', columns: ['id', 'hash']))
+      row['id']! as String: row['hash']! as int,
+  };
+
+  Future<Map<String, ImageFingerprint>> fingerprints(List<String> ids) async =>
+      <String, ImageFingerprint>{
+        for (final part in _parts(ids))
+          for (final row in await _db.query(
+            'prints',
+            columns: _printColumns,
+            where: 'id IN (${_marks(part)})',
+            whereArgs: part,
+          ))
+            row['id']! as String: _print(row),
+      };
 
   /// In parts, because an Android cursor holds only two megabytes.
   static Future<List<MapEntry<String, ImageFingerprint>>> _readPrints(
@@ -388,6 +403,8 @@ final class ScanStore {
   /// Images still to be opened: WhatsApp first, then other apps, then the rest,
   /// the newest first in each.
   Future<List<String>> unread() async {
+    if (_owedTries.isNotEmpty) await giveBackTries();
+    _trying.clear();
     final rows = await _db.rawQuery(
       '''
       SELECT id FROM images WHERE finished = 0 AND tries < ? AND $_notInBin
@@ -405,16 +422,50 @@ final class ScanStore {
 
   /// Call before opening these images. If one of them brings the app down, the
   /// scan gets past it after a few tries.
-  Future<void> startReading(List<String> ids) => _db.rawUpdate(
-    'UPDATE images SET tries = tries + 1 WHERE id IN (${_marks(ids)})',
-    ids,
-  );
+  Future<void> startReading(List<String> ids) async {
+    await _db.rawUpdate(
+      'UPDATE images SET tries = tries + 1 WHERE id IN (${_marks(ids)})',
+      ids,
+    );
+    _trying.addAll(ids);
+  }
+
+  /// Announced with [startReading], and not saved yet.
+  final Set<String> _trying = <String>{};
+  final Set<String> _owedTries = <String>{};
+
+  /// Call when a scan ended for a reason that has nothing to do with the images
+  /// that were open. If this fails too, [unread] tries again.
+  Future<void> giveBackTries() async {
+    _owedTries.addAll(_trying);
+    _trying.clear();
+    await _db.transaction((txn) async {
+      for (final ids in _parts(_owedTries.toList())) {
+        await txn.rawUpdate(
+          'UPDATE images SET tries = max(0, tries - 1) '
+          'WHERE id IN (${_marks(ids)})',
+          ids,
+        );
+      }
+    });
+    _owedTries.clear();
+  }
 
   /// [notTried] were announced with [startReading] but never opened.
   Future<void> saveReadings(
     List<ImageReading> readings, {
     List<String> notTried = const <String>[],
-  }) => _db.transaction((txn) async {
+  }) async {
+    await _saveReadings(readings, notTried);
+    _trying
+      ..removeAll(notTried)
+      ..removeAll(readings.map((r) => r.id));
+  }
+
+  Future<void> _saveReadings(
+    List<ImageReading> readings,
+    List<String> notTried,
+  ) => _db.transaction((txn) async {
     final batch = txn.batch();
     for (final reading in readings) {
       batch.update(

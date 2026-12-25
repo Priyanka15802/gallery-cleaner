@@ -1,0 +1,228 @@
+import 'dart:io';
+
+import 'package:contracts/contracts.dart';
+import 'package:engine/src/messages.g.dart';
+import 'package:engine/src/real_engine.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'fake_phone.dart';
+
+const String morning = 'Good Morning\nHave a nice day';
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  final reported = <FlutterErrorDetails>[];
+  setUp(() {
+    reported.clear();
+    final before = FlutterError.onError;
+    FlutterError.onError = reported.add;
+    addTearDown(() => FlutterError.onError = before);
+  });
+
+  FakePhone greetings(int count) {
+    final phone = FakePhone({
+      for (var id = 1; id <= count; id++)
+        id: FakeImage(
+          words: morning,
+          bytes: 1000 + id,
+          addedAt: DateTime(2026, 6, 10, 8, id),
+        ),
+    });
+    addTearDown(phone.throwAway);
+    return phone;
+  }
+
+  Future<int> onShelves(RealEngine engine) async =>
+      (await engine.shelves()).fold<int>(0, (sum, s) => sum + s.count);
+
+  /// While the phone is full, nothing can be written to the scan's database.
+  /// Here even `shelves()` fails then, because it opens a transaction. On a real
+  /// phone it works, see `hard_cases_on_emulator.sh`.
+  Future<void> setFull(FakePhone phone, bool isFull) async {
+    // The same connection as the engine's.
+    final db = await databaseFactoryFfiNoIsolate.openDatabase(
+      '${phone.folder.path}/scan.db',
+    );
+    await db.execute('PRAGMA query_only = ${isFull ? 'ON' : 'OFF'}');
+  }
+
+  test('no images at all', () async {
+    final engine = greetings(0).engine();
+    for (var i = 0; i < 2; i++) {
+      final last = await engine.scan().last;
+      expect((last.stage, last.done, last.total), (ScanStage.done, 0, 0));
+    }
+    expect(await engine.shelves(), isEmpty);
+    expect(await engine.festivals(), isEmpty);
+    expect(await engine.findings(Shelf.copies), isEmpty);
+    expect((await engine.moveToBin([])).changedIds, isEmpty);
+    expect((await engine.emptyBin()).changedIds, isEmpty);
+    expect((await engine.binState()).count, 0);
+  });
+
+  group('a full phone', () {
+    test('ends the scan, keeps what was found, and it goes on later', () async {
+      final phone = greetings(40);
+      final engine = phone.engine();
+      phone.beforeOpening = (id) async {
+        if (id == 20) await setFull(phone, true);
+      };
+      // More often than an image is tried.
+      for (var i = 0; i < 5; i++) {
+        expect((await engine.scan().last).stage, ScanStage.failed);
+      }
+      phone.beforeOpening = null;
+      await setFull(phone, false);
+      expect(await onShelves(engine), inInclusiveRange(8, 24));
+      final last = await engine.scan().last;
+      expect((last.stage, last.foundCount), (ScanStage.done, 40));
+      expect(await onShelves(engine), 40);
+    });
+
+    test('costs no image its tries, however often it happens', () async {
+      final phone = greetings(8);
+      final engine = phone.engine();
+      phone.beforeOpening = (id) => setFull(phone, true);
+      for (var i = 0; i < 5; i++) {
+        expect((await engine.scan().last).stage, ScanStage.failed);
+        await setFull(phone, false);
+      }
+      phone.beforeOpening = null;
+      expect((await engine.scan().last).foundCount, 8);
+    });
+
+    test('when even the database cannot be opened, the scan fails and says so '
+        'without an error', () async {
+      final phone = greetings(3);
+      final blocked = Directory('${phone.folder.path}/scan.db')..createSync();
+      final engine = phone.engine();
+      final progress = await engine.scan().toList();
+      expect(progress.single.stage, ScanStage.failed);
+      expect((await engine.scanVideos().last).stage, ScanStage.failed);
+
+      blocked.deleteSync();
+      expect((await engine.scan().last).foundCount, 3);
+    });
+
+    test('can still bring images back and empty its bin', () async {
+      final phone = greetings(4);
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      await engine.moveToBin(['1', '2', '3']);
+
+      await setFull(phone, true);
+      expect((await engine.binState()).count, 3);
+      expect((await engine.restoreFromBin(['1'])).changedIds, ['1']);
+      expect((await engine.binState()).count, 2);
+      final emptied = await engine.emptyBin();
+      expect(emptied.changedIds, ['2', '3']);
+      expect(emptied.bytes, 2005);
+      expect((await engine.binState()).count, 0);
+
+      await setFull(phone, false);
+      expect((await engine.binState()).count, 0);
+      expect(await onShelves(engine), 2);
+    });
+
+    test('moves nothing that it cannot remember', () async {
+      final phone = greetings(3);
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      await setFull(phone, true);
+      final result = await engine.moveToBin(['1', '2']);
+      expect(result.changedIds, isEmpty);
+      expect(result.failedIds, ['1', '2']);
+      expect(result.cancelledByPerson, isFalse);
+      expect(phone.bin.questions, isEmpty, reason: 'the person is not asked');
+    });
+
+    test('says what moved, also when it fills up meanwhile', () async {
+      final phone = greetings(3);
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      phone.bin.whileAsking = () => setFull(phone, true);
+      expect((await engine.moveToBin(['1', '2'])).changedIds, ['1', '2']);
+      phone.bin.whileAsking = null;
+      await setFull(phone, false);
+      expect((await engine.binState()).count, 2);
+      expect(await onShelves(engine), 1);
+    });
+  });
+
+  group('the permission is taken away', () {
+    test('while the phone lists its images', () async {
+      final phone = _Forgetful({
+        for (var id = 1; id <= 1200; id++)
+          id: FakeImage(folder: 'DCIM/Camera/', bytes: 1000 + id),
+      });
+      addTearDown(phone.throwAway);
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      expect(await onShelves(engine), 1200);
+
+      phone.pagesLeft = 1;
+      expect((await engine.scan().last).stage, ScanStage.failed);
+      expect(await onShelves(engine), 1200, reason: 'they did not leave');
+
+      phone
+        ..pagesLeft = null
+        ..granted = true;
+      expect((await engine.scan().last).stage, ScanStage.done);
+    });
+
+    test('while it lists its videos', () async {
+      final phone = greetings(0);
+      for (var id = 1; id <= 5; id++) {
+        phone.images[id] = FakeImage(isVideo: true, bytes: 1000 + id);
+      }
+      final engine = phone.engine();
+      await engine.scanVideos().drain<void>();
+      phone.videos.afterPage = () => phone.videos.granted = false;
+      expect((await engine.scanVideos().last).stage, ScanStage.failed);
+      phone.videos.afterPage = null;
+      expect(await engine.videos(), hasLength(5));
+    });
+
+    test('again and again, and no image is left out in the end', () async {
+      final phone = greetings(8);
+      final engine = phone.engine();
+      for (var i = 0; i < 5; i++) {
+        phone
+          ..granted = true
+          ..beforeOpening = (id) async {
+            phone.granted = false;
+            throw PlatformException(code: 'SecurityException');
+          };
+        expect((await engine.scan().last).stage, ScanStage.failed);
+      }
+      phone
+        ..granted = true
+        ..beforeOpening = null;
+      expect((await engine.scan().last).foundCount, 8);
+    });
+  });
+}
+
+/// Answers a few pages and then loses the permission. Android then lists
+/// nothing, without an error.
+class _Forgetful extends FakePhone {
+  _Forgetful(super.images);
+
+  int? pagesLeft;
+
+  @override
+  Future<List<GalleryRow>> listImages(int? beforeId, int limit) async {
+    final left = pagesLeft;
+    if (left == null) return super.listImages(beforeId, limit);
+    if (left == 0) {
+      granted = false;
+      return <GalleryRow>[];
+    }
+    pagesLeft = left - 1;
+    return super.listImages(beforeId, limit);
+  }
+}

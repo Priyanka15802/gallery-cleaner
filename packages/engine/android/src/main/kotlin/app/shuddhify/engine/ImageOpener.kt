@@ -50,5 +50,6 @@ private fun onWhite(bitmap: Bitmap): Bitmap {
         drawColor(Color.WHITE)
         drawBitmap(bitmap, 0f, 0f, null)
     }
+    bitmap.recycle()
     return opaque
 }

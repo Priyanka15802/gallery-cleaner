@@ -24,6 +24,14 @@ final class GalleryImage {
   final bool isFavourite;
 }
 
+/// Throws unless the person lets us see at least some photos.
+Future<void> checkAccess(PhoneApi phone) async {
+  final access = photoAccessFrom(await phone.permissionFacts());
+  if (access != PhotoAccess.full && access != PhotoAccess.selectedOnly) {
+    throw StateError('The gallery cannot be read: access is ${access.name}.');
+  }
+}
+
 /// Lists the phone's images a page at a time, last added first.
 class GalleryReader {
   GalleryReader(this._phone, {this.pageSize = 500});
@@ -36,15 +44,16 @@ class GalleryReader {
   /// Fails without permission: the phone would answer with an empty list, and
   /// that would look like an empty gallery.
   Stream<List<GalleryImage>> pages() async* {
-    final access = photoAccessFrom(await _phone.permissionFacts());
-    if (access != PhotoAccess.full && access != PhotoAccess.selectedOnly) {
-      throw StateError('The gallery cannot be read: access is ${access.name}.');
-    }
+    await checkAccess(_phone);
     int? before;
     while (true) {
       final rows = await _phone.listImages(before, pageSize);
       if (rows.isNotEmpty) yield rows.map(_image).toList();
-      if (rows.length < pageSize) return;
+      if (rows.length < pageSize) {
+        // The list also ends early when the permission is taken away meanwhile.
+        await checkAccess(_phone);
+        return;
+      }
       before = rows.last.id;
     }
   }

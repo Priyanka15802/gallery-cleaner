@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../gallery/gallery_reader.dart';
 import '../guards/safety_facts.dart';
@@ -54,8 +55,15 @@ final class StagedScan {
   /// Ends the run as soon as the images that are open now are done.
   void stop() => _stopped = true;
 
-  Stream<ScanProgress> run(ScanStore store, {required bool fresh}) async* {
+  /// Ends with [ScanStage.failed] when something goes wrong, also in [open].
+  /// What was saved before stays.
+  Stream<ScanProgress> run(
+    Future<ScanStore> Function() open, {
+    required bool fresh,
+  }) async* {
+    ScanStore? opened;
     try {
+      final store = opened = await open();
       if (fresh && !_stopped) await store.forgetResults();
       yield await store.progress(ScanStage.listing);
 
@@ -101,10 +109,23 @@ final class StagedScan {
             context: ErrorDescription('while scanning the gallery'),
           ),
         );
+        await _giveBackTries(opened, error);
       }
       yield _nothing(_stopped ? ScanStage.cancelled : ScanStage.failed);
     } finally {
       _stopped = true;
+    }
+  }
+
+  /// A full phone or a lost permission says nothing about the images that were
+  /// open. Without this, a few such scans would leave them out for good.
+  Future<void> _giveBackTries(ScanStore? store, Object error) async {
+    try {
+      if (error is DatabaseException || !await canRead()) {
+        await store?.giveBackTries();
+      }
+    } catch (_) {
+      // Still no room. The store does it before the next scan.
     }
   }
 
@@ -146,7 +167,8 @@ final class StagedScan {
     );
     await saveKeys();
     if (_stopped) return;
-    final prints = await store.fingerprints();
+    final similar = await _similarInBackground(await store.hashes());
+    final prints = await store.fingerprints(similar);
     final places = await _joinInBackground(exact, prints);
     if (_stopped) return;
     await store.saveCopies(places, isStopped: () => _stopped);
@@ -214,6 +236,9 @@ Future<(SafetyFacts, ImageFingerprint?)> _measureInBackground(SafetyRow row) =>
         ),
       );
     });
+
+Future<List<String>> _similarInBackground(Map<String, int> hashes) =>
+    Isolate.run(() => idsWithSimilarHash(hashes));
 
 Future<Map<String, CopyPlace>> _joinInBackground(
   List<RepeatGroup> exact,

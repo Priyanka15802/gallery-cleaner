@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../scan/scan_store.dart';
 import 'bin_messages.g.dart';
@@ -57,17 +58,20 @@ final class Bin {
       if (ready.isEmpty) continue;
       // Noted first, so that we still know them if the app is closed while the
       // phone is asking.
-      await store.noteAsked(ready, now());
+      if (!await _note(() => store.noteAsked(ready, now()))) {
+        outcome.add(ready, const <SavedFile>[], BinAnswer.noAnswer);
+        break;
+      }
       final answer = await _ask(phone.moveIn, ready);
       final seen = await _look(ready);
       final done = <SavedFile>[
         for (final file in ready)
           if (seen[file.id]?.inBin ?? answer == BinAnswer.yes) file,
       ];
-      await store.markMoved(_ids(done));
+      await _note(() => store.markMoved(_ids(done)));
       // Without an answer the question may still be open, so the notes stay.
       if (answer != BinAnswer.noAnswer) {
-        await store.leaveBin(_without(_ids(ready), done));
+        await _note(() => store.leaveBin(_without(_ids(ready), done)));
       }
       if (!outcome.add(ready, done, answer)) break;
     }
@@ -90,7 +94,7 @@ final class Bin {
         for (final file in batch)
           if (!(seen[file.id]?.inBin ?? answer != BinAnswer.yes)) file,
       ];
-      await store.leaveBin(_ids(done));
+      await _note(() => store.leaveBin(_ids(done)));
       if (!outcome.add(batch, done, answer)) break;
     }
     return outcome.result(wanted);
@@ -109,7 +113,7 @@ final class Bin {
         for (final file in batch)
           if (!left.containsKey(file.id)) file,
       ];
-      await store.forget(_ids(done));
+      await _note(() => store.forget(_ids(done)));
       if (!outcome.add(batch, done, answer)) break;
     }
     return outcome.result(<String>[..._ids(seen), ..._ids(unseen)]);
@@ -164,9 +168,9 @@ final class Bin {
         gone.add(file.id);
       }
     }
-    await store.markMoved(moved);
-    await store.leaveBin(back);
-    await store.forget(gone);
+    await _note(() => store.markMoved(moved));
+    await _note(() => store.leaveBin(back));
+    await _note(() => store.forget(gone));
     return (seen: seen, unseen: unseen);
   }
 
@@ -174,6 +178,26 @@ final class Bin {
       <String, FileInBin>{
         for (final file in await phone.look(_ids(files))) file.id: file,
       };
+
+  /// Whether we could write it down. A full phone must still be able to empty
+  /// its bin, so only [ScanStore.noteAsked] stops anything when this is false.
+  /// The next [_settle] looks at the phone and puts the other notes right.
+  static Future<bool> _note(Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } on DatabaseException catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'engine',
+          context: ErrorDescription('while noting what is in the bin'),
+        ),
+      );
+      return false;
+    }
+  }
 
   /// When the phone refuses the question itself, these images have failed, and
   /// the person is told so.
