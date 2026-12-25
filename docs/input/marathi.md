@@ -86,3 +86,13 @@ I read every line of `apps/app/lib/l10n/app_mr.arb` the way a 55-year-old Marath
 - **Medical papers:** "दवाखान्याचे कागद". **Pro:** "प्रो" (neuter). **Payment:** "पैसे फक्त एकदाच", plus "सबस्क्रिप्शन नाही". Never an order to pay.
 - **Address:** "तुम्ही" throughout. "आम्ही" for the app's team, and "ॲप" as the subject when the app does something.
 - **iPhone menu names:** the Marathi label exactly as a Marathi iPhone shows it, with the English in brackets.
+
+## What Track B did (B20, 25 December 2026)
+
+Checked against the app after B16 and B17.
+
+- **Changed as suggested:** 3, 4, 18, 20, 22 to 25, 27, 28, 31 to 34, 36, 39 to 45, 51 to 54, 56, 57, 59, and the two Eid names in 49.
+- **Changed, but not the word for tapping:** 11, 19 and 58 still say "स्पर्श करा", because the word for a tap is open (10).
+- **Changed differently:** 2 (B16 had already changed its first half), 21 (same words as in 11), 29 ("हे बनवलेले कार्ड वाटते, फोटो नाही", as short as the English), 30 ("गॅलरीत येण्याआधी थांबवा", because "येण्याआधीच" is wider than a small phone at double text size), 55 (only "महिन्यातून", because "आवाज न करता" is not checked on iPhone).
+- **Already changed by B16 or B17:** 1, 5, 6, 7, 9, 13 to 17, 35 and 37, some in other words.
+- **Waiting for a native speaker:** 8, 10, 12, 26, 38, 46, 47, 48, the last part of 49 (Mother's, Father's and Friendship Day), 50 and 60, and in the last list "इमेज" or "चित्र", "शेल्फ" or "कप्पा", "पाहा" or "बघा". For 46 to 48: the names in the app are from Apple's Marathi iPhone guide.

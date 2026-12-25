@@ -9,8 +9,11 @@ import 'bin/bin.dart';
 import 'bin/phone_bin.dart';
 import 'gallery/gallery_reader.dart';
 import 'gallery/photo_access.dart';
-import 'guards/safety_messages.g.dart';
 import 'guards/safety_reader.dart';
+import 'iphone/iphone_bin.dart';
+import 'iphone/iphone_gallery.dart';
+import 'iphone/iphone_images.dart';
+import 'iphone/iphone_messages.g.dart';
 import 'messages.g.dart';
 import 'reminders/real_reminders.dart';
 import 'rules/decision_rules.dart';
@@ -28,6 +31,7 @@ import 'videos/video_scan.dart';
 class RealEngine implements EngineApi, VideoApi {
   RealEngine({
     @visibleForTesting PhoneApi? phone,
+    @visibleForTesting Gallery? gallery,
     @visibleForTesting ImageSource? images,
     @visibleForTesting PhoneBin? bin,
     @visibleForTesting PhoneVideos? videos,
@@ -36,6 +40,7 @@ class RealEngine implements EngineApi, VideoApi {
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
   }) : this._(
          phone ?? PhoneApi(),
+         gallery,
          images,
          bin,
          videos,
@@ -46,25 +51,35 @@ class RealEngine implements EngineApi, VideoApi {
 
   RealEngine._(
     this._phone,
+    Gallery? gallery,
     ImageSource? images,
     PhoneBin? bin,
     PhoneVideos? videos,
     this._databases,
     RealReminders? reminders,
     this._loadRules,
-  ) : _images = images ?? _PhoneImages(_phone),
-      _phoneBin = bin ?? AndroidBin(),
+  ) : _gallery =
+          gallery ??
+          (_isIphone
+              ? IphoneGallery(_phone, IphoneApi())
+              : GalleryReader(_phone)),
+      _images =
+          images ??
+          (_isIphone ? IphoneImages(IphoneApi()) : _PhoneImages(_phone)),
+      _phoneBin = bin ?? (_isIphone ? IphoneBin(IphoneApi()) : AndroidBin()),
       _givenVideos = videos,
       _reminders = reminders ?? RealReminders(phone: _phone);
 
+  static bool get _isIphone => defaultTargetPlatform == TargetPlatform.iOS;
+
   final PhoneApi _phone;
+  final Gallery _gallery;
   final ImageSource _images;
   final PhoneBin _phoneBin;
   final PhoneVideos? _givenVideos;
   final sqflite.DatabaseFactory? _databases;
   final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
-  late final GalleryReader _gallery = GalleryReader(_phone);
   late final Bin _bin = Bin(
     phone: _phoneBin,
     store: _store,
@@ -83,7 +98,7 @@ class RealEngine implements EngineApi, VideoApi {
       (_hasVideos
           ? AndroidVideos()
           : throw UnimplementedError(
-              'Videos on the iPhone are not built yet. They need task A10.',
+              'Videos on the iPhone are not built yet. They come with task A14.',
             ));
 
   bool get _hasVideos =>
@@ -322,9 +337,7 @@ class RealEngine implements EngineApi, VideoApi {
 
   @override
   Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
-    final number = int.tryParse(id);
-    if (number == null) return null;
-    final image = await _phone.thumbnail(number, size);
+    final image = await _images.thumbnail(id, size);
     if (image != null || !_hasVideos) return image;
     return _videos.thumbnail(id, size);
   }
@@ -374,7 +387,7 @@ class RealEngine implements EngineApi, VideoApi {
   }
 }
 
-/// Opens images through the bridge.
+/// Opens images on an Android phone.
 final class _PhoneImages implements ImageSource {
   _PhoneImages(this._phone);
 
@@ -392,7 +405,16 @@ final class _PhoneImages implements ImageSource {
   }
 
   @override
-  Future<SafetyRow?> look(String id) => _safety.read(_address(id));
+  Future<Uint8List?> thumbnail(String id, int size) async {
+    final number = int.tryParse(id);
+    return number == null ? null : _phone.thumbnail(number, size);
+  }
+
+  @override
+  Future<OpenedImage?> open(String id) async {
+    final row = await _safety.read(_address(id));
+    return row == null ? null : OpenedImage(row: row);
+  }
 
   @override
   Future<String?> words(String id) async =>

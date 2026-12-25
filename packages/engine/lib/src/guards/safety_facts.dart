@@ -11,6 +11,7 @@ final class SafetyFacts {
     this.hasCameraDetails,
     this.faces = const <FaceBox>[],
     this.look = ImageLook.unknown,
+    this.hasUnreadWords = false,
   });
 
   /// Turns the phone's answer into facts. [keptByPerson] is our own memory of
@@ -44,6 +45,10 @@ final class SafetyFacts {
 
   final List<FaceBox> faces;
   final ImageLook look;
+
+  /// There may be writing on it that the phone could not read. It can say anything:
+  /// a name, a prayer, an amount.
+  final bool hasUnreadWords;
 
   /// True when the image is kept safe whatever its words say: a photo from a
   /// camera, or of people. Reading them would cost time and change nothing.

@@ -16,3 +16,6 @@ key.properties
 *.p8
 *.mobileprovision
 .env*
+
+# Python
+__pycache__/

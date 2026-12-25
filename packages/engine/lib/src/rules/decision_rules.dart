@@ -251,7 +251,9 @@ final class DecisionRules {
     if (read.words.length > _longText) points -= 25;
     points -= 15 * read.everydayPaperWords;
     if (topic.shelf != Shelf.quotes && read.isMostlyUnfamiliar) points -= 35;
-    return points.clamp(0, topic.clear ? 99 : Finding.tickFrom - 5);
+    // What could not be read may be a prayer, a name or an amount.
+    final sure = topic.clear && !(facts.safety?.hasUnreadWords ?? false);
+    return points.clamp(0, sure ? 99 : Finding.tickFrom - 5);
   }
 
   /// More words than this is a letter or an article, not a card.
@@ -269,6 +271,7 @@ final class DecisionRules {
     final certain =
         text != null &&
         !unread &&
+        !(facts.safety?.hasUnreadWords ?? false) &&
         (repeat.sameBytes || (bestText != null && saysTheSame(text, bestText)));
     return _finding(facts, Shelf.copies, repeat.isBest || certain ? 95 : 70);
   }
