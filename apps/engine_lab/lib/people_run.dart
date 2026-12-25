@@ -115,16 +115,10 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
       said.add('$what ${await count()} in ${clock.elapsedMilliseconds} ms');
     }
 
-    for (final (side, smallest) in [
-      (1024, 0.05), (768, 0.05), (640, 0.05), (512, 0.05), (512, 0.1), (384, 0.1),
-    ]) {
-      // The first time loads the image, which must not count.
-      await api.inspect(uri, side, smallest, 256);
-      await look(
-        'quick$side-$smallest',
-        () async => (await api.inspect(uri, side, smallest, 256))!.faces.length,
-      );
-    }
+    await look(
+      'quick',
+      () async => (await api.inspect(uri, 512, 0.05, 256))!.faces.length,
+    );
     late PeopleRow people;
     await look('careful', () async {
       people = (await api.findPeople(uri, 1600, 0.1))!;
