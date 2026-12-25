@@ -1,0 +1,247 @@
+// The lab looks behind the engine's public face on purpose.
+// ignore_for_file: implementation_imports
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:contracts/contracts.dart';
+import 'package:engine/engine.dart';
+import 'package:engine/src/iphone/iphone_messages.g.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Works through the lab checklist in an iPhone simulator without anyone
+/// touching it. `tool/iphone_on_simulator.sh` and the UI test start it with
+/// `LAB_RUN` set to the part they want.
+class IphoneRunPage extends StatefulWidget {
+  const IphoneRunPage({required this.part, required this.out, super.key});
+
+  final String part;
+
+  /// A folder on the computer, which the simulator can write to. Null when the
+  /// UI test has started us.
+  final String? out;
+
+  static const MethodChannel lab = MethodChannel('lab');
+
+  /// Null when nobody asked for a run. Dart sees no environment on an iPhone,
+  /// so Swift passes it on, in the simulator only.
+  static Future<IphoneRunPage?> ifWanted() async {
+    if (!Platform.isIOS) return null;
+    try {
+      final wishes = await lab.invokeMapMethod<String, String>('environment');
+      final part = wishes?['LAB_RUN'];
+      if (part == null) return null;
+      return IphoneRunPage(part: part, out: wishes?['LAB_OUT']);
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  @override
+  State<IphoneRunPage> createState() => _IphoneRunPageState();
+}
+
+class _IphoneRunPageState extends State<IphoneRunPage> {
+  final IphoneApi _photos = IphoneApi();
+  final RealEngine _engine = RealEngine();
+  final Stopwatch _clock = Stopwatch()..start();
+  String _status = 'Starting';
+
+  @override
+  void initState() {
+    super.initState();
+    _run().catchError((Object e, StackTrace s) => _say('failed $e $s'));
+  }
+
+  void _say(String text) {
+    if (widget.out != null) {
+      File('${widget.out}/${widget.part}.txt')
+          .writeAsStringSync('$text\n', mode: FileMode.append);
+    }
+    if (mounted) setState(() => _status = text);
+  }
+
+  Future<void> _run() async {
+    _say('started');
+    _say('${await _engine.describePhone()}, ${(await _engine.access()).name}');
+    switch (widget.part) {
+      case 'allow':
+        _check(await _engine.access() == PhotoAccess.notAsked, 'not asked yet');
+        _check(await _engine.requestAccess() == PhotoAccess.full, 'allowed');
+      case 'prepare':
+        await _prepare();
+      case 'read':
+        await _read();
+      case 'scan':
+        await _scan();
+      case 'bin':
+        await _bin();
+    }
+    _say('finished');
+  }
+
+  void _check(bool isRight, String what) {
+    if (!isRight) throw StateError('Wrong: $what');
+    _say('right: $what');
+  }
+
+  /// Puts back the dates and the album that the drawn files stand for.
+  Future<void> _prepare() async {
+    final labels = <String, List<Map<String, Object?>>>{};
+    final all = jsonDecode(
+      File('${widget.out}/labels.json').readAsStringSync(),
+    );
+    for (final label in (all as List<Object?>).cast<Map<String, Object?>>()) {
+      labels.putIfAbsent(label['sha256']! as String, () => []).add(label);
+    }
+    final dates = <String, int>{};
+    final albums = <String, List<String>>{};
+    final pathOf = <String, Object?>{};
+    final ids = await _photos.imageIds(null);
+    _say('${ids.length} images are listed');
+    for (final id in ids) {
+      final key = await _photos.contentKey(id);
+      final label = labels[_hex(key!)]?.removeLast();
+      if (label == null) continue; // The simulator has photos of its own.
+      pathOf[id] = label['path'];
+      final date = DateTime.parse(label['date']! as String);
+      dates[id] = date.millisecondsSinceEpoch ~/ 1000;
+      if (label['source'] case 'whatsapp' || 'whatsappBusiness') {
+        albums.putIfAbsent('WhatsApp', () => []).add(id);
+      }
+    }
+    final error = await IphoneRunPage.lab.invokeMethod<String>('prepare', {
+      'dates': dates,
+      'albums': albums,
+    });
+    if (error != null) throw StateError(error);
+    await _save('paths.json', jsonEncode(pathOf));
+    _check(pathOf.length > 800, '${pathOf.length} drawn images are there');
+  }
+
+  /// Writes down everything the phone says about each image.
+  Future<void> _read() async {
+    final ids = await _photos.imageIds(null);
+    _clock.reset();
+    final rows = {for (final row in await _photos.images(ids)) row.id: row};
+    _say('described ${rows.length} in ${_clock.elapsedMilliseconds} ms');
+    final out = <String>[];
+    var next = 0;
+    var failed = 0;
+    _clock.reset();
+    Future<void> lane() async {
+      while (next < ids.length) {
+        final id = ids[next++];
+        PhotoReading? reading;
+        try {
+          reading = await _photos.read(id, 1600, 256);
+        } on PlatformException catch (e) {
+          if (failed++ < 5) _say('could not read $id: $e');
+        }
+        if (reading != null) out.add(jsonEncode(_describe(id, reading)));
+        if (next % 100 == 0) _say('read $next');
+      }
+    }
+
+    await Future.wait([lane(), lane()]);
+    final each = _clock.elapsedMilliseconds / ids.length;
+    _say('read all, $failed failed, ${each.toStringAsFixed(0)} ms each');
+    await _save('readings.jsonl', out.join('\n'));
+  }
+
+  static Map<String, Object?> _describe(String id, PhotoReading r) {
+    List<double> box(FoundBox b) => [b.left, b.top, b.right, b.bottom];
+    return {
+      'id': id,
+      'bytes': r.file?.bytes,
+      'make': r.file?.cameraMake,
+      'exposure': r.file?.hasExposure,
+      'faces': r.faces.map(box).toList(),
+      'lines': [
+        for (final line in r.lines)
+          [line.text, line.confidence, ...box(line.box)],
+      ],
+      'areas': r.textAreas.map(box).toList(),
+      'labels': {for (final l in r.labels) l.name: l.confidence},
+      'preview': [r.previewWidth, r.previewHeight],
+      'rgba': base64Encode(gzip.encode(r.previewRgba)),
+    };
+  }
+
+  Future<void> _scan() async {
+    await _engine.wipeAppData();
+    _clock.reset();
+    var last = Duration.zero;
+    late ScanProgress end;
+    await for (final now in _engine.scan()) {
+      end = now;
+      if (_clock.elapsed - last < const Duration(seconds: 10)) continue;
+      last = _clock.elapsed;
+      _say('${now.stage.name} ${now.done} of ${now.total}');
+    }
+    _say(
+      'scanned ${end.total} in ${_clock.elapsed.inSeconds} s, '
+      'found ${end.foundCount}',
+    );
+    _check(end.stage == ScanStage.done, 'the scan ends');
+    final findings = [
+      for (final shelf in Shelf.values)
+        for (final f in await _engine.findings(shelf, limit: 5000))
+          {
+            'id': f.item.id,
+            'source': f.item.source.name,
+            'bytes': f.item.bytes,
+            'shelf': f.shelf.name,
+            'confidence': f.confidence,
+            'ticked': f.tickedInAdvance,
+            'guards': [for (final g in f.guards) g.name],
+            'festival': f.festivalKey,
+            'group': f.copyGroup,
+          },
+    ];
+    await _save('findings.json', jsonEncode(findings));
+
+    _clock.reset();
+    await _engine.scan().drain<void>();
+    _say('a second scan takes ${_clock.elapsedMilliseconds} ms');
+
+    final ids = [for (final f in findings.take(20)) f['id']! as String];
+    _clock.reset();
+    for (final id in ids) {
+      _check(await _engine.thumbnail(id) != null, 'a thumbnail');
+    }
+    _say('20 thumbnails take ${_clock.elapsedMilliseconds} ms');
+  }
+
+  /// `LabTests.swift` answers the phone's questions: first no, then yes. The
+  /// oldest images are the simulator's own, so the drawn ones all stay.
+  Future<void> _bin() async {
+    final all = await _photos.imageIds(null);
+    final ids = all.sublist(all.length - 5);
+    final before = await _engine.binState();
+    _check(!before.canRestoreInApp && !before.canEmptyInApp, 'a closed bin');
+
+    final refused = await _engine.moveToBin(ids);
+    _check(refused.cancelledByPerson, 'a no is a no');
+    _check((await _photos.images(ids)).length == 5, 'nothing has moved');
+    _say('The person said no');
+    // Long enough for the test to see it.
+    await Future<void>.delayed(const Duration(seconds: 5));
+
+    final moved = await _engine.moveToBin(ids);
+    _check(moved.changedIds.length == 5, '5 images have moved');
+    _check((await _photos.images(ids)).isEmpty, 'they left the library');
+    final after = await _engine.binState();
+    _check(after.count == before.count + 5, 'they are counted');
+  }
+
+  Future<void> _save(String name, String text) async =>
+      File('${widget.out}/$name').writeAsString(text);
+
+  static String _hex(Uint8List bytes) =>
+      bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+
+  @override
+  Widget build(BuildContext context) =>
+      Scaffold(body: Center(child: Text(_status)));
+}

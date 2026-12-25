@@ -1,7 +1,7 @@
 import 'package:pigeon/pigeon.dart';
 
 // How Dart asks the phone for what the guards need to know about an image.
-// Android only for now: the iPhone side arrives with task A10.
+// Android only: the iPhone answers through iphone_messages.dart.
 // After a change, run: dart run pigeon --input pigeon/safety_messages.dart
 
 @ConfigurePigeon(
