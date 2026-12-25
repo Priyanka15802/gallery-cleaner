@@ -9,7 +9,24 @@ public class EnginePlugin: NSObject, FlutterPlugin, PhoneApi {
     IphoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: PhotoLibrary())
     IphoneVideoApiSetup.setUp(binaryMessenger: registrar.messenger(), api: VideoLibrary())
     ReminderPhoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: Reminders())
+    LaterSearchApiSetup.setUp(binaryMessenger: registrar.messenger(), api: LaterSearch())
   }
+
+  /// Call this before the app has finished launching. The phone may then finish a search
+  /// that the person has started, while it charges. [registerPlugins] is given an engine
+  /// without a screen. `Info.plist` needs two entries for this, see `LaterSearch.swift`.
+  @MainActor
+  public static func finishSearchesWhileCharging(
+    registerPlugins: @escaping (FlutterPluginRegistry) -> Void
+  ) {
+    LaterSearch.allow(registerPlugins)
+  }
+
+  #if targetEnvironment(simulator)
+    /// For the lab app. False when the app has opened its database already.
+    @MainActor
+    public static func finishSearchNow() -> Bool { LaterSearch.startNow() }
+  #endif
 
   func deviceInfo() throws -> DeviceInfo {
     // `utsname` names the exact model, such as "iPhone16,2". UIDevice only says "iPhone".

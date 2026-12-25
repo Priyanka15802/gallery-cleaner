@@ -8,7 +8,11 @@ import Vision
 /// Opens an image once and collects everything the rules may want to know.
 /// Apple's Vision does the looking, all on the phone.
 final class PhotoReader {
-  func read(_ asset: PHAsset, side: Int, previewSide: Int) async throws -> PhotoReading? {
+  /// With [onProcessor] it leaves the graphics chip alone, which only the app on the
+  /// screen may use. That is slower.
+  func read(
+    _ asset: PHAsset, side: Int, previewSide: Int, onProcessor: Bool
+  ) async throws -> PhotoReading? {
     var data = Data()
     var isOnPhone = false
     if let resource = asset.currentFile {
@@ -27,7 +31,7 @@ final class PhotoReader {
             try autoreleasepool {
               try Self.look(
                 file: file, small: small, isFavourite: isFavourite,
-                side: side, previewSide: previewSide)
+                side: side, previewSide: previewSide, onProcessor: onProcessor)
             }
           })
       }
@@ -35,7 +39,8 @@ final class PhotoReader {
   }
 
   private static func look(
-    file: Data?, small: UIImage?, isFavourite: Bool, side: Int, previewSide: Int
+    file: Data?, small: UIImage?, isFavourite: Bool, side: Int, previewSide: Int,
+    onProcessor: Bool
   ) throws -> PhotoReading? {
     let source = file.flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
     let opened = source.flatMap { decode($0, side: side) } ?? small?.cgImage
@@ -55,6 +60,8 @@ final class PhotoReader {
     #if targetEnvironment(simulator)
       // The simulator has no chip for this.
       requests.forEach(useProcessor)
+    #else
+      if onProcessor { requests.forEach(useProcessor) }
     #endif
     // When one fails, the image counts as not looked at. "No face found" must
     // never stand for "nobody looked".
@@ -71,7 +78,7 @@ final class PhotoReader {
         }
       },
       textAreas: (areas.results ?? []).map { box($0.boundingBox) },
-      hindiLines: hindi(image.picture),
+      hindiLines: hindi(image.picture, onProcessor: onProcessor),
       labels: (labels.results ?? []).filter { $0.confidence >= 0.1 }.map {
         ImageLabel(name: $0.identifier, confidence: Double($0.confidence))
       },
@@ -87,20 +94,22 @@ final class PhotoReader {
     return ["en-US"] + hindi
   }
 
-  #if targetEnvironment(simulator)
-    private static func useProcessor(_ request: VNRequest) {
-      guard #available(iOS 17.0, *) else { return }
-      let processor = MLComputeDevice.allComputeDevices.first {
-        if case .cpu = $0 { return true } else { return false }
-      }
-      if let processor { request.setComputeDevice(processor, for: .main) }
+  private static func useProcessor(_ request: VNRequest) {
+    guard #available(iOS 17.0, *) else {
+      request.usesCPUOnly = true
+      return
     }
-  #endif
+    let processor = MLComputeDevice.allComputeDevices.first {
+      if case .cpu = $0 { return true } else { return false }
+    }
+    if let processor { request.setComputeDevice(processor, for: .main) }
+  }
 
   /// Nil when the models cannot run. Then the rest of the reading still counts.
-  private static func hindi(_ picture: CGImage) -> [ReadLine]? {
+  private static func hindi(_ picture: CGImage, onProcessor: Bool) -> [ReadLine]? {
     do {
-      return try HindiReader.shared.read(picture).map { line in
+      let reader = onProcessor ? HindiReader.onProcessor : HindiReader.shared
+      return try reader.read(picture).map { line in
         ReadLine(
           text: line.text, confidence: line.confidence,
           box: FoundBox(

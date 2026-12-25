@@ -19,6 +19,6 @@ The iPhone build needs the paid Apple account, signed in under Xcode > Settings 
 
 - **Version:** the name, such as 1.0.0, is in `apps/app/pubspec.yaml` (Track B). The number is the count of changes on `main`, so it always grows. To upload twice from the same version, set a higher number: `BUILD_NUMBER=120 bash tool/build_release.sh android`. Later releases need a higher number than that one too.
 - **Symbols:** they make crash reports readable. Those for Android are inside the `.aab`, and those for the iPhone inside the `.ipa` and the archive. `dart-symbols` is for `flutter symbolize`. Keep the folder of every version you publish.
-- **What stops the build:** the pretend gallery, changes that are not on `main`, internet permission, other photo permissions than the store forms name, a target below Android 16, libraries that do not fit 16 KB memory pages, a wrong id or version, missing symbols, or the public test key.
+- **What stops the build:** the pretend gallery, changes that are not on `main`, internet permission, the advertising ID, other photo permissions than the store forms name, a target below Android 16, libraries that do not fit 16 KB memory pages, a wrong id or version, missing symbols, or the public test key.
 
 GitHub rehearses both with `--rehearsal`: `release.yml` for Android, `iphone.yml` for the iPhone. A rehearsal uses a key that is thrown away, and no Apple account.

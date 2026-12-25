@@ -82,6 +82,8 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         await _scan();
       case 'bin':
         await _bin();
+      case 'closed':
+        await _closed();
     }
     _say('finished');
   }
@@ -279,6 +281,22 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     final after = await _engine.binState();
     _check(after.count == before.count + 6, 'they are counted');
     _check((await _engine.videos()).length == 4, 'the video is off the list');
+  }
+
+  /// A search goes on without this screen until the app wants its database. The
+  /// script counts what it has read.
+  Future<void> _closed() async {
+    final isRunning = await IphoneRunPage.lab.invokeMethod<bool>(
+      'finishSearch',
+    );
+    _check(isRunning ?? false, 'the search goes on without the screen');
+    await Future<void>.delayed(const Duration(seconds: 60));
+    _clock.reset();
+    final shelves = await _engine.shelves();
+    _say('it gave way in ${_clock.elapsedMilliseconds} ms');
+    _check(shelves.isNotEmpty, 'the app sees what was found');
+    final again = await IphoneRunPage.lab.invokeMethod<bool>('finishSearch');
+    _check(!(again ?? true), 'none starts while the app is open');
   }
 
   Future<void> _save(String name, String text) async =>

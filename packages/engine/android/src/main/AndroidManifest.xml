@@ -10,10 +10,14 @@
     <!-- Android 13 and later: a notice after a festival. Asked for only when the
          person turns reminders on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Keeps the daily check after the phone restarts. -->
+    <!-- Keeps the daily check and an unfinished search after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application>
+        <service
+            android:name="app.shuddhify.engine.FinishSearchService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <service
             android:name="app.shuddhify.engine.FestivalCheckService"
             android:exported="false"

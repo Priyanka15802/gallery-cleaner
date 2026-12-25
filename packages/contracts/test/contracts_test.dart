@@ -108,6 +108,26 @@ void main() {
     expect(next.done, last.done);
   });
 
+  test('the list alone says where the images came from', () async {
+    int sum(Map<MediaSource, int> counts) =>
+        counts.values.fold(0, (total, n) => total + n);
+
+    final e = engine();
+    expect(await e.imagesBySource(), isEmpty);
+    final listed = await e.scan().first;
+    expect(listed.stage, ScanStage.listing);
+    expect(sum(await e.imagesBySource()), listed.total);
+
+    await e.scan().drain<void>();
+    final shelf = (await e.shelves()).first.shelf;
+    final ids = <String>[for (final f in await e.findings(shelf)) f.item.id];
+    await e.moveToBin(ids);
+    expect(sum(await e.imagesBySource()), listed.total - ids.length);
+
+    await e.wipeAppData();
+    expect(await e.imagesBySource(), isEmpty);
+  });
+
   test('buying Pro changes the status once', () async {
     final store = FakeStore();
     expect(await store.status().first, ProStatus.free);
