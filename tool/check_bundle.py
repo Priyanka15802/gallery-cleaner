@@ -4,10 +4,10 @@
 Usage: check_bundle.py <file.aab> <app id> <version name> <version code> <gallery>
 <gallery> says which photo permissions belong in it: none for the pretend
 gallery, images, or videos for images and videos.
-Fails if the bundle can use the internet, has another id or version, asks for
-other photo permissions, is made for an older Android than Google Play accepts,
-does not fit phones with 16 KB memory pages, or lacks the symbols that make
-crash reports in Play Console readable.
+Fails if the bundle can use the internet, asks for the advertising ID, has
+another id or version, asks for other photo permissions, is made for an older
+Android than Google Play accepts, does not fit phones with 16 KB memory pages,
+or lacks the symbols that make crash reports in Play Console readable.
 """
 import re
 import struct
@@ -17,6 +17,13 @@ import zipfile
 SYMBOLS = "BUNDLE-METADATA/com.android.tools.build.debugsymbols/"
 MAPPING = "BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map"
 INTERNET = "android.permission.INTERNET"
+
+# The store form says that we do not use the advertising ID, but a library could
+# ask for it. The first name is Google Play services', the second Android's own.
+ADVERTISING_ID = (
+    "com.google.android.gms.permission.AD_ID",
+    "android.permission.ACCESS_ADSERVICES_AD_ID",
+)
 
 # developer.android.com/google/play/requirements/target-sdk: 36 since 31 August 2026.
 LOWEST_TARGET = 36
@@ -159,6 +166,9 @@ def problems(path, app_id, version_name, version_code, gallery):
             print(manifest, "asks for:", *(permissions or ["nothing"]), sep="\n  ")
             if INTERNET in permissions:
                 found.append("The app asks for internet access.")
+            for name in ADVERTISING_ID:
+                if name in permissions:
+                    found.append(f"The app asks for the advertising ID ({name}). The store form says that we do not use it.")
             if manifest.startswith("base/"):
                 root = next((a for n, a in parts if n == "manifest"), {})
                 application = next((a for n, a in parts if n == "application"), {})
@@ -195,8 +205,8 @@ def main():
         print(f"::error::{problem}")
     if found:
         sys.exit(1)
-    print("Good: the bundle cannot use the internet, and its id, version, target, photo permissions,")
-    print("memory pages and symbols are right.")
+    print("Good: the bundle cannot use the internet or the advertising ID, and its id, version,")
+    print("target, photo permissions, memory pages and symbols are right.")
 
 
 if __name__ == "__main__":
