@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Is everyone still working? Runs about every 30 minutes on GitHub.
+"""Is everyone still working? Runs on GitHub after every check of new work, and by timer.
 
 It looks at commits, pull requests and checks, writes the answer into one issue
 and tells the owner when something has stopped or waits for a yes. It cannot see
@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "Priyanka15802/gallery-cleaner")
@@ -97,7 +98,8 @@ def look():
     for entry in filter(None, log.split("\0")):
         head, _, names = entry.partition("\n")
         moment, _, subject = head.partition("\t")
-        key = helper_of(names.split())
+        # Claude Duet also finishes tasks from the other lists, in their folders.
+        key = "c" if "Track C" in subject else helper_of(names.split())
         if key and not subject.startswith("Planning:"):
             signs[key].append((when(moment), f"finished: {subject}"))
 
@@ -128,12 +130,24 @@ def look():
     return signs, busy
 
 
+def asked_again(number):
+    """The change as GitHub knows it. Right after `main` has moved GitHub does not
+    know yet whether a change still fits, and it starts to look only when asked."""
+    for pause in (4, 6, 10, 0):
+        detail = api(f"repos/{REPO}/pulls/{number}")
+        if detail.get("mergeable") is not None:
+            break
+        time.sleep(pause)
+    return detail
+
+
 def open_changes():
-    """Changes that wait for the owner, and changes that cannot move by themselves."""
-    waiting, stuck = [], []
+    """Changes that wait for the owner, changes that cannot move by themselves,
+    and the numbers of those that GitHub could not tell us about."""
+    waiting, stuck, unknown = [], [], []
     for item in api(f"repos/{REPO}/pulls?state=open&per_page=50"):
         number = item["number"]
-        detail = api(f"repos/{REPO}/pulls/{number}")
+        detail = asked_again(number)
         files = [f["filename"] for f in api(f"repos/{REPO}/pulls/{number}/files?per_page=100")]
         sha = detail["head"]["sha"]
         commit = api(f"repos/{REPO}/commits/{sha}")["commit"]["committer"]["date"]
@@ -148,7 +162,9 @@ def open_changes():
             waiting.append(change)
         elif detail.get("mergeable") is False and change["age"] >= 20:
             stuck.append(change)
-    return waiting, stuck
+        elif detail.get("mergeable") is None:
+            unknown.append(number)
+    return waiting, stuck, unknown
 
 
 def tasks(key):
@@ -166,14 +182,16 @@ def main():
         return
 
     signs, busy = look()
-    waiting, stuck = open_changes()
+    waiting, stuck, unknown = open_changes()
 
     found = api(f"repos/{REPO}/issues?labels={LABEL}&state=open&per_page=5") or []
     issue = found[0] if found else None
     saved = re.search(r"<!-- state (.*?) -->", (issue or {}).get("body") or "", re.S)
     told = json.loads(saved.group(1)).get("told", []) if saved else []
 
-    rows, news, keys = [], [], []
+    rows, news = [], []
+    # What was said about a change stays said while GitHub cannot tell us about it.
+    keys = [mark for mark in told if mark.split()[0] == "stuck" and int(mark.split()[1]) in unknown]
     for key, (name, quiet, stopped) in HELPERS.items():
         latest = sorted(signs[key], reverse=True)
         if not latest:
@@ -199,7 +217,8 @@ def main():
         rows.append(f"| **{name}** | {state} | {ago(age)} | {'<br>'.join(recent)} | {tasks(key)} |")
 
     body = [
-        f"Checked on {NOW.astimezone(INDIA):%d %b at %H:%M} India time. This page updates itself about every 30 minutes.",
+        f"Checked on {NOW.astimezone(INDIA):%d %b at %H:%M} India time, and again each time new work is checked. "
+        "**If this time is more than an hour old, nothing new has arrived since.** Then please look at both projects and at Duet.",
         "",
         "| | State | Last sign of life | Latest work | Tasks done |",
         "| --- | --- | --- | --- | --- |",
