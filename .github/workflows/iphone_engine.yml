@@ -3,6 +3,8 @@ name: iphone-engine
 # nightly run. It takes about an hour, so a pull request does not wait for it:
 # start it by hand on the branch when the iPhone side changes.
 on:
+  push:
+    branches: [claude/project-thread-2ua8lw]
   workflow_call:
   workflow_dispatch:
     inputs:
@@ -37,7 +39,8 @@ jobs:
 
   simulator:
     needs: gallery
-    runs-on: macos-26-intel
+    # Reading an image takes about 15 seconds on GitHub's Intel Macs.
+    runs-on: macos-26
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v7
@@ -52,7 +55,7 @@ jobs:
       - run: cd apps/engine_lab && flutter build ios --simulator --debug
       - name: The lab checklist
         env:
-          READINGS: ${{ inputs.readings && '1' || '' }}
+          READINGS: ${{ (inputs.readings || github.event_name == 'push') && '1' || '' }}
         run: bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
       - uses: actions/upload-artifact@v7
         if: always()

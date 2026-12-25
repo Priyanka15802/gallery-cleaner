@@ -3,10 +3,6 @@ package app.shuddhify.engine
 import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.ColorSpace
-import android.graphics.ImageDecoder
 import android.media.ExifInterface
 import android.net.Uri
 import android.os.Handler
@@ -63,7 +59,9 @@ internal class SafetyReader(
         previewSide: Int,
     ): SafetyRow? {
         val favourite = isFavourite(uri) ?: return null
-        val bitmap = open(uri, faceSide) ?: return null
+        val bitmap =
+            openImage(context, uri) { width, height -> faceSide.toDouble() / max(width, height) }
+                ?: return null
         val faces = faces(bitmap, smallestFace)
         val exif = cameraDetails(uri)
         val preview = shrink(bitmap, previewSide)
@@ -100,42 +98,6 @@ internal class SafetyReader(
             // Not a kind of file that carries them.
             null
         }
-
-    /** Null when the image is gone or damaged. Turns it upright by itself. */
-    private fun open(
-        uri: Uri,
-        side: Int,
-    ): Bitmap? =
-        try {
-            val source = ImageDecoder.createSource(context.contentResolver, uri)
-            val decoded =
-                ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-                    val scale = side.toDouble() / max(info.size.width, info.size.height)
-                    if (scale < 1) {
-                        decoder.setTargetSize(
-                            (info.size.width * scale).roundToInt().coerceAtLeast(1),
-                            (info.size.height * scale).roundToInt().coerceAtLeast(1),
-                        )
-                    }
-                    // ML Kit reads ordinary memory and ordinary colours.
-                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                    decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
-                }
-            onWhite(decoded)
-        } catch (_: IOException) {
-            null
-        }
-
-    /** See-through parts become white, and every pixel takes four bytes. */
-    private fun onWhite(bitmap: Bitmap): Bitmap {
-        if (!bitmap.hasAlpha() && bitmap.config == Bitmap.Config.ARGB_8888) return bitmap
-        val opaque = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
-        Canvas(opaque).apply {
-            drawColor(Color.WHITE)
-            drawBitmap(bitmap, 0f, 0f, null)
-        }
-        return opaque
-    }
 
     private fun faces(
         bitmap: Bitmap,
@@ -185,9 +147,5 @@ internal class SafetyReader(
             (small.height * scale).roundToInt().coerceAtLeast(1),
             true,
         )
-    }
-
-    private companion object {
-        const val SMALLEST_SIDE = 32
     }
 }

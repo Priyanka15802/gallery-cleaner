@@ -39,8 +39,14 @@ final class TestGallery {
   static File file(GalleryImage image) =>
       File('$_testdata/gallery/${image['path']}');
 
-  /// [text] stands in for the words on the image, for when reading failed.
-  ImageFacts facts(GalleryImage image, SafetyFacts safety, {String? text}) {
+  /// [text] stands in for the words on the image, for when reading failed, and
+  /// [bestText] for those on its best copy.
+  ImageFacts facts(
+    GalleryImage image,
+    SafetyFacts safety, {
+    String? text,
+    String? bestText,
+  }) {
     final group = image['copy_group']!;
     final isBest = image['best_copy'] == 'yes';
     return ImageFacts(
@@ -62,7 +68,7 @@ final class TestGallery {
               sameBytes: isBest
                   ? _exactGroups.contains(group)
                   : image['copy_kind'] == 'exact',
-              bestText: text ?? _bestText[group],
+              bestText: bestText ?? text ?? _bestText[group],
             ),
     );
   }

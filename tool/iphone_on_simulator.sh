@@ -80,6 +80,7 @@ good=1
 ui testAllowingAllPhotos
 run prepare 600
 ui testSayingNoAndThenYes || good=0
+run scan 2700 && python3 tool/score_iphone.py "$out" || good=0
 if [ "${READINGS:-}" = 1 ]; then
   run read 2400
   echo "READINGS-BEGIN"
@@ -97,6 +98,4 @@ for at in range(0, len(packed), 4000):
 PY
   echo "READINGS-END"
 fi
-run scan 1800 && python3 tool/score_iphone.py "$out" || good=0
-
 [ "$good" = 1 ]
