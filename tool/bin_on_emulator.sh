@@ -121,6 +121,8 @@ closed_screen() {
 
 adb logcat -G 16M
 adb logcat -c
+# closed_screen presses for itself.
+touch "$out/hold"
 press_buttons &
 presser=$!
 finish() {
@@ -134,7 +136,6 @@ finish() {
 }
 trap finish EXIT
 
-rm -f "$out/hold"
 drawn="$(($(wc -l <testdata/labels.csv) - 1))"
 load testdata/gallery "$drawn"
 
@@ -143,7 +144,6 @@ load testdata/gallery "$drawn"
 adb install -r apps/engine_lab/build/app/outputs/flutter-apk/app-debug.apk >/dev/null
 adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES 2>/dev/null \
   || adb shell pm grant "$app" android.permission.READ_EXTERNAL_STORAGE
-touch "$out/hold"
 some="$(adb shell content query --uri content://media/external/images/media --projection _id \
   | tr -d '\r' | sed -n 's/.*_id=//p' | sed -n 1,10p | paste -sd,)"
 before=0
