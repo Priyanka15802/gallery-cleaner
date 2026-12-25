@@ -25,12 +25,12 @@ final RegExp _share = RegExp(r'^Pss: +(\d+) kB');
 
 String _kindOf(String name) {
   if (name.contains('dalvik')) return 'Java';
-  if (name.contains('dart')) return 'Dart';
   // Android's own allocators. ML Kit, the models and open images are here.
   if (RegExp('scudo|malloc|GWP-ASan').hasMatch(name)) return 'native';
   if (RegExp('kgsl|mali|dmabuf|gralloc|/dev/dri').hasMatch(name)) {
     return 'graphics';
   }
   if (name.startsWith('/')) return 'code and files';
-  return 'other';
+  // The phone gives most of Dart's memory no name.
+  return 'Dart and the rest';
 }

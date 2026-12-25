@@ -29,9 +29,8 @@ Pss:                   0 kB
       'native': 90500 * 1024,
       'code and files': 7000 * 1024,
       'Java': 3000 * 1024,
-      'Dart': 2000 * 1024,
+      'Dart and the rest': 2040 * 1024,
       'graphics': 1000 * 1024,
-      'other': 40 * 1024,
     });
     expect(split.keys.first, 'native');
   });
