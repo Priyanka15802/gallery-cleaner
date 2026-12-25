@@ -42,7 +42,7 @@ This is true only while the iPhone app reads text with Apple's own Vision. Googl
 
 ## Why the app needs the photos
 
-iPhone shows this sentence when the app asks. It has to be in the app itself, as `NSPhotoLibraryUsageDescription`, in both languages. It is not there yet: see B8 in `docs/TRACK_B.md`.
+iPhone shows this sentence when the app asks. It is in the app as `NSPhotoLibraryUsageDescription`, in English, Hindi and Marathi.
 
 > To find forwards, this app has to see your photos. Nothing leaves your phone.
 

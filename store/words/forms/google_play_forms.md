@@ -51,9 +51,11 @@ Google counts data as collected only when it leaves the phone. The app reads ima
 
 If a check in Play Console disagrees, look at the libraries for text reading, faces and payments first. They contain code that sends usage figures where an app has internet access. This app has none, and `tool/check_no_internet.sh` proves it for every build.
 
+If a form asks about work in the background: only when the person has turned on festival reminders, the app counts new images from chat apps once a day while the phone charges. It does not open them, and nothing leaves the phone. It asks for notifications (`POST_NOTIFICATIONS`) only when reminders are turned on, and uses `RECEIVE_BOOT_COMPLETED` to keep this check after a restart.
+
 ## Photo and video permissions
 
-The app asks for `READ_MEDIA_IMAGES`, not for `READ_MEDIA_VIDEO`. Paste this as the reason:
+The app asks for `READ_MEDIA_IMAGES`, not for `READ_MEDIA_VIDEO`, because it has no screen for videos yet. Paste this as the reason:
 
 > {photoReason}
 

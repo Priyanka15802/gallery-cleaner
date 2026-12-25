@@ -11,5 +11,6 @@ To try it:
 
 What is free: every shelf can be opened and seen. Clearing "Good morning and good night", "Exact copies" and "Take a look" is free.
 What Pro adds: clearing Festivals, Birthdays and anniversaries, Quotes and shayari, and Devotional. It is one permanent purchase, pro_lifetime. Tap "Move to bin" on one of these shelves to see the Pro page.
+Pro also adds festival reminders. They are off until the person turns them on in Settings. Only then does the app ask to show notices. Once a day while the phone charges, it counts new images from chat apps, and it may show one silent notice after a festival.
 
 Why it needs all photos: {photoReasonLong}
