@@ -4,12 +4,13 @@ import 'dart:typed_data';
 
 import 'engine_api.dart';
 import 'models.dart';
+import 'overview_api.dart';
 import 'video_api.dart';
 
 /// A pretend phone gallery. Same seed, same photos, every time.
 ///
 /// Track B builds every screen on this, so it never waits for the real engine.
-class FakeEngine implements EngineApi, VideoApi {
+class FakeEngine implements EngineApi, OverviewApi, VideoApi {
   FakeEngine({
     int count = 1200,
     int videoCount = 60,
@@ -41,6 +42,7 @@ class FakeEngine implements EngineApi, VideoApi {
   List<Finding> _all;
   List<Finding> _allVideos;
   int _scanned = 0;
+  bool _listed = false;
   bool _videosScanned = false;
   bool _stop = false;
   final Set<String> _bin = <String>{};
@@ -80,6 +82,7 @@ class FakeEngine implements EngineApi, VideoApi {
     }
     _stop = false;
     if (fresh) _scanned = 0;
+    _listed = true;
     yield _progress(ScanStage.listing);
     final step = max(1, _all.length ~/ 60);
     while (_scanned < _all.length) {
@@ -118,6 +121,16 @@ class FakeEngine implements EngineApi, VideoApi {
     }
     result.sort((a, b) => b.bytes.compareTo(a.bytes));
     return result;
+  }
+
+  @override
+  Future<Map<MediaSource, int>> imagesBySource() async {
+    final counts = <MediaSource, int>{};
+    if (!_listed) return counts;
+    for (final f in _all.where(_isInGallery)) {
+      counts.update(f.item.source, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return counts;
   }
 
   @override
@@ -268,6 +281,7 @@ class FakeEngine implements EngineApi, VideoApi {
   @override
   Future<void> wipeAppData() async {
     _scanned = 0;
+    _listed = false;
     _videosScanned = false;
     _stop = false;
   }
