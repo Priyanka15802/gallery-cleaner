@@ -36,7 +36,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | --- | --- |
 | Do you or your partners collect data from this app? | **No, we do not collect data from this app.** |
 
-Apple counts data as collected only when it leaves the phone. Images are read on the phone. Apple takes the payment, and the app never sees the details.
+Apple counts data as collected only when it leaves the phone. Images and videos are read on the phone. Apple takes the payment, and the app never sees the details.
 
 This is true only while the iPhone app reads text with Apple's own Vision. Google's ML Kit sends usage figures to Google where there is internet.
 
@@ -47,6 +47,8 @@ iPhone shows this sentence when the app asks. It has to be in the app itself, as
 > To find forwards, this app has to see your photos. Nothing leaves your phone.
 
 > फ़ॉरवर्ड ढूँढने के लिए इस ऐप को आपकी फ़ोटो देखनी होंगी। कुछ भी आपके फ़ोन से बाहर नहीं जाता।
+
+On iPhone the same permission covers videos, so they need no sentence of their own. When the person opens Videos, the app says why first; the iPhone asks only if it has not asked before.
 
 If a reviewer asks why all photos and not a few:
 

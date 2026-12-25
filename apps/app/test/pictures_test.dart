@@ -44,6 +44,11 @@ const Set<String> _pictured = <String>{
   'settings_reminders_blocked',
   'source',
   'source_iphone',
+  'videos_ask',
+  'videos_blocked',
+  'videos',
+  'videos_confirm',
+  'videos_done',
 };
 
 void main() {
