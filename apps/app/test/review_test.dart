@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
+import 'package:app/src/state/bin_log.dart';
 import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/state/review_controller.dart';
 import 'package:app/src/widgets/thumbnail.dart';
@@ -24,6 +25,13 @@ class Phone extends PretendGallery {
   /// Ids the phone refuses to move, bring back or delete.
   Set<String> stuck = <String>{};
   bool broken = false;
+
+  /// The phone's question stays open after the app stopped hearing from it.
+  bool silent = false;
+  List<String> _openQuestion = const <String>[];
+
+  /// The person presses Allow in the question that is still open.
+  Future<void> allowLater() => super.moveToBin(_openQuestion);
 
   void _check() {
     if (broken) throw Exception('The phone does not answer');
@@ -55,6 +63,10 @@ class Phone extends PretendGallery {
   @override
   Future<BinResult> moveToBin(List<String> ids) async {
     _check();
+    if (silent) {
+      _openQuestion = ids;
+      return BinResult(changedIds: const <String>[], failedIds: ids, bytes: 0);
+    }
     final refused = ids.toSet().intersection(stuck);
     final rest = ids.where((id) => !refused.contains(id)).toList();
     return _with(await super.moveToBin(rest), refused);
@@ -589,6 +601,114 @@ void main() {
       await press(tester, text.tryAgain);
       expect(find.text(text.binEmptyNow), findsOneWidget);
     });
+  });
+
+  group('when the phone does not say what it moved', () {
+    for (final (name, throws) in [('no answer', false), ('an error', true)]) {
+      testWidgets('$name: images moved later can be brought back', (
+        tester,
+      ) async {
+        final phone = Phone();
+        final notes = MemoryNotes();
+        await start(tester, phone, notes: notes);
+        await openShelf(tester, Shelf.goodMorning);
+        final ids = <String>[
+          for (final f in await phone.findings(Shelf.goodMorning, limit: 500))
+            if (f.tickedInAdvance) f.item.id,
+        ];
+        final count = ids.length;
+        throws ? phone.broken = true : phone.silent = true;
+        await move(tester);
+        expect(
+          find.text(text.someFailed(count, text.number(count))),
+          findsOneWidget,
+        );
+        expect(find.text(text.doneTitle), findsNothing);
+        phone
+          ..broken = false
+          ..silent = false
+          .._openQuestion = ids;
+
+        // The bin is still empty here, and that must not lose the list.
+        await tester.pumpWidget(const SizedBox());
+        await start(tester, phone, notes: notes);
+        await openBin(tester);
+        expect(find.text(text.binNothing), findsOneWidget);
+        expect(find.text(text.binUnconfirmed), findsNothing);
+
+        await phone.allowLater();
+        await tester.pumpWidget(const SizedBox());
+        await start(tester, phone, notes: notes);
+        await openBin(tester);
+        expect(find.text(text.binUnconfirmed), findsOneWidget);
+        expect(find.byType(ImageTile), findsWidgets);
+        await press(tester, text.binRestoreAll);
+        expect((await phone.binState()).count, 0);
+        expect(await notes.read('asked_to_move'), isNull);
+      });
+    }
+
+    testWidgets('the app was closed while the phone asked', (tester) async {
+      final notes = MemoryNotes();
+      final log = BinLog(notes);
+      await log.asking(<String>['a', 'b']);
+      // The answer never came. After a new start both are still known.
+      expect(await BinLog(notes).unconfirmed(), <String>['a', 'b']);
+      await BinLog(notes).answered(moved: <String>['a'], notMoved: <String>[]);
+      expect(await BinLog(notes).ids(), <String>['a']);
+      expect(await BinLog(notes).unconfirmed(), <String>['b']);
+    });
+
+    testWidgets('a no from the person leaves nothing open', (tester) async {
+      final phone = Phone()..personSaysNo = true;
+      final notes = MemoryNotes();
+      await start(tester, phone, notes: notes);
+      await openShelf(tester, Shelf.goodMorning);
+      await move(tester);
+      expect(find.text(text.moveCancelled), findsOneWidget);
+      expect(await notes.read('asked_to_move'), isNull);
+    });
+  });
+
+  testWidgets('an image that was brought back is not ticked again', (
+    tester,
+  ) async {
+    final phone = Phone();
+    final notes = MemoryNotes();
+    await start(tester, phone, notes: notes);
+    await openShelf(tester, Shelf.goodMorning);
+    await move(tester);
+    await press(tester, text.backToShelves);
+    await openBin(tester);
+    await tester.tap(find.byType(ImageTile).first);
+    await tester.pumpAndSettle();
+    await press(tester, text.binRestoreSome(1, '1'));
+
+    final review = ReviewController(
+      phone,
+      Shelf.goodMorning,
+      binLog: BinLog(notes),
+    );
+    addTearDown(review.dispose);
+    await review.load();
+    final back = review.groups.single.items.singleWhere(
+      (f) => f.tickedInAdvance,
+    );
+    expect(review.tickedCount, 0);
+    review.tickPicks(review.groups.single);
+    expect(review.tickedCount, 0);
+    // Their own tap still works.
+    review.toggle(back.item.id);
+    expect(review.tickedIds, <String>[back.item.id]);
+
+    // The screen does the same.
+    await tester.pumpWidget(const SizedBox());
+    await start(tester, phone, notes: notes);
+    await openShelf(tester, Shelf.goodMorning);
+    expect(
+      tester.widgetList<ImageTile>(find.byType(ImageTile)).any((t) => t.ticked),
+      isFalse,
+    );
   });
 
   testWidgets('the Pro card shows once, after the first free clean', (

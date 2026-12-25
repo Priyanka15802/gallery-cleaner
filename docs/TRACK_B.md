@@ -8,6 +8,8 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 ## Must have
 
+- [x] **B20. No image is lost against a choice** (Fri 25). Track C read the code for ways an image could reach the bin, or be deleted, against what the person chose: `docs/input/safety.md`. Ours are finding 2, the app's side of finding 5, and the app's part of finding 1. The rest is Track A's, in `docs/input/for_track_a.md`.
+  *Done when:* a test for each of the three fails before the fix and passes after it.
 - [x] **B16. What the checks found** (Fri 25). Do this first. Claude Duet read the app, the website and the store pack with fresh eyes: `docs/input/store.md`, `docs/input/website.md` and `docs/input/hindi.md`. Check each point yourself. Fix every one that could get the app rejected, then the Hindi lines, then the rest, one pull request for each file. Leave what needs the owner (the name, the address, a lawyer) and list it in your report.
   *Done when:* each point in the three files is fixed, or has one line saying why not.
 
@@ -69,3 +71,4 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec: the app is now called Tidymento (टाइडीमेंटो), chosen by the owner. Changed in `brand/brand.json`, the app, the store pack, the launch texts and the website. Still open: the app id, a web address for the new name, and a search of the trademark registers.
 - 25 Dec: B16 finished. Every point of the three checks is fixed or answered in `docs/input/b16_answers.md`. The app now shows the privacy policy itself: its words are in `apps/app/assets/privacy`, and the website's Privacy page must change together with them. Still open: the owner's name and email, a lawyer, and a Hindi and a Marathi reader.
 - 25 Dec, B19 (Track C): Gujarati, Bengali, Tamil and Telugu are in the app, hidden in `waitingForReader` until a native speaker reads each one, with screen checks and pictures. Tamil and Telugu still need shorter words at double text size. How to read and switch one on: `docs/input/languages_b19.md`.
+- 25 Dec: B20. Nothing is ticked that the grid does not show, an image brought back from the bin is not ticked again, and when the phone does not say what it moved, the app says so and can still bring those images back. Still to try on a real phone: "Don't keep activities" on, then Allow in the box that stays open. The new lines (`someFailed`, `binUnconfirmed`) need a reader in every language but English.

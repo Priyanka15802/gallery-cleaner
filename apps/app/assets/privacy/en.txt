@@ -7,7 +7,7 @@ With your permission, the app looks at the images in your gallery. It uses:
 It notices whether a photo has a face so that it can protect that photo. It does not work out whose face it is.
 If you share only some photos, the app sees only those. You can change or remove the permission at any time in your phone's settings.
 # What stays on your phone
-All of this work happens on your phone. The app keeps its own notes there: what it found and why, the words it read on cards, which images you asked it to keep and a very small copy of how they look, which ones you moved to the bin, and your settings. It uses the words on bills, documents, tickets and medical papers once and does not note them down. “Erase this app's data” in Settings removes these notes and does not touch your photos.
+All of this work happens on your phone. The app keeps its own notes there: what it found and why, the words it read on cards, which images you asked it to keep and a very small copy of how they look, which ones you moved to the bin or brought back, and your settings. It uses the words on bills, documents, tickets and medical papers once and does not note them down. “Erase this app's data” in Settings removes these notes and does not touch your photos.
 android: The app's notes are left out of your phone's backups.
 iphone: If you back up to iCloud or a computer, that backup may include the app's notes. Your iPhone makes that backup, and we cannot see it.
 # If you turn on festival reminders
