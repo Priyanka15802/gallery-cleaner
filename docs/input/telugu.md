@@ -119,3 +119,14 @@ These lines are not clearly wrong, but the choice of word needs someone who spea
 ## Count
 
 Lines read: 237 in `app_te.arb`, plus the tagline, 238 in all. Lines listed: 72 keys plus the tagline, 73 in all. That is 34 in section 1 (33 keys and the tagline), 15 more in section 2, and 24 more in section 3: `binTitle`, `reviewMove`, `festivalName`, `shelfQuotes`, `reasonDevotionalText`, `proBadge`, `proOnce`, `doneProBody`, `doneProBodyVideos`, `proBuy`, `cancel`, the 5 iPhone steps, the 6 WhatsApp steps, `guardDocument` and `notSureNote`. Every other line reads well as it is.
+
+## What Track B did (B30, 25 December 2026)
+
+Checked against the app after B29.
+
+- **Changed as suggested:** in section 1, 1 to 15, 18 to 27 and 30 to 34. In section 2, every line except the four below. `doneTitle` is "పూర్తి అయింది".
+- **No longer in the app:** 28 and 29. B29 took `scanOrder` and `scanOpenNow` out.
+- **Not changed:** `swipeKeep` stays "ఉంచండి". "ఉంచు" is a bare command, while the rest of the app speaks politely, and the swipe screen does not fit until `swipeUndo` is decided anyway.
+- **Waiting for a native speaker:** 16, 17, `videosSelectedTitle`, `howTitle`, `swipeUndo`, and everything in section 3.
+- **Not read by Track C:** the lines that came with B22b and B29: `scanCharging`, `scanStill`, `firstWaiting`, `firstReady`, `firstSee` and `doneGoesOn`.
+- **Screen check:** passes at normal size, and at double text size on a phone of 740 by 360. At 320 wide only `videosSelectedTitle` and `howTitle` still break, and at 568 by 320 only the swipe labels `swipeKeep` and `swipeUndo`. All of them are listed above.

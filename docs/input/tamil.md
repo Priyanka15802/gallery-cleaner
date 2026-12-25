@@ -95,3 +95,13 @@ Lines listed: 71 keys.
 - 23 keys are listed only for a native speaker to decide: `binTitle`, `swipeBin`, `proBadge`, `proTitle`, `proBuy`, `proPending`, `proFailed`, `shelfDevotional`, `reasonDevotionalText`, `howShelves`, `shelfQuotes`, the five iPhone steps (`binStepOpen`, `binStepFind`, `binStepSelect`, `binStepDelete`, `binStepRecover`) and seven WhatsApp steps (`sourceOpenAndroid`, `sourceOpenIphone`, `sourceStorage`, `sourceRepeat`, `sourceNever`, `sourceGroupAndroid`, `sourceGroupIphone`).
 
 The questions about பிரிவு and the forms of ஆப் are about single words across many lines, and those lines are not counted. Every other line is fine as it stands.
+
+## What Track B did (B30, 25 December 2026)
+
+Checked against the app after B29.
+
+- **Changed as suggested:** 1, 2, 5 to 12, 16, 17, 19 to 23, 25 and 26, and under "Too long for the screen" 1, 2, 3, 5, 6 and 7. For 3, the shorter form.
+- **No longer in the app:** 18. B29 took `scanOrder` out.
+- **Waiting for a native speaker:** 3, 4, 13, 14, 15, 24, `reviewMove` (it depends on the word for the bin), and everything under "Native speaker to decide".
+- **Not read by Track C:** the lines that came with B22b and B29: `scanCharging`, `scanStill`, `firstWaiting`, `firstReady`, `firstSee` and `doneGoesOn`.
+- **Screen check:** passes at normal size. At double text size many words are still wider than a phone 320 wide, `swipeOver` and `backToShelves` among them even in their new form. On a phone on its side (740 by 360) the count now fits, but the message after an unconfirmed move is still partly off the screen (`languages_b19.md`).
