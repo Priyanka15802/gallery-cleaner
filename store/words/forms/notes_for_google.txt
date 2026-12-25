@@ -3,7 +3,7 @@
 No account is needed. The app works fully offline and does not have the internet permission.
 
 To try it:
-1. Save a few greeting cards to the phone, for example images with the words "Good morning" or "Happy New Year", and save one of them twice.
+1. Open {siteUrl}samples.html on the phone. It has made-up greeting cards for this test. Hold a card to save it. Save at least five, and the last two, which are the same.
 2. Open the app, tap Start, then Continue, and allow all photos. The app also works with only some photos.
 3. Open a shelf. Tap an image to tick or untick it. Hold it to see why it is there.
 4. Tap "Move to bin" and confirm. Android asks once more. The images are in the bin for 30 days.
@@ -12,5 +12,7 @@ To try it:
 What is free: every shelf can be opened and seen. Clearing "Good morning and good night", "Exact copies" and "Take a look" is free.
 What Pro adds: clearing Festivals, Birthdays and anniversaries, Quotes and shayari, and Devotional. It is one permanent purchase, pro_lifetime. Tap "Move to bin" on one of these shelves to see the Pro page.
 Pro also adds festival reminders. They are off until the person turns them on in Settings. Only then does the app ask to show notices. Once a day while the phone charges, it counts new images from chat apps, and it may show one silent notice after a festival.
+
+The privacy policy is in the app under Settings > Privacy policy, and at {siteUrl}privacy.html.
 
 Why it needs all photos: {photoReasonLong}

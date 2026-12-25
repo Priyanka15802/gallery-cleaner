@@ -15,7 +15,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | Category | Utilities. Second: Photo & Video |
 | Content rights | No, the app contains no content from others. It shows only what is on the person's phone. |
 | Licence agreement | Apple's standard one |
-| Privacy policy | {siteUrl}privacy.html, and {siteUrl}hi/privacy.html for Hindi |
+| Privacy policy | {siteUrl}privacy.html, and {siteUrl}hi/privacy.html for Hindi. The same text is in the app, under Settings > Privacy policy. |
 
 ## Version page
 
@@ -24,7 +24,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | Promotional text, description, keywords | The text files in the same two folders |
 | Support address | {siteUrl}support.html, and {siteUrl}hi/support.html for Hindi |
 | Website | {siteUrl} |
-| Screenshots | `iphone_large` for the 6.9 inch group, `iphone_medium` for the 6.3 inch group |
+| Screenshots | `iphone_medium` for the 6.3 inch group, which Apple asks for, and `iphone_large` for the 6.9 inch group |
 | Copyright | 2027 and the owner's name |
 | Sign-in needed for review | No |
 | Notes for the reviewers | `forms/notes_for_apple.txt` |

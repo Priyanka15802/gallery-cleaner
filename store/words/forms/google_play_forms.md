@@ -31,7 +31,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 
 | Form | Answer |
 | --- | --- |
-| Privacy policy | {siteUrl}privacy.html |
+| Privacy policy | {siteUrl}privacy.html. The same text is in the app, under Settings > Privacy policy. |
 | Ads | No, the app has no ads. |
 | Sign-in details | Nothing needs a sign-in. If there is a box for notes, paste `forms/notes_for_google.txt`. |
 | Target audience | 18 and over. The app is made for adults, and this keeps it out of the rules for children's apps. |
@@ -114,8 +114,8 @@ If you sell anything, Google shows the full address of a personal account to eve
 - Pictures: https://support.google.com/googleplay/android-developer/answer/9866151
 - Words: https://support.google.com/googleplay/android-developer/answer/9898842
 - Data safety: https://support.google.com/googleplay/android-developer/answer/10787469
-- Photo permission: https://support.google.com/googleplay/android-developer/answer/16935362
+- Photo permission: the rule is https://support.google.com/googleplay/android-developer/answer/14115180, and the declaration is described in https://support.google.com/googleplay/android-developer/answer/16935362
 - Closed test: https://support.google.com/googleplay/android-developer/answer/14151465
 - What the store shows about you: https://support.google.com/googleplay/android-developer/answer/13628312
 
-Google's help pages do not list the rating questions or the exact boxes of the photo form, so those two parts are from general knowledge.
+Google's help pages do not list the rating questions, so that part is from general knowledge.
