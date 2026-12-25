@@ -53,7 +53,11 @@ count() { db 'SELECT count(*) FROM images WHERE finished = 1' || true; }
 has_read() { [ "$(count)" -ge "$1" ] 2>/dev/null; }
 is_planned() { adb shell dumpsys jobscheduler "$app" | grep -q "JOB #u.*FinishSearchService"; }
 is_not_planned() { ! is_planned; }
-charge() { adb shell "dumpsys battery set level 95; dumpsys battery set status 2; dumpsys battery set ac 1"; }
+charge() {
+  adb shell "dumpsys battery set ac 1; dumpsys battery set level 100"
+  sleep 1
+  echo "Android says it charges: $(adb shell cmd jobscheduler get-battery-charging 2>/dev/null | tr -d '\r' || true)"
+}
 unplug() { adb shell dumpsys battery unplug; }
 # Has Android start the job now, as if its time had come.
 run_job() { adb shell cmd jobscheduler run -f "$app" "$job" || true; }
@@ -117,6 +121,8 @@ adb install -r "$apk" >/dev/null
 adb root >/dev/null && sleep 3 && adb wait-for-device
 adb logcat -G 16M
 adb logcat -c
+# Otherwise the job scheduler does not see that this script plugs the phone in.
+adb shell cmd jobscheduler monitor-battery on || true
 last_run=""
 adb shell settings put system screen_off_timeout 2147483647
 unplug
