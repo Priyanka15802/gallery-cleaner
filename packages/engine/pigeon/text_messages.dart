@@ -37,7 +37,8 @@ class TextLine {
 abstract class TextApi {
   /// Reads the image at [uri], a `content://` or `file://` address, after
   /// reducing it to at most [maxPixels] pixels. Null when the image is gone or
-  /// damaged. An image without words gives an empty list.
+  /// damaged. An image without words gives an empty list. Each [reader] counts
+  /// from 0, reads one image at a time and takes memory of its own.
   @asyncCallback
-  List<TextLine>? readText(String uri, int maxPixels);
+  List<TextLine>? readText(String uri, int maxPixels, int reader);
 }

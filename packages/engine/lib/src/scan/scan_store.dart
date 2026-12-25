@@ -30,7 +30,9 @@ final class ImageReading {
   });
 
   final String id;
-  final String text;
+
+  /// Null when it was not read, because the image is safe without it.
+  final String? text;
   final SafetyFacts safety;
   final bool isFavourite;
   final ImageFingerprint? fingerprint;
@@ -410,8 +412,9 @@ final class ScanStore {
     ids,
   );
 
-  /// [notTried] were announced with [startReading] but never opened.
-  Future<void> saveReadings(
+  /// [notTried] were announced with [startReading] but never opened. Returns the
+  /// images that need not be opened any more, because an equal file was.
+  Future<Set<String>> saveReadings(
     List<ImageReading> readings, {
     List<String> notTried = const <String>[],
   }) => _db.transaction((txn) async {
@@ -445,9 +448,63 @@ final class ScanStore {
       );
     }
     await batch.commit(noResult: true);
-    final ids = <String>[for (final r in readings) r.id];
+    final opened = <String>[for (final r in readings) r.id];
+    final equal = await _shareWithEqualFiles(txn, opened);
+    final ids = <String>[...opened, ...equal];
     await _decide(txn, {...ids, ...await _learnFromKept(txn, ids)}.toList());
+    return equal;
   });
+
+  /// Finishes the images whose bytes equal a file that an earlier scan opened.
+  Future<void> finishEqualFiles() => _db.transaction((txn) async {
+    final known = await txn.rawQuery(
+      '''
+      SELECT DISTINCT seen.id FROM images seen
+      JOIN images i ON i.content_key = seen.content_key
+      WHERE seen.finished = 1 AND seen.safety IS NOT NULL AND i.finished = 0''',
+    );
+    for (final part in _parts([
+      for (final row in known) row['id']! as String,
+    ])) {
+      final ids = (await _shareWithEqualFiles(txn, part)).toList();
+      await _decide(txn, {...ids, ...await _learnFromKept(txn, ids)}.toList());
+    }
+  });
+
+  /// Equal bytes hold the same words and the same picture, so what [opened]
+  /// told us is true for every equal file. Returns the ones that were unread.
+  static Future<Set<String>> _shareWithEqualFiles(
+    Transaction txn,
+    List<String> opened,
+  ) async {
+    final rows = await txn.rawQuery('''
+      SELECT i.id, seen.id AS seen FROM images seen
+      JOIN images i ON i.content_key = seen.content_key
+      WHERE seen.id IN (${_marks(opened)}) AND i.finished = 0''', opened);
+    final sources = <String, String>{
+      for (final row in rows) row['id']! as String: row['seen']! as String,
+    };
+    final batch = txn.batch();
+    for (final MapEntry(key: id, value: seen) in sources.entries) {
+      batch
+        ..rawUpdate(
+          '''
+          UPDATE images SET finished = 1,
+            words = (SELECT words FROM images WHERE id = ?1),
+            safety = (SELECT safety FROM images WHERE id = ?1)
+          WHERE id = ?2''',
+          [seen, id],
+        )
+        ..rawInsert(
+          '''
+          INSERT OR REPLACE INTO prints (id, hash, colours, aspect_ratio)
+          SELECT ?2, hash, colours, aspect_ratio FROM prints WHERE id = ?1''',
+          [seen, id],
+        );
+    }
+    await batch.commit(noResult: true);
+    return sources.keys.toSet();
+  }
 
   /// Makes the next scan look at every image again.
   Future<void> forgetResults() => _db.transaction((txn) async {

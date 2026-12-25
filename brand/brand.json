@@ -1,13 +1,13 @@
 {
-  "name": "Shuddhify",
-  "nameHindi": "शुद्धिफ़ाई",
-  "storeTitle": "Shuddhify: Gallery Cleaner",
+  "name": "Tidymento",
+  "nameHindi": "टाइडीमेंटो",
+  "storeTitle": "Tidymento: Gallery Cleaner",
   "appId": "app.shuddhify.gallery",
   "taglineEn": "Clear the forwards. Keep the memories.",
   "taglineHi": "फ़ॉरवर्ड साफ़, यादें पास।",
   "taglineMr": "फॉरवर्ड साफ, आठवणी जवळ.",
   "supportEmail": "",
-  "siteUrl": "https://shuddhify.app/",
+  "siteUrl": "https://priyanka15802.github.io/gallery-cleaner-site/",
   "launchPriceInr": 199,
   "laterPriceInr": 299
 }
