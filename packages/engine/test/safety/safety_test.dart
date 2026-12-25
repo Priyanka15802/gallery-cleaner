@@ -34,6 +34,7 @@ void main() {
   RealEngine engineOn(FakePhone phone, {PhoneBin? bin, ImageSource? images}) =>
       RealEngine(
         later: FakeLater(),
+        condition: FakeCondition(),
         phone: phone,
         images: images ?? _Opener(phone),
         bin: bin ?? AndroidBin(phone.bin),
