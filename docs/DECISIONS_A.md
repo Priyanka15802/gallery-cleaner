@@ -67,3 +67,6 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: The real key is an upload key (RSA 4096, about 30 years) in the owner's home folder. Google keeps the key that phones check, so a lost upload key can be replaced. To undo, delete it before the first upload and make another.
 - 25 Dec: Release builds keep Dart's symbols in a separate folder but are not obfuscated, because the festival check is found by the name of its Dart file. To undo, add `--obfuscate` to `tool/build_release.sh` after trying the check on such a build.
 - 25 Dec: The iPhone archive is rehearsed in `iphone.yml`, not in `release.yml`, so that a missing Mac does not hold up a merge. To undo, move the `archive` job.
+- 25 Dec: On a phone with no room left, the scan ends as failed and goes on when there is room. It does not carry on in memory, because Keep and the notes about the bin would be lost. To undo, open an in-memory database in `_open` in `real_engine.dart`.
+- 25 Dec: On a full phone, images are not moved to the bin when we cannot write down which ones, because the app could then not bring them back. Emptying the bin works without writing, since it makes room. To undo, change `_note` in `bin.dart`.
+- 25 Dec: The `hard` check runs three emulators, every night and when the scan changes. To undo, remove `hard.yml` and its names in `automerge.yml` and `nightly.yml`.

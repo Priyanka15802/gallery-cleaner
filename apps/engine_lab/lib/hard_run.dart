@@ -41,7 +41,9 @@ class _HardRunPageState extends State<HardRunPage> {
     if (_isRunning) return;
     _isRunning = true;
     try {
-      _say('access ${(await _engine.access()).name}');
+      // The number tells the script where this run begins in the log.
+      final number = DateTime.now().millisecondsSinceEpoch;
+      _say('start $number, access ${(await _engine.access()).name}');
       final sinceSaid = Stopwatch()..start();
       ScanProgress? last;
       await for (final now in _engine.scan()) {

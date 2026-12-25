@@ -27,8 +27,13 @@ fail() {
   exit 1
 }
 
-# What the app has said since it was last opened or tapped.
-said() { adb logcat -d -s flutter 2>/dev/null | grep -a "HARD_RUN" | sed 's/.*HARD_RUN //' >"$log" || true; }
+# What the app has said since it was last opened or tapped. Emptying the system log
+# would not do: on Android 11 old lines sometimes stay.
+said() {
+  adb logcat -d -s flutter 2>/dev/null | tr -d '\r' | sed -n 's/.*HARD_RUN //p' \
+    | awk '/^start / { text = "" } { text = text $0 "\n" } END { printf "%s", text }' >"$log" || true
+}
+is_new_run() { said && grep -qE '^start ' "$log" && [ "$(head -1 "$log")" != "$last_run" ]; }
 has_said() { said && grep -aqE "$1" "$log"; }
 done_now() { said; grep -aE '^(copies|reading) ' "$log" | tail -1 | cut -d' ' -f2; }
 has_read() { [ "$(done_now || echo 0)" -ge "$1" ] 2>/dev/null; }
@@ -57,17 +62,17 @@ no_crash() {
 
 # Opens the app, which starts to scan.
 open_app() {
-  adb logcat -c
   adb shell am start -W -n "$app/.MainActivity" >/dev/null
-  wait_for "the app to open" 60 has_said '^access '
+  wait_for "the app to open" 60 is_new_run
+  last_run="$(head -1 "$log")"
   pid="$(pid_now)"
 }
 
 # Scans once more in the app that is open.
 tap() {
-  adb logcat -c
   adb shell input tap 300 600
-  wait_for "the next scan" 30 has_said '^access '
+  wait_for "the next scan" 30 is_new_run
+  last_run="$(head -1 "$log")"
 }
 
 allow() {
@@ -88,6 +93,8 @@ copy_gallery() { adb push testdata/gallery/. /sdcard/ >"$out/push.txt" 2>&1; }
 adb install -r "$apk" >/dev/null
 adb root >/dev/null && sleep 3 && adb wait-for-device
 adb logcat -G 16M
+adb logcat -c
+last_run=""
 adb shell svc power stayon true
 owner="$(adb shell stat -c %u "$data" | tr -d '\r')"
 adb shell "mkdir -p $data/files; echo yes > $data/files/hard-run.txt; chown -R $owner:$owner $data/files; restorecon -R $data/files"
@@ -248,9 +255,10 @@ full_and_ended() {
   false
 }
 fill
-adb shell df /data
+adb shell df "$data"
 wait_for "the scan to end" 120 full_and_ended '^ended failed'
 grep -a '^ended' "$log"
+adb logcat -d -s flutter | grep -aiE "exception|no space|full" | tail -3 | cut -c1-250 || true
 same_app "a full phone"
 for _ in 1 2 3 4; do
   tap

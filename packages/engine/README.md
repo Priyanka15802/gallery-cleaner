@@ -49,6 +49,13 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - An image that cannot be opened is tried in three scans and then left alone until a fresh one.
 - A photo from the camera folder is never opened. It is always kept safe.
 
+- Any failure ends the scan with `ScanStage.failed`, never with an error in the stream. What was saved stays on the shelves, and the next scan goes on from there.
+- A full phone or a lost permission does not count as a failed try of the images that were open.
+- Without permission Android gives an empty list and no error. So the permission is checked again after the last page, before images that were not listed are forgotten.
+- Only images whose hash is close to another one have their colours loaded for the search for near-copies. All of them would not fit well in memory with 50,000 images.
+
+`tool/hard_cases_on_emulator.sh` tries the hard cases on a real Android: no images, 50,000 images, turning, a phone call, little memory, no permission and full storage.
+
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
 
 ## Videos
@@ -80,6 +87,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - After every question `Bin` looks at the images again and reports what really moved. Before every use it compares its notes with the phone, because the person can empty the bin in another app.
 - Emptying deletes only what we moved. An image whose name or size no longer fits our note is left alone, because a phone can number its images anew.
 - A no ends the call. Images from earlier batches stay moved and are in `changedIds`, and the ones not asked about are not in `failedIds`.
+- On a full phone nothing new is moved, because we could not remember it. Bringing back and emptying still work, and the notes are put right later.
 - When the best copy goes to the bin, the other copies stop being suggested as copies until the next scan.
 
 `tool/bin_on_emulator.sh` tries all of it on a real Android, every night and when this part changes. It runs the tests in `apps/engine_lab/integration_test` and presses the buttons in Android's own questions.
