@@ -56,7 +56,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
 
-`tool/iphone_on_simulator.sh` runs the scan and the bin on the same gallery in an iPhone simulator. The `iphone-engine` workflow does this on GitHub.
+`tool/iphone_on_simulator.sh` runs the scan and the bin on the same gallery in an iPhone simulator. The `iphone-engine` workflow does this on GitHub every night. It is too slow for every pull request, so start it by hand on a branch that changes the iPhone side.
 
 ## The iPhone
 
@@ -65,7 +65,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Nothing is ever downloaded. If the original is not on the phone, the smaller copy that is there gets read. Then the size, equal files and camera details stay unknown.
 - An image counts as WhatsApp's only if it is in WhatsApp's album.
 - Before iOS 27 the phone does not say how large a file is. The scan counts it when it opens the image, so equal files are found at the end and not at the start.
-- Apple's Vision reads no Hindi. `SafetyFacts.hasUnreadWords` says that there is writing that could not be read, and such an image is never ticked.
+- Apple's Vision reads no Hindi. `SafetyFacts.hasUnreadWords` says that there is writing that could not be read, and such an image is never ticked. Vision overlooks some Hindi altogether. Such an image has no words for the rules, so it is ticked at most as an extra copy.
 - An app that uses the engine needs `NSPhotoLibraryUsageDescription` in its `Info.plist`, or the iPhone closes it at the permission question.
 
 ## Videos
@@ -75,7 +75,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Videos have their own permission from Android 13 on. Ask for it when the person opens their videos.
 - `VideoScan` compares only files of equal size, and reads each of them whole. The answer is saved in `scan.db` and used until the file changes.
 - Images and videos share one set of ids on Android. So the bin, Keep and `thumbnail` take both, also in one question.
-- On iPhone these calls say that they are not built yet. That part needs A10.
+- On iPhone these calls say that they are not built yet. That part is still to come in A14.
 
 `apps/engine_lab/integration_test/video_test.dart` tries it on an emulator with `testdata/video.mp4`.
 
