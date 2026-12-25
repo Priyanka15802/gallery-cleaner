@@ -38,7 +38,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 
 Apple counts data as collected only when it leaves the phone. Images and videos are read on the phone. Apple takes the payment, and the app never sees the details.
 
-This is true only while the iPhone app reads text with Apple's own Vision. Google's ML Kit sends usage figures to Google where there is internet.
+This is true only while the iPhone app has no network code and reads images only on the phone, as it does now, with Apple's own Vision and two models that are part of the app. Google's ML Kit sends usage figures to Google where there is internet.
 
 ## Why the app needs the photos
 

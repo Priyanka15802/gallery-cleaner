@@ -17,6 +17,23 @@
 
 **English and Hindi:** no claim says something different in Hindi than in English on the website, in the app policy or in the store texts. Three differences between sources are listed below: under C6 (who gets which sales records), F5 (languages on iPhone) and P6 (videos on iPhone).
 
+**What Track B did (B23, 25 December 2026).** Each line was checked against `main` at f9d4b52 first.
+
+| # | Now |
+|---|---|
+| F1, F2, P6 | True since A14 (#68, texts in #76). Not tried on a real iPhone. |
+| F3 | Not changed: only the owner can give the name to show and a support address that receives mail. The website keeps its marked blanks, the app hides the line, and "Check first" in `store/README.md` holds the release back. |
+| F4 | #76 had already corrected the line. The App Store answers were read again beside the iPhone code: only the sentence in P7 was out of date. The last look, on a real iPhone, stays in "Check first". |
+| F5 | Fixed on the website, in the App Store description and in the Google form. They no longer say that the iPhone reads only English, but that cards with only Hindi words may be missed there. |
+| P1 | Fixed in the policy in the app (three languages) and on the website, and explained in the Google form. |
+| P2 | Fixed in the shelf's line in the store descriptions and on the website: copies the app is less sure about are not ticked. Sentences that explain the app now say "copies of the same image". The shelf's name waits for the owner. |
+| P3 | The finding was only half right. The words are written and erased in one database transaction (`_saveReadings` and `_decideOne` in `scan_store.dart`), with `secure_delete` on, so those of a recognised paper are not kept. But a paper the app does not recognise keeps its words in the notes, and so does any other image, not only cards. The policy and the website now say both. |
+| P4 | Fixed: "Find", not "Clear", in English and Hindi. |
+| P5 | Fixed on the website: "after a festival". The app already said so. |
+| P7 | Fixed: the sentence names Apple's Vision, our two models and no network code. |
+| C5 | Track A is asked to check for `AD_ID` in every bundle (`for_track_a.md`). |
+| C6 | The website now separates Google's sales records from Apple's, like the app. What the consoles really show is still to be checked there. |
+
 ---
 
 ## False today
