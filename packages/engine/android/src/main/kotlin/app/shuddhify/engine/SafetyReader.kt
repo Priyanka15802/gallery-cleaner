@@ -62,11 +62,22 @@ internal class SafetyReader(
         val bitmap =
             openImage(context, uri) { width, height -> faceSide.toDouble() / max(width, height) }
                 ?: return null
-        val faces = faces(bitmap, smallestFace)
+        val faces: List<FaceBox>
+        val previewWidth: Int
+        val previewHeight: Int
+        val pixels: ByteBuffer
+        try {
+            faces = faces(bitmap, smallestFace)
+            val preview = shrink(bitmap, previewSide)
+            previewWidth = preview.width
+            previewHeight = preview.height
+            pixels = ByteBuffer.allocate(previewWidth * previewHeight * 4)
+            preview.copyPixelsToBuffer(pixels)
+        } finally {
+            // About four megabytes. A phone with little memory needs them back at once.
+            bitmap.recycle()
+        }
         val exif = cameraDetails(uri)
-        val preview = shrink(bitmap, previewSide)
-        val pixels = ByteBuffer.allocate(preview.width * preview.height * 4)
-        preview.copyPixelsToBuffer(pixels)
         return SafetyRow(
             isFavourite = favourite,
             cameraMake = exif?.getAttribute(ExifInterface.TAG_MAKE),
@@ -75,8 +86,8 @@ internal class SafetyReader(
                 exif?.getAttribute(ExifInterface.TAG_EXPOSURE_TIME) != null ||
                     exif?.getAttribute(ExifInterface.TAG_F_NUMBER) != null,
             faces = faces,
-            previewWidth = preview.width.toLong(),
-            previewHeight = preview.height.toLong(),
+            previewWidth = previewWidth.toLong(),
+            previewHeight = previewHeight.toLong(),
             previewRgba = pixels.array(),
         )
     }

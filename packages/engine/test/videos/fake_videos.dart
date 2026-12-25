@@ -15,6 +15,9 @@ class FakeVideos extends VideoPhoneApi {
   /// Runs before a file is compared.
   Future<void> Function(int id)? beforeComparing;
 
+  /// Runs after a page of the list was read.
+  void Function()? afterPage;
+
   @override
   Future<VideoPermissionFacts> permissionFacts() async => VideoPermissionFacts(
     all: granted,
@@ -39,6 +42,7 @@ class FakeVideos extends VideoPhoneApi {
             .where((id) => !phone.bin.inside.contains(id))
             .toList()
           ..sort((a, b) => b.compareTo(a));
+    afterPage?.call();
     return <VideoRow>[
       for (final id in ids.take(limit))
         if (phone.images[id] case final video?)

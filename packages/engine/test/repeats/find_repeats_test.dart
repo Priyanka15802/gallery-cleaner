@@ -205,6 +205,31 @@ void main() {
     expect(asked, isEmpty);
   });
 
+  test('leaving out hashes without a similar one changes no group', () {
+    final random = math.Random(5);
+    final looks = <String, ImageFingerprint>{};
+    final hashes = <String, int>{};
+    for (var i = 0; i < 3000; i++) {
+      // Few different bits, so that many are close and many just too far.
+      var hash = 0;
+      for (var bit = 0; bit < 9; bit++) {
+        hash |= 1 << random.nextInt(64);
+      }
+      looks['$i'] = look(hash);
+      hashes['$i'] = hash;
+    }
+    final similar = idsWithSimilarHash(hashes);
+    expect(similar.length, inExclusiveRange(100, 2900));
+    final groups = <RepeatGroup>[
+      for (final id in looks.keys) RepeatGroup(best: item(id)),
+    ];
+    expect(
+      words(joinNearCopies(groups, {for (final id in similar) id: looks[id]!})),
+      words(joinNearCopies(groups, looks)),
+    );
+    expect(idsWithSimilarHash({}), isEmpty);
+  });
+
   test('10,000 hashes are grouped in under 2 seconds', () {
     final random = math.Random(3);
     int hash() => (random.nextInt(1 << 32) << 32) | random.nextInt(1 << 32);
