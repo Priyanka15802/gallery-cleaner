@@ -53,7 +53,7 @@ jobs:
           path: out/
           if-no-files-found: ignore
 
-  # The test build goes out even if these two fail.
+  # The test build goes out even if these three fail.
   bin:
     permissions:
       contents: read
@@ -63,6 +63,11 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/walk.yml
+
+  iphone-engine:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/iphone_engine.yml
 
   # Android goes out first. A Mac can take a long time to become free, and the
   # Android test build must never wait for it.

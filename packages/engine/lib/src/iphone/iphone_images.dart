@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import '../guards/image_look.dart';
@@ -33,11 +34,28 @@ final class IphoneImages implements ImageSource {
   }
 }
 
+/// Vision answers with 0.3, 0.5 or 1. Hindi comes out as Latin letters that
+/// mean nothing, mostly with 0.3.
+const double _surelyRead = 0.5;
+
+/// Whether at least half of [area] lies in [line].
+bool _coversHalf(FoundBox line, FoundBox area) {
+  final width = min(line.right, area.right) - max(line.left, area.left);
+  final height = min(line.bottom, area.bottom) - max(line.top, area.top);
+  if (width <= 0 || height <= 0) return false;
+  final whole = (area.right - area.left) * (area.bottom - area.top);
+  return width * height * 2 >= whole;
+}
+
 /// Turns the iPhone's answer into what the scan works with.
 OpenedImage openedImageFrom(PhotoReading reading) {
   final file = reading.file;
+  final read = reading.lines.where((line) => line.confidence >= _surelyRead);
   return OpenedImage(
-    text: reading.lines.map((line) => line.text).join('\n'),
+    text: read.map((line) => line.text).join('\n'),
+    hasUnreadWords: reading.textAreas.any(
+      (area) => !read.any((line) => _coversHalf(line.box, area)),
+    ),
     fileWasRead: file != null,
     bytes: file?.bytes,
     contentKey: file == null ? null : base64Encode(file.contentKey),

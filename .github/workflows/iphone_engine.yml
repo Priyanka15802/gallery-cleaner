@@ -1,10 +1,15 @@
 name: iphone-engine
-# Runs the engine on the test gallery in an iPhone simulator when its iPhone
-# side changes.
+# Runs the engine on the test gallery in an iPhone simulator, as part of the
+# nightly run. It takes about an hour, so a pull request does not wait for it:
+# start it by hand on the branch when the iPhone side changes.
 on:
-  push:
-    branches: ["claude/project-thread-2ua8lw"]
+  workflow_call:
   workflow_dispatch:
+    inputs:
+      readings:
+        description: Also print all that the iPhone says about each image
+        type: boolean
+        default: false
 
 concurrency:
   group: iphone-lab-${{ github.head_ref || github.ref }}
@@ -47,7 +52,7 @@ jobs:
       - run: cd apps/engine_lab && flutter build ios --simulator --debug
       - name: The lab checklist
         env:
-          READINGS: "1"
+          READINGS: ${{ inputs.readings && '1' || '' }}
         run: bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
       - uses: actions/upload-artifact@v7
         if: always()
