@@ -6,7 +6,7 @@ final class Presence: NSObject {
   static let shared = Presence()
 
   private(set) var timesLeft = 0
-  private var isAway = false
+  private(set) var isAway = false
   private var waiting: [CheckedContinuation<Void, Never>] = []
 
   private override init() {

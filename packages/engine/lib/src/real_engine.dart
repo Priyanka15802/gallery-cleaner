@@ -21,6 +21,7 @@ import 'reminders/real_reminders.dart';
 import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
+import 'scan/later_search_messages.g.dart';
 import 'scan/scan_store.dart';
 import 'scan/scan_times.dart';
 import 'scan/staged_scan.dart';
@@ -31,7 +32,10 @@ import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
 class RealEngine implements EngineApi, VideoApi {
+  /// [later] arranges that the phone finishes a search without the app. Only
+  /// that search itself passes its own.
   RealEngine({
+    LaterSearchApi? later,
     @visibleForTesting PhoneApi? phone,
     @visibleForTesting Gallery? gallery,
     @visibleForTesting ImageSource? images,
@@ -49,6 +53,7 @@ class RealEngine implements EngineApi, VideoApi {
          databases,
          reminders,
          loadRules,
+         later ?? LaterSearchApi(),
        );
 
   RealEngine._(
@@ -60,6 +65,7 @@ class RealEngine implements EngineApi, VideoApi {
     this._databases,
     RealReminders? reminders,
     this._loadRules,
+    this._later,
   ) : _gallery =
           gallery ??
           (_isIphone
@@ -86,6 +92,7 @@ class RealEngine implements EngineApi, VideoApi {
   final sqflite.DatabaseFactory? _databases;
   final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
+  final LaterSearchApi _later;
   late final Bin _bin = Bin(
     phone: _phoneBin,
     store: _store,
@@ -126,11 +133,15 @@ class RealEngine implements EngineApi, VideoApi {
     return opening;
   }
 
-  Future<ScanStore> _open() async => ScanStore.open(
-    _factory,
-    await _databasePath(),
-    DecisionRules(await _loadRules()),
-  );
+  Future<ScanStore> _open() async {
+    // A search without the app must have let go of the database.
+    await _later.takeTurn();
+    return ScanStore.open(
+      _factory,
+      await _databasePath(),
+      DecisionRules(await _loadRules()),
+    );
+  }
 
   /// Phone model and system version, for the lab app and `docs/BENCH.md`.
   /// Not part of the contract.
@@ -228,14 +239,7 @@ class RealEngine implements EngineApi, VideoApi {
 
   @override
   Stream<ScanProgress> scan({bool fresh = false}) async* {
-    // Only one at a time. The earlier one says that it was cancelled.
-    _scan?.stop();
-    final scan = _scan = StagedScan(
-      gallery: _gallery,
-      images: _images,
-      canRead: () async => _canRead(await access()),
-      times: _times = ScanTimes(),
-    );
+    final scan = _newScan();
     if (!_canRead(await access())) {
       yield const ScanProgress(
         stage: ScanStage.failed,
@@ -246,11 +250,53 @@ class RealEngine implements EngineApi, VideoApi {
       );
       return;
     }
-    yield* scan.run(() async {
-      // Images may have come back from the bin in another app.
-      await _bin.settle();
-      return _store();
-    }, fresh: fresh);
+    // Whoever stopped this scan, or started another, has told the phone.
+    if (identical(_scan, scan)) await _later.searchIs(SearchState.running);
+    var state = SearchState.unfinished;
+    try {
+      final run = scan.run(() async {
+        // Images may have come back from the bin in another app.
+        await _bin.settle();
+        return _store();
+      }, fresh: fresh);
+      await for (final now in run) {
+        if (now.stage == ScanStage.done) state = SearchState.over;
+        yield now;
+      }
+    } finally {
+      if (identical(_scan, scan)) await _later.searchIs(state);
+    }
+  }
+
+  StagedScan _newScan() {
+    // Only one at a time. The earlier one says that it was cancelled.
+    _scan?.stop();
+    return _scan = StagedScan(
+      gallery: _gallery,
+      images: _images,
+      canRead: () async => _canRead(await access()),
+      times: _times = ScanTimes(),
+    );
+  }
+
+  /// Goes on with a search that the person has started, while the app is
+  /// closed. It never asks for anything. Closes the database at the end, so the
+  /// engine is of no use afterwards. Not part of the contract.
+  Future<SearchState> finishSearch() async {
+    final scan = _newScan();
+    // The app's next search plans this again, once we may see the photos.
+    if (!_canRead(await access())) return SearchState.over;
+    // Our notes about the bin stay as they are: the phone's question about it
+    // can still be open, although the app was closed.
+    final end = await scan.run(_store, fresh: false).last;
+    try {
+      await (await _opened)?.close();
+    } catch (_) {
+      // It could not be opened, so there is nothing to close.
+    }
+    return end.stage == ScanStage.done
+        ? SearchState.over
+        : SearchState.unfinished;
   }
 
   static bool _canRead(PhotoAccess access) =>
@@ -258,8 +304,15 @@ class RealEngine implements EngineApi, VideoApi {
 
   @override
   Future<void> cancelScan() async {
-    _scan?.stop();
     _videoScan?.stop();
+    await _stopScan();
+  }
+
+  /// The phone does not go on with it either.
+  Future<void> _stopScan() {
+    _scan?.stop();
+    _scan = null;
+    return _later.searchIs(SearchState.over);
   }
 
   @override
@@ -359,8 +412,8 @@ class RealEngine implements EngineApi, VideoApi {
 
   @override
   Future<void> wipeAppData() {
-    _scan?.stop();
     _videoScan?.stop();
+    final stopped = _stopScan();
     final before = _opened;
     // Whoever asks for the store meanwhile waits for the new, empty one.
     final after = _opened = () async {
@@ -369,6 +422,8 @@ class RealEngine implements EngineApi, VideoApi {
       } catch (_) {
         // It could not be opened, so there is nothing to close.
       }
+      await stopped;
+      await _later.takeTurn();
       await _factory.deleteDatabase(await _databasePath());
       await _reminders.wipe();
       return _open();

@@ -95,7 +95,6 @@ adb root >/dev/null && sleep 3 && adb wait-for-device
 adb logcat -G 16M
 adb logcat -c
 last_run=""
-adb shell svc power stayon true
 owner="$(adb shell stat -c %u "$data" | tr -d '\r')"
 adb shell "mkdir -p $data/files; echo yes > $data/files/hard-run.txt; chown -R $owner:$owner $data/files; restorecon -R $data/files"
 allow
@@ -203,9 +202,16 @@ wait_for "the scan to go on" 60 has_read $((before + 1))
 same_app "after a call"
 no_crash call
 
+# While the phone charges, a search goes on after the app was closed. That has a
+# script of its own, closed_search_on_emulator.sh, so here it must not happen.
+# Only for a moment, because the screen stays on only while the phone charges.
+unplug() { adb shell dumpsys battery unplug && sleep 3; }
+charge() { adb shell dumpsys battery reset; }
+
 # goes_on <done before>: the app was closed and opens again.
 goes_on() {
   open_app
+  charge
   # Two groups of eight may have been on their way when it closed.
   wait_for "the scan to go on where it was" 120 has_read $(($1 - 16))
   echo "It had read $1, and went on from $(grep -aE '^(copies|reading) ' "$log" | head -1)"
@@ -222,6 +228,7 @@ adb shell input keyevent KEYCODE_HOME
 sleep 5
 no_crash screen-closed
 adb shell settings put global always_finish_activities 0
+unplug
 before="$(done_now)"
 adb shell am kill "$app"
 wait_for "the phone to close the app" 30 is_closed
@@ -230,6 +237,7 @@ no_crash memory
 
 echo "== The permission is taken away"
 wait_for "a few more images" 60 has_read $(($(done_now) + 8))
+unplug
 before="$(done_now)"
 forbid
 wait_for "the phone to close the app" 30 is_closed

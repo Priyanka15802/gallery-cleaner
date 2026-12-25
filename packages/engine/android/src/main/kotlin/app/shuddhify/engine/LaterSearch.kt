@@ -1,0 +1,78 @@
+package app.shuddhify.engine
+
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
+import android.content.ComponentName
+import android.content.Context
+import java.util.concurrent.TimeUnit
+
+/** Plans the rest of the app's search for when the phone charges. Used on the main thread only. */
+internal class LaterSearch(
+    private val context: Context,
+) : LaterSearchApi {
+    override suspend fun takeTurn() {
+        // First, so that no search starts while we wait for the other one to end.
+        apps.add(this)
+        ClosedSearch.current?.let {
+            it.stop()
+            it.whenOver.await()
+        }
+    }
+
+    override fun searchIs(state: SearchState) {
+        when (state) {
+            SearchState.RUNNING -> {
+                searching = this
+                // Planned anew, because an old plan may wait for hours after a failed try.
+                if (FinishSearchService.current == null) plan(context)
+            }
+
+            SearchState.UNFINISHED -> {
+                searching = null
+                FinishSearchService.current?.end(FinishSearchService.Next.LATER)
+            }
+
+            SearchState.OVER -> {
+                searching = null
+                context.getSystemService(JobScheduler::class.java).cancel(JOB)
+                FinishSearchService.current?.end(FinishSearchService.Next.NEVER)
+                ClosedSearch.current?.stop()
+            }
+        }
+    }
+
+    /** The app has been closed. */
+    fun close() {
+        apps.remove(this)
+        if (searching !== this) return
+        searching = null
+        FinishSearchService.current?.end(FinishSearchService.Next.SOON)
+    }
+
+    companion object {
+        const val JOB = 0x534B
+
+        /** Those that may write to the database, until their app is closed. */
+        private val apps = mutableSetOf<LaterSearch>()
+        private var searching: LaterSearch? = null
+
+        val isAppOpen get() = apps.isNotEmpty()
+        val isAppSearching get() = searching != null
+
+        /** Takes the place of an earlier plan. */
+        fun plan(context: Context) {
+            val job =
+                JobInfo
+                    .Builder(JOB, ComponentName(context, FinishSearchService::class.java))
+                    .setRequiresCharging(true)
+                    .setPersisted(true)
+                    // Lets a job that ends now be gone before the next one starts.
+                    .setMinimumLatency(TimeUnit.SECONDS.toMillis(5))
+                    .setBackoffCriteria(
+                        TimeUnit.MINUTES.toMillis(10),
+                        JobInfo.BACKOFF_POLICY_LINEAR,
+                    ).build()
+            context.getSystemService(JobScheduler::class.java).schedule(job)
+        }
+    }
+}

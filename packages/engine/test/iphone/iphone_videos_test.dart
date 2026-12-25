@@ -13,6 +13,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../rules/read_rule_book.dart';
 import 'fake_iphone.dart';
+import '../scan/fake_phone.dart';
 
 class _Videos extends IphoneVideoApi {
   _Videos(this.photos, this.sizes);
@@ -50,6 +51,7 @@ void main() {
   RealEngine engineOn(FakePhotos photos, _Videos videos) {
     final phone = FakeIphone(folder: folder.path);
     return RealEngine(
+      later: FakeLater(),
       phone: phone,
       gallery: IphoneGallery(phone, photos),
       bin: IphoneBin(photos),

@@ -24,6 +24,7 @@ class EnginePlugin :
     private lateinit var gallery: Gallery
     private lateinit var reminders: Reminders
     private lateinit var bin: Bin
+    private lateinit var laterSearch: LaterSearch
 
     // A few at a time, so that a grid of previews does not wait for the list.
     private val background = Dispatchers.IO.limitedParallelism(4)
@@ -42,6 +43,8 @@ class EnginePlugin :
         reminders = Reminders(context)
         ReminderPhoneApi.setUp(binding.binaryMessenger, reminders)
         BinApi.setUp(binding.binaryMessenger, bin)
+        laterSearch = LaterSearch(context)
+        LaterSearchApi.setUp(binding.binaryMessenger, laterSearch)
         VideoPhoneApi.setUp(
             binding.binaryMessenger,
             Videos(context.contentResolver, videoPermission, background),
@@ -56,6 +59,8 @@ class EnginePlugin :
         ReminderPhoneApi.setUp(binding.binaryMessenger, null)
         BinApi.setUp(binding.binaryMessenger, null)
         VideoPhoneApi.setUp(binding.binaryMessenger, null)
+        LaterSearchApi.setUp(binding.binaryMessenger, null)
+        laterSearch.close()
         safetyReader.close()
     }
 

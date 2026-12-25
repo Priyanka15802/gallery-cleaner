@@ -1,6 +1,7 @@
 import Flutter
 import Photos
 import UIKit
+import engine
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -8,6 +9,7 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    EnginePlugin.finishSearchesWhileCharging { GeneratedPluginRegistrant.register(with: $0) }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -28,6 +30,9 @@ import UIKit
       call, reply in
       if call.method == "environment" {
         return reply(ProcessInfo.processInfo.environment)
+      }
+      if call.method == "finishSearch" {
+        return reply(MainActor.assumeIsolated { EnginePlugin.finishSearchNow() })
       }
       let wanted = call.arguments as? [String: Any]
       let dates = wanted?["dates"] as? [String: Int] ?? [:]

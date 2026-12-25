@@ -13,6 +13,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../gallery.dart';
 import '../rules/read_rule_book.dart';
+import 'fake_phone.dart';
 
 /// The whole scan on the drawn images themselves, with their real bytes and
 /// real pixels. Only the words come from the labels, because reading them
@@ -31,6 +32,7 @@ void main() {
       final phone = _Phone(images);
       addTearDown(() => phone.folder.deleteSync(recursive: true));
       final engine = RealEngine(
+        later: FakeLater(),
         phone: phone,
         images: _Files(images),
         databases: databaseFactoryFfiNoIsolate,
