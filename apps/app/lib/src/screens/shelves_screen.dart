@@ -24,6 +24,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
   late final EngineApi _engine = AppScope.of(context).engine;
   late final ScanController _scan = AppScope.of(context).scan;
   late final AppLifecycleListener _lifecycle;
+  late final Stream<ProStatus> _pro = AppScope.of(context).store.status();
 
   /// Null until the phone has answered.
   PhotoAccess? _access;
@@ -83,12 +84,23 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     final onlySome = _access == PhotoAccess.selectedOnly;
     return Scaffold(
       appBar: AppBar(
-        title: Text(text.shelvesTitle),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(text.shelvesTitle)),
         actions: <Widget>[
-          IconButton(
+          // With its name, because a dustbin alone looks like "delete".
+          TextButton.icon(
             onPressed: () => _open(Routes.bin),
-            tooltip: text.binTitle,
-            icon: const Icon(Icons.delete_outline),
+            style: TextButton.styleFrom(
+              foregroundColor: KitColors.of(context).text,
+              padding: const EdgeInsets.symmetric(horizontal: KitSpace.s),
+              minimumSize: const Size.square(KitSpace.touch),
+            ),
+            icon: const Icon(Icons.delete_outline, size: 24),
+            label: Text(
+              text.binTitle,
+              // As far as the bar lets its title grow.
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.34),
+            ),
           ),
           IconButton(
             onPressed: () => _open(Routes.settings),
@@ -117,12 +129,26 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                 if (onlySome)
                   _OnlySomeNote(onAllowAll: _engine.openSystemSettings),
                 const SizedBox(height: KitSpace.l),
-                for (final shelf in _scan.shelves)
-                  Padding(
-                    key: ValueKey<Shelf>(shelf.shelf),
-                    padding: const EdgeInsets.only(bottom: KitSpace.m),
-                    child: KitArrive(child: _tile(text, shelf)),
+                StreamBuilder<ProStatus>(
+                  stream: _pro,
+                  builder: (context, pro) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      for (final shelf in _scan.shelves)
+                        Padding(
+                          key: ValueKey<Shelf>(shelf.shelf),
+                          padding: const EdgeInsets.only(bottom: KitSpace.m),
+                          child: KitArrive(
+                            child: _tile(
+                              text,
+                              shelf,
+                              hasPro: pro.data == ProStatus.pro,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
+                ),
               ],
             ),
           ),
@@ -131,7 +157,11 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     );
   }
 
-  Widget _tile(AppText text, ShelfSummary shelf) => ShelfTile(
+  Widget _tile(
+    AppText text,
+    ShelfSummary shelf, {
+    required bool hasPro,
+  }) => ShelfTile(
     title: text.shelf(shelf.shelf),
     detail: text.scanFound(
       shelf.count,
@@ -139,7 +169,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
       text.size(shelf.bytes),
     ),
     note: text.shelfNote(shelf.shelf),
-    mark: proShelves.contains(shelf.shelf) ? text.proBadge : null,
+    mark: !hasPro && proShelves.contains(shelf.shelf) ? text.proBadge : null,
     pictures: <Widget>[
       for (final id in shelf.coverIds) Thumbnail(id, key: ValueKey<String>(id)),
     ],
@@ -221,7 +251,14 @@ class _Header extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: scan.pickedCount > 0
-                ? Text(text.scanNothingMoves, style: muted)
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: KitSpace.xs,
+                    children: <Widget>[
+                      Text(text.scanOpenShelf, style: KitType.body),
+                      Text(text.scanNothingMoves, style: muted),
+                    ],
+                  )
                 : Text(text.scanNothingPicked, style: KitType.heading),
           ),
       ],

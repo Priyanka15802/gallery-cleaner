@@ -25,7 +25,9 @@ const Set<String> _pictured = <String>{
   'scan_failed',
   'nothing_found',
   'nothing_in_some',
+  'permission_some',
   'shelves',
+  'review_festivals',
   'review',
   'large_view',
   'review_not_sure',
@@ -86,10 +88,10 @@ Future<ui.Image> _picture(WidgetTester tester) async {
               (w) =>
                   w is Image && w.image == const AssetImage(ShareCard.icon) ||
                   w is RichText &&
-                  <String>[
-                    Brand.name,
-                    Brand.nameHindi,
-                  ].any(w.text.toPlainText().contains),
+                      <String>[
+                        Brand.name,
+                        Brand.nameHindi,
+                      ].any(w.text.toPlainText().contains),
             )
             .evaluate())
       tester.getRect(find.byElementPredicate((e) => e == element)),

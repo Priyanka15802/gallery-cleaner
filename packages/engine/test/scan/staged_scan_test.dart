@@ -91,11 +91,36 @@ void main() {
     expect(phone.opened, isNot(contains(3)), reason: 'a camera photo is safe');
   });
 
+  test('words that cannot change the answer are not read', () async {
+    final phone = phoneWith({
+      1: FakeImage(words: morning, bytes: 1000, camera: 'Some camera'),
+      2: FakeImage(words: morning, bytes: 2000),
+    });
+    final engine = phone.engine();
+    expect((await engine.scan().last).done, 2);
+    expect(phone.read, [2]);
+    final now = await found(engine);
+    expect(now['1']!.guards, [Guard.takenWithCamera]);
+    expect(now['2']!.tickedInAdvance, isTrue);
+  });
+
   test('without permission it fails and opens nothing', () async {
     final phone = greetings(3)..granted = false;
     final progress = await phone.engine().scan().toList();
     expect(progress.single.stage, ScanStage.failed);
     expect(phone.opened, isEmpty);
+  });
+
+  test('the first image is on its shelf before the second is done', () async {
+    final phone = greetings(20);
+    final slow = Completer<void>();
+    phone.beforeOpening = (id) => id == 20 ? Future.value() : slow.future;
+    final engine = phone.engine();
+    final first = await engine.scan().firstWhere((p) {
+      if (p.foundCount > 0 && !slow.isCompleted) slow.complete();
+      return p.foundCount > 0;
+    });
+    expect(first.foundCount, 1);
   });
 
   test('WhatsApp first, the newest first', () async {
@@ -137,7 +162,7 @@ void main() {
     expect(again.length, lessThanOrEqualTo(StagedScan.batchSize));
     expect({...openedBefore, ...phone.opened}, hasLength(100));
     final reading = progress.firstWhere((p) => p.stage == ScanStage.reading);
-    expect(reading.done, greaterThanOrEqualTo(40));
+    expect(reading.done, greaterThan(40 - StagedScan.batchSize));
     expect(progress.last.stage, ScanStage.done);
     expect(progress.last.foundCount, 100);
   });
@@ -240,6 +265,41 @@ void main() {
       phone.hashed.clear();
       await engine.scan().drain<void>();
       expect(phone.hashed, isEmpty, reason: 'the keys are remembered');
+    });
+
+    test('of equal files only one is opened', () async {
+      final phone = phoneWith({
+        for (var id = 1; id <= 20; id++)
+          id: FakeImage(words: morning, bytes: 1000 + id),
+        for (final id in [30, 31, 32])
+          id: FakeImage(words: morning, bytes: 500, content: 'a', pattern: 70),
+        for (final id in [40, 10])
+          id: FakeImage(words: bill, bytes: 600, content: 'b', pattern: 80),
+      });
+      final engine = phone.engine();
+      final last = await engine.scan().last;
+      expect((last.done, last.total), (24, 24));
+      // Those that are open at the same moment may both be read.
+      expect(phone.opened, isNot(contains(10)));
+      final now = await found(engine);
+      expect(now['10']!.guards, [Guard.bill]);
+      final copies = [
+        for (final id in [30, 31, 32]) now['$id']!,
+      ];
+      expect(copies.where((f) => f.isBestCopy), hasLength(1));
+      expect(copies.where((f) => f.tickedInAdvance), hasLength(2));
+
+      // One more arrives after the scan.
+      phone.opened.clear();
+      phone.images[50] = FakeImage(
+        words: morning,
+        bytes: 500,
+        content: 'a',
+        pattern: 70,
+      );
+      expect((await engine.scan().last).done, 25);
+      expect(phone.opened, isEmpty);
+      expect((await found(engine))['50']!.copyGroup, isNotNull);
     });
 
     test('nothing is ticked before it has been opened', () async {

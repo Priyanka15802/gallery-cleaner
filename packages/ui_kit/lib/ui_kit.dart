@@ -8,6 +8,7 @@ export 'src/calm_note.dart';
 export 'src/colors.dart';
 export 'src/image_tile.dart';
 export 'src/licences.dart';
+export 'src/line_icon.dart';
 export 'src/measures.dart';
 export 'src/progress.dart';
 export 'src/sheet.dart';

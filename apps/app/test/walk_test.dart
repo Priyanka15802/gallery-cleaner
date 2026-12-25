@@ -156,15 +156,26 @@ void main() {
   ) async {
     final engine = gallery();
     final text = await openShelves(tester, engine);
+    await tap(tester, text.shelf(Shelf.goodMorning));
+    expect(find.text(text.reviewProNote), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tap(tester, text.shelf(Shelf.quotes));
+    // Said before the person goes through the shelf.
+    expect(find.text(text.reviewProNote), findsOneWidget);
     await tap(tester, text.reviewMove);
     expect((await engine.binState()).count, 0);
     await tap(tester, text.proBuy('₹199.00'));
     expect(find.text(text.proOwned), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
+    expect(find.text(text.reviewProNote), findsNothing);
     await tap(tester, text.reviewMove);
     expect(find.text(text.cancel), findsOneWidget);
+    await tap(tester, text.cancel);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text(text.proBadge), findsNothing);
   });
 
   testWidgets('saying no in the phone\'s own box moves nothing', (
@@ -184,7 +195,7 @@ void main() {
     final bin = await clear(tester, text, engine, Shelf.goodMorning);
     expect(bin.count, greaterThan(0));
     await tap(tester, text.backToShelves);
-    await tester.tap(find.byTooltip(text.binTitle));
+    await tester.tap(find.widgetWithText(TextButton, text.binTitle));
     await tester.pumpAndSettle();
     await tap(tester, text.binRestoreAll);
     expect((await engine.binState()).count, 0);

@@ -65,7 +65,7 @@ try "Starting an iPhone simulator" 10 xcrun simctl bootstatus "$phone" -b
 try "Running the app's iPhone tests" 20 xcodebuild test-without-building "${same[@]}" \
   -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$phone" \
   -only-testing:RunnerTests -parallel-testing-enabled NO -collect-test-diagnostics never \
-  -retry-tests-on-failure -test-iterations 3
+  -retry-tests-on-failure -test-iterations 3 -destination-timeout 300
 grep -E "error:|^Test Case .*(passed|failed)" "$log" | sort -u
 if grep -q "^Test Case .*failed" "$log"; then
   echo "::warning::An iPhone test of the app failed first and passed when it was tried again."
