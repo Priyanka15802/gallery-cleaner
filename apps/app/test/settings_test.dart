@@ -255,6 +255,10 @@ void main() {
     expect(find.text(text.howLook), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await tap(tester, find.text(text.privacyTitle));
+    expect(find.textContaining('we have no server'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tap(tester, find.text(text.settingsVersion));
     expect(find.text(Brand.version), findsOneWidget);
     await tap(tester, find.text(text.settingsLicences));

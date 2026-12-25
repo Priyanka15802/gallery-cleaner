@@ -38,6 +38,7 @@ const Set<String> _pictured = <String>{
   'pro',
   'settings',
   'how',
+  'privacy',
   'settings_reminders_blocked',
   'source',
   'source_iphone',
@@ -86,10 +87,10 @@ Future<ui.Image> _picture(WidgetTester tester) async {
               (w) =>
                   w is Image && w.image == const AssetImage(ShareCard.icon) ||
                   w is RichText &&
-                  <String>[
-                    Brand.name,
-                    Brand.nameHindi,
-                  ].any(w.text.toPlainText().contains),
+                      <String>[
+                        Brand.name,
+                        Brand.nameHindi,
+                      ].any(w.text.toPlainText().contains),
             )
             .evaluate())
       tester.getRect(find.byElementPredicate((e) => e == element)),

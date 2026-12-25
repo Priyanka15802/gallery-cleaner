@@ -243,6 +243,9 @@ Future<void> visitScreens(
   await go('/how');
   await onScreen('how');
   await back();
+  await go('/privacy');
+  await onScreen('privacy');
+  await back();
   await go('/settings');
   await onScreen('settings');
   await tester.scrollUntilVisible(

@@ -388,6 +388,16 @@
   "howChoose": "Tap an image to tick or untick it. Hold it to see it larger and to read why it is there. Nothing moves until you say so.",
   "howBinTitle": "Images go to the bin first",
   "howBin": "You can bring them back for 30 days. They still take up space until the bin is emptied.",
+  "privacyTitle": "Privacy policy",
+  "privacyWho": "Who is responsible",
+  "privacyContact": "{name} makes this app in India. For a question or a complaint about privacy, write to {email}.",
+  "@privacyContact": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "email": {"type": "String"}
+    }
+  },
+  "privacyOnline": "The same policy on our website",
   "eraseTitle": "Erase this app's data",
   "eraseDetail": "Your photos stay as they are.",
   "eraseAsk": "Erase this app's data?",
