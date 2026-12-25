@@ -1,4 +1,4 @@
-Shuddhify finds forwarded images in the person's gallery, such as greeting cards and exact copies, and moves the ones the person chooses to the phone's bin.
+Tidymento finds forwarded images in the person's gallery, such as greeting cards and exact copies, and moves the ones the person chooses to the phone's bin.
 
 No account is needed. The app works fully offline and does not have the internet permission.
 
