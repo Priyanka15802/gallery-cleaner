@@ -83,7 +83,7 @@ void main() {
 
   test('nothing is ticked that must not be', () {
     const outOfReach = <String>{
-      'E347', // only the name of an iPhone album says that it was kept
+      'E347', // kept in a gallery app's own album, which Android does not show us
       'E348', // the sign of faith is in the picture, not in the words
     };
     final others = wrong.where((r) => !outOfReach.contains(r['id']));
