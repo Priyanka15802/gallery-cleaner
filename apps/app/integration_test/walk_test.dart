@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:app/l10n/app_text.dart';
 import 'package:app/main.dart' as app;
+import 'package:app/src/widgets/thumbnail.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
@@ -79,11 +80,18 @@ void main() {
     expect((await engine.binState()).count, 0);
     expect(await _shown(engine), containsAll(first.ids));
 
-    // Once more, and this time the bin is emptied. The number can differ,
-    // because copies join their groups again only with the next scan.
-    final second = await _Picks.of(engine, text);
+    // What came back is the person's choice, so none of it is ticked for them.
+    // Others can be ticked now: copies whose best one was away for a moment
+    // are on this shelf until the next scan puts the group together again.
+    final others = await _Picks.of(engine, text);
+    _say('${others.ids.length} others are ticked after bringing all back');
+    expect(others.ids, isNot(contains(isIn(first.ids))));
     await tester.pageBack();
     await walk.press(text.shelf(Shelf.goodMorning));
+    await walk.see(find.text(others.picked));
+
+    // The person's own tap still ticks one, and this time the bin is emptied.
+    final second = others.and(await walk.tick(first));
     await walk.see(find.text(second.picked));
     await walk.move();
     await walk.see(find.text(second.inBin));
@@ -141,27 +149,50 @@ class _Walk {
     await see(find.text(text.cancel).hitTestable());
     await press(text.reviewMove);
   }
+
+  /// Taps the first image on the screen that is one of [picks], and says which.
+  Future<Finding> tick(_Picks picks) async {
+    final byId = <String, Finding>{for (final f in picks._ticked) f.item.id: f};
+    final tile = find
+        .ancestor(
+          of: find.byWidgetPredicate(
+            (w) => w is Thumbnail && byId.containsKey(w.id),
+          ),
+          matching: find.byType(ImageTile),
+        )
+        .hitTestable();
+    await see(tile);
+    // The screen may still be sliding in.
+    await tester.pump(const Duration(milliseconds: 500));
+    final image = find.descendant(
+      of: tile.first,
+      matching: find.byType(Thumbnail),
+    );
+    final id = tester.widget<Thumbnail>(image).id;
+    await tester.tap(tile.first);
+    await tester.pump(const Duration(milliseconds: 500));
+    return byId[id]!;
+  }
 }
 
-/// What the app ticks on the good-morning shelf, and how it says so.
+/// What is ticked on the good-morning shelf, and how the app says so.
 class _Picks {
-  _Picks._(this.ids, this.size, this.text);
+  _Picks._(this._ticked, this.text);
 
-  final List<String> ids;
-  final String size;
+  final List<Finding> _ticked;
   final AppText text;
 
+  List<String> get ids => <String>[for (final f in _ticked) f.item.id];
+  String get size => text.size(_ticked.fold(0, (sum, f) => sum + f.item.bytes));
+
   static Future<_Picks> of(RealEngine engine, AppText text) async {
-    final ticked = <Finding>[
+    return _Picks._(<Finding>[
       for (final f in await engine.findings(Shelf.goodMorning, limit: 1000))
         if (f.tickedInAdvance) f,
-    ];
-    return _Picks._(
-      <String>[for (final f in ticked) f.item.id],
-      text.size(ticked.fold(0, (sum, f) => sum + f.item.bytes)),
-      text,
-    );
+    ], text);
   }
+
+  _Picks and(Finding finding) => _Picks._(<Finding>[..._ticked, finding], text);
 
   String get picked => text.reviewPicked(ids.length, text.number(ids.length));
   String get inBin => text.binHolds(ids.length, text.number(ids.length), size);
