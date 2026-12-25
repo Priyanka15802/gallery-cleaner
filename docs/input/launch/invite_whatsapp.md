@@ -8,7 +8,7 @@ Send one person at a time, not to a group, so nobody's Gmail address is seen by 
 
 ### English
 
-Hi! 🙏 I have made an app called Shuddhify, and I need your help for 14 days.
+Hi! 🙏 I have made an app called Tidymento, and I need your help for 14 days.
 
 It finds the forwarded images in your gallery (good morning, festival and quote cards, and repeats) and shows why each one was picked. It moves them to your phone's bin only when you tap.
 
@@ -31,7 +31,7 @@ Thank you!
 
 ### Hindi
 
-नमस्ते! 🙏 मैंने शुद्धिफ़ाई नाम का एक ऐप बनाया है। 14 दिन के लिए आपकी मदद चाहिए।
+नमस्ते! 🙏 मैंने टाइडीमेंटो नाम का एक ऐप बनाया है। 14 दिन के लिए आपकी मदद चाहिए।
 
 यह आपकी गैलरी में आए फ़ॉरवर्ड ढूँढता है (सुप्रभात, त्योहार और सुविचार वाली तस्वीरें, और एक जैसी कॉपी) और बताता है कि हर तस्वीर क्यों चुनी गई। आप टैप करें, तभी यह उन्हें फ़ोन के बिन में डालता है।
 
@@ -58,11 +58,11 @@ Play Store पर आने से पहले Google 14 दिन का ट�
 
 ### English
 
-Hi! 7 of the 14 days are done. 🙏 Please keep Shuddhify installed and stay in the test until [date]. If you have not tried it yet, open it once and look at one shelf. Nothing moves until you tap. Thank you!
+Hi! 7 of the 14 days are done. 🙏 Please keep Tidymento installed and stay in the test until [date]. If you have not tried it yet, open it once and look at one shelf. Nothing moves until you tap. Thank you!
 
 ### Hindi
 
-नमस्ते! 14 में से 7 दिन पूरे हो गए। 🙏 कृपया [तारीख़] तक शुद्धिफ़ाई फ़ोन में रहने दीजिए और टेस्ट न छोड़िए। अगर अभी तक नहीं चलाया है, तो एक बार खोलकर कोई एक शेल्फ़ देख लीजिए। आपके टैप के बिना कुछ नहीं हटता। धन्यवाद!
+नमस्ते! 14 में से 7 दिन पूरे हो गए। 🙏 कृपया [तारीख़] तक टाइडीमेंटो फ़ोन में रहने दीजिए और टेस्ट न छोड़िए। अगर अभी तक नहीं चलाया है, तो एक बार खोलकर कोई एक शेल्फ़ देख लीजिए। आपके टैप के बिना कुछ नहीं हटता। धन्यवाद!
 
 ---
 
@@ -70,10 +70,10 @@ Hi! 7 of the 14 days are done. 🙏 Please keep Shuddhify installed and stay in 
 
 ### English
 
-The 14 days are done. Thank you so much for testing Shuddhify! 🙏 Please keep the app a little longer, until I tell you that Google has said yes. If you have not answered the questions yet, a short reply would help a lot. Images you moved to the bin stay there for 30 days from the day you moved them.
+The 14 days are done. Thank you so much for testing Tidymento! 🙏 Please keep the app a little longer, until I tell you that Google has said yes. If you have not answered the questions yet, a short reply would help a lot. Images you moved to the bin stay there for 30 days from the day you moved them.
 [your name]
 
 ### Hindi
 
-14 दिन पूरे हो गए। शुद्धिफ़ाई को टेस्ट करने के लिए दिल से धन्यवाद! 🙏 कृपया ऐप को थोड़े दिन और रहने दीजिए, जब तक मैं न बताऊँ कि Google ने हाँ कह दी है। अगर सवालों के जवाब अभी नहीं भेजे हैं, तो छोटा-सा जवाब भी बहुत काम आएगा। जो तस्वीरें आपने बिन में डालीं, वे डालने के दिन से 30 दिन तक वहीं रहती हैं।
+14 दिन पूरे हो गए। टाइडीमेंटो को टेस्ट करने के लिए दिल से धन्यवाद! 🙏 कृपया ऐप को थोड़े दिन और रहने दीजिए, जब तक मैं न बताऊँ कि Google ने हाँ कह दी है। अगर सवालों के जवाब अभी नहीं भेजे हैं, तो छोटा-सा जवाब भी बहुत काम आएगा। जो तस्वीरें आपने बिन में डालीं, वे डालने के दिन से 30 दिन तक वहीं रहती हैं।
 [आपका नाम]
