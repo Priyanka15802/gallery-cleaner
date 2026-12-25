@@ -172,13 +172,24 @@ CardDrawing _card(
   canvas
     ..save()
     ..translate(0, (size.height - side) / 2);
-  art(canvas, Size.square(side));
+  // Smaller, and with the words higher up, because the app puts a magnifier in
+  // the lower corner of each image.
+  if (art == _confetti) {
+    art(canvas, Size.square(side));
+  } else {
+    canvas
+      ..save()
+      ..translate(side * 0.06, 0)
+      ..scale(0.88);
+    art(canvas, Size.square(side));
+    canvas.restore();
+  }
   final longest = words.split('\n').map((line) => line.length).reduce(max);
   _write(
     canvas,
     words,
-    Rect.fromLTRB(side * 0.06, side * 0.42, side * 0.94, side * 0.96),
-    size: side * (longest > 9 ? 0.13 : 0.165),
+    Rect.fromLTRB(side * 0.06, side * 0.38, side * 0.94, side * 0.8),
+    size: side * (longest > 9 ? 0.13 : 0.155),
     color: light ? const Color(0xFFFFFFFF) : _ink,
   );
   canvas.restore();
