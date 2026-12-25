@@ -137,6 +137,42 @@ List<RepeatGroup> joinNearCopies(
   ];
 }
 
+/// The ids whose hash is close to that of another id. Only these can be
+/// near-copies, so only their colours need to be in memory. With 50,000 images
+/// all the colours together would take about 90 MB.
+///
+/// Two hashes that differ in at most 7 bits have a quarter that differs in at
+/// most one. So each quarter is looked up as it is, and with each of its 16
+/// bits changed.
+List<String> idsWithSimilarHash(Map<String, int> hashes) {
+  final ids = hashes.keys.toList();
+  final values = hashes.values.toList();
+  final isSimilar = List<bool>.filled(ids.length, false);
+  final byQuarter = <int, List<int>>{};
+  for (var i = 0; i < ids.length; i++) {
+    final hash = values[i];
+    for (var place = 0; place < 4; place++) {
+      final quarter = place << 16 | (hash >>> (place * 16)) & 0xffff;
+      for (var bit = -1; bit < 16; bit++) {
+        final near = byQuarter[bit < 0 ? quarter : quarter ^ (1 << bit)];
+        if (near == null) continue;
+        for (final other in near) {
+          if (isSimilar[i] && isSimilar[other]) continue;
+          if (ImageFingerprint.hashDistance(hash, values[other]) <=
+              ImageFingerprint.maxHashDistance) {
+            isSimilar[i] = isSimilar[other] = true;
+          }
+        }
+      }
+      (byQuarter[quarter] ??= <int>[]).add(i);
+    }
+  }
+  return <String>[
+    for (var i = 0; i < ids.length; i++)
+      if (isSimilar[i]) ids[i],
+  ];
+}
+
 /// Puts the copy to keep first: the largest, then the oldest.
 int compareForKeeping(MediaItem a, MediaItem b) {
   final pixels = (b.width * b.height).compareTo(a.width * a.height);

@@ -50,17 +50,25 @@ final class AndroidVideos implements PhoneVideos {
     ),
   );
 
-  @override
-  Stream<List<GalleryImage>> pages() async* {
+  Future<void> _checkAccess() async {
     final access = await this.access();
     if (access != PhotoAccess.full && access != PhotoAccess.selectedOnly) {
       throw StateError('Videos cannot be read: access is ${access.name}.');
     }
+  }
+
+  @override
+  Stream<List<GalleryImage>> pages() async* {
+    await _checkAccess();
     int? before;
     while (true) {
       final rows = await _api.list(before, pageSize);
       if (rows.isNotEmpty) yield rows.map(_video).toList();
-      if (rows.length < pageSize) return;
+      if (rows.length < pageSize) {
+        // The list also ends early when the permission is taken away meanwhile.
+        await _checkAccess();
+        return;
+      }
       before = rows.last.id;
     }
   }

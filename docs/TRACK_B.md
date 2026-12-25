@@ -41,7 +41,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - [x] **B13. Marathi and a share card** (Fri 1 to Sat 2). The card opens the share sheet. It is never saved to the gallery by itself. Gujarati, Bengali, Tamil and Telugu only if everything else is finished, and marked for a native speaker to check.
 
 - [x] **B17. A newcomer's eye** (Fri 25 to Sat 26). Look at every picture in `apps/app/test/pictures`, in light and dark, at normal and double text size, as a 55-year-old who opens the app for the first time. Write the ten worst problems in the pull request, worst first, and fix them.
-- [x] **B18. Videos** (after the contract change for videos has merged). A place for videos on `VideoApi`, a part of Pro: its own question for permission when the person opens it, largest first, only an extra copy ticked. The privacy page and the store forms then mention videos.
+- [x] **B18. Videos (Track C)** (after the contract change for videos has merged). A place for videos on `VideoApi`, a part of Pro: its own question for permission when the person opens it, largest first, only an extra copy ticked. The privacy page and the store forms then mention videos.
 - [x] **B19. Four more languages (Track C)** (Sat 26 to Sun 27). Gujarati, Bengali, Tamil and Telugu in the app, with the same tests as Hindi. A native speaker reads each one before it is switched on, so keep them hidden behind one list until then.
 
 ## Finish
