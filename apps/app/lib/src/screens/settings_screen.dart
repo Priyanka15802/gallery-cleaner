@@ -174,6 +174,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _Switch(
         title: text.remindersTitle,
         detail: blocked ? text.remindersBlocked : text.remindersDetail,
+        live: blocked,
         on: reminders.state != ReminderStatus.off,
         onChanged: reminders.busy ? null : _remind,
       ),
@@ -271,6 +272,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _Row(
                       title: text.proRestore,
                       detail: _restoreAnswer(text),
+                      live: true,
                       busy: _restoring,
                       onTap: _restore,
                     ),
@@ -335,8 +337,7 @@ class _Heading extends StatelessWidget {
       KitSpace.screen,
       KitSpace.xs,
     ),
-    child: Semantics(
-      header: true,
+    child: KitHeading(
       child: Text(
         words,
         style: KitType.label.copyWith(color: KitColors.of(context).primary),
@@ -371,12 +372,17 @@ class _Switch extends StatelessWidget {
     required this.title,
     required this.detail,
     required this.on,
+    required this.live,
     required this.onChanged,
   });
 
   final String title;
   final String detail;
   final bool on;
+
+  /// Reads [detail] out, because it is news. Elsewhere that would read the
+  /// whole page out as soon as it opens.
+  final bool live;
   final ValueChanged<bool>? onChanged;
 
   @override
@@ -386,7 +392,7 @@ class _Switch extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: KitSpace.screen),
       title: Text(title, style: KitType.body.copyWith(color: colors.text)),
       subtitle: Semantics(
-        liveRegion: true,
+        liveRegion: live,
         child: Text(
           detail,
           style: KitType.small.copyWith(color: colors.textMuted),
@@ -405,6 +411,7 @@ class _Row extends StatelessWidget {
     this.onTap,
     this.opens = false,
     this.busy = false,
+    this.live = false,
     this.oneWord = false,
   });
 
@@ -415,6 +422,9 @@ class _Row extends StatelessWidget {
   /// Leads to another page.
   final bool opens;
   final bool busy;
+
+  /// Reads [detail] out when it appears, because it is an answer.
+  final bool live;
 
   /// [detail] has no space to break at, such as a mail address. Where it does
   /// not fit in large letters, it gets smaller instead of breaking anywhere.
@@ -434,7 +444,7 @@ class _Row extends StatelessWidget {
       subtitle: words == null
           ? null
           : Semantics(
-              liveRegion: true,
+              liveRegion: live,
               child: oneWord
                   ? FittedBox(
                       fit: BoxFit.scaleDown,

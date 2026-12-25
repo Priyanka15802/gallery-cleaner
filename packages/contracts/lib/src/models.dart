@@ -66,6 +66,15 @@ enum PhotoAccess {
 
 enum ScanStage { listing, copies, reading, done, cancelled, failed }
 
+/// Why a search rests for a while.
+enum ScanRest {
+  /// Until the phone has cooled down.
+  phoneIsHot,
+
+  /// Until the phone charges.
+  batteryIsLow,
+}
+
 final class MediaItem {
   const MediaItem({
     required this.id,
@@ -194,6 +203,7 @@ final class ScanProgress {
     required this.total,
     required this.foundCount,
     required this.foundBytes,
+    this.rest,
   });
 
   final ScanStage stage;
@@ -201,6 +211,10 @@ final class ScanProgress {
   final int total;
   final int foundCount;
   final int foundBytes;
+
+  /// Why nothing is read at the moment. Null while the search is working. It
+  /// goes on by itself, and [stage] stays what it was.
+  final ScanRest? rest;
 
   bool get isFinished => switch (stage) {
         ScanStage.done || ScanStage.cancelled || ScanStage.failed => true,

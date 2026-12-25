@@ -1,18 +1,18 @@
 {
   "shelves": {
-    "caption": "All those good mornings, in one place",
+    "caption": "Find the good morning forwards in your gallery",
     "alt": "The list of shelves, such as good morning cards, festivals and exact copies, each with its number of images and its size."
   },
   "review": {
-    "caption": "You choose what goes",
+    "caption": "You choose which ones go to the bin",
     "alt": "A shelf of good morning cards. Some are ticked, and a button moves the ticked ones to the bin."
   },
   "why": {
-    "caption": "See why each image is there",
+    "caption": "See why each image was picked",
     "alt": "One good morning card, shown large, with the reasons why it is on this shelf."
   },
   "confirm": {
-    "caption": "Bring them back for 30 days",
+    "caption": "Bring images back for 30 days",
     "alt": "The question before images move to the bin. It shows how many there are and their size, and says they can come back for 30 days."
   },
   "safe": {
