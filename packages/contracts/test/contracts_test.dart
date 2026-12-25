@@ -16,6 +16,27 @@ void main() {
     expect(steps.where((s) => s.isFinished), hasLength(1));
   });
 
+  test('a scan can rest, says why, and goes on by itself', () async {
+    final e = engine();
+    var rested = 0;
+    ScanProgress? before;
+    await for (final now in e.scan()) {
+      if (now.isFinished) {
+        expect(now.stage, ScanStage.done);
+        expect(now.rest, isNull);
+      } else if (now.rest != null) {
+        expect(now.rest, ScanRest.phoneIsHot);
+        expect(now.done, before!.done);
+        if (++rested == 3) e.rest = null;
+      } else if (rested == 0 && now.stage == ScanStage.reading) {
+        e.rest = ScanRest.phoneIsHot;
+      }
+      before = now;
+    }
+    expect(rested, 3);
+    expect(before!.done, before.total);
+  });
+
   test('a scan without permission fails and finds nothing', () async {
     final e = engine(access: PhotoAccess.denied);
     expect((await e.scan().toList()).single.stage, ScanStage.failed);
