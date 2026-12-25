@@ -90,36 +90,39 @@ internal class SafetyReader(
             android.util.Log.i("MEMTRY", "$what: native $heap MB, pss ${info.totalPss / 1000} MB")
         }
         say("start ${image.width}x${image.height}")
+        // Forty different shapes, as in a real gallery.
+        val shapes = (0 until 40).map { 700 + (it * 137) % 900 to 700 + (it * 251) % 900 }
+
+        fun shaped(
+            width: Int,
+            height: Int,
+        ) = Bitmap.createScaledBitmap(image, width, height, true)
         for (pack in listOf(true, false)) {
             val model = PeopleModel(context, pack)
             model.look(image)
-            val from = System.nanoTime()
-            repeat(5) { model.look(image) }
-            say("people pack=$pack, ${(System.nanoTime() - from) / 5000000} ms")
+            say("people pack=$pack one")
+            shapes.forEach { (w, h) -> shaped(w, h).let { model.look(it).also { _ -> it.recycle() } } }
+            say("people pack=$pack forty")
             model.close()
             say("people closed")
         }
-        for (mode in listOf(1, 2)) {
-            for (side in listOf(1600, 1280, 1024)) {
-                for (least in listOf(0.025f, 0.05f, 0.1f)) {
-                    val scale = minOf(1.0, side.toDouble() / max(image.width, image.height))
-                    val small =
-                        Bitmap.createScaledBitmap(
-                            image,
-                            (image.width * scale).toInt(),
-                            (image.height * scale).toInt(),
-                            true,
-                        )
-                    val options = FaceDetectorOptions.Builder().setPerformanceMode(mode).setMinFaceSize(least).build()
-                    val finder = FaceDetection.getClient(options)
-                    Tasks.await(finder.process(InputImage.fromBitmap(small, 0)))
-                    val from = System.nanoTime()
-                    repeat(3) { Tasks.await(finder.process(InputImage.fromBitmap(small, 0))) }
-                    say("faces mode=$mode side=$side least=$least, ${(System.nanoTime() - from) / 3000000} ms")
-                    finder.close()
-                    say("faces closed")
-                }
+        for ((mode, least, square) in listOf(
+            Triple(1, 0.05f, false),
+            Triple(2, 0.025f, false),
+            Triple(2, 0.025f, true),
+            Triple(2, 0.1f, false),
+            Triple(2, 0.1f, true),
+        )) {
+            val options = FaceDetectorOptions.Builder().setPerformanceMode(mode).setMinFaceSize(least).build()
+            val finder = FaceDetection.getClient(options)
+            for ((at, shape) in shapes.withIndex()) {
+                val some = if (square) shaped(1200, 1200) else shaped(shape.first, shape.second)
+                Tasks.await(finder.process(InputImage.fromBitmap(some, 0)))
+                some.recycle()
+                if (at == 0 || at == 9 || at == 39) say("faces mode=$mode least=$least square=$square after ${at + 1}")
             }
+            finder.close()
+            say("faces closed")
         }
     }
 
