@@ -124,6 +124,24 @@ final RegExp _whatsappName = RegExp(
   caseSensitive: false,
 );
 
+/// The day that a file name gives, as in `IMG-20261223-WA0001.jpg` or
+/// `photo_2026-12-23_07-10-11.jpg`, at midnight. Null when it gives none.
+DateTime? dayInName(String name) {
+  for (final match in _dayInName.allMatches(name)) {
+    final [year, month, day] = <int>[
+      for (final part in match.groups(<int>[1, 3, 4])) int.parse(part!),
+    ];
+    final date = DateTime(year, month, day);
+    // The 31st of February would become a day in March.
+    if (date.month == month && date.day == day) return date;
+  }
+  return null;
+}
+
+final RegExp _dayInName = RegExp(
+  r'(?<!\d)(20\d{2})([-_]?)(\d{2})\2(\d{2})(?!\d)',
+);
+
 const Set<String> _screenshotFolders = <String>{'screenshots', 'screenshot'};
 
 final RegExp _screenshotName = RegExp(

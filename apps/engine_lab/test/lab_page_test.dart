@@ -53,6 +53,7 @@ void main() {
   ) async {
     await open(tester);
     expect(find.widgetWithText(FilledButton, 'countBySource'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'imagesBySource'), findsOneWidget);
     expect(
       describe({MediaSource.camera: 2, MediaSource.whatsapp: 40}),
       '42 images\nwhatsapp: 40\ncamera: 2',

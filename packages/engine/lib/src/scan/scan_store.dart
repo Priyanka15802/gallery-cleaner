@@ -12,6 +12,7 @@ import '../guards/safety_messages.g.dart';
 import '../repeats/image_fingerprint.dart';
 import '../rules/decision_rules.dart';
 import '../videos/video_store.dart';
+import 'reading_order.dart';
 
 /// An image's place among its copies.
 typedef CopyPlace = ({String group, bool isBest, bool sameBytes});
@@ -456,24 +457,37 @@ final class ScanStore {
 
   // Reading.
 
-  /// Images still to be opened: WhatsApp first, then other apps, then the rest,
-  /// the newest first in each.
+  /// Images still to be opened, the likeliest forwards first.
   Future<List<String>> unread() async {
     if (_owedTries.isNotEmpty) await giveBackTries();
     _trying.clear();
-    final rows = await _db.rawQuery(
-      '''
-      SELECT id FROM images WHERE finished = 0 AND tries < ? AND $_notInBin
-      ORDER BY CASE source
-        WHEN '${MediaSource.whatsapp.name}' THEN 0
-        WHEN '${MediaSource.whatsappBusiness.name}' THEN 0
-        WHEN '${MediaSource.telegram.name}' THEN 1
-        WHEN '${MediaSource.instagram.name}' THEN 1
-        WHEN '${MediaSource.download.name}' THEN 1
-        ELSE 2 END, added_at DESC, id DESC''',
-      [_maxTries],
+    final rows = await _db.query(
+      'images',
+      columns: ['id', 'name', 'source', 'added_at'],
+      where: 'finished = 0 AND tries < ? AND $_notInBin',
+      whereArgs: [_maxTries],
     );
-    return <String>[for (final row in rows) row['id']! as String];
+    if (rows.isEmpty) return const <String>[];
+    // All images count here, also those that were opened before.
+    final crowded = await _db.rawQuery(
+      '''
+      SELECT added_at / ${Duration.millisecondsPerMinute} AS minute FROM images
+      GROUP BY minute HAVING count(*) >= ?''',
+      [ReadingOrder.crowd],
+    );
+    final order = ReadingOrder(
+      _rules.book.festivals,
+      crowdedMinutes: <int>{for (final row in crowded) row['minute']! as int},
+    );
+    return order.sort(<ListedImage>[
+      for (final row in rows)
+        (
+          id: row['id']! as String,
+          name: row['name']! as String,
+          source: MediaSource.values.byName(row['source']! as String),
+          addedAt: DateTime.fromMillisecondsSinceEpoch(row['added_at']! as int),
+        ),
+    ]);
   }
 
   /// Call before opening these images. If one of them brings the app down, the
@@ -861,6 +875,15 @@ final class ScanStore {
       foundBytes: row['ticked_bytes']! as int,
     );
   }
+
+  /// How many listed images came from each place.
+  Future<Map<MediaSource, int>> imagesBySource() async => <MediaSource, int>{
+    for (final row in await _db.rawQuery(
+      'SELECT source, count(*) AS n FROM images WHERE $_notInBin '
+      'GROUP BY source',
+    ))
+      MediaSource.values.byName(row['source']! as String): row['n']! as int,
+  };
 
   Future<List<ShelfSummary>> shelves() => _db.readTransaction((txn) async {
     final rows = await txn.rawQuery('''

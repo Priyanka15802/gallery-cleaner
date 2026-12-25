@@ -19,6 +19,8 @@ The numbers that count come from a real phone. **None has been measured yet.** E
 4. Leave that screen open until it says **Finished**. With many images this can take an hour. **Stop** gives the numbers so far.
 5. Tap **Copy the numbers** and paste them into the project chat. They hold counts, sizes and times, and nothing from the images.
 
+The report also says after how many seconds the first 50 images were ticked. Chat images are read first, those from WhatsApp and Telegram mixed, so it counts both towards the 3,000.
+
 ## On an emulator, NOT a phone
 
 GitHub's machine, 4 processors, Android 15, release build, 826 drawn images. The `speed` workflow repeats it. GitHub's machines differ, so compare only numbers from one run.

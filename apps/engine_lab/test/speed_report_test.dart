@@ -34,7 +34,7 @@ void main() {
     final text = '${report(whatsapp: 3500)}';
     expect(
       text,
-      contains('3000 WhatsApp images read after 5 min 2 s (target 5 min)'),
+      contains('3000 chat images read after 5 min 2 s (target 5 min)'),
     );
     expect(text, contains('First ticked image: 1 min 42 s'));
     expect(text, contains('Ended: done, 5000 of 5000 after 6 min 42 s'));
@@ -42,9 +42,31 @@ void main() {
     expect(text, isNot(contains('NOT VALID')));
   });
 
+  test('when the first 50 images were ticked', () {
+    expect('${report(whatsapp: 1000)}', contains('50 ticked images: none'));
+    final more = report(whatsapp: 1000)
+      ..steps.insertAll(3, [
+        (
+          at: const Duration(seconds: 130),
+          progress: at(ScanStage.reading, 2100, found: 49),
+        ),
+        (
+          at: const Duration(seconds: 134),
+          progress: at(ScanStage.reading, 2108, found: 52),
+        ),
+      ]);
+    expect('$more', contains('First 50 ticked images: 2 min 14 s'));
+  });
+
+  test('images from Telegram are read among those from WhatsApp', () {
+    final text =
+        '${report(whatsapp: 600)..counts = {MediaSource.whatsapp: 600, MediaSource.telegram: 400, MediaSource.camera: 1000}}';
+    expect(text, contains('1000 chat images read after 1 min 42 s'));
+  });
+
   test('with fewer images it says what is calculated', () {
     final text = '${report(whatsapp: 1000)}';
-    expect(text, contains('1000 WhatsApp images read after 1 min 42 s'));
+    expect(text, contains('1000 chat images read after 1 min 42 s'));
     expect(text, contains('At that pace 3000 would take 5 min 2 s'));
   });
 

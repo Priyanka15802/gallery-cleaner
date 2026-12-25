@@ -141,6 +141,7 @@ class _LabPageState extends State<LabPage> {
       if (real is RealEngine) ...{
         'describePhone': (name) => _run(name, real.describePhone),
         'countBySource': (name) => _watch(name, real.countBySource()),
+        'imagesBySource': (name) => _run(name, real.imagesBySource),
         'turnOnReminders': (name) => _run(name, _turnOnReminders),
         'reminderStatus': (name) => _run(name, _reminders.status),
         'checkToday': (name) => _run(name, _reminders.checkToday),
