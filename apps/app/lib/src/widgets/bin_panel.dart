@@ -186,6 +186,8 @@ class _BinPanelState extends State<BinPanel> {
             orElse: () => const <String>[],
           )
         : const <String>[];
+    // As many digits as all have, each as wide as they come.
+    final widest = int.parse('8' * '${images.length}'.length);
     final actions = <Widget>[
       if (canRestore)
         KitButton(
@@ -195,6 +197,15 @@ class _BinPanelState extends State<BinPanel> {
                   _picked.length,
                   text.number(_picked.length),
                 ),
+          // With large text the images stand below. They stay where they are
+          // when a tick changes these words.
+          room: images.isEmpty
+              ? const <String>[]
+              : <String>[
+                  text.binRestoreAll,
+                  text.binRestoreSome(1, text.number(1)),
+                  text.binRestoreSome(widest, text.number(widest)),
+                ],
           kind: KitButtonKind.secondary,
           busy: _restoring,
           onPressed: _emptying

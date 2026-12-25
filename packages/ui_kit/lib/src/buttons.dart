@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
 import 'measures.dart';
+import 'room.dart';
 import 'type.dart';
 
 enum KitButtonKind {
@@ -25,6 +26,7 @@ class KitButton extends StatelessWidget {
     this.icon,
     this.busy = false,
     this.wide = true,
+    this.room = const [],
   });
 
   final String label;
@@ -39,6 +41,10 @@ class KitButton extends StatelessWidget {
 
   /// Fills the width it is given.
   final bool wide;
+
+  /// Other words that may come to stand here. The button is always tall enough
+  /// for them.
+  final List<String> room;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +110,9 @@ class KitButton extends StatelessWidget {
             Icon(icon, size: MediaQuery.textScalerOf(context).scale(22)),
             const SizedBox(width: KitSpace.s),
           ],
-          Flexible(child: Text(label, textAlign: TextAlign.center)),
+          Flexible(
+            child: KitRoom(label, room: room, textAlign: TextAlign.center),
+          ),
         ],
       ),
     );

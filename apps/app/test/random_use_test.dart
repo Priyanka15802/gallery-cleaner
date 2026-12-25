@@ -256,25 +256,9 @@ class KnownBug {
   bool matches(String problem) => RegExp(pattern).hasMatch(problem);
 }
 
-/// The four of C13 were fixed in B28. These three came with C23. Each has a
-/// failing test in docs/input/c23_tests.
-const List<KnownBug> knownBugs = <KnownBug>[
-  KnownBug(
-    'shelves move while the search runs',
-    'docs/input/random_use2.md#1-shelves-move-while-the-search-runs',
-    r'^shelf-jump: .*because words above it changed their height$',
-  ),
-  KnownBug(
-    'Kept safe moves when a shelf comes in before it',
-    'docs/input/random_use2.md#2-kept-safe-moves-when-a-shelf-comes-in-before-it',
-    r'^shelf-jump: .*arrived before it$',
-  ),
-  KnownBug(
-    "the bin's images move under the finger",
-    'docs/input/random_use2.md#3-the-bins-images-move-under-the-finger',
-    r'^jump: .*in the bin$',
-  ),
-];
+/// None is open. The four of C13 were fixed in B28, and the three of C23 on
+/// 26 December. Each has a test of its own in test/random_use_*_test.dart.
+const List<KnownBug> knownBugs = <KnownBug>[];
 
 /// What one step does, and what pressing it allows.
 class Act {

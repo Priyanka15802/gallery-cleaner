@@ -393,13 +393,18 @@ void main() {
     List<Shelf> order() => <Shelf>[for (final s in scan.shelves) s.shelf];
 
     scan.start();
+    // What is kept safe never leads the list, so it waits for another shelf.
+    engine.now = <Shelf>[Shelf.protected];
+    await scan.refresh();
+    expect(order(), isEmpty);
+
     engine.now = <Shelf>[Shelf.protected, Shelf.copies];
     await scan.refresh();
     expect(order(), <Shelf>[Shelf.copies, Shelf.protected]);
 
     engine.now = <Shelf>[Shelf.quotes, Shelf.protected, Shelf.copies];
     await scan.refresh();
-    expect(order(), <Shelf>[Shelf.copies, Shelf.quotes, Shelf.protected]);
+    expect(order(), <Shelf>[Shelf.copies, Shelf.protected, Shelf.quotes]);
 
     await scan.stop();
     while (scan.isRunning) {
