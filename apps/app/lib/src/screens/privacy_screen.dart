@@ -5,6 +5,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../brand.g.dart';
+import '../state/app_settings.dart';
 
 /// The privacy policy, inside the app, because both stores ask for it here
 /// too. The words are the website's, from `assets/privacy`.
@@ -26,10 +27,10 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     if (language == _language) return;
     _language = language;
     // Few people open this often, so it need not stay in memory.
-    _policy = rootBundle.loadString(
-      'assets/privacy/$language.txt',
-      cache: false,
-    );
+    // A language still waiting for its reader shows the English policy, until
+    // a translation has been checked.
+    final file = languages.containsKey(language) ? language : 'en';
+    _policy = rootBundle.loadString('assets/privacy/$file.txt', cache: false);
   }
 
   @override

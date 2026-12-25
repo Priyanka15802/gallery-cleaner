@@ -7,11 +7,20 @@ import 'brand.g.dart';
 /// Turns numbers and engine values into words for a person.
 extension Words on AppText {
   /// The app's name, in the script of the language.
-  String get appName => localeName == 'en' ? Brand.name : Brand.nameHindi;
+  /// Languages without a name of their own in their script use the English
+  /// one, until the owner chooses how it is spelt there.
+  String get appName => switch (localeName) {
+    'hi' || 'mr' => Brand.nameHindi,
+    _ => Brand.name,
+  };
 
   String get tagline => switch (localeName) {
     'hi' => Brand.taglineHi,
     'mr' => Brand.taglineMr,
+    'gu' => Brand.taglineGu,
+    'bn' => Brand.taglineBn,
+    'ta' => Brand.taglineTa,
+    'te' => Brand.taglineTe,
     _ => Brand.taglineEn,
   };
 
