@@ -23,6 +23,12 @@ first_done() { grep -E '^(copies|reading) ' "$out/hard.txt" | head -1 | cut -d' 
 last_done() { grep -E '^reading ' "$out/hard.txt" | tail -1 | cut -d' ' -f2; }
 is_open() { xcrun simctl spawn "$phone" launchctl list | grep "$id" | grep -qE '^[0-9]+'; }
 
+# Images that this scan will not open any more. An image keeps its tries once it
+# is read, and closing the app costs the open ones a try, so only these count.
+given_up() {
+  sqlite3 "$1/engine/scan.db" 'SELECT count(*) FROM images WHERE finished = 0 AND tries >= 3'
+}
+
 # Opens the app anew. It scans at once.
 open_hard() {
   : >"$out/hard.txt"
@@ -76,6 +82,8 @@ hard_cases() {
   cp -Rp "$folder/" "$small/engine"
   mv "$folder" "$folder.away"
   ln -s "$small/engine" "$folder"
+  local given_up
+  given_up="$(given_up "$small")"
   open_hard
   read_some
   dd if=/dev/zero of="$small/fill" bs=1m 2>/dev/null || true
@@ -96,7 +104,9 @@ hard_cases() {
   goes_on "$before"
   read_some
   close_hard
-  [ "$(sqlite3 "$small/engine/scan.db" 'SELECT max(tries) FROM images')" -le 2 ] ||
+  sqlite3 "$small/engine/scan.db" \
+    'SELECT finished, tries, count(*) FROM images GROUP BY finished, tries'
+  [ "$(given_up "$small")" -le "$given_up" ] ||
     hard_fail "The full phone has used up an image's tries."
 
   echo "== The permission is taken away"
