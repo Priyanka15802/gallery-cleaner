@@ -520,6 +520,44 @@ void main() {
       expect(phone.opened, isEmpty);
     });
 
+    test('a card moved to a folder of their own is not ticked', () async {
+      // As J138 in the second exam.
+      final phone = phoneWith({
+        for (var id = 1; id <= 2; id++)
+          id: FakeImage(
+            words: morning,
+            bytes: 1000 + id,
+            name: 'IMG-20260610-WA000$id.jpg',
+          ),
+      });
+      final engine = phone.engine();
+      expect((await engine.scan().last).foundCount, 2);
+      phone.images[2]!.folder = 'Pictures/Family/';
+      expect((await engine.scan().last).foundCount, 1);
+      final own = (await found(engine))['2']!;
+      expect(own.shelf, Shelf.protected);
+      expect(own.guards, [Guard.keptByUser]);
+    });
+
+    test('an equal file outside their own folder may still go', () async {
+      final phone = phoneWith({
+        1: FakeImage(words: morning, bytes: 500, content: 'a'),
+        2: FakeImage(
+          words: morning,
+          bytes: 500,
+          content: 'a',
+          folder: 'Pictures/Family/',
+          name: 'IMG-20260610-WA0002.jpg',
+        ),
+      });
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      final all = await found(engine);
+      expect(all['2']!.guards, [Guard.keptByUser]);
+      expect(all['2']!.tickedInAdvance, isFalse);
+      expect(all['1']!.guards, isEmpty);
+    });
+
     test('erasing leaves nothing behind', () async {
       final phone = greetings(20);
       final engine = phone.engine();

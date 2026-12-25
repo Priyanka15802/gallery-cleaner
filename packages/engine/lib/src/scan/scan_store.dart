@@ -54,7 +54,7 @@ final class ScanStore {
   /// Raise it when the tables change, or when the rules or readers become
   /// better and every image should be looked at again. What the person kept and
   /// what is in the bin are never forgotten by this.
-  static const int version = 3;
+  static const int version = 4;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -168,6 +168,7 @@ final class ScanStore {
         added_at INTEGER NOT NULL,
         changed_at INTEGER NOT NULL,
         favourite INTEGER NOT NULL,
+        own_album INTEGER NOT NULL,
         listing INTEGER NOT NULL,
         content_key TEXT,
         finished INTEGER NOT NULL DEFAULT 0,
@@ -232,6 +233,7 @@ final class ScanStore {
               'bytes',
               'changed_at',
               'favourite',
+              'own_album',
             ],
             where: 'id IN (${_marks(ids)})',
             whereArgs: ids,
@@ -248,6 +250,7 @@ final class ScanStore {
           final old = known[item.id];
           final changedAt = image.changedAt.millisecondsSinceEpoch;
           final favourite = image.isFavourite ? 1 : 0;
+          final ownAlbum = image.isInOwnAlbum ? 1 : 0;
           final isSame =
               old != null &&
               old['folder'] == image.folder &&
@@ -257,10 +260,10 @@ final class ScanStore {
               old['changed_at'] == changedAt;
           if (isSame) {
             same.add(item.id);
-            if (old['favourite'] != favourite) {
+            if (old['favourite'] != favourite || old['own_album'] != ownAlbum) {
               batch.update(
                 'images',
-                {'favourite': favourite},
+                {'favourite': favourite, 'own_album': ownAlbum},
                 where: 'id = ?',
                 whereArgs: [item.id],
               );
@@ -282,6 +285,7 @@ final class ScanStore {
               'added_at': item.addedAt.millisecondsSinceEpoch,
               'changed_at': changedAt,
               'favourite': favourite,
+              'own_album': ownAlbum,
               'listing': listing,
               // The person's own photos are safe without being opened.
               'finished': item.source == MediaSource.camera ? 1 : 0,
@@ -992,7 +996,7 @@ final class ScanStore {
     for (final part in _parts(ids)) {
       final rows = await txn.rawQuery('''
         SELECT ${_itemColumns.map((c) => 'i.$c').join(', ')},
-          i.favourite, i.words, i.safety, i.copy_group, i.best_copy,
+          i.favourite, i.own_album, i.words, i.safety, i.copy_group, i.best_copy,
           i.same_bytes, best.words AS best_words,
           ${_isKept('i')} AS is_kept,
           ${_isIn('brought_back', 'i')} AS was_brought_back,
@@ -1023,7 +1027,7 @@ final class ScanStore {
   }) {
     final own = <Guard>[
       if (row['favourite'] == 1) Guard.favourite,
-      if (row['is_kept'] == 1) Guard.keptByUser,
+      if (row['is_kept'] == 1 || row['own_album'] == 1) Guard.keptByUser,
     ];
     final item = _item(row);
     final text = row['words'] as String?;

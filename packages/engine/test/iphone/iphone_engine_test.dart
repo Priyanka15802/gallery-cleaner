@@ -88,6 +88,38 @@ void main() {
     expect((await find(engine, 'a'))?.item.bytes, 5000);
   });
 
+  test('a card in an album that the person made is not ticked', () async {
+    // As J020 in the second exam: WhatsApp saved it, the person filed it.
+    final albums = <String, List<String>>{
+      'WhatsApp': ['a', 'b', 'best'],
+      'Family': ['a'],
+    };
+    final photos = FakePhotos([
+      photo('a', bytes: null),
+      photo('b', bytes: null),
+      photo('best', bytes: null),
+    ], albumsByTitle: albums);
+    photos.readings['a'] = reading('Good Morning', file: file(5000, 1));
+    photos.readings['b'] = reading('Good Night', file: file(6000, 2));
+    // These all show the same picture, and the largest is never ticked.
+    photos.readings['best'] = reading('Good Day', file: file(9000, 3));
+    final engine = engineOn(photos);
+    await engine.scan().drain<void>();
+    final own = await find(engine, 'a');
+    expect(own?.shelf, Shelf.protected);
+    expect(own?.guards, [Guard.keptByUser]);
+    expect(own?.item.source, MediaSource.whatsapp);
+    expect((await find(engine, 'b'))?.tickedInAdvance, isTrue);
+
+    // The next scan sees that the albums changed, and opens nothing again.
+    photos.opened.clear();
+    albums['Family'] = ['b'];
+    await engine.scan().drain<void>();
+    expect((await find(engine, 'a'))?.tickedInAdvance, isTrue);
+    expect((await find(engine, 'b'))?.guards, [Guard.keptByUser]);
+    expect(photos.opened, isEmpty);
+  });
+
   test('nobody claims to know the camera of an image in iCloud', () async {
     final photos = FakePhotos([photo('a')]);
     photos.readings['a'] = reading('Good Morning');
