@@ -1,0 +1,2 @@
+/* The same words as permissionWhy in lib/l10n/app_mr.arb. A test compares them. */
+NSPhotoLibraryUsageDescription = "फॉरवर्ड शोधण्यासाठी या ॲपला तुमचे फोटो पाहावे लागतात. काहीही तुमच्या फोनबाहेर जात नाही.";

@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Walks the real app on a connected emulator, on the drawn test gallery: first
+# the release build until it shows the good-morning shelf, then the whole path
+# in integration_test/walk_test.dart. Presses the buttons in the phone's own
+# questions. Deletes images, so never run it on a real phone.
+# Usage: walk_on_emulator.sh
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] \
+  || [ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1 ] \
+  || { echo "::error::This is not an emulator."; exit 1; }
+app="$(python3 -c 'import json; print(json.load(open("brand/brand.json"))["appId"])')"
+out="$PWD/out/walk"
+mkdir -p "$out"
+
+look() {
+  adb shell uiautomator dump /sdcard/screen.xml >/dev/null 2>&1 || return 1
+  adb shell cat /sdcard/screen.xml 2>/dev/null
+}
+
+# Presses the button that the walk asked for, if this screen is a question of the
+# phone. Only one reader of the screen may run at a time.
+questions=0
+answer() {
+  local want spot
+  want="$(adb shell run-as "$app" cat code_cache/answer 2>/dev/null | grep -xE 'yes|no')" || want=yes
+  spot="$(python3 tool/find_button.py "$want" <<<"$1")" || return 0
+  questions=$((questions + 1))
+  adb exec-out screencap -p >"$out/$2-question-$questions.png" || true
+  echo "Question $questions: pressing $want at $spot"
+  # shellcheck disable=SC2086
+  adb shell input tap $spot
+}
+
+press_buttons() {
+  local screen
+  while true; do
+    sleep 1
+    screen="$(look)" || continue
+    answer "$screen" walk
+  done
+}
+
+# wait_for <words> <seconds>: sets spot to where they are.
+wait_for() {
+  local end=$((SECONDS + $2)) screen=
+  while [ "$SECONDS" -lt "$end" ]; do
+    if screen="$(look)"; then
+      if spot="$(python3 apps/app/tool/screen.py "$1" <<<"$screen")"; then return; fi
+      answer "$screen" release
+    fi
+    sleep 1
+  done
+  printf '%s' "$screen" >"$out/not-found.xml"
+  adb exec-out screencap -p >"$out/not-found.png" || true
+  echo "::error::\"$1\" did not appear."
+  exit 1
+}
+
+press() {
+  wait_for "$1" 60
+  # shellcheck disable=SC2086
+  adb shell input tap $spot
+}
+
+presser=
+finish() {
+  local code=$?
+  [ -z "$presser" ] || kill "$presser" 2>/dev/null || true
+  adb logcat -d >"$out/logcat.txt" || true
+  if [ "$code" -ne 0 ]; then
+    grep -aE ' [EF] (AndroidRuntime|flutter|MediaProvider|PermissionActivity|DEBUG)' \
+      "$out/logcat.txt" | tail -40 | cut -c1-300 || true
+  fi
+}
+trap finish EXIT
+adb logcat -G 16M
+adb logcat -c
+
+# Shortly after starting, the phone's storage still refuses new files.
+for try in $(seq 12); do
+  adb push testdata/gallery/. /sdcard/ >"$out/push.txt" 2>&1 && break
+  [ "$try" -lt 12 ] || { echo "::error::The images could not be copied."; exit 1; }
+  sleep 5
+done
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+drawn="$(($(wc -l <testdata/labels.csv) - 1))"
+listed=0
+for _ in $(seq 60); do
+  listed="$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)"
+  [ "$listed" -lt "$drawn" ] || break
+  sleep 2
+done
+[ "$listed" -ge "$drawn" ] || { echo "::error::The phone lists only $listed of $drawn images."; exit 1; }
+echo "$listed images on the phone"
+
+# What people install: no --dart-define, so this also proves that a release
+# build uses the real engine.
+(cd apps/app && flutter build apk --release --target-platform android-x64)
+adb install -r apps/app/build/app/outputs/flutter-apk/app-release.apk
+adb shell am start -W -n "$app/gallery.cleaner.app.MainActivity" >/dev/null
+words() { python3 -c 'import json, sys; print(json.load(open("apps/app/lib/l10n/app_en.arb"))[sys.argv[1]])' "$1"; }
+press "$(words welcomeButton)"
+press "$(words permissionButton)"
+began=$SECONDS
+wait_for "$(words shelfGoodMorning)" 600
+echo "The release build shows the good-morning shelf after $((SECONDS - began)) seconds."
+adb exec-out screencap -p >"$out/release.png"
+adb uninstall "$app" >/dev/null
+
+press_buttons &
+presser=$!
+(cd apps/app && flutter test integration_test/walk_test.dart -d emulator-5554 --dart-define=ENGINE=real)
