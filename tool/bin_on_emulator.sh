@@ -73,7 +73,7 @@ said() { adb logcat -d -s flutter | tr -d '\r' | sed -n 's/.*BIN_TEST //p'; }
 # $1 = app by ending the app. Then presses Allow and compares the phone with
 # what the app knows when it is opened again.
 closed_screen() {
-  local how="$1" ids="$2" spot="" moved known left
+  local how="$1" ids="$2" spot="" moved known left old=""
   echo "== The $how closes while the phone asks"
   adb shell am force-stop "$app"
   adb shell "run-as $app sh -c 'mkdir -p code_cache; echo $ids > code_cache/ids'"
@@ -86,8 +86,15 @@ closed_screen() {
     spot="$(adb shell cat /sdcard/screen.xml | python3 tool/find_button.py yes)" && break
   done
   [ -n "$spot" ] || { echo "::error::The phone did not ask."; said; return 1; }
-  [ "$how" = screen ] || adb shell "run-as $app sh -c 'kill -9 \$(pidof $app)'"
+  if [ "$how" = app ]; then
+    old="$(adb shell pidof "$app" | tr -d '\r')"
+    adb shell su 0 kill -9 "$old"
+  fi
   sleep 5
+  if [ "$how" = app ] && [ "$(adb shell pidof "$app" | tr -d '\r')" = "$old" ]; then
+    echo "::error::The app is still running."
+    return 1
+  fi
   adb exec-out screencap -p >"$out/closed-$how.png" || true
   echo "Screens behind the question:"
   adb shell dumpsys activity activities | tr -d '\r' | grep -E 'Hist +#|state=' | head -12 || true
