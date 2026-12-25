@@ -17,6 +17,7 @@ import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
 import 'scan/scan_store.dart';
+import 'scan/scan_times.dart';
 import 'scan/staged_scan.dart';
 import 'text/text_reader.dart';
 import 'videos/phone_videos.dart';
@@ -74,6 +75,7 @@ class RealEngine implements EngineApi {
 
   Future<ScanStore>? _opened;
   StagedScan? _scan;
+  ScanTimes _times = ScanTimes();
   VideoScan? _videoScan;
 
   late final PhoneVideos _videos =
@@ -132,6 +134,10 @@ class RealEngine implements EngineApi {
   Future<String?> readText(String address) async =>
       (await _text.read(address))?.text;
 
+  /// What the latest scan spent its time on, for the lab app and
+  /// `docs/BENCH.md`. Not part of the contract.
+  Map<String, ({int count, Duration time})> get scanTimes => _times.byLabel;
+
   /// How many images came from each place, for the lab app. Adds up as it reads.
   /// Not part of the contract.
   Stream<Map<MediaSource, int>> countBySource() async* {
@@ -188,6 +194,7 @@ class RealEngine implements EngineApi {
       gallery: _gallery,
       images: _images,
       canRead: () async => _canRead(await access()),
+      times: _times = ScanTimes(),
     );
     if (!_canRead(await access())) {
       yield const ScanProgress(

@@ -12,6 +12,7 @@ import '../guards/safety_messages.g.dart';
 import '../repeats/find_repeats.dart';
 import '../repeats/image_fingerprint.dart';
 import 'scan_store.dart';
+import 'scan_times.dart';
 
 /// What the scan asks the phone about one image. Null when the image is gone or
 /// cannot be opened.
@@ -35,6 +36,7 @@ final class StagedScan {
     required this.gallery,
     required this.images,
     required this.canRead,
+    required this.times,
   });
 
   final GalleryReader gallery;
@@ -43,10 +45,12 @@ final class StagedScan {
   /// Whether the person still lets us see their photos.
   final Future<bool> Function() canRead;
 
+  final ScanTimes times;
+
   /// Saved together. Closing the app loses at most this many images' work.
   static const int batchSize = 8;
 
-  /// The phone opens two images at a time.
+  /// Images that are open at the same time.
   static const int _lanes = 2;
 
   bool _stopped = false;
@@ -63,7 +67,10 @@ final class StagedScan {
       if (!_stopped) {
         await for (final page in gallery.pages()) {
           if (_stopped) break;
-          await store.addListed(page, listing);
+          await times.measure(
+            ScanPart.list,
+            () => store.addListed(page, listing),
+          );
           yield await store.progress(ScanStage.listing);
         }
       }
@@ -74,11 +81,10 @@ final class StagedScan {
         await _findCopies(store);
       }
 
+      if (!_stopped) await store.finishEqualFiles();
       final unread = _stopped ? const <String>[] : await store.unread();
-      for (var at = 0; at < unread.length && !_stopped; at += batchSize) {
-        await _read(store, unread.skip(at).take(batchSize).toList());
+      await for (final left in _read(store, unread)) {
         // Images that could not be opened count as done for this run.
-        final left = max(0, unread.length - at - batchSize);
         final now = await store.progress(ScanStage.reading);
         yield _stopped ? now : _withDone(now, now.total - left);
       }
@@ -138,7 +144,10 @@ final class StagedScan {
       contentKey: (item) async {
         final saved = known[item];
         if (saved != null || _stopped) return saved;
-        final key = await images.contentKey(item.id);
+        final key = await times.measure(
+          ScanPart.files,
+          () => images.contentKey(item.id),
+        );
         if (key != null) keys[item.id] = key;
         if (keys.length >= 50) await saveKeys();
         return key;
@@ -146,32 +155,94 @@ final class StagedScan {
     );
     await saveKeys();
     if (_stopped) return;
-    final prints = await store.fingerprints();
-    final places = await _joinInBackground(exact, prints);
-    if (_stopped) return;
-    await store.saveCopies(places, isStopped: () => _stopped);
+    await times.measure(ScanPart.copies, () async {
+      final prints = await store.fingerprints();
+      final places = await _joinInBackground(exact, prints);
+      if (_stopped) return;
+      await store.saveCopies(places, isStopped: () => _stopped);
+    });
   }
 
-  Future<void> _read(ScanStore store, List<String> ids) async {
-    await store.startReading(ids);
-    final readings = <ImageReading>[];
+  /// Opens these images in this order, always [_lanes] at once, and saves the
+  /// results as they come. After each save it says how many are left.
+  Stream<int> _read(ScanStore store, List<String> ids) async* {
+    if (ids.isEmpty) return;
+    final open = <Future<void>>{};
+    final ready = <ImageReading>[];
+    // Unread when the list was made, but an equal file has been opened since.
+    final known = <String>{};
     var next = 0;
-    Future<void> lane() async {
-      while (next < ids.length && !_stopped) {
-        final reading = await _open(ids[next++]);
-        if (reading != null) readings.add(reading);
-      }
+    var announced = 0;
+
+    void start(String id) {
+      late final Future<void> one;
+      one = _open(id)
+          .then<void>((reading) {
+            if (reading != null) ready.add(reading);
+          })
+          .whenComplete(() => open.remove(one));
+      open.add(one);
     }
 
-    await Future.wait(<Future<void>>[for (var i = 0; i < _lanes; i++) lane()]);
-    await store.saveReadings(readings, notTried: ids.sublist(next));
+    Future<void> save({required bool isLast}) async {
+      final readings = List.of(ready);
+      ready.clear();
+      final notTried = isLast ? ids.sublist(next, announced) : <String>[];
+      if (isLast) announced = next;
+      known.addAll(
+        await times.measure(
+          ScanPart.save,
+          () => store.saveReadings(readings, notTried: notTried),
+        ),
+      );
+    }
+
+    try {
+      while (true) {
+        while (open.length < _lanes && next < ids.length && !_stopped) {
+          if (next == announced) {
+            final end = min(ids.length, next + batchSize);
+            await store.startReading(ids.sublist(next, end));
+            announced = end;
+          } else if (known.remove(ids[next])) {
+            next++;
+          } else {
+            start(ids[next++]);
+          }
+        }
+        if (open.isNotEmpty) await Future.any(open);
+        // Closing the app would also lose the images that are open now.
+        final isFull = ready.length + open.length >= batchSize;
+        if (open.isNotEmpty && !isFull) continue;
+        await save(isLast: _stopped);
+        yield ids.length - next + open.length + ready.length - known.length;
+        if (open.isEmpty && (_stopped || next == ids.length)) break;
+      }
+    } finally {
+      // The listener has left, or an image has ended the scan. Keep what the
+      // others have given.
+      if (open.isNotEmpty || ready.isNotEmpty || announced > next) {
+        try {
+          await Future.wait(open.map((one) => one.catchError((_) {})));
+          await save(isLast: true);
+        } catch (_) {
+          // The app's data is being erased. The scan has ended either way.
+        }
+      }
+    }
   }
 
   Future<ImageReading?> _open(String id) async {
     try {
-      final (row, text) = await (images.look(id), images.words(id)).wait;
+      final (row, text) = await (
+        times.measure(ScanPart.look, () => images.look(id)),
+        times.measure(ScanPart.words, () => images.words(id)),
+      ).wait;
       if (row == null || text == null) return null;
-      final (safety, fingerprint) = await _measureInBackground(row);
+      final (safety, fingerprint) = await times.measure(
+        ScanPart.measure,
+        () => _measureInBackground(row),
+      );
       return ImageReading(
         id: id,
         text: text,

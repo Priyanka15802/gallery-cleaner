@@ -242,6 +242,41 @@ void main() {
       expect(phone.hashed, isEmpty, reason: 'the keys are remembered');
     });
 
+    test('of equal files only one is opened', () async {
+      final phone = phoneWith({
+        for (var id = 1; id <= 20; id++)
+          id: FakeImage(words: morning, bytes: 1000 + id),
+        for (final id in [30, 31, 32])
+          id: FakeImage(words: morning, bytes: 500, content: 'a', pattern: 70),
+        for (final id in [40, 10])
+          id: FakeImage(words: bill, bytes: 600, content: 'b', pattern: 80),
+      });
+      final engine = phone.engine();
+      final last = await engine.scan().last;
+      expect((last.done, last.total), (24, 24));
+      // Those that are open at the same moment may both be read.
+      expect(phone.opened, isNot(contains(10)));
+      final now = await found(engine);
+      expect(now['10']!.guards, [Guard.bill]);
+      final copies = [
+        for (final id in [30, 31, 32]) now['$id']!,
+      ];
+      expect(copies.where((f) => f.isBestCopy), hasLength(1));
+      expect(copies.where((f) => f.tickedInAdvance), hasLength(2));
+
+      // One more arrives after the scan.
+      phone.opened.clear();
+      phone.images[50] = FakeImage(
+        words: morning,
+        bytes: 500,
+        content: 'a',
+        pattern: 70,
+      );
+      expect((await engine.scan().last).done, 25);
+      expect(phone.opened, isEmpty);
+      expect((await found(engine))['50']!.copyGroup, isNotNull);
+    });
+
     test('nothing is ticked before it has been opened', () async {
       final phone = phoneWith({
         1: FakeImage(bytes: 500, content: 'a'),
