@@ -24,7 +24,7 @@ fail() {
   adb exec-out screencap -p >"$out/screen.png" || true
   adb shell dumpsys jobscheduler >"$out/jobs.txt" || true
   adb shell dumpsys battery || true
-  grep -aE "HARD_RUN|FATAL|F DEBUG|AndroidRuntime|ANR in| E flutter|FinishSearch" "$out/logcat.txt" | tail -60 | cut -c1-300 || true
+  grep -aE "HARD_RUN|FATAL|F DEBUG|AndroidRuntime|ANR in| E flutter|FinishSearch|Start proc.*engine_lab|Killing.*engine_lab" "$out/logcat.txt" | tail -60 | cut -c1-300 || true
   grep -a -A25 "FinishSearchService" "$out/jobs.txt" | head -80 || true
   exit 1
 }
@@ -90,15 +90,18 @@ prepare() {
   adb shell "mkdir -p $data/files; echo yes > $data/files/hard-run.txt; chown -R $owner:$owner $data/files; restorecon -R $data/files"
   allow
 }
-# Nothing may happen for a minute, although the phone charges.
+is_searching() { adb shell dumpsys activity services "$app" | grep -q "ServiceRecord.*FinishSearchService"; }
+# Nobody searches for a minute. Android may still start the app's process for
+# something else, so the log says for what.
 stays_closed() {
   local before end=$((SECONDS + 60))
   before="$(count)"
   while [ "$SECONDS" -lt "$end" ]; do
-    is_closed || fail "The app runs $1."
+    if is_searching; then fail "A search runs $1."; fi
     sleep 3
   done
   [ "$(count)" = "$before" ] || fail "Images were read $1."
+  adb logcat -d | grep -a "Start proc.*$app" | tail -3 | cut -c1-250 || true
 }
 no_crash() {
   adb logcat -d >"$out/logcat-$1.txt"
@@ -130,7 +133,7 @@ is_not_planned || fail "A search is planned before the person has started one."
 
 echo "== Closed halfway, not charging"
 open_app
-wait_for "the first images" 300 has_read 60
+wait_for "the first images" 300 has_read 130
 is_planned || fail "The rest of the search is not planned."
 close_app
 stays_closed "without a charger"
@@ -209,7 +212,7 @@ echo "== After Stop"
 prepare
 charge
 open_app
-wait_for "the first images" 300 has_read 24
+wait_for "the first images" 300 has_read 100
 adb shell input swipe 300 600 300 600 1500
 wait_for "the search to stop" 60 has_said '^ended cancelled'
 is_not_planned || fail "The search is still planned after Stop."
@@ -219,7 +222,7 @@ stays_closed "after Stop"
 echo "== Without permission"
 prepare
 open_app
-wait_for "the first images" 300 has_read 24
+wait_for "the first images" 300 has_read 100
 unplug
 sleep 3
 close_app
