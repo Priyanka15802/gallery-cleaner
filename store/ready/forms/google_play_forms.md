@@ -49,7 +49,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 
 Google counts data as collected only when it leaves the phone. The app reads images and videos on the phone and has no internet permission, so nothing leaves it. Google Play itself takes the payment, and the app never sees card or UPI details. “Write to us” in Settings opens the person's own mail app, with the app's version and the phone's model in the text. The person can read and change them, and sends the mail themselves, so the app still sends nothing.
 
-If a check in Play Console disagrees, look at the libraries for text reading, faces and payments first. They contain code that sends usage figures where an app has internet access. This app has none, and `tool/check_no_internet.sh` proves it for every build.
+If a check in Play Console disagrees, look at the libraries for text reading, faces and payments first. They contain code that sends usage figures where an app has internet access. This app has none, and `tool/check_no_internet.sh` proves it for every build. Whole people are found with LiteRT, also from Google, and a model that is a file in the app.
 
 If a form asks about work in the background, there are two kinds, both only while the phone charges, and nothing leaves the phone. A search that the person started and did not stop can finish by itself after the app is closed. It only looks and sorts, and never moves or deletes anything. And only when the person has turned on festival reminders, the app counts new images from chat apps once a day. It does not open them for this. It asks for notifications (`POST_NOTIFICATIONS`) only when reminders are turned on, and uses `RECEIVE_BOOT_COMPLETED` to keep both after a restart.
 
