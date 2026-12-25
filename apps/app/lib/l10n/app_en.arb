@@ -27,7 +27,7 @@
       }
     }
   },
-  "firstFromChats": "{number} images in all, {chats} of them from chats.",
+  "firstFromChats": "{number} images, {chats} from chats.",
   "@firstFromChats": {
     "placeholders": {
       "number": {

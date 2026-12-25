@@ -126,3 +126,14 @@ Run the double-size screen check again after `swipeBin`, `binTitle` and `permiss
 - **Address:** আপনি everywhere. The team is আমরা, and the app is অ্যাপ.
 
 Lines read: 237 in `app_bn.arb`, plus the tagline in `brand/brand.json`. Lines listed: 64 keys (45 problems in section 1, plus 19 more keys that only need a native speaker's choice in section 3: cancel, proBadge, proTitle, shelfProtected, binEmptyNow, shareLine, the five binStep lines and the eight WhatsApp source lines), plus the tagline.
+
+## What Track B did (B30, 25 December 2026)
+
+Checked against the app after B29.
+
+- **Changed as suggested:** 3, 4, 10, 12, 13, 16 to 22, 25 to 32, 34 to 37 and 39 to 45.
+- **Changed differently:** 14 is the shorter "তাকগুলোতে ফিরে যান", and 15 is "এগুলোতেই খুঁজুন" ("look through just these"). The longer words are wider than a small phone at double text size.
+- **No longer in the app:** 11 and 38. B29 took `scanOrder` and `scanOpenNow` out.
+- **Waiting for a native speaker:** 1, 2, 5, 8, 23, 33, the tagline, and everything else in section 3. Items 6 and 7 wait with 5, 9 with 8, and 24 with 23, so that the same thing is said the same way everywhere.
+- **Not read by Track C:** the lines that came with B22b and B29: `scanCharging`, `scanStill`, `firstWaiting`, `firstReady`, `firstSee` and `doneGoesOn`.
+- **Screen check:** passes at normal size, and at double text size on a phone 320 wide and on one of 740 by 360. At 568 by 320 the Move bar leaves too little room to scroll, as it did before.
