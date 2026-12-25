@@ -10,6 +10,7 @@ Text for Google's closed test and for launch day. Destination in the repository:
 | `tester_questions.md` | Eight questions testers can answer in one WhatsApp reply with numbers or yes/no, including whether anything they wanted to keep was ticked. English and Hindi. |
 | `launch_posts.md` | Launch day posts: WhatsApp status, family group message, Instagram/Facebook caption, X post, LinkedIn post. English and Hindi. |
 | `review_replies.md` | Replies to twelve common Play Store review types, each under Play's 350-character limit. English and Hindi. |
+| `mail_answers.md` | Replies to the ten mails most likely to reach the support address first, checked against the code, with what the owner still has to decide. English and Hindi (C24). |
 
 Placeholders to fill before use: `[opt-in link]`, `[Play link]`, `[App Store link]`, `[date]` / `[तारीख़]`, `[your name]` / `[आपका नाम]`, `[support email]`.
 
