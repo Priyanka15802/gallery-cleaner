@@ -41,7 +41,8 @@ close_hard() { xcrun simctl terminate "$phone" "$id" || true; }
 # At least 16 more images than when it was opened.
 read_some() {
   local end=$((SECONDS + 900)) first
-  wait_for_line 300 '^reading '
+  wait_for_line 300 '^(reading|ended) '
+  grep -q '^reading ' "$out/hard.txt" || hard_fail "Nothing was left to read."
   first="$(first_done)"
   until [ "$(last_done)" -ge $((first + 16)) ]; do
     [ "$SECONDS" -lt "$end" ] || hard_fail "The scan does not go on."
@@ -58,6 +59,9 @@ goes_on() {
 
 hard_cases() {
   set -e
+  # The scan of all images leaves nothing to read, and these cases need a scan
+  # that is still at work.
+  run fresh 180
   ui testTurningAndLeaving
   grep "after turning" "$out/testTurningAndLeaving.txt" || true
 

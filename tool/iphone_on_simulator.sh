@@ -131,6 +131,10 @@ for at in range(0, len(packed), 4000):
 PY
   echo "READINGS-END"
 fi
-# In a shell of its own, because it ends at the first problem.
-(hard_cases) || good=0
+# In a shell of its own, because it ends at the first problem. Not with "||",
+# which would let it go on after one.
+set +e
+(hard_cases)
+[ $? = 0 ] || good=0
+set -e
 [ "$good" = 1 ]

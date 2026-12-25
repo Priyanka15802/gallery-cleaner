@@ -86,6 +86,8 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         await _bin();
       case 'closed':
         await _closed();
+      case 'fresh':
+        await _engine.wipeAppData();
     }
     _say('finished');
   }
