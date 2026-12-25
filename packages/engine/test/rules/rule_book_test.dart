@@ -39,6 +39,12 @@ void main() {
     expect(diwali.near(DateTime(2026, 11, 15)), isNull);
   });
 
+  test('both Navratris begin with the lunar month', () {
+    final padwa = festival('gudi-padwa').dates.map((d) => d.start).toSet();
+    final navratri = festival('navratri').dates.map((d) => d.start);
+    expect(navratri.toSet().containsAll(padwa), isTrue);
+  });
+
   test('New Year belongs to the year that begins', () {
     expect(festival('new-year').near(DateTime(2026, 12, 28))?.year, 2027);
   });

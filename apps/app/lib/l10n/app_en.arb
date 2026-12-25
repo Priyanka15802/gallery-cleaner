@@ -79,7 +79,7 @@
   "devotionalNote": "We never tick these for you.",
   "notSureNote": "We are not sure about these, so nothing is ticked.",
   "protectedNote": "These look important, so we leave them alone.",
-  "copiesNote": "The best copy of each image stays.",
+  "copiesNote": "The largest copy of each image stays.",
   "reviewPicked": "{count, plural, =0{Nothing ticked} =1{1 image ticked} other{{number} images ticked}}",
   "@reviewPicked": {
     "placeholders": {
@@ -156,7 +156,7 @@
   "reviewEnlarge": "See it larger",
   "imageGone": "This image is no longer on your phone.",
   "whyHere": "Why is this here?",
-  "whyBestCopy": "This is the best copy, so it stays unless you tick it.",
+  "whyBestCopy": "This is the largest copy, so it stays unless you tick it.",
   "whyNotSure": "We are not sure about this one, so please decide yourself.",
   "reasonReceivedOnChat": "It came in a chat app.",
   "reasonGreetingText": "It has a good morning or good night message.",
@@ -257,7 +257,7 @@
       }
     }
   },
-  "binEmptyNote": "Once you free the space, these images cannot be brought back.",
+  "binEmptyNote": "Emptying the bin deletes these images for good. They cannot be brought back.",
   "binHintPick": "To bring back only some, tap them.",
   "binFailed": "That did not work. Your images are where they were.",
   "binUnknown": "The app could not look into the bin.",

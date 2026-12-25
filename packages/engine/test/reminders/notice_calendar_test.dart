@@ -56,7 +56,7 @@ void main() {
       75,
     ).map((n) => '${n.at.month}/${n.at.day} ${n.festivalKey}');
     expect(keys, <String>[
-      '10/21 durga-puja-2026',
+      '10/22 durga-puja-2026',
       '10/30 karwa-chauth-2026',
       '11/12 bhai-dooj-2026',
       '11/19 chhath-2026',
