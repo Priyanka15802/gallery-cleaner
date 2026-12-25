@@ -45,7 +45,8 @@ class ScanController extends ChangeNotifier {
 
   /// While the scan runs, a shelf keeps its place and new ones come after it,
   /// so nothing moves away under a finger. Afterwards the largest is first.
-  /// What is kept safe is always last.
+  /// What is kept safe is then last. While the scan runs it keeps its place
+  /// too, and waits for a first shelf of forwards, so that it never leads.
   List<ShelfSummary> get shelves => _shelves;
 
   /// False when there is nothing but what is kept safe.
@@ -391,11 +392,17 @@ class ScanController extends ChangeNotifier {
         for (final s in _shelves) s.shelf,
     ];
     int place(ShelfSummary s) {
-      if (s.shelf == Shelf.protected) return found.length + before.length;
       final old = before.indexOf(s.shelf);
-      return old >= 0 ? old : before.length + found.indexOf(s);
+      if (old >= 0) return old;
+      if (s.shelf == Shelf.protected) return found.length + before.length;
+      return before.length + found.indexOf(s);
     }
 
+    final waits =
+        isRunning &&
+        !before.contains(Shelf.protected) &&
+        found.every((s) => s.shelf == Shelf.protected);
+    if (waits) return const <ShelfSummary>[];
     return found.toList()..sort((a, b) => place(a).compareTo(place(b)));
   }
 

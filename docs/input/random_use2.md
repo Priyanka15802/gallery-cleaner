@@ -2,6 +2,8 @@
 
 26 December 2026. Run on `main` at 7f55d28 (after B29 #104, B29b #106, B22b #102, A24 #103, B26 #91 and B30 #105). The test is still `apps/app/test/random_use_test.dart`, with `apps/app/test/support/random_phone.dart`. How it works is in `random_use.md` (C13). This file says what is new and what it found.
 
+**The three problems below were fixed on 26 December.** Their tests are now in `apps/app/test/random_use_*_test.dart`, and `knownBugs` is empty.
+
 ## Summary
 
 The three promises held in every one of 24,000 random steps, now also while the search ran, stopped, went on while the phone charged, and while the app was left and closed in the middle of it, on phones upright, on their side and on wide screens:
