@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:engine/src/messages.g.dart';
+import 'package:engine/src/videos/phone_videos.dart';
+import 'package:engine/src/videos/video_messages.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Phone extends PhoneApi {
@@ -39,6 +41,12 @@ class _Phone extends PhoneApi {
       id == 7 ? Uint8List(size) : null;
 }
 
+class _Videos extends VideoPhoneApi {
+  @override
+  Future<Uint8List?> thumbnail(int id, int size) async =>
+      id == 9 ? Uint8List(size * 2) : null;
+}
+
 void main() {
   test('describes the phone through the bridge', () async {
     final engine = RealEngine(phone: _Phone());
@@ -59,9 +67,13 @@ void main() {
   });
 
   test('a thumbnail, or null for an image that is not there', () async {
-    final engine = RealEngine(phone: _Phone());
+    final engine = RealEngine(
+      phone: _Phone(),
+      videos: AndroidVideos(_Videos()),
+    );
     expect(await engine.thumbnail('7', size: 64), hasLength(64));
     expect(await engine.thumbnail('8'), isNull);
+    expect(await engine.thumbnail('9', size: 64), hasLength(128));
     expect(await engine.thumbnail('not a number'), isNull);
   });
 }

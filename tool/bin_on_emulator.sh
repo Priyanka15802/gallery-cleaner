@@ -30,9 +30,10 @@ press_buttons() {
   done
 }
 
-# load <folder> <images expected in all>: copies and lets the phone index them.
+# load <folder> <number expected in all> [images|video]: copies the files and lets
+# the phone index them.
 load() {
-  local try
+  local try kind="${3:-images}"
   # Shortly after starting, the phone's storage still refuses new files.
   for try in $(seq 12); do
     adb push "$1/." /sdcard/ >"$out/push.txt" 2>&1 && break
@@ -44,11 +45,11 @@ load() {
   adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
   local n=0
   for _ in $(seq 60); do
-    n="$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)"
-    [ "$n" -ge "$2" ] && { echo "$n images on the phone"; return; }
+    n="$(adb shell content query --uri "content://media/external/$kind/media" --projection _id | grep -c '^Row' || true)"
+    [ "$n" -ge "$2" ] && { echo "$n $kind on the phone"; return; }
     sleep 2
   done
-  echo "::error::The phone lists only $n of $2 images."
+  echo "::error::The phone lists only $n of $2 $kind."
   exit 1
 }
 
@@ -76,6 +77,25 @@ trap finish EXIT
 drawn="$(($(wc -l <testdata/labels.csv) - 1))"
 load testdata/gallery "$drawn"
 run_test bin_test
+
+# One small video, made longer with an empty part, so that each has its own size.
+python3 - <<'PY'
+import pathlib, struct
+video = pathlib.Path("testdata/video.mp4").read_bytes()
+def write(path, extra, filler):
+    file = pathlib.Path("out/videos") / path
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(video + struct.pack(">I", 8 + extra) + b"free" + filler * extra)
+chat = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/VID-20261224-WA000"
+write(chat + "1.mp4", 300_000, b"a")
+write("Download/again.mp4", 300_000, b"a")
+write(chat + "2.mp4", 300_000, b"b")  # The same size, another file.
+write(chat + "3.mp4", 900_000, b"c")
+write("DCIM/Camera/VID_20261224_101500.mp4", 200_000, b"d")
+write("DCIM/Camera/VID_20261224_101500(1).mp4", 200_000, b"d")
+PY
+load out/videos 6 video
+run_test video_test
 
 python3 - <<'PY'
 import pathlib, struct, zlib

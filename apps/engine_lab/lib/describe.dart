@@ -23,7 +23,9 @@ String describe(Object? value) => switch (value) {
         'ticked ${s.tickedCount} (${describeSize(s.tickedBytes)})',
   final FestivalSummary f => '${f.key}: ${f.count} (${describeSize(f.bytes)})',
   final Finding f =>
-    '${f.item.id}, ${f.item.source.name}, ${f.confidence}'
+    '${f.item.id}, ${f.item.source.name}, '
+        '${f.item.isVideo ? '${describeSize(f.item.bytes)}, ' : ''}'
+        '${f.confidence}'
         '${f.tickedInAdvance ? ', ticked' : ''}'
         '${f.reasons.isEmpty ? '' : ', why: ${_names(f.reasons)}'}'
         '${f.guards.isEmpty ? '' : ', guards: ${_names(f.guards)}'}',

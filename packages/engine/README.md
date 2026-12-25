@@ -8,6 +8,7 @@ The real `EngineApi` from `packages/contracts`. Decisions live in Dart, with tes
 | `lib/src/<part>/` | One folder per part, such as `repeats`. Pure Dart, tested in `test/<part>/` with `flutter_test`. |
 | `lib/src/gallery/` | Photo permission, listing in pages, and where an image came from. |
 | `lib/src/scan/` | The scan: its stages, and the database that remembers them. |
+| `lib/src/videos/` | Listing videos and finding exact copies. |
 | `lib/src/reminders/` | The notice after a festival. |
 | `assets/rules/` | Words, festivals and festival dates, as data. `tool/make_festival_dates.py` writes the dates and checks each one against a second source. |
 | `pigeon/messages.dart` | What Dart may ask of the phone. |
@@ -48,6 +49,17 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - A photo from the camera folder is never opened. It is always kept safe.
 
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
+
+## Videos
+
+`RealEngine` lists videos on their own, the largest first and never on a shelf. `videoFindings` decides. Nobody looks at what a video shows, so only an extra file with exactly the same bytes is ticked. Every other video is only shown.
+
+- Videos have their own permission from Android 13 on. Ask for it when the person opens their videos.
+- `VideoScan` compares only files of equal size, and reads each of them whole. The answer is saved in `scan.db` and used until the file changes.
+- Images and videos share one set of ids on Android. So the bin, Keep and `thumbnail` take both, also in one question.
+- On iPhone these calls say that they are not built yet. That part needs A10.
+
+`apps/engine_lab/integration_test/video_test.dart` tries it on an emulator with `testdata/video.mp4`.
 
 ## Festival reminders
 
