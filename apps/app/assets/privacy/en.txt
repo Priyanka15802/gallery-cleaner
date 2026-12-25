@@ -7,13 +7,13 @@ With your permission, the app looks at the images in your gallery. It uses:
 It notices whether a photo has a face so that it can protect that photo. It does not work out whose face it is.
 If you share only some photos, the app sees only those. You can change or remove the permission at any time in your phone's settings.
 # If you open your videos
-The app asks to see your videos only when you open Videos, and you can say no.
+The app looks at your videos only when you open Videos.
 It then looks at the details your phone keeps about each video, such as its size, date, folder and file name, and whether it is a favourite, and compares videos with each other to find exact copies. It does not look at what a video shows: it reads no words and looks for no faces in it.
-android: Android 13 and later ask about videos apart from photos.
+android: Android 13 and later ask about videos apart from photos, and you can say no. On Android 11 and 12, your answer for photos also covers videos.
 iphone: On iPhone, your answer for photos also covers videos.
 All of this happens on your phone. No video, and nothing about one, leaves it.
 # What stays on your phone
-All of this work happens on your phone. The app keeps its own notes there: what it found and why, the words it read on cards, which images you asked it to keep and a very small copy of how they look, which ones you moved to the bin or brought back, and your settings. It uses the words on bills, documents, tickets and medical papers once and does not note them down. “Erase this app's data” in Settings removes these notes and does not touch your photos.
+All of this work happens on your phone. The app keeps its own notes there: what it found and why, the words it read on your images, which images you asked it to keep and a very small copy of how they look, which ones you moved to the bin or brought back, and your settings. When it sees that an image is a bill, a document, a ticket or a medical paper, it uses the words once, to decide that, and does not keep them. If it does not recognise such a paper, the words stay in its notes like those of any other image. “Erase this app's data” in Settings removes these notes and does not touch your photos.
 android: The app's notes are left out of your phone's backups.
 iphone: If you back up to iCloud or a computer, that backup may include the app's notes. Your iPhone makes that backup, and we cannot see it.
 # If you turn on festival reminders

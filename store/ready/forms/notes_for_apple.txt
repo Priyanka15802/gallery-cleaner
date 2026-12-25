@@ -1,4 +1,4 @@
-Tidymento finds forwarded images in the person's photo library, such as greeting cards and exact copies, and moves the ones the person chooses to Recently Deleted.
+Tidymento finds forwarded images in the person's photo library, such as greeting cards and copies of the same image, and moves the ones the person chooses to Recently Deleted.
 
 No account is needed. Everything happens on the iPhone. The app sends no data to anyone.
 
