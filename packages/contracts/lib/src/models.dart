@@ -160,6 +160,21 @@ final class ShelfSummary {
   final List<String> coverIds;
 }
 
+/// Every video that is still in the gallery.
+final class VideoSummary {
+  const VideoSummary({
+    required this.count,
+    required this.bytes,
+    required this.tickedCount,
+    required this.tickedBytes,
+  });
+
+  final int count;
+  final int bytes;
+  final int tickedCount;
+  final int tickedBytes;
+}
+
 final class FestivalSummary {
   const FestivalSummary({
     required this.key,
