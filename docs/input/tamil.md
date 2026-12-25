@@ -127,3 +127,5 @@ The worst problem is width. Three of these lines have a word wider than a 320-wi
 11. **`binUnconfirmed`**: fine.
 
 Count: 7 of 11 changed (`scanStill`, `firstReady`, `firstSee`, `firstInAll`, `firstFromChats`, `someFailed`, `videosNotMoved`).
+
+**Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.
