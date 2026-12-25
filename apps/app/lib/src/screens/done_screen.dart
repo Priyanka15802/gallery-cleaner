@@ -146,7 +146,7 @@ class _ProCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: KitSpace.xs,
         children: <Widget>[
-          Text(text.doneProTitle, style: KitType.label),
+          KitHeading(child: Text(text.doneProTitle, style: KitType.label)),
           Text(
             AppScope.of(context).engine is VideoApi
                 ? text.doneProBodyVideos(shelves)

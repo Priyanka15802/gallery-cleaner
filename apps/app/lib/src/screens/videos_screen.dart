@@ -206,8 +206,8 @@ class _VideosScreenState extends State<VideosScreen> {
           ],
         },
         children: <Widget>[
-          Semantics(
-            header: true,
+          KitHeading(
+            ofScreen: true,
             child: Text(
               some ? text.videosSelectedTitle : text.videosAskTitle,
               style: KitType.title,

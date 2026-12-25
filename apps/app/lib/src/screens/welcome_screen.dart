@@ -96,8 +96,8 @@ class WelcomeScreen extends StatelessWidget {
             text.appName,
             style: KitType.label.copyWith(color: colors.primary),
           ),
-          Semantics(
-            header: true,
+          KitHeading(
+            ofScreen: true,
             child: Text(text.welcomeLine, style: KitType.title),
           ),
         ],

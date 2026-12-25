@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
+import 'heading.dart';
 import 'measures.dart';
 import 'type.dart';
 
@@ -14,6 +15,8 @@ Future<T?> showKitSheet<T>(
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
+  // The space above the sheet closes it. Its usual name is "Scrim".
+  barrierLabel: MaterialLocalizations.of(context).closeButtonTooltip,
   useSafeArea: true,
   builder: (context) => KitSheet(
     title: title,
@@ -58,8 +61,7 @@ class KitSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(
-              header: true,
+            KitHeading(
               child: Text(
                 title,
                 style: KitType.heading.copyWith(color: c.text),

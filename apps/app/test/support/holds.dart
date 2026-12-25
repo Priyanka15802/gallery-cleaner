@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'ear.dart';
 import 'visit.dart';
 
 /// One test for each look: every screen opens in it, and nothing is cut, hard
@@ -39,6 +40,13 @@ void everyScreenHolds(List<Look> looks) {
         ]) {
           final result = await rule.evaluate(tester);
           if (!result.passed) note(name, result.reason);
+        }
+        for (final problem in <String>[
+          ...hardToHear(tester),
+          ...hardToPress(tester),
+          ...await hardToSee(tester),
+        ]) {
+          note(name, problem);
         }
         tester.view.physicalSize = look.size;
         await tester.pump();

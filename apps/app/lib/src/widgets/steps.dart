@@ -14,33 +14,38 @@ class Steps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = this.message;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: KitSpace.xs,
-      children: <Widget>[
-        Semantics(header: true, child: Text(title, style: KitType.label)),
-        if (message != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: KitSpace.xs),
-            child: Text(
-              message,
-              style: KitType.body.copyWith(
-                color: KitColors.of(context).textMuted,
+    // Each line is a stop of its own, or all of it would be one long heading.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: KitSpace.xs,
+        children: <Widget>[
+          KitHeading(child: Text(title, style: KitType.label)),
+          if (message != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: KitSpace.xs),
+              child: Text(
+                message,
+                style: KitType.body.copyWith(
+                  color: KitColors.of(context).textMuted,
+                ),
               ),
             ),
-          ),
-        for (final (i, step) in steps.indexed)
-          MergeSemantics(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: KitSpace.s,
-              children: <Widget>[
-                Text('${i + 1}.', style: KitType.body),
-                Expanded(child: Text(step, style: KitType.body)),
-              ],
+          for (final (i, step) in steps.indexed)
+            MergeSemantics(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: KitSpace.s,
+                children: <Widget>[
+                  Text('${i + 1}.', style: KitType.body),
+                  Expanded(child: Text(step, style: KitType.body)),
+                ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

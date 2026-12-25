@@ -57,8 +57,8 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   KitSpace.l,
                 ),
                 children: KitPageWidth.each(<Widget>[
-                  Semantics(
-                    header: true,
+                  KitHeading(
+                    ofScreen: true,
                     child: Text(text.privacyTitle, style: KitType.title),
                   ),
                   for (final line in lines) _Line(line),
@@ -115,10 +115,7 @@ class _Line extends StatelessWidget {
     if (line.startsWith('# ')) {
       return Padding(
         padding: const EdgeInsets.only(top: KitSpace.l),
-        child: Semantics(
-          header: true,
-          child: Text(line.substring(2), style: KitType.label),
-        ),
+        child: KitHeading(child: Text(line.substring(2), style: KitType.label)),
       );
     }
     return Padding(

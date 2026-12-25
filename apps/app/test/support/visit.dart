@@ -265,6 +265,12 @@ Future<void> visitScreens(
   await back();
   await go('/bin');
   await onScreen('bin');
+  while (find.byType(ImageTile).evaluate().isEmpty) {
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+  }
+  await tapOn(find.byType(ImageTile).first);
+  await onScreen('bin_picked');
 
   // "Take a look", one image at a time.
   await start(gallery());
@@ -277,6 +283,9 @@ Future<void> visitScreens(
   }
   await tapOn(button(text.swipeStart));
   await onScreen('swipe');
+  await tapOn(find.byTooltip(text.whyHere));
+  await onScreen('swipe_why');
+  await back();
   await tapOn(button(text.swipeBin));
   while (button(text.swipeKeep).evaluate().isNotEmpty) {
     await tapOn(button(text.swipeKeep));

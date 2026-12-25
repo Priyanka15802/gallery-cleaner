@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:contracts/contracts.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -290,8 +291,8 @@ class _Top extends StatelessWidget {
         spacing: KitSpace.s,
         children: <Widget>[
           if (KitType.isLarge(context))
-            Semantics(
-              header: true,
+            KitHeading(
+              ofScreen: true,
               child: Text(review.title(text), style: KitType.heading),
             ),
           if (note != null && !(videos && review.isEmpty))
@@ -471,21 +472,40 @@ class _GroupHead extends StatelessWidget {
   Widget _name(BuildContext context, AppText text) {
     final count = group.items.length;
     final bytes = group.items.fold(0, (sum, f) => sum + f.item.bytes);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(text.festival(group.festivalKey), style: KitType.heading),
-        ),
-        Text(
-          text.scanFound(count, text.number(count), text.size(bytes)),
-          style: KitType.small.copyWith(color: KitColors.of(context).textMuted),
-        ),
-      ],
+    // In Hindi the two lines touch, and the lower one would be read first.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Semantics(
+            sortKey: const OrdinalSortKey(0),
+            child: KitHeading(
+              child: Text(
+                text.festival(group.festivalKey),
+                style: KitType.heading,
+              ),
+            ),
+          ),
+          Semantics(
+            sortKey: const OrdinalSortKey(1),
+            child: Text(
+              text.scanFound(count, text.number(count), text.size(bytes)),
+              style: KitType.small.copyWith(
+                color: KitColors.of(context).textMuted,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
+
+  /// With the festival's name, because there is one button for each of them.
+  String? _spoken(AppText text, String label) =>
+      _named ? '$label. ${text.festival(group.festivalKey)}' : null;
 
   /// Always as large as the larger of its two buttons, also when neither has
   /// anything to do and none is shown.
@@ -501,12 +521,14 @@ class _GroupHead extends StatelessWidget {
     children: <Widget>[
       KitButton(
         label: text.reviewUntickAll,
+        spoken: _spoken(text, text.reviewUntickAll),
         kind: KitButtonKind.quiet,
         wide: false,
         onPressed: () => review.untickAll(group),
       ),
       KitButton(
         label: text.reviewTickPicks,
+        spoken: _spoken(text, text.reviewTickPicks),
         kind: KitButtonKind.quiet,
         wide: false,
         onPressed: () => review.tickPicks(group),
@@ -671,10 +693,17 @@ class _MoveBar extends StatelessWidget {
                           _picked(text, most).replaceAll(_digit, '8'),
                           '',
                         ),
-                      _count(
-                        context,
-                        _picked(text, count),
-                        count > 0 ? text.size(review.tickedBytes) : null,
+                      // Read out as one sentence each time it changes, as
+                      // nobody can hear the bar change otherwise.
+                      MergeSemantics(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: _count(
+                            context,
+                            _picked(text, count),
+                            count > 0 ? text.size(review.tickedBytes) : null,
+                          ),
+                        ),
                       ),
                     ],
                   ),

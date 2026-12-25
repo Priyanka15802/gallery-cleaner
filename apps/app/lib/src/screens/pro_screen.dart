@@ -102,8 +102,7 @@ class _ProScreenState extends State<ProScreen> {
         ),
       ],
       children: <Widget>[
-        Semantics(
-          header: true,
+        KitHeading(
           child: Text(
             text.proWhat,
             style: KitType.heading.copyWith(color: colours.text),
