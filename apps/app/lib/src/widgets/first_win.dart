@@ -37,6 +37,10 @@ class FirstWin extends StatefulWidget {
 class _FirstWinState extends State<FirstWin> {
   static const double _between = KitSpace.xs;
 
+  /// Already large. More would leave little room for the pictures.
+  static TextScaler _titleScale(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.7);
+
   @override
   void didUpdateWidget(FirstWin old) {
     super.didUpdateWidget(old);
@@ -60,14 +64,14 @@ class _FirstWinState extends State<FirstWin> {
     String title,
     String line,
   ) {
-    double of(String words, TextStyle style) {
+    double of(String words, TextStyle style, TextScaler scale) {
       final painter = TextPainter(
         text: TextSpan(
           text: words,
           style: DefaultTextStyle.of(context).style.merge(style),
         ),
         textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
+        textScaler: scale,
         locale: Localizations.maybeLocaleOf(context),
       )..layout(maxWidth: width);
       final height = painter.height;
@@ -75,7 +79,9 @@ class _FirstWinState extends State<FirstWin> {
       return height;
     }
 
-    return of(title, KitType.heading) + _between + of(line, KitType.body);
+    return of(title, KitType.heading, _titleScale(context)) +
+        _between +
+        of(line, KitType.body, MediaQuery.textScalerOf(context));
   }
 
   @override
@@ -93,6 +99,7 @@ class _FirstWinState extends State<FirstWin> {
         Text(
           title,
           style: KitType.heading.copyWith(color: colors.onPrimarySoft),
+          textScaler: _titleScale(context),
         ),
         Text(line, style: KitType.body.copyWith(color: colors.onPrimarySoft)),
       ],

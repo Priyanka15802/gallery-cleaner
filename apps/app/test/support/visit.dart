@@ -176,6 +176,11 @@ Future<void> visitScreens(
     await tester.pump(const Duration(milliseconds: 100));
   }
   await tester.pumpAndSettle();
+  tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position
+      .jumpTo(0);
+  await tester.pump();
   // Over, with the first images still to clear.
   await onScreen('scan_over');
 

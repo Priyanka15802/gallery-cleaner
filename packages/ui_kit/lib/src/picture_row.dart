@@ -90,31 +90,33 @@ class _KitPictureRowState extends State<KitPictureRow> {
 
           return SizedBox(
             height: side,
-            child: Stack(
-              alignment: AlignmentDirectional.topStart,
-              clipBehavior: Clip.hardEdge,
-              fit: StackFit.expand,
-              children: <Widget>[
-                if (widget.showPlaces)
-                  Row(
-                    spacing: _gap,
-                    children: <Widget>[
-                      for (var i = 0; i < KitPictureRow.places; i++)
-                        Expanded(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: empty,
-                              borderRadius: KitShape.picture,
+            // A stack does not clip what only slides out of it.
+            child: ClipRect(
+              child: Stack(
+                alignment: AlignmentDirectional.topStart,
+                fit: StackFit.expand,
+                children: <Widget>[
+                  if (widget.showPlaces)
+                    Row(
+                      spacing: _gap,
+                      children: <Widget>[
+                        for (var i = 0; i < KitPictureRow.places; i++)
+                          Expanded(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: empty,
+                                borderRadius: KitShape.picture,
+                              ),
+                              child: const SizedBox.expand(),
                             ),
-                            child: const SizedBox.expand(),
                           ),
-                        ),
-                    ],
-                  ),
-                for (final p in _leaving)
-                  _start(at(KitPictureRow.places, p, leaves: true)),
-                for (final (i, p) in shown.indexed) _start(at(i, p)),
-              ],
+                      ],
+                    ),
+                  for (final p in _leaving)
+                    _start(at(KitPictureRow.places, p, leaves: true)),
+                  for (final (i, p) in shown.indexed) _start(at(i, p)),
+                ],
+              ),
             ),
           );
         },

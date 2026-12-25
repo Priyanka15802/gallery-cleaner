@@ -37,6 +37,9 @@ class _DoneScreenState extends State<DoneScreen> {
 
   bool _showPro = false;
 
+  /// The search still ran when this screen opened.
+  late final bool _searchGoesOn = AppScope.of(context).scan.isRunning;
+
   @override
   void initState() {
     super.initState();
@@ -71,6 +74,7 @@ class _DoneScreenState extends State<DoneScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: KitSpace.m,
           children: <Widget>[
+            if (_searchGoesOn) const _GoesOn(),
             // The card speaks of images only.
             if (moved > 0 && !widget.videos)
               Align(
@@ -84,8 +88,6 @@ class _DoneScreenState extends State<DoneScreen> {
                 ),
               ),
             if (_showPro) const _ProCard(),
-            // Last, so that nothing moves when the search ends.
-            const _GoesOn(),
           ],
         ),
         lastAction: KitButton(
@@ -108,14 +110,14 @@ class _GoesOn extends StatelessWidget {
     final text = AppText.of(context);
     return ListenableBuilder(
       listenable: scan,
-      builder: (context, _) => scan.isRunning && !scan.isStopping
-          ? Text(
-              text.doneGoesOn,
-              style: KitType.body.copyWith(
-                color: KitColors.of(context).textMuted,
-              ),
-            )
-          : const SizedBox.shrink(),
+      // Keeps its room when the search ends, so that no button moves.
+      builder: (context, _) => Visibility.maintain(
+        visible: scan.isRunning,
+        child: Text(
+          text.doneGoesOn,
+          style: KitType.body.copyWith(color: KitColors.of(context).textMuted),
+        ),
+      ),
     );
   }
 }
