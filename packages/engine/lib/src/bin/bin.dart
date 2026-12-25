@@ -112,7 +112,23 @@ final class Bin {
     final outcome = _Outcome();
     final (:seen, :unseen) = await _settle(store);
     outcome.failed.addAll(_ids(unseen));
-    for (final batch in _batches(seen)) {
+    final wanted = <String>{..._ids(seen), ..._ids(unseen)};
+    var isFirst = true;
+    for (var batch in _batches(seen)) {
+      if (!isFirst) {
+        // The last question may have been open for long, and the person can
+        // bring an image back in another app meanwhile. It is theirs again.
+        final inside = _ids((await _settle(store)).seen).toSet();
+        wanted.removeAll(
+          _ids(batch).where((id) => !inside.contains(id)).toList(),
+        );
+        batch = <SavedFile>[
+          for (final file in batch)
+            if (inside.contains(file.id)) file,
+        ];
+        if (batch.isEmpty) continue;
+      }
+      isFirst = false;
       final answer = await _ask(phone.deleteForGood, batch);
       final left = await _look(batch);
       final done = <SavedFile>[
@@ -122,7 +138,7 @@ final class Bin {
       await _note(() => store.forget(_ids(done)));
       if (!outcome.add(batch, done, answer)) break;
     }
-    return outcome.result(<String>[..._ids(seen), ..._ids(unseen)]);
+    return outcome.result(wanted);
   });
 
   Future<BinState> state() => _inTurn(() async {

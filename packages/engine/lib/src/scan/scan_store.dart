@@ -84,6 +84,7 @@ final class ScanStore {
         onOpen: (db) async {
           await VideoStore.create(db);
           await _createKeptLooks(db);
+          await _createBroughtBack(db);
         },
       ),
     );
@@ -118,13 +119,30 @@ final class ScanStore {
     );
   }
 
-  /// Whether the person kept this row of `images`. By name and size too,
-  /// because a phone can number its images anew.
-  static String _isKept(String image) =>
+  /// What the person took out of the bin, here or in another app. We never tick
+  /// it for them again. Like `kept`, it stays when [version] goes up.
+  static Future<void> _createBroughtBack(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS brought_back (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        bytes INTEGER NOT NULL
+      )''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS brought_back_by_name '
+      'ON brought_back (name, bytes)',
+    );
+  }
+
+  /// Whether the person kept this row of `images`.
+  static String _isKept(String image) => _isIn('kept', image);
+
+  /// By name and size too, because a phone can number its images anew.
+  static String _isIn(String table, String image) =>
       '''
-      (EXISTS (SELECT 1 FROM kept WHERE kept.id = $image.id) OR
-      EXISTS (SELECT 1 FROM kept WHERE $image.bytes > 0
-        AND kept.name = $image.name AND kept.bytes = $image.bytes))''';
+      (EXISTS (SELECT 1 FROM $table WHERE $table.id = $image.id) OR
+      EXISTS (SELECT 1 FROM $table WHERE $image.bytes > 0
+        AND $table.name = $image.name AND $table.bytes = $image.bytes))''';
 
   /// Images in the bin are on no shelf and are not scanned.
   static const String _notInBin =
@@ -384,12 +402,36 @@ final class ScanStore {
         // have been read since.
         if (before[id] != place || !(place.isBest || place.sameBytes)) id,
     ];
-    for (final ids in _parts(toDecide)) {
-      if (isStopped()) return;
+    // The copy that stays is saved before the others of its group, and an
+    // earlier one after them. So its copies are never ticked alone.
+    int turn(String id) => places[id]?.isBest ?? false
+        ? 0
+        : before[id]?.isBest ?? false
+        ? 2
+        : 1;
+    final inOrder = <String>[
+      for (var now = 0; now < 3; now++)
+        for (final id in toDecide)
+          if (turn(id) == now) id,
+    ];
+    for (final ids in _parts(inOrder)) {
+      if (isStopped()) break;
       await _db.transaction((txn) async {
+        // The person may have moved the copy that stays since we compared.
+        final groups = <String>{for (final id in ids) ?places[id]?.group};
+        final staying = <String>{
+          for (final row in await txn.query(
+            'images',
+            columns: ['id'],
+            where: 'id IN (${_marks(groups.toList())}) AND $_notInBin',
+            whereArgs: groups.toList(),
+          ))
+            row['id']! as String,
+        };
         final batch = txn.batch();
         for (final id in ids) {
-          final place = places[id];
+          final own = places[id];
+          final place = staying.contains(own?.group) ? own : null;
           batch.update(
             'images',
             {
@@ -405,6 +447,7 @@ final class ScanStore {
         await _decide(txn, ids);
       });
     }
+    await _db.transaction(_dropBrokenGroups);
   }
 
   // Reading.
@@ -717,9 +760,14 @@ final class ScanStore {
     await _dropBrokenGroups(txn);
   });
 
-  /// These are in the gallery, as before.
+  /// These are in the gallery, as before. Those that had been in the bin were
+  /// brought back by the person.
   Future<void> leaveBin(List<String> ids) => _db.transaction((txn) async {
     for (final part in _parts(ids)) {
+      await txn.rawInsert('''
+        INSERT OR REPLACE INTO brought_back (id, name, bytes)
+        SELECT id, name, bytes FROM bin
+        WHERE moved = 1 AND id IN (${_marks(part)})''', part);
       await txn.delete(
         'bin',
         where: 'id IN (${_marks(part)})',
@@ -727,12 +775,21 @@ final class ScanStore {
       );
     }
     await _dropBrokenGroups(txn);
+    await _decide(txn, ids);
   });
+
+  static const List<String> _aboutOne = <String>[
+    'bin',
+    'brought_back',
+    'images',
+    'prints',
+    'videos',
+  ];
 
   /// These have left the phone.
   Future<void> forget(List<String> ids) => _db.transaction((txn) async {
     for (final part in _parts(ids)) {
-      for (final table in ['bin', 'images', 'prints', 'videos']) {
+      for (final table in _aboutOne) {
         await txn.delete(
           table,
           where: 'id IN (${_marks(part)})',
@@ -892,6 +949,7 @@ final class ScanStore {
           i.favourite, i.words, i.safety, i.copy_group, i.best_copy,
           i.same_bytes, best.words AS best_words,
           ${_isKept('i')} AS is_kept,
+          ${_isIn('brought_back', 'i')} AS was_brought_back,
           EXISTS (SELECT 1 FROM images k WHERE k.content_key = i.content_key
             AND k.id <> i.id AND ${_isKept('k')}) AS equals_kept
         FROM images i LEFT JOIN images best ON best.id = i.copy_group
@@ -941,6 +999,7 @@ final class ScanStore {
                 bestText: row['best_words'] as String?,
               ),
         looksKept: looksKept,
+        wasBroughtBack: row['was_brought_back'] == 1,
       ),
     );
     return <String, Object?>{
