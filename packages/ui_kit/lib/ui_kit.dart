@@ -7,6 +7,7 @@ export 'src/buttons.dart';
 export 'src/calm_note.dart';
 export 'src/colors.dart';
 export 'src/count_up.dart';
+export 'src/heading.dart';
 export 'src/image_tile.dart';
 export 'src/licences.dart';
 export 'src/line_icon.dart';

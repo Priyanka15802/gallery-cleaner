@@ -59,6 +59,9 @@ class _BinPanelState extends State<BinPanel> {
   /// What the phone confirmed as deleted for good. Null until then.
   int? _freedBytes;
 
+  /// Has picked an image. From then on the button says how many are picked.
+  bool _hasPicked = false;
+
   bool get _busy => _emptying || _restoring;
 
   @override
@@ -167,6 +170,7 @@ class _BinPanelState extends State<BinPanel> {
   }
 
   void _toggle(String id) => setState(() {
+    _hasPicked = true;
     if (!_picked.remove(id)) _picked.add(id);
   });
 
@@ -206,6 +210,7 @@ class _BinPanelState extends State<BinPanel> {
                   text.binRestoreSome(1, text.number(1)),
                   text.binRestoreSome(widest, text.number(widest)),
                 ],
+          live: _hasPicked,
           kind: KitButtonKind.secondary,
           busy: _restoring,
           onPressed: _emptying
@@ -334,8 +339,8 @@ class _BinPanelState extends State<BinPanel> {
             spacing: KitSpace.s,
             children: <Widget>[
               ?widget.drawing,
-              Semantics(
-                header: true,
+              KitHeading(
+                ofScreen: true,
                 child: Text(heading, style: KitType.title),
               ),
             ],
