@@ -31,6 +31,5 @@
 | Store 18 | WhatsApp stays named once in the Google text, because people need to know what happens in that chat. |
 | Website 8 | The names of the bin in other gallery apps are from general knowledge. Try them on a Samsung phone. |
 | Website 9, Hindi app 21, Hindi stores 12 | "तस्वीर" stays, because Apple's Hindi guide writes it that way. All Hindi menu names have the English beside them. Read them once on an iPhone set to Hindi. |
-| Website 16 | A real screen of the app comes to How it works together with the last pictures (B15). |
 | Hindi app 16 to 28 | Taken over, some with small changes where the app had moved on, such as `eraseWhat` and "the largest copy". |
 | Tagline "फ़ॉरवर्ड साफ़" | It is the owner's own line. |
