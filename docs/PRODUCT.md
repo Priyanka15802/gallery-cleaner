@@ -4,9 +4,9 @@
 
 ## The name
 
-Shuddhify, in Hindi शुद्धिफ़ाई. It comes from *shuddhi*, making clean, and it works as a verb: "Shuddhify your gallery".
+Tidymento, in Hindi टाइडीमेंटो. It is made of *tidy* and *memento*, something you keep to remember a person or a moment. The owner chose it on 25 December 2026 in place of Shuddhify.
 
-*Shuddhi* is also the word for a religious re-conversion movement, and this app sorts devotional images from every faith. So say "clean" only about a gallery, never about people, faith or any group of images. Never use "pure" or "purify". Use no religious sign in the icon, the website or the store pictures. The website answers "What does the name mean?" in one line: a clean gallery, nothing more.
+This app sorts devotional images from every faith. So say "clean" or "tidy" only about a gallery, never about people, faith or any group of images. Never use "pure" or "purify". Use no religious sign in the icon, the website or the store pictures. The website answers "What does the name mean?" in one line: a tidy gallery that keeps your memories.
 
 ## People, in order of priority
 
