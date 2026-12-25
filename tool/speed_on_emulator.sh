@@ -41,7 +41,13 @@ PY
 expected="$(find out/speed-gallery -type f | wc -l)"
 
 adb install -r "$apk"
-adb root
+# Right after an installation the emulator sometimes closes the connection.
+for try in $(seq 5); do
+  adb root && break
+  [ "$try" -lt 5 ] || { echo "::error::The emulator does not give root access."; exit 1; }
+  sleep 5
+  adb wait-for-device
+done
 adb wait-for-device
 adb logcat -G 16M
 # Shortly after starting, the phone's storage still refuses new files.
