@@ -18,6 +18,7 @@
   "shelvesTitle": "Your forwards",
   "scanLooking": "Looking through your photos",
   "scanOrder": "Images from chats come first, starting with the newest. Thousands of photos take a while.",
+  "scanCharging": "If you close the app, the search can go on by itself while your phone charges.",
   "scanOpenNow": "You can open a shelf while the app is still looking.",
   "scanOpenShelf": "Tap a shelf to see its images.",
   "scanProgress": "{done} of {total}",

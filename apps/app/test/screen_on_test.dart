@@ -79,9 +79,13 @@ void main() {
 
   testWidgets('Stop lets go, Continue holds it again', (tester) async {
     await search(tester);
+    await tester.ensureVisible(button(text.scanStop));
+    await tester.pump();
     await tester.tap(button(text.scanStop));
     await tester.pumpAndSettle();
     expect(asked, <bool>[true, false]);
+    await tester.ensureVisible(button(text.scanContinue));
+    await tester.pump();
     await tester.tap(button(text.scanContinue));
     await steps(tester, 5);
     expect(asked, <bool>[true, false, true]);

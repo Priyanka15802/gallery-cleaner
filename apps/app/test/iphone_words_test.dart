@@ -38,4 +38,18 @@ void main() {
       }
     },
   );
+
+  // Without these the engine says nothing and the search just waits.
+  test('the iPhone may finish a search while it charges', () {
+    final info = File('ios/Runner/Info.plist').readAsStringSync();
+    expect(
+      info,
+      contains(r'<string>$(PRODUCT_BUNDLE_IDENTIFIER).finish-search</string>'),
+    );
+    expect(info, contains('<string>processing</string>'));
+    expect(
+      File('ios/Runner/AppDelegate.swift').readAsStringSync(),
+      contains('EnginePlugin.finishSearchesWhileCharging'),
+    );
+  });
 }

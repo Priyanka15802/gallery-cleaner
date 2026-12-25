@@ -281,7 +281,7 @@ class _Header extends StatelessWidget {
           ),
           // There from the start, so that Stop does not move when the first
           // shelf arrives.
-          Text(text.scanOrder, style: muted),
+          Text('${text.scanOrder} ${text.scanCharging}', style: muted),
           Text(text.scanOpenNow, style: muted),
           KitButton(
             label: text.scanStop,
