@@ -28,7 +28,9 @@ After changing a file in `pigeon/`, run `dart run pigeon --input pigeon/<file>` 
 - Leave `designed` null, unless something measures it better than `ImageLook`. A smooth image with words then counts as a drawn card.
 - For `RepeatFacts.sameBytes`, say true for exact copies only. A near copy is ticked only if `bestText` says the same.
 
-To teach the rules a new word, add a line to `assets/rules/words.csv` and a case to `test/rules/cases.csv`.
+To teach the rules a new word, add a line to `assets/rules/words.csv` and a case to `test/rules/cases.csv`. If it is also a first name or a word for a relative, add a second line with the heading `name`, so that a birthday card with it is not ticked.
+
+`test/rules/exam_test.dart` prints the score on Track C's exam, `docs/input/exam.csv`. Never write a rule or a word from its rows.
 
 ## Guards
 
