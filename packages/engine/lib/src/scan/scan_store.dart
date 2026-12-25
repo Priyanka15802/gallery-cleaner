@@ -85,6 +85,7 @@ final class ScanStore {
           await VideoStore.create(db);
           await _createKeptLooks(db);
           await _createBroughtBack(db);
+          await _createIndexes(db);
         },
       ),
     );
@@ -185,15 +186,6 @@ final class ScanStore {
         festival_key TEXT,
         ticked INTEGER NOT NULL DEFAULT 0
       )''');
-    // These hold every column their question needs, so that the words are not
-    // read each time.
-    await db.execute(
-      'CREATE INDEX progress ON images (finished, tries, ticked, bytes)',
-    );
-    await db.execute(
-      'CREATE INDEX on_shelf ON images (shelf, added_at, id, bytes, ticked)',
-    );
-    await db.execute('CREATE INDEX in_group ON images (copy_group)');
     await db.execute('''
       CREATE TABLE prints (
         id TEXT PRIMARY KEY,
@@ -201,6 +193,26 @@ final class ScanStore {
         colours BLOB NOT NULL,
         aspect_ratio REAL NOT NULL
       )''');
+  }
+
+  /// Looked at every time the store opens and not only when it is made, so that
+  /// a new index does not need a higher [version]. That would throw away a
+  /// search that has taken hours.
+  static Future<void> _createIndexes(Database db) async {
+    // It had no id, which [_notInBin] needs, so each question read every image.
+    await db.execute('DROP INDEX IF EXISTS progress');
+    for (final index in const <String>[
+      // These hold every column their question needs, so that the words are not
+      // read each time.
+      'progress_by_id ON images (finished, tries, ticked, bytes, id)',
+      'on_shelf ON images (shelf, added_at, id, bytes, ticked)',
+      'in_group ON images (copy_group)',
+      // Asked for every image that is read. Without it a gallery of 32,000
+      // images was gone through again each time.
+      'same_file ON images (content_key)',
+    ]) {
+      await db.execute('CREATE INDEX IF NOT EXISTS $index');
+    }
   }
 
   final Database _db;
