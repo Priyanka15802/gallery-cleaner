@@ -66,7 +66,7 @@ class Look {
   @override
   String toString() =>
       '${locale.languageCode}, text ${textScale.toStringAsFixed(0)}x, '
-      '${size.width.toInt()} wide, ${brightness.name}';
+      '${size.width.toInt()} by ${size.height.toInt()}, ${brightness.name}';
 }
 
 /// Opens every main screen in turn and calls [onScreen] on each one.

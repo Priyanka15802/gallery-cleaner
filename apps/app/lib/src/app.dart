@@ -10,6 +10,7 @@ import 'brand.g.dart';
 import 'routes.dart';
 import 'state/app_settings.dart';
 import 'state/bin_log.dart';
+import 'state/phone_language.dart';
 import 'state/phone_notes.dart';
 import 'state/reminder_controller.dart';
 import 'state/scan_controller.dart';
@@ -20,6 +21,7 @@ class GalleryApp extends StatefulWidget {
     required this.store,
     this.notes,
     this.reminders,
+    this.phoneLanguage,
     this.locale,
     super.key,
   });
@@ -33,6 +35,9 @@ class GalleryApp extends StatefulWidget {
   /// Festival reminders. Null: this build has none, and nothing offers them.
   final ReminderApi? reminders;
 
+  /// The language the phone's own settings keep for this app. Null: none.
+  final PhoneLanguage? phoneLanguage;
+
   /// Only the first language. The person can change it afterwards.
   final Locale? locale;
 
@@ -44,16 +49,25 @@ class _GalleryAppState extends State<GalleryApp> {
   late final ScanController _scan = ScanController(widget.engine);
   late final PhoneNotes _notes = widget.notes ?? MemoryNotes();
   late final BinLog _binLog = BinLog(_notes);
-  late final AppSettings _settings = AppSettings(_notes, locale: widget.locale);
+  late final AppSettings _settings = AppSettings(
+    _notes,
+    locale: widget.locale,
+    phone: widget.phoneLanguage,
+  );
 
   late final ReminderController _reminders = ReminderController(
     widget.reminders,
     widget.store,
   );
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(_settings.followPhone()),
+    );
     // Waits a moment, so that nobody sees a flash of the wrong language.
     final binding = WidgetsBinding.instance..deferFirstFrame();
     unawaited(_settings.load().whenComplete(binding.allowFirstFrame));
@@ -61,6 +75,7 @@ class _GalleryAppState extends State<GalleryApp> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _scan.dispose();
     _settings.dispose();
     _reminders.dispose();
@@ -102,9 +117,35 @@ class _GalleryAppState extends State<GalleryApp> {
               _settings.textSize.factor,
             ),
           ),
-          child: ReminderWords(reminders: _reminders, child: child!),
+          child: ReminderWords(
+            reminders: _reminders,
+            child: _ShortMessages(child: child!),
+          ),
         ),
       ),
     ),
   );
+}
+
+/// Keeps the messages at the lower edge as narrow as the pages on a large
+/// screen.
+class _ShortMessages extends StatelessWidget {
+  const _ShortMessages({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final wide =
+        MediaQuery.sizeOf(context).width > KitSpace.page + 2 * KitSpace.screen;
+    return Theme(
+      data: wide
+          ? theme.copyWith(
+              snackBarTheme: theme.snackBarTheme.copyWith(width: KitSpace.page),
+            )
+          : theme,
+      child: child,
+    );
+  }
 }

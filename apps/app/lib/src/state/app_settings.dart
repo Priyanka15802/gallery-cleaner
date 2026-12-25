@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'phone_language.dart';
 import 'phone_notes.dart';
 
 /// The languages of the app, each written in its own script, because that is
@@ -37,12 +38,19 @@ enum TextSize {
 
 /// What the person chose for this app. Remembered after a restart.
 class AppSettings extends ChangeNotifier {
-  AppSettings(this._notes, {this._locale});
+  AppSettings(this._notes, {this._locale, this._phone});
 
   static const String _localeKey = 'settings_language';
+
+  /// Written once the phone knows the choice. Without it, an empty answer from
+  /// the phone may only mean that it learnt to keep the choice after an update.
+  static const String _sharedKey = 'settings_language_shared';
   static const String _sizeKey = 'settings_text_size';
 
   final PhoneNotes _notes;
+
+  /// The phone's own setting for this app. Null: only the app knows the choice.
+  final PhoneLanguage? _phone;
 
   Locale? _locale;
 
@@ -54,6 +62,7 @@ class AppSettings extends ChangeNotifier {
     _locale = value;
     notifyListeners();
     unawaited(_save(_localeKey, value?.languageCode));
+    unawaited(_phone?.write(value?.languageCode));
   }
 
   TextSize _textSize = TextSize.phone;
@@ -77,6 +86,35 @@ class AppSettings extends ChangeNotifier {
     } on Exception {
       // The phone's own language and text size are a safe start.
     }
+    await followPhone();
+  }
+
+  /// Takes over what the person chose for this app in the phone's settings.
+  /// Asked at the start and each time the app comes back to the front.
+  Future<void> followPhone() async {
+    final phone = _phone;
+    if (phone == null) return;
+    final before = _locale;
+    final chosen = await phone.read();
+    // A choice made in the app in the meantime is the newer one.
+    if (chosen == null || _locale != before) return;
+    try {
+      final shared = await _notes.read(_sharedKey) != null;
+      if (_locale != before) return;
+      if (!shared) await _notes.write(_sharedKey, 'yes');
+      if (!shared && chosen.isEmpty && before != null) {
+        await phone.write(before.languageCode);
+        return;
+      }
+    } on Exception {
+      // Then the phone's answer counts.
+    }
+    if (_locale != before) return;
+    final locale = languages.containsKey(chosen) ? Locale(chosen) : null;
+    if (locale == before) return;
+    _locale = locale;
+    notifyListeners();
+    await _save(_localeKey, locale?.languageCode);
   }
 
   /// Back to the phone's language and text size. The notes themselves are
@@ -85,6 +123,7 @@ class AppSettings extends ChangeNotifier {
     _locale = null;
     _textSize = TextSize.phone;
     notifyListeners();
+    unawaited(_phone?.write(null));
   }
 
   Future<void> _save(String key, String? value) async {

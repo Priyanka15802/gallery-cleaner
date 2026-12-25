@@ -56,7 +56,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   KitSpace.screen,
                   KitSpace.l,
                 ),
-                children: <Widget>[
+                children: KitPageWidth.each(<Widget>[
                   Semantics(
                     header: true,
                     child: Text(text.privacyTitle, style: KitType.title),
@@ -71,7 +71,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   ],
                   _Line('# ${text.privacyOnline}'),
                   const _Line('${Brand.siteUrl}privacy.html'),
-                ],
+                ], insideMargins: true),
               ),
             );
           },

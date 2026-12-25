@@ -31,7 +31,7 @@ class LargeView extends StatelessWidget {
             KitSpace.screen,
             KitSpace.l,
           ),
-          children: <Widget>[
+          children: KitPageWidth.each(<Widget>[
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.sizeOf(context).height * 0.45,
@@ -75,25 +75,27 @@ class LargeView extends StatelessWidget {
                 padding: const EdgeInsets.only(top: KitSpace.s),
                 child: Text(line, style: KitType.body),
               ),
-          ],
+          ], insideMargins: true),
         ),
       ),
       bottomNavigationBar: !review.canTick(finding)
           ? null
           : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(KitSpace.m),
-                child: ListenableBuilder(
-                  listenable: review.ticks,
-                  builder: (context, _) => KitButton(
-                    label: switch ((review.isTicked(item.id), item.isVideo)) {
-                      (true, false) => text.reviewUntickOne,
-                      (false, false) => text.reviewTickOne,
-                      (true, true) => text.videosUntickOne,
-                      (false, true) => text.videosTickOne,
-                    },
-                    kind: KitButtonKind.secondary,
-                    onPressed: () => review.toggle(item.id),
+              child: KitPageWidth(
+                child: Padding(
+                  padding: const EdgeInsets.all(KitSpace.m),
+                  child: ListenableBuilder(
+                    listenable: review.ticks,
+                    builder: (context, _) => KitButton(
+                      label: switch ((review.isTicked(item.id), item.isVideo)) {
+                        (true, false) => text.reviewUntickOne,
+                        (false, false) => text.reviewTickOne,
+                        (true, true) => text.videosUntickOne,
+                        (false, true) => text.videosTickOne,
+                      },
+                      kind: KitButtonKind.secondary,
+                      onPressed: () => review.toggle(item.id),
+                    ),
                   ),
                 ),
               ),
