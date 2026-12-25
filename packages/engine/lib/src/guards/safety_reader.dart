@@ -17,8 +17,8 @@ final class SafetyReader {
 
   /// The second look works on a larger picture, because someone far away is
   /// small on it. WhatsApp sends up to 1,600 pixels, and more only in HD.
-  static const int _closerSide = 2048;
-  static const double _closerSmallestFace = 0.02;
+  static const int _closerSide = 1600;
+  static const double _closerSmallestFace = 0.025;
 
   /// Most photos of people get more than 0.5 and most others less than 0.1.
   /// Lower it to miss fewer people and lose more ticks.

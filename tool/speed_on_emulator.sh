@@ -78,7 +78,7 @@ until adb logcat -d -s flutter >"$log" && grep -aqE "SPEED_RUN finished" "$log";
   [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
   [ "$(adb shell pidof "$app" || true)" = "$pid" ] || fail "The app stopped or restarted."
   if [ "$SECONDS" -ge "$next" ]; then
-    adb shell dumpsys meminfo "$app" | grep "TOTAL PSS" || true
+    adb shell dumpsys meminfo "$app" | grep -E "(Java Heap|Native Heap|Code|Private Other|TOTAL PSS):" || true
     next=$((SECONDS + 60))
   fi
   sleep 5

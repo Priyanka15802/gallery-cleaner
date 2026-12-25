@@ -25,6 +25,9 @@ internal class SafetyReader(
 ) : SafetyApi {
     // Two threads, so that one image can be opened while another is being looked at.
     private val workers = Executors.newFixedThreadPool(2)
+
+    // The second look takes far more memory than the first, so only one image at a time.
+    private val closer = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private val people = PeopleModel(context)
     private val detectors = mutableMapOf<Pair<Int, Float>, FaceDetector>()
@@ -51,7 +54,7 @@ internal class SafetyReader(
         smallestFace: Double,
         callback: (Result<PeopleRow?>) -> Unit,
     ) {
-        workers.execute {
+        closer.execute {
             val result =
                 runCatching {
                     val bitmap =
@@ -75,6 +78,7 @@ internal class SafetyReader(
 
     fun close() {
         workers.shutdownNow()
+        closer.shutdownNow()
         people.close()
         synchronized(detectors) {
             detectors.values.forEach { it.close() }

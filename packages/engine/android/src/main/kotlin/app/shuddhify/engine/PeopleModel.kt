@@ -56,16 +56,29 @@ internal class PeopleModel(
         // Halves first, so that a person far away fades instead of breaking up.
         var small = bitmap
         while (small.width >= SIDE * 2 && small.height >= SIDE * 2) {
-            small = Bitmap.createScaledBitmap(small, small.width / 2, small.height / 2, true)
+            small = scaled(small, small.width / 2, small.height / 2, bitmap)
         }
-        small = Bitmap.createScaledBitmap(small, SIDE, SIDE, true)
+        small = scaled(small, SIDE, SIDE, bitmap)
         val colours = IntArray(SIDE * SIDE)
         small.getPixels(colours, 0, SIDE, 0, 0, SIDE, SIDE)
+        if (small !== bitmap) small.recycle()
         val result = ByteBuffer.allocateDirect(SIDE * SIDE * 3)
         for (colour in colours) {
             result.put((colour shr 16).toByte()).put((colour shr 8).toByte()).put(colour.toByte())
         }
         result.rewind()
+        return result
+    }
+
+    /** Gives the memory of the step before back at once, but never that of the image itself. */
+    private fun scaled(
+        from: Bitmap,
+        width: Int,
+        height: Int,
+        image: Bitmap,
+    ): Bitmap {
+        val result = Bitmap.createScaledBitmap(from, width, height, true)
+        if (from !== image && from !== result) from.recycle()
         return result
     }
 
