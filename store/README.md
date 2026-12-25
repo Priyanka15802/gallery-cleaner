@@ -28,11 +28,11 @@ The pack describes the finished app. These have to be true before anything is se
 
 - [ ] A trademark lawyer has looked at the name, and the owner has decided to go ahead with it.
 - [x] The new icon is in `brand/icons`, and `make.sh` was run after that.
-- [ ] The real engine is in the app and works on a phone (B8). Today the app shows a pretend gallery.
+- [ ] The real engine works on a phone. It is in every release build since B8, and was tried on emulators only.
 - [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b).
-- [ ] iPhone: the engine exists (A10), and the app has its sentence for the photo question (B8).
+- [ ] iPhone: the engine exists (A10). The app has its sentence for the photo question.
 - [ ] The website is live at the address in `brand.json`, and its privacy page matches the app.
-- [ ] Every line of both descriptions was read once more beside the finished app. Videos and festival reminders are left out, because the app does not have them yet.
+- [ ] Every line of both descriptions was read once more beside the finished app. Videos are left out, because the app does not have them yet. Festival reminders came with B8 and can be added to the texts.
 - [ ] Someone who speaks Hindi at home has read the Hindi texts.
 
 ## Only the owner can do these

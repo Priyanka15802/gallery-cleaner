@@ -27,8 +27,12 @@ number="${BUILD_NUMBER:-$(git rev-list --count HEAD)}"
 [[ "$number" =~ ^[1-9][0-9]*$ ]] || stop "The build number must be a whole number, not $number."
 
 defines=()
+gallery=none
 if grep -qE '^  engine:' apps/app/pubspec.yaml; then
   defines=(--dart-define=ENGINE=real --dart-define=STORE=real)
+  # Videos have their own permission, which belongs in the app once it shows them (B18).
+  gallery=images
+  ! grep -rqw VideoApi apps/app/lib || gallery=videos
 elif [ -n "$rehearsal" ]; then
   echo "The app still has the pretend gallery (task B8), so this rehearsal does too."
 else
@@ -85,7 +89,7 @@ android() {
   [[ "$verified" == *"jar verified"* ]] || stop "The signature is not right."
   signed="$("$keytool" -printcert -jarfile "$aab" | fingerprint)"
   [ "$signed" = "$wanted" ] || stop "The bundle is signed with another key."
-  python3 tool/check_bundle.py "$aab" "$app_id" "$version" "$number"
+  python3 tool/check_bundle.py "$aab" "$app_id" "$version" "$number" "$gallery"
   echo "Signed with the key $signed"
 }
 

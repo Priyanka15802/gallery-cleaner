@@ -1,0 +1,2 @@
+/* The same words as permissionWhy in lib/l10n/app_en.arb. A test compares them. */
+NSPhotoLibraryUsageDescription = "To find forwards, this app has to see your photos. Nothing leaves your phone.";
