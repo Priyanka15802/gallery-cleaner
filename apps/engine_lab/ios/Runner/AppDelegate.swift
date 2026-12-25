@@ -26,6 +26,9 @@ import UIKit
   private func prepareGallery(_ messenger: FlutterBinaryMessenger) {
     FlutterMethodChannel(name: "lab", binaryMessenger: messenger).setMethodCallHandler {
       call, reply in
+      if call.method == "environment" {
+        return reply(ProcessInfo.processInfo.environment)
+      }
       let wanted = call.arguments as? [String: Any]
       let dates = wanted?["dates"] as? [String: Int] ?? [:]
       let albums = wanted?["albums"] as? [String: [String]] ?? [:]

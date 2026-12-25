@@ -13,19 +13,35 @@ import 'package:material_ui/material_ui.dart';
 /// touching it. `tool/iphone_on_simulator.sh` and the UI test start it with
 /// `LAB_RUN` set to the part they want.
 class IphoneRunPage extends StatefulWidget {
-  const IphoneRunPage({super.key});
+  const IphoneRunPage({required this.part, required this.out, super.key});
 
-  static final String? part = Platform.isIOS
-      ? Platform.environment['LAB_RUN']
-      : null;
+  final String part;
+
+  /// A folder on the computer, which the simulator can write to. Null when the
+  /// UI test has started us.
+  final String? out;
+
+  static const MethodChannel lab = MethodChannel('lab');
+
+  /// Null when nobody asked for a run. Dart sees no environment on an iPhone,
+  /// so Swift passes it on, in the simulator only.
+  static Future<IphoneRunPage?> ifWanted() async {
+    if (!Platform.isIOS) return null;
+    try {
+      final wishes = await lab.invokeMapMethod<String, String>('environment');
+      final part = wishes?['LAB_RUN'];
+      if (part == null) return null;
+      return IphoneRunPage(part: part, out: wishes?['LAB_OUT']);
+    } on MissingPluginException {
+      return null;
+    }
+  }
 
   @override
   State<IphoneRunPage> createState() => _IphoneRunPageState();
 }
 
 class _IphoneRunPageState extends State<IphoneRunPage> {
-  static const MethodChannel _lab = MethodChannel('lab');
-
   final IphoneApi _photos = IphoneApi();
   final RealEngine _engine = RealEngine();
   final Stopwatch _clock = Stopwatch()..start();
@@ -37,13 +53,9 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _run().catchError((Object e, StackTrace s) => _say('failed $e $s'));
   }
 
-  /// A folder on the computer, which the simulator can write to. Null when the
-  /// UI test has started us.
-  static final String? _out = Platform.environment['LAB_OUT'];
-
   void _say(String text) {
-    if (_out != null) {
-      File('$_out/${IphoneRunPage.part}.txt')
+    if (widget.out != null) {
+      File('${widget.out}/${widget.part}.txt')
           .writeAsStringSync('$text\n', mode: FileMode.append);
     }
     if (mounted) setState(() => _status = text);
@@ -52,7 +64,7 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
   Future<void> _run() async {
     _say('started');
     _say('${await _engine.describePhone()}, ${(await _engine.access()).name}');
-    switch (IphoneRunPage.part) {
+    switch (widget.part) {
       case 'prepare':
         await _prepare();
       case 'read':
@@ -73,7 +85,9 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
   /// Puts back the dates and the album that the drawn files stand for.
   Future<void> _prepare() async {
     final labels = <String, List<Map<String, Object?>>>{};
-    final all = jsonDecode(File('$_out/labels.json').readAsStringSync());
+    final all = jsonDecode(
+      File('${widget.out}/labels.json').readAsStringSync(),
+    );
     for (final label in (all as List<Object?>).cast<Map<String, Object?>>()) {
       labels.putIfAbsent(label['sha256']! as String, () => []).add(label);
     }
@@ -93,7 +107,7 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         albums.putIfAbsent('WhatsApp', () => []).add(id);
       }
     }
-    final error = await _lab.invokeMethod<String>('prepare', {
+    final error = await IphoneRunPage.lab.invokeMethod<String>('prepare', {
       'dates': dates,
       'albums': albums,
     });
@@ -216,7 +230,7 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
   }
 
   Future<void> _save(String name, String text) async =>
-      File('$_out/$name').writeAsString(text);
+      File('${widget.out}/$name').writeAsString(text);
 
   static String _hex(Uint8List bytes) =>
       bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
