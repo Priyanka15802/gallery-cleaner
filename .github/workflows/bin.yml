@@ -28,7 +28,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -86,6 +86,8 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
+          # Reading the words on every image takes most of the time.
+          cores: 4
           ram-size: 4096M
           disk-size: 8G
           script: bash tool/bin_on_emulator.sh

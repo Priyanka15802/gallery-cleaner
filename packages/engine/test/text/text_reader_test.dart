@@ -9,11 +9,7 @@ class _Phone extends TextApi {
   final List<TextLine>? Function() answer;
 
   @override
-  Future<List<TextLine>?> readText(
-    String uri,
-    int maxPixels,
-    TextScript script,
-  ) async => answer();
+  Future<List<TextLine>?> readText(String uri, int maxPixels) async => answer();
 }
 
 TextLine _line(String text) =>
@@ -39,5 +35,14 @@ void main() {
       read(() => throw PlatformException(code: 'error')),
       throwsA(isA<PlatformException>()),
     );
+  });
+
+  test('Bengali digits in other lines become what was drawn', () async {
+    expect(withoutBengaliDigits('Bill No: 0০০85733'), 'Bill No: 00085733');
+    expect(withoutBengaliDigits('১hubh Prabhat'), 'Shubh Prabhat');
+    expect(withoutBengaliDigits('दिनांक: 11/0৪/2025'), 'दिनांक: 11/08/2025');
+    expect(withoutBengaliDigits('শুভ সকাল ২০২৬'), 'শুভ সকাল ২০২৬');
+    final found = await read(() => [_line('A/C No: 00০0')]);
+    expect(found!.text, 'A/C No: 0000');
   });
 }

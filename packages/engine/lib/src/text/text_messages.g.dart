@@ -97,12 +97,6 @@ int _deepHash(Object? value) {
 }
 
 
-/// Which of the two models on the phone to use.
-enum TextScript {
-  latin,
-  devanagari;
-}
-
 /// One line of text and where it is. Positions go from 0 to 1 across and down
 /// the image, so they do not depend on the size it was read at.
 class TextLine {
@@ -178,11 +172,8 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is TextScript) {
-      buffer.putUint8(129);
-      writeValue(buffer, value.index);
     }    else if (value is TextLine) {
-      buffer.putUint8(130);
+      buffer.putUint8(129);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -193,9 +184,6 @@ class _PigeonCodec extends StandardMessageCodec {
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
       case 129:
-        final value = readValue(buffer) as int?;
-        return value == null ? null : TextScript.values[value];
-      case 130:
         return TextLine.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -223,14 +211,14 @@ class TextApi {
   /// Reads the image at [uri], a `content://` or `file://` address, after
   /// reducing it to at most [maxPixels] pixels. Null when the image is gone or
   /// damaged. An image without words gives an empty list.
-  Future<List<TextLine>?> readText(String uri, int maxPixels, TextScript script) async {
+  Future<List<TextLine>?> readText(String uri, int maxPixels) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.engine.TextApi.readText$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uri, maxPixels, script]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uri, maxPixels]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
         pigeonVar_replyList,

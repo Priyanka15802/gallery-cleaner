@@ -178,20 +178,6 @@ private object TextMessagesPigeonUtils {
 
 }
 
-/** Which of the two models on the phone to use. */
-enum class TextScript(val raw: Int) {
-  LATIN(0),
-  DEVANAGARI(1);
-
-  companion object {
-    private val pigeonValues = values()
-
-    fun ofRaw(raw: Int): TextScript? {
-      return pigeonValues.getOrNull(raw)
-    }
-  }
-}
-
 /**
  * One line of text and where it is. Positions go from 0 to 1 across and down
  * the image, so they do not depend on the size it was read at.
@@ -253,11 +239,6 @@ private open class TextMessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
-        (readValue(buffer) as Long?)?.let {
-          TextScript.ofRaw(it.toInt())
-        }
-      }
-      130.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           TextLine.fromList(it)
         }
@@ -267,12 +248,8 @@ private open class TextMessagesPigeonCodec : StandardMessageCodec() {
   }
   override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
     when (value) {
-      is TextScript -> {
-        stream.write(129)
-        writeValue(stream, value.raw.toLong())
-      }
       is TextLine -> {
-        stream.write(130)
+        stream.write(129)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -288,7 +265,7 @@ interface TextApi {
    * reducing it to at most [maxPixels] pixels. Null when the image is gone or
    * damaged. An image without words gives an empty list.
    */
-  fun readText(uri: String, maxPixels: Long, script: TextScript, callback: (Result<List<TextLine>?>) -> Unit)
+  fun readText(uri: String, maxPixels: Long, callback: (Result<List<TextLine>?>) -> Unit)
 
   companion object {
     /** The codec used by TextApi. */
@@ -306,8 +283,7 @@ interface TextApi {
             val args = message as List<Any?>
             val uriArg = args[0] as String
             val maxPixelsArg = args[1] as Long
-            val scriptArg = args[2] as TextScript
-            api.readText(uriArg, maxPixelsArg, scriptArg) { result: Result<List<TextLine>?> ->
+            api.readText(uriArg, maxPixelsArg) { result: Result<List<TextLine>?> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(TextMessagesPigeonUtils.wrapError(error))

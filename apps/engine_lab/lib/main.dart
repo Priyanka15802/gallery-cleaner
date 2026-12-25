@@ -6,16 +6,9 @@ import 'lab_page.dart';
 import 'text_run.dart';
 
 void main() {
-  final settings = TextRunPage.settings();
-  if (settings != null) {
-    runApp(
-      MaterialApp(
-        home: TextRunPage(
-          bench: settings['bench'] == '1',
-          time: Duration(minutes: int.parse(settings['minutes'] ?? '0')),
-        ),
-      ),
-    );
+  final time = TextRunPage.timeFromScript();
+  if (time != null) {
+    runApp(MaterialApp(home: TextRunPage(time: time)));
     return;
   }
   runApp(LabApp(real: RealEngine(), pretend: FakeEngine()));

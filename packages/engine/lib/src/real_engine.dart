@@ -70,6 +70,8 @@ class RealEngine implements EngineApi {
     seesEverything: _seesEverything,
   );
 
+  final TextReader _text = TextReader();
+
   Future<ScanStore>? _opened;
   StagedScan? _scan;
   VideoScan? _videoScan;
@@ -124,6 +126,11 @@ class RealEngine implements EngineApi {
     final info = await _phone.deviceInfo();
     return '${info.model}, ${info.systemVersion}';
   }
+
+  /// The words on the image at a `content://` or `file://` address, for the lab
+  /// app. Null when it cannot be opened. Android only. Not part of the contract.
+  Future<String?> readText(String address) async =>
+      (await _text.read(address))?.text;
 
   /// How many images came from each place, for the lab app. Adds up as it reads.
   /// Not part of the contract.

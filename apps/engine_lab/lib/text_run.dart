@@ -1,25 +1,25 @@
 import 'dart:convert';
 import 'dart:io';
 
-// ignore: implementation_imports
-import 'package:engine/src/text/text_messages.g.dart';
+import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Reads the images in the app's own folder without anyone touching the phone.
-/// `tool/text_on_emulator.sh` starts it and reads its lines from the system log.
+/// `tool/text_on_emulator.sh` puts them there and follows the system log.
 class TextRunPage extends StatefulWidget {
-  const TextRunPage({required this.bench, required this.time, super.key});
+  const TextRunPage({required this.time, super.key});
 
-  final bool bench;
+  /// How long to go on. Every image is read once when this is zero.
   final Duration time;
 
-  static const String folder = '/data/user/0/app.shuddhify.engine_lab/files';
+  static const String folder =
+      '/data/user/0/app.shuddhify.engine_lab/files/text-run';
 
-  /// Null unless the script has left its settings on the phone.
-  static Map<String, String>? settings() {
-    final file = File('$folder/text-run.txt');
+  /// Null unless the script has left the number of minutes on the phone.
+  static Duration? timeFromScript() {
+    final file = File('$folder/minutes.txt');
     if (!file.existsSync()) return null;
-    return Uri.splitQueryString(file.readAsStringSync().trim());
+    return Duration(minutes: int.parse(file.readAsStringSync().trim()));
   }
 
   @override
@@ -27,98 +27,64 @@ class TextRunPage extends StatefulWidget {
 }
 
 class _TextRunPageState extends State<TextRunPage> {
-  final TextApi _api = TextApi();
+  final RealEngine _engine = RealEngine();
   String _status = 'Starting';
 
   @override
   void initState() {
     super.initState();
-    _run().catchError((Object e, StackTrace s) => _say('failed $e $s'));
+    _run().catchError((Object error) => _say('failed: $error'));
   }
 
   void _say(String text) {
+    // The script reads this from the system log.
     // ignore: avoid_print
     print('TEXT_RUN $text');
     if (mounted) setState(() => _status = text);
   }
 
   Future<void> _run() async {
-    const root = '${TextRunPage.folder}/gallery';
     final files =
-        Directory(root)
+        Directory('${TextRunPage.folder}/gallery')
             .listSync(recursive: true)
             .whereType<File>()
-            .map((f) => f.path)
-            .where((p) => p.endsWith('.jpg') || p.endsWith('.png'))
+            .map((file) => file.path)
             .toList()
           ..sort();
-    _say('images ${files.length}');
-    if (widget.bench) {
-      final some = <String>[for (var i = 0; i < files.length; i += 9) files[i]];
-      for (final script in TextScript.values) {
-        for (final pixels in <int>[400000, 800000, 1600000]) {
-          if (script == TextScript.latin && pixels == 1600000) continue;
-          await _pass(root, some, script, pixels, 2, save: true);
-        }
-      }
-    }
+    _say('started, ${files.length} images');
     final clock = Stopwatch()..start();
-    var pass = 0;
-    while (clock.elapsed < widget.time) {
-      await _pass(
-        root,
-        files,
-        TextScript.values[pass++ % 2],
-        800000,
-        2,
-        until: () => clock.elapsed > widget.time,
-      );
-    }
+    bool isOver() => widget.time > Duration.zero && clock.elapsed > widget.time;
+    do {
+      await _readAll(files, isOver);
+    } while (widget.time > Duration.zero && !isOver());
     _say('finished');
   }
 
-  Future<void> _pass(
-    String root,
-    List<String> files,
-    TextScript script,
-    int pixels,
-    int lanes, {
-    bool save = false,
-    bool Function()? until,
-  }) async {
+  Future<void> _readAll(List<String> files, bool Function() isOver) async {
     final clock = Stopwatch()..start();
-    final out = <String>[];
+    final read = <String>[];
     var next = 0;
     var missing = 0;
     Future<void> lane() async {
-      while (next < files.length && !(until?.call() ?? false)) {
+      while (next < files.length && !isOver()) {
         final path = files[next++];
-        final lines = await _api.readText(
-          Uri.file(path).toString(),
-          pixels,
-          script,
-        );
-        if (lines == null) missing++;
-        out.add(
-          jsonEncode(<String, Object?>{
-            'path': path.substring(root.length + 1),
-            'lines': lines?.map((l) => l.text).toList(),
-          }),
-        );
+        final text = await _engine.readText('${Uri.file(path)}');
+        if (text == null) missing++;
+        read.add(jsonEncode(<String, String?>{'path': path, 'text': text}));
       }
     }
 
-    await Future.wait(<Future<void>>[for (var i = 0; i < lanes; i++) lane()]);
-    final name = '${script.name}-$pixels-$lanes';
-    final each = clock.elapsedMilliseconds / (out.isEmpty ? 1 : out.length);
-    _say(
-      'pass $name read ${out.length}, not opened $missing, '
-      '${each.toStringAsFixed(1)} ms each',
-    );
-    if (save) {
-      File('${TextRunPage.folder}/read-$name.jsonl')
-          .writeAsStringSync(out.join('\n'));
+    // As many as the scan has open.
+    await Future.wait(<Future<void>>[lane(), lane()]);
+    if (widget.time == Duration.zero) {
+      File('${TextRunPage.folder}/read.jsonl')
+          .writeAsStringSync(read.join('\n'));
     }
+    final each = clock.elapsedMilliseconds / read.length;
+    _say(
+      'read ${read.length}, not opened $missing, '
+      '${each.toStringAsFixed(0)} ms each',
+    );
   }
 
   @override
