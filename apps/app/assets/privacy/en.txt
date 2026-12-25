@@ -6,6 +6,7 @@ With your permission, the app looks at the images in your gallery. It uses:
 - details your phone keeps about it, such as its date, size, folder and file name, and whether it is a favourite
 It notices whether a photo has a face so that it can protect that photo. It does not work out whose face it is.
 If you share only some photos, the app sees only those. You can change or remove the permission at any time in your phone's settings.
+If you start a search and close the app before it is done, the app can finish that search by itself while your phone charges. It only looks and sorts, on your phone. It never moves or deletes anything by itself, and after you tap Stop it does not go on.
 # If you open your videos
 The app looks at your videos only when you open Videos.
 It then looks at the details your phone keeps about each video, such as its size, date, folder and file name, and whether it is a favourite, and compares videos with each other to find exact copies. It does not look at what a video shows: it reads no words and looks for no faces in it.
