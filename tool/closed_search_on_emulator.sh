@@ -282,6 +282,7 @@ wait_for "the search to slow down" 30 pace_is gentle
 warm="$(speed)"
 echo "Images in 30 s: $cool on a cool phone, $warm on a warm one"
 [ "$warm" -gt 0 ] || fail "It stands still on a warm phone."
+[ "$warm" -lt "$cool" ] || fail "It is no slower on a warm phone."
 
 echo "== A hot phone"
 heat 3

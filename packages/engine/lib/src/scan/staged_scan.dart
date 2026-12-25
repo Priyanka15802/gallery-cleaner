@@ -300,7 +300,9 @@ final class StagedScan {
             start(ids[next++]);
           }
         }
+        final work = Stopwatch()..start();
         if (open.isNotEmpty) await Future.any(open);
+        if (now == Pace.gentle) await pace.pause(work.elapsed);
         // Closing the app would also lose the images that are open now.
         final isFull = ready.length + open.length >= batchSize;
         final isLate = sinceSave == null || sinceSave.elapsed > _longestWait;
@@ -315,7 +317,7 @@ final class StagedScan {
         yield ids.length - next + open.length + ready.length - known.length;
         if (open.isEmpty && (_stopped || next == ids.length)) break;
         while (isResting && !_stopped && (await pace.now()).isRest) {
-          await times.measure(ScanPart.rest, pace.pause);
+          await times.measure(ScanPart.rest, () => pace.pause());
           // Lets a listener leave, and shows the app that the search is alive.
           yield ids.length - next;
         }

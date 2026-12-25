@@ -110,6 +110,20 @@ void main() {
       expect(await mostAtOnce(greetings(20)..condition.heat = 1), 1);
     });
 
+    test('takes a break after each image on a warm phone', () async {
+      final phone = greetings(10)..condition.heat = 1;
+      final work = Stopwatch();
+      final all = Stopwatch();
+      phone.beforeOpening = (_) async {
+        all.start();
+        work.start();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        work.stop();
+      };
+      await phone.engine().scan().drain<void>();
+      expect(all.elapsed, greaterThan(work.elapsed * 1.8));
+    });
+
     test('goes on when the phone does not answer', () async {
       expect(await mostAtOnce(greetings(20)..condition.isSilent = true), 2);
     });

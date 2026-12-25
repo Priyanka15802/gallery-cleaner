@@ -52,7 +52,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - The words of bills, documents, tickets and medical papers are used once and not stored.
 - Reading words is by far the slowest part (`docs/BENCH.md`). It is left out when `SafetyFacts.isSafeWithoutWords`, and of files with equal bytes only one is opened.
 - A search that the person has started goes on without the app while the phone charges. `LaterSearchApi` tells the phone how the app's search stands, `LaterSearch` plans the rest of it there, and `finishSearch` in `closed_search.dart` does the work without a screen. Only one of the two has the database open: the app calls `takeTurn` before it opens it. `tool/closed_search_on_emulator.sh` tries all this on an emulator.
-- `PaceKeeper` asks the phone how warm it is and how full its battery. A warm phone gets one image at a time. On a hot one, or below 15% without a cable, the search rests and goes on by itself. What is open is finished and saved first. `RealEngine.pace` says how it stands, for the lab app.
+- `PaceKeeper` asks the phone how warm it is and how full its battery. A warm phone gets one image at a time, with a break as long after each. On a hot one, or below 15% without a cable, the search rests and goes on by itself. What is open is finished and saved first. `RealEngine.pace` says how it stands, for the lab app.
 - `scanTimes` says what the latest scan spent its time on. `ScanTimes` collects it.
 - An image that cannot be opened is tried in three scans and then left alone until a fresh one.
 - A photo from the camera folder is never opened. It is always kept safe.

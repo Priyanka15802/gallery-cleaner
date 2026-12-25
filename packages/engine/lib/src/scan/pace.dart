@@ -8,7 +8,8 @@ import 'condition_messages.g.dart';
 enum Pace {
   full,
 
-  /// One image at a time, because the phone is getting warm.
+  /// One image at a time, and a break after each as long as the image took,
+  /// because the phone is getting warm.
   gentle,
 
   /// Nothing until the phone has cooled down.
@@ -74,10 +75,10 @@ final class PaceKeeper {
     return _pace;
   }
 
-  /// Lasts until it is time to ask the phone again.
-  Future<void> pause() async {
+  /// Lasts until it is time to ask the phone again, or for [time].
+  Future<void> pause([Duration? time]) async {
     final over = Completer<void>();
-    final timer = Timer(every, over.complete);
+    final timer = Timer(time ?? every, over.complete);
     await Future.any(<Future<void>>[over.future, _stopped.future]);
     timer.cancel();
   }
