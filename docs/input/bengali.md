@@ -137,3 +137,26 @@ Checked against the app after B29.
 - **Waiting for a native speaker:** 1, 2, 5, 8, 23, 33, the tagline, and everything else in section 3. Items 6 and 7 wait with 5, 9 with 8, and 24 with 23, so that the same thing is said the same way everywhere.
 - **Not read by Track C:** the lines that came with B22b and B29: `scanCharging`, `scanStill`, `firstWaiting`, `firstReady`, `firstSee` and `doneGoesOn`.
 - **Screen check:** passes at normal size, and at double text size on a phone 320 wide and on one of 740 by 360. At 568 by 320 the Move bar leaves too little room to scroll, as it did before.
+
+## C22, 26 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Bengali, and every change below should be read by one before Bengali is offered.
+
+I read the lines that came with B22b, B29 and B29b, the two "did not confirm" lines and `binUnconfirmed`, the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the heading of the first-win card at 1.7×, as the code clamps it), in the room each line really has: 248 points inside the first-win card, 200 on its button, 280 elsewhere. `scanOrder` is no longer on main: B29 took it out, so there is nothing to read. There is no Bengali privacy policy yet (`apps/app/assets/privacy/` has only en, hi and mr), so the privacy screen shows the English sentence and there is nothing to read there either. Placeholders are unchanged.
+No Bengali word is wider than its space, but `firstSee` breaks onto two lines on its button.
+
+The worst problem is the count under the heading. The heading says "আপনার ফটোর মধ্যে ফরওয়ার্ড খুঁজছি…", so "মোট 12,000টি ছবি" right under it sounds like 12,000 forwards were found. The number is everything in the gallery. Next, "ছবি তৈরি" in `firstReady` sounds like the app made pictures, and "আপনার তাকে" in `doneGoesOn` is heard as "to him".
+
+1. **`scanCharging`**: fine.
+2. **`scanStill`**: fine.
+3. **`firstWaiting`**: fine.
+4. **`firstReady`**: "আপনার প্রথম {number}টি ছবি তৈরি" → "প্রথম {number}টি ছবি পাওয়া গেছে". Why: "ছবি তৈরি" means pictures were made, and "আপনার প্রথম ছবি" sounds like his earliest photos; "পাওয়া গেছে" says they were found. One line shorter at double size.
+5. **`firstSee`**: "ছবিগুলো দেখুন" → "এগুলো দেখুন". Why: at double size "ছবিগুলো দেখুন" takes two lines on the button, and "এগুলো দেখুন" (see these) fits on one; the heading above already says they are pictures.
+6. **`firstInAll`**: "মোট {number}টি ছবি।" → "ফোনে মোট {number}টি ছবি আছে।" Why: under a heading about finding forwards, the bare count sounds like forwards found; "ফোনে" makes it the whole gallery. One line longer, but the card's height is set by `firstFromChats`, so nothing moves.
+7. **`firstFromChats`**: "মোট {number}টি ছবি, তার মধ্যে {chats}টি চ্যাট থেকে।" → "ফোনে মোট {number}টি ছবি, তার মধ্যে {chats}টি চ্যাট থেকে আসা।" Why: the same as 6, and "চ্যাট থেকে" alone needs "আসা" to be heard as "came from chats". One line longer (5 at double size), which can make the first-win card one line taller. **Native speaker to decide:** when a person let the app see only some photos, "ফোনে" says too much; "অ্যাপকে মোট {number}টি ছবি দেখতে হবে" is exact in both cases.
+8. **`doneGoesOn`**: "অ্যাপ এখনও খুঁজছে। এরপর যা পাওয়া যাবে, তা আপনার তাকে দেখা যাবে।" → "অ্যাপ এখনও খুঁজছে। এরপর যা পাওয়া যাবে, তা আপনার তাকগুলোতে দেখা যাবে।" Why: heard aloud, "তাকে" is the everyday word for "him/her", so the sentence sounds like "it will be seen to him"; "তাকগুলোতে" can only be the shelves and matches `backToShelves`. One line longer.
+9. **`someFailed`**: fine.
+10. **`videosNotMoved`**: fine.
+11. **`binUnconfirmed`**: fine.
+
+Count: 5 of 11 changed (`firstReady`, `firstSee`, `firstInAll`, `firstFromChats`, `doneGoesOn`).
