@@ -29,8 +29,11 @@ void main() {
       final items = await e.findings(s.shelf, limit: 10000);
       expect(items, hasLength(s.count));
       expect(items.where((f) => f.tickedInAdvance), hasLength(s.tickedCount));
-      if (<Shelf>{Shelf.protected, Shelf.devotional, Shelf.notSure}
-          .contains(s.shelf)) {
+      if (<Shelf>{
+        Shelf.protected,
+        Shelf.devotional,
+        Shelf.notSure,
+      }.contains(s.shelf)) {
         expect(s.tickedCount, 0);
       }
     }
@@ -67,7 +70,10 @@ void main() {
   test('an iPhone cannot restore or empty the bin from the app', () async {
     final e = engine(iPhone: true);
     await e.scan().drain<void>();
-    final ids = (await e.findings(Shelf.goodMorning, limit: 3))
+    final ids = (await e.findings(
+      Shelf.goodMorning,
+      limit: 3,
+    ))
         .map((f) => f.item.id)
         .toList();
     await e.moveToBin(ids);
@@ -80,7 +86,10 @@ void main() {
   test('saying no in the system box changes nothing', () async {
     final e = engine()..personSaysNo = true;
     await e.scan().drain<void>();
-    final ids = (await e.findings(Shelf.goodMorning, limit: 3))
+    final ids = (await e.findings(
+      Shelf.goodMorning,
+      limit: 3,
+    ))
         .map((f) => f.item.id)
         .toList();
     expect((await e.moveToBin(ids)).cancelledByPerson, isTrue);
@@ -121,5 +130,67 @@ void main() {
     expect(await reminders.status(), ReminderStatus.on);
     await reminders.turnOff();
     expect(await reminders.status(), ReminderStatus.off);
+  });
+
+  group('videos', () {
+    test('are listed largest first, and are on no shelf', () async {
+      final e = engine();
+      expect(await e.videos(), isEmpty);
+      await e.scan().drain<void>();
+      final steps = await e.scanVideos().toList();
+      expect(steps.last.stage, ScanStage.done);
+      expect(steps.last.done, steps.last.total);
+
+      final all = await e.videos(limit: 1000);
+      expect(all.every((f) => f.item.isVideo), isTrue);
+      final sizes = all.map((f) => f.item.bytes).toList();
+      expect(sizes, sizes.toList()..sort((a, b) => b.compareTo(a)));
+      final summary = await e.videoSummary();
+      expect(summary.count, all.length);
+      expect(summary.tickedCount, all.where((f) => f.tickedInAdvance).length);
+      for (final shelf in Shelf.values) {
+        final items = await e.findings(shelf, limit: 10000);
+        expect(items.where((f) => f.item.isVideo), isEmpty);
+      }
+    });
+
+    test('only an extra copy is ticked', () async {
+      final e = engine();
+      await e.scanVideos().drain<void>();
+      final all = await e.videos(limit: 1000);
+      final ticked = all.where((f) => f.tickedInAdvance).toList();
+      expect(ticked, isNotEmpty);
+      for (final copy in ticked) {
+        expect(copy.shelf, Shelf.copies);
+        final best = all.singleWhere(
+          (f) => f.copyGroup == copy.copyGroup && f.isBestCopy,
+        );
+        expect(best.item.bytes, copy.item.bytes);
+      }
+    });
+
+    test('move to the same bin as images, and can be kept', () async {
+      final e = engine();
+      await e.scanVideos().drain<void>();
+      final ticked =
+          (await e.videos()).where((f) => f.tickedInAdvance).toList();
+      final id = ticked.first.item.id;
+      final moved = await e.moveToBin(<String>[id]);
+      expect(moved.changedIds, <String>[id]);
+      expect(moved.bytes, ticked.first.item.bytes);
+      expect((await e.videos()).map((f) => f.item.id), isNot(contains(id)));
+      await e.restoreFromBin(<String>[id]);
+      await e.keep(<String>[id]);
+      final kept = (await e.videos()).firstWhere((f) => f.item.id == id);
+      expect(kept.tickedInAdvance, isFalse);
+    });
+
+    test('need their own yes', () async {
+      final e = engine(access: PhotoAccess.notAsked);
+      await e.requestAccess();
+      expect(await e.videoAccess(), PhotoAccess.notAsked);
+      expect((await e.scanVideos().toList()).single.stage, ScanStage.failed);
+      expect(await e.requestVideoAccess(), PhotoAccess.full);
+    });
   });
 }

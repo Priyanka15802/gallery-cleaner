@@ -17,6 +17,15 @@ const List<Look> looks = <Look>[
   Look(locale: Locale('en'), textScale: 2, size: Size(320, 568)),
   Look(locale: Locale('hi'), textScale: 2, size: Size(320, 568)),
   Look(locale: Locale('mr'), textScale: 2, size: Size(320, 568)),
+  // Waiting for a native speaker, but already checked the same way. Tamil and
+  // Telugu at double size on the narrowest phones still have words wider than
+  // the screen; see docs/DECISIONS_B.md. They must pass before switching on.
+  Look(locale: Locale('gu')),
+  Look(locale: Locale('gu'), textScale: 2, size: Size(320, 568)),
+  Look(locale: Locale('bn')),
+  Look(locale: Locale('bn'), textScale: 2, size: Size(320, 568)),
+  Look(locale: Locale('ta')),
+  Look(locale: Locale('te')),
 ];
 
 void main() {
@@ -80,6 +89,8 @@ Iterable<String> cutWords() sync* {
     if (box is! RenderParagraph || !box.hasSize) continue;
     final words = box.text.toPlainText();
     if (box.didExceedMaxLines) yield 'cut off: "$words"';
+    // A web address has no spaces, so it may go on in the next line.
+    if (words.startsWith('https://')) continue;
     if (box.getMinIntrinsicWidth(double.infinity) > box.size.width + 0.5) {
       yield 'a word is broken: "$words"';
     }

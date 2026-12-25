@@ -85,7 +85,15 @@ class _GalleryAppState extends State<GalleryApp> {
         darkTheme: kitTheme(Brightness.dark),
         locale: _settings.locale,
         localizationsDelegates: AppText.localizationsDelegates,
-        supportedLocales: AppText.supportedLocales,
+        // Only the languages a person can choose, so that a phone set to a
+        // language that is still waiting for its reader opens in English. A
+        // test may still open one of those by name.
+        supportedLocales: <Locale>[
+          for (final code in languages.keys) Locale(code),
+          if (_settings.locale case final Locale chosen
+              when waitingForReader.containsKey(chosen.languageCode))
+            chosen,
+        ],
         onGenerateRoute: Routes.make,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(

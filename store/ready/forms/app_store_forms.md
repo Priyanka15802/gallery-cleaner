@@ -15,7 +15,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | Category | Utilities. Second: Photo & Video |
 | Content rights | No, the app contains no content from others. It shows only what is on the person's phone. |
 | Licence agreement | Apple's standard one |
-| Privacy policy | https://priyanka15802.github.io/gallery-cleaner-site/privacy.html, and https://priyanka15802.github.io/gallery-cleaner-site/hi/privacy.html for Hindi |
+| Privacy policy | https://priyanka15802.github.io/gallery-cleaner-site/privacy.html, and https://priyanka15802.github.io/gallery-cleaner-site/hi/privacy.html for Hindi. The same text is in the app, under Settings > Privacy policy. |
 
 ## Version page
 
@@ -24,7 +24,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | Promotional text, description, keywords | The text files in the same two folders |
 | Support address | https://priyanka15802.github.io/gallery-cleaner-site/support.html, and https://priyanka15802.github.io/gallery-cleaner-site/hi/support.html for Hindi |
 | Website | https://priyanka15802.github.io/gallery-cleaner-site/ |
-| Screenshots | `iphone_large` for the 6.9 inch group, `iphone_medium` for the 6.3 inch group |
+| Screenshots | `iphone_medium` for the 6.3 inch group, which Apple asks for, and `iphone_large` for the 6.9 inch group |
 | Copyright | 2027 and the owner's name |
 | Sign-in needed for review | No |
 | Notes for the reviewers | `forms/notes_for_apple.txt` |
@@ -50,7 +50,7 @@ iPhone shows this sentence when the app asks. It has to be in the app itself, as
 
 If a reviewer asks why all photos and not a few:
 
-> Forwarded images are spread among all other images, and a copy can only be found by comparing images with each other. With a photo picker the person would have to find and pick every forward first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.
+> The app manages and maintains the person's whole photo library, like a gallery app. Forwarded images are spread among all other images, and a copy can only be found by comparing images with each other. With a photo picker the person would have to find and pick every forward first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.
 
 ## Age rating
 
