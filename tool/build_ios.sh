@@ -26,7 +26,6 @@ print(max(phones)[2] if phones else "")')"
 [ -n "$phone" ] || { echo "::error::This Mac has no iPhone simulator."; exit 1; }
 mkdir -p build
 log="$PWD/build/ios_tests.txt"
-products="$PWD/apps/app/build/ios"
 # within <minutes> <command>: a Mac that hangs would otherwise say nothing for an hour.
 within() { perl -e 'alarm 60 * shift; exec @ARGV or die "$!\n"' "$@"; }
 
@@ -48,13 +47,12 @@ try() {
 
 # Built like Flutter builds the app, so that its work is used again, and before the
 # simulator starts, because GitHub's Macs are too slow for both at once.
-try "Building the app's iPhone tests" 15 xcodebuild build-for-testing -quiet \
-  -workspace Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator \
-  -destination "generic/platform=iOS Simulator" "BUILD_DIR=$products" COMPILER_INDEX_STORE_ENABLE=NO
-plan="$(find "$products" -maxdepth 1 -name '*.xctestrun' | head -1)"
-[ -n "$plan" ] || { echo "::error::The tests were built, but Xcode left no .xctestrun file."; exit 1; }
+same=(-workspace Runner.xcworkspace -scheme Runner "BUILD_DIR=$PWD/apps/app/build/ios" COMPILER_INDEX_STORE_ENABLE=NO)
+try "Building the app's iPhone tests" 15 xcodebuild build-for-testing -quiet "${same[@]}" \
+  -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator"
 try "Starting an iPhone simulator" 10 xcrun simctl bootstatus "$phone" -b
-try "Running the app's iPhone tests" 10 xcodebuild test-without-building -xctestrun "$plan" \
-  -only-testing:RunnerTests -parallel-testing-enabled NO -destination "platform=iOS Simulator,id=$phone"
+try "Running the app's iPhone tests" 10 xcodebuild test-without-building "${same[@]}" \
+  -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$phone" \
+  -only-testing:RunnerTests -parallel-testing-enabled NO
 grep -E "^Test Case .*passed|Executed [0-9]+ test" "$log"
 echo "$(date +%T) The app's iPhone tests passed"
