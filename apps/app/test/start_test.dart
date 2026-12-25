@@ -2,6 +2,7 @@ import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/state/scan_controller.dart';
+import 'package:app/src/widgets/gallery_drawing.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -115,6 +116,57 @@ Phone slowPhone({PhotoAccess access = PhotoAccess.full}) =>
     Phone(startAccess: access, tick: tick);
 
 void main() {
+  testWidgets('Start works while the drawing on Welcome still moves', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 740)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    text = await AppText.delegate.load(const Locale('en'));
+    await tester.pumpWidget(
+      GalleryApp(
+        engine: Phone(),
+        store: FakeStore(),
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(GalleryDrawing), findsOneWidget);
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.tap(find.text(text.welcomeButton));
+    await tester.pumpAndSettle();
+    expect(find.text(text.permissionButton), findsOneWidget);
+  });
+
+  for (final drawing in const <Widget>[GalleryDrawing(), PhotosStayDrawing()]) {
+    testWidgets('$drawing keeps its size, and stands still when asked', (
+      tester,
+    ) async {
+      Widget page({required bool still}) => MediaQuery(
+        key: ValueKey<bool>(still),
+        data: MediaQueryData(disableAnimations: still),
+        child: MaterialApp(
+          home: Align(alignment: Alignment.topLeft, child: drawing),
+        ),
+      );
+      Size size() => tester.getSize(find.byWidget(drawing));
+
+      await tester.pumpWidget(page(still: false));
+      final atFirst = size();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.hasRunningAnimations, isTrue);
+      await tester.pumpAndSettle();
+      expect(size(), atFirst);
+
+      await tester.pumpWidget(page(still: true));
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(size(), atFirst);
+    });
+  }
+
   group('the five permission answers', () {
     testWidgets('not asked: says why before the phone asks', (tester) async {
       final phone = Phone();

@@ -14,6 +14,7 @@ import 'thumbnail.dart';
 /// so the rule "nothing is freed before the bin is emptied" lives here once.
 class BinPanel extends StatefulWidget {
   const BinPanel({
+    this.drawing,
     this.heading,
     this.failedCount = 0,
     this.offerRestore = false,
@@ -23,6 +24,8 @@ class BinPanel extends StatefulWidget {
     super.key,
   });
 
+  /// Above the heading, and only together with it.
+  final Widget? drawing;
   final String? heading;
   final int failedCount;
 
@@ -307,7 +310,17 @@ class _BinPanelState extends State<BinPanel> {
       spacing: KitSpace.m,
       children: <Widget>[
         if (heading != null)
-          Semantics(header: true, child: Text(heading, style: KitType.title)),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: KitSpace.s,
+            children: <Widget>[
+              ?widget.drawing,
+              Semantics(
+                header: true,
+                child: Text(heading, style: KitType.title),
+              ),
+            ],
+          ),
         if (_failed && bin == null)
           CalmNote(
             icon: Icons.refresh_rounded,
