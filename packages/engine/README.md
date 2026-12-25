@@ -77,7 +77,7 @@ An iPhone can keep its graphics chip from an app that is not on the screen, and 
 - Apple's Vision reads no Hindi and overlooks many Hindi lines. Two models from PaddleOCR do that instead: `TextFinder` finds lines in any script, `DevanagariLines` reads them. Together they add 6.6 MB. `IphoneWords` puts both readings together. Xcode makes a Swift class with the name of each model, so no class or file of ours may be called that.
 - `SafetyFacts.hasUnreadWords` says that there is, or may be, writing that neither could read: a line in Tamil, a guess, or no word at all. Such an image is never ticked, not even as a copy.
 - `tool/make_hindi_model.py` makes the model files from PaddleOCR's own. Keep one fixed input size: with several sizes, Core ML crashed on every processor we tried except an Intel Mac's graphics chip.
-- `tool/hindi_on_mac.sh` in the main folder reads the test gallery on a Mac without a simulator. The `iphone` workflow does it for 60 images. Its full result is `test/iphone/gallery_readings.jsonl.gz`.
+- `tool/hindi_on_mac.sh` in the main folder reads the test gallery on a Mac without a simulator. The `iphone` workflow does it for 60 images when the reader changes. Its full result is `test/iphone/gallery_readings.jsonl.gz`.
 - `LICENSE` holds the models' licence. Flutter shows it on the app's licence page, and it has to stay.
 - In the simulator, `ImageLabel` has the same low values for every image. The labels can only be judged on a real iPhone, and no rule uses them yet.
 - An app that uses the engine needs `NSPhotoLibraryUsageDescription` in its `Info.plist`, or the iPhone closes it at the permission question.
