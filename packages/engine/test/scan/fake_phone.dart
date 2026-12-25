@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:engine/src/bin/phone_bin.dart';
 import 'package:engine/src/guards/safety_messages.g.dart';
@@ -8,9 +7,11 @@ import 'package:engine/src/messages.g.dart';
 import 'package:engine/src/real_engine.dart';
 import 'package:engine/src/reminders/real_reminders.dart';
 import 'package:engine/src/scan/closed_search.dart';
+import 'package:engine/src/scan/condition_messages.g.dart';
 import 'package:engine/src/scan/later_search_messages.g.dart';
 import 'package:engine/src/scan/staged_scan.dart';
 import 'package:engine/src/videos/phone_videos.dart';
+import 'package:flutter/services.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../bin/fake_bin.dart';
@@ -71,6 +72,7 @@ class FakePhone extends PhoneApi {
   late final FakeBin bin = FakeBin(images);
   late final FakeVideos videos = FakeVideos(this);
   final FakeLater later = FakeLater();
+  final FakeCondition condition = FakeCondition();
   bool granted = true;
 
   /// Ids in the order in which they were opened and hashed.
@@ -96,6 +98,8 @@ class FakePhone extends PhoneApi {
     videos: AndroidVideos(videos, 2),
     databases: databaseFactoryFfiNoIsolate,
     reminders: RealReminders(phone: this, notices: notices),
+    condition: condition,
+    askEvery: const Duration(milliseconds: 5),
     loadRules: () async => readRuleBook(),
   );
 
@@ -154,6 +158,28 @@ class FakeLater extends LaterSearchApi {
 
   @override
   Future<void> searchIs(SearchState state) async => states.add(state);
+}
+
+/// Cool and full, until a test says otherwise.
+class FakeCondition extends ConditionApi {
+  int heat = 0;
+  int? battery = 100;
+  bool isPluggedIn = false;
+  int timesAsked = 0;
+
+  /// Stands for a phone that does not answer.
+  bool isSilent = false;
+
+  @override
+  Future<ConditionFacts> condition() async {
+    timesAsked++;
+    if (isSilent) throw PlatformException(code: 'channel-error');
+    return ConditionFacts(
+      heat: heat,
+      batteryPercent: battery,
+      isPluggedIn: isPluggedIn,
+    );
+  }
 }
 
 class _Opener implements ImageSource {

@@ -6,7 +6,8 @@ enum ScanPart {
   words('open, and read words'),
   measure('measure the preview'),
   save('decide and save a few images'),
-  copies('find changed copies');
+  copies('find changed copies'),
+  rest('rest, because the phone is hot or its battery low');
 
   const ScanPart(this.label);
 

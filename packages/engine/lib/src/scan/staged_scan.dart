@@ -12,6 +12,7 @@ import '../guards/safety_facts.dart';
 import '../guards/safety_messages.g.dart';
 import '../repeats/find_repeats.dart';
 import '../repeats/image_fingerprint.dart';
+import 'pace.dart';
 import 'scan_store.dart';
 import 'scan_times.dart';
 import 'without_values.dart';
@@ -72,6 +73,7 @@ final class StagedScan {
     required this.images,
     required this.canRead,
     required this.times,
+    required this.pace,
   });
 
   final Gallery gallery;
@@ -82,13 +84,16 @@ final class StagedScan {
 
   final ScanTimes times;
 
+  /// Spares a phone that is warm or nearly empty.
+  final PaceKeeper pace;
+
   /// Saved together. Closing the app loses at most this many images' work.
   static const int batchSize = 8;
 
   /// Saved earlier than that on a slow phone, so that the shelves keep growing.
   static const Duration _longestWait = Duration(seconds: 2);
 
-  /// Images that are open at the same time.
+  /// Images that are open at the same time, while the phone is cool.
   static const int _lanes = 2;
 
   /// As many as the phone's side of the bridge works on.
@@ -97,7 +102,10 @@ final class StagedScan {
   bool _stopped = false;
 
   /// Ends the run as soon as the images that are open now are done.
-  void stop() => _stopped = true;
+  void stop() {
+    _stopped = true;
+    pace.stop();
+  }
 
   /// Ends with [ScanStage.failed] when something goes wrong, also in [open].
   /// What was saved before stays.
@@ -240,8 +248,9 @@ final class StagedScan {
     });
   }
 
-  /// Opens these images in this order, always [_lanes] at once, and saves the
-  /// results as they come. After each save it says how many are left.
+  /// Opens these images in this order, [_lanes] at once or fewer when [pace]
+  /// says so, and saves the results as they come. After each save, and from time
+  /// to time while it rests, it says how many are left.
   Stream<int> _read(ScanStore store, List<String> ids) async* {
     if (ids.isEmpty) return;
     final open = <Future<void>>{};
@@ -278,7 +287,9 @@ final class StagedScan {
 
     try {
       while (true) {
-        while (open.length < _lanes && next < ids.length && !_stopped) {
+        final now = await pace.now();
+        final lanes = now.isRest ? 0 : (now == Pace.gentle ? 1 : _lanes);
+        while (open.length < lanes && next < ids.length && !_stopped) {
           if (next == announced) {
             final end = min(ids.length, next + batchSize);
             await store.startReading(ids.sublist(next, end));
@@ -296,10 +307,18 @@ final class StagedScan {
         if (open.isNotEmpty && !isFull && !(isLate && ready.isNotEmpty)) {
           continue;
         }
-        await save(isLast: _stopped);
+        // A phone may close the app while it rests, and that must not count as a
+        // failed try of the images that were to come next.
+        final isResting = lanes == 0 && open.isEmpty;
+        await save(isLast: _stopped || isResting);
         sinceSave = Stopwatch()..start();
         yield ids.length - next + open.length + ready.length - known.length;
         if (open.isEmpty && (_stopped || next == ids.length)) break;
+        while (isResting && !_stopped && (await pace.now()).isRest) {
+          await times.measure(ScanPart.rest, pace.pause);
+          // Lets a listener leave, and shows the app that the search is alive.
+          yield ids.length - next;
+        }
       }
     } finally {
       // The listener has left, or an image has ended the scan. Keep what the

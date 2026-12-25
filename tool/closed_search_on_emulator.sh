@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Lets a half-finished search of the drawn test gallery finish on a connected
 # emulator while engine_lab is closed and the phone charges, and makes sure that
-# nothing runs after "Stop". Uses the release build of engine_lab. It deletes the
+# nothing runs after "Stop". Then makes the phone warm, hot and nearly empty, and
+# makes sure that the search slows down, rests and goes on by itself. Uses the release build of engine_lab. It deletes the
 # app's data, so it refuses to run on a real phone. Needs an emulator image that
 # allows root.
 # Usage: closed_search_on_emulator.sh <engine_lab.apk>
@@ -24,6 +25,7 @@ fail() {
   adb exec-out screencap -p >"$out/screen.png" || true
   adb shell dumpsys jobscheduler >"$out/jobs.txt" || true
   adb shell dumpsys battery || true
+  adb shell dumpsys thermalservice | head -5 || true
   grep -aE "HARD_RUN|FATAL|F DEBUG|AndroidRuntime|ANR in| E flutter|FinishSearch|Start proc.*engine_lab|Killing.*engine_lab" "$out/logcat.txt" | tail -60 | cut -c1-300 || true
   grep -a -A25 "FinishSearchService" "$out/jobs.txt" | head -80 || true
   exit 1
@@ -59,6 +61,32 @@ charge() {
   echo "Android says it charges: $(adb shell cmd jobscheduler get-battery-charging 2>/dev/null | tr -d '\r' || true)"
 }
 unplug() { adb shell dumpsys battery unplug; }
+# Android's own numbers: 0 is cool, 1 light, 3 severe.
+heat() { adb shell cmd thermalservice override-status "$1"; }
+pace_is() { said && [ "$(grep -a '^pace ' "$log" | tail -1)" = "pace $1" ]; }
+# Asks again while the app is just writing.
+count_now() {
+  local now=""
+  until [ -n "$now" ]; do now="$(count)"; done
+  echo "$now"
+}
+# How many images it reads in 30 seconds.
+speed() {
+  local before
+  before="$(count_now)"
+  sleep 30
+  echo $(($(count_now) - before))
+}
+# rests <why>: the images that were open may still be saved, then nothing more.
+rests() {
+  local before
+  sleep 8
+  before="$(count_now)"
+  sleep 20
+  [ "$(count_now)" = "$before" ] || fail "It goes on reading: $1."
+  echo "It rests at $before: $1"
+}
+goes_on() { wait_for "the search to go on: $1" 120 has_read $(($(count_now) + 10)); }
 # Has Android start the job now, as if its time had come.
 run_job() { adb shell cmd jobscheduler run -f "$app" "$job" || true; }
 
@@ -240,5 +268,58 @@ sleep 2
 run_job
 wait_for "the job to end for good" 120 is_not_planned
 [ "$(count)" = "$before" ] || fail "It read images without permission."
+
+echo "== A warm phone"
+prepare
+charge
+heat 0
+open_app
+wait_for "the first images" 300 has_read 60
+pace_is full || fail "It does not run at full speed on a cool phone."
+cool="$(speed)"
+heat 1
+wait_for "the search to slow down" 30 pace_is gentle
+warm="$(speed)"
+echo "Images in 30 s: $cool on a cool phone, $warm on a warm one"
+[ "$warm" -gt 0 ] || fail "It stands still on a warm phone."
+
+echo "== A hot phone"
+heat 3
+wait_for "the search to rest" 30 pace_is tooHot
+rests "the phone is hot"
+heat 0
+goes_on "the phone has cooled down"
+pace_is full || fail "It does not go back to full speed."
+
+echo "== A low battery"
+unplug
+adb shell dumpsys battery set level 14
+wait_for "the search to rest" 30 pace_is batteryLow
+rests "the battery is low"
+adb shell dumpsys battery set ac 1
+goes_on "the phone charges"
+
+echo "== Closed while it rests"
+unplug
+wait_for "the search to rest" 30 pace_is batteryLow
+rests "the battery is low again"
+before="$(count_now)"
+is_planned || fail "The rest of the search is not planned."
+close_app
+heat 3
+charge
+sleep 2
+run_job
+sleep 10
+if is_searching; then echo "The job runs."; else echo "Android itself holds the job back on a hot phone."; fi
+rests "the phone is hot, and the app closed"
+[ "$(count_now)" = "$before" ] || fail "It has read images on a hot phone."
+is_planned || is_searching || fail "The rest of the search is lost."
+heat 0
+sleep 5
+is_searching || run_job
+goes_on "the phone has cooled down, and the app is closed"
+no_screen
 no_crash end
-echo "Good: the search was finished with the app closed, and nothing ran after Stop."
+adb shell cmd thermalservice reset
+echo "Good: the search was finished with the app closed, nothing ran after Stop, and it spared a warm and a nearly empty phone."

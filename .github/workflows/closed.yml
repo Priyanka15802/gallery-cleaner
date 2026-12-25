@@ -1,12 +1,14 @@
 name: closed
 # Finishes a half-finished search on Android emulators while the app is closed and
-# the phone charges. Every night, and when this part changes.
+# the phone charges, and tries a warm, a hot and a nearly empty phone. Every night,
+# and when this part changes.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "packages/engine/android/src/main/AndroidManifest.xml"
       - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/*Search*"
+      - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/Condition*.kt"
       - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/EnginePlugin.kt"
       - "packages/engine/lib/src/scan/**"
       - "packages/engine/lib/src/real_engine.dart"
