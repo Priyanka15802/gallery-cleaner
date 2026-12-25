@@ -10,7 +10,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// The whole app on the real engine and the drawn test gallery, by its buttons
+/// The whole app on the real engine and a part of the drawn test gallery, by its buttons
 /// only. `tool/walk_on_emulator.sh` loads the gallery, builds the app with
 /// ENGINE=real and answers the phone's own questions. It deletes images.
 void main() {
@@ -34,7 +34,7 @@ void main() {
     _say('good-morning shelf after ${clock.elapsed.inSeconds} s');
     await walk.see(
       find.text(text.scanNothingMoves),
-      within: const Duration(minutes: 28),
+      within: const Duration(minutes: 15),
       every: const Duration(seconds: 1),
     );
     _say('scan done after ${clock.elapsed.inSeconds} s');
@@ -52,7 +52,7 @@ void main() {
     }
     final first = await _Picks.of(engine, text);
     _say('${first.ids.length} good-morning images are ticked, ${first.size}');
-    expect(first.ids.length, greaterThan(10));
+    expect(first.ids.length, greaterThan(5));
 
     // "No" in the phone's own box moves nothing.
     await walk.press(text.shelf(Shelf.goodMorning));

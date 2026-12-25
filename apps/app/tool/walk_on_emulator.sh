@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Walks the real app on a connected emulator, on the drawn test gallery: first
+# Walks the real app on a connected emulator, on a part of the drawn test gallery: first
 # the release build until it shows the good-morning shelf, then the whole path
 # in integration_test/walk_test.dart. Presses the buttons in the phone's own
 # questions. Deletes images, so never run it on a real phone.
@@ -76,7 +76,6 @@ press() {
 presser=
 finish() {
   local code=$?
-  [ -z "${measurer:-}" ] || kill "$measurer" || true
   [ -z "$presser" ] || kill "$presser" 2>/dev/null || true
   adb logcat -d >"$out/logcat.txt" || true
   if [ "$code" -ne 0 ]; then
@@ -88,14 +87,18 @@ trap finish EXIT
 adb logcat -G 16M
 adb logcat -c
 
+# About 150 images of every kind. All 826 take an emulator up to half an hour.
+gallery="$PWD/out/walk-gallery"
+python3 apps/app/tool/small_gallery.py testdata "$gallery"
+
 # Shortly after starting, the phone's storage still refuses new files.
 for try in $(seq 12); do
-  adb push testdata/gallery/. /sdcard/ >"$out/push.txt" 2>&1 && break
+  adb push "$gallery/." /sdcard/ >"$out/push.txt" 2>&1 && break
   [ "$try" -lt 12 ] || { echo "::error::The images could not be copied."; exit 1; }
   sleep 5
 done
 adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
-drawn="$(($(wc -l <testdata/labels.csv) - 1))"
+drawn="$(find "$gallery" -type f | wc -l)"
 listed=0
 for _ in $(seq 60); do
   listed="$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)"
@@ -125,10 +128,5 @@ adb uninstall "$app" >/dev/null
 
 press_buttons &
 presser=$!
-# MEASURE
-(while sleep 100; do echo "MEASURE $(date +%T)"; adb shell top -b -n1 -d3 -m 14 -o %CPU,CMDLINE | tail -14; adb shell "top -b -H -n1 -m 14 -p \$(pidof $app) -o %CPU,CMD" | tail -14; done) &
-measurer=$!
-store=real
-[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" != 30 ] || store=fake
-(cd apps/app && flutter test integration_test/walk_test.dart -d emulator-5554 --dart-define=ENGINE=real --dart-define=STORE=$store) || failed=1
+(cd apps/app && flutter test integration_test/walk_test.dart -d emulator-5554 --dart-define=ENGINE=real) || failed=1
 exit "$failed"
