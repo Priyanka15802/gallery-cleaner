@@ -54,6 +54,7 @@ class ReviewController extends ChangeNotifier {
   List<ReviewGroup> _groups = const <ReviewGroup>[];
   List<ReviewGroup> get groups => _groups;
   bool get isEmpty => _items.isEmpty;
+  int get itemCount => _items.length;
 
   bool _loading = true;
   bool get isLoading => _loading;
@@ -134,6 +135,11 @@ class ReviewController extends ChangeNotifier {
             !finding.guards.contains(Guard.keptByUser))
           finding,
   ];
+
+  /// The person has kept every one, so there is nothing left to decide.
+  bool get allKept => _groups.every(
+    (group) => group.items.every((f) => f.guards.contains(Guard.keptByUser)),
+  );
 
   /// The person wants these kept, so the app will not suggest them again. The
   /// contract has no way back from this.

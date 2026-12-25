@@ -1,5 +1,4 @@
-// Track C, task C13, finding 2 in docs/input/random_use.md. Fails on main of
-// 25 December 2026.
+// Track C, task C13, finding 2 in docs/input/random_use.md. Fixed in B28.
 
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';

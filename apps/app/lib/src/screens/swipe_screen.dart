@@ -177,23 +177,53 @@ class _SwipeScreenState extends State<SwipeScreen>
                   KitSpace.screen,
                   KitSpace.s,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: KitSpace.s,
-                  children: <Widget>[
-                    Expanded(child: _images(finding)),
-                    _About(finding, session: _session),
-                    _Choices(
-                      onBin: () => _choose(forBin: true),
-                      onKeep: () => _choose(forBin: false),
-                      onUndo: _session.canUndo ? _undo : null,
-                    ),
-                  ],
-                ),
+                child: _page(finding),
               ),
       ),
     );
   }
+
+  /// The image above the buttons, or beside them on a phone on its side,
+  /// where large text would leave the image no height.
+  Widget _page(Finding finding) => LayoutBuilder(
+    builder: (context, space) {
+      final sideways = space.maxWidth > space.maxHeight;
+      final choices = _Choices(
+        stacked: sideways || KitType.isLarge(context),
+        onBin: () => _choose(forBin: true),
+        onKeep: () => _choose(forBin: false),
+        onUndo: _session.canUndo ? _undo : null,
+      );
+      final image = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: KitSpace.s,
+        children: <Widget>[
+          Expanded(child: _images(finding)),
+          _About(finding, session: _session),
+        ],
+      );
+      if (!sideways) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: KitSpace.s,
+          children: <Widget>[
+            Expanded(child: image),
+            choices,
+          ],
+        );
+      }
+      return Row(
+        spacing: KitSpace.m,
+        children: <Widget>[
+          Expanded(flex: 3, child: image),
+          Expanded(
+            flex: 2,
+            child: Center(child: SingleChildScrollView(child: choices)),
+          ),
+        ],
+      );
+    },
+  );
 
   Widget _images(Finding finding) => LayoutBuilder(
     builder: (context, space) {
@@ -354,11 +384,14 @@ class _About extends StatelessWidget {
 /// The same choices without swiping, each on its own side.
 class _Choices extends StatelessWidget {
   const _Choices({
+    required this.stacked,
     required this.onBin,
     required this.onKeep,
     required this.onUndo,
   });
 
+  /// One below the other, where they are too long to stand side by side.
+  final bool stacked;
   final VoidCallback onBin;
   final VoidCallback onKeep;
   final VoidCallback? onUndo;
@@ -366,7 +399,6 @@ class _Choices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final large = KitType.isLarge(context);
     final bin = KitButton(
       label: text.swipeBin,
       icon: Icons.delete_outline_rounded,
@@ -383,7 +415,7 @@ class _Choices extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (large) ...<Widget>[
+        if (stacked) ...<Widget>[
           bin,
           const SizedBox(height: KitSpace.s),
           keep,
