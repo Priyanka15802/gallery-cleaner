@@ -1,17 +1,42 @@
 #!/usr/bin/env python3
 """Checks a Play bundle (.aab) before it goes to Google Play.
 
-Usage: check_bundle.py <file.aab> <app id> <version name> <version code>
-Fails if the bundle can use the internet, has another id or version, or lacks
-the symbols that make crash reports in Play Console readable.
+Usage: check_bundle.py <file.aab> <app id> <version name> <version code> <gallery>
+<gallery> says which photo permissions belong in it: none for the pretend
+gallery, images, or videos for images and videos.
+Fails if the bundle can use the internet, has another id or version, asks for
+other photo permissions, is made for an older Android than Google Play accepts,
+does not fit phones with 16 KB memory pages, or lacks the symbols that make
+crash reports in Play Console readable.
 """
 import re
+import struct
 import sys
 import zipfile
 
 SYMBOLS = "BUNDLE-METADATA/com.android.tools.build.debugsymbols/"
 MAPPING = "BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map"
 INTERNET = "android.permission.INTERNET"
+
+# developer.android.com/google/play/requirements/target-sdk: 36 since 31 August 2026.
+LOWEST_TARGET = 36
+
+# Each photo permission with its last Android version. None means no end.
+IMAGES = {
+    "android.permission.READ_MEDIA_IMAGES": None,
+    "android.permission.READ_MEDIA_VISUAL_USER_SELECTED": None,
+    "android.permission.READ_EXTERNAL_STORAGE": "32",
+}
+GALLERIES = {
+    "none": {},
+    "images": IMAGES,
+    "videos": {**IMAGES, "android.permission.READ_MEDIA_VIDEO": None},
+}
+ABOUT_PHOTOS = re.compile(r".*\.(READ_MEDIA_\w+|\w+_EXTERNAL_STORAGE|ACCESS_MEDIA_LOCATION|MANAGE_MEDIA)")
+
+# developer.android.com/guide/practices/page-sizes: only 64-bit phones have such pages.
+PAGE = 16 * 1024
+WIDE = ("arm64-v8a", "x86_64")
 
 
 def _varint(data, at):
@@ -68,8 +93,59 @@ def elements(node):
             yield from elements(child)
 
 
-def problems(path, app_id, version_name, version_code):
+def misfit(library):
+    """Says why a 64-bit library does not fit 16 KB pages, or gives None."""
+    if library[:6] != b"\x7fELF\x02\x01":
+        return "it is not a 64-bit library"
+    (table,) = struct.unpack_from("<Q", library, 32)
+    size, count = struct.unpack_from("<HH", library, 54)
+    loads, protected = [], []
+    for index in range(count):
+        kind, _, _, start, _, _, length, align = struct.unpack_from("<IIQQQQQQ", library, table + index * size)
+        if kind == 1:  # PT_LOAD
+            loads.append(start + length)
+            if align < PAGE:
+                return f"it is laid out for pages of {align} bytes"
+        elif kind == 0x6474E552:  # PT_GNU_RELRO
+            protected.append(start + length)
+    if not loads:
+        return "it has nothing to load"
+    if any(end % PAGE and end not in loads for end in protected):
+        return "its read-only part ends inside a page"
+    return None
+
+
+def page_problems(archive):
     found = []
+    for name in archive.namelist():
+        parts = name.split("/")
+        if name.endswith(".so") and "lib" in parts and parts[-2] in WIDE:
+            why = misfit(archive.read(name))
+            if why:
+                found.append(f"{name} does not fit 16 KB memory pages: {why}.")
+    return found
+
+
+def permission_problems(asked, wanted):
+    """asked has (name, last Android version or None) for each permission."""
+    found = []
+    about_photos = {(name, last) for name, last in asked if ABOUT_PHOTOS.fullmatch(name)}
+    for name, last in sorted(about_photos - set(wanted.items()), key=str):
+        found.append(f"The app asks for {name}{f' up to API {last}' if last else ''}, which does not belong here.")
+    for name, last in sorted(set(wanted.items()) - about_photos, key=str):
+        found.append(f"The app does not ask for {name}{f' up to API {last}' if last else ''}.")
+    return found
+
+
+def zip_alignment(config):
+    """BundleConfig.optimizations.uncompress_native_libraries.alignment: 2 is 16 KB."""
+    libraries = dict(_fields(dict(_fields(config)).get(2, b""))).get(2, b"")
+    return dict(_fields(libraries)).get(2, 0)
+
+
+def problems(path, app_id, version_name, version_code, gallery):
+    found = []
+    asked = set()
     with zipfile.ZipFile(path) as bundle:
         names = bundle.namelist()
         manifests = [n for n in names if re.fullmatch(r"[^/]+/manifest/AndroidManifest\.xml", n)]
@@ -77,7 +153,9 @@ def problems(path, app_id, version_name, version_code):
             return ["This is not an app bundle: it has no base manifest."]
         for manifest in manifests:
             parts = list(elements(bundle.read(manifest)))
-            permissions = sorted(a.get("name", "") for n, a in parts if n.startswith("uses-permission"))
+            here = [a for n, a in parts if n.startswith("uses-permission")]
+            permissions = sorted(a.get("name", "") for a in here)
+            asked |= {(a.get("name", ""), a.get("maxSdkVersion")) for a in here}
             print(manifest, "asks for:", *(permissions or ["nothing"]), sep="\n  ")
             if INTERNET in permissions:
                 found.append("The app asks for internet access.")
@@ -91,8 +169,15 @@ def problems(path, app_id, version_name, version_code):
                 ):
                     if root.get(key) != wanted:
                         found.append(f"{key} is {root.get(key)}, not {wanted}.")
+                target = next((a.get("targetSdkVersion", "") for n, a in parts if n == "uses-sdk"), "")
+                if not target.isdigit() or int(target) < LOWEST_TARGET:
+                    found.append(f"The target is API {target or 'unknown'}. Google Play asks for {LOWEST_TARGET} or later.")
                 if application.get("debuggable") == "true":
                     found.append("This is a debug build.")
+        found += permission_problems(asked, GALLERIES[gallery])
+        found += page_problems(bundle)
+        if zip_alignment(bundle.read("BundleConfig.pb")) < 2:
+            found.append("Google would pack the libraries for 4 KB memory pages, not 16 KB.")
         if MAPPING not in names:
             found.append("The Java and Kotlin symbol file (proguard.map) is missing.")
         for abi in sorted({n.split("/")[2] for n in names if n.startswith("base/lib/")}):
@@ -103,14 +188,15 @@ def problems(path, app_id, version_name, version_code):
 
 
 def main():
-    if len(sys.argv) != 5:
+    if len(sys.argv) != 6 or sys.argv[5] not in GALLERIES:
         sys.exit(__doc__)
     found = problems(*sys.argv[1:])
     for problem in found:
         print(f"::error::{problem}")
     if found:
         sys.exit(1)
-    print("Good: the bundle cannot use the internet, and its id, version and symbols are right.")
+    print("Good: the bundle cannot use the internet, and its id, version, target, photo permissions,")
+    print("memory pages and symbols are right.")
 
 
 if __name__ == "__main__":

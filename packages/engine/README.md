@@ -59,7 +59,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 
 `RealEngine` lists videos on their own, the largest first and never on a shelf. `videoFindings` decides. Nobody looks at what a video shows, so only an extra file with exactly the same bytes is ticked. Every other video is only shown.
 
-- Videos have their own permission from Android 13 on. Ask for it when the person opens their videos.
+- Videos have their own permission from Android 13 on, `READ_MEDIA_VIDEO`. An app that shows videos adds it to its own manifest, as `engine_lab` does. The engine leaves it out, because Google Play wants a reason for it. Ask for it when the person opens their videos.
 - `VideoScan` compares only files of equal size, and reads each of them whole. The answer is saved in `scan.db` and used until the file changes.
 - Images and videos share one set of ids on Android. So the bin, Keep and `thumbnail` take both, also in one question.
 - On iPhone these calls say that they are not built yet. That part needs A10.
