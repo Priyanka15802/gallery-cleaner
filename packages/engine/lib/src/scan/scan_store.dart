@@ -658,6 +658,29 @@ final class ScanStore {
     );
   }
 
+  /// Whether these first words, or the look of it, already make this image a
+  /// paper. More words never take that back, so reading can stop here.
+  Future<bool> isPaper(String id, String words, SafetyFacts safety) async {
+    final item = (await _items(_db, [id]))[id];
+    if (item == null) return false;
+    final facts = ImageFacts(item: item, text: words, safety: safety);
+    return _rules.decide(facts)?.guards.any(_papers.contains) ?? false;
+  }
+
+  /// Whether this image was read as a greeting and will be ticked for it.
+  Future<bool> isTickedGreeting(ImageReading reading) async {
+    final row = (await _rowsToDecide(_db, [reading.id])).firstOrNull;
+    if (row == null || reading.text == null) return false;
+    return _rules.isTickedGreeting(
+      _facts({
+        ...row,
+        'words': reading.text,
+        'safety': _safetyToJson(reading.safety),
+        if (reading.isFavourite) 'favourite': 1,
+      }, looksKept: false),
+    );
+  }
+
   static const String _waiting =
       'second_look = $_isWaiting AND tries < $_maxTries AND $_notInBin';
 
@@ -1145,7 +1168,7 @@ final class ScanStore {
   }
 
   static Future<Map<String, MediaItem>> _items(
-    Transaction txn,
+    DatabaseExecutor txn,
     List<String> ids,
   ) async => <String, MediaItem>{
     for (final row in await txn.query(

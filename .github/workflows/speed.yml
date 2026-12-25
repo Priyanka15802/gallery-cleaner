@@ -7,6 +7,12 @@ on:
       times:
         description: How often to load the 826 test images. 4 is about 3,300, 12 about 10,000
         default: "1"
+      before:
+        description: A branch or commit to measure first, on the same emulator
+        default: ""
+      shapes:
+        description: 1 gives every image a shape of its own, as in a real gallery
+        default: "0"
 
 concurrency:
   group: speed-${{ github.ref }}
@@ -21,6 +27,8 @@ jobs:
     timeout-minutes: 180
     env:
       TIMES: ${{ inputs.times || '1' }}
+      SHAPES: ${{ inputs.shapes || '0' }}
+      PYTHON: /tmp/pillow/bin/python
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
@@ -43,6 +51,18 @@ jobs:
           cd apps/engine_lab
           flutter build apk --release --target-platform android-x64
           bash ../../tool/check_no_internet.sh build/app/outputs/flutter-apk/app-release.apk
+          mv build/app/outputs/flutter-apk/app-release.apk /tmp/now.apk
+      - uses: actions/checkout@v7
+        if: inputs.before != ''
+        with:
+          ref: ${{ inputs.before }}
+          path: earlier
+      - name: Build the earlier app
+        if: inputs.before != ''
+        run: |
+          cd earlier/apps/engine_lab
+          flutter build apk --release --target-platform android-x64
+          mv build/app/outputs/flutter-apk/app-release.apk /tmp/before.apk
       - name: Let the emulator use the machine's own processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -56,7 +76,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          script: bash tool/speed_on_emulator.sh apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk "$TIMES"
+          script: bash tool/speed_on_emulator.sh /tmp/now.apk "$TIMES" ${{ inputs.before != '' && '/tmp/before.apk' || '' }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:

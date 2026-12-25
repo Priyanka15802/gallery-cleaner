@@ -84,8 +84,14 @@ class FakePhone extends PhoneApi {
   /// Those whose words were read.
   final List<int> read = <int>[];
 
+  /// The same, and which part of the image.
+  final List<(int, double, double)> parts = <(int, double, double)>[];
+
   /// Those that got a second look.
   final List<int> closer = <int>[];
+
+  /// Runs before a file is compared.
+  Future<void> Function(int id)? beforeHashing;
 
   /// Runs before an image is opened.
   Future<void> Function(int id)? beforeOpening;
@@ -171,6 +177,7 @@ class _Opener implements ImageSource {
   @override
   Future<String?> contentKey(String id) async {
     phone.hashed.add(int.parse(id));
+    await phone.beforeHashing?.call(int.parse(id));
     return phone.images[int.parse(id)]?.content ?? 'only $id';
   }
 
@@ -207,10 +214,19 @@ class _Opener implements ImageSource {
   Future<Uint8List?> thumbnail(String id, int size) async => null;
 
   @override
-  Future<String?> words(String id) async {
-    phone.read.add(int.parse(id));
-    return phone.images[int.parse(id)]?.words;
+  Future<String?> words(String id, {double top = 0, double bottom = 1}) async {
+    if (top == 0) phone.read.add(int.parse(id));
+    phone.parts.add((int.parse(id), top, bottom));
+    final words = phone.images[int.parse(id)]?.words;
+    return words == null ? null : part(words, '\n', top, bottom);
   }
+}
+
+/// The lines between [top] and [bottom], as if they stood evenly on the image.
+String part(String words, String separator, double top, double bottom) {
+  final lines = words.split(separator);
+  int at(double place) => (place * lines.length).round();
+  return lines.sublist(at(top), at(bottom)).join(separator);
 }
 
 /// Coloured squares, different for every [seed]. Smooth, like a drawn card.

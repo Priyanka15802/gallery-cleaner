@@ -123,6 +123,11 @@ void main() {
         '${keeping.elapsedMilliseconds} ms',
       );
       // ignore: avoid_print
+      print({
+        for (final MapEntry(:key, :value) in engine.scanTimes.entries)
+          key: value.count,
+      });
+      // ignore: avoid_print
       print(
         '${ticked.length} ticked, exact copies $exactFound of $exact, '
         'near copies $nearFound of $near, database ${size ~/ 1024} KB',
@@ -219,7 +224,8 @@ class _Files implements ImageSource {
   Future<CloserLook?> lookCloser(String id) async => const CloserLook();
 
   @override
-  Future<String?> words(String id) async => images[int.parse(id)]['text'];
+  Future<String?> words(String id, {double top = 0, double bottom = 1}) async =>
+      part(images[int.parse(id)]['text']!, ' | ', top, bottom);
 
   @override
   Future<Uint8List?> thumbnail(String id, int size) async => null;

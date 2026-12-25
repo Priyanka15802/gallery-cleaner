@@ -34,13 +34,7 @@ final class TextReader {
     double top = 0,
     double bottom = 1,
   }) async {
-    final lines = await _api.readText(
-      address,
-      _maxPixels,
-      reader,
-      top,
-      bottom,
-    );
+    final lines = await _api.readText(address, _maxPixels, reader, top, bottom);
     if (lines == null) return null;
     return ImageText(<TextLine>[
       for (final line in lines) line..text = withoutBengaliDigits(line.text),
