@@ -50,6 +50,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Keep also covers images that look like the kept one, now and later, even when the kept one has left the gallery. They get the same guard and move to Kept safe. Only an extra file with exactly the same bytes is still offered, as a copy, and never on Devotional or Take a look. `kept_looks` holds what is needed for this, a hash and 24 by 24 colours, until `wipeAppData()`. A mostly plain image has no such look, so only its equal files are recognised.
 - The words of bills, documents, tickets and medical papers are used once and not stored.
 - Reading words is by far the slowest part (`docs/BENCH.md`). It is left out when `SafetyFacts.isSafeWithoutWords`, and of files with equal bytes only one is opened.
+- A search that the person has started goes on without the app while the phone charges. `LaterSearchApi` tells the phone how the app's search stands, `LaterSearch` plans the rest of it there, and `finishSearch` in `closed_search.dart` does the work without a screen. Only one of the two has the database open: the app calls `takeTurn` before it opens it. `tool/closed_search_on_emulator.sh` tries all this on an emulator.
 - `scanTimes` says what the latest scan spent its time on. `ScanTimes` collects it.
 - An image that cannot be opened is tried in three scans and then left alone until a fresh one.
 - A photo from the camera folder is never opened. It is always kept safe.

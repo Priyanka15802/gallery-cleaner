@@ -20,6 +20,8 @@ final class HindiReader {
   #else
     static let shared = HindiReader(on: .all)
   #endif
+  /// For an app that is not on the screen.
+  static let onProcessor = HindiReader(on: .cpuOnly)
 
   private static let height = 48
   private static let width = 480

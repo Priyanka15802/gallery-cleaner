@@ -71,11 +71,21 @@ hard_cases() {
   goes_on "$before"
   close_hard
 
-  echo "== Full storage"
-  # The simulator uses the Mac's own disk, so the engine's folder moves to a small one.
-  local data folder small
+  echo "== Without the screen"
+  local data folder small db
   data="$(xcrun simctl get_app_container "$phone" "$id" data)"
   folder="$data/Library/Application Support/engine"
+  db="$folder/scan.db"
+  before="$(sqlite3 "$db" 'SELECT count(*) FROM images WHERE finished = 1')"
+  run closed 400
+  close_hard
+  local after
+  after="$(sqlite3 "$db" 'SELECT count(*) FROM images WHERE finished = 1')"
+  echo "It had read $before, and $after without the screen"
+  [ "$after" -gt "$before" ] || hard_fail "Nothing was read without the screen."
+
+  echo "== Full storage"
+  # The simulator uses the Mac's own disk, so the engine's folder moves to a small one.
   small="$(mktemp -d)"
   hdiutil create -size 40m -fs HFS+ -volname hard "$out/../hard.dmg" >/dev/null
   hdiutil attach -nobrowse -mountpoint "$small" "$out/../hard.dmg" >/dev/null

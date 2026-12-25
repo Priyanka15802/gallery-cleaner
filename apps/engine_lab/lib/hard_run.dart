@@ -4,7 +4,8 @@ import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Scans as soon as the app opens, and once more for each tap on the screen.
+/// Scans as soon as the app opens, and once more for each tap on the screen. A
+/// long press stops the scan.
 /// `tool/hard_cases_on_emulator.sh` makes life hard for it meanwhile, and
 /// follows the system log. `tool/iphone_hard_cases.sh` does so in the iPhone
 /// simulator, and follows a file.
@@ -83,6 +84,7 @@ class _HardRunPageState extends State<HardRunPage> {
     body: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _run,
+      onLongPress: _engine.cancelScan,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

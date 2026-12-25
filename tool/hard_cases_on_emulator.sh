@@ -95,7 +95,10 @@ adb root >/dev/null && sleep 3 && adb wait-for-device
 adb logcat -G 16M
 adb logcat -c
 last_run=""
-adb shell svc power stayon true
+# While the phone charges, a search goes on after the app was closed. That has a
+# script of its own, closed_search_on_emulator.sh.
+adb shell dumpsys battery unplug
+adb shell settings put system screen_off_timeout 2147483647
 owner="$(adb shell stat -c %u "$data" | tr -d '\r')"
 adb shell "mkdir -p $data/files; echo yes > $data/files/hard-run.txt; chown -R $owner:$owner $data/files; restorecon -R $data/files"
 allow

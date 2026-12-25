@@ -7,6 +7,8 @@ import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/messages.g.dart';
 import 'package:engine/src/real_engine.dart';
 import 'package:engine/src/reminders/real_reminders.dart';
+import 'package:engine/src/scan/closed_search.dart';
+import 'package:engine/src/scan/later_search_messages.g.dart';
 import 'package:engine/src/scan/staged_scan.dart';
 import 'package:engine/src/videos/phone_videos.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -60,6 +62,7 @@ class FakePhone extends PhoneApi {
   final FakeNotices notices = FakeNotices();
   late final FakeBin bin = FakeBin(images);
   late final FakeVideos videos = FakeVideos(this);
+  final FakeLater later = FakeLater();
   bool granted = true;
 
   /// Ids in the order in which they were opened and hashed.
@@ -72,7 +75,13 @@ class FakePhone extends PhoneApi {
   /// Runs before an image is opened.
   Future<void> Function(int id)? beforeOpening;
 
-  RealEngine engine() => RealEngine(
+  RealEngine engine() => _engine(later);
+
+  /// The one that the phone starts while the app is closed.
+  RealEngine closedEngine() => _engine(NothingLater());
+
+  RealEngine _engine(LaterSearchApi later) => RealEngine(
+    later: later,
     phone: this,
     images: _Opener(this),
     bin: AndroidBin(bin),
@@ -119,6 +128,24 @@ class FakePhone extends PhoneApi {
         ),
     ];
   }
+}
+
+/// What the app has told the phone about its search.
+class FakeLater extends LaterSearchApi {
+  final List<SearchState> states = <SearchState>[];
+  int turns = 0;
+
+  /// Runs before the app gets its turn.
+  Future<void> Function()? beforeTurn;
+
+  @override
+  Future<void> takeTurn() async {
+    turns++;
+    await beforeTurn?.call();
+  }
+
+  @override
+  Future<void> searchIs(SearchState state) async => states.add(state);
 }
 
 class _Opener implements ImageSource {

@@ -1,0 +1,235 @@
+#!/usr/bin/env bash
+# Lets a half-finished search of the drawn test gallery finish on a connected
+# emulator while engine_lab is closed and the phone charges, and makes sure that
+# nothing runs after "Stop". Uses the release build of engine_lab. It deletes the
+# app's data, so it refuses to run on a real phone. Needs an emulator image that
+# allows root.
+# Usage: closed_search_on_emulator.sh <engine_lab.apk>
+set -euo pipefail
+cd "$(dirname "$0")/.."
+apk="${1:?apk missing}"
+app=app.shuddhify.engine_lab
+job=21323 # JOB in LaterSearch.kt
+data="/data/user/0/$app"
+out="out/closed"
+log="$out/run.txt"
+mkdir -p "$out"
+[ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1 ] \
+  || [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] \
+  || { echo "::error::This is not an emulator."; exit 1; }
+
+fail() {
+  echo "::error::$1"
+  adb logcat -d >"$out/logcat.txt" || true
+  adb exec-out screencap -p >"$out/screen.png" || true
+  adb shell dumpsys jobscheduler >"$out/jobs.txt" || true
+  adb shell dumpsys battery || true
+  grep -aE "HARD_RUN|FATAL|F DEBUG|AndroidRuntime|ANR in| E flutter|FinishSearch" "$out/logcat.txt" | tail -60 | cut -c1-300 || true
+  grep -a -A25 "FinishSearchService" "$out/jobs.txt" | head -80 || true
+  exit 1
+}
+
+# wait_for <what> <seconds> <command...>
+wait_for() {
+  local what="$1" end=$((SECONDS + $2))
+  shift 2
+  until "$@"; do
+    [ "$SECONDS" -lt "$end" ] || fail "Waited in vain: $what."
+    sleep 2
+  done
+}
+
+# What the app has said since it was last opened.
+said() {
+  adb logcat -d -s flutter 2>/dev/null | tr -d '\r' | sed -n 's/.*HARD_RUN //p' \
+    | awk '/^start / { text = "" } { text = text $0 "\n" } END { printf "%s", text }' >"$log" || true
+}
+is_new_run() { said && grep -qE '^start ' "$log" && [ "$(head -1 "$log")" != "$last_run" ]; }
+has_said() { said && grep -aqE "$1" "$log"; }
+is_closed() { [ -z "$(adb shell pidof "$app" | tr -d '\r' || true)" ]; }
+db() { adb shell "sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'; }
+# How many images are read. Empty while the app is just writing.
+count() { db 'SELECT count(*) FROM images WHERE finished = 1' || true; }
+has_read() { [ "$(count)" -ge "$1" ] 2>/dev/null; }
+is_planned() { adb shell dumpsys jobscheduler "$app" | grep -q "JOB #u.*FinishSearchService"; }
+is_not_planned() { ! is_planned; }
+charge() { adb shell "dumpsys battery set level 95; dumpsys battery set status 2; dumpsys battery set ac 1"; }
+unplug() { adb shell dumpsys battery unplug; }
+# Has Android start the job now, as if its time had come.
+run_job() { adb shell cmd jobscheduler run -f "$app" "$job" || true; }
+
+open_app() {
+  adb shell am start -W -n "$app/.MainActivity" >/dev/null
+  wait_for "the app to open" 60 is_new_run
+  last_run="$(head -1 "$log")"
+}
+close_app() {
+  adb shell input keyevent KEYCODE_HOME
+  sleep 3
+  adb shell am kill "$app"
+  wait_for "the app to close" 60 is_closed
+}
+allow() {
+  adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES 2>/dev/null \
+    || adb shell pm grant "$app" android.permission.READ_EXTERNAL_STORAGE
+}
+forbid() {
+  adb shell pm revoke "$app" android.permission.READ_MEDIA_IMAGES 2>/dev/null \
+    || adb shell pm revoke "$app" android.permission.READ_EXTERNAL_STORAGE
+}
+no_screen() {
+  if adb shell dumpsys activity activities | grep -iE "ResumedActivity.*$app"; then
+    fail "A screen of the app is open."
+  fi
+}
+# As if newly installed.
+prepare() {
+  local owner
+  adb shell pm clear "$app" >/dev/null
+  owner="$(adb shell stat -c %u "$data" | tr -d '\r')"
+  adb shell "mkdir -p $data/files; echo yes > $data/files/hard-run.txt; chown -R $owner:$owner $data/files; restorecon -R $data/files"
+  allow
+}
+# Nothing may happen for a minute, although the phone charges.
+stays_closed() {
+  local before end=$((SECONDS + 60))
+  before="$(count)"
+  while [ "$SECONDS" -lt "$end" ]; do
+    is_closed || fail "The app runs $1."
+    sleep 3
+  done
+  [ "$(count)" = "$before" ] || fail "Images were read $1."
+}
+no_crash() {
+  adb logcat -d >"$out/logcat-$1.txt"
+  if grep -aE "FATAL EXCEPTION|Fatal signal|ANR in" -A3 "$out/logcat-$1.txt" | grep -aq "$app"; then
+    fail "The app crashed: $1."
+  fi
+  if grep -aqE "HARD_RUN error|while finishing a search|while scanning the gallery" "$out/logcat-$1.txt"; then
+    fail "The engine threw an error: $1."
+  fi
+}
+
+adb install -r "$apk" >/dev/null
+adb root >/dev/null && sleep 3 && adb wait-for-device
+adb logcat -G 16M
+adb logcat -c
+last_run=""
+adb shell settings put system screen_off_timeout 2147483647
+unplug
+prepare
+total="$(($(wc -l <testdata/labels.csv) - 1))"
+copy() { adb push testdata/gallery/. /sdcard/ >"$out/push.txt" 2>&1; }
+listed() { [ "$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)" -ge "$total" ]; }
+wait_for "copying the images" 120 copy
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+wait_for "the phone to list them" 180 listed
+
+echo "== Before the first search"
+is_not_planned || fail "A search is planned before the person has started one."
+
+echo "== Closed halfway, not charging"
+open_app
+wait_for "the first images" 300 has_read 60
+is_planned || fail "The rest of the search is not planned."
+close_app
+stays_closed "without a charger"
+half="$(count)"
+echo "$half of $total are read"
+[ "$half" -lt $((total - 200)) ] || fail "Too little is left to try the rest."
+
+echo "== Charging, and the app stays closed"
+charge
+start=$SECONDS
+until has_read $((half + 10)); do
+  if [ $((SECONDS - start)) -ge 180 ]; then
+    echo "::warning::Android did not start the job by itself within 3 minutes, so the script asks for it."
+    run_job
+    wait_for "the search to go on" 120 has_read $((half + 10))
+  fi
+  sleep 3
+done
+echo "It goes on after $((SECONDS - start)) s"
+no_screen
+
+echo "== Android stops the job"
+adb shell cmd jobscheduler timeout "$app" "$job"
+sleep 8
+before="$(count)"
+sleep 10
+[ "$(count)" = "$before" ] || fail "It goes on after Android stopped it."
+is_planned || fail "Android's stop has ended the search for good."
+run_job
+wait_for "the search to go on" 120 has_read $((before + 10))
+
+echo "== The person opens the app meanwhile"
+open_app
+wait_for "the app's own search" 60 has_said '^(copies|reading) '
+first="$(grep -aE '^(copies|reading) ' "$log" | head -1 | cut -d' ' -f2)"
+echo "The app goes on from $first"
+[ "$first" -ge "$before" ] || fail "It started again from the beginning."
+no_crash opened
+
+echo "== The person opens another app"
+adb shell input keyevent KEYCODE_HOME
+now="$(grep -aE '^reading ' "$log" | tail -1 | cut -d' ' -f2)"
+wait_for "the app's own search to go on" 120 has_read $((${now:-$first} + 40))
+unplug
+sleep 5
+adb shell am kill "$app"
+wait_for "the app to close" 60 is_closed
+before="$(count)"
+
+echo "== To the end, from $before"
+charge
+sleep 2
+is_planned || fail "The rest of the search is not planned any more."
+run_job
+start=$SECONDS
+finished() { [ "$(db 'SELECT count(*) FROM images WHERE finished = 0')" = 0 ] && is_not_planned; }
+while ! finished; do
+  [ $((SECONDS - start)) -lt 1800 ] || fail "The search did not end: $(count) of $total."
+  sleep 10
+done
+echo "All $(count) of $total are read, after $((SECONDS - start)) s"
+[ "$(count)" = "$total" ] || fail "Not every image was read."
+[ "$(db 'SELECT count(*) FROM bin')" = 0 ] || fail "Something was moved."
+if adb shell dumpsys notification --noredact | grep "NotificationRecord.*pkg=$app"; then fail "It told the person something."; fi
+no_screen
+ticked="$(db 'SELECT count(*) FROM images WHERE ticked = 1')"
+unplug
+adb shell am force-stop "$app"
+open_app
+wait_for "the app's own search" 300 has_said '^ended done'
+tail -2 "$log"
+[ "$(db 'SELECT count(*) FROM images WHERE ticked = 1')" = "$ticked" ] || fail "The app picks other images."
+no_crash finished
+
+echo "== After Stop"
+prepare
+charge
+open_app
+wait_for "the first images" 300 has_read 24
+adb shell input swipe 300 600 300 600 1500
+wait_for "the search to stop" 60 has_said '^ended cancelled'
+is_not_planned || fail "The search is still planned after Stop."
+close_app
+stays_closed "after Stop"
+
+echo "== Without permission"
+prepare
+open_app
+wait_for "the first images" 300 has_read 24
+unplug
+sleep 3
+close_app
+forbid
+before="$(count)"
+is_planned || fail "The rest of the search is not planned."
+charge
+sleep 2
+run_job
+wait_for "the job to end for good" 120 is_not_planned
+[ "$(count)" = "$before" ] || fail "It read images without permission."
+no_crash end
+echo "Good: the search was finished with the app closed, and nothing ran after Stop."

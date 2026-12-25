@@ -13,6 +13,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../rules/read_rule_book.dart';
 import 'fake_iphone.dart';
+import '../scan/fake_phone.dart';
 
 void main() {
   sqfliteFfiInit();
@@ -23,6 +24,7 @@ void main() {
   RealEngine engineOn(FakePhotos photos, {FakeIphone? on}) {
     final phone = on ?? FakeIphone(folder: folder.path);
     return RealEngine(
+      later: FakeLater(),
       phone: phone,
       gallery: IphoneGallery(phone, photos),
       images: IphoneImages(photos),
