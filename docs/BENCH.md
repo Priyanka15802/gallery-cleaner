@@ -23,14 +23,16 @@ The numbers that count come from a real phone. **None has been measured yet.** E
 
 GitHub's machine, 4 processors, Android 15, release build, 826 drawn images. The `speed` workflow repeats it. GitHub's machines differ, so compare only numbers from one run.
 
-| 25 December 2026, no animation | EMULATOR |
-| --- | --- |
-| First shelf | 8.4 s |
-| 611 WhatsApp images read | 6 min 12 s |
-| Whole scan, 826 images | 7 min 52 s |
-| Most memory | 215 MB |
-| Images opened | 679 of the 749 that are not from the camera; the other 70 equal one of them |
-| Reading words, 40 newest images | 437 ms each with one reader, 450 with two, 440 with three |
+| 25 December 2026, no animation | EMULATOR, 826 images | EMULATOR, 9,912 images |
+| --- | --- | --- |
+| First shelf | 8.4 s | 10.0 s |
+| WhatsApp images read | 611 in 6 min 12 s | 3,000 in 26 min 14 s |
+| Whole scan | 7 min 52 s | 87 min 40 s, no crash |
+| Most memory during the scan | 215 MB | 244 MB |
+| Images opened | 679 of 749 | 8,148 of 8,988 |
+| Reading words, 40 newest images, with 1, 2 and 3 readers | 437, 450, 440 ms each | 464, 474, 467 ms each |
+
+Photos from the camera are never opened, and the other unopened images equal one that was. The large gallery is the drawn one twelve times, with a few bytes added to each copy. Its memory stayed level from beginning to end. Android's own count, once a minute, was between 183 and 222 MB, and 281 MB only at the very end, when the comparison of readers had probably begun.
 
 This is far from 3,000 images in 5 minutes, which is 100 ms each. Whether a phone comes near that is not known. If it does not, reading words is the reason, and the ways left are to read less of an image, to accept a longer scan that begins with the newest images as it does now, or to change the target.
 
@@ -47,4 +49,4 @@ What changed because of it:
 - Of several files with equal bytes, only one is opened.
 - The first image is saved and shown at once, and then at least every two seconds. Before, eight had to be ready.
 - A slow image no longer holds up the others.
-- Files of equal size are compared four at a time instead of one by one, because the first shelf waits for them. This came after the run above.
+- Files of equal size are compared four at a time instead of one by one, because the first shelf waits for them. This came after both runs above.
