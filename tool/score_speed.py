@@ -17,13 +17,21 @@ def main():
     with LABELS.open(encoding="utf-8", newline="") as file:
         labels = {row["path"]: row for row in csv.DictReader(file)}
     ticked, wrong, guarded, safe = 0, [], 0, 0
+    rows, staying = [], set()
     for line in pathlib.Path(sys.argv[1]).read_text("utf-8").splitlines():
         path, shelf, tick = line.rsplit("|", 2)
         label = labels.get(path) or labels[re.sub(r"-\d+(\.\w+)$", r"\1", path)]
+        rows.append((path, shelf, tick, label))
+        if tick != "1" and label["copy_group"]:
+            staying.add(label["copy_group"])
+    for path, shelf, tick, label in rows:
         ticked += tick == "1"
         # The one that stays, when its changed copy was not recognised. It is then a
         # greeting like any other.
         is_alone = label["copy_kind"] == "original" and shelf == label["shelf"]
+        # All images are equally old on an emulator, so another one of equal files
+        # may be the one that stays.
+        is_alone |= label["copy_kind"] == "original" and shelf == "copies" and label["copy_group"] in staying
         if tick == "1" and label["may_tick"] != "yes" and not is_alone:
             wrong.append(f"{path} ({label['kind']}, {label['copy_kind'] or 'no copy'}, {shelf})")
         if label["guards"]:

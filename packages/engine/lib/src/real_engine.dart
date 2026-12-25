@@ -469,25 +469,9 @@ final class _PhoneImages implements ImageSource {
 
   @override
   Future<String?> words(String id, {double top = 0, double bottom = 1}) async {
-    // A reader that nobody uses, so that two images are read side by side.
-    var reader = 0;
-    while (!_busyReaders.add(reader)) {
-      reader++;
-    }
-    try {
-      final found = await _text.read(
-        _address(id),
-        reader: reader,
-        top: top,
-        bottom: bottom,
-      );
-      return found?.text;
-    } finally {
-      _busyReaders.remove(reader);
-    }
+    final found = await _text.read(_address(id), top: top, bottom: bottom);
+    return found?.text;
   }
-
-  final Set<int> _busyReaders = <int>{};
 
   @override
   Future<CloserLook?> lookCloser(String id) => _safety.lookCloser(_address(id));
