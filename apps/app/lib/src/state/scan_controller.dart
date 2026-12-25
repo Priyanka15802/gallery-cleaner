@@ -3,14 +3,31 @@ import 'dart:async';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
+import '../words.dart';
+import 'phone_notes.dart';
+
 /// Runs the scan and keeps the shelves up to date while it works.
 class ScanController extends ChangeNotifier {
-  ScanController(this._engine);
+  ScanController(this._engine, this._notes);
 
   /// Often enough to see shelves grow, seldom enough to stay smooth.
   static const Duration refreshEvery = Duration(milliseconds: 300);
 
+  /// Enough picked images for a first clean that is worth it.
+  static const int firstWinFrom = 50;
+
+  /// Enough when more take too long: after [firstWinWait], and for exact
+  /// copies as soon as they are known.
+  static const int firstWinLeast = 10;
+  static const Duration firstWinWait = Duration(minutes: 1);
+
+  /// New pictures slide in at most every so many refreshes, to stay calm.
+  static const int _picturesEvery = 5;
+
+  static const String _cleaned = 'first_clean_done';
+
   final EngineApi _engine;
+  final PhoneNotes _notes;
   StreamSubscription<ScanProgress>? _running;
   Completer<void>? _ended;
   Timer? _untilRefresh;
@@ -43,12 +60,150 @@ class ScanController extends ChangeNotifier {
   int get pickedCount => _shelves.fold(0, (sum, s) => sum + s.tickedCount);
   int get pickedBytes => _shelves.fold(0, (sum, s) => sum + s.tickedBytes);
 
+  /// Null until the phone's note has been read.
+  bool? _hasCleaned;
+  Shelf? _first;
+  Timer? _untilLess;
+  bool _lessIsEnough = false;
+
+  /// The person has never moved an image to the bin, so the first clean is
+  /// what matters now.
+  bool get beforeFirstClean => _hasCleaned == false;
+
+  /// A free shelf that is ready for the first clean. It stays the same one
+  /// once it was offered, also after the scan.
+  ShelfSummary? get firstWin {
+    for (final s in _shelves) {
+      if (s.shelf == _first) return s;
+    }
+    return null;
+  }
+
+  Future<void> firstCleanDone() async {
+    _hasCleaned = true;
+    _first = null;
+    _notify();
+    try {
+      await _notes.write(_cleaned, 'yes');
+    } on Exception {
+      // Then it is offered once more after the next start.
+    }
+  }
+
+  Future<void> _readCleaned() async {
+    var cleaned = false;
+    try {
+      cleaned = await _notes.read(_cleaned) != null;
+    } on Exception {
+      // As if it was never written.
+    }
+    _hasCleaned ??= cleaned;
+    _chooseFirst();
+    _notify();
+  }
+
+  void _chooseFirst() {
+    if (!beforeFirstClean) {
+      _first = null;
+      return;
+    }
+    if ((firstWin?.tickedCount ?? 0) >= firstWinLeast) return;
+    _first = null;
+    if (!isRunning) return;
+    // Only what can be cleared for free, or it would end at the Pro screen.
+    final free = _shelves.where((s) => !proShelves.contains(s.shelf));
+    ShelfSummary? fullest;
+    for (final s in free) {
+      if (s.shelf == Shelf.copies &&
+          _progress?.stage == ScanStage.reading &&
+          s.tickedCount >= firstWinLeast) {
+        _first = s.shelf;
+        return;
+      }
+      if (s.tickedCount > (fullest?.tickedCount ?? 0)) fullest = s;
+    }
+    final enough = _lessIsEnough ? firstWinLeast : firstWinFrom;
+    if (fullest != null && fullest.tickedCount >= enough) {
+      _first = fullest.shelf;
+    }
+  }
+
+  final Map<Shelf, _Pictures> _pictures = <Shelf, _Pictures>{};
+  int _sincePictures = 0;
+  bool _findingPictures = false;
+
+  /// Up to four images of a shelf, while the scan runs the latest finds first.
+  List<String> pictures(ShelfSummary shelf) =>
+      (isRunning ? _pictures[shelf.shelf]?.ids : null) ?? shelf.coverIds;
+
+  /// Puts new finds in front. The engine names only the most recent images of
+  /// a shelf. It looks from new to old, so the latest find is often the oldest
+  /// one, at the end of the shelf.
+  Future<void> _renewPictures() async {
+    if (!isRunning) {
+      _pictures.clear();
+      return;
+    }
+    if (_findingPictures) return;
+    _findingPictures = true;
+    final due = ++_sincePictures >= _picturesEvery;
+    if (due) _sincePictures = 0;
+    var changed = false;
+    try {
+      for (final s in _shelves) {
+        final old = _pictures[s.shelf];
+        if (old == null || s.count < old.count) {
+          _pictures[s.shelf] = _Pictures(s.count, s.coverIds, s.coverIds);
+          changed = true;
+          continue;
+        }
+        final full = old.ids.length >= 4;
+        if (s.count == old.count || full && !due) continue;
+        var found = s.coverIds.where((id) => !old.covers.contains(id)).toList();
+        if (found.isEmpty) {
+          final last = await _engine.findings(
+            s.shelf,
+            offset: s.count - 1,
+            limit: 1,
+          );
+          found = <String>[for (final f in last) f.item.id];
+          // Started afresh in the meantime.
+          if (_disposed || _pictures[s.shelf] != old) return;
+        }
+        _pictures[s.shelf] = _Pictures(
+          s.count,
+          s.coverIds,
+          <String>{...found, ...old.ids}.take(4).toList(),
+        );
+        changed = true;
+      }
+    } on Exception {
+      // The pictures stay as they are.
+    } finally {
+      _findingPictures = false;
+      if (changed) _notify();
+    }
+  }
+
+  /// The person was on another screen, where images may have been moved or
+  /// brought back.
+  Future<void> comeBack() {
+    _pictures.clear();
+    return refresh();
+  }
+
   /// Starts, or continues a scan that was stopped.
   void start() {
     if (isRunning) return;
     _again = false;
     _isStopping = false;
     _ended = Completer<void>();
+    _untilLess = Timer(firstWinWait, () {
+      _lessIsEnough = true;
+      _chooseFirst();
+      _notify();
+    });
+    if (_hasCleaned == null) unawaited(_readCleaned());
     _running = _engine.scan().listen(
       _onProgress,
       onError: (Object _) => _onProgress(
@@ -93,6 +248,10 @@ class ScanController extends ChangeNotifier {
     // Answers from before the erasing no longer count.
     _shown = ++_refreshes;
     _progress = null;
+    _hasCleaned = null;
+    _first = null;
+    _lessIsEnough = false;
+    _pictures.clear();
     _shelves = const <ShelfSummary>[];
     _notify();
   }
@@ -105,7 +264,9 @@ class ScanController extends ChangeNotifier {
     if (_disposed || number < _shown) return;
     _shown = number;
     _shelves = _inOrder(found);
+    _chooseFirst();
     _notify();
+    unawaited(_renewPictures());
   }
 
   List<ShelfSummary> _inOrder(List<ShelfSummary> found) {
@@ -140,6 +301,7 @@ class ScanController extends ChangeNotifier {
 
   void _onDone() {
     _running = null;
+    _untilLess?.cancel();
     _isStopping = false;
     _ended?.complete();
     _untilRefresh?.cancel();
@@ -162,8 +324,20 @@ class ScanController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _untilRefresh?.cancel();
+    _untilLess?.cancel();
     if (isRunning) unawaited(_engine.cancelScan());
     unawaited(_running?.cancel());
     super.dispose();
   }
+}
+
+/// What a shelf shows while the scan runs.
+@immutable
+class _Pictures {
+  const _Pictures(this.count, this.covers, this.ids);
+
+  /// The shelf's count and covers when these pictures were chosen.
+  final int count;
+  final List<String> covers;
+  final List<String> ids;
 }

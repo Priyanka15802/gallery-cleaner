@@ -1,0 +1,155 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:contracts/contracts.dart';
+import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+import '../../l10n/app_text.dart';
+import '../words.dart';
+import 'thumbnail.dart';
+
+/// The top of Your forwards until the first clean: first where finds show up,
+/// then the first images that can be cleared, with one button to them.
+///
+/// It is as tall while it waits as when it is ready, so that no shelf moves
+/// away under a finger.
+class FirstWin extends StatefulWidget {
+  const FirstWin({
+    required this.ready,
+    required this.pictures,
+    required this.onOpen,
+    super.key,
+  });
+
+  /// The shelf to begin with. Null while there is none yet.
+  final ShelfSummary? ready;
+
+  /// Ids of images found so far.
+  final List<String> pictures;
+  final ValueChanged<Shelf> onOpen;
+
+  @override
+  State<FirstWin> createState() => _FirstWinState();
+}
+
+class _FirstWinState extends State<FirstWin> {
+  static const double _between = KitSpace.xs;
+
+  @override
+  void didUpdateWidget(FirstWin old) {
+    super.didUpdateWidget(old);
+    final ready = widget.ready;
+    if (ready == null || old.ready != null) return;
+    // Once. A live region would speak again each time the number grows.
+    final text = AppText.of(context);
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        text.firstReady(text.number(ready.tickedCount)),
+        Directionality.of(context),
+      ),
+    );
+  }
+
+  /// The height of a title with a line below it.
+  double _height(
+    BuildContext context,
+    double width,
+    String title,
+    String line,
+  ) {
+    double of(String words, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: words,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout(maxWidth: width);
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    return of(title, KitType.heading) + _between + of(line, KitType.body);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final colors = KitColors.of(context);
+    final ready = widget.ready;
+
+    String line(Shelf shelf, int bytes) =>
+        '${text.shelf(shelf)}, ${text.size(bytes)}';
+    Widget words(String title, String line) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: _between,
+      children: <Widget>[
+        Text(
+          title,
+          style: KitType.heading.copyWith(color: colors.onPrimarySoft),
+        ),
+        Text(line, style: KitType.body.copyWith(color: colors.onPrimarySoft)),
+      ],
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(KitSpace.m),
+      decoration: BoxDecoration(
+        color: colors.primarySoft,
+        borderRadius: KitShape.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: KitSpace.m,
+        children: <Widget>[
+          LayoutBuilder(
+            builder: (context, space) {
+              final width = space.maxWidth;
+              // Room for whatever may stand here before the first clean.
+              final room = <double>[
+                _height(context, width, text.scanLooking, text.firstWaiting),
+                for (final shelf in const <Shelf>[
+                  Shelf.goodMorning,
+                  Shelf.copies,
+                ])
+                  _height(
+                    context,
+                    width,
+                    text.firstReady(text.number(8888)),
+                    line(shelf, 888000000),
+                  ),
+              ].reduce(math.max);
+              return ConstrainedBox(
+                constraints: BoxConstraints(minHeight: room),
+                child: ready == null
+                    ? words(text.scanLooking, text.firstWaiting)
+                    : KitCountUp(
+                        ready.tickedCount,
+                        builder: (context, count) => words(
+                          text.firstReady(text.number(count)),
+                          line(ready.shelf, ready.tickedBytes),
+                        ),
+                      ),
+              );
+            },
+          ),
+          KitPictureRow(<Widget>[
+            for (final id in widget.pictures)
+              Thumbnail(id, key: ValueKey<String>(id)),
+          ], showPlaces: true),
+          // There from the start, for the same reason.
+          KitButton(
+            label: text.firstSee,
+            onPressed: ready == null ? null : () => widget.onOpen(ready.shelf),
+          ),
+        ],
+      ),
+    );
+  }
+}

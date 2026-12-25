@@ -46,8 +46,8 @@ class GalleryApp extends StatefulWidget {
 }
 
 class _GalleryAppState extends State<GalleryApp> {
-  late final ScanController _scan = ScanController(widget.engine);
   late final PhoneNotes _notes = widget.notes ?? MemoryNotes();
+  late final ScanController _scan = ScanController(widget.engine, _notes);
   late final BinLog _binLog = BinLog(_notes);
   late final AppSettings _settings = AppSettings(
     _notes,

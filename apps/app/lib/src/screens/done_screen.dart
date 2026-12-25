@@ -84,6 +84,8 @@ class _DoneScreenState extends State<DoneScreen> {
                 ),
               ),
             if (_showPro) const _ProCard(),
+            // Last, so that nothing moves when the search ends.
+            const _GoesOn(),
           ],
         ),
         lastAction: KitButton(
@@ -92,6 +94,28 @@ class _DoneScreenState extends State<DoneScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
+    );
+  }
+}
+
+/// The search that still runs behind this screen.
+class _GoesOn extends StatelessWidget {
+  const _GoesOn();
+
+  @override
+  Widget build(BuildContext context) {
+    final scan = AppScope.of(context).scan;
+    final text = AppText.of(context);
+    return ListenableBuilder(
+      listenable: scan,
+      builder: (context, _) => scan.isRunning && !scan.isStopping
+          ? Text(
+              text.doneGoesOn,
+              style: KitType.body.copyWith(
+                color: KitColors.of(context).textMuted,
+              ),
+            )
+          : const SizedBox.shrink(),
     );
   }
 }

@@ -9,6 +9,7 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../state/scan_controller.dart';
+import '../widgets/first_win.dart';
 import '../widgets/screen_on.dart';
 import '../widgets/thumbnail.dart';
 import '../words.dart';
@@ -76,7 +77,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     await Navigator.of(context).pushNamed(route, arguments: arguments);
     if (!mounted) return;
     // Items may have been moved or brought back in the meantime.
-    unawaited(_scan.refresh());
+    unawaited(_scan.comeBack());
     unawaited(_checkAccess());
   }
 
@@ -175,7 +176,12 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _Header(_scan, onlySome: onlySome, onContinue: _continue),
+                  _Header(
+                    _scan,
+                    onlySome: onlySome,
+                    onContinue: _continue,
+                    onOpen: (shelf) => _open(Routes.review, shelf),
+                  ),
                   if (onlySome)
                     _OnlySomeNote(onAllowAll: _engine.openSystemSettings),
                 ],
@@ -233,29 +239,44 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     AppText text,
     ShelfSummary shelf, {
     required bool hasPro,
-  }) => ShelfTile(
-    title: text.shelf(shelf.shelf),
-    detail: text.scanFound(
-      shelf.count,
-      text.number(shelf.count),
-      text.size(shelf.bytes),
+  }) => KitCountUp(
+    shelf.count,
+    builder: (context, count) => ShelfTile(
+      title: text.shelf(shelf.shelf),
+      detail: text.scanFound(count, text.number(count), text.size(shelf.bytes)),
+      note: text.shelfNote(shelf.shelf),
+      mark: !hasPro && proShelves.contains(shelf.shelf) ? text.proBadge : null,
+      pictures: <Widget>[
+        for (final id in _pictures(context, _scan, shelf))
+          Thumbnail(id, key: ValueKey<String>(id)),
+      ],
+      onTap: () => _open(Routes.review, shelf.shelf),
     ),
-    note: text.shelfNote(shelf.shelf),
-    mark: !hasPro && proShelves.contains(shelf.shelf) ? text.proBadge : null,
-    pictures: <Widget>[
-      for (final id in shelf.coverIds) Thumbnail(id, key: ValueKey<String>(id)),
-    ],
-    onTap: () => _open(Routes.review, shelf.shelf),
   );
 }
 
-/// What the scan is doing, and at the end what it found.
+/// New finds first, or always the same for people who want less movement.
+List<String> _pictures(
+  BuildContext context,
+  ScanController scan,
+  ShelfSummary shelf,
+) => MediaQuery.disableAnimationsOf(context)
+    ? shelf.coverIds
+    : scan.pictures(shelf);
+
+/// The first images to clear, what the scan is doing, and at the end what it found.
 class _Header extends StatelessWidget {
-  const _Header(this.scan, {required this.onlySome, required this.onContinue});
+  const _Header(
+    this.scan, {
+    required this.onlySome,
+    required this.onContinue,
+    required this.onOpen,
+  });
 
   final ScanController scan;
   final bool onlySome;
   final VoidCallback onContinue;
+  final ValueChanged<Shelf> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -265,29 +286,46 @@ class _Header extends StatelessWidget {
     final done = progress?.done ?? 0;
     final stage = progress?.stage;
     final failed = stage == ScanStage.failed;
+    final running = scan.isRunning || progress == null;
+    final first = scan.firstWin;
+    // Until one is ready, the finds of a shelf that may become it.
+    final shown =
+        first ??
+        scan.shelves
+            .where((s) => s.tickedCount > 0 && !proShelves.contains(s.shelf))
+            .firstOrNull;
     final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: KitSpace.m,
       children: <Widget>[
-        if (scan.pickedCount > 0) _Picked(scan),
-        if (scan.isRunning || progress == null) ...<Widget>[
-          KitProgress(
+        if (first != null || running && scan.beforeFirstClean)
+          FirstWin(
+            ready: first,
+            pictures: shown == null
+                ? const <String>[]
+                : _pictures(context, scan, shown),
+            onOpen: onOpen,
+          ),
+        if (!running && scan.pickedCount > 0)
+          _Picked(scan, large: first == null),
+        if (running) ...<Widget>[
+          KitProgress.quiet(
             label: total == 0
-                ? text.scanLooking
-                : '${text.scanLooking}\n'
+                ? text.scanStill
+                : '${text.scanStill} '
                       '${text.scanProgress(text.number(done), text.number(total))}',
             value: total == 0 ? null : done / total,
           ),
-          // There from the start, so that Stop does not move when the first
-          // shelf arrives.
-          Text(text.scanOrder, style: muted),
-          Text(text.scanOpenNow, style: muted),
-          KitButton(
-            label: text.scanStop,
-            kind: KitButtonKind.secondary,
-            busy: scan.isStopping,
-            onPressed: scan.stop,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: KitButton(
+              label: text.scanStop,
+              kind: KitButtonKind.quiet,
+              wide: false,
+              busy: scan.isStopping,
+              onPressed: scan.stop,
+            ),
           ),
         ] else if (failed && scan.shelves.isEmpty)
           CalmNote(
@@ -343,14 +381,21 @@ class _Header extends StatelessWidget {
 
 /// How many images and how much space, as measured on this phone.
 class _Picked extends StatelessWidget {
-  const _Picked(this.scan);
+  const _Picked(this.scan, {required this.large});
 
   final ScanController scan;
+
+  /// Not beside the first images to clear, which matter more.
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final count = scan.pickedCount;
+    final picked = text.scanPicked(count, text.size(scan.pickedBytes));
+    if (!large) {
+      return Text('${text.number(count)} $picked', style: KitType.label);
+    }
     return MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,10 +406,7 @@ class _Picked extends StatelessWidget {
               color: KitColors.of(context).primary,
             ),
           ),
-          Text(
-            text.scanPicked(count, text.size(scan.pickedBytes)),
-            style: KitType.label,
-          ),
+          Text(picked, style: KitType.label),
         ],
       ),
     );
