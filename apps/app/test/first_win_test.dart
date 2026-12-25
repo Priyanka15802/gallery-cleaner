@@ -326,6 +326,7 @@ void main() {
           if (event['type'] == 'announce') {
             said.add('${(event['data']! as Map<Object?, Object?>)['message']}');
           }
+          return null;
         },
       );
       addTearDown(
