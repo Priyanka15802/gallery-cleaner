@@ -34,7 +34,8 @@ void main() {
     _say('good-morning shelf after ${clock.elapsed.inSeconds} s');
     await walk.see(
       find.text(text.scanNothingMoves),
-      within: const Duration(minutes: 20),
+      within: const Duration(minutes: 28),
+      every: const Duration(seconds: 1),
     );
     _say('scan done after ${clock.elapsed.inSeconds} s');
 
@@ -106,6 +107,7 @@ class _Walk {
   Future<void> see(
     Finder finder, {
     Duration within = const Duration(minutes: 1),
+    Duration every = const Duration(milliseconds: 200),
   }) async {
     final clock = Stopwatch()..start();
     while (finder.evaluate().isEmpty) {
@@ -116,7 +118,7 @@ class _Walk {
             .map((e) => (e.widget as Text).data);
         fail('Not seen: $finder. On the screen: ${words.join(' | ')}');
       }
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(every);
     }
   }
 

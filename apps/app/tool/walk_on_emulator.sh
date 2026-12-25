@@ -36,6 +36,9 @@ press_buttons() {
   local screen
   while true; do
     sleep 1
+    # Reading the screen is hard work for the phone and would slow the scan
+    # down, so only when something else than the app is in front.
+    if adb shell dumpsys window | grep mCurrentFocus | grep -q "$app/"; then continue; fi
     screen="$(look)" || continue
     answer "$screen" walk
   done
