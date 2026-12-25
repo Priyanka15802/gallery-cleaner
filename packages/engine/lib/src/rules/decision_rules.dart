@@ -198,15 +198,20 @@ final class DecisionRules {
     if (read.has(Heading.devotional) || read.namesTheHoly) {
       return const _Topic(Shelf.devotional, Reason.devotionalText);
     }
+    final isBirthday = read.has(Heading.birthday);
     final festival = read.festival;
-    if (festival != null && festival.isNear && read.has(Heading.wish)) {
+    // "Happy Birthday Rakhi" in August is not a festival card.
+    if (festival != null &&
+        festival.isNear &&
+        read.has(Heading.wish) &&
+        !(isBirthday && read.namesSomeoneAtBirthday)) {
       return _Topic(
         Shelf.festivals,
         Reason.festivalText,
         festivalKey: '${festival.slug}-${festival.year}',
       );
     }
-    if (read.has(Heading.birthday)) {
+    if (isBirthday) {
       return _Topic(
         Shelf.birthdays,
         Reason.birthdayText,
@@ -440,7 +445,8 @@ final class _Reading {
 
   /// "Happy Birthday Rohan", "रोहन को जन्मदिन की बधाई". A card with a name was
   /// made for one person, who may be family.
-  bool get namesSomeoneAtBirthday => _known.contains(false);
+  bool get namesSomeoneAtBirthday =>
+      _known.contains(false) || has(Heading.name);
 
   // Digits can be written in Devanagari, and recognition drops or adds spaces.
   static const String _d = '[0-9०-९]';

@@ -48,7 +48,7 @@ final class ScanStore {
   /// Raise it when the tables change, or when the rules or readers become
   /// better and every image should be looked at again. What the person kept and
   /// what is in the bin are never forgotten by this.
-  static const int version = 2;
+  static const int version = 3;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
