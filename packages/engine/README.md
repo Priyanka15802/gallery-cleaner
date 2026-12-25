@@ -59,7 +59,9 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Without permission Android gives an empty list and no error. So the permission is checked again after the last page, before images that were not listed are forgotten.
 - Only images whose hash is close to another one have their colours loaded for the search for near-copies. All of them would not fit well in memory with 50,000 images.
 
-`tool/hard_cases_on_emulator.sh` tries the hard cases on a real Android: no images, 50,000 images, turning, a phone call, little memory, no permission and full storage.
+`tool/hard_cases_on_emulator.sh` tries the hard cases on a real Android: no images, 50,000 images, turning, a phone call, little memory, no permission and full storage. `tool/iphone_hard_cases.sh` does the same in the iPhone simulator, as far as that allows.
+
+An iPhone can keep its graphics chip from an app that is not on the screen, and Vision then fails. `PhotoLibrary.read` waits until the person is back and tries such an image once more.
 
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
 

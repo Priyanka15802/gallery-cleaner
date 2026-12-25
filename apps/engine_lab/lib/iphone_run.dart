@@ -9,6 +9,8 @@ import 'package:engine/src/iphone/iphone_messages.g.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'hard_run.dart';
+
 /// Works through the lab checklist in an iPhone simulator without anyone
 /// touching it. `tool/iphone_on_simulator.sh` and the UI test start it with
 /// `LAB_RUN` set to the part they want.
@@ -25,12 +27,13 @@ class IphoneRunPage extends StatefulWidget {
 
   /// Null when nobody asked for a run. Dart sees no environment on an iPhone,
   /// so Swift passes it on, in the simulator only.
-  static Future<IphoneRunPage?> ifWanted() async {
+  static Future<Widget?> ifWanted() async {
     if (!Platform.isIOS) return null;
     try {
       final wishes = await lab.invokeMapMethod<String, String>('environment');
       final part = wishes?['LAB_RUN'];
       if (part == null) return null;
+      if (part == 'hard') return HardRunPage(out: wishes?['LAB_OUT']);
       return IphoneRunPage(part: part, out: wishes?['LAB_OUT']);
     } on MissingPluginException {
       return null;

@@ -10,6 +10,15 @@ on:
         description: Also print all that the iPhone says about each image
         type: boolean
         default: false
+      only_hard:
+        description: Only the hard cases, about 20 minutes
+        type: boolean
+        default: false
+      mac:
+        description: The Mac. Intel ones are free sooner, and much slower
+        type: choice
+        options: [macos-26, macos-26-intel]
+        default: macos-26
 
 concurrency:
   group: iphone-lab-${{ github.head_ref || github.ref }}
@@ -38,7 +47,7 @@ jobs:
   simulator:
     needs: gallery
     # Reading an image takes about 15 seconds on GitHub's Intel Macs.
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v7
@@ -54,6 +63,7 @@ jobs:
       - name: The lab checklist
         env:
           READINGS: ${{ inputs.readings && '1' || '' }}
+          ONLY_HARD: ${{ inputs.only_hard && '1' || '' }}
         run: bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
       - uses: actions/upload-artifact@v7
         if: always()

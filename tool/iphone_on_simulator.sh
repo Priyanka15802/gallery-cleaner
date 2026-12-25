@@ -79,6 +79,12 @@ run() {
 good=1
 ui testAllowingAllPhotos
 run prepare 600
+# shellcheck source=tool/iphone_hard_cases.sh
+source tool/iphone_hard_cases.sh
+if [ "${ONLY_HARD:-}" = 1 ]; then
+  hard_cases
+  exit
+fi
 ui testSayingNoAndThenYes || good=0
 run scan 2700 && python3 tool/score_iphone.py "$out" || good=0
 if [ "${READINGS:-}" = 1 ]; then
@@ -98,4 +104,6 @@ for at in range(0, len(packed), 4000):
 PY
   echo "READINGS-END"
 fi
+# In a shell of its own, because it ends at the first problem.
+(hard_cases) || good=0
 [ "$good" = 1 ]

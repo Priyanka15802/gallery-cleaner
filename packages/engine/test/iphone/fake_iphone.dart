@@ -74,6 +74,9 @@ class FakePhotos extends IphoneApi {
   /// The phone does not let an app delete these.
   final Set<String> locked = <String>{};
 
+  /// Runs before a list of ids is given.
+  void Function()? beforeListing;
+
   @override
   Future<List<AlbumRow>> albums() async => <AlbumRow>[
     for (final title in albumsByTitle.keys)
@@ -81,9 +84,12 @@ class FakePhotos extends IphoneApi {
   ];
 
   @override
-  Future<List<String>> imageIds(String? albumId) async => albumId == null
-      ? <String>[for (final photo in photos) photo.id]
-      : albumsByTitle[albumId.substring('album '.length)]!;
+  Future<List<String>> imageIds(String? albumId) async {
+    beforeListing?.call();
+    return albumId == null
+        ? <String>[for (final photo in photos) photo.id]
+        : albumsByTitle[albumId.substring('album '.length)]!;
+  }
 
   @override
   Future<List<PhotoRow>> images(List<String> ids) async => <PhotoRow>[
@@ -118,7 +124,7 @@ class FakeIphone extends PhoneApi {
   FakeIphone({this.folder = '', this.allowed = true});
 
   final String folder;
-  final bool allowed;
+  bool allowed;
 
   @override
   Future<String> privateFolder() async => folder;

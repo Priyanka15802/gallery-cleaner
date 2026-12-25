@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
@@ -8,6 +7,7 @@ import 'package:engine/src/iphone/iphone_gallery.dart';
 import 'package:engine/src/iphone/iphone_images.dart';
 import 'package:engine/src/iphone/iphone_messages.g.dart';
 import 'package:engine/src/scan/staged_scan.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -20,8 +20,8 @@ void main() {
   setUp(() => folder = Directory.systemTemp.createTempSync('iphone'));
   tearDown(() => folder.deleteSync(recursive: true));
 
-  RealEngine engineOn(FakePhotos photos) {
-    final phone = FakeIphone(folder: folder.path);
+  RealEngine engineOn(FakePhotos photos, {FakeIphone? on}) {
+    final phone = on ?? FakeIphone(folder: folder.path);
     return RealEngine(
       phone: phone,
       gallery: IphoneGallery(phone, photos),
@@ -40,6 +40,31 @@ void main() {
     }
     return null;
   }
+
+  test('no images at all', () async {
+    final end = await engineOn(FakePhotos([])).scan().last;
+    expect((end.stage, end.total), (ScanStage.done, 0));
+  });
+
+  test('a permission taken away while listing erases nothing', () async {
+    final photos = FakePhotos([photo('a')]);
+    photos.readings['a'] = reading('Good Morning', file: file(5000, 1));
+    final phone = FakeIphone(folder: folder.path);
+    final engine = engineOn(photos, on: phone);
+    await engine.scan().drain<void>();
+    expect(await find(engine, 'a'), isNotNull);
+
+    final before = FlutterError.onError;
+    FlutterError.onError = (_) {};
+    addTearDown(() => FlutterError.onError = before);
+    // The phone then lists nothing, without an error.
+    photos.beforeListing = () {
+      phone.allowed = false;
+      photos.photos.clear();
+    };
+    expect((await engine.scan().last).stage, ScanStage.failed);
+    expect(await find(engine, 'a'), isNotNull);
+  });
 
   test('an older iPhone says sizes only when images are opened', () async {
     final photos = FakePhotos([
