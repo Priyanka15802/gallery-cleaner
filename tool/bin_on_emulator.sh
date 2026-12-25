@@ -16,6 +16,7 @@ press_buttons() {
   local seen=0 screen want spot
   while true; do
     sleep 1
+    [ ! -e "$out/hold" ] || continue
     adb shell uiautomator dump /sdcard/screen.xml >/dev/null 2>&1 || continue
     screen="$(adb shell cat /sdcard/screen.xml 2>/dev/null)" || continue
     want="$(adb shell run-as app.shuddhify.engine_lab cat code_cache/answer 2>/dev/null | grep -xE 'yes|no')" || want=yes
@@ -59,6 +60,58 @@ run_test() {
   (cd apps/engine_lab && flutter test "integration_test/$1.dart" -d emulator-5554) || failed=1
 }
 
+app=app.shuddhify.engine_lab
+# How many of the images $1 (1,2,3) are in the gallery and not in the bin.
+in_gallery() {
+  adb shell content query --uri content://media/external/images/media --projection _id \
+    | tr -d '\r' | sed 's/.*_id=//' | grep -cxE "${1//,/|}" || true
+}
+said() { adb logcat -d -s flutter | tr -d '\r' | sed -n 's/.*BIN_TEST //p'; }
+
+# Asks to move the images $2, and closes the app's screen while the phone's
+# question is open: with $1 = screen as "Don't keep activities" does, with
+# $1 = app by ending the app. Then presses Allow and compares the phone with
+# what the app knows when it is opened again.
+closed_screen() {
+  local how="$1" ids="$2" spot="" moved known left
+  echo "== The $how closes while the phone asks"
+  adb shell am force-stop "$app"
+  adb shell "run-as $app sh -c 'mkdir -p code_cache; echo $ids > code_cache/ids'"
+  [ "$how" = app ] || adb shell settings put global always_finish_activities 1
+  adb logcat -c
+  adb shell am start -W -n "$app/.MainActivity" >/dev/null
+  for _ in $(seq 60); do
+    sleep 1
+    adb shell uiautomator dump /sdcard/screen.xml >/dev/null 2>&1 || continue
+    spot="$(adb shell cat /sdcard/screen.xml | python3 tool/find_button.py yes)" && break
+  done
+  [ -n "$spot" ] || { echo "::error::The phone did not ask."; said; return 1; }
+  [ "$how" = screen ] || adb shell "run-as $app sh -c 'kill -9 \$(pidof $app)'"
+  sleep 5
+  adb exec-out screencap -p >"$out/closed-$how.png" || true
+  echo "Screens behind the question:"
+  adb shell dumpsys activity activities | tr -d '\r' | grep -E 'Hist +#|state=' | head -12 || true
+  echo "The app has said: $(said | tr '\n' ';')"
+  # shellcheck disable=SC2086
+  adb shell input tap $spot
+  sleep 5
+  left="$(in_gallery "$ids")"
+  moved=$((5 - left))
+  echo "After Allow the phone has moved $moved of 5. The app has said: $(said | tr '\n' ';')"
+  adb shell settings put global always_finish_activities 0
+  adb shell am force-stop "$app"
+  adb logcat -c
+  adb shell am start -W -n "$app/.MainActivity" >/dev/null
+  for _ in $(seq 30); do
+    known="$(said | sed -n 's/^opened, \([0-9]*\) in the bin$/\1/p' | tail -1)"
+    [ -z "$known" ] || break
+    sleep 1
+  done
+  before=$((before + moved))
+  echo "Opened again, the app knows of ${known:-nothing} in the bin"
+  [ "$known" = "$before" ] || { echo "::error::The phone has moved $before."; return 1; }
+}
+
 adb logcat -G 16M
 adb logcat -c
 press_buttons &
@@ -74,8 +127,24 @@ finish() {
 }
 trap finish EXIT
 
+rm -f "$out/hold"
 drawn="$(($(wc -l <testdata/labels.csv) - 1))"
 load testdata/gallery "$drawn"
+
+(cd apps/engine_lab && flutter build apk --debug --target-platform android-x64 \
+  -t integration_test/closed_screen.dart | tail -1)
+adb install -r apps/engine_lab/build/app/outputs/flutter-apk/app-debug.apk >/dev/null
+adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES 2>/dev/null \
+  || adb shell pm grant "$app" android.permission.READ_EXTERNAL_STORAGE
+touch "$out/hold"
+some="$(adb shell content query --uri content://media/external/images/media --projection _id \
+  | tr -d '\r' | sed -n 's/.*_id=//p' | sed -n 1,10p | paste -sd,)"
+before=0
+closed_screen screen "$(cut -d, -f1-5 <<<"$some")" || failed=1
+closed_screen app "$(cut -d, -f6-10 <<<"$some")" || failed=1
+adb uninstall "$app" >/dev/null
+rm "$out/hold"
+
 run_test bin_test
 
 # One small video, made longer with an empty part, so that each has its own size.
