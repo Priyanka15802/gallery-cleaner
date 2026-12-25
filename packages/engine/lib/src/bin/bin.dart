@@ -53,7 +53,12 @@ final class Bin {
           // than the one the person saw.
           if (!file.inBin &&
               (known[file.id] == null || _same(known[file.id]!, file)))
-            (id: file.id, name: file.name, bytes: file.bytes),
+            (
+              id: file.id,
+              name: file.name,
+              // Older iPhones do not say it, but the scan has counted.
+              bytes: file.bytes > 0 ? file.bytes : known[file.id]?.bytes ?? 0,
+            ),
       ];
       outcome.failed.addAll(_without(batch, ready));
       if (ready.isEmpty) continue;
@@ -221,9 +226,11 @@ final class Bin {
     }
   }
 
-  /// Some phones keep a longer name while an image is in the bin.
+  /// Some phones keep a longer name while an image is in the bin. Older iPhones
+  /// do not say the size.
   static bool _same(SavedFile saved, FileInBin found) =>
-      saved.bytes == found.bytes && found.name.endsWith(saved.name);
+      (found.bytes == 0 || saved.bytes == found.bytes) &&
+      found.name.endsWith(saved.name);
 
   Iterable<List<T>> _batches<T>(List<T> all) sync* {
     for (var from = 0; from < all.length; from += phone.batchSize) {

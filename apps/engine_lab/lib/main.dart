@@ -3,25 +3,29 @@ import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'hard_run.dart';
+import 'iphone_run.dart';
 import 'lab_page.dart';
 import 'speed_page.dart';
 import 'text_run.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   final time = TextRunPage.timeFromScript();
+  final Widget? run;
   if (time != null) {
-    runApp(MaterialApp(home: TextRunPage(time: time)));
-    return;
+    run = TextRunPage(time: time);
+  } else if (HardRunPage.isWanted) {
+    run = const HardRunPage();
+  } else if (SpeedPage.isWanted) {
+    run = SpeedPage(engine: RealEngine(), startNow: true);
+  } else {
+    run = await IphoneRunPage.ifWanted();
   }
-  if (HardRunPage.isWanted) {
-    runApp(const MaterialApp(home: HardRunPage()));
-    return;
-  }
-  if (SpeedPage.isWanted) {
-    runApp(MaterialApp(home: SpeedPage(engine: RealEngine(), startNow: true)));
-    return;
-  }
-  runApp(LabApp(real: RealEngine(), pretend: FakeEngine()));
+  runApp(
+    run == null
+        ? LabApp(real: RealEngine(), pretend: FakeEngine())
+        : MaterialApp(home: run),
+  );
 }
 
 class LabApp extends StatelessWidget {

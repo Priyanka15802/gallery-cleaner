@@ -1,0 +1,205 @@
+import CryptoKit
+import Flutter
+import Photos
+import UIKit
+
+/// Talks to the iPhone's photo library. It never lets the system fetch anything
+/// from iCloud, and it decides nothing.
+final class PhotoLibrary: IphoneApi {
+  private let reader = PhotoReader()
+
+  func albums() async throws -> [AlbumRow] {
+    await inBackground {
+      var rows: [AlbumRow] = []
+      PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
+        .enumerateObjects { album, _, _ in
+          rows.append(AlbumRow(id: album.localIdentifier, title: album.localizedTitle ?? ""))
+        }
+      return rows
+    }
+  }
+
+  func imageIds(albumId: String?) async throws -> [String] {
+    await inBackground {
+      let options = PHFetchOptions()
+      options.predicate = NSPredicate(
+        format: "mediaType == %d", PHAssetMediaType.image.rawValue)
+      options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+      // Shared albums and images synced from a computer cannot be moved to the bin.
+      options.includeAssetSourceTypes = .typeUserLibrary
+      let found: PHFetchResult<PHAsset>
+      if let albumId {
+        guard
+          let album = PHAssetCollection.fetchAssetCollections(
+            withLocalIdentifiers: [albumId], options: nil
+          ).firstObject
+        else { return [] }
+        found = PHAsset.fetchAssets(in: album, options: options)
+      } else {
+        found = PHAsset.fetchAssets(with: options)
+      }
+      var ids: [String] = []
+      ids.reserveCapacity(found.count)
+      found.enumerateObjects { asset, _, _ in ids.append(asset.localIdentifier) }
+      return ids
+    }
+  }
+
+  func images(ids: [String]) async throws -> [PhotoRow] {
+    await inBackground {
+      var rows: [PhotoRow] = []
+      PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
+        .enumerateObjects { asset, _, _ in
+          autoreleasepool { rows.append(Self.row(asset)) }
+        }
+      return rows
+    }
+  }
+
+  private static func row(_ asset: PHAsset) -> PhotoRow {
+    let resource = asset.currentImage
+    // An image without a date has always been there, as far as we know.
+    let taken = Int64(asset.creationDate?.timeIntervalSince1970 ?? 0)
+    // `modificationDate` alone also moves when an image becomes a favourite.
+    let edited = asset.hasAdjustments ? asset.modificationDate : nil
+    return PhotoRow(
+      id: asset.localIdentifier,
+      name: resource?.name,
+      bytes: resource?.knownSize,
+      width: Int64(asset.pixelWidth),
+      height: Int64(asset.pixelHeight),
+      takenAtSeconds: taken,
+      changedAtSeconds: edited.map { Int64($0.timeIntervalSince1970) } ?? taken,
+      isFavourite: asset.isFavorite,
+      isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot),
+      hasCameraExtras: !asset.mediaSubtypes.isDisjoint(with: [
+        .photoLive, .photoPanorama, .photoHDR, .photoDepthEffect,
+      ]) || asset.burstIdentifier != nil
+    )
+  }
+
+  func contentKey(id: String) async throws -> FlutterStandardTypedData? {
+    guard let resource = await inBackground({ PHAsset.find(id)?.currentImage }) else { return nil }
+    var hash = SHA256()
+    let isComplete = await resource.readOnPhone { hash.update(data: $0) }
+    return isComplete ? FlutterStandardTypedData(bytes: Data(hash.finalize())) : nil
+  }
+
+  func read(id: String, side: Int64, previewSide: Int64) async throws -> PhotoReading? {
+    guard let asset = await inBackground({ PHAsset.find(id) }) else { return nil }
+    return try await reader.read(asset, side: Int(side), previewSide: Int(previewSide))
+  }
+
+  func thumbnail(id: String, size: Int64) async throws -> FlutterStandardTypedData? {
+    guard let asset = await inBackground({ PHAsset.find(id) }),
+      let image = await asset.imageOnPhone(side: Int(size))
+    else { return nil }
+    return await inBackground {
+      let data = image.isSeeThrough ? image.pngData() : image.jpegData(compressionQuality: 0.85)
+      return data.map { FlutterStandardTypedData(bytes: $0) }
+    }
+  }
+
+  func moveToRecentlyDeleted(ids: [String]) async throws -> [String]? {
+    let assets: [PHAsset] = await inBackground {
+      var assets: [PHAsset] = []
+      PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
+        .enumerateObjects { asset, _, _ in
+          // One that may not be deleted would make the system refuse them all.
+          if asset.canPerform(.delete) { assets.append(asset) }
+        }
+      return assets
+    }
+    if assets.isEmpty { return [] }
+    do {
+      try await PHPhotoLibrary.shared().performChanges {
+        PHAssetChangeRequest.deleteAssets(assets as NSArray)
+      }
+    } catch let error as PHPhotosError where error.code == .userCancelled {
+      return nil
+    }
+    return assets.map(\.localIdentifier)
+  }
+}
+
+/// Runs slow work away from the screen's own thread.
+func inBackground<T>(_ work: @escaping () -> T) async -> T {
+  await withCheckedContinuation { done in
+    DispatchQueue.global(qos: .userInitiated).async { done.resume(returning: work()) }
+  }
+}
+
+extension PHAsset {
+  static func find(_ id: String) -> PHAsset? {
+    fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject
+  }
+
+  /// The file of the image as the person sees it, with their edits.
+  var currentImage: PHAssetResource? {
+    let resources = PHAssetResource.assetResources(for: self)
+    let wanted: [PHAssetResourceType] = hasAdjustments ? [.fullSizePhoto, .photo] : [.photo]
+    return wanted.lazy.compactMap { type in resources.first { $0.type == type } }.first
+  }
+
+  /// The best copy that is on the phone, with a longer side of about [side].
+  /// When the original is only in iCloud, that is a smaller one.
+  func imageOnPhone(side: Int) async -> UIImage? {
+    if let image = await request(side: side, mode: .highQualityFormat) { return image }
+    return await request(side: side, mode: .fastFormat)
+  }
+
+  /// These two modes answer exactly once.
+  private func request(side: Int, mode: PHImageRequestOptionsDeliveryMode) async -> UIImage? {
+    let options = PHImageRequestOptions()
+    options.isNetworkAccessAllowed = false
+    options.deliveryMode = mode
+    options.resizeMode = .exact
+    return await withCheckedContinuation { done in
+      PHImageManager.default().requestImage(
+        for: self,
+        targetSize: CGSize(width: side, height: side),
+        contentMode: .aspectFit,
+        options: options
+      ) { image, _ in done.resume(returning: image) }
+    }
+  }
+}
+
+extension PHAssetResource {
+  /// Some libraries hold images without a name, although Swift says that
+  /// cannot be. Reading it as an optional avoids a crash.
+  var name: String? {
+    let name: String? = originalFilename
+    return name
+  }
+
+  /// `dataSize` is public from iOS 27 on. Asking for it by name lets Xcode 26,
+  /// which does not know it, build this as well.
+  var knownSize: Int64? {
+    guard #available(iOS 27.0, *), responds(to: NSSelectorFromString("dataSize")) else {
+      return nil
+    }
+    return (value(forKey: "dataSize") as? NSNumber)?.int64Value
+  }
+
+  /// Hands over the file piece by piece. False when it is not on the phone or
+  /// cannot be read to the end.
+  func readOnPhone(_ piece: @escaping (Data) -> Void) async -> Bool {
+    let options = PHAssetResourceRequestOptions()
+    options.isNetworkAccessAllowed = false
+    return await withCheckedContinuation { done in
+      PHAssetResourceManager.default().requestData(
+        for: self, options: options, dataReceivedHandler: piece
+      ) { error in done.resume(returning: error == nil) }
+    }
+  }
+}
+
+extension UIImage {
+  var isSeeThrough: Bool {
+    switch cgImage?.alphaInfo {
+    case nil, .some(.none), .noneSkipFirst, .noneSkipLast: return false
+    default: return true
+    }
+  }
+}

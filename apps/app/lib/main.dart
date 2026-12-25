@@ -1,4 +1,6 @@
 import 'package:contracts/contracts.dart';
+import 'package:engine/engine.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -8,31 +10,35 @@ import 'src/state/phone_notes.dart';
 import 'src/store/phone_store.dart';
 import 'src/store/pro_counter.dart';
 
-/// `fake` is the pretend gallery. The real engine joins in task B8.
-const String _engine = String.fromEnvironment('ENGINE', defaultValue: 'fake');
+/// `real` looks at the phone's own photos, `fake` is the pretend gallery. What
+/// people install is always a release build, so it is real unless a build asks
+/// for the pretend one.
+const String _engine = String.fromEnvironment(
+  'ENGINE',
+  defaultValue: kReleaseMode ? 'real' : 'fake',
+);
 
 /// Follows the engine, so a build with real photos never has pretend payments.
 const String _store = String.fromEnvironment('STORE', defaultValue: _engine);
 
 void main() {
-  if (_engine != 'fake') {
-    throw UnsupportedError('ENGINE=$_engine does not exist yet. Use fake.');
+  if (_engine != 'fake' && _engine != 'real') {
+    throw UnsupportedError('ENGINE=$_engine does not exist. Use fake or real.');
   }
   if (_store != 'fake' && _store != 'real') {
     throw UnsupportedError('STORE=$_store does not exist. Use fake or real.');
   }
   WidgetsFlutterBinding.ensureInitialized();
   addKitLicences();
-  final store = _store == 'real'
-      ? PhoneStore(ProCounter.ofThisPhone())
-      : FakeStore();
+  const isReal = _engine == 'real';
   runApp(
     GalleryApp(
-      engine: PretendGallery(),
-      store: store,
+      engine: isReal ? RealEngine() : PretendGallery(),
+      store: _store == 'real'
+          ? PhoneStore(ProCounter.ofThisPhone())
+          : FakeStore(),
       notes: SavedNotes(),
-      // The real ones join with the real engine in task B8.
-      reminders: FakeReminders(),
+      reminders: isReal ? RealReminders() : FakeReminders(),
     ),
   );
 }
