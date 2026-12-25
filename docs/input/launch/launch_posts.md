@@ -10,12 +10,12 @@ Every claim here is in `docs/PRODUCT.md` or the store listing. Do not add number
 
 ### English
 
-My app Shuddhify is out! 🎉 It finds good morning, festival and quote forwards in your gallery and moves them to the bin only when you tap. Nothing leaves your phone.
+My app Tidymento is out! 🎉 It finds good morning, festival and quote forwards in your gallery and moves them to the bin only when you tap. Nothing leaves your phone.
 [Play link]
 
 ### Hindi
 
-मेरा ऐप शुद्धिफ़ाई आ गया! 🎉 यह गैलरी में सुप्रभात, त्योहार और सुविचार वाले फ़ॉरवर्ड ढूँढता है, और आपके टैप करने पर ही उन्हें बिन में डालता है। कुछ भी फ़ोन से बाहर नहीं जाता।
+मेरा ऐप टाइडीमेंटो आ गया! 🎉 यह गैलरी में सुप्रभात, त्योहार और सुविचार वाले फ़ॉरवर्ड ढूँढता है, और आपके टैप करने पर ही उन्हें बिन में डालता है। कुछ भी फ़ोन से बाहर नहीं जाता।
 [Play link]
 
 ---
@@ -26,7 +26,7 @@ My app Shuddhify is out! 🎉 It finds good morning, festival and quote forwards
 
 Namaste everyone 🙏
 
-You know all the good morning roses and festival wishes we send each other? I love them, but they fill up our phones. So I made an app: Shuddhify.
+You know all the good morning roses and festival wishes we send each other? I love them, but they fill up our phones. So I made an app: Tidymento.
 
 • It finds forwarded images: good morning, festivals, birthdays, quotes and shayari, and exact copies.
 • It shows why it picked each one.
@@ -46,7 +46,7 @@ And please keep sending good morning! 😄
 
 सबको नमस्ते 🙏
 
-हम सब एक-दूसरे को जो सुप्रभात के गुलाब और त्योहारों की शुभकामनाएँ भेजते हैं, वे मुझे बहुत अच्छी लगती हैं, पर फ़ोन भर जाता है। इसलिए मैंने एक ऐप बनाया है: शुद्धिफ़ाई।
+हम सब एक-दूसरे को जो सुप्रभात के गुलाब और त्योहारों की शुभकामनाएँ भेजते हैं, वे मुझे बहुत अच्छी लगती हैं, पर फ़ोन भर जाता है। इसलिए मैंने एक ऐप बनाया है: टाइडीमेंटो।
 
 • यह फ़ॉरवर्ड की गई तस्वीरें ढूँढता है: सुप्रभात, त्योहार, जन्मदिन, सुविचार और शायरी, और एक जैसी कॉपी।
 • हर तस्वीर क्यों चुनी, यह भी बताता है।
@@ -70,27 +70,27 @@ iPhone: [App Store link]
 
 Clear the forwards. Keep the memories. 🌅
 
-Shuddhify finds the good morning, festival and quote images in your gallery, shows why each one was picked, and moves them to the bin only when you tap.
+Tidymento finds the good morning, festival and quote images in your gallery, shows why each one was picked, and moves them to the bin only when you tap.
 
 Your camera photos, documents and bills are kept safe. Devotional images are never ticked for you. Everything stays on your phone.
 
 Free to start. Pro is ₹199 once, no subscription, no adverts.
 Link in bio.
 
-#Shuddhify #GalleryCleaner #MadeInIndia
+#Tidymento #GalleryCleaner #MadeInIndia
 
 ### Hindi
 
 फ़ॉरवर्ड साफ़, यादें पास। 🌅
 
-शुद्धिफ़ाई आपकी गैलरी में सुप्रभात, त्योहार और सुविचार वाली तस्वीरें ढूँढता है, हर तस्वीर क्यों चुनी यह बताता है, और आपके टैप करने पर ही उन्हें बिन में डालता है।
+टाइडीमेंटो आपकी गैलरी में सुप्रभात, त्योहार और सुविचार वाली तस्वीरें ढूँढता है, हर तस्वीर क्यों चुनी यह बताता है, और आपके टैप करने पर ही उन्हें बिन में डालता है।
 
 कैमरे से ली गई फ़ोटो, दस्तावेज़ और बिल सुरक्षित रहते हैं। भक्ति वाली तस्वीरें यह अपने आप कभी नहीं चुनता। सब कुछ आपके फ़ोन पर ही रहता है।
 
 शुरुआत मुफ़्त। प्रो सिर्फ़ एक बार ₹199, न सब्सक्रिप्शन, न विज्ञापन।
 लिंक बायो में।
 
-#शुद्धिफ़ाई #Shuddhify #MadeInIndia
+#टाइडीमेंटो #Tidymento #MadeInIndia
 
 ---
 
@@ -100,12 +100,12 @@ X counts each Hindi letter as two, so the Hindi post is kept short. Both fit in 
 
 ### English
 
-Launched Shuddhify 🎉 It finds good morning, festival and quote forwards in your gallery, says why it picked each one, and moves them to the bin only when you tap. Nothing leaves your phone. ₹199 once for Pro, no subscription.
+Launched Tidymento 🎉 It finds good morning, festival and quote forwards in your gallery, says why it picked each one, and moves them to the bin only when you tap. Nothing leaves your phone. ₹199 once for Pro, no subscription.
 [Play link]
 
 ### Hindi
 
-शुद्धिफ़ाई आ गया 🎉 यह गैलरी में सुप्रभात और त्योहार वाले फ़ॉरवर्ड ढूँढता है, और आपके टैप पर ही उन्हें बिन में डालता है। सब फ़ोन पर ही।
+टाइडीमेंटो आ गया 🎉 यह गैलरी में सुप्रभात और त्योहार वाले फ़ॉरवर्ड ढूँढता है, और आपके टैप पर ही उन्हें बिन में डालता है। सब फ़ोन पर ही।
 [Play link]
 
 ---
@@ -114,11 +114,11 @@ Launched Shuddhify 🎉 It finds good morning, festival and quote forwards in yo
 
 ### English
 
-Today I launched Shuddhify, a gallery cleaner for Indian phones.
+Today I launched Tidymento, a gallery cleaner for Indian phones.
 
 In many Indian families, the day starts with good morning images in every group. After a year, a phone holds thousands of roses, sunrises and festival wishes, mixed in with the photos and documents that matter.
 
-Shuddhify finds those forwarded images and sorts them into shelves: good morning, festivals, birthdays, quotes and shayari, and exact copies. Three choices guided the design:
+Tidymento finds those forwarded images and sorts them into shelves: good morning, festivals, birthdays, quotes and shayari, and exact copies. Three choices guided the design:
 
 • Privacy. Everything happens on the phone. On Android the app does not even have permission to use the internet. No account, no adverts, no trackers.
 • The person decides. The app shows why it picked each image, and nothing goes to the bin until they tap. Images can be brought back for 30 days.
@@ -133,11 +133,11 @@ I would be glad to hear what you think.
 
 ### Hindi
 
-आज मैंने शुद्धिफ़ाई लॉन्च किया, भारतीय फ़ोन के लिए गैलरी साफ़ करने वाला ऐप।
+आज मैंने टाइडीमेंटो लॉन्च किया, भारतीय फ़ोन के लिए गैलरी साफ़ करने वाला ऐप।
 
 बहुत से परिवारों में दिन की शुरुआत हर ग्रुप में सुप्रभात की तस्वीरों से होती है। साल भर में फ़ोन में हज़ारों गुलाब, उगते सूरज और त्योहारों की शुभकामनाएँ जमा हो जाती हैं, और उन्हीं के बीच ज़रूरी फ़ोटो और दस्तावेज़ भी होते हैं।
 
-शुद्धिफ़ाई ऐसी फ़ॉरवर्ड की गई तस्वीरें ढूँढकर उन्हें अलग-अलग शेल्फ़ में रखता है: सुप्रभात, त्योहार, जन्मदिन, सुविचार और शायरी, और एक जैसी कॉपी। इसे बनाते समय तीन बातें सबसे ज़रूरी रहीं:
+टाइडीमेंटो ऐसी फ़ॉरवर्ड की गई तस्वीरें ढूँढकर उन्हें अलग-अलग शेल्फ़ में रखता है: सुप्रभात, त्योहार, जन्मदिन, सुविचार और शायरी, और एक जैसी कॉपी। इसे बनाते समय तीन बातें सबसे ज़रूरी रहीं:
 
 • निजता। सब कुछ फ़ोन पर ही होता है। Android पर इस ऐप के पास इंटरनेट चलाने की अनुमति ही नहीं है। न अकाउंट, न विज्ञापन, न ट्रैकर।
 • फ़ैसला आपका। ऐप बताता है कि हर तस्वीर क्यों चुनी, और आपके टैप के बिना कुछ भी बिन में नहीं जाता। 30 दिन तक तस्वीरें वापस लाई जा सकती हैं।
