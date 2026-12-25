@@ -15,15 +15,15 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | Category | Utilities. Second: Photo & Video |
 | Content rights | No, the app contains no content from others. It shows only what is on the person's phone. |
 | Licence agreement | Apple's standard one |
-| Privacy policy | https://shuddhify.app/privacy.html, and https://shuddhify.app/hi/privacy.html for Hindi |
+| Privacy policy | https://priyanka15802.github.io/gallery-cleaner-site/privacy.html, and https://priyanka15802.github.io/gallery-cleaner-site/hi/privacy.html for Hindi |
 
 ## Version page
 
 | Field | Answer |
 | --- | --- |
 | Promotional text, description, keywords | The text files in the same two folders |
-| Support address | https://shuddhify.app/support.html, and https://shuddhify.app/hi/support.html for Hindi |
-| Website | https://shuddhify.app/ |
+| Support address | https://priyanka15802.github.io/gallery-cleaner-site/support.html, and https://priyanka15802.github.io/gallery-cleaner-site/hi/support.html for Hindi |
+| Website | https://priyanka15802.github.io/gallery-cleaner-site/ |
 | Screenshots | `iphone_large` for the 6.9 inch group, `iphone_medium` for the 6.3 inch group |
 | Copyright | 2027 and the owner's name |
 | Sign-in needed for review | No |

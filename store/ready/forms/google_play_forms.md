@@ -24,14 +24,14 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | Feature graphic, screenshots | The PNG files in the same two folders. Upload them in the order of their numbers. |
 | Descriptions of the pictures | `picture_descriptions.txt` in the same folders |
 | Category | Tools |
-| Website | https://shuddhify.app/ |
+| Website | https://priyanka15802.github.io/gallery-cleaner-site/ |
 | Email | not filled in yet |
 
 ## App content
 
 | Form | Answer |
 | --- | --- |
-| Privacy policy | https://shuddhify.app/privacy.html |
+| Privacy policy | https://priyanka15802.github.io/gallery-cleaner-site/privacy.html |
 | Ads | No, the app has no ads. |
 | Sign-in details | Nothing needs a sign-in. If there is a box for notes, paste `forms/notes_for_google.txt`. |
 | Target audience | 18 and over. The app is made for adults, and this keeps it out of the rules for children's apps. |

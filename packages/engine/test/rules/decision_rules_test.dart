@@ -1,5 +1,7 @@
 import 'package:contracts/contracts.dart';
+import 'package:engine/src/guards/image_look.dart';
 import 'package:engine/src/guards/safety_facts.dart';
+import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/rules/decision_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,6 +18,7 @@ void main() {
     RepeatFacts? repeat,
     List<Guard> guards = const <Guard>[],
     bool looksKept = false,
+    SafetyFacts? safety,
   }) => rules.decide(
     ImageFacts(
       item: MediaItem(
@@ -30,7 +33,7 @@ void main() {
       designed: designed,
       repeat: repeat,
       looksKept: looksKept,
-      safety: SafetyFacts(guards: guards, hasCameraDetails: camera),
+      safety: safety ?? SafetyFacts(guards: guards, hasCameraDetails: camera),
     ),
   );
 
@@ -85,6 +88,37 @@ void main() {
         });
       }
     }
+
+    test('a photo that is safe without its words is safe with any', () {
+      final face = FaceBox(left: 0.2, top: 0.2, right: 0.7, bottom: 0.7);
+      final small = FaceBox(left: 0.2, top: 0.2, right: 0.3, bottom: 0.3);
+      const smooth = ImageLook(flatShare: 0.9);
+      const grainy = ImageLook(flatShare: 0.3);
+      for (final safety in <SafetyFacts>[
+        const SafetyFacts(hasCameraDetails: true),
+        SafetyFacts(faces: <FaceBox>[face], look: smooth),
+        SafetyFacts(faces: <FaceBox>[small], look: grainy),
+        SafetyFacts(faces: <FaceBox>[small, small, small], look: smooth),
+      ]) {
+        expect(safety.isSafeWithoutWords, isTrue);
+        for (final text in <String?>[
+          null,
+          'Good Morning',
+          'Happy Diwali',
+          'Happy Birthday',
+          'Jai Shri Ram',
+        ]) {
+          final found = decide(text, safety: safety)!;
+          expect(found.shelf, Shelf.protected, reason: text);
+          expect(found.tickedInAdvance, isFalse);
+        }
+      }
+      expect(
+        SafetyFacts(faces: <FaceBox>[small], look: smooth).isSafeWithoutWords,
+        isFalse,
+        reason: 'it may be a greeting card with a small face',
+      );
+    });
 
     test('camera details are enough, wherever the photo came from', () {
       final found = decide('Good Morning', camera: true)!;
