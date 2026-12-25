@@ -13,7 +13,7 @@ for model in TextFinder DevanagariLines; do
   xcrun coremlcompiler compile "$engine/$model.mlpackage" "$out"
 done
 xcrun swiftc -O -o "$out/read" tool/hindi_on_mac/main.swift \
-  "$engine/HindiReader.swift" "$engine/TextFinder.swift" "$engine/LocalModel.swift"
+  "$engine/HindiReader.swift" "$engine/LineFinder.swift" "$engine/LocalModel.swift"
 python3 - "${1:-10000}" >"$out/paths.txt" <<'PY'
 import csv, sys
 with open("testdata/labels.csv", encoding="utf-8", newline="") as file:
