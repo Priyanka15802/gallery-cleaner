@@ -47,7 +47,7 @@ internal class TextReader(
                             sqrt((maxPixels / 10 * 10).toDouble() / width / height)
                         }
                     val opened = System.nanoTime()
-                    val queue = free[(maxPixels % 10).toInt()]
+                    val queue = free[(maxPixels % 10).toInt().coerceAtLeast(1)]
                     val mine = queue.take()
                     val began = System.nanoTime()
                     val lines =

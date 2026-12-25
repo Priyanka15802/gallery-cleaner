@@ -22,3 +22,6 @@ done
 grep -a -E 'TRIAL_RUN|AndroidRuntime' out/trial/log.txt
 adb pull "$home/" out/trial/pulled >/dev/null || true
 rm -rf out/trial/pulled/gallery out/trial/pulled/trial/gallery
+python3 tool/trial_numbers.py || true
+adb shell rm -rf "$home"
+bash tool/speed_on_emulator.sh apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk 1
