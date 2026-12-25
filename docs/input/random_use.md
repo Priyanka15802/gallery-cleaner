@@ -1,6 +1,6 @@
 # Random use (Track C, C13)
 
-25 December 2026. Run on `main` at b4dae77. The test is `apps/app/test/random_use_test.dart`, with `apps/app/test/support/random_phone.dart`.
+25 December 2026. Run on `main` at b4dae77. C23 ran it again on 26 December with the search, phones on their side and wide screens: see `random_use2.md`. The test is `apps/app/test/random_use_test.dart`, with `apps/app/test/support/random_phone.dart`.
 
 **Fixed in B28 on 25 December:** all four findings. Their tests are now `apps/app/test/random_use_*_test.dart`, and `knownBugs` is empty. The rest of this file describes the app before that.
 
