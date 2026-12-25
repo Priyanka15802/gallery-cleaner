@@ -99,10 +99,20 @@ void main() {
 
   test('text grows with the phone, up to double, and never shrinks', () {
     const normal = TextScaler.noScaling;
-    expect(const LargerText(normal, 1).scale(10), 10);
-    expect(const LargerText(normal, 1.5).scale(10), 15);
-    expect(const LargerText(TextScaler.linear(1.6), 1.5).scale(10), 20);
-    expect(const LargerText(TextScaler.linear(3), 1.5).scale(10), 30);
+    expect(LargerText(normal, 1).scale(10), 10);
+    expect(LargerText(normal, 1.5).scale(10), 15);
+    expect(LargerText(const TextScaler.linear(1.6), 1.5).scale(10), 20);
+    expect(LargerText(const TextScaler.linear(3), 1.5).scale(10), 30);
+  });
+
+  test('keeps the sizes of a phone that enlarges small letters more', () {
+    const phone = _CurvedScaler();
+    final same = LargerText(phone, 1);
+    for (final size in <double>[0, 8, 13, 14.5, 16, 24, 57, 100, 140]) {
+      expect(same.scale(size), closeTo(phone.scale(size), 0.001));
+    }
+    expect(same, LargerText(phone, 1));
+    expect(same, isNot(LargerText(const TextScaler.linear(2), 1)));
   });
 
   group('restore purchase', () {
@@ -300,4 +310,20 @@ class _CannotErase extends PretendGallery {
 
   @override
   Future<void> wipeAppData() async => throw Exception('no');
+}
+
+/// Like Android 14 at a large text size: twice for small letters, less and
+/// less for larger ones, and nothing more from 100 on.
+class _CurvedScaler extends TextScaler {
+  const _CurvedScaler();
+
+  @override
+  double scale(double fontSize) => fontSize <= 20
+      ? fontSize * 2
+      : fontSize >= 100
+      ? fontSize
+      : 40 + (fontSize - 20) * 60 / 80;
+
+  @override
+  double get textScaleFactor => 2;
 }
