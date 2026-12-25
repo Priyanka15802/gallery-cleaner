@@ -84,6 +84,12 @@ void main() {
     await tester.tap(find.byType(ImageTile));
     await tester.longPress(find.byType(ImageTile));
     expect((taps, holds), (1, 1));
+    // The magnifier does the same as holding, and leaves the tick alone.
+    await tester.tapAt(
+      tester.getBottomRight(find.byType(ImageTile)) - const Offset(16, 16),
+    );
+    expect((taps, holds), (1, 2));
+    holds = 1;
 
     await tester.pumpWidget(tile(ticked: false, safe: true));
     await tester.pumpAndSettle();
@@ -95,6 +101,7 @@ void main() {
     await tester.tap(find.byType(ImageTile));
     expect((taps, holds), (1, 2));
     expect(find.byIcon(Icons.check_rounded), findsNothing);
+    expect(find.byIcon(Icons.zoom_in_rounded), findsNothing);
     handle.dispose();
   });
 

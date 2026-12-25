@@ -41,7 +41,11 @@ class HowScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: KitSpace.m,
                   children: <Widget>[
-                    Icon(icon, color: colors.primary),
+                    LineIcon(
+                      icon,
+                      beside: KitType.label,
+                      color: colors.primary,
+                    ),
                     Expanded(
                       child: Semantics(
                         header: true,

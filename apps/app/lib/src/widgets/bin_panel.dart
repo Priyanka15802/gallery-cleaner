@@ -171,15 +171,19 @@ class _BinPanelState extends State<BinPanel> {
               : () => _restore(_picked.isEmpty ? _ids : _picked.toList()),
         ),
       if (full && bin.canEmptyInApp) ...<Widget>[
+        // Before the button, because nobody can take this step back.
+        Padding(
+          padding: const EdgeInsets.only(top: KitSpace.s),
+          child: Text(
+            text.binEmptyNote,
+            textAlign: TextAlign.center,
+            style: KitType.body,
+          ),
+        ),
         KitButton(
           label: text.binEmptyNow,
           busy: _emptying,
           onPressed: _restoring ? null : _empty,
-        ),
-        Text(
-          text.binEmptyNote,
-          textAlign: TextAlign.center,
-          style: KitType.small.copyWith(color: KitColors.of(context).textMuted),
         ),
       ],
       ?widget.lastAction,
@@ -193,16 +197,30 @@ class _BinPanelState extends State<BinPanel> {
               slivers: <Widget>[
                 SliverPadding(
                   padding: const EdgeInsets.all(KitSpace.screen),
-                  sliver: SliverToBoxAdapter(
-                    child: _words(text, bin, showImages: showImages),
-                  ),
+                  sliver: SliverToBoxAdapter(child: _words(text, bin)),
                 ),
                 // With large text the buttons scroll along, or they would
                 // leave no room for anything else. They come before the images,
                 // because there can be thousands of those.
                 if (_buttonsScroll(context))
                   SliverToBoxAdapter(child: _Actions(actions)),
-                if (showImages)
+                if (showImages) ...<Widget>[
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      KitSpace.screen,
+                      0,
+                      KitSpace.screen,
+                      KitSpace.m,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: Text(
+                        text.binHintPick,
+                        style: KitType.body.copyWith(
+                          color: KitColors.of(context).textMuted,
+                        ),
+                      ),
+                    ),
+                  ),
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: KitSpace.xs,
@@ -227,6 +245,7 @@ class _BinPanelState extends State<BinPanel> {
                       ),
                     ),
                   ),
+                ],
               ],
             ),
           ),
@@ -239,7 +258,7 @@ class _BinPanelState extends State<BinPanel> {
   static bool _buttonsScroll(BuildContext context) =>
       KitType.isLarge(context) || MediaQuery.sizeOf(context).height < 500;
 
-  Widget _words(AppText text, BinState? bin, {required bool showImages}) {
+  Widget _words(AppText text, BinState? bin) {
     final heading = widget.heading;
     final freed = _freedBytes;
     final full = bin != null && bin.count > 0;
@@ -312,13 +331,6 @@ class _BinPanelState extends State<BinPanel> {
             text.binStepSelect,
             text.binStepRecover,
           ]),
-        if (showImages)
-          Text(
-            text.binHintPick,
-            style: KitType.body.copyWith(
-              color: KitColors.of(context).textMuted,
-            ),
-          ),
         ?widget.extra,
       ],
     );
