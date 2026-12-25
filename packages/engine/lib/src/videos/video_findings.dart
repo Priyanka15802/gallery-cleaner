@@ -7,6 +7,7 @@ final class VideoFacts {
   const VideoFacts({
     required this.item,
     this.isFavourite = false,
+    this.isInOwnAlbum = false,
     this.isKept = false,
     this.wasBroughtBack = false,
     this.contentKey,
@@ -14,6 +15,9 @@ final class VideoFacts {
 
   final MediaItem item;
   final bool isFavourite;
+
+  /// The person filed it in an album or a folder that they made.
+  final bool isInOwnAlbum;
 
   /// The person said Keep.
   final bool isKept;
@@ -29,7 +33,7 @@ final class VideoFacts {
   List<Guard> get guards => <Guard>[
     if (isFromCamera) Guard.takenWithCamera,
     if (isFavourite) Guard.favourite,
-    if (isKept) Guard.keptByUser,
+    if (isKept || isInOwnAlbum) Guard.keptByUser,
   ];
 }
 

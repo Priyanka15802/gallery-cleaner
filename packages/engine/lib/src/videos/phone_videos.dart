@@ -90,6 +90,7 @@ final class AndroidVideos implements PhoneVideos {
     name: row.name,
     changedAt: _time(row.changedAtSeconds),
     isFavourite: row.isFavourite,
+    isInOwnAlbum: isInOwnFolder(folder: row.folder, name: row.name),
     item: MediaItem(
       id: '${row.id}',
       source: mediaSourceOf(folder: row.folder, name: row.name),

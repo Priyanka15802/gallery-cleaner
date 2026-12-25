@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../gallery/gallery_reader.dart';
+import '../gallery/media_source.dart';
 import 'video_findings.dart';
 
 /// What is remembered about videos, in the same database as the images, so
@@ -13,7 +14,8 @@ final class VideoStore {
 
   /// Has no part in `ScanStore.version`: a new table does not make anyone read
   /// their images again.
-  static Future<void> create(Database db) => db.execute('''
+  static Future<void> create(Database db) async {
+    await db.execute('''
     CREATE TABLE IF NOT EXISTS videos (
       id TEXT PRIMARY KEY,
       folder TEXT NOT NULL,
@@ -25,8 +27,38 @@ final class VideoStore {
       added_at INTEGER NOT NULL,
       changed_at INTEGER NOT NULL,
       favourite INTEGER NOT NULL,
-      content_key TEXT
+      content_key TEXT,
+      own_album INTEGER NOT NULL DEFAULT 0
     )''');
+    await _addOwnAlbum(db);
+  }
+
+  /// Tables made before 26 December 2026 lack this column. The folders are
+  /// judged at once. Which iPhone albums a video is in, only the next listing
+  /// can say.
+  static Future<void> _addOwnAlbum(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(videos)');
+    if (columns.any((column) => column['name'] == 'own_album')) return;
+    await db.transaction((txn) async {
+      await txn.execute(
+        'ALTER TABLE videos ADD COLUMN own_album INTEGER NOT NULL DEFAULT 0',
+      );
+      final rows = await txn.query('videos', columns: ['id', 'folder', 'name']);
+      for (final row in rows) {
+        final isOwn = isInOwnFolder(
+          folder: row['folder']! as String,
+          name: row['name']! as String,
+        );
+        if (!isOwn) continue;
+        await txn.update(
+          'videos',
+          {'own_album': 1},
+          where: 'id = ?',
+          whereArgs: [row['id']],
+        );
+      }
+    });
+  }
 
   /// Replaces the list. Content keys of files that did not change stay, and so
   /// do videos in the bin, because they may come back.
@@ -58,6 +90,7 @@ final class VideoStore {
             'added_at': item.addedAt.millisecondsSinceEpoch,
             'changed_at': changedAt,
             'favourite': video.isFavourite ? 1 : 0,
+            'own_album': video.isInOwnAlbum ? 1 : 0,
             'content_key': isSame ? old['content_key'] : null,
           }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
@@ -83,6 +116,7 @@ final class VideoStore {
       FROM videos v WHERE id NOT IN (SELECT id FROM bin WHERE moved = 1)'''))
       VideoFacts(
         isFavourite: row['favourite'] == 1,
+        isInOwnAlbum: row['own_album'] == 1,
         isKept: row['is_kept'] == 1,
         wasBroughtBack: row['was_brought_back'] == 1,
         contentKey: row['content_key'] as String?,

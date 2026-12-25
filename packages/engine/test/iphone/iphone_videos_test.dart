@@ -123,4 +123,26 @@ void main() {
     final bin = await engine.binState();
     expect((bin.count, bin.canRestoreInApp), (1, false));
   });
+
+  test('keeps the copy in an album that the person made', () async {
+    final photos = FakePhotos(
+      [
+        photo('filed', name: 'B.MP4', bytes: null, taken: 200),
+        photo('chat', name: 'A.MP4', bytes: null),
+      ],
+      albumsByTitle: {
+        'WhatsApp': ['chat', 'filed'],
+        'Wedding': ['filed'],
+      },
+    );
+    photos.readings['filed'] = reading('', file: _file(1));
+    photos.readings['chat'] = reading('', file: _file(1));
+    final videos = _Videos(photos, {'filed': 50, 'chat': 50});
+    final engine = engineOn(photos, videos);
+    await engine.scanVideos().drain<void>();
+    final all = {for (final f in await engine.videos()) f.item.id: f};
+    expect(all['filed']!.guards, [Guard.keptByUser]);
+    expect(all['filed']!.tickedInAdvance, isFalse);
+    expect(all['chat']!.tickedInAdvance, isTrue);
+  });
 }
