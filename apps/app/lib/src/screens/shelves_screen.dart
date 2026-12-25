@@ -302,6 +302,7 @@ class _Header extends StatelessWidget {
         if (first != null || running && scan.beforeFirstClean)
           FirstWin(
             ready: first,
+            sources: scan.sources,
             pictures: shown == null
                 ? const <String>[]
                 : _pictures(context, scan, shown),

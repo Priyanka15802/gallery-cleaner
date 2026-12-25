@@ -19,6 +19,25 @@
   "scanLooking": "Looking through your photos",
   "scanStill": "Still looking, images from chats first. You don't have to wait.",
   "firstWaiting": "What the app finds shows up here.",
+  "firstInAll": "{number} images in all.",
+  "@firstInAll": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "firstFromChats": "{number} images in all, {chats} of them from chats.",
+  "@firstFromChats": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "chats": {
+        "type": "String"
+      }
+    }
+  },
   "firstReady": "Your first {number} are ready",
   "@firstReady": {
     "placeholders": {

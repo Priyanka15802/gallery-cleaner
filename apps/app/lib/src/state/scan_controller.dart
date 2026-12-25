@@ -128,6 +128,27 @@ class ScanController extends ChangeNotifier {
     }
   }
 
+  /// Where the listed images came from. Null while the phone still lists them,
+  /// and with an engine that cannot say.
+  Map<MediaSource, int>? _sources;
+  Map<MediaSource, int>? get sources => _sources;
+  bool _askedSources = false;
+
+  Future<void> _readSources() async {
+    final engine = _engine;
+    if (engine is! OverviewApi || _askedSources || !beforeFirstClean) return;
+    _askedSources = true;
+    try {
+      final sources = await (engine as OverviewApi).imagesBySource();
+      // Erased in the meantime.
+      if (!_askedSources) return;
+      _sources = sources;
+      _notify();
+    } on Exception {
+      // The card then does without.
+    }
+  }
+
   final Map<Shelf, _Pictures> _pictures = <Shelf, _Pictures>{};
   int _sincePictures = 0;
   bool _findingPictures = false;
@@ -203,6 +224,8 @@ class ScanController extends ChangeNotifier {
       _chooseFirst();
       _notify();
     });
+    // More photos may have been shared since the last one.
+    _askedSources = false;
     if (_hasCleaned == null) unawaited(_readCleaned());
     _running = _engine.scan().listen(
       _onProgress,
@@ -251,6 +274,8 @@ class ScanController extends ChangeNotifier {
     _hasCleaned = null;
     _first = null;
     _lessIsEnough = false;
+    _sources = null;
+    _askedSources = false;
     _pictures.clear();
     _shelves = const <ShelfSummary>[];
     _notify();
@@ -285,6 +310,10 @@ class ScanController extends ChangeNotifier {
 
   void _onProgress(ScanProgress value) {
     _progress = value;
+    // Complete once every image is listed.
+    if (value.stage == ScanStage.copies || value.stage == ScanStage.reading) {
+      unawaited(_readSources());
+    }
     _notify();
     if (_untilRefresh != null) {
       _missedRefresh = true;

@@ -8,6 +8,7 @@ import 'package:app/src/state/scan_controller.dart';
 import 'package:app/src/widgets/first_win.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -50,6 +51,27 @@ class Told extends FakeEngine {
         coverIds: const <String>[],
       ),
   ];
+}
+
+/// An engine without [OverviewApi]. It only says that it reads.
+class _NoOverview implements EngineApi {
+  @override
+  Stream<ScanProgress> scan({bool fresh = false}) => Stream<ScanProgress>.value(
+    const ScanProgress(
+      stage: ScanStage.reading,
+      done: 1,
+      total: 2,
+      foundCount: 0,
+      foundBytes: 0,
+    ),
+  );
+
+  @override
+  Future<List<ShelfSummary>> shelves() async => const <ShelfSummary>[];
+
+  @override
+  Object? noSuchMethod(Invocation invocation) =>
+      throw UnsupportedError('${invocation.memberName}');
 }
 
 const Duration tick = Duration(seconds: 5);
@@ -247,6 +269,48 @@ void main() {
       find.textContaining(text.doneGoesOn, skipOffstage: false),
       findsNothing,
     );
+  });
+
+  testWidgets('says how many images there are and came from chats', (
+    tester,
+  ) async {
+    for (final platform in <TargetPlatform>[
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    ]) {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        await tester.pumpWidget(const SizedBox());
+        final phone = await search(tester);
+        // Still listing.
+        expect(find.text(text.firstWaiting), findsOneWidget);
+        await tester.pump(tick);
+        await tester.pumpAndSettle();
+        final all = (await phone.imagesBySource()).values.reduce(
+          (a, b) => a + b,
+        );
+        expect(all, 300);
+        expect(
+          find.text(
+            platform == TargetPlatform.iOS
+                ? text.firstInAll('300')
+                : text.firstFromChats('300', '300'),
+          ),
+          findsOneWidget,
+        );
+        await finish(tester);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    }
+  });
+
+  testWidgets('says nothing of them when the engine cannot', (tester) async {
+    final scan = ScanController(_NoOverview(), MemoryNotes())..start();
+    addTearDown(scan.dispose);
+    await tester.pump(const Duration(seconds: 1));
+    expect(scan.isRunning, isFalse);
+    expect(scan.sources, null);
   });
 
   for (final scale in <double>[1, 2]) {

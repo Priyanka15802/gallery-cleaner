@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -19,6 +20,7 @@ class FirstWin extends StatefulWidget {
   const FirstWin({
     required this.ready,
     required this.pictures,
+    this.sources,
     required this.onOpen,
     super.key,
   });
@@ -29,6 +31,9 @@ class FirstWin extends StatefulWidget {
   /// Ids of images found so far.
   final List<String> pictures;
   final ValueChanged<Shelf> onOpen;
+
+  /// How many images came from each place. Null when not known.
+  final Map<MediaSource, int>? sources;
 
   @override
   State<FirstWin> createState() => _FirstWinState();
@@ -84,11 +89,35 @@ class _FirstWinState extends State<FirstWin> {
         of(line, KitType.body, MediaQuery.textScalerOf(context));
   }
 
+  static const Set<MediaSource> _chats = <MediaSource>{
+    MediaSource.whatsapp,
+    MediaSource.whatsappBusiness,
+    MediaSource.telegram,
+  };
+
+  /// What is there, as soon as it is known.
+  String _waitingLine(AppText text) {
+    final sources = widget.sources ?? const <MediaSource, int>{};
+    var all = 0;
+    var chats = 0;
+    for (final MapEntry(key: source, value: count) in sources.entries) {
+      all += count;
+      if (_chats.contains(source)) chats += count;
+    }
+    if (all < 2) return text.firstWaiting;
+    // An iPhone does not tell where most images came from, so the number from
+    // chats would be too small.
+    return chats == 0 || defaultTargetPlatform == TargetPlatform.iOS
+        ? text.firstInAll(text.number(all))
+        : text.firstFromChats(text.number(all), text.number(chats));
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
     final ready = widget.ready;
+    final waiting = _waitingLine(text);
 
     String line(Shelf shelf, int bytes) =>
         '${text.shelf(shelf)}, ${text.size(bytes)}';
@@ -120,7 +149,11 @@ class _FirstWinState extends State<FirstWin> {
               final width = space.maxWidth;
               // Room for whatever may stand here before the first clean.
               final room = <double>[
-                _height(context, width, text.scanLooking, text.firstWaiting),
+                for (final line in <String>[
+                  text.firstWaiting,
+                  text.firstFromChats(text.number(88888), text.number(88888)),
+                ])
+                  _height(context, width, text.scanLooking, line),
                 for (final shelf in const <Shelf>[
                   Shelf.goodMorning,
                   Shelf.copies,
@@ -135,7 +168,7 @@ class _FirstWinState extends State<FirstWin> {
               return ConstrainedBox(
                 constraints: BoxConstraints(minHeight: room),
                 child: ready == null
-                    ? words(text.scanLooking, text.firstWaiting)
+                    ? words(text.scanLooking, waiting)
                     : KitCountUp(
                         ready.tickedCount,
                         builder: (context, count) => words(
