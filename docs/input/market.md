@@ -127,7 +127,7 @@ Ratings and installs as shown on the page on the day read.
 | 4 | 100 letters, typed without the dot. गैलरी and फ़ॉरवर्ड are left out, because the name and the subtitle have them; फॉरवर्ड without the dot is in. Apple's own pages disagree on whether the limit is 100 letters or 100 bytes, and a Thai list of 100 letters was accepted, so our check now counts letters. The most searched words come first, in case the end has to go. |
 | 5 | Done as suggested. |
 | 9 | The Play description says it in its fourth paragraph, above the lists. The answers in both forms were compared with it: no data collected, none shared. The App Store text does not name a permission, because an iPhone has none for the internet. |
-| 10 | Shelves, why, kept safe, review, confirm, private. |
+| 10 | Shelves, why, kept safe, review, confirm, private. Since B34: shelves, review, why, kept safe, confirm, private, because the first two pictures must say what the app does. |
 
 Each change keeps to PRODUCT.md and the CLAUDE.md "Never" list: no unmeasured claims, no "best", no other app's name in our store text, the chat app's name kept out of titles and keywords.
 

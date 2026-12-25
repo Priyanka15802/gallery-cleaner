@@ -268,10 +268,10 @@ Future<void> _featureGraphic(String code) async {
     }
 
     final cards = StoreCards.forFeature;
-    card(cards[0], const Offset(665, 190), -0.2, const Size(150, 180));
-    card(cards[1], const Offset(880, 170), 0.18, const Size(150, 180));
-    card(cards[2], const Offset(660, 345), 0.08, const Size(150, 150));
-    card(StoreCards.photo, const Offset(800, 275), -0.04, const Size(200, 240));
+    card(cards[0], const Offset(628, 185), -0.2, const Size(150, 180));
+    card(cards[1], const Offset(922, 170), 0.1, const Size(150, 180));
+    card(cards[2], const Offset(622, 345), 0.08, const Size(150, 150));
+    card(StoreCards.photo, const Offset(766, 280), -0.04, const Size(200, 240));
 
     _write(
       canvas,

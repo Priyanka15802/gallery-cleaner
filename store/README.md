@@ -10,7 +10,7 @@ Everything for the Google Play and App Store pages, in English and Hindi.
 bash store/make.sh
 ```
 
-It writes everything in `ready/` again, and copies the name and icon into the app. The name, taglines, app id and prices come from `brand/brand.json`, and the icon from `brand/icons/icon_1024.png`. Then look at the pictures, and commit `ready/` with the change. A test fails when the texts in `ready/` are old. No test notices old pictures.
+It writes everything in `ready/` again, and copies the name and icon into the app. The name, taglines, app id and prices come from `brand/brand.json`, and the icon from `brand/icons/icon_1024.png`. Then look at the pictures, and commit `ready/` with the change. A test fails when the texts in `ready/` are old. Another test fails when a picture is missing or has a size the stores refuse. No test notices old pictures.
 
 | Folder | What |
 | --- | --- |
@@ -32,7 +32,7 @@ The pack describes the finished app. These have to be true before anything is se
 - [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b).
 - [ ] iPhone: the app works on a real iPhone, with photos and videos. The engine exists (A10, A14) and has run in simulators only.
 - [ ] The website is live at the address in `brand.json`, and its privacy page matches the app.
-- [ ] Every line of both descriptions was read once more beside the finished app. Videos are in since the engine finds them on both phones. Festival reminders came with B8 and can be added to the texts.
+- [ ] Every line of both descriptions was read once more beside the finished app. Videos are in since the engine finds them on both phones. Festival reminders are in since B34, which read every line beside the app of 26 December.
 - [ ] Someone who speaks Hindi at home has read the Hindi texts.
 
 ## Only the owner can do these

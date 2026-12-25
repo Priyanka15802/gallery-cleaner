@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +18,48 @@ void main() {
 
   test('every store text is short enough', () {
     expect(storeProblems(), isEmpty);
+  });
+
+  test('every picture is there and has the size its store asks for', () {
+    final expected = <String, (int, int)>{
+      for (final folder in storeLanguages.values) ...<String, (int, int)>{
+        'google_play/$folder/feature_graphic.png': (1024, 500),
+        for (final screen in storeScreens) ...<String, (int, int)>{
+          'google_play/$folder/${screenshotName(screen)}': (1080, 1920),
+          'app_store/$folder/iphone_large/${screenshotName(screen)}': (
+            1320,
+            2868,
+          ),
+          'app_store/$folder/iphone_medium/${screenshotName(screen)}': (
+            1206,
+            2622,
+          ),
+        },
+      },
+      'google_play/icon_512.png': (512, 512),
+    };
+    const ready = '$storeFolder/ready';
+    final there = <String>{
+      for (final file in Directory(ready).listSync(recursive: true))
+        if (file.path.endsWith('.png')) file.path.substring(ready.length + 1),
+    };
+    // An old name left behind would be uploaded with the others.
+    expect(there, expected.keys.toSet());
+
+    for (final MapEntry(key: path, value: size) in expected.entries) {
+      final bytes = File('$ready/$path').readAsBytesSync();
+      // A PNG names its width, height and colours at the start.
+      final header = ByteData.sublistView(bytes, 16, 26);
+      expect((header.getUint32(0), header.getUint32(4)), size, reason: path);
+      // 2 is colour without an alpha channel. Only Google's icon has one.
+      final colours = path.endsWith('icon_512.png') ? 6 : 2;
+      expect(header.getUint8(9), colours, reason: path);
+      expect(bytes.length, lessThan(8 * 1024 * 1024), reason: path);
+    }
+    expect(
+      File('$ready/google_play/icon_512.png').lengthSync(),
+      lessThanOrEqualTo(1024 * 1024),
+    );
   });
 
   test('no store text belittles an image or promises too much', () {
