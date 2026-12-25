@@ -121,7 +121,7 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
     );
     late PeopleRow people;
     await look('careful', () async {
-      people = (await api.findPeople(uri, 2048, 0.02))!;
+      people = (await api.findPeople(uri, 1600, 0.1))!;
       return people.faces.length;
     });
     return '${said.join(', ')}, somebody ${people.person.toStringAsFixed(2)}';

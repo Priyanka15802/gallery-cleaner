@@ -401,8 +401,9 @@ interface SafetyApi {
   fun inspect(uri: String, faceSide: Long, smallestFace: Double, previewSide: Long, callback: (Result<SafetyRow?>) -> Unit)
   /**
    * Looks only for people: for faces with the slower, more accurate mode, and
-   * for whole people. The longer side is reduced to [side] pixels first. A
-   * smaller image is not enlarged.
+   * for whole people. The longer side is reduced to [side] pixels first. Faces
+   * are looked for on the whole image, and when it shows none, on four larger
+   * parts of it. [smallestFace] is a share of the longer side of each.
    *
    * Null when the image is gone or damaged.
    */

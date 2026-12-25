@@ -55,7 +55,6 @@ until adb logcat -d -s flutter | tr -d '\r' | sed -n 's/.*PEOPLE_RUN //p' >"$log
   [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
   sleep 5
 done
-adb logcat -d -s MEMTRY || true
 adb shell dumpsys meminfo "$app" | grep -E "(Java Heap|Native Heap|Code|Private Other|TOTAL PSS):" || true
 grep -v '^{' "$log"
 python3 tool/people_photos.py score out/people "$log"

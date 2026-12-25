@@ -3,6 +3,10 @@ package app.shuddhify.engine
 import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
 import android.media.ExifInterface
 import android.net.Uri
 import android.os.Handler
@@ -30,6 +34,10 @@ internal class SafetyReader(
     private val closer = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private val people = PeopleModel(context)
+
+    // ML Kit's accurate mode keeps memory for every shape of picture it has seen, over 200 MB in
+    // all. So it always gets this one square.
+    private val square by lazy { Bitmap.createBitmap(SQUARE, SQUARE, Bitmap.Config.ARGB_8888) }
     private val detectors = mutableMapOf<Pair<Int, Float>, FaceDetector>()
 
     override fun inspect(
@@ -63,66 +71,19 @@ internal class SafetyReader(
                         }
                     try {
                         bitmap?.let {
-                            if (!probed && max(it.width, it.height) > 1000) probe(it)
-                            PeopleRow(
-                                faces = faces(it, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, smallestFace.toFloat()),
-                                person = people.look(it),
-                            )
+                            var found = closeFaces(it, whole(it), smallestFace.toFloat())
+                            // The parts are larger than the whole, and may show a face that was too small.
+                            for (part in parts(it)) {
+                                if (found.isNotEmpty()) break
+                                found = closeFaces(it, part, smallestFace.toFloat())
+                            }
+                            PeopleRow(faces = found, person = people.look(it))
                         }
                     } finally {
                         bitmap?.recycle()
                     }
                 }
             main.post { callback(result) }
-        }
-    }
-
-    private var probed = false
-
-    private fun probe(image: Bitmap) {
-        probed = true
-
-        fun say(what: String) {
-            Runtime.getRuntime().gc()
-            Thread.sleep(700)
-            val heap = android.os.Debug.getNativeHeapAllocatedSize() / 1000000
-            val info = android.os.Debug.MemoryInfo().also { android.os.Debug.getMemoryInfo(it) }
-            android.util.Log.i("MEMTRY", "$what: native $heap MB, pss ${info.totalPss / 1000} MB")
-        }
-        say("start ${image.width}x${image.height}")
-        // Forty different shapes, as in a real gallery.
-        val shapes = (0 until 40).map { 700 + (it * 137) % 900 to 700 + (it * 251) % 900 }
-
-        fun shaped(
-            width: Int,
-            height: Int,
-        ) = Bitmap.createScaledBitmap(image, width, height, true)
-        for (pack in listOf(true, false)) {
-            val model = PeopleModel(context, pack)
-            model.look(image)
-            say("people pack=$pack one")
-            shapes.forEach { (w, h) -> shaped(w, h).let { model.look(it).also { _ -> it.recycle() } } }
-            say("people pack=$pack forty")
-            model.close()
-            say("people closed")
-        }
-        for ((mode, least, square) in listOf(
-            Triple(1, 0.05f, false),
-            Triple(2, 0.025f, false),
-            Triple(2, 0.025f, true),
-            Triple(2, 0.1f, false),
-            Triple(2, 0.1f, true),
-        )) {
-            val options = FaceDetectorOptions.Builder().setPerformanceMode(mode).setMinFaceSize(least).build()
-            val finder = FaceDetection.getClient(options)
-            for ((at, shape) in shapes.withIndex()) {
-                val some = if (square) shaped(1200, 1200) else shaped(shape.first, shape.second)
-                Tasks.await(finder.process(InputImage.fromBitmap(some, 0)))
-                some.recycle()
-                if (at == 0 || at == 9 || at == 39) say("faces mode=$mode least=$least square=$square after ${at + 1}")
-            }
-            finder.close()
-            say("faces closed")
         }
     }
 
@@ -213,6 +174,42 @@ internal class SafetyReader(
         }
     }
 
+    private fun whole(image: Bitmap) = Rect(0, 0, image.width, image.height)
+
+    /** Four squares that overlap in the middle, so that a face on an edge is whole in one of them. */
+    private fun parts(image: Bitmap): List<Rect> {
+        val side = (max(image.width, image.height) * PART).roundToInt()
+        val width = minOf(side, image.width)
+        val height = minOf(side, image.height)
+        return listOf(0, image.height - height)
+            .distinct()
+            .flatMap { top ->
+                listOf(0, image.width - width).distinct().map { left -> Rect(left, top, left + width, top + height) }
+            }
+    }
+
+    /** The accurate search in one part of the image. The places are those on the whole image. */
+    private fun closeFaces(
+        image: Bitmap,
+        part: Rect,
+        smallestFace: Float,
+    ): List<FaceBox> {
+        val scale = SQUARE.toDouble() / max(part.width(), part.height())
+        val place = Rect(0, 0, (part.width() * scale).roundToInt(), (part.height() * scale).roundToInt())
+        Canvas(square).apply {
+            drawColor(Color.GRAY)
+            drawBitmap(image, part, place, Paint(Paint.FILTER_BITMAP_FLAG))
+        }
+        return faces(square, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, smallestFace).map {
+            FaceBox(
+                left = (part.left + it.left * SQUARE / scale) / image.width,
+                top = (part.top + it.top * SQUARE / scale) / image.height,
+                right = (part.left + it.right * SQUARE / scale) / image.width,
+                bottom = (part.top + it.bottom * SQUARE / scale) / image.height,
+            )
+        }
+    }
+
     private fun detector(
         mode: Int,
         smallestFace: Float,
@@ -246,5 +243,13 @@ internal class SafetyReader(
             (small.height * scale).roundToInt().coerceAtLeast(1),
             true,
         )
+    }
+
+    private companion object {
+        /** The side of the picture that the accurate search for faces gets. */
+        const val SQUARE = 1024
+
+        /** How much of the longer side each of the four parts shows. */
+        const val PART = 0.6
     }
 }
