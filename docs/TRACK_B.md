@@ -8,6 +8,14 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 ## Must have
 
+- [ ] **B29. The first win comes within a minute** (Fri 25 to Sat 26, before the other open tasks). On the owner's phone, with 32,000 images, the search felt like an hour of waiting for a result, although shelves fill from the first seconds. Published figures say the same: most people who remove an app do it on the first day, and people wait gladly only while they see results arrive. So the search screen is no longer about the wait:
+  1. As soon as the exact copies are known, offer them as the first thing to clear.
+  2. When about 50 images are ticked, or after a minute with at least 10, the top of the screen becomes "Your first {count} are ready", with the person's own pictures and one button that opens them. The search goes on behind it.
+  3. The progress becomes one quiet line: still looking, newest first, you don't have to wait. The total is no longer the largest thing on the screen.
+  4. New finds arrive visibly: the newest picture slides into its shelf and the number counts up. It stands still for people who have turned motion off.
+  5. After the first clean, Done says that the rest goes on, and once A19 is in, that it goes on while the phone charges.
+  Only true numbers from the phone. No points, streaks, countdowns or extra notices.
+  *Done when:* on the pretend engine a person can finish a first clean without ever seeing the end of the search, and the new screens hold in every language at double text size.
 - [x] **B22. A long search keeps going, and the person knows it** (Fri 25, before the other open tasks). Engine Lab keeps the screen on while it looks through photos. The real app does not, so on a real phone the search slows down or stops as soon as the screen goes dark. While a search runs and Your forwards is on screen, keep the screen on, in a few native lines without a new package, and let go when the search ends, is stopped or the app is left. Under the progress, say in every language that the newest images come first, that thousands of photos take a while, and that a shelf can be used meanwhile. Promise no time.
   *Done when:* a test shows that the screen is kept on and let go again, and the new lines hold at double text size.
 - [ ] **B22b. The search goes on while the phone charges.** Waits for Track A's A19. Then say so under the progress (`scanOrder`) in every language, and do what `docs/input/for_track_b.md` asks for.
