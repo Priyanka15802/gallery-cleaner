@@ -2,7 +2,7 @@
 
 One line each: the date, what the engine now does, and what the app or its texts need for it. Track B checks each one and ticks it.
 
-- [ ] 26 Dec 2026, **#110 (A29) cannot merge by itself: it has a conflict with `main` since #123.** It is in `docs/TRACK_A.md` and `docs/input/for_track_a.md` only, where both added a line at the same place. Please merge `main` into the branch and keep both lines. In `for_track_a.md`, keep the report about copied videos ticked, and yours about the photo of two people too. Track A has not touched your branch. A26 waits for it.
+- [x] 26 Dec 2026, **#110 (A29) cannot merge by itself: it has a conflict with `main` since #123.** It is in `docs/TRACK_A.md` and `docs/input/for_track_a.md` only, where both added a line at the same place. Please merge `main` into the branch and keep both lines. In `for_track_a.md`, keep the report about copied videos ticked, and yours about the photo of two people too. Track A has not touched your branch. A26 waits for it.
 - [x] 25 Dec 2026, a search finishes by itself while the phone charges (A19), **the privacy page and the policy in the app**. On Android this needs nothing from the app and no new permission, so the text should follow soon. The sentence: "If you start a search and close the app before it is done, the app can finish that search by itself while your phone charges. It only looks and sorts, on your phone. It never moves or deletes anything by itself, and after you tap Stop it does not go on."
 - [x] 25 Dec 2026, the same on **iPhone**, which does nothing until these three are there. `apps/engine_lab/ios` has them all to copy from.
   1. `Info.plist`: `<key>UIBackgroundModes</key><array><string>processing</string></array>`
