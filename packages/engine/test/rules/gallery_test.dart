@@ -16,7 +16,9 @@ void main() {
 
   final found = <Map<String, String>, Finding?>{
     for (final image in images)
-      image: rules.decide(gallery.facts(image, const SafetyFacts())),
+      image: rules.decide(
+        gallery.facts(image, const SafetyFacts(lookedTwice: true)),
+      ),
   };
   bool ticks(Map<String, String> image) =>
       found[image]?.tickedInAdvance ?? false;

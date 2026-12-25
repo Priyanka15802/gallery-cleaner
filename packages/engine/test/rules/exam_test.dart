@@ -211,6 +211,7 @@ ImageFacts _facts(_Row row, Set<String> copied) {
             sameBytes: true,
           ),
     safety: SafetyFacts(
+      lookedTwice: true,
       guards: <Guard>[
         if (clues.contains('marked as favourite')) Guard.favourite,
         if (clues.contains('tapped Keep in this app') || _isInOwnAlbum(row))

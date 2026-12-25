@@ -53,3 +53,15 @@ private fun onWhite(bitmap: Bitmap): Bitmap {
     bitmap.recycle()
     return opaque
 }
+
+/** Gives the memory of the step before back at once, but never that of the image itself. */
+internal fun scaled(
+    from: Bitmap,
+    width: Int,
+    height: Int,
+    image: Bitmap,
+): Bitmap {
+    val result = Bitmap.createScaledBitmap(from, width, height, true)
+    if (from !== image && from !== result) from.recycle()
+    return result
+}

@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:contracts/contracts.dart';
 import 'package:engine/src/bin/bin_messages.g.dart';
 import 'package:engine/src/bin/phone_bin.dart';
+import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/real_engine.dart';
 import 'package:engine/src/reminders/real_reminders.dart';
@@ -260,6 +261,9 @@ class _Opener implements ImageSource {
       ),
     );
   }
+
+  @override
+  Future<CloserLook?> lookCloser(String id) async => const CloserLook();
 
   @override
   Future<String?> words(String id) async => phone.images[int.parse(id)]?.words;

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import 'image_look.dart';
+import 'safety_facts.dart';
 import 'safety_messages.g.dart';
 
 /// Asks the phone for what the guards need. Android only until A10.
@@ -13,6 +14,18 @@ final class SafetyReader {
   /// Smaller ones, as in a group, are worth trying.
   static const int _faceSide = 1024;
   static const double _smallestFace = 0.05;
+
+  /// The second look works on a larger picture, because someone far away is
+  /// small on it. WhatsApp sends up to 1,600 pixels, and more only in HD.
+  static const int _closerSide = 1600;
+
+  /// Of the whole image, and of each of four parts that show six tenths of it.
+  /// Below a tenth ML Kit's accurate mode takes over 100 MB of memory.
+  static const double _closerSmallestFace = 0.1;
+
+  /// Most photos of people get more than 0.5 and most others less than 0.1.
+  /// Lower it to miss fewer people and lose more ticks.
+  static const double _surelySomebody = 0.25;
 
   /// Null when the image is gone, damaged, or could not be looked at. The rules
   /// tick nothing without these facts. The preview in the answer also suits
@@ -27,6 +40,27 @@ final class SafetyReader {
       );
     } on PlatformException catch (error) {
       // Nobody answers at the other end. That is our mistake, not the image's.
+      if (error.code == 'channel-error') rethrow;
+      return null;
+    }
+  }
+
+  /// Looks for people once more: for faces with ML Kit's accurate mode, and for
+  /// whole people with a model of its own. Null when it could
+  /// not be done: that must never pass for "nobody there".
+  Future<CloserLook?> lookCloser(String uri) async {
+    try {
+      final people = await _api.findPeople(
+        uri,
+        _closerSide,
+        _closerSmallestFace,
+      );
+      if (people == null) return null;
+      return CloserLook(
+        faces: people.faces,
+        showsPerson: people.person >= _surelySomebody,
+      );
+    } on PlatformException catch (error) {
       if (error.code == 'channel-error') rethrow;
       return null;
     }

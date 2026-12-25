@@ -578,6 +578,58 @@ class PhotoReading {
   }
 }
 
+/// Where people are on an image.
+class FoundPeople {
+  FoundPeople({
+    required this.faces,
+    required this.bodies,
+  });
+
+  List<FoundBox> faces;
+
+  /// Whole people and upper bodies, also from behind.
+  List<FoundBox> bodies;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      faces,
+      bodies,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static FoundPeople decode(Object result) {
+    result as List<Object?>;
+    return FoundPeople(
+      faces: (result[0]! as List<Object?>).cast<FoundBox>(),
+      bodies: (result[1]! as List<Object?>).cast<FoundBox>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! FoundPeople || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(faces, other.faces) && _deepEquals(bodies, other.bodies);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'FoundPeople(faces: $faces, bodies: $bodies)';
+  }
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -607,6 +659,9 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is PhotoReading) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
+    }    else if (value is FoundPeople) {
+      buffer.putUint8(136);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -629,6 +684,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return PhotoFile.decode(readValue(buffer)!);
       case 135:
         return PhotoReading.decode(readValue(buffer)!);
+      case 136:
+        return FoundPeople.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -746,6 +803,26 @@ class IphoneApi {
     )
     ;
     return pigeonVar_replyValue as PhotoReading?;
+  }
+
+  /// Looks only for people, after reducing the longer side to [side] pixels.
+  /// Null when the image is gone or damaged.
+  Future<FoundPeople?> findPeople(String id, int side) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.findPeople$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, side]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+    return pigeonVar_replyValue as FoundPeople?;
   }
 
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.

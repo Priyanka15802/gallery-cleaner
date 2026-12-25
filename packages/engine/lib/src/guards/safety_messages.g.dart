@@ -241,6 +241,59 @@ class SafetyRow {
   }
 }
 
+/// What the second look for people found.
+class PeopleRow {
+  PeopleRow({
+    required this.faces,
+    required this.person,
+  });
+
+  List<FaceBox> faces;
+
+  /// How sure the model is that somebody is there, from 0 to 1. It also knows
+  /// people from behind and from far away.
+  double person;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      faces,
+      person,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static PeopleRow decode(Object result) {
+    result as List<Object?>;
+    return PeopleRow(
+      faces: (result[0]! as List<Object?>).cast<FaceBox>(),
+      person: result[1]! as double,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PeopleRow || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(faces, other.faces) && _deepEquals(person, other.person);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PeopleRow(faces: $faces, person: $person)';
+  }
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -255,6 +308,9 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is SafetyRow) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
+    }    else if (value is PeopleRow) {
+      buffer.putUint8(131);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -267,6 +323,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return FaceBox.decode(readValue(buffer)!);
       case 130:
         return SafetyRow.decode(readValue(buffer)!);
+      case 131:
+        return PeopleRow.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -312,5 +370,29 @@ class SafetyApi {
     )
     ;
     return pigeonVar_replyValue as SafetyRow?;
+  }
+
+  /// Looks only for people: for faces with the slower, more accurate mode, and
+  /// for whole people. The longer side is reduced to [side] pixels first. Faces
+  /// are looked for on the whole image, and when it shows none, on four larger
+  /// parts of it. [smallestFace] is a share of the longer side of each.
+  ///
+  /// Null when the image is gone or damaged.
+  Future<PeopleRow?> findPeople(String uri, int side, double smallestFace) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.SafetyApi.findPeople$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uri, side, smallestFace]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+    return pigeonVar_replyValue as PeopleRow?;
   }
 }

@@ -1,0 +1,139 @@
+// The lab looks behind the engine's public face on purpose.
+// ignore_for_file: implementation_imports
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:contracts/contracts.dart';
+import 'package:engine/engine.dart';
+import 'package:engine/src/guards/safety_messages.g.dart';
+import 'package:engine/src/iphone/iphone_messages.g.dart';
+import 'package:engine/src/messages.g.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'iphone_run.dart';
+
+/// Scans real photos of people with greetings on them, and says about each one
+/// where it went and what both looks for people see.
+/// `tool/people_photos.py` makes the photos and judges the answers.
+class PeopleRunPage extends StatefulWidget {
+  const PeopleRunPage({this.out, super.key});
+
+  /// A folder on the computer, in the iPhone simulator only.
+  final String? out;
+
+  /// True when `tool/people_on_emulator.sh` has left its mark on the phone.
+  static bool get isWanted =>
+      File('/data/user/0/app.shuddhify.engine_lab/files/people-run')
+          .existsSync();
+
+  @override
+  State<PeopleRunPage> createState() => _PeopleRunPageState();
+}
+
+class _PeopleRunPageState extends State<PeopleRunPage> {
+  final RealEngine _engine = RealEngine();
+  String _status = 'Starting';
+
+  @override
+  void initState() {
+    super.initState();
+    _run().catchError((Object e, StackTrace s) => _say('failed $e $s'));
+  }
+
+  void _say(String text) {
+    // The script reads this from the system log.
+    // ignore: avoid_print
+    print('PEOPLE_RUN $text');
+    if (widget.out != null) {
+      File('${widget.out}/people.txt')
+          .writeAsStringSync('$text\n', mode: FileMode.append);
+    }
+    if (mounted) setState(() => _status = text);
+  }
+
+  Future<void> _run() async {
+    _say('started');
+    final names = Platform.isIOS ? await _prepare() : await _listed();
+    final clock = Stopwatch()..start();
+    final end = await _engine.scan(fresh: true).last;
+    _say(
+      '${end.stage.name}, ${end.total} images in ${clock.elapsed.inSeconds} s',
+    );
+    _engine.scanTimes.forEach((label, part) {
+      _say('$label: ${part.count} times, ${part.time.inMilliseconds} ms');
+    });
+    final found = {
+      for (final shelf in Shelf.values)
+        for (final f in await _engine.findings(shelf, limit: 5000))
+          f.item.id: f,
+    };
+    for (final MapEntry(key: id, value: name) in names.entries) {
+      final f = found[id];
+      _say(
+        jsonEncode({
+          'name': name,
+          'shelf': f?.shelf.name,
+          'confidence': f?.confidence,
+          'ticked': f?.tickedInAdvance ?? false,
+          'guards': [for (final g in f?.guards ?? <Guard>[]) g.name],
+          'looks': Platform.isIOS ? await _iphoneLooks(id) : await _looks(id),
+        }),
+      );
+    }
+    _say('finished');
+  }
+
+  static Future<Map<String, String>> _listed() async => {
+    for (final row in await PhoneApi().listImages(null, 5000))
+      '${row.id}': row.name,
+  };
+
+  /// Forwards have no telling name on an iPhone. The album is the sign.
+  static Future<Map<String, String>> _prepare() async {
+    final photos = IphoneApi();
+    final rows = await photos.images(await photos.imageIds(null));
+    final names = <String, String>{
+      for (final row in rows)
+        if (row.name case final name? when name.contains('-WA')) row.id: name,
+    };
+    final error = await IphoneRunPage.lab.invokeMethod<String>('prepare', {
+      'dates': <String, int>{},
+      'albums': {'WhatsApp': names.keys.toList()},
+    });
+    if (error != null) throw StateError(error);
+    return names;
+  }
+
+  /// How many faces the quick and the careful look see, how long both take, and
+  /// how sure the model for whole people is.
+  static Future<String> _looks(String id) async {
+    final api = SafetyApi();
+    final uri = 'content://media/external/images/media/$id';
+    final said = <String>[];
+    Future<void> look(String what, Future<int> Function() count) async {
+      final clock = Stopwatch()..start();
+      said.add('$what ${await count()} in ${clock.elapsedMilliseconds} ms');
+    }
+
+    await look(
+      'quick',
+      () async => (await api.inspect(uri, 1024, 0.05, 256))!.faces.length,
+    );
+    late PeopleRow people;
+    await look('careful', () async {
+      people = (await api.findPeople(uri, 1600, 0.1))!;
+      return people.faces.length;
+    });
+    return '${said.join(', ')}, somebody ${people.person.toStringAsFixed(2)}';
+  }
+
+  static Future<String> _iphoneLooks(String id) async {
+    // Only the second one, because reading takes long in the simulator.
+    final people = await IphoneApi().findPeople(id, 2400);
+    return '${people?.faces.length} faces, ${people?.bodies.length} bodies';
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Scaffold(body: Center(child: Text(_status)));
+}
