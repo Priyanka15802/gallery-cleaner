@@ -86,6 +86,39 @@ void main() {
       expect(exactFound, exact);
       expect(nearFound / near, greaterThan(0.7));
       final size = File('${phone.folder.path}/scan.db').lengthSync();
+
+      // Keep the original of every copy. Its near copies are then left alone,
+      // but no other picture is.
+      final originals = <int>[
+        for (final (i, image) in images.indexed)
+          if (image['copy_kind'] == 'original') i,
+      ];
+      final keeping = Stopwatch()..start();
+      await engine.keep([for (final i in originals) '$i']);
+      keeping.stop();
+      final after = <int, Finding>{
+        for (final shelf in Shelf.values)
+          for (final finding in await engine.findings(shelf, limit: 10000))
+            int.parse(finding.item.id): finding,
+      };
+      final keptGroups = {for (final i in originals) images[i]['copy_group']};
+      var nearSafe = 0;
+      final others = <int>[];
+      for (final MapEntry(key: i, value: f) in after.entries) {
+        if (originals.contains(i) || !f.guards.contains(Guard.keptByUser)) {
+          continue;
+        }
+        final kind = images[i]['copy_kind'];
+        if (kind == 'resized' || kind == 'recompressed') nearSafe++;
+        if (!keptGroups.contains(images[i]['copy_group'])) others.add(i);
+      }
+      expect(others.map(describe), isEmpty);
+      expect(nearSafe, greaterThanOrEqualTo(nearFound));
+      // ignore: avoid_print
+      print(
+        'after Keep: $nearSafe of $near near copies left alone, in '
+        '${keeping.elapsedMilliseconds} ms',
+      );
       // ignore: avoid_print
       print(
         '${ticked.length} ticked, exact copies $exactFound of $exact, '
