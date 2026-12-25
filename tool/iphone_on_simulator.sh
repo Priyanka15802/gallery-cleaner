@@ -73,7 +73,6 @@ for at in range(0, len(packed), 4000):
     print(packed[at:at + 4000])
 PY
   echo "READINGS-END"
-  if [ -n "${ONLY_READ:-}" ]; then exit 0; fi
 fi
 run scan 1800 && python3 tool/score_iphone.py "$out" || good=0
 

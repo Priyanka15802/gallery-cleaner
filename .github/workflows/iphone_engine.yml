@@ -3,7 +3,7 @@ name: iphone-engine
 # side changes.
 on:
   push:
-    branches: ["claude/project-thread-2ua8lw", "claude/project-thread-t4eqpk"]
+    branches: ["claude/project-thread-2ua8lw"]
   workflow_dispatch:
 
 concurrency:
@@ -48,7 +48,6 @@ jobs:
       - name: The lab checklist
         env:
           READINGS: "1"
-          ONLY_READ: "1"
         run: bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
       - uses: actions/upload-artifact@v7
         if: always()
