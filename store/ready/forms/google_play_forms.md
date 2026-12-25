@@ -13,7 +13,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | Second language | Hindi, hi-IN |
 | App or game | App |
 | Free or paid | Free. Pro is sold inside the app. A free app can never be made a paid one. |
-| App id | `app.shuddhify.gallery`. It can never change after the first upload. |
+| App id | `app.tidymento.gallery`. It can never change after the first upload. |
 
 ## Store listing
 
@@ -24,14 +24,14 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | Feature graphic, screenshots | The PNG files in the same two folders. Upload them in the order of their numbers. |
 | Descriptions of the pictures | `picture_descriptions.txt` in the same folders |
 | Category | Tools |
-| Website | https://priyanka15802.github.io/gallery-cleaner-site/ |
+| Website | https://tidymento.app/ |
 | Email | not filled in yet |
 
 ## App content
 
 | Form | Answer |
 | --- | --- |
-| Privacy policy | https://priyanka15802.github.io/gallery-cleaner-site/privacy.html. The same text is in the app, under Settings > Privacy policy. |
+| Privacy policy | https://tidymento.app/privacy.html. The same text is in the app, under Settings > Privacy policy. |
 | Ads | No, the app has no ads. |
 | Sign-in details | Nothing needs a sign-in. If there is a box for notes, paste `forms/notes_for_google.txt`. |
 | Target audience | 18 and over. The app is made for adults, and this keeps it out of the rules for children's apps. |

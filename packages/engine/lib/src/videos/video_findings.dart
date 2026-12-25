@@ -8,6 +8,7 @@ final class VideoFacts {
     required this.item,
     this.isFavourite = false,
     this.isKept = false,
+    this.wasBroughtBack = false,
     this.contentKey,
   });
 
@@ -16,6 +17,9 @@ final class VideoFacts {
 
   /// The person said Keep.
   final bool isKept;
+
+  /// The person took it out of the bin, so only they may tick it again.
+  final bool wasBroughtBack;
 
   /// Equal only for files with equal bytes. Null when nobody has compared it.
   final String? contentKey;
@@ -64,7 +68,11 @@ Finding _finding(VideoFacts video, String? best) {
         : best != null
         ? Shelf.copies
         : Shelf.notSure,
-    confidence: guards.isNotEmpty || best != null ? 95 : 40,
+    confidence: guards.isEmpty && best == null
+        ? 40
+        : video.wasBroughtBack
+        ? Finding.tickFrom - 5
+        : 95,
     reasons: <Reason>[
       if (_chats.contains(item.source)) Reason.receivedOnChat,
       if (best != null) Reason.sameImageAgain,

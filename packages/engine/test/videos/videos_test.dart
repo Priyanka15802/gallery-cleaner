@@ -157,6 +157,20 @@ void main() {
     expect(await ids(engine), ['1']);
   });
 
+  test('is not ticked again once it was brought back', () async {
+    final phone = phoneWith({
+      for (var id = 1; id <= 3; id++) id: video(content: 'dance', day: id),
+    });
+    final engine = phone.engine();
+    await engine.scanVideos().drain<void>();
+    expect(await ticked(engine), unorderedEquals(['2', '3']));
+    await engine.moveToBin(['2']);
+    await engine.restoreFromBin(['2']);
+    await engine.scanVideos().drain<void>();
+    expect(await ids(engine), hasLength(3));
+    expect(await ticked(engine), ['3']);
+  });
+
   test('a video in the bin is not forgotten when its access goes', () async {
     final phone = phoneWith({1: video(), 2: video(bytes: 7)});
     final engine = phone.engine();

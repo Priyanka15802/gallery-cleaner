@@ -10,20 +10,20 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | --- | --- |
 | Name, subtitle | `name.txt` and `subtitle.txt` in `app_store/english` and `app_store/hindi` |
 | Main language | English (U.K.). Apple has no English (India). Then add Hindi. |
-| Bundle id | `app.shuddhify.gallery`. It can never change after the first upload. |
+| Bundle id | `app.tidymento.gallery`. It can never change after the first upload. |
 | SKU | `gallery-cleaner-1`. Only you see it. |
 | Category | Utilities. Second: Photo & Video |
 | Content rights | No, the app contains no content from others. It shows only what is on the person's phone. |
 | Licence agreement | Apple's standard one |
-| Privacy policy | https://priyanka15802.github.io/gallery-cleaner-site/privacy.html, and https://priyanka15802.github.io/gallery-cleaner-site/hi/privacy.html for Hindi. The same text is in the app, under Settings > Privacy policy. |
+| Privacy policy | https://tidymento.app/privacy.html, and https://tidymento.app/hi/privacy.html for Hindi. The same text is in the app, under Settings > Privacy policy. |
 
 ## Version page
 
 | Field | Answer |
 | --- | --- |
 | Promotional text, description, keywords | The text files in the same two folders |
-| Support address | https://priyanka15802.github.io/gallery-cleaner-site/support.html, and https://priyanka15802.github.io/gallery-cleaner-site/hi/support.html for Hindi |
-| Website | https://priyanka15802.github.io/gallery-cleaner-site/ |
+| Support address | https://tidymento.app/support.html, and https://tidymento.app/hi/support.html for Hindi |
+| Website | https://tidymento.app/ |
 | Screenshots | `iphone_medium` for the 6.3 inch group, which Apple asks for, and `iphone_large` for the 6.9 inch group |
 | Copyright | 2027 and the owner's name |
 | Sign-in needed for review | No |

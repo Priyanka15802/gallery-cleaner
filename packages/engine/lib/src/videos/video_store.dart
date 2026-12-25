@@ -77,11 +77,14 @@ final class VideoStore {
       SELECT *,
         EXISTS (SELECT 1 FROM kept WHERE kept.id = v.id) OR
         EXISTS (SELECT 1 FROM kept WHERE v.bytes > 0
-          AND kept.name = v.name AND kept.bytes = v.bytes) AS is_kept
+          AND kept.name = v.name AND kept.bytes = v.bytes) AS is_kept,
+        EXISTS (SELECT 1 FROM brought_back b WHERE b.id = v.id OR (v.bytes > 0
+          AND b.name = v.name AND b.bytes = v.bytes)) AS was_brought_back
       FROM videos v WHERE id NOT IN (SELECT id FROM bin WHERE moved = 1)'''))
       VideoFacts(
         isFavourite: row['favourite'] == 1,
         isKept: row['is_kept'] == 1,
+        wasBroughtBack: row['was_brought_back'] == 1,
         contentKey: row['content_key'] as String?,
         item: MediaItem(
           id: row['id']! as String,

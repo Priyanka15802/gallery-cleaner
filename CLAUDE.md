@@ -6,7 +6,7 @@ A third helper, Claude Duet, writes content and checks the work. Its list is `do
 
 ## What we are building
 
-A private gallery cleaner for Indian phones, Android and iPhone. It finds forwarded images (good-morning, festival and quote cards, and repeats), shows why each one was picked, and moves them to the phone's bin only when the person says so. The app is called Shuddhify. Code and screens read the name from `brand/brand.json` and never repeat it anywhere else.
+A private gallery cleaner for Indian phones, Android and iPhone. It finds forwarded images (good-morning, festival and quote cards, and repeats), shows why each one was picked, and moves them to the phone's bin only when the person says so. The app is called Tidymento. Code and screens read the name from `brand/brand.json` and never repeat it anywhere else.
 
 ## Who owns what
 

@@ -62,8 +62,16 @@ internal class Bin(
     override suspend fun bringBack(ids: List<Long>) =
         ask(ids) { MediaStore.createTrashRequest(resolver, it, false) }
 
-    override suspend fun deleteForGood(ids: List<Long>) =
-        ask(ids) { MediaStore.createDeleteRequest(resolver, it) }
+    override suspend fun deleteForGood(ids: List<Long>): BinAnswer {
+        // The phone would delete an image from the gallery just the same.
+        val inBin =
+            withContext(Dispatchers.IO) {
+                lookAt(ids) { if (it.getInt(3) == 1) it.getLong(0) else null }.filterNotNull()
+            }
+        // An empty question is an error to the phone.
+        if (inBin.isEmpty()) return BinAnswer.YES
+        return ask(inBin) { MediaStore.createDeleteRequest(resolver, it) }
+    }
 
     private suspend fun ask(
         ids: List<Long>,
