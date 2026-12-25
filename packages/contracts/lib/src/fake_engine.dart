@@ -4,13 +4,15 @@ import 'dart:typed_data';
 
 import 'engine_api.dart';
 import 'models.dart';
+import 'video_api.dart';
 
 /// A pretend phone gallery. Same seed, same photos, every time.
 ///
 /// Track B builds every screen on this, so it never waits for the real engine.
-class FakeEngine implements EngineApi {
+class FakeEngine implements EngineApi, VideoApi {
   FakeEngine({
     int count = 1200,
+    int videoCount = 60,
     int seed = 7,
     PhotoAccess startAccess = PhotoAccess.notAsked,
     this.answer = PhotoAccess.full,
@@ -18,7 +20,9 @@ class FakeEngine implements EngineApi {
     this.personSaysNo = false,
     this.tick = const Duration(milliseconds: 30),
   })  : _access = startAccess,
-        _all = _makeFindings(count, seed);
+        _videoAccess = startAccess,
+        _all = _makeFindings(count, seed),
+        _allVideos = _makeVideos(videoCount, seed);
 
   /// What the person picks when the system asks for photo access.
   final PhotoAccess answer;
@@ -33,19 +37,28 @@ class FakeEngine implements EngineApi {
   final Duration tick;
 
   PhotoAccess _access;
+  PhotoAccess _videoAccess;
   List<Finding> _all;
+  List<Finding> _allVideos;
   int _scanned = 0;
+  bool _videosScanned = false;
   bool _stop = false;
   final Set<String> _bin = <String>{};
   final Set<String> _gone = <String>{};
 
-  bool get _canRead =>
-      _access == PhotoAccess.full || _access == PhotoAccess.selectedOnly;
+  bool get _canRead => _allows(_access);
+
+  static bool _allows(PhotoAccess access) =>
+      access == PhotoAccess.full || access == PhotoAccess.selectedOnly;
 
   /// Found so far and still in the gallery.
-  Iterable<Finding> get _visible => _all.take(_scanned).where(
-        (f) => !_bin.contains(f.item.id) && !_gone.contains(f.item.id),
-      );
+  Iterable<Finding> get _visible => _all.take(_scanned).where(_isInGallery);
+
+  Iterable<Finding> get _visibleVideos =>
+      _allVideos.where((f) => _videosScanned && _isInGallery(f));
+
+  bool _isInGallery(Finding f) =>
+      !_bin.contains(f.item.id) && !_gone.contains(f.item.id);
 
   @override
   Future<PhotoAccess> access() async => _access;
@@ -142,13 +155,72 @@ class FakeEngine implements EngineApi {
   }
 
   @override
+  Future<PhotoAccess> videoAccess() async => _videoAccess;
+
+  @override
+  Future<PhotoAccess> requestVideoAccess() async {
+    if (_videoAccess == PhotoAccess.notAsked) _videoAccess = answer;
+    return _videoAccess;
+  }
+
+  @override
+  Stream<ScanProgress> scanVideos() async* {
+    if (!_allows(_videoAccess)) {
+      yield _videoProgress(ScanStage.failed);
+      return;
+    }
+    _stop = false;
+    yield _videoProgress(ScanStage.listing);
+    await Future<void>.delayed(tick);
+    if (!_stop) {
+      _videosScanned = true;
+      yield _videoProgress(ScanStage.copies);
+      await Future<void>.delayed(tick);
+    }
+    yield _videoProgress(_stop ? ScanStage.cancelled : ScanStage.done);
+  }
+
+  @override
+  Future<VideoSummary> videoSummary() async {
+    final all = _visibleVideos.toList();
+    final ticked = all.where((f) => f.tickedInAdvance).toList();
+    return VideoSummary(
+      count: all.length,
+      bytes: _sum(all),
+      tickedCount: ticked.length,
+      tickedBytes: _sum(ticked),
+    );
+  }
+
+  @override
+  Future<List<Finding>> videos({int offset = 0, int limit = 120}) async {
+    final all = _visibleVideos.toList()
+      ..sort((a, b) => b.item.bytes.compareTo(a.item.bytes));
+    return all.skip(offset).take(limit).toList();
+  }
+
+  ScanProgress _videoProgress(ScanStage stage) {
+    final all = _visibleVideos.toList();
+    final ticked = all.where((f) => f.tickedInAdvance).toList();
+    return ScanProgress(
+      stage: stage,
+      done: stage == ScanStage.done ? all.length : 0,
+      total: all.length,
+      foundCount: ticked.length,
+      foundBytes: _sum(ticked),
+    );
+  }
+
+  @override
   Future<Uint8List?> thumbnail(String id, {int size = 256}) async =>
       _gone.contains(id) ? null : _onePixel;
 
   @override
   Future<BinResult> moveToBin(List<String> ids) async {
     if (personSaysNo) return BinResult.cancelled;
-    final known = <String>{for (final f in _visible) f.item.id};
+    final known = <String>{
+      for (final f in _visible.followedBy(_visibleVideos)) f.item.id,
+    };
     final moved = ids.where(known.contains).toList();
     _bin.addAll(moved);
     return _result(ids, moved);
@@ -185,15 +257,18 @@ class FakeEngine implements EngineApi {
   @override
   Future<void> keep(List<String> ids) async {
     final wanted = ids.toSet();
-    _all = <Finding>[
-      for (final f in _all)
-        wanted.contains(f.item.id) ? f.withGuard(Guard.keptByUser) : f,
-    ];
+    List<Finding> guarded(List<Finding> all) => <Finding>[
+          for (final f in all)
+            wanted.contains(f.item.id) ? f.withGuard(Guard.keptByUser) : f,
+        ];
+    _all = guarded(_all);
+    _allVideos = guarded(_allVideos);
   }
 
   @override
   Future<void> wipeAppData() async {
     _scanned = 0;
+    _videosScanned = false;
     _stop = false;
   }
 
@@ -218,7 +293,7 @@ class FakeEngine implements EngineApi {
   }
 
   int _bytesOf(Set<String> ids) =>
-      _sum(_all.where((f) => ids.contains(f.item.id)));
+      _sum(_all.followedBy(_allVideos).where((f) => ids.contains(f.item.id)));
 
   static int _sum(Iterable<Finding> items) =>
       items.fold(0, (total, f) => total + f.item.bytes);
@@ -276,6 +351,45 @@ class FakeEngine implements EngineApi {
     });
   }
 
+  /// Every fifth video is on the phone twice, and every ninth is the person's
+  /// own.
+  static List<Finding> _makeVideos(int count, int seed) {
+    final random = Random(seed);
+    final newest = DateTime(2026, 12, 23, 9);
+    var bytes = 0;
+    return List<Finding>.generate(count, (i) {
+      final isCopy = i % 5 == 1;
+      final isBest = i % 5 == 0 && i + 1 < count;
+      if (!isCopy) bytes = 2000000 + random.nextInt(90000000);
+      final inGroup = isCopy || isBest;
+      final isOwn = !inGroup && i % 9 == 2;
+      return Finding(
+        item: MediaItem(
+          id: 'fake-video-$i',
+          source: isOwn ? MediaSource.camera : MediaSource.whatsapp,
+          bytes: bytes,
+          width: 720,
+          height: 1280,
+          addedAt: newest.subtract(Duration(hours: 5 * i)),
+          isVideo: true,
+        ),
+        shelf: inGroup
+            ? Shelf.copies
+            : isOwn
+                ? Shelf.protected
+                : Shelf.notSure,
+        confidence: inGroup || isOwn ? 95 : 40,
+        reasons: <Reason>[
+          if (!isOwn) Reason.receivedOnChat,
+          if (inGroup) Reason.sameImageAgain,
+        ],
+        guards: isOwn ? const <Guard>[Guard.takenWithCamera] : const <Guard>[],
+        copyGroup: inGroup ? 'video-group-${i ~/ 5}' : null,
+        isBestCopy: isBest,
+      );
+    });
+  }
+
   static List<Reason> _reasonsFor(Shelf shelf) => switch (shelf) {
         Shelf.goodMorning => const <Reason>[
             Reason.receivedOnChat,
@@ -293,10 +407,7 @@ class FakeEngine implements EngineApi {
             Reason.receivedOnChat,
             Reason.birthdayText,
           ],
-        Shelf.quotes => const <Reason>[
-            Reason.quoteText,
-            Reason.designedCard,
-          ],
+        Shelf.quotes => const <Reason>[Reason.quoteText, Reason.designedCard],
         Shelf.devotional => const <Reason>[
             Reason.receivedOnChat,
             Reason.devotionalText,
