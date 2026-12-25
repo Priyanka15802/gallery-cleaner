@@ -13,7 +13,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | Second language | Hindi, hi-IN |
 | App or game | App |
 | Free or paid | Free. Pro is sold inside the app. A free app can never be made a paid one. |
-| App id | `app.shuddhify.gallery`. It can never change after the first upload. |
+| App id | `app.tidymento.gallery`. It can never change after the first upload. |
 
 ## Store listing
 
