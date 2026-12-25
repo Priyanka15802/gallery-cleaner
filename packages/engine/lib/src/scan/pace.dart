@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:contracts/contracts.dart';
 import 'package:flutter/services.dart';
 
 import 'condition_messages.g.dart';
@@ -18,7 +19,21 @@ enum Pace {
   /// Nothing until the phone charges.
   batteryLow;
 
-  bool get isRest => this == tooHot || this == batteryLow;
+  /// For the app. Null while images are read.
+  ScanRest? get rest => switch (this) {
+    full || gentle => null,
+    tooHot => ScanRest.phoneIsHot,
+    batteryLow => ScanRest.batteryIsLow,
+  };
+
+  bool get isRest => rest != null;
+
+  /// How many of [most] images may be open at the same time.
+  int lanes(int most) => switch (this) {
+    full => most,
+    gentle => 1,
+    tooHot || batteryLow => 0,
+  };
 }
 
 /// Below this a search rests, unless the phone is plugged in.

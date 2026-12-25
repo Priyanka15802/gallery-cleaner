@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'hard_run.dart';
 import 'iphone_run.dart';
 import 'lab_page.dart';
+import 'people_run.dart';
 import 'speed_page.dart';
 import 'text_run.dart';
 
@@ -16,6 +17,8 @@ Future<void> main() async {
     run = TextRunPage(time: time);
   } else if (HardRunPage.isWanted) {
     run = const HardRunPage();
+  } else if (PeopleRunPage.isWanted) {
+    run = const PeopleRunPage();
   } else if (SpeedPage.isWanted) {
     run = SpeedPage(engine: RealEngine(), startNow: true);
   } else {

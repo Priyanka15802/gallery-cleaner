@@ -9,6 +9,7 @@ import 'bin/bin.dart';
 import 'bin/phone_bin.dart';
 import 'gallery/gallery_reader.dart';
 import 'gallery/photo_access.dart';
+import 'guards/safety_facts.dart';
 import 'guards/safety_reader.dart';
 import 'iphone/iphone_bin.dart';
 import 'iphone/iphone_gallery.dart';
@@ -484,4 +485,7 @@ final class _PhoneImages implements ImageSource {
   @override
   Future<String?> words(String id) async =>
       (await _text.read(_address(id)))?.text;
+
+  @override
+  Future<CloserLook?> lookCloser(String id) => _safety.lookCloser(_address(id));
 }

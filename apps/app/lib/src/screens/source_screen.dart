@@ -19,8 +19,8 @@ class SourceScreen extends StatelessWidget {
     final iPhone = defaultTargetPlatform == TargetPlatform.iOS;
     final parts = <Widget>[
       // Here and not in the bar, where large text would cut it off.
-      Semantics(
-        header: true,
+      KitHeading(
+        ofScreen: true,
         child: Text(text.sourceTitle, style: KitType.title),
       ),
       Text(

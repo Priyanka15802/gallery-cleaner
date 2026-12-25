@@ -41,8 +41,7 @@ PY
 expected="$(find out/speed-gallery -type f | wc -l)"
 
 adb install -r "$apk"
-adb root
-adb wait-for-device
+bash tool/adb_root.sh
 adb logcat -G 16M
 # Shortly after starting, the phone's storage still refuses new files.
 for try in $(seq 12); do
@@ -72,7 +71,7 @@ until adb logcat -d -s flutter >"$log" && grep -aqE "SPEED_RUN finished" "$log";
   [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
   [ "$(adb shell pidof "$app" || true)" = "$pid" ] || fail "The app stopped or restarted."
   if [ "$SECONDS" -ge "$next" ]; then
-    adb shell dumpsys meminfo "$app" | grep "TOTAL PSS" || true
+    adb shell dumpsys meminfo "$app" | grep -E "(Java Heap|Native Heap|Code|Private Other|TOTAL PSS):" || true
     next=$((SECONDS + 60))
   fi
   sleep 5
@@ -80,5 +79,11 @@ done
 {
   echo "EMULATOR, not a phone. $(nproc) processors of $(lscpu | sed -n 's/^Model name: *//p')"
   sed -n 's/.*SPEED_RUN //p' "$log"
+  # What the second look for people did.
+  adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT 'Ticked: ' || sum(ticked)
+    || ', looked at twice: ' || sum(safety LIKE '%\\\"twice\\\":true%')
+    || ', held back because of people: ' || sum(safety LIKE '%\\\"twice\\\":true%'
+      AND (safety LIKE '%\\\"person\\\":true%' OR safety NOT LIKE '%\\\"faces\\\":[]%'))
+    FROM images\"" | tr -d '\r'
 } | tee "$out/numbers.txt"
 [ -z "${GITHUB_STEP_SUMMARY:-}" ] || { echo '```'; cat "$out/numbers.txt"; echo '```'; } >>"$GITHUB_STEP_SUMMARY"

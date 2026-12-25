@@ -53,6 +53,8 @@ class LargeView extends StatelessWidget {
                       : 1,
                   child: Semantics(
                     image: true,
+                    // What this screen is about, read out when it opens.
+                    namesRoute: KitHeading.namesScreens ? true : null,
                     label: about,
                     child: ClipRRect(
                       borderRadius: KitShape.picture,
@@ -74,10 +76,7 @@ class LargeView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: KitSpace.l),
-            Semantics(
-              header: true,
-              child: Text(text.whyHere, style: KitType.heading),
-            ),
+            KitHeading(child: Text(text.whyHere, style: KitType.heading)),
             for (final line in text.why(finding))
               Padding(
                 padding: const EdgeInsets.only(top: KitSpace.s),
@@ -117,6 +116,9 @@ class _ChoiceState extends State<_Choice> {
   /// Before the person chose to keep it.
   bool _wasTicked = false;
 
+  /// Has pressed something here. Before that, the button's words are not news.
+  bool _pressed = false;
+
   @override
   Widget build(BuildContext context) {
     final _Choice(:finding, :review, :keep) = widget;
@@ -133,7 +135,11 @@ class _ChoiceState extends State<_Choice> {
             (false, true) => text.videosTickOne,
           },
           kind: KitButtonKind.secondary,
-          onPressed: () => review.toggle(id),
+          live: _pressed,
+          onPressed: () {
+            _pressed = true;
+            review.toggle(id);
+          },
         );
         if (finding.guards.contains(Guard.keptByUser)) return tick;
         // Undo is not where Keep was, or a quick second tap would take the
@@ -154,6 +160,7 @@ class _ChoiceState extends State<_Choice> {
             label: text.reviewKeep,
             kind: KitButtonKind.quiet,
             onPressed: () {
+              _pressed = true;
               _wasTicked = review.isTicked(id);
               review.setTicked(id, false);
               keep.value = true;

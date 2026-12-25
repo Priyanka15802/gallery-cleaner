@@ -139,10 +139,12 @@ class _FirstWinState extends State<FirstWin> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: _between,
       children: <Widget>[
-        Text(
-          title,
-          style: KitType.heading.copyWith(color: colors.onPrimarySoft),
-          textScaler: _titleScale(context),
+        KitHeading(
+          child: Text(
+            title,
+            style: KitType.heading.copyWith(color: colors.onPrimarySoft),
+            textScaler: _titleScale(context),
+          ),
         ),
         Text(line, style: KitType.body.copyWith(color: colors.onPrimarySoft)),
       ],
@@ -223,6 +225,9 @@ class _FirstWinState extends State<FirstWin> {
           // There from the start, for the same reason.
           KitButton(
             label: text.firstSee,
+            spoken: open == null
+                ? null
+                : '${text.firstSee}. ${text.shelf(open)}',
             onPressed: open == null ? null : () => widget.onOpen(open),
           ),
         ],

@@ -3,6 +3,10 @@ package app.shuddhify.engine
 import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
 import android.media.ExifInterface
 import android.net.Uri
 import android.os.Handler
@@ -25,8 +29,16 @@ internal class SafetyReader(
 ) : SafetyApi {
     // Two threads, so that one image can be opened while another is being looked at.
     private val workers = Executors.newFixedThreadPool(2)
+
+    // The second look takes far more memory than the first, so only one image at a time.
+    private val closer = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-    private val detectors = mutableMapOf<Float, FaceDetector>()
+    private val people = PeopleModel(context)
+
+    // ML Kit's accurate mode keeps memory for every shape of picture it has seen, over 200 MB in
+    // all. So it always gets this one square.
+    private val square by lazy { Bitmap.createBitmap(SQUARE, SQUARE, Bitmap.Config.ARGB_8888) }
+    private val detectors = mutableMapOf<Pair<Int, Float>, FaceDetector>()
 
     override fun inspect(
         uri: String,
@@ -44,8 +56,41 @@ internal class SafetyReader(
         }
     }
 
+    override fun findPeople(
+        uri: String,
+        side: Long,
+        smallestFace: Double,
+        callback: (Result<PeopleRow?>) -> Unit,
+    ) {
+        closer.execute {
+            val result =
+                runCatching {
+                    val bitmap =
+                        openImage(context, Uri.parse(uri)) { width, height ->
+                            side.toDouble() / max(width, height)
+                        }
+                    try {
+                        bitmap?.let {
+                            var found = closeFaces(it, whole(it), smallestFace.toFloat())
+                            // The parts are larger than the whole, and may show a face that was too small.
+                            for (part in parts(it)) {
+                                if (found.isNotEmpty()) break
+                                found = closeFaces(it, part, smallestFace.toFloat())
+                            }
+                            PeopleRow(faces = found, person = people.look(it))
+                        }
+                    } finally {
+                        bitmap?.recycle()
+                    }
+                }
+            main.post { callback(result) }
+        }
+    }
+
     fun close() {
         workers.shutdownNow()
+        closer.shutdownNow()
+        people.close()
         synchronized(detectors) {
             detectors.values.forEach { it.close() }
             detectors.clear()
@@ -67,12 +112,13 @@ internal class SafetyReader(
         val previewHeight: Int
         val pixels: ByteBuffer
         try {
-            faces = faces(bitmap, smallestFace)
+            faces = faces(bitmap, FaceDetectorOptions.PERFORMANCE_MODE_FAST, smallestFace)
             val preview = shrink(bitmap, previewSide)
             previewWidth = preview.width
             previewHeight = preview.height
             pixels = ByteBuffer.allocate(previewWidth * previewHeight * 4)
             preview.copyPixelsToBuffer(pixels)
+            if (preview !== bitmap) preview.recycle()
         } finally {
             // About four megabytes. A phone with little memory needs them back at once.
             bitmap.recycle()
@@ -112,11 +158,12 @@ internal class SafetyReader(
 
     private fun faces(
         bitmap: Bitmap,
+        mode: Int,
         smallestFace: Float,
     ): List<FaceBox> {
         // ML Kit refuses anything smaller.
         if (bitmap.width < SMALLEST_SIDE || bitmap.height < SMALLEST_SIDE) return emptyList()
-        val found = Tasks.await(detector(smallestFace).process(InputImage.fromBitmap(bitmap, 0)))
+        val found = Tasks.await(detector(mode, smallestFace).process(InputImage.fromBitmap(bitmap, 0)))
         return found.map {
             val box = it.boundingBox
             FaceBox(
@@ -128,13 +175,52 @@ internal class SafetyReader(
         }
     }
 
-    private fun detector(smallestFace: Float): FaceDetector =
+    private fun whole(image: Bitmap) = Rect(0, 0, image.width, image.height)
+
+    /** Four squares that overlap in the middle, so that a face on an edge is whole in one of them. */
+    private fun parts(image: Bitmap): List<Rect> {
+        val side = (max(image.width, image.height) * PART).roundToInt()
+        val width = minOf(side, image.width)
+        val height = minOf(side, image.height)
+        return listOf(0, image.height - height)
+            .distinct()
+            .flatMap { top ->
+                listOf(0, image.width - width).distinct().map { left -> Rect(left, top, left + width, top + height) }
+            }
+    }
+
+    /** The accurate search in one part of the image. The places are those on the whole image. */
+    private fun closeFaces(
+        image: Bitmap,
+        part: Rect,
+        smallestFace: Float,
+    ): List<FaceBox> {
+        val scale = SQUARE.toDouble() / max(part.width(), part.height())
+        val place = Rect(0, 0, (part.width() * scale).roundToInt(), (part.height() * scale).roundToInt())
+        Canvas(square).apply {
+            drawColor(Color.GRAY)
+            drawBitmap(image, part, place, Paint(Paint.FILTER_BITMAP_FLAG))
+        }
+        return faces(square, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, smallestFace).map {
+            FaceBox(
+                left = (part.left + it.left * SQUARE / scale) / image.width,
+                top = (part.top + it.top * SQUARE / scale) / image.height,
+                right = (part.left + it.right * SQUARE / scale) / image.width,
+                bottom = (part.top + it.bottom * SQUARE / scale) / image.height,
+            )
+        }
+    }
+
+    private fun detector(
+        mode: Int,
+        smallestFace: Float,
+    ): FaceDetector =
         synchronized(detectors) {
-            detectors.getOrPut(smallestFace) {
+            detectors.getOrPut(mode to smallestFace) {
                 FaceDetection.getClient(
                     FaceDetectorOptions
                         .Builder()
-                        .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                        .setPerformanceMode(mode)
                         .setMinFaceSize(smallestFace)
                         .build(),
                 )
@@ -148,15 +234,23 @@ internal class SafetyReader(
     ): Bitmap {
         var small = bitmap
         while (max(small.width, small.height) >= side * 2 && minOf(small.width, small.height) >= 2) {
-            small = Bitmap.createScaledBitmap(small, small.width / 2, small.height / 2, true)
+            small = scaled(small, small.width / 2, small.height / 2, bitmap)
         }
         val scale = side.toDouble() / max(small.width, small.height)
         if (scale >= 1) return small
-        return Bitmap.createScaledBitmap(
+        return scaled(
             small,
             (small.width * scale).roundToInt().coerceAtLeast(1),
             (small.height * scale).roundToInt().coerceAtLeast(1),
-            true,
+            bitmap,
         )
+    }
+
+    private companion object {
+        /** The side of the picture that the accurate search for faces gets. Its memory grows with it. */
+        const val SQUARE = 768
+
+        /** How much of the longer side each of the four parts shows. */
+        const val PART = 0.6
     }
 }

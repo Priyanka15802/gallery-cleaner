@@ -4,6 +4,7 @@ enum ScanPart {
   files('compare a file of equal size'),
   look('open, and look for faces'),
   words('open, and read words'),
+  closer('look again for people'),
   measure('measure the preview'),
   save('decide and save a few images'),
   copies('find changed copies'),

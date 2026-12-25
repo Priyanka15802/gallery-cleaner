@@ -29,6 +29,10 @@ abstract interface class ImageSource {
   /// when [open] did not say them and they can change something.
   Future<String?> words(String id);
 
+  /// A slower, more careful search for people than the one in [open]. The scan
+  /// asks only about images that are about to be ticked.
+  Future<CloserLook?> lookCloser(String id);
+
   /// JPEG or PNG.
   Future<Uint8List?> thumbnail(String id, int size);
 }
@@ -138,15 +142,20 @@ final class StagedScan {
       }
 
       if (!_stopped) await store.finishEqualFiles();
+      // Images that were read before an update of the app.
+      yield* _lookAgain(store);
       final unread = _stopped ? const <String>[] : await store.unread();
       await for (final left in _read(store, unread)) {
         // Images that could not be opened count as done for this run.
         final now = await store.progress(ScanStage.reading);
-        yield _stopped ? now : _withDone(now, now.total - left);
+        yield _stopped
+            ? now
+            : _withDone(now, now.total - left, rest: pace.latest.rest);
       }
       // Copies that were resized or compressed again show only now that every
       // image has been opened.
       if (!_stopped && unread.isNotEmpty) await _findCopies(store);
+      yield* _lookAgain(store);
 
       final end = await store.progress(
         _stopped ? ScanStage.cancelled : ScanStage.done,
@@ -191,13 +200,15 @@ final class StagedScan {
     foundBytes: 0,
   );
 
-  static ScanProgress _withDone(ScanProgress p, int done) => ScanProgress(
-    stage: p.stage,
-    done: done,
-    total: p.total,
-    foundCount: p.foundCount,
-    foundBytes: p.foundBytes,
-  );
+  static ScanProgress _withDone(ScanProgress p, int done, {ScanRest? rest}) =>
+      ScanProgress(
+        stage: p.stage,
+        done: done,
+        total: p.total,
+        foundCount: p.foundCount,
+        foundBytes: p.foundBytes,
+        rest: rest,
+      );
 
   Future<void> _findCopies(ScanStore store) async {
     final known = await store.comparable();
@@ -264,7 +275,7 @@ final class StagedScan {
 
     void start(String id) {
       late final Future<void> one;
-      one = _open(id)
+      one = _open(store, id)
           .then<void>((reading) {
             if (reading != null) ready.add(reading);
           })
@@ -288,7 +299,7 @@ final class StagedScan {
     try {
       while (true) {
         final now = await pace.now();
-        final lanes = now.isRest ? 0 : (now == Pace.gentle ? 1 : _lanes);
+        final lanes = now.lanes(_lanes);
         while (open.length < lanes && next < ids.length && !_stopped) {
           if (next == announced) {
             final end = min(ids.length, next + batchSize);
@@ -336,7 +347,62 @@ final class StagedScan {
     }
   }
 
-  Future<ImageReading?> _open(String id) async {
+  /// Gives every image a second look that only waits for this to be ticked.
+  /// Most had theirs when they were opened. Here come the changed copies, and
+  /// those from before an update.
+  Stream<ScanProgress> _lookAgain(ScanStore store) async* {
+    final ids = _stopped ? const <String>[] : await store.waiting();
+    final settled = <String>{};
+    for (var from = 0; from < ids.length && !_stopped; from += batchSize) {
+      final part = ids
+          .skip(from)
+          .take(batchSize)
+          .where((id) => !settled.contains(id))
+          .toList();
+      if (part.isEmpty) continue;
+      var now = await pace.now();
+      while (now.isRest && !_stopped) {
+        await times.measure(ScanPart.rest, () => pace.pause());
+        final resting = await store.progress(ScanStage.reading);
+        yield _withDone(resting, resting.done, rest: now.rest);
+        now = await pace.now();
+      }
+      if (_stopped) break;
+      await store.startReading(part);
+      final looks = <String, CloserLook>{};
+      var next = 0;
+      Future<void> lane() async {
+        while (next < part.length && !_stopped) {
+          final id = part[next++];
+          final work = Stopwatch()..start();
+          final look = await _lookCloser(id);
+          if (look != null) looks[id] = look;
+          if (now == Pace.gentle) await pace.pause(work.elapsed);
+        }
+      }
+
+      await Future.wait(<Future<void>>[
+        for (var i = 0; i < now.lanes(_lanes); i++) lane(),
+      ]);
+      settled.addAll(
+        await store.saveLooks(looks, notTried: part.sublist(next)),
+      );
+      yield await store.progress(ScanStage.reading);
+    }
+  }
+
+  /// Null when it did not work. The image then stays without a tick, and the
+  /// next scan tries again.
+  Future<CloserLook?> _lookCloser(String id) async {
+    try {
+      return await times.measure(ScanPart.closer, () => images.lookCloser(id));
+    } on PlatformException catch (error) {
+      if (error.code == 'channel-error' || !await canRead()) rethrow;
+      return null;
+    }
+  }
+
+  Future<ImageReading?> _open(ScanStore store, String id) async {
     try {
       final opened = await times.measure(ScanPart.look, () => images.open(id));
       if (opened == null) return null;
@@ -350,7 +416,7 @@ final class StagedScan {
         text = await times.measure(ScanPart.words, () => images.words(id));
         if (text == null) return null;
       }
-      return ImageReading(
+      final reading = ImageReading(
         id: id,
         text: text,
         safety: safety,
@@ -359,6 +425,9 @@ final class StagedScan {
         bytes: opened.bytes,
         contentKey: opened.contentKey,
       );
+      if (!await store.needsSecondLook(reading)) return reading;
+      final look = await _lookCloser(id);
+      return look == null ? reading : reading.after(look);
     } on PlatformException catch (error) {
       // One bad image must not end the scan. Losing the permission, or nobody
       // answering at the other end, must.

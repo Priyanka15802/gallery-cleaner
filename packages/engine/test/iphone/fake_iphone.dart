@@ -109,6 +109,13 @@ class FakePhotos extends IphoneApi {
     return readings[id];
   }
 
+  /// Whoever the second look finds. Nobody when it is not here.
+  final Map<String, FoundPeople> people = <String, FoundPeople>{};
+
+  @override
+  Future<FoundPeople?> findPeople(String id, int side) async =>
+      people[id] ?? FoundPeople(faces: <FoundBox>[], bodies: <FoundBox>[]);
+
   @override
   Future<List<String>?> moveToRecentlyDeleted(List<String> ids) async {
     questions++;

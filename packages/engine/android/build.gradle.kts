@@ -57,6 +57,8 @@ dependencies {
     // The models are inside these libraries, so nothing is downloaded on the phone.
     implementation("com.google.mlkit:face-detection:16.1.7")
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+    // Runs our own model that finds whole people, on the processor.
+    implementation("com.google.ai.edge.litert:litert:2.5.0")
     // The generated bridge runs its slow calls on coroutines.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }

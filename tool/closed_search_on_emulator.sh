@@ -146,7 +146,7 @@ no_crash() {
 }
 
 adb install -r "$apk" >/dev/null
-adb root >/dev/null && sleep 3 && adb wait-for-device
+bash tool/adb_root.sh
 adb logcat -G 16M
 adb logcat -c
 # Otherwise the job scheduler does not see that this script plugs the phone in.

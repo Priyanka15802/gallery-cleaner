@@ -42,6 +42,16 @@ final class ImageFacts {
   /// The person took this image out of the bin. It stays on its shelf, but
   /// only they may tick it again.
   final bool wasBroughtBack;
+
+  ImageFacts withSafety(SafetyFacts safety) => ImageFacts(
+    item: item,
+    text: text,
+    designed: designed,
+    repeat: repeat,
+    safety: safety,
+    looksKept: looksKept,
+    wasBroughtBack: wasBroughtBack,
+  );
 }
 
 /// This image's place in a group of repeats.
@@ -100,6 +110,16 @@ final class DecisionRules {
     );
   }
 
+  /// Whether only the second look for people keeps [facts] from being ticked.
+  bool waitsForSecondLook(ImageFacts facts) {
+    final safety = facts.safety;
+    if (safety == null || safety.lookedTwice) return false;
+    final now = decide(facts);
+    if (now == null || now.confidence < _justNoTick) return false;
+    final then = decide(facts.withSafety(safety.after(const CloserLook())));
+    return then!.tickedInAdvance;
+  }
+
   Finding? _decide(ImageFacts facts) {
     final text = facts.text ?? '';
     final read = _Reading(book, text, facts.item.addedAt);
@@ -132,6 +152,13 @@ final class DecisionRules {
     final reasons = <Reason>[?topic?.reason];
     final sure = topic == null ? 0 : _confidence(facts, read, topic);
 
+    // Perhaps a card with a stock photo or a drawn child, perhaps two friends
+    // with a greeting written across. Only the person can tell.
+    if ((safety?.hasPeople ?? false) &&
+        topic?.shelf != Shelf.devotional &&
+        (topic != null || facts.repeat != null)) {
+      return _finding(facts, Shelf.notSure, 50, reasons: reasons);
+    }
     if (read.isPersonal) {
       if (topic == null && !_looksForwarded(facts)) return _repeat(facts);
       return _finding(facts, Shelf.notSure, 40, reasons: reasons);
@@ -164,6 +191,9 @@ final class DecisionRules {
 
   static const int _worthALook = 40;
 
+  /// The most that an image can get which must not be ticked.
+  static const int _justNoTick = Finding.tickFrom - 5;
+
   static bool _fromChat(MediaSource source) => switch (source) {
     MediaSource.whatsapp ||
     MediaSource.whatsappBusiness ||
@@ -185,8 +215,8 @@ final class DecisionRules {
   static bool _looksForwarded(ImageFacts facts) =>
       _fromChat(facts.item.source) && _isCard(facts);
 
-  /// A god, a leader or a drawn child on a greeting is not a photo of someone
-  /// the person knows. When anything speaks for a real photo, it is one.
+  /// A god, a leader or a drawn child on a greeting may be no photo of someone
+  /// the person knows, so it is not said to be one. It is not ticked either.
   static bool _facesAreOnCard(
     ImageFacts facts,
     SafetyFacts safety,
@@ -275,7 +305,7 @@ final class DecisionRules {
         topic.clear &&
         !(topic.shelf == Shelf.festivals && read.isJoke) &&
         !(facts.safety?.hasUnreadWords ?? false);
-    return points.clamp(0, sure ? 99 : Finding.tickFrom - 5);
+    return points.clamp(0, sure ? 99 : _justNoTick);
   }
 
   /// More words than this is a letter or an article, not a card.
@@ -307,12 +337,18 @@ final class DecisionRules {
     String? festivalKey,
   }) {
     final repeat = facts.repeat;
+    final safety = facts.safety;
+    final mayTick =
+        safety != null &&
+        safety.lookedTwice &&
+        !safety.hasPeople &&
+        !facts.wasBroughtBack;
     return Finding(
       item: facts.item,
       shelf: shelf,
-      confidence: facts.safety == null || facts.wasBroughtBack
-          ? min(confidence, Finding.tickFrom - 5)
-          : confidence,
+      confidence: mayTick || guards.isNotEmpty
+          ? confidence
+          : min(confidence, _justNoTick),
       reasons: <Reason>[
         if (_fromChat(facts.item.source)) Reason.receivedOnChat,
         ...reasons,

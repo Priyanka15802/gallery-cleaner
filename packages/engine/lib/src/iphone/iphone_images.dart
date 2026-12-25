@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../guards/image_look.dart';
+import '../guards/safety_facts.dart';
 import '../guards/safety_messages.g.dart';
 import '../scan/staged_scan.dart';
 import 'iphone_messages.g.dart';
@@ -33,6 +34,19 @@ final class IphoneImages implements ImageSource {
     return reading == null ? null : openedImageFrom(reading);
   }
 
+  /// The first look works on [_readingSide]. Someone far away is small there.
+  static const int _closerSide = 2400;
+
+  @override
+  Future<CloserLook?> lookCloser(String id) async {
+    final people = await _photos.findPeople(id, _closerSide);
+    if (people == null) return null;
+    return CloserLook(
+      faces: people.faces.map(_faceBox).toList(),
+      showsPerson: people.bodies.isNotEmpty,
+    );
+  }
+
   @override
   Future<String?> words(String id) async => (await open(id))?.text;
 }
@@ -52,18 +66,17 @@ OpenedImage openedImageFrom(PhotoReading reading) {
       cameraMake: file?.cameraMake,
       cameraModel: file?.cameraModel,
       hasExposure: file?.hasExposure ?? false,
-      faces: <FaceBox>[
-        for (final face in reading.faces)
-          FaceBox(
-            left: face.left,
-            top: face.top,
-            right: face.right,
-            bottom: face.bottom,
-          ),
-      ],
+      faces: reading.faces.map(_faceBox).toList(),
       previewWidth: reading.previewWidth,
       previewHeight: reading.previewHeight,
       previewRgba: reading.previewRgba,
     ),
   );
 }
+
+FaceBox _faceBox(FoundBox face) => FaceBox(
+  left: face.left,
+  top: face.top,
+  right: face.right,
+  bottom: face.bottom,
+);

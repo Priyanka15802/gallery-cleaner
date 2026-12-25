@@ -37,7 +37,7 @@ void main() {
   }) => rules.decide(
     gallery.facts(
       image,
-      SafetyFacts(look: looks[image]!, faces: faces),
+      SafetyFacts(look: looks[image]!, faces: faces, lookedTwice: true),
       text: text,
     ),
   );

@@ -123,6 +123,28 @@ void main() {
     expect(photos.opened, isEmpty);
   });
 
+  test('people are never ticked, with a face or without', () async {
+    const ids = <String>['nobody', 'far face', 'from behind'];
+    final photos = FakePhotos(
+      [for (final id in ids) photo(id)],
+      albumsByTitle: {'WhatsApp': ids},
+    );
+    for (final (i, id) in ids.indexed) {
+      photos.readings[id] = reading('Good Afternoon', file: file(5000 + i, i));
+    }
+    final box = FoundBox(left: 0.5, top: 0.5, right: 0.52, bottom: 0.52);
+    photos.people['far face'] = FoundPeople(faces: [box], bodies: []);
+    photos.people['from behind'] = FoundPeople(faces: [], bodies: [box]);
+    final engine = engineOn(photos);
+    await engine.scan().drain<void>();
+    expect((await find(engine, 'nobody'))!.tickedInAdvance, isTrue);
+    for (final id in ids.skip(1)) {
+      final found = (await find(engine, id))!;
+      expect(found.shelf, Shelf.notSure, reason: id);
+      expect(found.tickedInAdvance, isFalse, reason: id);
+    }
+  });
+
   test('nobody claims to know the camera of an image in iCloud', () async {
     final photos = FakePhotos([photo('a')]);
     photos.readings['a'] = reading('Good Morning');

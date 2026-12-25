@@ -128,10 +128,16 @@ void main() {
       expect(await mostAtOnce(greetings(20)..condition.isSilent = true), 2);
     });
 
-    for (final (name, begin, end) in <(String, _Change, _Change)>[
-      ('is hot', (c) => c.heat = 3, (c) => c.heat = 2),
-      ('has a low battery', (c) => c.battery = 14, (c) => c.isPluggedIn = true),
-    ]) {
+    for (final (name, why, begin, end)
+        in <(String, ScanRest, _Change, _Change)>[
+          ('is hot', ScanRest.phoneIsHot, (c) => c.heat = 3, (c) => c.heat = 2),
+          (
+            'has a low battery',
+            ScanRest.batteryIsLow,
+            (c) => c.battery = 14,
+            (c) => c.isPluggedIn = true,
+          ),
+        ]) {
       test('rests while the phone $name, and goes on by itself', () async {
         final phone = greetings(60);
         phone.beforeOpening = (_) async {
@@ -144,7 +150,9 @@ void main() {
 
         final opened = phone.opened.length;
         expect(opened, inInclusiveRange(20, 40));
+        expect(steps.first.rest, isNull);
         expect(steps.last.stage, ScanStage.reading);
+        expect(steps.last.rest, why);
         expect(steps.last.done, opened);
         expect(await tickedOn(engine), opened, reason: 'all of it is saved');
         await aWhile();
@@ -153,6 +161,7 @@ void main() {
         end(phone.condition);
         await search;
         expect(steps.last.stage, ScanStage.done);
+        expect(steps.last.rest, isNull);
         expect(phone.opened, hasLength(60));
         expect(phone.opened.toSet(), hasLength(60));
         expect(await tickedOn(engine), 60);
