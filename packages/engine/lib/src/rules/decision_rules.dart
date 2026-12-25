@@ -226,16 +226,30 @@ final class DecisionRules {
     if (read.has(Heading.goodMorning) || read.has(Heading.goodNight)) {
       return const _Topic(Shelf.goodMorning, Reason.greetingText);
     }
-    // A festival's words on the wrong day, or without a wish.
+    // Without a wish, "Lohri 2027" is a card and "Lohri at Sharma house" is not.
     if (festival != null) {
-      return const _Topic(Shelf.festivals, Reason.festivalText, clear: false);
-    }
-    if (read.has(Heading.quote) || read.quoteWords >= 3) {
+      final clear = festival.isNear && read.isFestivalCard;
       return _Topic(
-        Shelf.quotes,
-        Reason.quoteText,
-        clear: read.has(Heading.quote),
+        Shelf.festivals,
+        Reason.festivalText,
+        festivalKey: clear ? '${festival.slug}-${festival.year}' : null,
+        clear: clear,
       );
+    }
+    if (read.has(Heading.quote) || read.quotesSomeone) {
+      return const _Topic(Shelf.quotes, Reason.quoteText);
+    }
+    // No festival is named, but the day says which one "Jai Hind" is for.
+    final hinted = read.hintedFestival;
+    if (hinted != null && read.isFestivalCard) {
+      return _Topic(
+        Shelf.festivals,
+        Reason.festivalText,
+        festivalKey: '${hinted.slug}-${hinted.year}',
+      );
+    }
+    if (read.quoteWords >= 3) {
+      return const _Topic(Shelf.quotes, Reason.quoteText, clear: false);
     }
     if (read.has(Heading.god)) {
       return const _Topic(Shelf.devotional, Reason.devotionalText);
@@ -257,7 +271,10 @@ final class DecisionRules {
     points -= 15 * read.everydayPaperWords;
     if (topic.shelf != Shelf.quotes && read.isMostlyUnfamiliar) points -= 35;
     // What could not be read may be a prayer, a name or an amount.
-    final sure = topic.clear && !(facts.safety?.hasUnreadWords ?? false);
+    final sure =
+        topic.clear &&
+        !(topic.shelf == Shelf.festivals && read.isJoke) &&
+        !(facts.safety?.hasUnreadWords ?? false);
     return points.clamp(0, sure ? 99 : Finding.tickFrom - 5);
   }
 
@@ -326,7 +343,7 @@ typedef _FestivalSeen = ({String slug, int year, bool isNear});
 
 /// Everything the text of one image says.
 final class _Reading {
-  _Reading(RuleBook book, this._raw, DateTime day) : words = book.read(_raw) {
+  _Reading(RuleBook book, this._raw, this._day) : words = book.read(_raw) {
     _matches = book.find(words);
     for (final match in _matches) {
       _headings.addAll(match.meaning.headings);
@@ -338,10 +355,11 @@ final class _Reading {
             .add(words.sublist(match.start, match.end).join(' '));
       }
     }
-    festival = _findFestival(day);
+    festival = _findFestival(_day);
   }
 
   final String _raw;
+  final DateTime _day;
   final List<String> words;
   late final List<Match> _matches;
   late final _FestivalSeen? festival;
@@ -369,6 +387,86 @@ final class _Reading {
     }
     return best;
   }
+
+  /// The festival that a phrase hints at on this day. The nearest one, and on
+  /// equal terms the one hinted at first.
+  late final _FestivalSeen? hintedFestival = () {
+    _FestivalSeen? best;
+    var bestDistance = 1000;
+    for (final match in _matches) {
+      for (final hint in match.meaning.hints) {
+        if (!hint.isSaying && !has(Heading.wish)) continue;
+        final near = hint.festival.near(_day);
+        if (near == null || near.distance >= bestDistance) continue;
+        if (hint.year != null && hint.year != near.year) continue;
+        bestDistance = near.distance;
+        best = (slug: hint.festival.slug, year: near.year, isNear: true);
+      }
+    }
+    return best;
+  }();
+
+  /// A card that names or hints at a festival, and not somebody's caption such
+  /// as "Kolam outside the house for Pongal". The festival stands there like a
+  /// title, or the words are those of cards and wish something.
+  bool get isFestivalCard {
+    if (_safety.isNotEmpty ||
+        has(Heading.family) ||
+        has(Heading.ownStory) ||
+        (has(Heading.name) && words.length < _sentence)) {
+      return false;
+    }
+    if (!has(Heading.wish) && !has(Heading.blessing)) return _isTitle;
+    var unknown = 0;
+    for (final (i, word) in words.indexed) {
+      if (_known[i] || _dayOrYear.hasMatch(word)) continue;
+      // Only English spelling shows a name: "crackling", but not "Rohan".
+      if (!_inSmallLetters.contains(word)) return false;
+      unknown++;
+    }
+    return unknown * 6 <= words.length;
+  }
+
+  bool get _isTitle {
+    final titled = List<bool>.filled(words.length, false);
+    for (final Match(:start, :end, :meaning) in _matches) {
+      if (meaning.festivals.isNotEmpty ||
+          meaning.hints.isNotEmpty ||
+          meaning.headings.contains(Heading.title)) {
+        titled.fillRange(start, end, true);
+      }
+    }
+    return words.indexed.every(
+      (w) => titled[w.$1] || _dayOrYear.hasMatch(w.$2),
+    );
+  }
+
+  late final Set<String> _inSmallLetters = <String>{
+    for (final match in _smallWord.allMatches(_raw)) ...wordsIn(match[0]!),
+  };
+  static final RegExp _smallWord = RegExp(r'(?<![A-Za-z])[a-z]+(?![A-Za-z])');
+
+  /// In fewer words than this, "Khushi" is a girl and not happiness.
+  static const int _sentence = 6;
+
+  /// "26", "2027", "78th".
+  static final RegExp _dayOrYear = RegExp(
+    r'^(?:[0-3]?[0-9]|20[0-9]{2}|(?=.*[0-9])[0-9iosbg]{1,2}(?:st|nd|rd|th))$',
+  );
+
+  /// "Me on 2 January: asleep". Greetings do not let people speak in turn.
+  bool get isJoke => has(Heading.joke) || _speaker.hasMatch(_raw);
+
+  static final RegExp _speaker = RegExp(
+    r'(?:^|[.!?\n]) *(?:me|nobody|no one|everyone|wife|husband|mom|dad|boss|'
+    r'teacher|student|friend|doctor)\b[^:.!?\n]{0,25}:',
+    caseSensitive: false,
+  );
+
+  /// Words that quotes use, and the name of someone who is quoted. Not a road,
+  /// a school or a university of that name.
+  bool get quotesSomeone =>
+      has(Heading.quoteAuthor) && quoteWords > 0 && _safety.isEmpty;
 
   late final List<Guard> guards = <Guard>[
     if (_isPaper(Heading.document, Heading.documentMaybe) ||
@@ -454,7 +552,7 @@ final class _Reading {
   /// "Happy Birthday Rohan", "रोहन को जन्मदिन की बधाई". A card with a name was
   /// made for one person, who may be family.
   bool get namesSomeoneAtBirthday =>
-      _known.contains(false) || has(Heading.name);
+      _known.contains(false) || has(Heading.name) || has(Heading.family);
 
   // Digits can be written in Devanagari, and recognition drops or adds spaces.
   static const String _d = '[0-9०-९]';
