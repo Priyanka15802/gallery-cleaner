@@ -8,6 +8,7 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../widgets/bin_panel.dart';
+import '../widgets/gallery_drawing.dart';
 import '../widgets/share_card.dart';
 import '../words.dart';
 
@@ -62,6 +63,7 @@ class _DoneScreenState extends State<DoneScreen> {
     return Scaffold(
       appBar: AppBar(),
       body: BinPanel(
+        drawing: moved > 0 ? const PhotosStayDrawing() : null,
         heading: text.doneTitle,
         failedCount: widget.result.failedIds.length,
         failedAreVideos: widget.videos,
