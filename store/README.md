@@ -52,6 +52,6 @@ The pack describes the finished app. These have to be true before anything is se
 
 **Do**
 - Pay for and open the two accounts, and create the product `pro_lifetime` in each.
-- Buy a web address for the new name and connect it, then put it in `siteUrl` in `brand/brand.json`. Until then `siteUrl` is the page on GitHub, which works.
+- Keep paying for tidymento.app every year (it is with Hostinger). The app and both stores link to it.
 - Take the picture of the Pro page for Apple, on a real iPhone.
 - Record the short video, if Google asks for one.
