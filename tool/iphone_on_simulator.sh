@@ -17,6 +17,7 @@ print(found[-1])')"
 xcrun simctl bootstatus "$phone" -b
 xcrun simctl list devices booted
 
+if [ "${ONLY_PEOPLE:-}" != 1 ]; then
 # Plain names, because an iPhone gives forwards no telling name.
 photos="$(mktemp -d)"
 python3 - "$photos" "$out/labels.json" <<'PY'
@@ -42,6 +43,7 @@ for name, extra, filler in [("a.mp4", 300_000, b"a"), ("a_again.mp4", 300_000, b
         video + struct.pack(">I", 8 + extra) + b"free" + filler * extra)
 PY
 xcrun simctl addmedia "$phone" "$videos"/*
+fi
 
 # ui <test>: presses the buttons in the phone's own questions, which an app
 # cannot do. Also installs the app. "simctl privacy" does not grant photos.
@@ -91,6 +93,12 @@ run() {
 
 good=1
 ui testAllowingAllPhotos
+if [ "${ONLY_PEOPLE:-}" = 1 ]; then
+  find out/people -name '*.jpg' -print0 | sort -z | xargs -0 xcrun simctl addmedia "$phone"
+  run people 2400
+  python3 tool/people_photos.py score out/people "$out/people.txt"
+  exit
+fi
 run prepare 600
 # shellcheck source=tool/iphone_hard_cases.sh
 source tool/iphone_hard_cases.sh

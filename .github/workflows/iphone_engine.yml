@@ -14,6 +14,10 @@ on:
         description: Only the hard cases, about 20 minutes
         type: boolean
         default: false
+      only_people:
+        description: Only the real photos of people, about 20 minutes
+        type: boolean
+        default: false
       mac:
         description: The Mac. Intel ones are free sooner, and much slower
         type: choice
@@ -50,6 +54,7 @@ jobs:
 
   simulator:
     needs: gallery
+    if: ${{ !inputs.only_people }}
     # Reading an image takes about 15 seconds on GitHub's Intel Macs, but they
     # are free sooner, and a quick run reads none.
     runs-on: ${{ inputs.quick && 'macos-26-intel' || inputs.mac || 'macos-26' }}
@@ -77,3 +82,21 @@ jobs:
           name: iphone-engine
           path: out/iphone
           if-no-files-found: ignore
+
+  # Real photos of people with a greeting on them. None may be ticked.
+  people:
+    runs-on: ${{ inputs.mac || 'macos-26' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Fetch the photos
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python tool/people_photos.py fetch out/people
+      - run: cd apps/engine_lab && flutter build ios --simulator --debug
+      - run: ONLY_PEOPLE=1 bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
