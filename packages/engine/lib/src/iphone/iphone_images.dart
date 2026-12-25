@@ -5,9 +5,10 @@ import '../guards/image_look.dart';
 import '../guards/safety_messages.g.dart';
 import '../scan/staged_scan.dart';
 import 'iphone_messages.g.dart';
+import 'iphone_words.dart';
 
-/// Opens images on an iPhone. Apple's Vision reads the words and finds the
-/// faces in one go.
+/// Opens images on an iPhone. Apple's Vision reads English and finds the faces,
+/// and our own reader adds Hindi, in one go.
 final class IphoneImages implements ImageSource {
   IphoneImages(this._photos);
 
@@ -36,8 +37,10 @@ final class IphoneImages implements ImageSource {
 /// Turns the iPhone's answer into what the scan works with.
 OpenedImage openedImageFrom(PhotoReading reading) {
   final file = reading.file;
+  final words = IphoneWords.from(reading);
   return OpenedImage(
-    text: reading.lines.map((line) => line.text).join('\n'),
+    text: words.text,
+    hasUnreadWords: words.hasUnread,
     fileWasRead: file != null,
     bytes: file?.bytes,
     contentKey: file == null ? null : base64Encode(file.contentKey),

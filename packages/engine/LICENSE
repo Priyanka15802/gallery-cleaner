@@ -1,7 +1,8 @@
-PP-OCRv5 Devanagari (PaddleOCR)
+PP-OCRv5 mobile text detection and PP-OCRv5 mobile Devanagari text recognition (PaddleOCR)
 
 Copyright (c) PaddlePaddle Authors. All Rights Reserved.
-Converted to Core ML with half the precision. Otherwise unchanged.
+Changes: both models were converted to Core ML with half the precision and one
+fixed input size, and the reader answers with its best letter only.
 
 
                                  Apache License
