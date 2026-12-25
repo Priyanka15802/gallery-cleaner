@@ -73,8 +73,7 @@ void main() {
 
     // Everything comes back.
     await walk.press(text.backToShelves);
-    await walk.see(find.byTooltip(text.binTitle).hitTestable());
-    await tester.tap(find.byTooltip(text.binTitle));
+    await walk.press(text.binTitle);
     await walk.press(text.binRestoreAll);
     await walk.see(find.text(text.binNothing));
     expect((await engine.binState()).count, 0);
