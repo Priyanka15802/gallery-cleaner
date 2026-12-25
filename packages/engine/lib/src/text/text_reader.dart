@@ -23,9 +23,10 @@ final class TextReader {
 
   /// Takes a `content://` address. Null when the image is gone or damaged. Any
   /// other failure is thrown, so that nobody takes it for an image without
-  /// words. The phone works on two images at a time.
-  Future<ImageText?> read(String address) async {
-    final lines = await _api.readText(address, _maxPixels);
+  /// words. One [reader] works on one image at a time. On an emulator it kept
+  /// four processors busy, and more of them were no quicker.
+  Future<ImageText?> read(String address, {int reader = 0}) async {
+    final lines = await _api.readText(address, _maxPixels, reader);
     if (lines == null) return null;
     return ImageText(<TextLine>[
       for (final line in lines) line..text = withoutBengaliDigits(line.text),

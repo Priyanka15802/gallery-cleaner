@@ -5,6 +5,7 @@
   "permissionTitle": "Let the app see your photos",
   "permissionWhy": "To find forwards, this app has to see your photos. Nothing leaves your phone.",
   "permissionNoInternet": "It does not even have permission to use the internet.",
+  "permissionNext": "Next, your phone will ask you. Please allow all photos. Otherwise the app can look only through the ones you choose.",
   "permissionButton": "Continue",
   "permissionDenied": "Without your permission, the app cannot look for forwards. You can still allow it.",
   "permissionAskAgain": "Ask me again",
@@ -17,6 +18,7 @@
   "shelvesTitle": "Your forwards",
   "scanLooking": "Looking through your photos",
   "scanOpenNow": "You can open a shelf while the app is still looking.",
+  "scanOpenShelf": "Tap a shelf to see its images.",
   "scanProgress": "{done} of {total}",
   "@scanProgress": {
     "placeholders": {
@@ -92,6 +94,7 @@
   "reviewMove": "Move to bin",
   "reviewHint": "Tap an image to tick or untick it. Hold it to see it larger.",
   "reviewHintProtected": "Tap an image to see why we keep it safe.",
+  "reviewProNote": "You can look at everything here for free. Moving it to the bin is part of Pro.",
   "reviewUntickAll": "Untick all",
   "reviewTickPicks": "Tick our picks",
   "reviewTickOne": "Tick this image",

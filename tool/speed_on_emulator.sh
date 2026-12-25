@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Runs the speed run of engine_lab on a connected emulator and shows its
+# numbers. They say which part is slow and whether a change helps. They are not
+# a phone's numbers. Needs an emulator image that allows root.
+# Usage: speed_on_emulator.sh <engine_lab.apk> <how often to load the gallery>
+set -euo pipefail
+cd "$(dirname "$0")/.."
+apk="${1:?apk missing}"
+times="${2:?number missing}"
+app=app.shuddhify.engine_lab
+files="/data/user/0/$app/files"
+out=out/speed
+log="$out/logcat.txt"
+mkdir -p "$out"
+[ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1 ] \
+  || [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] \
+  || { echo "::error::This is not an emulator."; exit 1; }
+
+fail() {
+  echo "::error::$1"
+  grep -aE "SPEED_RUN|FATAL|F DEBUG" "$log" | tail -60 | cut -c1-300 || true
+  exit 1
+}
+
+# Every further copy gets a few bytes at its end, so that it is a file of its
+# own and has to be read again.
+rm -rf out/speed-gallery
+python3 - "$times" <<'PY'
+import pathlib, sys
+source, target = pathlib.Path("testdata/gallery"), pathlib.Path("out/speed-gallery")
+for file in source.rglob("*"):
+    if not file.is_file():
+        continue
+    data = file.read_bytes()
+    for turn in range(int(sys.argv[1])):
+        name = file.name if turn == 0 else f"{file.stem}-{turn}{file.suffix}"
+        copy = target / file.relative_to(source).with_name(name)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_bytes(data + b"\0" * turn)
+PY
+expected="$(find out/speed-gallery -type f | wc -l)"
+
+adb install -r "$apk"
+adb root
+adb wait-for-device
+adb logcat -G 16M
+# Shortly after starting, the phone's storage still refuses new files.
+for try in $(seq 12); do
+  adb push out/speed-gallery/. /sdcard/ >"$out/push.txt" 2>&1 && break
+  [ "$try" -lt 12 ] || fail "The images could not be copied."
+  sleep 5
+done
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+for _ in $(seq 120); do
+  listed="$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)"
+  [ "$listed" -ge "$expected" ] && break
+  sleep 3
+done
+[ "$listed" -ge "$expected" ] || fail "The phone lists only $listed of $expected images."
+
+adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES
+owner="$(adb shell stat -c %u "/data/user/0/$app")"
+adb shell "mkdir -p $files; touch $files/speed-run; chown -R $owner:$owner $files; restorecon -R $files"
+adb logcat -c
+adb shell am start -W -n "$app/.MainActivity" >/dev/null
+sleep 2
+pid="$(adb shell pidof "$app" || true)"
+end=$((SECONDS + 60 + expected * 2))
+next=$SECONDS
+until adb logcat -d -s flutter >"$log" && grep -aqE "SPEED_RUN finished" "$log"; do
+  ! grep -aq "SPEED_RUN failed" "$log" || fail "The run failed."
+  [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
+  [ "$(adb shell pidof "$app" || true)" = "$pid" ] || fail "The app stopped or restarted."
+  if [ "$SECONDS" -ge "$next" ]; then
+    adb shell dumpsys meminfo "$app" | grep "TOTAL PSS" || true
+    next=$((SECONDS + 60))
+  fi
+  sleep 5
+done
+{
+  echo "EMULATOR, not a phone. $(nproc) processors of $(lscpu | sed -n 's/^Model name: *//p')"
+  sed -n 's/.*SPEED_RUN //p' "$log"
+} | tee "$out/numbers.txt"
+[ -z "${GITHUB_STEP_SUMMARY:-}" ] || { echo '```'; cat "$out/numbers.txt"; echo '```'; } >>"$GITHUB_STEP_SUMMARY"

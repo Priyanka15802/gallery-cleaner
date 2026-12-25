@@ -97,12 +97,12 @@ void main() {
   ) async {
     final phone = QuietPhone();
     await open(tester, phone);
-    await tap(tester, find.byTooltip(text.binTitle));
+    await tap(tester, find.widgetWithText(TextButton, text.binTitle));
     expect(calm(text.binNothing), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     phone.broken = true;
-    await tap(tester, find.byTooltip(text.binTitle));
+    await tap(tester, find.widgetWithText(TextButton, text.binTitle));
     expect(calm(text.binUnknown), findsOneWidget);
     phone.broken = false;
     await tap(tester, find.text(text.tryAgain));

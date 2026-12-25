@@ -15,7 +15,7 @@
 - Add its double-size looks to `apps/app/test/every_screen_test.dart` and `apps/app/test/pictures_test.dart`, then draw the pictures again.
 - Tamil and Telugu: at double text size on a 320-wide phone, many words are still wider than the screen (for example பண்டிகைகள் and పూర్తయింది in titles). Shorter words from the native speaker, or titles that may shrink, must fix this first.
 - Decide whether the app carries the script's font (Anek Gujarati, Bangla, Tamil or Telugu, about 0.2 to 0.7 MB each) or uses the phone's own. Today only the tests have them, in `apps/app/test/fonts`.
-- Decide how the app's name is written in the script. Until then these languages show "Shuddhify" in English letters.
+- Decide how the app's name is written in the script. Until then these languages show the name in English letters (Tidymento).
 
 ## Gujarati (`gu`)
 
@@ -189,3 +189,5 @@ Written for a 55-year-old in a town in Andhra Pradesh or Telangana. Respectful "
 Tagline (`tagline_te.txt`): "ఫార్వర్డ్‌లు బయటకు, జ్ఞాపకాలు దగ్గరే." ("forwards out, memories close"), on the model of the Marathi line. It avoids శుభ్రం. Check it sounds like a slogan, not a sentence cut short.
 
 The Tamil lines for the swipe labels, the title of "How it works", the title of the shelves and the welcome line were shortened after the screen checks. The Gujarati "How it works" title, the Bengali shelves title and the Telugu Start button were shortened too.
+
+Three lines that came with B17 (`permissionNext`, `scanOpenShelf`, `reviewProNote`) were added in all four languages after the rest and have had no second look: read them first.
