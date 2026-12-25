@@ -62,20 +62,23 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                     child: Text(text.privacyTitle, style: KitType.title),
                   ),
                   for (final line in lines) _Line(line),
-                  // The owner's name is not known yet. Until then, the address.
-                  if (Brand.supportEmail.isNotEmpty)
+                  if (Brand.supportEmail.isNotEmpty) ...<Widget>[
+                    // The owner's name is not known yet.
                     if (Brand.ownerName.isEmpty) ...<Widget>[
                       _Line('# ${text.settingsWrite}'),
-                      _Line(text.privacyWrite(Brand.supportEmail)),
+                      _Line(text.privacyWrite),
                     ] else ...<Widget>[
                       _Line('# ${text.privacyWho}'),
-                      _Line(
-                        text.privacyContact(
-                          Brand.ownerName,
-                          Brand.supportEmail,
-                        ),
-                      ),
+                      _Line(text.privacyContact(Brand.ownerName)),
                     ],
+                    // In large letters the address gets smaller where it does
+                    // not fit, instead of breaking anywhere.
+                    const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _Line(Brand.supportEmail),
+                    ),
+                  ],
                   _Line('# ${text.privacyOnline}'),
                   const _Line('${Brand.siteUrl}privacy.html'),
                 ], insideMargins: true),

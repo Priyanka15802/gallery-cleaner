@@ -291,6 +291,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _Row(
                       title: text.settingsWrite,
                       detail: Brand.supportEmail,
+                      oneWord: true,
                       opens: true,
                       onTap: _write,
                     ),
@@ -404,6 +405,7 @@ class _Row extends StatelessWidget {
     this.onTap,
     this.opens = false,
     this.busy = false,
+    this.oneWord = false,
   });
 
   final String title;
@@ -414,22 +416,32 @@ class _Row extends StatelessWidget {
   final bool opens;
   final bool busy;
 
+  /// [detail] has no space to break at, such as a mail address. Where it does
+  /// not fit in large letters, it gets smaller instead of breaking anywhere.
+  final bool oneWord;
+
   @override
   Widget build(BuildContext context) {
     final colors = KitColors.of(context);
     final detail = this.detail;
+    final words = detail == null
+        ? null
+        : Text(detail, style: KitType.small.copyWith(color: colors.textMuted));
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: KitSpace.screen),
       minTileHeight: 56,
       title: Text(title, style: KitType.body.copyWith(color: colors.text)),
-      subtitle: detail == null
+      subtitle: words == null
           ? null
           : Semantics(
               liveRegion: true,
-              child: Text(
-                detail,
-                style: KitType.small.copyWith(color: colors.textMuted),
-              ),
+              child: oneWord
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: words,
+                    )
+                  : words,
             ),
       trailing: busy
           ? const SizedBox.square(

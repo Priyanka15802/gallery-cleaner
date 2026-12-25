@@ -80,10 +80,10 @@ void main() {
     expect(mail.scheme, 'mailto');
     expect(mail.path, Brand.supportEmail);
     expect(mail.queryParameters['subject'], Brand.name);
-    expect(
-      mail.queryParameters['body']!.trim().split('\r\n'),
-      <String>['${Brand.name} ${Brand.version}', 'Pretend M1 & Co'],
-    );
+    expect(mail.queryParameters['body']!.trim().split('\r\n'), <String>[
+      '${Brand.name} ${Brand.version}',
+      'Pretend M1 & Co',
+    ]);
     expect(opened.single, isNot(contains('+')));
     expect(copied, isEmpty);
     expect(find.text(text.settingsWriteCopied), findsNothing);
@@ -99,16 +99,20 @@ void main() {
 
   testWidgets('the policy shows the address', (tester) async {
     await show(tester, Routes.privacy);
-    final contact = find.text(
-      Brand.ownerName.isEmpty
-          ? text.privacyWrite(Brand.supportEmail)
-          : text.privacyContact(Brand.ownerName, Brand.supportEmail),
-    );
+    final contact = find.text(Brand.supportEmail);
     await tester.scrollUntilVisible(
       contact,
       300,
       scrollable: find.byType(Scrollable).last,
     );
     expect(contact, findsOneWidget);
+    expect(
+      find.text(
+        Brand.ownerName.isEmpty
+            ? text.privacyWrite
+            : text.privacyContact(Brand.ownerName),
+      ),
+      findsOneWidget,
+    );
   });
 }
