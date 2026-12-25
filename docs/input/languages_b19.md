@@ -193,3 +193,5 @@ Tagline (`tagline_te.txt`): "ఫార్వర్డ్‌లు బయటక�
 The Tamil lines for the swipe labels, the title of "How it works", the title of the shelves and the welcome line were shortened after the screen checks. The Gujarati "How it works" title, the Bengali shelves title and the Telugu Start button were shortened too.
 
 Three lines that came with B17 (`permissionNext`, `scanOpenShelf`, `reviewProNote`) were added in all four languages after the rest and have had no second look: read them first.
+
+Tamil, found in B28: on a phone on its side (740 by 360) with text at twice its size, the count and the Move button do not fit side by side, so the message after an unconfirmed move is partly off the screen. A shorter `reviewMove` or `reviewPicked` would solve it. `random_use_message_sideways_test.dart` checks each language as soon as it is in `languages`.

@@ -342,7 +342,8 @@ class _ProNoteState extends State<_ProNote> {
   );
 }
 
-/// The way into [SwipeScreen], while something is undecided.
+/// The way into [SwipeScreen]. It rests while nothing is undecided, but stays
+/// in its place, because the images below must not move when one is ticked.
 class _OneByOne extends StatelessWidget {
   const _OneByOne(this.review, {required this.onStart});
 
@@ -352,57 +353,58 @@ class _OneByOne extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    return ListenableBuilder(
-      listenable: review.ticks,
-      builder: (context, _) => review.undecided.isEmpty
-          ? const SizedBox.shrink()
-          : Padding(
-              padding: const EdgeInsets.fromLTRB(
-                KitSpace.screen,
-                0,
-                KitSpace.screen,
-                KitSpace.m,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: KitSpace.s,
-                children: <Widget>[
-                  KitButton(
-                    label: text.swipeStart,
-                    kind: KitButtonKind.secondary,
-                    onPressed: onStart,
-                  ),
-                  Text(
-                    text.swipeHow,
-                    textAlign: TextAlign.center,
-                    style: KitType.small.copyWith(
-                      color: KitColors.of(context).textMuted,
-                    ),
-                  ),
-                ],
-              ),
+    if (review.allKept) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        KitSpace.screen,
+        0,
+        KitSpace.screen,
+        KitSpace.m,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: KitSpace.s,
+        children: <Widget>[
+          ListenableBuilder(
+            listenable: review.ticks,
+            builder: (context, _) => KitButton(
+              label: text.swipeStart,
+              kind: KitButtonKind.secondary,
+              onPressed: review.undecided.isEmpty ? null : onStart,
             ),
+          ),
+          Text(
+            text.swipeHow,
+            textAlign: TextAlign.center,
+            style: KitType.small.copyWith(
+              color: KitColors.of(context).textMuted,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 /// The festival's name, where there is one, and one button for all its ticks.
+///
+/// Its height is the same whatever is ticked. Otherwise the images below would
+/// move under the finger, and a quick second tap would tick the wrong one.
 class _GroupHead extends StatelessWidget {
   const _GroupHead(this.group, {required this.review});
 
   final ReviewGroup group;
   final ReviewController review;
 
+  bool get _named => review.shelf == Shelf.festivals;
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final count = group.items.length;
-    final bytes = group.items.fold(0, (sum, f) => sum + f.item.bytes);
-    final named = review.shelf == Shelf.festivals;
+    final large = KitType.isLarge(context);
     return ListenableBuilder(
       listenable: review.ticks,
       builder: (context, _) {
-        final hasTicks = review.hasTicks(group);
         return Padding(
           padding: const EdgeInsets.fromLTRB(
             KitSpace.screen,
@@ -410,51 +412,88 @@ class _GroupHead extends StatelessWidget {
             KitSpace.m,
             KitSpace.s,
           ),
-          child: OverflowBar(
-            alignment: named
-                ? MainAxisAlignment.spaceBetween
-                : MainAxisAlignment.end,
-            overflowAlignment: OverflowBarAlignment.start,
-            children: <Widget>[
-              if (named)
-                Column(
+          child: LayoutBuilder(
+            builder: (context, space) {
+              final button = group.items.any(review.canTick)
+                  ? _allTicks(text, large: large)
+                  : null;
+              if (!_named) {
+                return Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  heightFactor: 1,
+                  child: button,
+                );
+              }
+              final name = _name(context, text);
+              if (large) {
+                return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        text.festival(group.festivalKey),
-                        style: KitType.heading,
-                      ),
+                  children: <Widget>[name, ?button],
+                );
+              }
+              return Row(
+                spacing: KitSpace.s,
+                children: <Widget>[
+                  Expanded(child: name),
+                  if (button != null)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: space.maxWidth / 2),
+                      child: button,
                     ),
-                    Text(
-                      text.scanFound(
-                        count,
-                        text.number(count),
-                        text.size(bytes),
-                      ),
-                      style: KitType.small.copyWith(
-                        color: KitColors.of(context).textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              if (hasTicks || review.hasPicks(group))
-                KitButton(
-                  label: hasTicks ? text.reviewUntickAll : text.reviewTickPicks,
-                  kind: KitButtonKind.quiet,
-                  wide: false,
-                  onPressed: () => hasTicks
-                      ? review.untickAll(group)
-                      : review.tickPicks(group),
-                ),
-            ],
+                ],
+              );
+            },
           ),
         );
       },
     );
   }
+
+  Widget _name(BuildContext context, AppText text) {
+    final count = group.items.length;
+    final bytes = group.items.fold(0, (sum, f) => sum + f.item.bytes);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(text.festival(group.festivalKey), style: KitType.heading),
+        ),
+        Text(
+          text.scanFound(count, text.number(count), text.size(bytes)),
+          style: KitType.small.copyWith(color: KitColors.of(context).textMuted),
+        ),
+      ],
+    );
+  }
+
+  /// Always as large as the larger of its two buttons, also when neither has
+  /// anything to do and none is shown.
+  Widget _allTicks(AppText text, {required bool large}) => IndexedStack(
+    index: review.hasTicks(group)
+        ? 0
+        : review.hasPicks(group)
+        ? 1
+        : null,
+    alignment: large && _named
+        ? AlignmentDirectional.centerStart
+        : AlignmentDirectional.centerEnd,
+    children: <Widget>[
+      KitButton(
+        label: text.reviewUntickAll,
+        kind: KitButtonKind.quiet,
+        wide: false,
+        onPressed: () => review.untickAll(group),
+      ),
+      KitButton(
+        label: text.reviewTickPicks,
+        kind: KitButtonKind.quiet,
+        wide: false,
+        onPressed: () => review.tickPicks(group),
+      ),
+    ],
+  );
 }
 
 class _ReviewTile extends StatelessWidget {
@@ -555,6 +594,25 @@ class _MoveBar extends StatelessWidget {
   final bool moving;
   final VoidCallback onMove;
 
+  static final RegExp _digit = RegExp('[0-9]');
+
+  String _picked(AppText text, int count) => (review.isVideos
+      ? text.videosPicked
+      : text.reviewPicked)(count, text.number(count));
+
+  Widget _count(BuildContext context, String picked, String? size) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Text(picked, style: KitType.label),
+      if (size != null)
+        Text(
+          size,
+          style: KitType.small.copyWith(color: KitColors.of(context).textMuted),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
@@ -580,28 +638,34 @@ class _MoveBar extends StatelessWidget {
                 spacing: KitSpace.m,
                 overflowSpacing: KitSpace.s,
                 children: <Widget>[
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                  // As large as with nothing and with everything ticked, so
+                  // that a tap never changes the height of the bar and with
+                  // it the place of the images.
+                  IndexedStack(
+                    index: 2,
+                    alignment: AlignmentDirectional.centerStart,
                     children: <Widget>[
-                      Text(
-                        (review.isVideos
-                            ? text.videosPicked
-                            : text.reviewPicked)(count, text.number(count)),
-                        style: KitType.label,
-                      ),
-                      if (count > 0)
-                        Text(
-                          text.size(review.tickedBytes),
-                          style: KitType.small.copyWith(
-                            color: colors.textMuted,
-                          ),
+                      for (final most in <int>[0, review.itemCount])
+                        _count(
+                          context,
+                          // The widest digit stands for every digit.
+                          _picked(text, most).replaceAll(_digit, '8'),
+                          '',
                         ),
+                      _count(
+                        context,
+                        _picked(text, count),
+                        count > 0 ? text.size(review.tickedBytes) : null,
+                      ),
                     ],
                   ),
                   KitButton(
                     label: text.reviewMove,
-                    wide: KitType.isLarge(context),
+                    // On a phone on its side the button stands beside the
+                    // count, or the bar leaves no room for a message above it.
+                    wide:
+                        KitType.isLarge(context) &&
+                        MediaQuery.sizeOf(context).width < 600,
                     busy: moving,
                     onPressed: review.isLoading || count == 0 ? null : onMove,
                   ),
