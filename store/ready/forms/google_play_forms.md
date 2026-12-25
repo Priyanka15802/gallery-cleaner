@@ -31,7 +31,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 
 | Form | Answer |
 | --- | --- |
-| Privacy policy | https://priyanka15802.github.io/gallery-cleaner-site/privacy.html |
+| Privacy policy | https://priyanka15802.github.io/gallery-cleaner-site/privacy.html. The same text is in the app, under Settings > Privacy policy. |
 | Ads | No, the app has no ads. |
 | Sign-in details | Nothing needs a sign-in. If there is a box for notes, paste `forms/notes_for_google.txt`. |
 | Target audience | 18 and over. The app is made for adults, and this keeps it out of the rules for children's apps. |
@@ -55,11 +55,11 @@ If a check in Play Console disagrees, look at the libraries for text reading, fa
 
 The app asks for `READ_MEDIA_IMAGES`, not for `READ_MEDIA_VIDEO`. Paste this as the reason:
 
-> The app's main job is to find forwarded images and copies across the whole gallery, so the person can review them and move them to the bin. It has to look at every image. All work happens on the phone.
+> The app's core purpose is to manage and maintain the person's whole photo library. It finds forwarded images and copies among all images on the phone, and the person moves the ones they choose to the system bin or brings them back. Finding copies means comparing every image with the others, so they cannot be picked in advance with the photo picker: finding them is the work the app does. Images are read only on the phone.
 
 If there is room for more, or a reviewer asks why the photo picker is not enough:
 
-> Forwarded images are spread among all other images, and a copy can only be found by comparing images with each other. With a photo picker the person would have to find and pick every forward first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.
+> The app manages and maintains the person's whole photo library, like a gallery app. Forwarded images are spread among all other images, and a copy can only be found by comparing images with each other. With a photo picker the person would have to find and pick every forward first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.
 
 If a form asks for a video, record one minute on a real phone: the photo permission, the scan, one shelf, "Why is this here?", move to the bin, bring back. Use only images you made for this purpose, never your own photos.
 
@@ -112,8 +112,8 @@ If you sell anything, Google shows the full address of a personal account to eve
 - Pictures: https://support.google.com/googleplay/android-developer/answer/9866151
 - Words: https://support.google.com/googleplay/android-developer/answer/9898842
 - Data safety: https://support.google.com/googleplay/android-developer/answer/10787469
-- Photo permission: https://support.google.com/googleplay/android-developer/answer/16935362
+- Photo permission: the rule is https://support.google.com/googleplay/android-developer/answer/14115180, and the declaration is described in https://support.google.com/googleplay/android-developer/answer/16935362
 - Closed test: https://support.google.com/googleplay/android-developer/answer/14151465
 - What the store shows about you: https://support.google.com/googleplay/android-developer/answer/13628312
 
-Google's help pages do not list the rating questions or the exact boxes of the photo form, so those two parts are from general knowledge.
+Google's help pages do not list the rating questions, so that part is from general knowledge.

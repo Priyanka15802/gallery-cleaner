@@ -244,6 +244,8 @@ Future<void> visitScreens(
   await onScreen('how');
   await back();
   await go('/privacy');
+  // An empty page would pass every check.
+  expect(find.byType(ListView), findsOneWidget);
   await onScreen('privacy');
   await back();
   await go('/settings');

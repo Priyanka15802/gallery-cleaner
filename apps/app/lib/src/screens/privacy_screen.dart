@@ -25,7 +25,11 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     final language = AppText.of(context).localeName;
     if (language == _language) return;
     _language = language;
-    _policy = rootBundle.loadString('assets/privacy/$language.txt');
+    // Few people open this often, so it need not stay in memory.
+    _policy = rootBundle.loadString(
+      'assets/privacy/$language.txt',
+      cache: false,
+    );
   }
 
   @override
