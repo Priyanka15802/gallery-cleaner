@@ -1,0 +1,88 @@
+# C11: Marathi, read aloud
+
+25 December 2026
+
+I read every line of `apps/app/lib/l10n/app_mr.arb` the way a 55-year-old Marathi speaker from a town in Maharashtra would hear it, comparing it with `app_en.arb` and `app_hi.arb`. The Marathi is mostly plain, uses तुम्ही throughout, writes ॲप, गॅलरी and फॉरवर्ड correctly without nuktas, and has good Marathi festival names (गुढीपाडवा, भाऊबीज, दिवाळी, दसरा). It also copies the Hindi file's mistakes. The Pro lines say ही शेल्फ "साफ करा", and those shelves include भक्ती, which is the reading PRODUCT.md forbids. The select buttons "एकही निवडू नका" and "ही इमेज निवडू नका" sound like warnings, and "सोडणे" for untick can mean "keep". "आधीची खरेदी परत मिळवा" sounds like getting your money back. Two problems are new to Marathi. First, `scanPicked` puts the agent in the ergative, so under the big number it reads "214 images *you* picked to check". Second, "आठवण/आठवणी" is used for festival reminders, but the tagline uses आठवणी for memories. In the erase dialog, "हे सगळे ॲप विसरेल … व आठवणी" can be heard as "the app will forget your memories", which is frightening next to the word "erase". Other problems: the share card says the images themselves "साफ झाल्या" (became clean); "हलवणे/हलणार" is a literal "move" that sounds like shaking; the shelf name "तुम्हीच पाहा" can sound like "see to it yourself"; "काहीच फोटो" can be heard as "no photos at all"; and a few lines use Hindi-style "…ू शकले नाही" where Marathi says "…ता आले नाही" or "जमले नाही". All {placeholders} and ICU syntax in the lines below are unchanged.
+
+## Flagged lines, worst first
+
+1. **`proWhat`**: "ही शेल्फही साफ करा:" → "प्रोमध्ये या शेल्फमधील इमेजही बिनमध्ये टाकता येतील:". Why: the list that follows includes भक्ती, so this says "clean the devotional shelf". PRODUCT.md bans that.
+2. **`doneProBody`**: "प्रोमुळे ही शेल्फही साफ करता येतात: {shelves}. एकदाच पैसे भरा, सबस्क्रिप्शन नाही." → "प्रो घेतल्यावर या शेल्फमधील इमेजही बिनमध्ये टाकता येतील: {shelves}. पैसे फक्त एकदाच, सबस्क्रिप्शन नाही." Why: the same साफ + भक्ती problem, and "एकदाच पैसे भरा" is an order to pay, which reads as nagging.
+3. **`scanPicked`**: "{count, plural, =1{इमेज तुम्ही तपासण्यासाठी निवडली, {size}} other{इमेज तुम्ही तपासण्यासाठी निवडल्या, {size}}}" → "{count, plural, =1{इमेज तुम्ही एकदा पाहावी म्हणून निवडली आहे, {size}} other{इमेज तुम्ही एकदा पाहाव्यात म्हणून निवडल्या आहेत, {size}}}". Why: "तुम्ही … निवडल्या" means "you picked them". It is the wrong agent, and it sits under the big number on the main screen.
+4. **`eraseWhat`**: "ॲपने जे काही शोधले ते, आणि तुम्ही इथे निवडलेली भाषा, अक्षरांचा आकार व आठवणी, हे सगळे ॲप विसरेल. …" → "ॲप त्याने शोधलेले सगळे विसरेल. इथे तुम्ही निवडलेली भाषा, अक्षरांचा आकार आणि सणानंतर आठवण करून देण्याची सेटिंगही विसरेल. तुमचे फोटो आहेत तसेच राहतील." Why: "आठवणी" means memories (as in the tagline), so it sounds as if erasing wipes his memories. The sentence also says ॲप twice.
+5. **`proRestore`**: "आधीची खरेदी परत मिळवा" → "आधी घेतलेले प्रो पुन्हा सुरू करा". Why: "खरेदी परत मिळवा" sounds like a return or a refund.
+6. **`shareLine`**: "{count, plural, =1{इमेज माझ्या गॅलरीतून साफ झाली} other{इमेज माझ्या गॅलरीतून साफ झाल्या}}" → "{count, plural, =1{इमेज माझ्या गॅलरीतून काढली} other{इमेज माझ्या गॅलरीतून काढल्या}}". Why: "इमेज साफ झाली" says the image became clean. It is also साफ about images, on a card that goes to the relatives who sent them.
+7. **`binEmptyNote`**: "जागा मोकळी केल्यावर या इमेज परत आणता येणार नाहीत." → "बिन रिकामे केल्यावर या इमेज कायमच्या पुसल्या जातील. त्या परत आणता येणार नाहीत." Why: "जागा मोकळी करणे" sounds harmless and hides that the images are deleted for good.
+8. **`reviewUntickAll`**: "एकही निवडू नका" → "सगळ्यांची निवड रद्द करा". Why: it sounds like an order or a warning ("don't pick any"), not a button. **Native speaker decides:** "सगळ्यांची निवड रद्द करा" or "सगळ्यांवरची खूण काढा". The second matches "खूण काढा" in `sourceUntick`.
+9. **`reviewUntickOne`**: "ही इमेज निवडू नका" → "या इमेजची निवड रद्द करा" (or "हिच्यावरची खूण काढा", matching item 8). Why: it sounds like a warning, not an action.
+10. **`reviewHint`**: "इमेज निवडण्यासाठी किंवा सोडण्यासाठी तिला स्पर्श करा. मोठी पाहण्यासाठी दाबून ठेवा." → "इमेज निवडण्यासाठी तिच्यावर टॅप करा, पुन्हा टॅप केल्यास निवड रद्द होईल. मोठी करून पाहण्यासाठी बोट दाबून ठेवा." Why: "सोडणे" can mean "let go / keep", the opposite risk. "तिला स्पर्श करा" is bookish and sounds as if the image is a person. **Native speaker decides:** the word for tapping an image, "टॅप करा" (already used in all the WhatsApp steps) or "दाबा" (more everyday; then hold is "बोट दाबून ठेवा").
+11. **`howChoose`**: "इमेज निवडण्यासाठी किंवा सोडण्यासाठी तिला स्पर्श करा. मोठी पाहण्यासाठी आणि कारण वाचण्यासाठी दाबून ठेवा. तुम्ही सांगितल्याशिवाय काहीही हलणार नाही." → "इमेज निवडण्यासाठी तिच्यावर टॅप करा, पुन्हा टॅप केल्यास निवड रद्द होईल. मोठी करून पाहण्यासाठी आणि कारण वाचण्यासाठी बोट दाबून ठेवा. तुम्ही सांगितल्याशिवाय एकही इमेज बिनमध्ये जाणार नाही." Why: the same सोडणे and स्पर्श problems, plus "हलणार" (see 21).
+12. **`shelfNotSure`**: "तुम्हीच पाहा" → "एकदा पाहून घ्या". Why: as a shelf name, "तुम्हीच पाहा" can sound like "see to it yourself", which is curt and dismissive. **Native speaker decides:** "एकदा पाहून घ्या" or "तुम्ही पाहून ठरवा".
+13. **`scanLooking`**: "तुमचे फोटो पाहत आहोत" → "ॲप तुमच्या फोटोंमध्ये फॉरवर्ड शोधत आहे". Why: "we are looking at your photos" sounds like people watching his photos.
+14. **`permissionSelectedTitle`**: "तुम्ही काहीच फोटो दाखवले आहेत" → "तुम्ही ॲपला फक्त काही फोटो पाहू दिले आहेत". Why: "काहीच" can be heard as "none at all", and he gave access. He didn't "show" anything.
+15. **`scanSelectedNote`**: "तुम्ही काहीच फोटो दाखवले आहेत, म्हणून ॲप फक्त तेच पाहते." → "तुम्ही ॲपला फक्त काही फोटो पाहू दिले आहेत, म्हणून ॲप फक्त त्यांच्यातच शोधते." Why: same as 14.
+16. **`nothingFoundSelected`**: "तुम्ही दाखवलेल्या फोटोंमध्ये एकही फॉरवर्ड नाही." → "तुम्ही ॲपला पाहू दिलेल्या फोटोंमध्ये एकही फॉरवर्ड नाही." Why: same "दाखवणे" problem.
+17. **`permissionUseSelected`**: "हेच फोटो पाहा" → "याच फोटोंमध्ये शोधा". Why: it tells him to look at the photos himself.
+18. **`permissionSelected`**: "… बाकीचे फोटोही घेण्यासाठी फोनच्या सेटिंग्जमध्ये सर्व फोटोंना परवानगी द्या." → "ॲप फक्त तेच फोटो पाहू शकते. बाकीच्या फोटोंमध्येही शोधायचे असेल, तर फोनच्या सेटिंग्जमध्ये सर्व फोटोंना परवानगी द्या." Why: "फोटो घेणे" sounds like the app takes the photos.
+19. **`binHintPick`**: "फक्त काहीच परत आणण्यासाठी त्यांना स्पर्श करा." → "फक्त काही इमेज परत आणायच्या असतील, तर त्यांच्यावर टॅप करा." Why: the same "काहीच" ambiguity, a bookish स्पर्श, and no noun.
+20. **`proOnce`**: "एकदाच पैसे भरा. सबस्क्रिप्शन नाही, जाहिराती नाहीत." → "पैसे फक्त एकदाच. सबस्क्रिप्शन नाही, जाहिराती नाहीत." Why: it is an order to pay, and PRODUCT.md says never nag.
+21. **`scanNothingMoves`**: "तुम्ही सांगितल्याशिवाय काहीही हलणार नाही." → "तुम्ही सांगितल्याशिवाय एकही इमेज बिनमध्ये जाणार नाही." Why: "हलणे" is a literal "move" from English. In Marathi it sounds like shaking or shifting.
+22. **`someFailed`**: "{count, plural, =1{1 इमेज हलवता आली नाही.} other{{number} इमेज हलवता आल्या नाहीत.}}" → "{count, plural, =1{1 इमेज बिनमध्ये टाकता आली नाही.} other{{number} इमेज बिनमध्ये टाकता आल्या नाहीत.}}". Why: the same हलवणे problem. Say where they didn't go.
+23. **`moveCancelled`**: "काहीही हलवले नाही." → "एकही इमेज बिनमध्ये टाकली नाही." Why: the same हलवणे problem.
+24. **`howChooseTitle`**: "काय हलवायचे हे तुम्ही ठरवता" → "बिनमध्ये काय टाकायचे, ते तुम्ही ठरवता". Why: the same हलवणे problem.
+25. **`howSafe`**: "… उपचाराचे कागद बाजूला ठेवले जातात. … म्हणून काहीही हलवण्याआधी एकदा नक्की पाहा." → "कॅमेऱ्याने काढलेले फोटो, आवडते फोटो, चेहरा असलेले खरे फोटो, कागदपत्रे, बिले, तिकिटे आणि दवाखान्याचे कागद बाजूला ठेवले जातात. कोणतेही ॲप प्रत्येक इमेज अचूक ओळखू शकत नाही, म्हणून काहीही बिनमध्ये टाकण्याआधी एकदा नक्की पाहा." Why: "दवाखान्याचे कागद" is how people say it, and this fixes हलवणे.
+26. **`remindersTitle`**: "सणानंतर आठवण" → "सणानंतर आठवण करून देणे". Why: the bare noun "आठवण" clashes with "आठवणी" (memories) in the tagline. **Native speaker decides:** "सणानंतर आठवण करून देणे" or "सणानंतरची सूचना".
+27. **`proReminders`**: "यात सणानंतरची आठवणही मिळते." → "यात सणानंतर आठवण करून देण्याची सोयही मिळते." Why: as it stands it reads "you also get the after-festival memory".
+28. **`guardKeptByUser`**: "तुम्ही ही ठेवायचे ठरवले आहे." → "ही ठेवायची, असे तुम्ही ठरवले आहे." Why: agreement slip (feminine ही with neuter ठेवायचे).
+29. **`reasonDesignedCard`**: "हा फोटो नसून तयार केलेले कार्ड वाटते." → "हे कॅमेऱ्याने काढलेले नाही, बनवलेले कार्ड वाटते." Why: masculine हा, then a neuter verb. It starts by calling it a "photo". "तयार केलेले" can also mean "ready-made".
+30. **`sourceTitle`**: "आधीच थांबवा" → "गॅलरीत येण्याआधीच थांबवा". Why: "आधीच" also means "already", so the title is unclear.
+31. **`devotionalNote`**: "या आम्ही स्वतःहून कधीच निवडत नाही." → "या इमेज आम्ही स्वतःहून कधीच निवडत नाही." Why: a bare "या" at the start is heard as "come".
+32. **`guardFavourite`**: "ही तुमच्या आवडत्यांपैकी आहे." → "ही तुमच्या आवडत्या (Favourites) फोटोंमध्ये आहे." Why: "आवडत्यांपैकी" sounds like "one of your favourite people". It doesn't point to the phone's Favourites.
+33. **`guardMedical`**: "हा उपचाराशी संबंधित कागद वाटतो." → "हा डॉक्टरचा किंवा दवाखान्याचा कागद वाटतो." Why: "उपचाराशी संबंधित" is bookish.
+34. **`guardFaceInPhoto`**: "हा चेहरा असलेला खरा फोटो आहे." → "हा खरा फोटो आहे, यात कोणाचा तरी चेहरा आहे." Why: "with a face" is translated word order.
+35. **`reasonNoCameraDetails`**: "हिच्यात कॅमेऱ्याची माहिती नाही." → "ही कोणत्या कॅमेऱ्याने काढली, याची माहिती हिच्यात नाही." Why: "कॅमेऱ्याची माहिती" means nothing to him.
+36. **`binImage`** (screen reader): "बिनमधील {total} पैकी इमेज {place}" → "बिनमधील इमेज, {total} पैकी {place}". Why: the word order is garbled when read aloud.
+37. **`swipeHow`**: "बिनसाठी डावीकडे स्वाइप करा, ठेवण्यासाठी उजवीकडे." → "बिनमध्ये टाकण्यासाठी इमेज बोटाने डावीकडे सरकवा, ठेवण्यासाठी उजवीकडे." Why: "स्वाइप" is jargon to him, and "बिनसाठी" is vague.
+38. **`swipeUndo`**: "मागे घ्या" → "पूर्ववत करा". Why: "मागे घ्या" means "withdraw / take back" and is close to "परत आणा" (bring back from the bin). **Native speaker decides:** "पूर्ववत करा" (Android's Marathi word, a bit formal) or "आधीसारखे करा".
+39. **`scanFailed`**: "ॲप तुमचे फोटो पाहू शकले नाही." → "ॲपला तुमचे फोटो पाहता आले नाहीत." Why: "…ू शकले नाही" copies Hindi "नहीं देख सका". Marathi says "…ता आले नाही".
+40. **`binUnknown`**: "ॲप बिन पाहू शकले नाही." → "ॲपला बिनमध्ये पाहता आले नाही." Why: the same Hindi calque.
+41. **`eraseFailed`**: "ॲप सगळे पुसू शकले नाही. कृपया पुन्हा प्रयत्न करा." → "ॲपला सगळे पुसता आले नाही. कृपया पुन्हा प्रयत्न करा." Why: the same Hindi calque.
+42. **`binFailed`**: "हे होऊ शकले नाही. तुमच्या इमेज जिथे होत्या तिथेच आहेत." → "हे जमले नाही. तुमच्या इमेज जिथे होत्या तिथेच आहेत." Why: "होऊ शकले नाही" is translated. "जमले नाही" is everyday Marathi.
+43. **`remindersFailed`**: "हे होऊ शकले नाही. कृपया पुन्हा प्रयत्न करा." → "हे जमले नाही. कृपया पुन्हा प्रयत्न करा." Why: same as 42.
+44. **`proFailed`**: "पेमेंट होऊ शकले नाही." → "पेमेंट झाले नाही." Why: same as 42, and shorter.
+45. **`eraseDone`**: "या ॲपचा डेटा पुसला गेला." → "या ॲपचा डेटा पुसून टाकला आहे." Why: the passive "पुसला गेला" sounds translated.
+46. **`binStepOpen`**: "छायाचित्र (Photos) ॲप उघडा." → "फोटो (Photos) ॲप उघडा." Why: "छायाचित्र" is Sanskritised, and on a Marathi iPhone I believe the app is called "फोटो". **Native speaker decides:** check the name on a real iPhone set to Marathi. The same goes for "युटिलिटीज" and "अलीकडे हटवलेले" in `binStepFind`, and for "हटवा" in `binStepDelete`.
+47. **`binStepSelect`**: "‘सिलेक्ट करा’ (Select) दाबा आणि इमेज निवडा." → "‘निवडा’ (Select) दाबा आणि इमेज निवडा." Why: the rest of the app says निवडा for select. **Native speaker decides:** copy the exact button label from a Marathi iPhone.
+48. **`binStepRecover`**: "‘पुनर्प्राप्त करा’ (Recover) दाबा." → keep it only if a Marathi iPhone shows exactly this, otherwise copy the label it does show. Why: "पुनर्प्राप्त" is very Sanskritised and hard to say. **Native speaker decides:** confirm it on a device.
+49. **`festivalName`**: "eid_al_fitr{ईद उल फित्र} eid_al_adha{ईद उल अजहा}" → "eid_al_fitr{रमजान ईद} eid_al_adha{बकरी ईद}". Why: those are the everyday names in Maharashtra. **Native speaker decides:** "mothers_day{मातृदिन} fathers_day{पितृदिन} friendship_day{मैत्री दिन}" (Marathi newspapers use these) or "mothers_day{मदर्स डे} fathers_day{फादर्स डे} friendship_day{फ्रेंडशिप डे}" (what the cards themselves say).
+50. **`shelfProtected`**: "सुरक्षित ठेवलेल्या" → "जपून ठेवलेल्या इमेज". Why: as a title it has no noun and sounds cut off. "जपून ठेवणे" is the warm Marathi phrase. **Native speaker decides:** "जपून ठेवलेल्या इमेज" or "सुरक्षित ठेवलेले फोटो". The second fits better because this shelf is mostly his own photos and papers. Marathi is not in the PRODUCT.md table, so no owner change is needed.
+51. **`whyNotSure`**: "हिच्याबद्दल आम्हाला खात्री नाही, म्हणून तुम्हीच ठरवा." → "हिच्याबद्दल आम्हाला खात्री नाही, म्हणून कृपया तुम्ही ठरवा." Why: "तुम्हीच ठरवा" can sound like passing the job back to him.
+52. **`scanNothingPicked`**: "… खालची शेल्फ पाहा." → "आम्ही स्वतःहून काहीही निवडलेले नाही. खालची शेल्फ एकदा पाहून घ्या." Why: a bare "पाहा" is cold here. The Hindi says "देख लीजिए".
+53. **`reminderNotice`**: "… तुम्हाला त्या पाहायच्या आहेत का?" → "चॅट ॲपवर {count} नवीन इमेज आल्या आहेत. एकदा पाहून घ्याल का?" Why: "Would you like" is gentler as "पाहून घ्याल का?". The current line sounds like a survey question.
+54. **`reminderNoticePlain`**: "… तुम्हाला ते पाहायचे आहेत का?" → "कदाचित नवीन फॉरवर्ड आले असतील. एकदा पाहून घ्याल का?" Why: same as 53.
+55. **`remindersDetail`**: "सणानंतर एक शांत सूचना, महिन्यात जास्तीत जास्त दोन." → "सणानंतर आवाज न करता एक सूचना, महिन्यातून जास्तीत जास्त दोन." Why: "शांत सूचना" is a literal "quiet notice". "महिन्यातून दोन" is the idiom.
+56. **`reviewEnlarge`**: "मोठी पाहा" → "मोठी करून पाहा". Why: "मोठी पाहा" sounds like "look at the big one".
+57. **`reviewTickPicks`**: "आम्ही सुचवलेल्या निवडा" → "आम्ही सुचवलेल्या इमेज निवडा". Why: there is no noun, so the line feels cut off.
+58. **`reviewHintProtected`**: "आम्ही इमेज सुरक्षित का ठेवतो, हे पाहण्यासाठी तिला स्पर्श करा." → "एखादी इमेज आम्ही सुरक्षित का ठेवली, ते पाहण्यासाठी तिच्यावर टॅप करा." Why: "तिला" comes before it is clear what it refers to, and स्पर्श is bookish (see 10).
+59. **`sourceNote`**: "… WhatsApp अधूनमधून आपला मेनू बदलते, …" → "आधीपासून असलेल्या इमेज आहेत तिथेच राहतील. WhatsApp अधूनमधून मेनू बदलत असते, त्यामुळे तुमच्या फोनमध्ये एखादे नाव थोडे वेगळे दिसू शकते." Why: the reflexive "आपला" can be heard as the respectful "your". Everywhere else the app says तुम्ही.
+60. **Tagline, `brand/brand.json` `taglineMr`**: "फॉरवर्ड साफ, आठवणी जवळ." Why: it is clear and short, but "आठवणी जवळ" is a word-for-word copy of the Hindi "यादें पास". "आठवणी जपणे" is the natural Marathi pairing. **Native speaker decides:** "फॉरवर्ड साफ, आठवणी जवळ." or "फॉरवर्ड साफ, आठवणी जपून.". The owner question from C7 applies here too: the tagline uses साफ about forwards. I have left that as it is.
+
+## Use these the same way everywhere
+
+- **Move to the bin:** "बिनमध्ये टाकणे". Never "हलवणे/हलणे" or "साफ करणे" for this.
+- **Delete for good:** "पुसणे / पुसून टाकणे", only for emptying the bin and erasing the app's data. When the bin is emptied, always say the images can't come back.
+- **Empty the bin / free space:** "बिन रिकामे करणे", then "जागा मोकळी होणे". Never say space is free before the bin is emptied (the current lines get this right).
+- **Bin:** "बिन" (neuter: बिन रिकामे). Never "कचरापेटी", which calls the images rubbish.
+- **Clean, साफ:** only for the गॅलरी (and the tagline, if the owner keeps it). Never for a shelf or an image, and never near भक्ती.
+- **Tick:** "निवडणे". **Untick:** "निवड रद्द करणे" (or "खूण काढणे"; see item 8). Never "सोडणे" or "निवडू नका".
+- **Tap:** one word everywhere, "टॅप करा" or "दाबा" (item 10). **Hold:** "बोट दाबून ठेवा". No "स्पर्श करा" and no "स्वाइप".
+- **Bring back from the bin:** "परत आणणे". **Undo:** "पूर्ववत करा" or "आधीसारखे करा" (item 38). **Restore purchase:** "आधी घेतलेले प्रो पुन्हा सुरू करा". Never "परत मिळवा" with खरेदी.
+- **Limited photo access:** "ॲपला फक्त काही फोटो पाहू देणे". Not "दाखवणे", and never "काहीच फोटो".
+- **Couldn't:** "…ता आले नाही" or "जमले नाही", not "…ू शकले नाही".
+- **Reminders:** "सणानंतर आठवण करून देणे". Keep "आठवणी" only for memories (the tagline).
+- **Forwards:** "इमेज" (feminine: ही इमेज, निवडली). **His own photos:** "फोटो" (masculine). **Native speaker decides:** keep "इमेज", which is clear on phones but English, or use "चित्र", which is Marathi and warmer but less exact.
+- **शेल्फ:** neuter (एखादे शेल्फ, ही शेल्फ for the plural), as now. **Native speaker decides:** keep शेल्फ like the Hindi, or use "कप्पा", which is more everyday.
+- **Look:** "पाहा", softened to "एकदा पाहून घ्या" where we ask him to check something. **Native speaker decides:** whether to use the more spoken "बघा" throughout.
+- **Medical papers:** "दवाखान्याचे कागद". **Pro:** "प्रो" (neuter). **Payment:** "पैसे फक्त एकदाच", plus "सबस्क्रिप्शन नाही". Never an order to pay.
+- **Address:** "तुम्ही" throughout. "आम्ही" for the app's team, and "ॲप" as the subject when the app does something.
+- **iPhone menu names:** the Marathi label exactly as a Marathi iPhone shows it, with the English in brackets.
