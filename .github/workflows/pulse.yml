@@ -1,11 +1,17 @@
 name: pulse
 
-# Checks about every 30 minutes whether the three helpers are still sending work,
-# and writes the answer in the issue "Is everything running?". It uses no Claude
-# allowance. GitHub can start it late when it is busy.
+# Checks whether the three helpers are still sending work, and writes the answer
+# in the issue "Is everything running?". It uses no Claude allowance.
+#
+# It runs after every check of new work, so the page is fresh while work arrives.
+# When nothing arrives, only the timer is left. GitHub starts timers late and
+# drops some of them, so there are four an hour to get about one every 30 minutes.
 on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
   schedule:
-    - cron: "11,41 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
