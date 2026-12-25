@@ -488,6 +488,7 @@ class PhotoReading {
     required this.faces,
     required this.lines,
     required this.textAreas,
+    this.hindiLines,
     required this.labels,
     required this.previewWidth,
     required this.previewHeight,
@@ -507,6 +508,11 @@ class PhotoReading {
   /// Where there is writing, also in scripts that cannot be read.
   List<FoundBox> textAreas;
 
+  /// Every place where our own models see writing, read by one that knows
+  /// Devanagari. The text is empty where it knows no letter. Null when the
+  /// models could not run.
+  List<ReadLine>? hindiLines;
+
   List<ImageLabel> labels;
 
   /// A small copy without see-through parts, the right way up.
@@ -523,6 +529,7 @@ class PhotoReading {
       faces,
       lines,
       textAreas,
+      hindiLines,
       labels,
       previewWidth,
       previewHeight,
@@ -541,10 +548,11 @@ class PhotoReading {
       faces: (result[2]! as List<Object?>).cast<FoundBox>(),
       lines: (result[3]! as List<Object?>).cast<ReadLine>(),
       textAreas: (result[4]! as List<Object?>).cast<FoundBox>(),
-      labels: (result[5]! as List<Object?>).cast<ImageLabel>(),
-      previewWidth: result[6]! as int,
-      previewHeight: result[7]! as int,
-      previewRgba: result[8]! as Uint8List,
+      hindiLines: (result[5] as List<Object?>?)?.cast<ReadLine>(),
+      labels: (result[6]! as List<Object?>).cast<ImageLabel>(),
+      previewWidth: result[7]! as int,
+      previewHeight: result[8]! as int,
+      previewRgba: result[9]! as Uint8List,
     );
   }
 
@@ -557,7 +565,7 @@ class PhotoReading {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(isFavourite, other.isFavourite) && _deepEquals(file, other.file) && _deepEquals(faces, other.faces) && _deepEquals(lines, other.lines) && _deepEquals(textAreas, other.textAreas) && _deepEquals(labels, other.labels) && _deepEquals(previewWidth, other.previewWidth) && _deepEquals(previewHeight, other.previewHeight) && _deepEquals(previewRgba, other.previewRgba);
+    return _deepEquals(isFavourite, other.isFavourite) && _deepEquals(file, other.file) && _deepEquals(faces, other.faces) && _deepEquals(lines, other.lines) && _deepEquals(textAreas, other.textAreas) && _deepEquals(hindiLines, other.hindiLines) && _deepEquals(labels, other.labels) && _deepEquals(previewWidth, other.previewWidth) && _deepEquals(previewHeight, other.previewHeight) && _deepEquals(previewRgba, other.previewRgba);
   }
 
   @override
@@ -566,7 +574,7 @@ class PhotoReading {
 
   @override
   String toString() {
-    return 'PhotoReading(isFavourite: $isFavourite, file: $file, faces: $faces, lines: $lines, textAreas: $textAreas, labels: $labels, previewWidth: $previewWidth, previewHeight: $previewHeight, previewRgba: $previewRgba)';
+    return 'PhotoReading(isFavourite: $isFavourite, file: $file, faces: $faces, lines: $lines, textAreas: $textAreas, hindiLines: $hindiLines, labels: $labels, previewWidth: $previewWidth, previewHeight: $previewHeight, previewRgba: $previewRgba)';
   }
 }
 

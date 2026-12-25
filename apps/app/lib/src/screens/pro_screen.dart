@@ -127,6 +127,11 @@ class _ProScreenState extends State<ProScreen> {
               ),
             ],
           ),
+        if (AppScope.of(context).engine is VideoApi)
+          Text(
+            text.proVideos,
+            style: KitType.body.copyWith(color: colours.text),
+          ),
         if (AppScope.of(context).reminders.exist)
           Text(
             text.proReminders,
