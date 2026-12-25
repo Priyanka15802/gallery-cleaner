@@ -8,6 +8,7 @@ on:
       - "**/pubspec.yaml"
       - ".github/workflows/iphone.yml"
       - "tool/build_ios.sh"
+      - "tool/hindi_on_mac*"
       - "tool/build_release.sh"
       - "tool/release_common.sh"
       - "tool/export_options.plist"
@@ -44,3 +45,32 @@ jobs:
           channel: stable
           cache: true
       - run: bash tool/build_release.sh iphone --rehearsal
+
+  # The fonts are set by a library that Macs do not have.
+  gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Draw the test gallery
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/make_gallery.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gallery
+          path: testdata/gallery
+          retention-days: 1
+
+  # An Apple processor, as in every iPhone. Core ML behaves differently on Intel.
+  hindi:
+    needs: gallery
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: gallery
+          path: testdata/gallery
+      - run: bash tool/hindi_on_mac.sh 60

@@ -21,7 +21,9 @@ let package = Package(
                 .product(name: "FlutterFramework", package: "FlutterFramework")
             ],
             resources: [
-                .process("PrivacyInfo.xcprivacy")
+                .process("PrivacyInfo.xcprivacy"),
+                .process("TextFinder.mlpackage"),
+                .process("DevanagariLines.mlpackage"),
             ]
         )
     ]

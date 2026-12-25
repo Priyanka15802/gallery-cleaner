@@ -161,6 +161,10 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         for (final line in r.lines)
           [line.text, line.confidence, ...box(line.box)],
       ],
+      'hindi': [
+        for (final line in r.hindiLines ?? <ReadLine>[])
+          [line.text, line.confidence, ...box(line.box)],
+      ],
       'areas': r.textAreas.map(box).toList(),
       'labels': {for (final l in r.labels) l.name: l.confidence},
       'preview': [r.previewWidth, r.previewHeight],

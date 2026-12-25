@@ -11,10 +11,21 @@ import '../widgets/bin_panel.dart';
 import '../widgets/share_card.dart';
 import '../words.dart';
 
-class DoneScreen extends StatefulWidget {
-  const DoneScreen({required this.result, super.key});
+/// What [Routes.done] takes after videos were moved, instead of the
+/// [BinResult] alone.
+final class MovedVideos {
+  const MovedVideos(this.result);
 
   final BinResult result;
+}
+
+class DoneScreen extends StatefulWidget {
+  const DoneScreen({required this.result, this.videos = false, super.key});
+
+  final BinResult result;
+
+  /// What was moved are videos.
+  final bool videos;
 
   @override
   State<DoneScreen> createState() => _DoneScreenState();
@@ -53,11 +64,13 @@ class _DoneScreenState extends State<DoneScreen> {
       body: BinPanel(
         heading: text.doneTitle,
         failedCount: widget.result.failedIds.length,
+        failedAreVideos: widget.videos,
         extra: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: KitSpace.m,
           children: <Widget>[
-            if (moved > 0)
+            // The card speaks of images only.
+            if (moved > 0 && !widget.videos)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: KitButton(
@@ -88,6 +101,7 @@ class _ProCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
+    final shelves = proShelves.map(text.shelf).join(', ');
     return Container(
       padding: const EdgeInsets.fromLTRB(
         KitSpace.m,
@@ -106,7 +120,9 @@ class _ProCard extends StatelessWidget {
         children: <Widget>[
           Text(text.doneProTitle, style: KitType.label),
           Text(
-            text.doneProBody(proShelves.map(text.shelf).join(', ')),
+            AppScope.of(context).engine is VideoApi
+                ? text.doneProBodyVideos(shelves)
+                : text.doneProBody(shelves),
             style: KitType.small.copyWith(color: colors.textMuted),
           ),
           KitButton(

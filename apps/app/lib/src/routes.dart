@@ -11,12 +11,14 @@ import 'screens/review_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/shelves_screen.dart';
 import 'screens/source_screen.dart';
+import 'screens/videos_screen.dart';
 import 'screens/welcome_screen.dart';
 
 /// Every screen a person can go to.
 ///
 /// Welcome > Permission > Shelves > Review > Done. Bin, Pro and Settings open
-/// on top and go back to where the person was.
+/// on top and go back to where the person was. Videos opens from the shelves
+/// and asks for its own permission.
 abstract final class Routes {
   /// Takes true after the app's data was erased, to say so.
   static const String welcome = '/';
@@ -28,7 +30,10 @@ abstract final class Routes {
   /// Takes a [Shelf].
   static const String review = '/review';
 
-  /// Takes the [BinResult] of the move.
+  /// The person's videos, a part of Pro.
+  static const String videos = '/videos';
+
+  /// Takes the [BinResult] of the move, or [MovedVideos].
   static const String done = '/done';
   static const String bin = '/bin';
   static const String pro = '/pro';
@@ -45,7 +50,11 @@ abstract final class Routes {
       permission => const PermissionScreen(),
       shelves => const ShelvesScreen(),
       review => ReviewScreen(shelf: to.arguments! as Shelf),
-      done => DoneScreen(result: to.arguments! as BinResult),
+      done => switch (to.arguments) {
+        MovedVideos(:final result) => DoneScreen(result: result, videos: true),
+        _ => DoneScreen(result: to.arguments! as BinResult),
+      },
+      videos => const VideosScreen(),
       bin => const BinScreen(),
       pro => const ProScreen(),
       settings => const SettingsScreen(),

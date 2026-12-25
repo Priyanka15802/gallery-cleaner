@@ -17,6 +17,7 @@ class BinPanel extends StatefulWidget {
     this.heading,
     this.failedCount = 0,
     this.offerRestore = false,
+    this.failedAreVideos = false,
     this.extra,
     this.lastAction,
     super.key,
@@ -24,6 +25,9 @@ class BinPanel extends StatefulWidget {
 
   final String? heading;
   final int failedCount;
+
+  /// The ones in [failedCount] are videos.
+  final bool failedAreVideos;
 
   /// Shows the images and lets the person bring them back.
   final bool offerRestore;
@@ -38,6 +42,9 @@ class _BinPanelState extends State<BinPanel> {
   late final AppLifecycleListener _lifecycle;
   BinState? _bin;
   List<String> _ids = const <String>[];
+
+  /// How many of [_ids] are videos.
+  int _videos = 0;
   final Set<String> _picked = <String>{};
   bool _emptying = false;
   bool _restoring = false;
@@ -68,11 +75,13 @@ class _BinPanelState extends State<BinPanel> {
       final bin = await scope.engine.binState();
       if (bin.count == 0) await scope.binLog.clear();
       final ids = await scope.binLog.ids();
+      final videos = await scope.binLog.videoIds();
       if (!mounted) return;
       setState(() {
         _failed = false;
         _bin = bin;
         _ids = ids;
+        _videos = videos.length;
         _picked.retainAll(ids.toSet());
       });
     } on Exception {
@@ -175,7 +184,7 @@ class _BinPanelState extends State<BinPanel> {
         Padding(
           padding: const EdgeInsets.only(top: KitSpace.s),
           child: Text(
-            text.binEmptyNote,
+            _videos > 0 ? text.binEmptyNoteVideos : text.binEmptyNote,
             textAlign: TextAlign.center,
             style: KitType.body,
           ),
@@ -255,6 +264,18 @@ class _BinPanelState extends State<BinPanel> {
     );
   }
 
+  /// Images, videos, or both, as far as this app's own list knows. The count
+  /// and the size are always the phone's.
+  String _holds(AppText text, BinState bin) {
+    final count = bin.count;
+    final number = text.number(count);
+    final size = text.size(bin.bytes);
+    if (_videos == 0) return text.binHolds(count, number, size);
+    // With fewer videos than items, at least one of them is an image.
+    if (_videos >= count) return text.binHoldsVideos(count, number, size);
+    return text.binHoldsMixed(number, size);
+  }
+
   static bool _buttonsScroll(BuildContext context) =>
       KitType.isLarge(context) || MediaQuery.sizeOf(context).height < 500;
 
@@ -297,21 +318,13 @@ class _BinPanelState extends State<BinPanel> {
                         : text.binFreed(text.size(freed)),
                     style: KitType.body,
                   ),
-                if (full)
-                  Text(
-                    text.binHolds(
-                      bin.count,
-                      text.number(bin.count),
-                      text.size(bin.bytes),
-                    ),
-                    style: KitType.body,
-                  ),
+                if (full) Text(_holds(text, bin), style: KitType.body),
               ],
             ),
           ),
         if (widget.failedCount > 0)
           Text(
-            text.someFailed(
+            (widget.failedAreVideos ? text.videosNotMoved : text.someFailed)(
               widget.failedCount,
               text.number(widget.failedCount),
             ),

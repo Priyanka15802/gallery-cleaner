@@ -78,7 +78,7 @@ class LargeView extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: !review.canPick
+      bottomNavigationBar: !review.canTick(finding)
           ? null
           : SafeArea(
               child: Padding(
@@ -86,9 +86,12 @@ class LargeView extends StatelessWidget {
                 child: ListenableBuilder(
                   listenable: review.ticks,
                   builder: (context, _) => KitButton(
-                    label: review.isTicked(item.id)
-                        ? text.reviewUntickOne
-                        : text.reviewTickOne,
+                    label: switch ((review.isTicked(item.id), item.isVideo)) {
+                      (true, false) => text.reviewUntickOne,
+                      (false, false) => text.reviewTickOne,
+                      (true, true) => text.videosUntickOne,
+                      (false, true) => text.videosTickOne,
+                    },
                     kind: KitButtonKind.secondary,
                     onPressed: () => review.toggle(item.id),
                   ),
