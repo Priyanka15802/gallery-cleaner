@@ -1,6 +1,8 @@
+No adverts. Clearing good morning cards and exact copies is free. Pro is one payment.
+
 Good morning messages arrive every day. After a while they fill your gallery, together with festival wishes and quotes.
 
-Tidymento finds those forwards, shows why each one was picked, and moves them to Recently Deleted only when you say so. It is built never to tick a photo you took with your phone's camera.
+Tidymento finds those forwards, shows why each one was picked, and moves them to Recently Deleted only when you tap. You can bring them back for 30 days, until you delete them there. It is built never to tick a photo you took with your phone's camera.
 
 It is made for Indian and desi families, at home and around the world. It knows good morning wishes, Diwali and Eid, Holi and Christmas, quotes and shayari. It sorts what it finds into shelves, so you can look through them together and keep what matters to you.
 
@@ -9,7 +11,7 @@ HOW IT WORKS
 • It looks through them on your iPhone. It reads the words on an image and finds copies of the same image.
 • Open a shelf. Tap an image to tick or untick it. Hold it to see it larger and to read why it is there.
 • Move the ticked images to the bin. Your iPhone asks you once more.
-• For 30 days you can bring them back in the Photos app, under Recently Deleted. The app shows you the steps. The images still take up space until you delete them there.
+• To bring them back, open Recently Deleted in the Photos app. The app shows you the steps. The images still take up space until you delete them there.
 
 THE SHELVES
 • Good morning and good night
@@ -27,7 +29,7 @@ Photos from your camera, favourites, real photos with a face, documents, bills, 
 
 PRIVATE
 • Everything happens on your iPhone. The app sends nothing to us or to anyone else.
-• No account, no adverts and no trackers.
+• No account and no trackers.
 
 FREE AND PRO
 Everyone can open every shelf and see everything in it. Clearing good morning and good night cards, exact copies and "Take a look" is free. With Pro you can also clear festivals, birthdays and anniversaries, quotes and shayari, devotional images, and your videos. It is one payment, not a subscription.
