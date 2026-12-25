@@ -203,7 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ]),
               builder: (context, _) => ListView(
                 padding: const EdgeInsets.only(bottom: KitSpace.l),
-                children: <Widget>[
+                children: KitPageWidth.each(<Widget>[
                   _Heading(text.settingsLanguage),
                   RadioGroup<String>(
                     groupValue: settings.locale?.languageCode ?? '',
@@ -293,7 +293,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     busy: _erasing,
                     onTap: _askToErase,
                   ),
-                ],
+                ]),
               ),
             ),
           ),

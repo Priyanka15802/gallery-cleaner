@@ -208,7 +208,7 @@ class _SwipeScreenState extends State<SwipeScreen>
           spacing: KitSpace.s,
           children: <Widget>[
             Expanded(child: image),
-            choices,
+            KitPageWidth(child: choices),
           ],
         );
       }

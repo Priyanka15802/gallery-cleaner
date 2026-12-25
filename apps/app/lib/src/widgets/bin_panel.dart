@@ -228,7 +228,12 @@ class _BinPanelState extends State<BinPanel> {
               slivers: <Widget>[
                 SliverPadding(
                   padding: const EdgeInsets.all(KitSpace.screen),
-                  sliver: SliverToBoxAdapter(child: _words(text, bin)),
+                  sliver: SliverToBoxAdapter(
+                    child: KitPageWidth(
+                      insideMargins: true,
+                      child: _words(text, bin),
+                    ),
+                  ),
                 ),
                 // With large text the buttons scroll along, or they would
                 // leave no room for anything else. They come before the images,
@@ -244,10 +249,13 @@ class _BinPanelState extends State<BinPanel> {
                       KitSpace.m,
                     ),
                     sliver: SliverToBoxAdapter(
-                      child: Text(
-                        text.binHintPick,
-                        style: KitType.body.copyWith(
-                          color: KitColors.of(context).textMuted,
+                      child: KitPageWidth(
+                        insideMargins: true,
+                        child: Text(
+                          text.binHintPick,
+                          style: KitType.body.copyWith(
+                            color: KitColors.of(context).textMuted,
+                          ),
                         ),
                       ),
                     ),
@@ -394,17 +402,19 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) => children.isEmpty
       ? const SizedBox.shrink()
-      : Padding(
-          padding: const EdgeInsets.fromLTRB(
-            KitSpace.screen,
-            KitSpace.m,
-            KitSpace.screen,
-            KitSpace.m,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: KitSpace.s,
-            children: children,
+      : KitPageWidth(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              KitSpace.screen,
+              KitSpace.m,
+              KitSpace.screen,
+              KitSpace.m,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: KitSpace.s,
+              children: children,
+            ),
           ),
         );
 }

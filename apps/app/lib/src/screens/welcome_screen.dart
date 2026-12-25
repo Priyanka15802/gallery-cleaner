@@ -34,6 +34,10 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
+    // Large text needs the room more than a drawing does.
+    final drawing = KitType.isLarge(context) ? null : const GalleryDrawing();
+    // On a phone on its side the drawing would push the words off the screen.
+    final sideways = KitSpace.isSideways(context);
     return Scaffold(
       appBar: AppBar(
         actions: <Widget>[
@@ -67,6 +71,7 @@ class WelcomeScreen extends StatelessWidget {
         ],
       ),
       body: PageBody(
+        beside: sideways ? drawing : null,
         actions: <Widget>[
           KitButton(
             label: text.welcomeButton,
@@ -83,9 +88,8 @@ class WelcomeScreen extends StatelessWidget {
                 style: KitType.body.copyWith(color: colors.textMuted),
               ),
             ),
-          // Large text needs the room more than a drawing does.
-          if (!KitType.isLarge(context)) ...<Widget>[
-            const GalleryDrawing(),
+          if (!sideways && drawing != null) ...<Widget>[
+            drawing,
             const SizedBox(height: KitSpace.xs),
           ],
           Text(
