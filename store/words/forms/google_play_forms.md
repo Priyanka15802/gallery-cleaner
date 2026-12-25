@@ -55,7 +55,7 @@ If a form asks about work in the background: only when the person has turned on 
 
 ## Photo and video permissions
 
-The app asks for `READ_MEDIA_IMAGES` when the person starts, and for `READ_MEDIA_VIDEO` only when the person opens Videos, a part of Pro. Both are for Android 13 and later. Play Console asks for a reason for each.
+The app asks for `READ_MEDIA_IMAGES` when the person starts, and for `READ_MEDIA_VIDEO` only when the person opens Videos, a part of Pro. Both are for Android 13 and later. On Android 11 and 12, `READ_EXTERNAL_STORAGE` covers both, and the app still looks at videos only once Videos is opened. Play Console asks for a reason for each.
 
 For photos, paste this as the reason:
 
@@ -107,7 +107,7 @@ The app is for Indian and desi families everywhere, so do not limit it to India.
 
 Everyone else is welcome later, and countries can be added at any time. The European Union comes second, because the stores ask there whether you are a trader. Set the price in India by hand. For other countries, start from the price the store works out and look at it once.
 
-The texts do not say "only for Indians", and they must not promise more languages than the app reads: English and Devanagari on Android, English on iPhone.
+The texts do not say "only for Indians", and they must not promise more languages than the app reads: English and Devanagari. On iPhone, Devanagari has not been tried on a real phone yet.
 
 ## Before Google lets you publish
 
