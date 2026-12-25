@@ -41,24 +41,31 @@ press_buttons() {
   done
 }
 
-# wait_for <words> <seconds>: sets spot to where they are.
+# wait_for <words> <seconds> [scroll]: sets spot to where they are. Ends with 1
+# when they do not come. What is below the edge of the screen is not in the dump.
 wait_for() {
-  local end=$((SECONDS + $2)) screen=
+  local end=$((SECONDS + $2)) screen= tries=0
   while [ "$SECONDS" -lt "$end" ]; do
     if screen="$(look)"; then
       if spot="$(python3 apps/app/tool/screen.py "$1" <<<"$screen")"; then return; fi
       answer "$screen" release
     fi
+    tries=$((tries + 1))
+    if [ "${3:-}" = scroll ] && grep -q "package=\"$app\"" <<<"$screen"; then
+      # Down the list a few times, then back to its top.
+      if [ $((tries % 6)) -lt 4 ]; then adb shell input swipe 160 400 160 200 300
+      else adb shell input swipe 160 200 160 600 200; fi
+    fi
     sleep 1
   done
-  printf '%s' "$screen" >"$out/not-found.xml"
+  echo "::error::\"$1\" did not appear. The screen says:"
+  python3 apps/app/tool/screen.py <<<"$screen" || echo "nothing that can be read"
   adb exec-out screencap -p >"$out/not-found.png" || true
-  echo "::error::\"$1\" did not appear."
-  exit 1
+  return 1
 }
 
 press() {
-  wait_for "$1" 60
+  wait_for "$1" 60 || exit 1
   # shellcheck disable=SC2086
   adb shell input tap $spot
 }
@@ -103,11 +110,16 @@ words() { python3 -c 'import json, sys; print(json.load(open("apps/app/lib/l10n/
 press "$(words welcomeButton)"
 press "$(words permissionButton)"
 began=$SECONDS
-wait_for "$(words shelfGoodMorning)" 600
-echo "The release build shows the good-morning shelf after $((SECONDS - began)) seconds."
+failed=0
+if wait_for "$(words shelfGoodMorning)" 600 scroll; then
+  echo "The release build shows the good-morning shelf after $((SECONDS - began)) seconds."
+else
+  failed=1
+fi
 adb exec-out screencap -p >"$out/release.png"
 adb uninstall "$app" >/dev/null
 
 press_buttons &
 presser=$!
-(cd apps/app && flutter test integration_test/walk_test.dart -d emulator-5554 --dart-define=ENGINE=real)
+(cd apps/app && flutter test integration_test/walk_test.dart -d emulator-5554 --dart-define=ENGINE=real) || failed=1
+exit "$failed"

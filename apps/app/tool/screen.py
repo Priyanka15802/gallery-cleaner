@@ -3,7 +3,8 @@
 
 Reads the screen from `uiautomator dump` on standard input and prints where to
 tap. Ends with 1 when the words are not there.
-Usage: screen.py <words>
+Without words, prints everything that can be read, and ends with 1.
+Usage: screen.py [words]
 """
 import re
 import sys
@@ -18,7 +19,10 @@ def main():
         return 1
     for node in root.iter("node"):
         words = node.get("content-desc") or node.get("text") or ""
-        if words.split("\n")[0] == sys.argv[1]:
+        if len(sys.argv) == 1:
+            if words:
+                print("  ", node.get("package"), repr(words))
+        elif words.split("\n")[0] == sys.argv[1]:
             left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             print((left + right) // 2, (top + bottom) // 2)
             return 0
