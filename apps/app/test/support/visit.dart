@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'quiet_phone.dart';
+import 'video_phone.dart';
 
 /// Around the whole app, so that a picture can be taken of it.
 const Key photographed = Key('photographed');
@@ -252,6 +253,33 @@ Future<void> visitScreens(
   await iPhone.moveToBin(<String>[for (final f in some) f.item.id]);
   await go('/bin');
   await onScreen('bin_iphone');
+
+  // Videos, a part of Pro, with a question of their own when they are
+  // opened.
+  Future<void> openVideos(VideoPhone phone, {StoreApi? store}) async {
+    await start(phone, store: store);
+    await tapOn(button(text.welcomeButton));
+    await tapOn(find.widgetWithText(ShelfTile, text.videosTitle));
+  }
+
+  await openVideos(VideoPhone());
+  await onScreen('videos_ask');
+  await openVideos(VideoPhone(videoAnswer: PhotoAccess.denied));
+  await tapOn(button(text.permissionButton));
+  await onScreen('videos_refused');
+  await openVideos(VideoPhone(videoState: PhotoAccess.blocked));
+  await onScreen('videos_blocked');
+  await openVideos(VideoPhone(videoState: PhotoAccess.selectedOnly));
+  await onScreen('videos_some');
+  await openVideos(
+    VideoPhone(videoState: PhotoAccess.full),
+    store: FakeStore(start: ProStatus.pro),
+  );
+  await onScreen('videos');
+  await tapOn(button(text.reviewMove));
+  await onScreen('videos_confirm');
+  await tapOn(button(text.reviewMove).last);
+  await onScreen('videos_done');
 
   // Pro, before and after buying, and without a store.
   await start(gallery());
