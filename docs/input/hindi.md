@@ -92,3 +92,26 @@ Placeholders are kept exactly as they are. Lines not listed here are fine as the
 - **iPhone menu names:** the Hindi label with the English in brackets, the same in the app, the stores and the website.
 - **Audience:** "भारतीय परिवार", not "भारतीय और देसी".
 - **Spelling:** "बाक़ी" with the nukta (`permissionSelected` has "बाकी"), and "हिन्दी" as now.
+
+## C22, 26 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Hindi, and every change below should be read by one before it ships.
+
+I read the lines that came with B22b, B29 and B29b, the two "did not confirm" lines, `binUnconfirmed`, and the new sentence in `apps/app/assets/privacy/hi.txt`, the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the heading of the first-win card at 1.7×, as the code clamps it), in the room each line really has: 248 points inside the first-win card, 200 on its button, 280 elsewhere. No Hindi word is wider than its space. `scanOrder` is no longer on main: B29 took it out, so there is nothing to read. Placeholders are unchanged.
+
+The worst problem is the count under the heading. The heading says "आपकी फ़ोटो में फ़ॉरवर्ड ढूँढ रहे हैं", so "कुल 12,000 तस्वीरें" right under it sounds like 12,000 forwards were found, which would frighten anyone. The number is everything in the gallery. Second, "आपको रुकने की ज़रूरत नहीं" can be heard as "no need to stop", with the Stop button just below.
+
+1. **`scanCharging`**: fine.
+2. **`scanStill`**: "खोज जारी है, चैट से आई तस्वीरें पहले। आपको रुकने की ज़रूरत नहीं।" → "खोज जारी है, पहले चैट से आई तस्वीरों में। आपको इंतज़ार करने की ज़रूरत नहीं।" Why: "रुकना" means stop as well as stay, so next to the "रोकें" button it can sound like "you don't need to stop"; "इंतज़ार" is wait, and the first half gets a place to search in instead of a loose list.
+3. **`firstWaiting`**: fine.
+4. **`firstReady`**: "आपकी पहली {number} तस्वीरें तैयार हैं" → "पहली {number} तस्वीरें मिल गईं". Why: "आपकी पहली तस्वीरें" sounds like his earliest photos, and "तस्वीरें तैयार हैं" sounds like prints that were made; "मिल गईं" says the app found them. One line shorter at double size. **Native speaker to decide:** "मिल गईं" or "देखने के लिए तैयार हैं".
+5. **`firstSee`**: fine.
+6. **`firstInAll`**: "कुल {number} तस्वीरें।" → "फ़ोन में कुल {number} तस्वीरें हैं।" Why: under a heading about finding forwards, the bare count sounds like forwards found; "फ़ोन में" makes it the whole gallery. Same length on screen.
+7. **`firstFromChats`**: "कुल {number} तस्वीरें, इनमें से {chats} चैट से।" → "फ़ोन में कुल {number} तस्वीरें, इनमें से {chats} चैट से आईं।" Why: the same as 6, and "चैट से" needs its verb to be heard as "came from chats". One line longer (4 at double size), which can make the first-win card one line taller. **Native speaker to decide:** when a person let the app see only some photos, "फ़ोन में" says too much; "ऐप को कुल {number} तस्वीरें देखनी हैं" is exact in both cases but one more line again (5).
+8. **`doneGoesOn`**: fine. Read together with `scanCharging`, as the Done screen shows them, it is fine too.
+9. **`someFailed`**: fine.
+10. **`videosNotMoved`**: fine.
+11. **`binUnconfirmed`**: fine.
+12. **Privacy, the new sentence** (`assets/privacy/hi.txt`, line 9): "अगर आप खोज शुरू करके उसके पूरी होने से पहले ऐप बंद कर दें, तो ऐप फ़ोन चार्ज होते समय उस खोज को अपने आप पूरा कर सकता है। … वह अपने आप कभी कुछ बिन में नहीं डालता और न मिटाता है। …" → "अगर आप खोज शुरू करके उसके पूरा होने से पहले ऐप बंद कर दें, तो फ़ोन चार्ज होते समय ऐप उस खोज को अपने आप पूरा कर सकता है। वह सिर्फ़ तस्वीरें देखता और छाँटता है, और यह आपके फ़ोन में ही होता है। वह अपने आप कभी कुछ न बिन में डालता है, न मिटाता है। “रोकें” दबाने के बाद खोज आगे नहीं चलती।" Why: "पूरा होने" is the standard form, and "नहीं डालता और न मिटाता है" mixes two patterns where "न … न" reads cleanly aloud. The meaning matches the English.
+
+Count: 5 of 12 changed (`scanStill`, `firstReady`, `firstInAll`, `firstFromChats`, the privacy sentence).
