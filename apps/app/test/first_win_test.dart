@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/visit.dart';
+
 /// Finds exactly what a test tells it to.
 class Told extends FakeEngine {
   Told() : super(startAccess: PhotoAccess.full);
@@ -172,6 +174,7 @@ void main() {
     WidgetTester tester, {
     double textScale = 1,
     bool still = false,
+    Locale locale = const Locale('en'),
   }) async {
     tester.view
       ..physicalSize = const Size(360, 740)
@@ -183,14 +186,14 @@ void main() {
     }
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    text = await AppText.delegate.load(const Locale('en'));
+    text = await AppText.delegate.load(locale);
     final phone = PretendGallery(
       count: 300,
       startAccess: PhotoAccess.full,
       tick: tick,
     );
     await tester.pumpWidget(
-      GalleryApp(engine: phone, store: FakeStore(), locale: const Locale('en')),
+      GalleryApp(engine: phone, store: FakeStore(), locale: locale),
     );
     await tester.pumpAndSettle();
     await tester.ensureVisible(button(text.welcomeButton));
@@ -328,6 +331,44 @@ void main() {
       await finish(tester);
     });
   }
+
+  group('with the real letters', () {
+    setUpAll(loadFonts);
+
+    for (final language in <String>['en', 'hi', 'mr']) {
+      testWidgets('one shelf whole and the next begun, in $language', (
+        tester,
+      ) async {
+        await search(tester, locale: Locale(language));
+        final shelves = find.byType(ShelfTile);
+        Offset stop() => tester.getTopLeft(button(text.scanStop));
+        final stopAt = stop();
+        double? firstAt;
+        var both = 0;
+        while (button(text.scanStop).evaluate().isNotEmpty) {
+          expect(stop(), stopAt);
+          if (shelves.evaluate().isNotEmpty) {
+            expect(
+              tester.getTopLeft(shelves.first).dy,
+              firstAt ??= tester.getTopLeft(shelves.first).dy,
+            );
+          }
+          if (shelves.evaluate().length > 1) {
+            both++;
+            expect(tester.getBottomLeft(shelves.first).dy, lessThan(740));
+            final name = find.descendant(
+              of: shelves.at(1),
+              matching: find.byType(Text),
+            );
+            expect(tester.getBottomLeft(name.first).dy, lessThan(740));
+          }
+          await tester.pump(tick);
+          await tester.pumpAndSettle();
+        }
+        expect(both, greaterThan(5));
+      });
+    }
+  });
 
   testWidgets('a new find slides in, or not when motion is off', (
     tester,

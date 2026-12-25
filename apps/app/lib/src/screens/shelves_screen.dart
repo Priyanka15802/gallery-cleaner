@@ -187,7 +187,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: KitSpace.l),
+            SizedBox(height: _scan.isRunning ? KitSpace.m : KitSpace.l),
             StreamBuilder<ProStatus>(
               stream: _pro,
               builder: (context, pro) {
@@ -229,6 +229,20 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                 );
               },
             ),
+            // Below the shelves, which matter more.
+            if (_scan.isRunning)
+              Container(
+                width: math.min(width, column),
+                padding: EdgeInsets.only(
+                  top: _scan.shelves.isEmpty ? 0 : KitSpace.m,
+                ),
+                child: Text(
+                  text.scanCharging,
+                  style: KitType.small.copyWith(
+                    color: KitColors.of(context).textMuted,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -282,8 +296,6 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final progress = scan.progress;
-    final total = progress?.total ?? 0;
-    final done = progress?.done ?? 0;
     final stage = progress?.stage;
     final failed = stage == ScanStage.failed;
     final running = scan.isRunning || progress == null;
@@ -310,31 +322,8 @@ class _Header extends StatelessWidget {
           ),
         if (!running && scan.pickedCount > 0)
           _Picked(scan, large: first == null),
-        if (running) ...<Widget>[
-          KitProgress.quiet(
-            label: total == 0
-                ? text.scanStill
-                : '${text.scanStill} '
-                      '${text.scanProgress(text.number(done), text.number(total))}',
-            value: total == 0 ? null : done / total,
-          ),
-          Text(
-            text.scanCharging,
-            style: KitType.small.copyWith(
-              color: KitColors.of(context).textMuted,
-            ),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: KitButton(
-              label: text.scanStop,
-              kind: KitButtonKind.quiet,
-              wide: false,
-              busy: scan.isStopping,
-              onPressed: scan.stop,
-            ),
-          ),
-        ] else if (failed && scan.shelves.isEmpty)
+        if (running) ...<Widget>[_Searching(scan)] else if (failed &&
+            scan.shelves.isEmpty)
           CalmNote(
             icon: Icons.refresh_rounded,
             title: text.scanFailed,
@@ -380,6 +369,56 @@ class _Header extends StatelessWidget {
                     ],
                   )
                 : Text(text.scanNothingPicked, style: KitType.heading),
+          ),
+      ],
+    );
+  }
+}
+
+/// How far the search is, with Stop beside it, so that the shelves start high.
+class _Searching extends StatelessWidget {
+  const _Searching(this.scan);
+
+  final ScanController scan;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final total = scan.progress?.total ?? 0;
+    final done = scan.progress?.done ?? 0;
+    // The numbers have a line of their own, empty until they are known.
+    // Otherwise the shelves would move when a longer number starts a new line.
+    final progress = KitProgress.quiet(
+      label: total == 0
+          ? ''
+          : text.scanProgress(text.number(done), text.number(total)),
+      value: total == 0 ? null : done / total,
+    );
+    final stop = KitButton(
+      label: text.scanStop,
+      kind: KitButtonKind.quiet,
+      wide: false,
+      busy: scan.isStopping,
+      onPressed: scan.stop,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          text.scanStill,
+          style: KitType.small.copyWith(color: KitColors.of(context).textMuted),
+        ),
+        // Large words need the whole width.
+        if (KitType.isLarge(context)) ...<Widget>[
+          progress,
+          Align(alignment: AlignmentDirectional.centerStart, child: stop),
+        ] else
+          Row(
+            spacing: KitSpace.m,
+            children: <Widget>[
+              Expanded(child: progress),
+              stop,
+            ],
           ),
       ],
     );
