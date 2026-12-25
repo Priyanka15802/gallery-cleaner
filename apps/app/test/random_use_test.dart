@@ -161,30 +161,8 @@ class KnownBug {
   bool matches(String problem) => RegExp(pattern).hasMatch(problem);
 }
 
-const String _doc = 'docs/input/random_use.md';
-
-const List<KnownBug> knownBugs = <KnownBug>[
-  KnownBug(
-    'the grid moves under the finger after a tick',
-    '$_doc#1-the-grid-moves-under-the-finger',
-    r'^jump: ',
-  ),
-  KnownBug(
-    'text keeps its old size after the phone text size changes',
-    '$_doc#2-text-keeps-its-old-size',
-    r"'debugSize == size'",
-  ),
-  KnownBug(
-    'one by one does not fit a phone on its side with large text',
-    '$_doc#3-one-by-one-does-not-fit-sideways',
-    r'^threw on SwipeScreen: A RenderFlex overflowed',
-  ),
-  KnownBug(
-    'a message is off the screen on a phone on its side with large text',
-    '$_doc#4-a-message-off-the-screen',
-    r'Floating SnackBar presented off screen',
-  ),
-];
+/// None now. The first four were fixed in B28.
+const List<KnownBug> knownBugs = <KnownBug>[];
 
 /// What one step does, and what pressing it allows.
 class Act {

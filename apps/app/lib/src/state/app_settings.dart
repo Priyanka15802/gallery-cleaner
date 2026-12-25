@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'phone_notes.dart';
@@ -95,20 +96,40 @@ class AppSettings extends ChangeNotifier {
   }
 }
 
-/// Makes the phone's text size larger by [factor], up to twice the normal
+/// Makes the phone's text size larger by a factor, up to twice the normal
 /// size, which every screen is tested for. Never smaller than the phone's own.
+///
+/// The phone's own scaler reads the setting anew at every call, so one that is
+/// already in use changes when the person changes the setting, and text is
+/// drawn at a size it was not measured for. This one notes the phone's sizes
+/// when it is made and never changes.
 @immutable
 class LargerText extends TextScaler {
-  const LargerText(this.phone, this.factor);
+  LargerText(TextScaler phone, this.factor)
+    : _sizes = List<double>.unmodifiable(<double>[
+        for (var size = 0; size <= _last; size++) phone.scale(size.toDouble()),
+      ]);
 
   static const double most = 2;
 
-  final TextScaler phone;
+  /// Android enlarges small letters more than large ones, in straight lines
+  /// between whole sizes, the last of them 100. Above that it is one factor.
+  static const int _last = 100;
+
+  /// The phone's size for each whole size from 0 to [_last].
+  final List<double> _sizes;
   final double factor;
+
+  double _phone(double fontSize) {
+    if (fontSize >= _last) return fontSize * _sizes[_last] / _last;
+    final below = fontSize.floor();
+    final from = _sizes[below];
+    return from + (_sizes[below + 1] - from) * (fontSize - below);
+  }
 
   @override
   double scale(double fontSize) {
-    final own = phone.scale(fontSize);
+    final own = _phone(fontSize);
     return math.max(own, math.min(own * factor, fontSize * most));
   }
 
@@ -117,8 +138,10 @@ class LargerText extends TextScaler {
 
   @override
   bool operator ==(Object other) =>
-      other is LargerText && other.phone == phone && other.factor == factor;
+      other is LargerText &&
+      other.factor == factor &&
+      listEquals(other._sizes, _sizes);
 
   @override
-  int get hashCode => Object.hash(phone, factor);
+  int get hashCode => Object.hash(factor, Object.hashAll(_sizes));
 }
