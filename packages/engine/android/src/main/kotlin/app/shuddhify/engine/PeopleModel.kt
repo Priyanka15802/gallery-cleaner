@@ -13,6 +13,7 @@ import java.nio.ByteOrder
  */
 internal class PeopleModel(
     private val context: Context,
+    private val pack: Boolean = true,
 ) {
     private var model: Interpreter? = null
 
@@ -48,7 +49,7 @@ internal class PeopleModel(
         val file = context.assets.open("people.tflite").use { it.readBytes() }
         val buffer = ByteBuffer.allocateDirect(file.size).order(ByteOrder.nativeOrder())
         buffer.put(file).rewind()
-        return Interpreter(buffer, Interpreter.Options().setNumThreads(2))
+        return Interpreter(buffer, Interpreter.Options().setNumThreads(2).setUseXNNPACK(pack))
     }
 
     /** The whole image squeezed into the model's square, three bytes for each pixel. */

@@ -63,6 +63,7 @@ internal class SafetyReader(
                         }
                     try {
                         bitmap?.let {
+                            if (!probed && max(it.width, it.height) > 1000) probe(it)
                             PeopleRow(
                                 faces = faces(it, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, smallestFace.toFloat()),
                                 person = people.look(it),
@@ -73,6 +74,52 @@ internal class SafetyReader(
                     }
                 }
             main.post { callback(result) }
+        }
+    }
+
+    private var probed = false
+
+    private fun probe(image: Bitmap) {
+        probed = true
+
+        fun say(what: String) {
+            Runtime.getRuntime().gc()
+            Thread.sleep(700)
+            val heap = android.os.Debug.getNativeHeapAllocatedSize() / 1000000
+            val info = android.os.Debug.MemoryInfo().also { android.os.Debug.getMemoryInfo(it) }
+            android.util.Log.i("MEMTRY", "$what: native $heap MB, pss ${info.totalPss / 1000} MB")
+        }
+        say("start ${image.width}x${image.height}")
+        for (pack in listOf(true, false)) {
+            val model = PeopleModel(context, pack)
+            model.look(image)
+            val from = System.nanoTime()
+            repeat(5) { model.look(image) }
+            say("people pack=$pack, ${(System.nanoTime() - from) / 5000000} ms")
+            model.close()
+            say("people closed")
+        }
+        for (mode in listOf(1, 2)) {
+            for (side in listOf(1600, 1280, 1024)) {
+                for (least in listOf(0.025f, 0.05f, 0.1f)) {
+                    val scale = minOf(1.0, side.toDouble() / max(image.width, image.height))
+                    val small =
+                        Bitmap.createScaledBitmap(
+                            image,
+                            (image.width * scale).toInt(),
+                            (image.height * scale).toInt(),
+                            true,
+                        )
+                    val options = FaceDetectorOptions.Builder().setPerformanceMode(mode).setMinFaceSize(least).build()
+                    val finder = FaceDetection.getClient(options)
+                    Tasks.await(finder.process(InputImage.fromBitmap(small, 0)))
+                    val from = System.nanoTime()
+                    repeat(3) { Tasks.await(finder.process(InputImage.fromBitmap(small, 0))) }
+                    say("faces mode=$mode side=$side least=$least, ${(System.nanoTime() - from) / 3000000} ms")
+                    finder.close()
+                    say("faces closed")
+                }
+            }
         }
     }
 
