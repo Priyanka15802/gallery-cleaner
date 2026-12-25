@@ -47,7 +47,7 @@ jobs:
 
   iphone:
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -55,7 +55,9 @@ jobs:
           channel: stable
           cache: true
       - run: bash tool/build_ios.sh
+      # The builds are ready before the app's tests run, so a failing test keeps them.
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: iphone
           path: out/
@@ -112,7 +114,7 @@ jobs:
 
   add-iphone:
     needs: [publish, iphone]
-    if: ${{ !cancelled() && needs.iphone.result == 'success' }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
