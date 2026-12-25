@@ -1,18 +1,28 @@
 import XCTest
 
-/// Answers the phone's own question about deleting, which only a person or a
-/// test like this one can do. `lib/iphone_run.dart` asks it twice.
-final class BinTests: XCTestCase {
-  func testSayingNoAndThenYes() {
-    continueAfterFailure = false
-    let app = XCUIApplication()
-    app.launchEnvironment["LAB_RUN"] = "bin"
-    app.launch()
+/// Answers the phone's own questions, which only a person or a test like this
+/// one can do. `lib/iphone_run.dart` makes the phone ask them.
+final class LabTests: XCTestCase {
+  func testAllowingAllPhotos() {
+    let app = launch("allow")
+    tap(["Allow Full Access"], in: app)
+    wait(for: "finished", in: app)
+  }
 
+  func testSayingNoAndThenYes() {
+    let app = launch("bin")
     tap(["Don’t Allow", "Don't Allow", "Cancel"], in: app)
     wait(for: "The person said no", in: app)
     tap(["Delete", "Allow"], in: app)
     wait(for: "finished", in: app)
+  }
+
+  private func launch(_ part: String) -> XCUIApplication {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchEnvironment["LAB_RUN"] = part
+    app.launch()
+    return app
   }
 
   /// The question belongs to the system, and which process shows it differs
