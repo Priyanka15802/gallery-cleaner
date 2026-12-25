@@ -4,6 +4,9 @@
 
 ## How I read it
 
+The reader is not a native speaker. Every suggested line still needs a native speaker before the language is shown to people.
+
+
 I read all 237 lines of `apps/app/lib/l10n/app_ta.arb` and the Tamil tagline in `brand/brand.json`. I compared each line with `app_en.arb`, and I imagined a 55-year-old in a Tamil Nadu town hearing it read aloud. I checked each line against the Never list in `CLAUDE.md` and the word rules in `docs/PRODUCT.md`, and against the Tamil notes and screen-length findings in `docs/input/languages_b19.md`. I also looked at the 1x Tamil pictures in `apps/app/test/pictures/` (shelves, review, festivals). Lengths below are Unicode code points, as Python's `len()` counts them. They are a rough guide only, because width on screen depends on the glyphs.
 
 Overall, the Tamil is polite and plain. It says நீங்கள் throughout, uses ஆப், போட்டோ, டிக், செட்டிங்ஸ் and டவுன்லோட் the way people really speak, and keeps படம் (forwards) apart from போட்டோ (their own photos). It never uses குப்பை, never uses சுத்தம் about a shelf or near பக்தி (only the gallery and the welcome line use it), and the Pro lines already say "send to the bin" (தொட்டிக்கு அனுப்பலாம்), not "clean". `binEmptyNow` and `binEmptyNote` make it clear that emptying the bin deletes for good. The tagline "ஃபார்வர்டுகள் போகட்டும், நினைவுகள் இருக்கட்டும்." sounds like a real slogan and needs no change.

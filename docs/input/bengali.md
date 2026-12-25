@@ -4,6 +4,9 @@
 
 ## How I read it
 
+The reader is not a native speaker. Every suggested line still needs a native speaker before the language is shown to people.
+
+
 I read all 237 lines of `apps/app/lib/l10n/app_bn.arb` and the Bengali tagline in `brand/brand.json`. I read each one as a 55-year-old in a West Bengal town would hear it read aloud. I compared each line with its English source in `app_en.arb`, with the word choices in `docs/input/languages_b19.md`, and with what the Hindi and Marathi reviews found (`hindi.md`, `marathi.md`). I also looked at the Bengali screen pictures in `apps/app/test/pictures/*_bn_1x.png` to see where each line sits on the screen.
 
 On the whole the Bengali is good. It is warm and plain, and it says আপনি throughout. It already avoids most of the traps that the Hindi and Marathi reviews found. Untick is টিক তুলে দিন, not "don't pick". Restore purchase is আগে কেনা প্রো আবার চালু করুন, which doesn't sound like a refund. binEmptyNote says the images go চিরদিনের মতো. Limited access is "দেখতে দিয়েছেন", not "showed". The Pro lines say "বিনে পাঠাতে পারবেন" and never say that a shelf is cleaned. I found no junk, trash or "pure" sense and no unmeasured claim. পরিষ্কার appears only about the gallery (`welcomeLine`, `calmGalleryClean`).
