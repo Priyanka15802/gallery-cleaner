@@ -21,11 +21,18 @@ The numbers that count come from a real phone. **None has been measured yet.** E
 
 ## On an emulator, NOT a phone
 
-GitHub's machine, 4 processors, Android 15, release build, 826 drawn images. The `speed` workflow repeats it.
+GitHub's machine, 4 processors, Android 15, release build, 826 drawn images. The `speed` workflow repeats it. GitHub's machines differ, so compare only numbers from one run.
 
-| | Before | After |
-| --- | --- | --- |
-TODO
+| 25 December 2026, no animation | EMULATOR |
+| --- | --- |
+| First shelf | 8.4 s |
+| 611 WhatsApp images read | 6 min 12 s |
+| Whole scan, 826 images | 7 min 52 s |
+| Most memory | 215 MB |
+| Images opened | 679 of the 749 that are not from the camera; the other 70 equal one of them |
+| Reading words, 40 newest images | 437 ms each with one reader, 450 with two, 440 with three |
+
+This is far from 3,000 images in 5 minutes, which is 100 ms each. Whether a phone comes near that is not known. If it does not, reading words is the reason, and the ways left are to read less of an image, to accept a longer scan that begins with the newest images as it does now, or to change the target.
 
 What this showed on 25 December 2026:
 
@@ -40,3 +47,4 @@ What changed because of it:
 - Of several files with equal bytes, only one is opened.
 - The first image is saved and shown at once, and then at least every two seconds. Before, eight had to be ready.
 - A slow image no longer holds up the others.
+- Files of equal size are compared four at a time instead of one by one, because the first shelf waits for them. This came after the run above.

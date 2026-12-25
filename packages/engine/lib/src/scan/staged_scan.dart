@@ -56,6 +56,9 @@ final class StagedScan {
   /// Images that are open at the same time.
   static const int _lanes = 2;
 
+  /// As many as the phone's side of the bridge works on.
+  static const int _filesAtOnce = 4;
+
   bool _stopped = false;
 
   /// Ends the run as soon as the images that are open now are done.
@@ -135,28 +138,43 @@ final class StagedScan {
 
   Future<void> _findCopies(ScanStore store) async {
     final known = await store.comparable();
-    final keys = <String, String>{};
-    Future<void> saveKeys() async {
-      if (keys.isEmpty) return;
-      await store.saveContentKeys(Map.of(keys));
-      keys.clear();
+    final sizes = <int, int>{};
+    for (final MediaItem(:bytes) in known.keys) {
+      sizes[bytes] = (sizes[bytes] ?? 0) + 1;
     }
-
-    final exact = await groupExactCopies(
-      known.keys,
-      contentKey: (item) async {
-        final saved = known[item];
-        if (saved != null || _stopped) return saved;
+    // The first shelf waits for these, so several files are read at once.
+    final missing = <String>[
+      for (final MapEntry(key: item, value: key) in known.entries)
+        if (key == null && item.bytes > 0 && sizes[item.bytes]! > 1) item.id,
+    ];
+    final found = <String, String>{};
+    final unsaved = <String, String>{};
+    var next = 0;
+    Future<void> lane() async {
+      while (next < missing.length && !_stopped) {
+        final id = missing[next++];
         final key = await times.measure(
           ScanPart.files,
-          () => images.contentKey(item.id),
+          () => images.contentKey(id),
         );
-        if (key != null) keys[item.id] = key;
-        if (keys.length >= 50) await saveKeys();
-        return key;
-      },
+        if (key == null) continue;
+        found[id] = unsaved[id] = key;
+        if (unsaved.length < 50) continue;
+        final keys = Map.of(unsaved);
+        unsaved.clear();
+        await store.saveContentKeys(keys);
+      }
+    }
+
+    await Future.wait(<Future<void>>[
+      for (var i = 0; i < _filesAtOnce; i++) lane(),
+    ]);
+    if (unsaved.isNotEmpty) await store.saveContentKeys(unsaved);
+    if (_stopped) return;
+    final exact = await groupExactCopies(
+      known.keys,
+      contentKey: (item) async => known[item] ?? found[item.id],
     );
-    await saveKeys();
     if (_stopped) return;
     await times.measure(ScanPart.copies, () async {
       final prints = await store.fingerprints();

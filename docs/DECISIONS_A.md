@@ -67,3 +67,8 @@ One line each: date, what was chosen, why, how to undo it.
 - 25 Dec: Results are saved after the first image, then after eight or two seconds. To undo, change `_longestWait` in `staged_scan.dart`.
 - 25 Dec: The scan reads words with one reader, because more were no quicker on the emulator. The speed run compares one, two and three on the phone. To change it, pass `reader` in `_PhoneImages.words`.
 - 25 Dec: Engine Lab keeps the screen on, because a dark screen slows the phone and would spoil a measurement. The real app does not do this yet.
+- 25 Dec: The bundle is built with the public test key as before, and `tool/build_release.sh` then replaces that signature with the real one. So `apps/app/android` needs no key settings, and the password is never in a file. To undo, add a signing config that reads `key.properties`.
+- 25 Dec: The build number is the count of changes on `main`, the same for both phones, so nobody has to raise it by hand. `BUILD_NUMBER` sets another. Test builds keep the number in `pubspec.yaml`. To undo, change `number` in `tool/build_release.sh`.
+- 25 Dec: The real key is an upload key (RSA 4096, about 30 years) in the owner's home folder. Google keeps the key that phones check, so a lost upload key can be replaced. To undo, delete it before the first upload and make another.
+- 25 Dec: Release builds keep Dart's symbols in a separate folder but are not obfuscated, because the festival check is found by the name of its Dart file. To undo, add `--obfuscate` to `tool/build_release.sh` after trying the check on such a build.
+- 25 Dec: The iPhone archive is rehearsed in `iphone.yml`, not in `release.yml`, so that a missing Mac does not hold up a merge. To undo, move the `archive` job.
