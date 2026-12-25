@@ -27,7 +27,7 @@ class IphoneGallery implements Gallery {
   @override
   Stream<List<GalleryImage>> pages() async* {
     await checkAccess(_phone);
-    final albums = await _appAlbums();
+    final (:appOf, :own) = await _albums();
     final ids = await _idsIn(null);
     for (var at = 0; at < ids.length; at += pageSize) {
       final part = ids.skip(at).take(pageSize).toList();
@@ -37,23 +37,29 @@ class IphoneGallery implements Gallery {
       yield <GalleryImage>[
         // Some may have been deleted since the ids were asked for.
         for (final id in part)
-          if (rows[id] case final row?) _image(row, albums[id]),
+          if (rows[id] case final row?)
+            _image(row, appOf[id], own.contains(id)),
       ];
     }
     // Without permission the lists above are empty, and no error says so.
     await checkAccess(_phone);
   }
 
-  /// Which app's album each image is in, by its title.
-  Future<Map<String, String>> _appAlbums() async {
-    final albumOf = <String, String>{};
+  /// Which app's album each image is in, by its title, and which images are in
+  /// an album that the person made. An image can be in both.
+  Future<({Map<String, String> appOf, Set<String> own})> _albums() async {
+    final appOf = <String, String>{};
+    final own = <String>{};
     for (final album in await _photos.albums()) {
-      if (_appOf(album.title) == null) continue;
-      for (final id in await _idsIn(album.id)) {
-        albumOf[id] = album.title;
+      if (_appOf(album.title) != null) {
+        for (final id in await _idsIn(album.id)) {
+          appOf[id] = album.title;
+        }
+      } else if (isOwnAlbum(album.title)) {
+        own.addAll(await _idsIn(album.id));
       }
     }
-    return albumOf;
+    return (appOf: appOf, own: own);
   }
 
   /// Null for an album that no app we know makes.
@@ -69,20 +75,22 @@ class IphoneGallery implements Gallery {
     };
   }
 
-  static GalleryImage _image(PhotoRow row, String? album) => GalleryImage(
-    folder: album ?? '',
-    name: row.name ?? '',
-    changedAt: _time(row.changedAtSeconds),
-    isFavourite: row.isFavourite,
-    item: MediaItem(
-      id: row.id,
-      source: _sourceOf(row, album),
-      bytes: row.bytes ?? 0,
-      width: row.width,
-      height: row.height,
-      addedAt: _time(row.takenAtSeconds),
-    ),
-  );
+  static GalleryImage _image(PhotoRow row, String? album, bool isInOwnAlbum) =>
+      GalleryImage(
+        folder: album ?? '',
+        name: row.name ?? '',
+        changedAt: _time(row.changedAtSeconds),
+        isFavourite: row.isFavourite,
+        isInOwnAlbum: isInOwnAlbum,
+        item: MediaItem(
+          id: row.id,
+          source: _sourceOf(row, album),
+          bytes: row.bytes ?? 0,
+          width: row.width,
+          height: row.height,
+          addedAt: _time(row.takenAtSeconds),
+        ),
+      );
 
   static MediaSource _sourceOf(PhotoRow row, String? album) {
     // First, because a screenshot can be a live or bright one too.
