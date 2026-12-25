@@ -14,6 +14,7 @@ export 'src/measures.dart';
 export 'src/page_width.dart';
 export 'src/picture_row.dart';
 export 'src/progress.dart';
+export 'src/room.dart';
 export 'src/sheet.dart';
 export 'src/shelf_tile.dart';
 export 'src/theme.dart';

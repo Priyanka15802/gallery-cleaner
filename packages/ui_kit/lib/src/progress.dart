@@ -2,19 +2,31 @@ import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
 import 'measures.dart';
+import 'room.dart';
 import 'type.dart';
 
 /// A bar with one line of text above it. Without a [value] it only shows that
 /// work is going on.
 class KitProgress extends StatelessWidget {
-  const KitProgress({super.key, required this.label, this.value})
-    : quiet = false;
+  const KitProgress({
+    super.key,
+    required this.label,
+    this.labelRoom = const [],
+    this.value,
+  }) : quiet = false;
 
   /// For work that goes on beside something more important.
-  const KitProgress.quiet({super.key, required this.label, this.value})
-    : quiet = true;
+  const KitProgress.quiet({
+    super.key,
+    required this.label,
+    this.labelRoom = const [],
+    this.value,
+  }) : quiet = true;
 
   final String label;
+
+  /// The longest that [label] can become while it changes.
+  final List<String> labelRoom;
 
   /// From 0 to 1, or null when the end is not known yet.
   final double? value;
@@ -42,8 +54,9 @@ class KitProgress extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          KitRoom(
             label,
+            room: labelRoom,
             style: quiet
                 ? KitType.small.copyWith(color: c.textMuted)
                 : KitType.body.copyWith(color: c.text),

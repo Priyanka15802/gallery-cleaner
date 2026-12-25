@@ -69,11 +69,12 @@ void main() {
       await tester.tap(find.text(text.binTitle).first);
       await tester.pumpAndSettle();
       final first = find.byType(ImageTile).first;
-      await tester.scrollUntilVisible(
-        first,
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
+      // Not built yet while the words and buttons above fill the screen.
+      while (find.byType(ImageTile).evaluate().isEmpty) {
+        await tester.drag(find.byType(Scrollable).last, const Offset(0, -200));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(first);
       await tester.pumpAndSettle();
       final before = tester.getRect(first);
 

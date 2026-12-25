@@ -258,6 +258,11 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     builder: (context, count) => ShelfTile(
       title: text.shelf(shelf.shelf),
       detail: text.scanFound(count, text.number(count), text.size(shelf.bytes)),
+      // While it grows, no shelf below may move away under a finger.
+      detailRoom: <String>[
+        if (_scan.isRunning)
+          text.scanFound(88888, text.number(88888), text.size(88800000000)),
+      ],
       note: text.shelfNote(shelf.shelf),
       mark: !hasPro && proShelves.contains(shelf.shelf) ? text.proBadge : null,
       pictures: <Widget>[
@@ -390,9 +395,11 @@ class _Searching extends StatelessWidget {
     final text = AppText.of(context);
     final total = scan.progress?.total ?? 0;
     final done = scan.progress?.done ?? 0;
-    // The numbers have a line of their own, empty until they are known.
-    // Otherwise the shelves would move when a longer number starts a new line.
+    // The numbers have room of their own, empty until they are known, and
+    // enough for the longest. Otherwise the shelves would move with them.
+    final most = text.number(total > 88888 ? 888888 : 88888);
     final progress = KitProgress.quiet(
+      labelRoom: <String>[text.scanProgress(most, most)],
       label: total == 0
           ? ''
           : text.scanProgress(text.number(done), text.number(total)),
