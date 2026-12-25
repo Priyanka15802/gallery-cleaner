@@ -25,6 +25,7 @@ class ScanController extends ChangeNotifier {
   static const int _picturesEvery = 5;
 
   static const String _cleaned = 'first_clean_done';
+  static const String _stopNote = 'search_stopped';
 
   final EngineApi _engine;
   final PhoneNotes _notes;
@@ -57,12 +58,31 @@ class ScanController extends ChangeNotifier {
   /// The person pressed Stop and the engine is finishing its last step.
   bool get isStopping => _isStopping;
 
+  /// The person pressed Stop, now or before the app was last closed. Until they
+  /// say so, no search begins, because the phone could also go on with it while
+  /// the app is closed.
+  bool _isStopped = false;
+
+  /// Stopped before the app was closed. What was found then may be out of date:
+  /// the copy that stays may be gone, or an image may be a favourite now. So no
+  /// shelf is shown before the phone's list has been read again.
+  bool _isOutOfDate = false;
+
+  Future<void> _writeStopped({required bool stopped}) async {
+    try {
+      await _notes.write(_stopNote, stopped ? 'yes' : null);
+    } on Exception {
+      // Then the next start of the app may get it wrong once.
+    }
+  }
+
   int get pickedCount => _shelves.fold(0, (sum, s) => sum + s.tickedCount);
   int get pickedBytes => _shelves.fold(0, (sum, s) => sum + s.tickedBytes);
 
   /// Null until the phone's note has been read.
   bool? _hasCleaned;
   Shelf? _first;
+  Shelf? _look;
   Timer? _untilLess;
   bool _lessIsEnough = false;
 
@@ -72,9 +92,16 @@ class ScanController extends ChangeNotifier {
 
   /// A free shelf that is ready for the first clean. It stays the same one
   /// once it was offered, also after the scan.
-  ShelfSummary? get firstWin {
+  ShelfSummary? get firstWin => _found(_first);
+
+  /// Where the person can begin when [firstWinWait] is over and too little is
+  /// picked for a [firstWin]: the fullest free shelf, picked or not. Only while
+  /// the scan runs. Afterwards the shelves speak for themselves.
+  ShelfSummary? get firstLook => _found(_look);
+
+  ShelfSummary? _found(Shelf? shelf) {
     for (final s in _shelves) {
-      if (s.shelf == _first) return s;
+      if (s.shelf == shelf) return s;
     }
     return null;
   }
@@ -82,6 +109,7 @@ class ScanController extends ChangeNotifier {
   Future<void> firstCleanDone() async {
     _hasCleaned = true;
     _first = null;
+    _look = null;
     _notify();
     try {
       await _notes.write(_cleaned, 'yes');
@@ -103,6 +131,28 @@ class ScanController extends ChangeNotifier {
   }
 
   void _chooseFirst() {
+    _chooseReady();
+    _chooseLook();
+  }
+
+  void _chooseLook() {
+    if (!beforeFirstClean || !isRunning || !_lessIsEnough || _first != null) {
+      _look = null;
+      return;
+    }
+    // The one that is offered already stays when another is just as full.
+    var fullest = firstLook;
+    for (final s in _shelves) {
+      if (!proShelves.contains(s.shelf) &&
+          s.shelf != Shelf.protected &&
+          s.count > (fullest?.count ?? 0)) {
+        fullest = s;
+      }
+    }
+    _look = fullest?.shelf;
+  }
+
+  void _chooseReady() {
     if (!beforeFirstClean) {
       _first = null;
       return;
@@ -213,9 +263,36 @@ class ScanController extends ChangeNotifier {
     return refresh();
   }
 
+  /// The shelves are on screen. Starts, unless the person had stopped the
+  /// search. Then it waits for them to continue it.
+  Future<void> open() async {
+    if (isRunning || _isStopped) return;
+    var stopped = false;
+    try {
+      stopped = await _notes.read(_stopNote) != null;
+    } on Exception {
+      // As if it was never written.
+    }
+    if (_disposed || isRunning) return;
+    if (!stopped) return start();
+    _isStopped = true;
+    _isOutOfDate = true;
+    _progress = const ScanProgress(
+      stage: ScanStage.cancelled,
+      done: 0,
+      total: 0,
+      foundCount: 0,
+      foundBytes: 0,
+    );
+    _notify();
+  }
+
   /// Starts, or continues a scan that was stopped.
   void start() {
     if (isRunning) return;
+    if (_isStopped) unawaited(_writeStopped(stopped: false));
+    _isStopped = false;
+    _isOutOfDate = false;
     _again = false;
     _isStopping = false;
     _ended = Completer<void>();
@@ -244,16 +321,25 @@ class ScanController extends ChangeNotifier {
   }
 
   /// The person shared more photos. Looks again, after the running scan if
-  /// there is one, because that one may not know about them.
+  /// there is one, because that one may not know about them. After Stop it
+  /// waits until they continue.
   void lookAgain() {
     if (isRunning) {
-      _again = true;
-    } else {
+      _again = !_isStopping;
+    } else if (!_isStopped) {
       start();
     }
   }
 
   Future<void> stop() async {
+    if (!isRunning || _isStopping) return;
+    _isStopped = true;
+    final noted = _writeStopped(stopped: true);
+    await _cancel();
+    await noted;
+  }
+
+  Future<void> _cancel() async {
     if (!isRunning || _isStopping) return;
     _again = false;
     _isStopping = true;
@@ -264,15 +350,19 @@ class ScanController extends ChangeNotifier {
   /// Erases what the engine has stored, as if the app had never looked.
   Future<void> erase() async {
     // A scan that still runs would write its results again.
-    await stop();
+    await _cancel();
     if (isRunning) await _ended?.future;
     await _engine.wipeAppData();
     if (_disposed) return;
     // Answers from before the erasing no longer count.
     _shown = ++_refreshes;
+    if (_isStopped) await _writeStopped(stopped: false);
+    _isStopped = false;
+    _isOutOfDate = false;
     _progress = null;
     _hasCleaned = null;
     _first = null;
+    _look = null;
     _lessIsEnough = false;
     _sources = null;
     _askedSources = false;
@@ -282,6 +372,7 @@ class ScanController extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
+    if (_isOutOfDate) return;
     final number = ++_refreshes;
     final found = await _engine.shelves();
     // An older answer never replaces a newer one. A slow answer still counts,
@@ -332,6 +423,11 @@ class ScanController extends ChangeNotifier {
     _running = null;
     _untilLess?.cancel();
     _isStopping = false;
+    // Stop came too late: there is nothing left to continue.
+    if (_isStopped && _progress?.stage == ScanStage.done) {
+      _isStopped = false;
+      unawaited(_writeStopped(stopped: false));
+    }
     _ended?.complete();
     _untilRefresh?.cancel();
     _untilRefresh = null;

@@ -1,15 +1,43 @@
 # How fast the scan is
 
-The numbers that count come from a real phone. **None has been measured yet.** Emulator numbers only show which part is slow and whether a change helps, so never quote them as the app's speed.
+The numbers that count come from a real phone. The first ones are from 26 December 2026. Emulator numbers only show which part is slow and whether a change helps, so never quote them as the app's speed.
 
 ## On a real phone
 
-| Target (PRODUCT.md) | Owner's phone | Met |
+| Target (PRODUCT.md) | Pixel 10, Android 17, build 7f55d28 | Met |
 | --- | --- | --- |
-| First shelf within 10 seconds | not measured yet | |
-| 3,000 WhatsApp images read within 5 minutes | not measured yet | |
-| The screen stays smooth | not measured yet | |
-| 10,000 images without a crash, under 300 MB | not measured yet | |
+| First shelf within 10 seconds | 14.7 s | no |
+| 3,000 WhatsApp images read within 5 minutes | 7 min 20 s | no |
+| The screen stays smooth | 2 of 37,070 frames late, the slowest 59 ms | yes |
+| 10,000 images without a crash, under 300 MB | 406 MB after 6,224 images, no crash, then stopped by hand | no |
+
+The whole report, 26 December 2026:
+
+```
+Speed run on Google Pixel 10, Android 17 (API 37)
+Release build, 8 processors
+Ended: cancelled, 6224 of 32896 after 10 min 19 s
+32896 images: 27134 from WhatsApp, 1706 from the camera
+First shelf: 14.7 s (target 10 s)
+First ticked image: 35.5 s
+First 50 ticked images: none
+3000 chat images read after 7 min 20 s (target 5 min)
+Most memory: 406.3 MB (target 300 MB)
+Screen: 37070 frames, 2 late, slowest 59 ms
+Reading words with 1 at once: 199 ms per image
+Reading words with 2 at once: 164 ms per image
+Reading words with 3 at once: 170 ms per image
+Time spent, several images at once:
+  save a page of the list: 66 times, 63.7 ms each
+  compare a file of equal size: 4885 times, 5.6 ms each
+  open, and look for faces: 4497 times, 125.0 ms each
+  open, and read words: 2081 times, 272.4 ms each
+  measure the preview: 4494 times, 11.5 ms each
+  decide and save a few images: 643 times, 20.8 ms each
+  find changed copies: 1 times, 494.9 ms each
+```
+
+What it says: on this phone, opening images and looking for faces takes as long in total (562 s of work) as reading words (567 s), because every image is searched for faces and only 46 of 100 are read. The camera's 1,706 photos count as done when they are listed, so about 4,500 images were opened, 440 a minute. At that pace the whole gallery takes about 70 minutes. Fewer than 50 images were ticked in that time (A30).
 
 ### How to measure
 
@@ -36,7 +64,7 @@ GitHub's machine, 4 processors, Android 15, release build, 826 drawn images. The
 
 Photos from the camera are never opened, and the other unopened images equal one that was. The large gallery is the drawn one twelve times, with a few bytes added to each copy. Its memory stayed level from beginning to end. Android's own count, once a minute, was between 183 and 222 MB, and 281 MB only at the very end, when the comparison of readers had probably begun.
 
-This is far from 3,000 images in 5 minutes, which is 100 ms each. Whether a phone comes near that is not known. If it does not, reading words is the reason, and the ways left are to read less of an image, to accept a longer scan that begins with the newest images as it does now, or to change the target.
+This is far from 3,000 images in 5 minutes, which is 100 ms each. The first real phone needed 147 ms for each, half of it for faces and half for words. The ways left are to look for faces on a smaller picture, to read less of an image, to accept a longer scan that begins with the newest images as it does now, or to change the target.
 
 What this showed on 25 December 2026:
 

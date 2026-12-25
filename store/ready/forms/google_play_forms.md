@@ -25,7 +25,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | Descriptions of the pictures | `picture_descriptions.txt` in the same folders |
 | Category | Tools |
 | Website | https://tidymento.app/ |
-| Email | not filled in yet |
+| Email | support@tidymento.app |
 
 ## App content
 
@@ -47,7 +47,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | --- | --- |
 | Does the app collect or share any of the required types of user data? | **No** |
 
-Google counts data as collected only when it leaves the phone. The app reads images and videos on the phone and has no internet permission, so nothing leaves it. Google Play itself takes the payment, and the app never sees card or UPI details.
+Google counts data as collected only when it leaves the phone. The app reads images and videos on the phone and has no internet permission, so nothing leaves it. Google Play itself takes the payment, and the app never sees card or UPI details. “Write to us” in Settings opens the person's own mail app, with the app's version and the phone's model in the text. The person can read and change them, and sends the mail themselves, so the app still sends nothing.
 
 If a check in Play Console disagrees, look at the libraries for text reading, faces and payments first. They contain code that sends usage figures where an app has internet access. This app has none, and `tool/check_no_internet.sh` proves it for every build.
 

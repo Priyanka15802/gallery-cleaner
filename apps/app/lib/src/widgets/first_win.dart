@@ -12,13 +12,15 @@ import '../words.dart';
 import 'thumbnail.dart';
 
 /// The top of Your forwards until the first clean: first where finds show up,
-/// then the first images that can be cleared, with one button to them.
+/// then the first images that can be cleared, with one button to them. When
+/// there are too few of those for long, it leads to what there is to look at.
 ///
 /// It is as tall while it waits as when it is ready, so that no shelf moves
 /// away under a finger.
 class FirstWin extends StatefulWidget {
   const FirstWin({
     required this.ready,
+    this.look,
     required this.pictures,
     this.sources,
     required this.onOpen,
@@ -27,6 +29,10 @@ class FirstWin extends StatefulWidget {
 
   /// The shelf to begin with. Null while there is none yet.
   final ShelfSummary? ready;
+
+  /// The shelf to look at while none is [ready]. Its images may not be ticked,
+  /// so the words promise only that they are there.
+  final ShelfSummary? look;
 
   /// Ids of images found so far.
   final List<String> pictures;
@@ -49,18 +55,24 @@ class _FirstWinState extends State<FirstWin> {
   @override
   void didUpdateWidget(FirstWin old) {
     super.didUpdateWidget(old);
-    final ready = widget.ready;
-    if (ready == null || old.ready != null) return;
-    // Once. A live region would speak again each time the number grows.
+    final offer = widget.ready ?? widget.look;
+    final before = widget.ready == null ? old.look ?? old.ready : old.ready;
+    if (offer == null || before != null) return;
+    // Once each. A live region would speak again when the number grows.
     final text = AppText.of(context);
     unawaited(
       SemanticsService.sendAnnouncement(
         View.of(context),
-        text.firstReady(text.number(ready.tickedCount)),
+        widget.ready == null
+            ? _lookTitle(text, offer.count)
+            : text.firstReady(text.number(offer.tickedCount)),
         Directionality.of(context),
       ),
     );
   }
+
+  static String _lookTitle(AppText text, int count) =>
+      text.firstLook(count, text.number(count));
 
   /// The height of a title with a line below it.
   double _height(
@@ -117,6 +129,8 @@ class _FirstWinState extends State<FirstWin> {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
     final ready = widget.ready;
+    final look = widget.look;
+    final open = (ready ?? look)?.shelf;
     final waiting = _waitingLine(text);
 
     String line(Shelf shelf, int bytes) =>
@@ -164,18 +178,41 @@ class _FirstWinState extends State<FirstWin> {
                     text.firstReady(text.number(8888)),
                     line(shelf, 888000000),
                   ),
+                for (final shelf in const <Shelf>[
+                  Shelf.goodMorning,
+                  Shelf.copies,
+                  Shelf.notSure,
+                ])
+                  _height(
+                    context,
+                    width,
+                    _lookTitle(text, 8888),
+                    line(shelf, 888000000),
+                  ),
               ].reduce(math.max);
               return ConstrainedBox(
                 constraints: BoxConstraints(minHeight: room),
-                child: ready == null
-                    ? words(text.scanLooking, waiting)
-                    : KitCountUp(
+                // With keys, so that no number counts from one shelf's or one
+                // kind's to another's.
+                child: ready != null
+                    ? KitCountUp(
                         ready.tickedCount,
+                        key: const ValueKey<String>('ready'),
                         builder: (context, count) => words(
                           text.firstReady(text.number(count)),
                           line(ready.shelf, ready.tickedBytes),
                         ),
-                      ),
+                      )
+                    : look != null
+                    ? KitCountUp(
+                        look.count,
+                        key: ValueKey<Shelf>(look.shelf),
+                        builder: (context, count) => words(
+                          _lookTitle(text, count),
+                          line(look.shelf, look.bytes),
+                        ),
+                      )
+                    : words(text.scanLooking, waiting),
               );
             },
           ),
@@ -186,7 +223,7 @@ class _FirstWinState extends State<FirstWin> {
           // There from the start, for the same reason.
           KitButton(
             label: text.firstSee,
-            onPressed: ready == null ? null : () => widget.onOpen(ready.shelf),
+            onPressed: open == null ? null : () => widget.onOpen(open),
           ),
         ],
       ),

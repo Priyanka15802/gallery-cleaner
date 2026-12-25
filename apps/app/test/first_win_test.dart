@@ -3,15 +3,19 @@ import 'dart:async';
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
+import 'package:app/src/screens/review_screen.dart';
 import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/state/scan_controller.dart';
 import 'package:app/src/widgets/first_win.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
+
+import 'support/visit.dart';
 
 /// Finds exactly what a test tells it to.
 class Told extends FakeEngine {
@@ -20,6 +24,9 @@ class Told extends FakeEngine {
   final StreamController<ScanProgress> _steps =
       StreamController<ScanProgress>();
   Map<Shelf, int> ticked = <Shelf, int>{};
+
+  /// One in every shelf, unless this says otherwise.
+  Map<Shelf, int> unticked = <Shelf, int>{};
 
   void at(ScanStage stage, Map<Shelf, int> now) {
     ticked = now;
@@ -44,7 +51,7 @@ class Told extends FakeEngine {
     for (final MapEntry(key: shelf, value: count) in ticked.entries)
       ShelfSummary(
         shelf: shelf,
-        count: count + 1,
+        count: count + (unticked[shelf] ?? 1),
         bytes: count,
         tickedCount: count,
         tickedBytes: count,
@@ -75,6 +82,9 @@ class _NoOverview implements EngineApi {
 }
 
 const Duration tick = Duration(seconds: 5);
+
+/// More than what is left of the first minute.
+const Duration firstWinWaitLeft = Duration(seconds: 59);
 
 void main() {
   late AppText text;
@@ -147,6 +157,57 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
+    testWidgets('with too few, after a minute the fullest free shelf to see', (
+      tester,
+    ) async {
+      await begin(tester);
+      const few = <Shelf, int>{
+        Shelf.festivals: 900,
+        Shelf.protected: 0,
+        Shelf.copies: 9,
+        Shelf.notSure: 0,
+      };
+      phone.unticked = <Shelf, int>{Shelf.protected: 700, Shelf.notSure: 10};
+      expect(await after(tester, ScanStage.reading, few), null);
+      expect(scan.firstLook, null);
+      await tester.pump(firstWinWaitLeft);
+      expect(scan.firstWin, null);
+      // Both hold ten. The first one stays until another holds more.
+      expect(scan.firstLook?.shelf, Shelf.copies);
+      phone.unticked[Shelf.notSure] = 11;
+      expect(await after(tester, ScanStage.reading, few), null);
+      expect(scan.firstLook?.shelf, Shelf.notSure);
+
+      // Ticked ones matter more, as soon as there are enough.
+      const enough = <Shelf, int>{Shelf.copies: 10, Shelf.notSure: 0};
+      expect(await after(tester, ScanStage.reading, enough), Shelf.copies);
+      expect(scan.firstLook, null);
+      expect(await after(tester, ScanStage.reading, few), null);
+      expect(scan.firstLook?.shelf, Shelf.notSure);
+
+      await phone.end();
+      await tester.pump(const Duration(seconds: 1));
+      expect(scan.firstLook, null);
+    });
+
+    testWidgets('nothing to see in Pro shelves, what is kept safe, or after '
+        'the first clean', (tester) async {
+      await begin(tester);
+      const none = <Shelf, int>{Shelf.quotes: 9, Shelf.protected: 0};
+      await after(tester, ScanStage.reading, none);
+      await tester.pump(firstWinWaitLeft);
+      expect(scan.firstLook, null);
+      const one = <Shelf, int>{Shelf.quotes: 9, Shelf.goodMorning: 0};
+      await after(tester, ScanStage.reading, one);
+      expect(scan.firstLook?.shelf, Shelf.goodMorning);
+      await scan.firstCleanDone();
+      expect(scan.firstLook, null);
+      await after(tester, ScanStage.reading, one);
+      expect(scan.firstLook, null);
+      await phone.end();
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('nothing after the first clean, also after a restart', (
       tester,
     ) async {
@@ -167,11 +228,13 @@ void main() {
     });
   });
 
-  /// Into a search of 300 images that finds five every five seconds.
+  /// Into a search that takes five minutes, or half of that with 30 images.
   Future<PretendGallery> search(
     WidgetTester tester, {
+    int count = 300,
     double textScale = 1,
     bool still = false,
+    Locale locale = const Locale('en'),
   }) async {
     tester.view
       ..physicalSize = const Size(360, 740)
@@ -183,14 +246,14 @@ void main() {
     }
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    text = await AppText.delegate.load(const Locale('en'));
+    text = await AppText.delegate.load(locale);
     final phone = PretendGallery(
-      count: 300,
+      count: count,
       startAccess: PhotoAccess.full,
       tick: tick,
     );
     await tester.pumpWidget(
-      GalleryApp(engine: phone, store: FakeStore(), locale: const Locale('en')),
+      GalleryApp(engine: phone, store: FakeStore(), locale: locale),
     );
     await tester.pumpAndSettle();
     await tester.ensureVisible(button(text.welcomeButton));
@@ -250,6 +313,79 @@ void main() {
     expect(find.byType(FirstWin), findsNothing);
     await finish(tester);
   });
+
+  for (final scale in <double>[1, 2]) {
+    testWidgets('few forwards: no idle button after a minute, ${scale}x', (
+      tester,
+    ) async {
+      final said = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler(
+        SystemChannels.accessibility,
+        (message) async {
+          final event = message! as Map<Object?, Object?>;
+          if (event['type'] == 'announce') {
+            said.add('${(event['data']! as Map<Object?, Object?>)['message']}');
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler<Object?>(
+              SystemChannels.accessibility,
+              null,
+            ),
+      );
+      final phone = await search(tester, count: 30, textScale: scale);
+      double end() => tester.getBottomLeft(find.byType(FirstWin)).dy;
+      final before = end();
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(tick);
+        await tester.pumpAndSettle();
+      }
+      var looks = 0;
+      while (button(text.scanStop).evaluate().isNotEmpty) {
+        final card = tester.widget<FirstWin>(find.byType(FirstWin));
+        expect(
+          tester.widget<KitButton>(button(text.firstSee)).onPressed,
+          isNotNull,
+        );
+        expect(find.text(text.scanLooking), findsNothing);
+        expect(end(), before);
+        if (card.ready == null) {
+          looks++;
+          final count = card.look!.count;
+          expect(
+            find.text(text.firstLook(count, text.number(count))),
+            findsOneWidget,
+          );
+        }
+        if (looks == 1) {
+          // It leads to that shelf, and back to the same card.
+          await tester.ensureVisible(button(text.firstSee));
+          await tester.pumpAndSettle();
+          await tester.tap(button(text.firstSee));
+          await tester.pumpAndSettle();
+          expect(
+            tester.widget<ReviewScreen>(find.byType(ReviewScreen)).shelf,
+            card.look!.shelf,
+          );
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position
+              .jumpTo(0);
+        }
+        await tester.pump(tick);
+        await tester.pumpAndSettle();
+      }
+      expect(looks, greaterThan(5));
+      // Spoken once, not each time the number grows.
+      expect(said.where((s) => s.contains('look at so far')), hasLength(1));
+      expect((await phone.binState()).count, 0);
+    });
+  }
 
   testWidgets('Done says nothing about a search that is over', (tester) async {
     final phone = await search(tester);
@@ -328,6 +464,44 @@ void main() {
       await finish(tester);
     });
   }
+
+  group('with the real letters', () {
+    setUpAll(loadFonts);
+
+    for (final language in <String>['en', 'hi', 'mr']) {
+      testWidgets('one shelf whole and the next begun, in $language', (
+        tester,
+      ) async {
+        await search(tester, locale: Locale(language));
+        final shelves = find.byType(ShelfTile);
+        Offset stop() => tester.getTopLeft(button(text.scanStop));
+        final stopAt = stop();
+        double? firstAt;
+        var both = 0;
+        while (button(text.scanStop).evaluate().isNotEmpty) {
+          expect(stop(), stopAt);
+          if (shelves.evaluate().isNotEmpty) {
+            expect(
+              tester.getTopLeft(shelves.first).dy,
+              firstAt ??= tester.getTopLeft(shelves.first).dy,
+            );
+          }
+          if (shelves.evaluate().length > 1) {
+            both++;
+            expect(tester.getBottomLeft(shelves.first).dy, lessThan(740));
+            final name = find.descendant(
+              of: shelves.at(1),
+              matching: find.byType(Text),
+            );
+            expect(tester.getBottomLeft(name.first).dy, lessThan(740));
+          }
+          await tester.pump(tick);
+          await tester.pumpAndSettle();
+        }
+        expect(both, greaterThan(5));
+      });
+    }
+  });
 
   testWidgets('a new find slides in, or not when motion is off', (
     tester,

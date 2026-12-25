@@ -42,9 +42,9 @@
 ## 4. It ticked a photo of my family. What do I do?
 
 - **Hindi:** इसने मेरी फैमिली की फोटो भी चुन ली है, अब क्या करूँ?
-- **EN:** Tap it to untick it: nothing moves until you press "Move to bin" and confirm, and if it already went, bring it back from the bin. To stop the app suggesting it again, untick it, tap "Go one by one" and swipe it right to keep it. Your favourites are always kept safe, so you can also mark it as a favourite in your gallery.
-- **HI:** उसे छूकर उसका चुनाव हटा दें: जब तक आप “बिन में डालें” दबाकर हाँ नहीं कहते, कुछ नहीं हटता, और अगर वह चली गई हो, तो बिन से वापस ले आएँ। ऐप उसे फिर न सुझाए, इसके लिए चुनाव हटाकर “एक-एक करके देखें” दबाएँ और तस्वीर को उँगली से दाईं ओर सरकाएँ, यानी “रखें”। आपकी पसंदीदा (Favourite) फ़ोटो हमेशा सुरक्षित रखी जाती हैं, इसलिए गैलरी में उसे पसंदीदा बना देना भी काम करता है।
-- **Proof:** `apps/app/lib/src/state/review_controller.dart:116-121` (tap to untick); `review_screen.dart:91-114`; `review_screen.dart:385-388` ("Go one by one" shows what is not ticked), `review_controller.dart:131-137`, `:146-160` (keep); `app_en.arb:103-110`; `packages/engine/lib/src/scan/scan_store.dart:1028-1031` (favourite, own album or folder → Kept safe), `:263-270` (a changed favourite is decided again), `shelves_screen.dart:42` (the app looks again when the shelves open); `packages/engine/lib/src/rules/decision_rules.dart:111-129` (camera and face guards).
+- **EN:** Tap it to untick it: nothing moves until you press "Move to bin" and confirm, and if it already went, bring it back from the bin. The app ticks it again the next time you open that shelf. To keep it out for good, hold it to see it larger and tap "Always keep". (Changed 26 Dec 2026: the button is new.)
+- **HI:** उसे छूकर उसका चुनाव हटा दें: जब तक आप “बिन में डालें” दबाकर हाँ नहीं कहते, कुछ नहीं हटता, और अगर वह चली गई हो, तो बिन से वापस ले आएँ। अगली बार वह शेल्फ़ खोलने पर ऐप उसे फिर चुन लेगा। अगर आप ऐसा नहीं चाहते, तो फ़ोटो को दबाए रखकर बड़ी करें और “हमेशा रखें” दबाएँ।
+- **Proof:** `apps/app/lib/src/state/review_controller.dart:116-121` (tap to untick); `review_screen.dart:91-114`; `review_screen.dart:216` ("Go one by one" is only on "Take a look"), `review_controller.dart` `load` (ticks again on every open); `app_en.arb:103-110`; `packages/engine/lib/src/scan/scan_store.dart:1028-1031` (favourite, own album or folder → Kept safe), `:263-270` (a changed favourite is decided again), `shelves_screen.dart:42` (the app looks again when the shelves open); `packages/engine/lib/src/rules/decision_rules.dart:111-129` (camera and face guards).
 - **Website: yes.** Add it.
 
 ## 5. Why can't I move the festival images? It opens the Pro page.
@@ -205,8 +205,8 @@
 ## 24. A forward is on "Kept safe" and I can't tick it. How do I remove it?
 
 - **Hindi:** एक फॉरवर्ड “सुरक्षित रखी गईं” में है और चुना नहीं जा रहा, इसे कैसे हटाएँ?
-- **EN:** The app never offers "Kept safe" images for the bin, because losing an important one hurts more than keeping a greeting; tap one to see why it is there. Images you kept with "Keep" in "Go one by one" are there too, and once that view is closed the app cannot undo it. If you are sure, delete the image yourself in your phone's gallery app.
-- **HI:** “सुरक्षित रखी गईं” वाली तस्वीरें ऐप कभी बिन में डालने को नहीं देता, क्योंकि कोई ज़रूरी तस्वीर खोना एक शुभकामना रखने से कहीं ज़्यादा दुख देता है; तस्वीर छूकर देखें कि वह वहाँ क्यों है। “एक-एक करके देखें” में जिन्हें आपने “रखें” किया था, वे भी यहीं हैं, और वह पेज बंद होने के बाद ऐप इसे पहले जैसा नहीं कर सकता। अगर आप पक्का हैं, तो फ़ोन की गैलरी ऐप में जाकर उसे ख़ुद हटा दें।
+- **EN:** The app never offers "Kept safe" images for the bin, because losing an important one hurts more than keeping a greeting; tap one to see why it is there. Images you kept with "Always keep", or with "Keep" in "Go one by one", are there too, and once that view is closed the app cannot undo it. If you are sure, delete the image yourself in your phone's gallery app.
+- **HI:** “सुरक्षित रखी गईं” वाली तस्वीरें ऐप कभी बिन में डालने को नहीं देता, क्योंकि कोई ज़रूरी तस्वीर खोना एक शुभकामना रखने से कहीं ज़्यादा दुख देता है; तस्वीर छूकर देखें कि वह वहाँ क्यों है। जिनके लिए आपने “हमेशा रखें” दबाया था, या “एक-एक करके देखें” में “रखें” दबाया था, वे भी यहीं हैं, और वह पेज बंद होने के बाद ऐप इसे पहले जैसा नहीं कर सकता। अगर आप पक्का हैं, तो फ़ोन की गैलरी ऐप में जाकर उसे ख़ुद हटा दें।
 - **Proof:** `review_controller.dart:65`, `:144-160` ("The contract has no way back from this"); `review_screen.dart:181` (keeps are saved when the one-by-one view closes); `app_en.arb:82`, `:97`, `:178`; `docs/PRODUCT.md:30`, `:40`.
 - **Website: no.**
 

@@ -154,8 +154,11 @@ class ReviewController extends ChangeNotifier {
     if (_disposed) return;
     for (final id in ids) {
       final finding = _items[id];
-      if (finding != null) _items[id] = finding.withGuard(Guard.keptByUser);
+      if (finding == null) continue;
+      _items[id] = finding.withGuard(Guard.keptByUser);
+      _set(id, false);
     }
+    _ticks.value++;
     _groups = _grouped();
     notifyListeners();
   }

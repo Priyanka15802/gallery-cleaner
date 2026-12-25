@@ -24,6 +24,7 @@ const Set<String> _pictured = <String>{
   'scan_start',
   'scan',
   'scan_over',
+  'scan_few',
   'done_early',
   'scan_failed',
   'nothing_found',

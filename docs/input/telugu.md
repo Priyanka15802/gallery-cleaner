@@ -130,3 +130,28 @@ Checked against the app after B29.
 - **Waiting for a native speaker:** 16, 17, `videosSelectedTitle`, `howTitle`, `swipeUndo`, and everything in section 3.
 - **Not read by Track C:** the lines that came with B22b and B29: `scanCharging`, `scanStill`, `firstWaiting`, `firstReady`, `firstSee` and `doneGoesOn`.
 - **Screen check:** passes at normal size, and at double text size on a phone of 740 by 360. At 320 wide only `videosSelectedTitle` and `howTitle` still break, and at 568 by 320 only the swipe labels `swipeKeep` and `swipeUndo`. All of them are listed above.
+
+## C22, 26 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Telugu, and every change below should be read by one before Telugu is offered.
+
+I read the lines that came with B22b, B29 and B29b, the two "did not confirm" lines and `binUnconfirmed`, the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the heading of the first-win card at 1.7×, as the code clamps it), in the room each line really has: 248 points inside the first-win card, 200 on its button, 280 elsewhere. `scanOrder` is no longer on main: B29 took it out, so there is nothing to read. There is no Telugu privacy policy yet (`apps/app/assets/privacy/` has only en, hi and mr), so the privacy screen shows the English sentence and there is nothing to read there either. Placeholders are unchanged.
+No Telugu word is wider than its space, but `firstSee` breaks onto two lines on its button.
+
+The worst problem is the count under the heading. The heading says "మీ ఫోటోల్లో ఫార్వర్డ్‌లు వెతుకుతున్నాం", so "మొత్తం 12,000 చిత్రాలు" right under it sounds like 12,000 forwards were found. The number is everything in the gallery.
+
+1. **`scanCharging`**: fine.
+2. **`scanStill`**: fine.
+3. **`firstWaiting`**: fine.
+4. **`firstReady`**: "మీ మొదటి {number} చిత్రాలు సిద్ధం" → "మొదటి {number} చిత్రాలు దొరికాయి". Why: "మీ మొదటి చిత్రాలు" sounds like his earliest photos, and "చిత్రాలు సిద్ధం" sounds like pictures were made; "దొరికాయి" says the app found them. Same length on screen. **Native speaker to decide:** "దొరికాయి" or "చూడటానికి సిద్ధం".
+5. **`firstSee`**: "చిత్రాలు చూడండి" → "చూడండి". Why: at double size the button takes two lines; the heading above already says they are pictures.
+6. **`firstInAll`**: "మొత్తం {number} చిత్రాలు." → "ఫోన్‌లో మొత్తం {number} చిత్రాలు ఉన్నాయి." Why: under a heading about finding forwards, the bare count sounds like forwards found; "ఫోన్‌లో" makes it the whole gallery. One line longer, but the card's height is set by `firstFromChats`, so nothing moves.
+7. **`firstFromChats`**: "మొత్తం {number} చిత్రాలు, వాటిలో {chats} చాట్‌ల నుంచి వచ్చినవి." → "ఫోన్‌లో మొత్తం {number} చిత్రాలు, వాటిలో {chats} చాట్‌ల నుంచి వచ్చినవి." Why: the same as 6. One line longer (5 at double size), which can make the first-win card one line taller. **Native speaker to decide:** when a person let the app see only some photos, "ఫోన్‌లో" says too much; "యాప్ మొత్తం {number} చిత్రాలు చూడాలి" is exact in both cases.
+8. **`doneGoesOn`**: fine. Read together with `scanCharging`, as the Done screen shows them, it is fine too.
+9. **`someFailed`**: fine.
+10. **`videosNotMoved`**: fine.
+11. **`binUnconfirmed`**: fine. The spelling ఖచ్చితంగా is already open in "Native speaker to decide", item 14.
+
+Count: 4 of 11 changed (`firstReady`, `firstSee`, `firstInAll`, `firstFromChats`).
+
+**Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.

@@ -110,3 +110,28 @@ Checked against the app after B29.
 - **Waiting for a native speaker:** 1, 6, 9, 32, the short name for `eid_al_adha`, and everything under "Native speaker to decide". Item 7 waits too, because it is the same word as 6.
 - **Not read by Track C:** the lines that came with B22b and B29: `scanCharging`, `scanStill`, `firstWaiting`, `firstReady`, `firstSee` and `doneGoesOn`.
 - **Screen check:** passes at normal size, and at double text size on a phone 320 wide and on phones on their side (740 by 360 and 568 by 320).
+
+## C22, 26 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Gujarati, and every change below should be read by one before Gujarati is offered.
+
+I read the lines that came with B22b, B29 and B29b, the two "did not confirm" lines and `binUnconfirmed`, the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the heading of the first-win card at 1.7×, as the code clamps it), in the room each line really has: 248 points inside the first-win card, 200 on its button, 280 elsewhere. `scanOrder` is no longer on main: B29 took it out, so there is nothing to read. There is no Gujarati privacy policy yet (`apps/app/assets/privacy/` has only en, hi and mr), so the privacy screen shows the English sentence and there is nothing to read there either. Placeholders are unchanged.
+No Gujarati word is wider than its space.
+
+The worst problem is the count under the heading. The heading says "આપના ફોટામાં ફોરવર્ડ શોધી રહ્યા છીએ", so "કુલ 12,000 તસવીરો" right under it sounds like 12,000 forwards were found. The number is everything in the gallery.
+
+1. **`scanCharging`**: fine.
+2. **`scanStill`**: fine.
+3. **`firstWaiting`**: fine.
+4. **`firstReady`**: "આપની પહેલી {number} તસવીરો તૈયાર છે" → "પહેલી {number} તસવીરો મળી ગઈ". Why: "આપની પહેલી તસવીરો" sounds like his earliest pictures, and "તૈયાર" sounds like something was made; "મળી ગઈ" says the app found them. One line shorter at double size. **Native speaker to decide:** "મળી ગઈ" or "જોવા માટે તૈયાર છે".
+5. **`firstSee`**: fine.
+6. **`firstInAll`**: "કુલ {number} તસવીરો." → "ફોનમાં કુલ {number} તસવીરો છે." Why: under a heading about finding forwards, the bare count sounds like forwards found; "ફોનમાં" makes it the whole gallery. Same length on screen.
+7. **`firstFromChats`**: "કુલ {number} તસવીરો, એમાંથી {chats} ચેટમાંથી." → "ફોનમાં કુલ {number} તસવીરો, એમાંથી {chats} ચેટમાંથી આવેલી." Why: the same as 6, and "ચેટમાંથી" alone needs "આવેલી" to be heard as "came from chats". One line longer (4 at double size), which can make the first-win card one line taller. **Native speaker to decide:** when a person let the app see only some photos, "ફોનમાં" says too much; "એપને કુલ {number} તસવીરો જોવાની છે" is exact in both cases.
+8. **`doneGoesOn`**: fine. Read together with `scanCharging`, as the Done screen shows them, it is fine too.
+9. **`someFailed`**: fine.
+10. **`videosNotMoved`**: fine.
+11. **`binUnconfirmed`**: fine.
+
+Count: 3 of 11 changed (`firstReady`, `firstInAll`, `firstFromChats`).
+
+**Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.

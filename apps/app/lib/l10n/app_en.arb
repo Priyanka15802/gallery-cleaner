@@ -19,7 +19,7 @@
   "scanLooking": "Looking through your photos",
   "scanStill": "Still looking, images from chats first. You don't have to wait.",
   "firstWaiting": "What the app finds shows up here.",
-  "firstInAll": "{number} images in all.",
+  "firstInAll": "{number} photos in all.",
   "@firstInAll": {
     "placeholders": {
       "number": {
@@ -27,7 +27,7 @@
       }
     }
   },
-  "firstFromChats": "{number} images, {chats} from chats.",
+  "firstFromChats": "{number} photos, {chats} from chats.",
   "@firstFromChats": {
     "placeholders": {
       "number": {
@@ -41,6 +41,17 @@
   "firstReady": "Your first {number} are ready",
   "@firstReady": {
     "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "firstLook": "{number} to look at so far",
+  "@firstLook": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
       "number": {
         "type": "String"
       }
@@ -129,6 +140,7 @@
   "reviewTickPicks": "Tick our picks",
   "reviewTickOne": "Tick this image",
   "reviewUntickOne": "Untick this image",
+  "reviewKeep": "Always keep",
   "swipeStart": "Go one by one",
   "swipeHow": "Swipe left for the bin, right to keep.",
   "swipeBin": "Bin",
@@ -376,6 +388,8 @@
   "settingsLarge": "Large",
   "settingsLargest": "Largest",
   "settingsAbout": "About",
+  "settingsWrite": "Write to us",
+  "settingsWriteCopied": "No mail app opened. The address is copied.",
   "settingsVersion": "Version",
   "settingsNewForwards": "New forwards",
   "remindersTitle": "Festival reminders",
@@ -425,13 +439,13 @@
   "howBin": "You can bring them back for 30 days. They still take up space until the bin is emptied.",
   "privacyTitle": "Privacy policy",
   "privacyWho": "Who is responsible",
-  "privacyContact": "{name} makes this app in India. For a question or a complaint about privacy, write to {email}.",
+  "privacyContact": "{name} makes this app in India. For a question or a complaint about privacy, write to:",
   "@privacyContact": {
     "placeholders": {
-      "name": {"type": "String"},
-      "email": {"type": "String"}
+      "name": {"type": "String"}
     }
   },
+  "privacyWrite": "For a question or a complaint about privacy, write to:",
   "privacyOnline": "The same policy on our website",
   "eraseTitle": "Erase this app's data",
   "eraseDetail": "Your photos stay as they are.",
