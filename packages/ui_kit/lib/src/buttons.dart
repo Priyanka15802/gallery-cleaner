@@ -52,8 +52,14 @@ class KitButton extends StatelessWidget {
       minimumSize: WidgetStatePropertyAll(
         Size(wide ? double.infinity : KitSpace.touch, 56),
       ),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: KitSpace.l, vertical: KitSpace.s),
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(
+          // Without a fill or an edge, its words line up with the text around.
+          horizontal: kind == KitButtonKind.quiet && !wide
+              ? KitSpace.xs
+              : KitSpace.l,
+          vertical: KitSpace.s,
+        ),
       ),
       shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: KitShape.button),
@@ -95,7 +101,7 @@ class KitButton extends StatelessWidget {
             ),
             const SizedBox(width: KitSpace.s + KitSpace.xs),
           ] else if (icon != null) ...[
-            Icon(icon, size: 22),
+            Icon(icon, size: MediaQuery.textScalerOf(context).scale(22)),
             const SizedBox(width: KitSpace.s),
           ],
           Flexible(child: Text(label, textAlign: TextAlign.center)),
