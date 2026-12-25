@@ -50,11 +50,11 @@ Checked against: `apps/app/lib/src/screens/review_screen.dart:80-119` (Pro check
 
 **English**
 
-Thank you for telling us, and sorry. A tick is only a suggestion: nothing moves until you tap "Move to bin" and say yes. Tap the image to untick it. If it already went, bring it back from the bin (Android: "Bin" in the app; iPhone: Photos, Recently Deleted, Recover). So it is not suggested again, untick it, tap "Go one by one", then "Keep". After you leave that view, the app cannot undo a Keep. Please tell us in words what kind of image it was, without the picture.
+Thank you for telling us, and sorry. A tick is only a suggestion: nothing moves until you tap "Move to bin" and say yes. Tap the image to untick it. If it already went, bring it back from the bin (Android: "Bin" in the app; iPhone: Photos, Recently Deleted, Recover). So it is not suggested again, hold it to see it larger and tap "Always keep". After you leave that view, the app cannot undo it. Please tell us in words what kind of image it was, without the picture.
 
 **Hindi**
 
-बताने के लिए धन्यवाद, और माफ़ कीजिए। चुनी हुई तस्वीर सिर्फ़ एक सुझाव है: जब तक आप “बिन में डालें” दबाकर हाँ नहीं कहते, कुछ नहीं हटता। तस्वीर छूकर उसका चुनाव हटा दें। अगर वह चली गई हो, तो बिन से वापस ले आएँ (एंड्रॉइड: ऐप में “बिन”; आईफ़ोन: Photos, Recently Deleted, Recover)। ऐप उसे फिर न सुझाए, इसके लिए चुनाव हटाकर “एक-एक करके देखें” दबाएँ और “रखें” दबाएँ। वह पेज बंद होने के बाद ऐप “रखें” को पहले जैसा नहीं कर सकता। हो सके तो शब्दों में बताइए कि तस्वीर किस तरह की थी। तस्वीर न भेजें।
+बताने के लिए धन्यवाद, और माफ़ कीजिए। चुनी हुई तस्वीर सिर्फ़ एक सुझाव है: जब तक आप “बिन में डालें” दबाकर हाँ नहीं कहते, कुछ नहीं हटता। तस्वीर छूकर उसका चुनाव हटा दें। अगर वह चली गई हो, तो बिन से वापस ले आएँ (एंड्रॉइड: ऐप में “बिन”; आईफ़ोन: Photos, Recently Deleted, Recover)। ऐप उसे फिर न सुझाए, इसके लिए उसे दबाए रखकर बड़ी करें और “हमेशा रखें” दबाएँ। वह पेज बंद होने के बाद ऐप इसे पहले जैसा नहीं कर सकता। हो सके तो शब्दों में बताइए कि तस्वीर किस तरह की थी। तस्वीर न भेजें।
 
 Checked against: `apps/app/lib/src/state/review_controller.dart:116-119` (tap to tick or untick), `:130-137` ("Go one by one" shows what is neither ticked nor kept), `:144-160` (keep; "The contract has no way back from this"); `review_screen.dart:172-183` (keeps are saved when the one-by-one view closes; until then "Undo" works, `swipe_screen.dart:431`), `:386` ("Go one by one"); `swipe_screen.dart:409` ("Keep"); `app_en.arb:124`, `:132-135`, `:139` ("We will not suggest it again"), `:207`. Swiping right also keeps (`app_en.arb:133`); the reply names the button because a swipe is harder to explain.
 

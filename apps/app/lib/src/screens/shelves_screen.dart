@@ -40,7 +40,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     // Not during the first build, because starting tells listeners at once.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _scan.start();
+      unawaited(_scan.open());
       unawaited(_checkAccess());
     });
   }
@@ -317,7 +317,8 @@ class _Header extends StatelessWidget {
           FirstWin(
             ready: first,
             look: look,
-            sources: scan.sources,
+            // Of only some photos, the number says nothing about the phone.
+            sources: onlySome ? null : scan.sources,
             pictures: shown == null
                 ? const <String>[]
                 : _pictures(context, scan, shown),
