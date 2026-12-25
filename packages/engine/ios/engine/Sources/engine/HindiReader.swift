@@ -24,11 +24,11 @@ final class HindiReader {
   private static let height = 48
   private static let width = 480
 
-  private let finder: TextFinder
+  private let finder: LineFinder
   private let model: LocalModel
 
   init(on units: MLComputeUnits) {
-    finder = TextFinder(on: units)
+    finder = LineFinder(on: units)
     model = LocalModel("DevanagariLines", on: units)
   }
 

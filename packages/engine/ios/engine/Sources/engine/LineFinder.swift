@@ -21,7 +21,7 @@ struct WritingPlace {
 
 /// Finds writing in any script. Apple's Vision overlooks many lines in
 /// Devanagari. The model comes from PaddleOCR and runs on the phone.
-final class TextFinder {
+final class LineFinder {
   static let side = 640
 
   // The limits that PaddleOCR gives for this model.

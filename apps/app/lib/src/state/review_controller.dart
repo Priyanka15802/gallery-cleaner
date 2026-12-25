@@ -1,6 +1,8 @@
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
+import 'bin_log.dart';
+
 /// Images shown together under one heading, or a whole shelf.
 class ReviewGroup {
   ReviewGroup(this.festivalKey);
@@ -16,14 +18,14 @@ class ReviewGroup {
 /// Listeners hear when the items change. [ticks] tells only about ticks, so
 /// that a tap does not rebuild a grid of 10,000 images.
 class ReviewController extends ChangeNotifier {
-  ReviewController(EngineApi engine, Shelf this.shelf)
+  ReviewController(EngineApi engine, Shelf this.shelf, {this.binLog})
     : _engine = engine,
       _fetch = ((offset, limit) =>
           engine.findings(shelf, offset: offset, limit: limit));
 
   /// The person's videos, largest first as the engine gives them. A copy that
   /// may be ticked in advance is ticked; the rest wait for the person.
-  ReviewController.videos(this._engine, VideoApi videos)
+  ReviewController.videos(this._engine, VideoApi videos, {this.binLog})
     : shelf = null,
       _fetch = ((offset, limit) => videos.videos(offset: offset, limit: limit));
 
@@ -36,6 +38,11 @@ class ReviewController extends ChangeNotifier {
   final Shelf? shelf;
 
   bool get isVideos => shelf == null;
+
+  /// Knows which images the person brought back from the bin.
+  final BinLog? binLog;
+  Set<String> _broughtBack = const <String>{};
+
   final Map<String, Finding> _items = <String, Finding>{};
   final Set<String> _ticked = <String>{};
   final ValueNotifier<int> _ticks = ValueNotifier<int>(0);
@@ -70,6 +77,7 @@ class ReviewController extends ChangeNotifier {
     _failed = false;
     notifyListeners();
     try {
+      _broughtBack = await binLog?.broughtBack() ?? const <String>{};
       var offset = 0;
       while (true) {
         final page = await _fetch(offset, _page);
@@ -78,8 +86,7 @@ class ReviewController extends ChangeNotifier {
           final id = finding.item.id;
           if (_items.containsKey(id)) continue;
           _items[id] = finding;
-          // The contract holds the only rule for ticking in advance.
-          if (finding.tickedInAdvance) _set(id, true);
+          if (_isPick(finding)) _set(id, true);
         }
         // Shows the first page at once and the rest when it is complete, so
         // that images do not change places again and again.
@@ -97,7 +104,11 @@ class ReviewController extends ChangeNotifier {
       if (_disposed) return;
       _loading = false;
       _failed = true;
+      // Shows every image that did arrive. Otherwise some would be ticked, and
+      // moved, without the person ever seeing them.
+      _groups = _grouped();
       notifyListeners();
+      _ticks.value++;
     }
   }
 
@@ -146,8 +157,7 @@ class ReviewController extends ChangeNotifier {
   bool hasTicks(ReviewGroup group) =>
       group.items.any((f) => _ticked.contains(f.item.id));
 
-  bool hasPicks(ReviewGroup group) =>
-      canPick && group.items.any((f) => f.tickedInAdvance);
+  bool hasPicks(ReviewGroup group) => canPick && group.items.any(_isPick);
 
   void untickAll(ReviewGroup group) {
     for (final finding in group.items) {
@@ -160,10 +170,15 @@ class ReviewController extends ChangeNotifier {
   /// tap.
   void tickPicks(ReviewGroup group) {
     for (final finding in group.items) {
-      if (finding.tickedInAdvance) _set(finding.item.id, true);
+      if (_isPick(finding)) _set(finding.item.id, true);
     }
     _ticks.value++;
   }
+
+  /// The contract holds the rule for ticking in advance. An image that the
+  /// person once brought back needs their own tap.
+  bool _isPick(Finding finding) =>
+      finding.tickedInAdvance && !_broughtBack.contains(finding.item.id);
 
   void _set(String id, bool ticked) {
     if (!(ticked ? _ticked.add(id) : _ticked.remove(id))) return;
