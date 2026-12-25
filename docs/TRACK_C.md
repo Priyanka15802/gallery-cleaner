@@ -22,6 +22,10 @@ Work from the top. Most of the app's text exists since 25 December, so your main
 - [ ] **C6. Evening check** (every day, before 8:30 pm). Read what merged that day and open the website in both languages. Compare with `docs/PRODUCT.md` and `CLAUDE.md`. Report at most five real problems, worst first: where it is, and what a person would see. Problems in Track B's folders go to its project. Problems in Track A's folders go into `docs/input/for_track_a.md`.
 - [ ] **C9. Extra building, only if every answer in C0 was yes.** Take tasks from the bottom of "Should have" in `docs/TRACK_B.md`, then in `docs/TRACK_A.md`. Before you start one, write "(Track C)" after its title in a small pull request, so that nobody else takes it.
 
+- [ ] **C10. Can a photo be lost by mistake?** (Fri 25). The most important check of all, so do it before any extra building. Read the code that ticks, moves, brings back and empties, in `apps/app/lib`, `packages/engine/lib` and `packages/engine/android`. Try to find any way in which an image that the person did not choose is moved or deleted: a changed list, a double tap, a scan that is still running, access to some photos only, the app closed halfway, two images with the same id. `docs/input/safety.md`: each way you found, the exact steps, and how sure you are. If you can run the tests, add a failing test for each one.
+- [ ] **C11. Marathi, read aloud** (Fri 25). The same as C7 for `apps/app/lib/l10n/app_mr.arb`, in `docs/input/marathi.md`. Mark the lines that a native speaker must decide.
+- [ ] **C12. What people search for and complain about** (Sat 26). In English and Hindi: which words people in India use when they look for an app like this, and what the reviews of the five nearest apps complain about most, in your own words and with links. `docs/input/market.md` ends with at most ten changes to our store text or app, best first.
+
 ## Log
 
 - 25 Dec 2026: C0, C3, C7, C4, C5, C2, C1 and C8 done; files in `docs/input/`. C6 runs every evening.
