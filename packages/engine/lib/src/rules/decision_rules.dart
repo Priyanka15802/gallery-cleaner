@@ -15,6 +15,7 @@ final class ImageFacts {
     this.repeat,
     this.safety,
     this.looksKept = false,
+    this.wasBroughtBack = false,
   });
 
   final MediaItem item;
@@ -37,6 +38,10 @@ final class ImageFacts {
 
   /// The person kept another image that looks the same as this one.
   final bool looksKept;
+
+  /// The person took this image out of the bin. It stays on its shelf, but
+  /// only they may tick it again.
+  final bool wasBroughtBack;
 }
 
 /// This image's place in a group of repeats.
@@ -288,7 +293,7 @@ final class DecisionRules {
     return Finding(
       item: facts.item,
       shelf: shelf,
-      confidence: facts.safety == null
+      confidence: facts.safety == null || facts.wasBroughtBack
           ? min(confidence, Finding.tickFrom - 5)
           : confidence,
       reasons: <Reason>[
