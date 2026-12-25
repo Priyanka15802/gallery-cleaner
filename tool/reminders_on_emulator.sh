@@ -53,6 +53,8 @@ for node in re.findall(r"<node [^>]*>", sys.stdin.read()):
 
 is_scheduled() { adb shell dumpsys jobscheduler "$app" | grep -q "FestivalCheckService"; }
 is_closed() { [ -z "$(adb shell pidof "$app" || true)" ]; }
+# Android closes only an app that is idle, so this asks again until it is.
+closes() { adb shell am kill "$app" && is_closed; }
 listed() { adb shell content query --uri content://media/external/images/media --projection _display_name | grep -c 'WA0' || true; }
 all_listed() { [ "$(listed)" -ge "$expected" ]; }
 notices() { adb shell dumpsys notification --noredact | grep -c "NotificationRecord.*pkg=$app" || true; }
@@ -102,8 +104,7 @@ receive 1 25
 echo "Closing the app, then Android starts the check"
 adb shell input keyevent KEYCODE_HOME
 sleep 3
-adb shell am kill "$app"
-wait_for "the app to close" 30 is_closed
+wait_for "the app to close" 30 closes
 is_scheduled || fail "The daily check was lost when the app closed."
 adb shell cmd jobscheduler run -f "$app" "$job"
 wait_for "a notice" 60 has_notice
@@ -115,8 +116,7 @@ adb exec-out screencap -p >"$out/notice.png"
 adb shell cmd statusbar collapse
 
 echo "The next day 25 more arrive, and the check stays silent"
-adb shell am kill "$app"
-wait_for "the check to end" 30 is_closed
+wait_for "the check to end" 30 closes
 adb shell date 122709002026.00
 receive 26 50
 adb shell cmd jobscheduler run -f "$app" "$job"
