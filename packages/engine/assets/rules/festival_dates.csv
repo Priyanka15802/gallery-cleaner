@@ -25,7 +25,7 @@ buddha-purnima,2027-05-20,2027-05-20,"holidays (PyPI), India",calculated: moon a
 buddha-purnima,2028-05-08,2028-05-08,"holidays (PyPI), India",calculated: moon at Delhi,
 chhath,2023-11-19,2023-11-20,"holidays (PyPI), India",calculated: moon at Delhi,second source says 2023-11-18
 chhath,2024-11-07,2024-11-08,"holidays (PyPI), India",calculated: moon at Delhi,
-chhath,2025-10-28,2025-10-29,"holidays (PyPI), India",calculated: moon at Delhi,second source says 2025-10-27
+chhath,2025-10-27,2025-10-28,drikpanchang.com,calendarlabs.com,
 chhath,2026-11-15,2026-11-16,"holidays (PyPI), India",calculated: moon at Delhi,
 chhath,2027-11-04,2027-11-05,"holidays (PyPI), India",calculated: moon at Delhi,
 chhath,2028-10-23,2028-10-24,"holidays (PyPI), India",calculated: moon at Delhi,
@@ -50,7 +50,7 @@ diwali,2028-10-17,2028-10-18,"holidays (PyPI), India",calculated: moon at Delhi,
 durga-puja,2023-10-21,2023-10-24,"holidays (PyPI), India",calculated: moon at Delhi,
 durga-puja,2024-10-10,2024-10-13,"holidays (PyPI), India",calculated: moon at Delhi,
 durga-puja,2025-09-29,2025-10-02,"holidays (PyPI), India",calculated: moon at Delhi,
-durga-puja,2026-10-17,2026-10-20,"holidays (PyPI), India",calculated: moon at Delhi,
+durga-puja,2026-10-18,2026-10-21,timeanddate.com,drikpanchang.com,our calculation says 2026-10-17
 durga-puja,2027-10-06,2027-10-09,"holidays (PyPI), India",calculated: moon at Delhi,
 durga-puja,2028-09-25,2028-09-28,"holidays (PyPI), India",calculated: moon at Delhi,second source says 2028-09-24
 dussehra,2023-10-24,2023-10-24,"holidays (PyPI), India",calculated: moon at Delhi,
@@ -68,7 +68,7 @@ easter,2028-04-16,2028-04-16,"holidays (PyPI), India",calculated: Easter rule,
 eid-al-adha,2023-06-29,2023-07-01,"holidays (PyPI), India",calculated: Umm al-Qura plus one day,
 eid-al-adha,2024-06-17,2024-06-19,"holidays (PyPI), India",calculated: Umm al-Qura plus one day,
 eid-al-adha,2025-06-07,2025-06-09,"holidays (PyPI), India",calculated: Umm al-Qura plus one day,
-eid-al-adha,2026-05-27,2026-05-29,"holidays (PyPI), India",calculated: Umm al-Qura plus one day,second source says 2026-05-28
+eid-al-adha,2026-05-28,2026-05-30,timeanddate.com,DoPT memorandum of 22 May 2026,
 eid-al-adha,2027-05-17,2027-05-19,"holidays (PyPI), India",calculated: Umm al-Qura plus one day,
 eid-al-adha,2028-05-06,2028-05-08,"holidays (PyPI), India",calculated: Umm al-Qura plus one day,
 eid-al-fitr,2023-04-22,2023-04-24,"holidays (PyPI), India",calculated: Umm al-Qura plus one day,
@@ -110,8 +110,8 @@ guru-nanak-jayanti,2028-11-02,2028-11-02,"holidays (PyPI), India",calculated: mo
 holi,2023-03-08,2023-03-09,"holidays (PyPI), India",calculated: moon at Delhi,second source says 2023-03-07
 holi,2024-03-25,2024-03-26,"holidays (PyPI), India",calculated: moon at Delhi,
 holi,2025-03-14,2025-03-15,"holidays (PyPI), India",calculated: moon at Delhi,
-holi,2026-03-03,2026-03-04,"holidays (PyPI), India",calculated: moon at Delhi,
-holi,2027-03-23,2027-03-24,"holidays (PyPI), India",calculated: moon at Delhi,second source says 2027-03-22
+holi,2026-03-04,2026-03-05,timeanddate.com,drikpanchang.com,our calculation says 2026-03-03
+holi,2027-03-22,2027-03-23,timeanddate.com,drikpanchang.com,
 holi,2028-03-11,2028-03-12,"holidays (PyPI), India",calculated: moon at Delhi,
 independence-day,2023-08-15,2023-08-15,fixed date,"holidays (PyPI), India",
 independence-day,2024-08-15,2024-08-15,fixed date,"holidays (PyPI), India",
@@ -167,9 +167,9 @@ navratri,2024-04-09,2024-04-17,"holidays (PyPI), India","calculated: first day o
 navratri,2024-10-03,2024-10-11,"holidays (PyPI), India",calculated: moon at Delhi,
 navratri,2025-03-30,2025-04-07,"holidays (PyPI), India","calculated: first day of Chaitra, as gudi-padwa",
 navratri,2025-09-22,2025-09-30,"holidays (PyPI), India",calculated: moon at Delhi,
-navratri,2026-03-20,2026-03-28,"holidays (PyPI), India","calculated: first day of Chaitra, as gudi-padwa",
+navratri,2026-03-19,2026-03-27,"holidays (PyPI), India","calculated: first day of Chaitra, as gudi-padwa",
 navratri,2026-10-11,2026-10-19,"holidays (PyPI), India",calculated: moon at Delhi,
-navratri,2027-04-08,2027-04-16,"holidays (PyPI), India","calculated: first day of Chaitra, as gudi-padwa",
+navratri,2027-04-07,2027-04-15,"holidays (PyPI), India","calculated: first day of Chaitra, as gudi-padwa",
 navratri,2027-09-30,2027-10-08,"holidays (PyPI), India",calculated: moon at Delhi,
 navratri,2028-03-27,2028-04-04,"holidays (PyPI), India","calculated: first day of Chaitra, as gudi-padwa",
 navratri,2028-09-19,2028-09-27,"holidays (PyPI), India",calculated: moon at Delhi,

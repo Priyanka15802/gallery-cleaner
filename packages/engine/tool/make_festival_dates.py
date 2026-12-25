@@ -6,6 +6,7 @@ Every date comes from two sources that do not share data:
      (fixed day, or "second Sunday of May");
   2. a calculation: the moon and the sun at Delhi (`ephem`), the tabular
      Islamic calendar (`hijridate`), or Python's own Easter and weekday sums.
+CORRECTIONS holds the few days that two public calendars place differently.
 The script stops when the two are more than one day apart. The rules look at a
 window of several days, so a festival kept a day apart in two states is fine.
 
@@ -153,7 +154,7 @@ FESTIVALS = {
     "janmashtami": (["Janmashtami (Vaishnava)"], lambda y: lunar(y, 5, 23, 24), 1, MOON),
     "ganesh-chaturthi": (["Ganesh Chaturthi"], lambda y: lunar(y, 6, 4, 12.3), 10, MOON),
     "onam": (["Onam"], onam, 2, MOON),
-    "navratri": (["Sharad Navratri", "1st Navratra"], lambda y: lunar(y, 7, 1, 6), 9, MOON),
+    "navratri": (["Sharad Navratri", "Gudi Padwa"], lambda y: lunar(y, 7, 1, 6), 9, MOON),
     "durga-puja": (["Mahasaptami"], lambda y: lunar(y, 7, 7, 8), 4, MOON),
     "dussehra": (["Dussehra"], lambda y: lunar(y, 7, 10, 14), 1, MOON),
     "karwa-chauth": (["Karwa Chouth"], lambda y: lunar(y, 7, 19, 20), 1, MOON),
@@ -176,6 +177,18 @@ FIXED = {
     "christmas": (12, 25, "Christmas"),
 }
 
+# Where the package is a day off. Both pages named here give this first day.
+# Checked on 25 December 2026, see docs/input/festivals_check.md.
+TIME, DRIK = "timeanddate.com", "drikpanchang.com"
+CORRECTIONS = {
+    ("holi", 2026): (date(2026, 3, 4), TIME, DRIK),
+    ("holi", 2027): (date(2027, 3, 22), TIME, DRIK),
+    ("durga-puja", 2026): (date(2026, 10, 18), TIME, DRIK),
+    ("eid-al-adha", 2026): (date(2026, 5, 28), TIME, "DoPT memorandum of 22 May 2026"),
+    # The evening offering, as in the other years. The package has the morning after.
+    ("chhath", 2025): (date(2025, 10, 27), DRIK, "calendarlabs.com"),
+}
+
 rows, problems = [], []
 for slug, (names, calculate, days, second) in FESTIVALS.items():
     for year in YEARS:
@@ -189,14 +202,17 @@ for slug, (names, calculate, days, second) in FESTIVALS.items():
             listed, first = [diwali - timedelta(days=2)], first + ": Diwali minus two days"
         else:
             listed = [min(d for d in calendar[n] if d.year == year) for n in names]
+        corrected = CORRECTIONS.get((slug, year))
+        if corrected:
+            listed[0], first, checked = corrected
         gap = abs((listed[0] - computed).days)
         if gap > 1:
             problems.append(f"{slug} {year}: {listed[0]} against {computed}")
-        note = "" if gap == 0 else f"second source says {computed}"
+        note = "" if gap == 0 else f"{'our calculation' if corrected else 'second source'} says {computed}"
         for start in listed:
             is_first = start == listed[0]
             rows.append([slug, start, start + timedelta(days=days - 1), first,
-                         second if is_first else "calculated: first day of Chaitra, as gudi-padwa",
+                         (checked if corrected else second) if is_first else "calculated: first day of Chaitra, as gudi-padwa",
                          note if is_first else ""])
 for slug, (month, day, name) in FIXED.items():
     for year in YEARS:

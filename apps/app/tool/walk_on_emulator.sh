@@ -76,6 +76,7 @@ press() {
 presser=
 finish() {
   local code=$?
+  [ -z "${measurer:-}" ] || kill "$measurer" || true
   [ -z "$presser" ] || kill "$presser" 2>/dev/null || true
   adb logcat -d >"$out/logcat.txt" || true
   if [ "$code" -ne 0 ]; then
@@ -124,5 +125,10 @@ adb uninstall "$app" >/dev/null
 
 press_buttons &
 presser=$!
-(cd apps/app && flutter test integration_test/walk_test.dart -d emulator-5554 --dart-define=ENGINE=real) || failed=1
+# MEASURE
+(while sleep 100; do echo "MEASURE $(date +%T)"; adb shell top -b -n1 -d3 -m 14 -o %CPU,CMDLINE | tail -14; adb shell "top -b -H -n1 -m 14 -p \$(pidof $app) -o %CPU,CMD" | tail -14; done) &
+measurer=$!
+store=real
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" != 30 ] || store=fake
+(cd apps/app && flutter test integration_test/walk_test.dart -d emulator-5554 --dart-define=ENGINE=real --dart-define=STORE=$store) || failed=1
 exit "$failed"
