@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:app/src/pretend_gallery.dart';
@@ -31,9 +32,16 @@ class RandomPhone extends PretendGallery {
     super.count,
     super.startAccess,
     super.answer,
-    super.tick,
+    Duration tick = Duration.zero,
     this.flaky = false,
-  });
+  }) : _pause = tick > _beat ? tick - _beat : Duration.zero,
+       super(tick: tick > _beat ? _beat : tick);
+
+  /// A slow phone waits this long between two steps of its search, but hears
+  /// the person's Stop within a [_beat], as the real engine does.
+  final Duration _pause;
+  static const Duration _beat = Duration(seconds: 1);
+  bool _stopAsked = false;
 
   final Random random;
 
@@ -61,6 +69,75 @@ class RandomPhone extends PretendGallery {
   int moves = 0;
   int restores = 0;
   int empties = 0;
+
+  /// Searches the app started and the person stopped.
+  int scans = 0;
+  int stops = 0;
+
+  /// Searches the phone went on with while it charged, with the app closed,
+  /// and their steps.
+  int chargeRuns = 0;
+  int chargeSteps = 0;
+
+  /// A search was started and has neither ended nor been stopped by the
+  /// person. Only then does the phone go on with it while it charges.
+  bool unfinished = false;
+
+  @override
+  Stream<ScanProgress> scan({bool fresh = false}) async* {
+    scans++;
+    unfinished = true;
+    _stopAsked = false;
+    await for (final progress in super.scan(fresh: fresh)) {
+      if (progress.stage == ScanStage.done) unfinished = false;
+      yield progress;
+      for (var waited = Duration.zero; waited < _pause; waited += _beat) {
+        if (_stopAsked) break;
+        await Future<void>.delayed(_beat);
+      }
+    }
+  }
+
+  @override
+  Future<void> cancelScan() {
+    stops++;
+    _stopAsked = true;
+    // The person's Stop ends the plan to go on while the phone charges.
+    unfinished = false;
+    return super.cancelScan();
+  }
+
+  /// The phone charges while the app is closed, and goes on with an
+  /// unfinished search by itself for at most [time], as the real engine's
+  /// `FinishSearchService` does. It stops when the app opens again.
+  /// [wait] lets time pass.
+  Future<void> searchWhileClosed(
+    Future<void> Function(Duration) wait,
+    Duration time,
+  ) async {
+    if (!unfinished) return;
+    chargeRuns++;
+    var over = false;
+    final search = super.scan().listen(
+      (progress) {
+        chargeSteps++;
+        if (progress.stage == ScanStage.done) unfinished = false;
+      },
+      onError: (Object _) => over = true,
+      onDone: () => over = true,
+    );
+    const slice = Duration(milliseconds: 500);
+    for (var left = time; !over && left > Duration.zero; left -= slice) {
+      await wait(slice);
+    }
+    if (over) return;
+    // The app opens: the phone's own search ends first.
+    var ended = false;
+    unawaited(search.cancel().whenComplete(() => ended = true));
+    for (var i = 0; !ended && i < 40; i++) {
+      await wait(slice);
+    }
+  }
 
   bool _phoneSaysNo() {
     personSaysNo = random.nextInt(100) < 15;
