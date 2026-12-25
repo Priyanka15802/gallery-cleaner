@@ -90,7 +90,16 @@ final class PhotoLibrary: IphoneApi {
 
   func read(id: String, side: Int64, previewSide: Int64) async throws -> PhotoReading? {
     guard let asset = await inBackground({ PHAsset.find(id) }) else { return nil }
-    return try await reader.read(asset, side: Int(side), previewSide: Int(previewSide))
+    let timesLeft = await Presence.shared.timesLeft
+    do {
+      return try await reader.read(asset, side: Int(side), previewSide: Int(previewSide))
+    } catch {
+      // While the person is elsewhere, for example on a call, the phone may keep its
+      // graphics chip from us. That says nothing about the image, so try once more.
+      guard await Presence.shared.timesLeft != timesLeft else { throw error }
+      await Presence.shared.untilBack()
+      return try await reader.read(asset, side: Int(side), previewSide: Int(previewSide))
+    }
   }
 
   func thumbnail(id: String, size: Int64) async throws -> FlutterStandardTypedData? {

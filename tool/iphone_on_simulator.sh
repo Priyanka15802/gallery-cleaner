@@ -92,6 +92,12 @@ run() {
 good=1
 ui testAllowingAllPhotos
 run prepare 600
+# shellcheck source=tool/iphone_hard_cases.sh
+source tool/iphone_hard_cases.sh
+if [ "${ONLY_HARD:-}" = 1 ]; then
+  hard_cases
+  exit
+fi
 # The next part moves one of the videos.
 run videos 300 && ui testSayingNoAndThenYes || good=0
 if [ "${QUICK:-}" = 1 ]; then
@@ -117,4 +123,6 @@ for at in range(0, len(packed), 4000):
 PY
   echo "READINGS-END"
 fi
+# In a shell of its own, because it ends at the first problem.
+(hard_cases) || good=0
 [ "$good" = 1 ]

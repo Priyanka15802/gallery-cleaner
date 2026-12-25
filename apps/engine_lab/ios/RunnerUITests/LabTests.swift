@@ -17,6 +17,45 @@ final class LabTests: XCTestCase {
     wait(for: "finished", in: app)
   }
 
+  /// The scan goes on through both, in the same app.
+  func testTurningAndLeaving() {
+    let app = launch("hard")
+    let start = done(in: app, above: 0)
+    let opened = label("Open since", in: app)
+    for side: UIDeviceOrientation in [.landscapeLeft, .portrait, .landscapeRight, .portrait] {
+      XCUIDevice.shared.orientation = side
+      Thread.sleep(forTimeInterval: 2)
+    }
+    let turned = done(in: app, above: start)
+    XCUIDevice.shared.press(.home)
+    Thread.sleep(forTimeInterval: 30)
+    app.activate()
+    let after = done(in: app, above: turned)
+    XCTAssertEqual(label("Open since", in: app), opened, "The app was opened anew")
+    print("Read \(start), after turning \(turned), after leaving \(after)")
+  }
+
+  /// Waits until the scan has read more than this many images.
+  private func done(in app: XCUIApplication, above: Int) -> Int {
+    let end = Date().addingTimeInterval(400)
+    while Date() < end {
+      let words = label("reading ", in: app).split(separator: " ")
+      if words.count > 1, let number = Int(words[1]), number > above { return number }
+      Thread.sleep(forTimeInterval: 1)
+    }
+    XCTFail("No more than \(above) were read in:\n\(app.debugDescription)")
+    return above
+  }
+
+  private func label(_ beginning: String, in app: XCUIApplication) -> String {
+    let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", beginning))
+      .firstMatch
+    guard found.exists else { return "" }
+    // Flutter may join the lines of the screen into one label.
+    return found.label.split(separator: "\n").first { $0.hasPrefix(beginning) }.map(String.init)
+      ?? ""
+  }
+
   private func launch(_ part: String) -> XCUIApplication {
     continueAfterFailure = false
     let app = XCUIApplication()
