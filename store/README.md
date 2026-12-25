@@ -45,8 +45,7 @@ The pack describes the finished app. These have to be true before anything is se
 - The age group on Google Play. 18 and over is suggested.
 
 **Fill in**
-- `supportEmail` in `brand/brand.json`, once the address receives mail. Until then the forms say "not filled in yet".
-- `ownerName` in `brand/brand.json`, spelled as in both store accounts. The app's Privacy policy page shows who is responsible as soon as the name and the email are there. The same name goes into the copyright line and the website.
+- `ownerName` in `brand/brand.json`, spelled as in both store accounts. The app's Privacy policy page shows only the support address until then. The same name goes into the copyright line and the website.
 - Address, phone number, bank and tax details in both accounts.
 - A name, phone number and email for Apple's reviewers.
 

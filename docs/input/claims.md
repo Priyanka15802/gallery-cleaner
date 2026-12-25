@@ -22,7 +22,7 @@
 | # | Now |
 |---|---|
 | F1, F2, P6 | True since A14 (#68, texts in #76). Not tried on a real iPhone. |
-| F3 | Not changed: only the owner can give the name to show and a support address that receives mail. The website keeps its marked blanks, the app hides the line, and "Check first" in `store/README.md` holds the release back. |
+| F3 | Half done on 26 December (B32): support@tidymento.app receives mail, as the owner says, and stands in the app (Settings and the policy), in the store forms and on the website. **Still open: the owner's name.** Its gap stays on the privacy and terms pages in both languages, the website keeps `noindex`, and the policy in the app shows the address alone. When the name is known: fill `ownerName` in `brand/brand.json`, run `bash store/make.sh`, and fill the four gaps on the website. |
 | F4 | #76 had already corrected the line. The App Store answers were read again beside the iPhone code: only the sentence in P7 was out of date. The last look, on a real iPhone, stays in "Check first". |
 | F5 | Fixed on the website, in the App Store description and in the Google form. They no longer say that the iPhone reads only English, but that cards with only Hindi words may be missed there. |
 | P1 | Fixed in the policy in the app (three languages) and on the website, and explained in the Google form. |

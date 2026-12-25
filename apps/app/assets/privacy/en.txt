@@ -1,5 +1,5 @@
 Your photos stay on your phone. We never receive them, and we have no server for them to go to.
-Last changed on 25 December 2026.
+Last changed on 26 December 2026.
 # What the app looks at
 With your permission, the app looks at the images in your gallery. It uses:
 - the picture itself, to read the words on it, to notice faces, and to find copies
@@ -39,7 +39,7 @@ iphone: Apple's App Store takes the payment, under its own privacy policy. We ne
 # What the store may show us
 The store shows every app maker totals, such as the number of downloads. If you have chosen in your phone's settings to share diagnostics, it may also show us reports about crashes. These come from the store, not from our app, and do not contain your photos.
 # If you write to us
-We receive your email address and whatever you write, and use them only to answer you. Please do not attach photos of documents. You can ask us to delete your messages.
+We receive your email address and whatever you write, and use them only to answer you. “Write to us” in Settings opens your own mail app. The app's version and your phone's model are already in the text, and you can change or remove them before you send it. Please do not attach photos of documents. You can ask us to delete your messages.
 # Children
 The app collects nothing from anyone, and that includes children.
 # If this page changes

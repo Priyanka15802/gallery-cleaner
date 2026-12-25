@@ -4,7 +4,7 @@ abstract final class Brand {
   static const String name = "Tidymento";
   static const String nameHindi = "टाइडीमेंटो";
   static const String ownerName = "";
-  static const String supportEmail = "";
+  static const String supportEmail = "support@tidymento.app";
   static const String siteUrl = "https://tidymento.app/";
   static const String taglineEn = "Clear the forwards. Keep the memories.";
   static const String taglineHi = "फ़ॉरवर्ड साफ़, यादें पास।";

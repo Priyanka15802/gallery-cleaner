@@ -387,6 +387,8 @@
   "settingsLarge": "Large",
   "settingsLargest": "Largest",
   "settingsAbout": "About",
+  "settingsWrite": "Write to us",
+  "settingsWriteCopied": "No mail app opened. The address is copied.",
   "settingsVersion": "Version",
   "settingsNewForwards": "New forwards",
   "remindersTitle": "Festival reminders",
@@ -436,13 +438,13 @@
   "howBin": "You can bring them back for 30 days. They still take up space until the bin is emptied.",
   "privacyTitle": "Privacy policy",
   "privacyWho": "Who is responsible",
-  "privacyContact": "{name} makes this app in India. For a question or a complaint about privacy, write to {email}.",
+  "privacyContact": "{name} makes this app in India. For a question or a complaint about privacy, write to:",
   "@privacyContact": {
     "placeholders": {
-      "name": {"type": "String"},
-      "email": {"type": "String"}
+      "name": {"type": "String"}
     }
   },
+  "privacyWrite": "For a question or a complaint about privacy, write to:",
   "privacyOnline": "The same policy on our website",
   "eraseTitle": "Erase this app's data",
   "eraseDetail": "Your photos stay as they are.",
