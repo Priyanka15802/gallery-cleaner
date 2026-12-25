@@ -27,6 +27,12 @@ final class SpeedReport {
 
   int memorySamples = 0;
   int mostMemory = 0;
+
+  /// What held the memory when it was looked at last, about when it was most.
+  Map<String, int> memorySplit = const <String, int>{};
+
+  /// The most memory in use up to each thousandth image.
+  final List<int> memoryByThousand = <int>[];
   int frames = 0;
   int lateFrames = 0;
   Duration slowestFrame = Duration.zero;
@@ -41,6 +47,15 @@ final class SpeedReport {
   void sawMemory(int bytes) {
     memorySamples++;
     if (bytes > mostMemory) mostMemory = bytes;
+    final progress = steps.lastOrNull?.progress;
+    final isListing =
+        progress == null ||
+        progress.stage == ScanStage.listing ||
+        progress.stage == ScanStage.copies;
+    final thousands = isListing ? 0 : progress.done ~/ 1000;
+    while (memoryByThousand.length < thousands) {
+      memoryByThousand.add(mostMemory);
+    }
   }
 
   void sawFrame(Duration work, Duration budget) {
@@ -109,6 +124,11 @@ final class SpeedReport {
         memorySamples == 0
             ? 'Most memory: not known'
             : 'Most memory: ${describeSize(mostMemory)} (target 300 MB)',
+        if (memorySplit.isNotEmpty)
+          'Of it: ${memorySplit.entries.map((kind) => '${kind.key} ${describeSize(kind.value)}').join(', ')}',
+        if (memoryByThousand.isNotEmpty)
+          'Most memory up to each 1000 images: '
+              '${memoryByThousand.map(describeSize).join(', ')}',
         if (frames > 0)
           'Screen: $frames frames, $lateFrames late, slowest '
               '${slowestFrame.inMilliseconds} ms',

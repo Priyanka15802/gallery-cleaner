@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'describe.dart';
+import 'memory_split.dart';
 import 'speed_report.dart';
 
 /// Scans the whole gallery afresh and measures it against the targets in
@@ -89,9 +90,16 @@ class _SpeedPageState extends State<SpeedPage> {
     }
 
     final listener = AppLifecycleListener(onHide: () => report.timesLeft++);
+    var splitAt = 0;
     final memory = Timer.periodic(const Duration(seconds: 3), (_) async {
       final bytes = await _memoryInUse();
-      if (bytes != null) report.sawMemory(bytes);
+      if (bytes == null) return;
+      // Adding up each kind takes longer, so only when it has grown clearly.
+      final hasGrown = bytes > splitAt + 10000000;
+      report.sawMemory(bytes);
+      if (!hasGrown) return;
+      splitAt = bytes;
+      report.memorySplit = await _memorySplit();
     });
     if (!widget.startNow) {
       SchedulerBinding.instance.addTimingsCallback(sawFrames);
@@ -210,5 +218,14 @@ Future<int?> _memoryInUse() => Isolate.run(() {
     return kilobytes == null ? null : int.parse(kilobytes) * 1024;
   } on FileSystemException {
     return null;
+  }
+});
+
+/// What holds that memory. Empty where the phone does not say.
+Future<Map<String, int>> _memorySplit() => Isolate.run(() {
+  try {
+    return splitMemory(File('/proc/self/smaps').readAsStringSync());
+  } on FileSystemException {
+    return const <String, int>{};
   }
 });

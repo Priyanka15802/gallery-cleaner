@@ -70,15 +70,38 @@ void main() {
     expect(text, contains('At that pace 3000 would take 5 min 2 s'));
   });
 
+  test('memory along the way counts from the first image that was read', () {
+    final slow = SpeedReport()
+      ..steps.add((
+        at: const Duration(seconds: 1),
+        progress: at(ScanStage.listing, 4000),
+      ))
+      ..sawMemory(100000000)
+      ..steps.add((
+        at: const Duration(seconds: 9),
+        progress: at(ScanStage.reading, 1000),
+      ))
+      ..sawMemory(200000000)
+      ..steps.add((
+        at: const Duration(seconds: 99),
+        progress: at(ScanStage.reading, 2100),
+      ))
+      ..sawMemory(150000000);
+    expect(slow.memoryByThousand, [200000000, 200000000]);
+    expect('$slow', contains('each 1000 images: 200.0 MB, 200.0 MB'));
+  });
+
   test('memory, late frames and leaving the app', () {
     final text =
         '${report(whatsapp: 1000)
           ..sawMemory(200000000)
           ..sawMemory(150000000)
+          ..memorySplit = <String, int>{'native': 120000000, 'Java': 30000000}
           ..sawFrame(const Duration(milliseconds: 9), _budget)
           ..sawFrame(const Duration(milliseconds: 40), _budget)
           ..timesLeft = 1}';
     expect(text, contains('Most memory: 200.0 MB'));
+    expect(text, contains('Of it: native 120.0 MB, Java 30.0 MB'));
     expect(text, contains('2 frames, 1 late, slowest 40 ms'));
     expect(text, contains('NOT VALID'));
   });
