@@ -8,6 +8,8 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 
 ## Must have
 
+- [x] **B21. No image is lost against a choice** (Fri 25). Track C read the code for ways an image could reach the bin, or be deleted, against what the person chose: `docs/input/safety.md`. Ours are finding 2, the app's side of finding 5, and the app's part of finding 1. The rest is Track A's, in `docs/input/for_track_a.md`.
+  *Done when:* a test for each of the three fails before the fix and passes after it.
 - [x] **B16. What the checks found** (Fri 25). Do this first. Claude Duet read the app, the website and the store pack with fresh eyes: `docs/input/store.md`, `docs/input/website.md` and `docs/input/hindi.md`. Check each point yourself. Fix every one that could get the app rejected, then the Hindi lines, then the rest, one pull request for each file. Leave what needs the owner (the name, the address, a lawyer) and list it in your report.
   *Done when:* each point in the three files is fixed, or has one line saying why not.
 
@@ -41,7 +43,7 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - [x] **B13. Marathi and a share card** (Fri 1 to Sat 2). The card opens the share sheet. It is never saved to the gallery by itself. Gujarati, Bengali, Tamil and Telugu only if everything else is finished, and marked for a native speaker to check.
 
 - [x] **B17. A newcomer's eye** (Fri 25 to Sat 26). Look at every picture in `apps/app/test/pictures`, in light and dark, at normal and double text size, as a 55-year-old who opens the app for the first time. Write the ten worst problems in the pull request, worst first, and fix them.
-- [ ] **B18. Videos (Track C)** (after the contract change for videos has merged). A place for videos on `VideoApi`, a part of Pro: its own question for permission when the person opens it, largest first, only an extra copy ticked. The privacy page and the store forms then mention videos.
+- [x] **B18. Videos (Track C)** (after the contract change for videos has merged). A place for videos on `VideoApi`, a part of Pro: its own question for permission when the person opens it, largest first, only an extra copy ticked. The privacy page and the store forms then mention videos.
 - [x] **B19. Four more languages (Track C)** (Sat 26 to Sun 27). Gujarati, Bengali, Tamil and Telugu in the app, with the same tests as Hindi. A native speaker reads each one before it is switched on, so keep them hidden behind one list until then.
 - [x] **B20. Marathi, put right** (Fri 25). Work through `docs/input/marathi.md`, Track C's reading of every Marathi line. The lines it marks for a native speaker stay as they are.
 
@@ -72,3 +74,5 @@ Work from the top. The dates are targets. B1 and B5 can run beside B0. "Must hav
 - 25 Dec: B16 finished. Every point of the three checks is fixed or answered in `docs/input/b16_answers.md`. The app now shows the privacy policy itself: its words are in `apps/app/assets/privacy`, and the website's Privacy page must change together with them. Still open: the owner's name and email, a lawyer, and a Hindi and a Marathi reader.
 - 25 Dec, B19 (Track C): Gujarati, Bengali, Tamil and Telugu are in the app, hidden in `waitingForReader` until a native speaker reads each one, with screen checks and pictures. Tamil and Telugu still need shorter words at double text size. How to read and switch one on: `docs/input/languages_b19.md`.
 - 25 Dec: B20 finished. The Marathi points of `docs/input/marathi.md` that held up are in the app. What was done with each point, and what waits for a native speaker, is at the end of that file.
+- 25 Dec, B18 (Track C): Videos is at the end of the shelves, a part of Pro. It asks for videos only when opened, shows them largest first with their size, ticks only an exact extra copy, and moves them with the usual question, Done and bin. Privacy in the app and on the website, and the store forms, mention videos. Still to try on a real phone with the engine (B8): Android 13's own question for videos, and the iPhone, where the photo answer covers videos. The new Hindi and Marathi lines need a native speaker.
+- 25 Dec: B21. Nothing is ticked that the grid does not show, an image brought back from the bin is not ticked again, and when the phone does not say what it moved, the app says so and can still bring those images back. Still to try on a real phone: "Don't keep activities" on, then Allow in the box that stays open. The new lines (`someFailed`, `videosNotMoved`, `binUnconfirmed`) need a reader in every language but English.

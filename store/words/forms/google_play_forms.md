@@ -47,7 +47,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | --- | --- |
 | Does the app collect or share any of the required types of user data? | **No** |
 
-Google counts data as collected only when it leaves the phone. The app reads images on the phone and has no internet permission, so nothing leaves it. Google Play itself takes the payment, and the app never sees card or UPI details.
+Google counts data as collected only when it leaves the phone. The app reads images and videos on the phone and has no internet permission, so nothing leaves it. Google Play itself takes the payment, and the app never sees card or UPI details.
 
 If a check in Play Console disagrees, look at the libraries for text reading, faces and payments first. They contain code that sends usage figures where an app has internet access. This app has none, and `tool/check_no_internet.sh` proves it for every build.
 
@@ -55,7 +55,9 @@ If a form asks about work in the background: only when the person has turned on 
 
 ## Photo and video permissions
 
-The app asks for `READ_MEDIA_IMAGES`, not for `READ_MEDIA_VIDEO`, because it has no screen for videos yet. Paste this as the reason:
+The app asks for `READ_MEDIA_IMAGES` when the person starts, and for `READ_MEDIA_VIDEO` only when the person opens Videos, a part of Pro. Both are for Android 13 and later. Play Console asks for a reason for each.
+
+For photos, paste this as the reason:
 
 > {photoReason}
 
@@ -63,7 +65,11 @@ If there is room for more, or a reviewer asks why the photo picker is not enough
 
 > {photoReasonLong}
 
-If a form asks for a video, record one minute on a real phone: the photo permission, the scan, one shelf, "Why is this here?", move to the bin, bring back. Use only images you made for this purpose, never your own photos.
+For videos, paste this:
+
+> {videoReason}
+
+If a form asks for a video, record one minute on a real phone: the photo permission, the scan, one shelf, "Why is this here?", move to the bin, bring back, then Videos with its own question. Use only images and videos you made for this purpose, never your own.
 
 ## Content rating
 

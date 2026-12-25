@@ -1,57 +1,136 @@
 import 'phone_notes.dart';
 
-/// The ids this app moved to the bin and that are still there. The engine can
-/// restore ids but cannot list them, so the app has to remember them, also
-/// after a restart.
+/// What this app knows about images and the bin. The engine can restore ids
+/// but cannot list them, so the app has to remember them, also after a restart.
 class BinLog {
   BinLog(this._notes);
 
-  static const String _key = 'moved_to_bin';
-
   final PhoneNotes _notes;
-  final Set<String> _ids = <String>{};
+  final Set<String> _moved = <String>{};
+  final Set<String> _unconfirmed = <String>{};
+  final Set<String> _broughtBack = <String>{};
+
+  /// The videos among [_moved] and [_unconfirmed], so that the bin can call
+  /// them so.
+  final Set<String> _videos = <String>{};
+  late final Map<String, Set<String>> _lists = <String, Set<String>>{
+    'moved_to_bin': _moved,
+    'asked_to_move': _unconfirmed,
+    'brought_back': _broughtBack,
+    'videos_moved_to_bin': _videos,
+  };
   late final Future<void> _ready = _read();
 
-  /// In the order they were moved.
+  /// In the bin for all we know, in the order they were moved.
   Future<List<String>> ids() async {
     await _ready;
-    return List<String>.unmodifiable(_ids);
+    return List<String>.unmodifiable(_moved);
   }
 
-  Future<void> moved(Iterable<String> ids) async {
+  /// The phone was asked to move these and never said what it did. They may be
+  /// in the bin or in the gallery.
+  Future<List<String>> unconfirmed() async {
     await _ready;
-    _ids.addAll(ids);
+    return List<String>.unmodifiable(_unconfirmed);
+  }
+
+  /// The videos among [ids] and [unconfirmed].
+  Future<Set<String>> videoIds() async {
+    await _ready;
+    return Set<String>.unmodifiable(_videos);
+  }
+
+  /// The person wanted these out of the bin again, so the app does not tick
+  /// them any more.
+  Future<Set<String>> broughtBack() async {
+    await _ready;
+    return Set<String>.unmodifiable(_broughtBack);
+  }
+
+  /// Written down before the phone asks. If Android closes the app meanwhile,
+  /// the answer never reaches us, but the images can still go to the bin.
+  Future<void> asking(Iterable<String> ids, {bool videos = false}) async {
+    await _ready;
+    if (videos) _videos.addAll(ids);
+    _unconfirmed.addAll(ids.where((id) => !_moved.contains(id)));
     await _write();
   }
 
-  Future<void> left(Iterable<String> ids) async {
+  /// [notMoved] are the ones that surely stayed in the gallery.
+  Future<void> answered({
+    required Iterable<String> moved,
+    required Iterable<String> notMoved,
+  }) async {
     await _ready;
-    _ids.removeAll(ids.toSet());
+    _moved.addAll(moved);
+    _unconfirmed
+      ..removeAll(moved.toSet())
+      ..removeAll(notMoved.toSet());
+    _dropVideos();
     await _write();
   }
 
-  /// The bin holds nothing of ours any more.
+  /// Back in the gallery, by the person's wish.
+  Future<void> restored(Iterable<String> ids) async {
+    await _ready;
+    _broughtBack.addAll(ids);
+    _forget(ids);
+    await _write();
+  }
+
+  Future<void> deleted(Iterable<String> ids) async {
+    await _ready;
+    _forget(ids);
+    await _write();
+  }
+
+  /// The bin holds nothing of ours. The phone may still be asking about the
+  /// unconfirmed ones, so those stay.
+  Future<void> binIsEmpty() async {
+    await _ready;
+    if (_moved.isEmpty) return;
+    _moved.clear();
+    _dropVideos();
+    await _write();
+  }
+
   Future<void> clear() async {
     await _ready;
-    if (_ids.isEmpty) return;
-    _ids.clear();
+    for (final list in _lists.values) {
+      list.clear();
+    }
     await _write();
   }
 
+  void _forget(Iterable<String> ids) {
+    final gone = ids.toSet();
+    _moved.removeAll(gone);
+    _unconfirmed.removeAll(gone);
+    _dropVideos();
+  }
+
+  void _dropVideos() => _videos.removeWhere(
+    (id) => !_moved.contains(id) && !_unconfirmed.contains(id),
+  );
+
   Future<void> _read() async {
-    try {
-      final saved = await _notes.read(_key);
-      if (saved != null) _ids.addAll(saved.split('\n'));
-    } on Exception {
-      // Without the list the images are still safe in the phone's own bin.
+    for (final MapEntry(:key, value: list) in _lists.entries) {
+      try {
+        final saved = await _notes.read(key);
+        if (saved != null) list.addAll(saved.split('\n'));
+      } on Exception {
+        // Without the list the images are still safe in the phone's own bin.
+      }
     }
   }
 
   Future<void> _write() async {
-    try {
-      await _notes.write(_key, _ids.isEmpty ? null : _ids.join('\n'));
-    } on Exception {
-      // The list still works until the app closes.
+    for (final MapEntry(:key, value: list) in _lists.entries) {
+      try {
+        await _notes.write(key, list.isEmpty ? null : list.join('\n'));
+      } on Exception {
+        // The list still works until the app closes.
+      }
     }
   }
 }

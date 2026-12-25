@@ -71,6 +71,7 @@ final class PhotoReader {
         }
       },
       textAreas: (areas.results ?? []).map { box($0.boundingBox) },
+      hindiLines: hindi(image.picture),
       labels: (labels.results ?? []).filter { $0.confidence >= 0.1 }.map {
         ImageLabel(name: $0.identifier, confidence: Double($0.confidence))
       },
@@ -95,6 +96,24 @@ final class PhotoReader {
       if let processor { request.setComputeDevice(processor, for: .main) }
     }
   #endif
+
+  /// Nil when the models cannot run. Then the rest of the reading still counts.
+  private static func hindi(_ picture: CGImage) -> [ReadLine]? {
+    do {
+      return try HindiReader.shared.read(picture).map { line in
+        ReadLine(
+          text: line.text, confidence: line.confidence,
+          box: FoundBox(
+            left: line.box.minX / Double(picture.width),
+            top: line.box.minY / Double(picture.height),
+            right: line.box.maxX / Double(picture.width),
+            bottom: line.box.maxY / Double(picture.height)))
+      }
+    } catch {
+      NSLog("The Hindi reader failed: \(error)")
+      return nil
+    }
+  }
 
   /// Reduces while decoding, so that a large photo never fills the memory.
   private static func decode(_ source: CGImageSource, side: Int) -> CGImage? {

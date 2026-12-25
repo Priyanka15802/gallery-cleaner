@@ -8,6 +8,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
+import '../widgets/answer_note.dart';
 import '../widgets/page_body.dart';
 
 /// Says why, then asks. Every answer leads somewhere: full access goes on by
@@ -119,7 +120,7 @@ class _PermissionScreenState extends State<PermissionScreen> {
               style: KitType.title,
             ),
           ),
-          if (answer != null) KitArrive(child: _Answer(answer)),
+          if (answer != null) KitArrive(child: AnswerNote(answer)),
           if (!selected) ...<Widget>[
             Text(text.permissionWhy, style: KitType.body),
             if (answer == null) Text(text.permissionNext, style: KitType.label),
@@ -127,34 +128,6 @@ class _PermissionScreenState extends State<PermissionScreen> {
               Text(text.permissionNoInternet, style: muted),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// What the person's answer means, read aloud when it appears.
-class _Answer extends StatelessWidget {
-  const _Answer(this.words);
-
-  final String words;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = KitColors.of(context);
-    return Semantics(
-      liveRegion: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.primarySoft,
-          borderRadius: KitShape.card,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(KitSpace.m),
-          child: Text(
-            words,
-            style: KitType.body.copyWith(color: colors.onPrimarySoft),
-          ),
-        ),
       ),
     );
   }

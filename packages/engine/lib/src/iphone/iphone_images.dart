@@ -1,14 +1,14 @@
 import 'dart:convert';
-import 'dart:math';
 import 'dart:typed_data';
 
 import '../guards/image_look.dart';
 import '../guards/safety_messages.g.dart';
 import '../scan/staged_scan.dart';
 import 'iphone_messages.g.dart';
+import 'iphone_words.dart';
 
-/// Opens images on an iPhone. Apple's Vision reads the words and finds the
-/// faces in one go.
+/// Opens images on an iPhone. Apple's Vision reads English and finds the faces,
+/// and our own reader adds Hindi, in one go.
 final class IphoneImages implements ImageSource {
   IphoneImages(this._photos);
 
@@ -37,38 +37,13 @@ final class IphoneImages implements ImageSource {
   Future<String?> words(String id) async => (await open(id))?.text;
 }
 
-/// Vision answers with 0.3, 0.5 or 1.
-const double _probablyRead = 0.5;
-const double _surelyRead = 0.9;
-
-/// Whether the image may say something that [PhotoReading.lines] does not.
-///
-/// Vision overlooks one Hindi image in four altogether, and gives others Latin
-/// letters that mean nothing. So only an image with writing on it, every line
-/// of it read for sure, counts as read.
-bool _mayHaveUnreadWords(PhotoReading reading) =>
-    reading.textAreas.isEmpty ||
-    reading.lines.any((line) => line.confidence < _surelyRead) ||
-    reading.textAreas.any(
-      (area) => !reading.lines.any((line) => _coversHalf(line.box, area)),
-    );
-
-/// Whether at least half of [area] lies in [line].
-bool _coversHalf(FoundBox line, FoundBox area) {
-  final width = min(line.right, area.right) - max(line.left, area.left);
-  final height = min(line.bottom, area.bottom) - max(line.top, area.top);
-  if (width <= 0 || height <= 0) return false;
-  final whole = (area.right - area.left) * (area.bottom - area.top);
-  return width * height * 2 >= whole;
-}
-
 /// Turns the iPhone's answer into what the scan works with.
 OpenedImage openedImageFrom(PhotoReading reading) {
   final file = reading.file;
-  final read = reading.lines.where((line) => line.confidence >= _probablyRead);
+  final words = IphoneWords.from(reading);
   return OpenedImage(
-    text: read.map((line) => line.text).join('\n'),
-    hasUnreadWords: _mayHaveUnreadWords(reading),
+    text: words.text,
+    hasUnreadWords: words.hasUnread,
     fileWasRead: file != null,
     bytes: file?.bytes,
     contentKey: file == null ? null : base64Encode(file.contentKey),

@@ -193,21 +193,26 @@ class _Opener implements ImageSource {
   }
 
   @override
-  Future<SafetyRow?> look(String id) async {
+  Future<Uint8List?> thumbnail(String id, int size) async => null;
+
+  @override
+  Future<OpenedImage?> open(String id) async {
     final number = int.parse(id);
     phone.opened.add(number);
     await phone.beforeOpening?.call(number);
     final image = phone.images[number];
     if (image == null || image.words == null) return null;
-    return SafetyRow(
-      isFavourite: image.isFavourite,
-      cameraMake: image.camera,
-      cameraModel: null,
-      hasExposure: false,
-      faces: <FaceBox>[],
-      previewWidth: 64,
-      previewHeight: 64,
-      previewRgba: _drawing(image.pattern == 0 ? number : image.pattern),
+    return OpenedImage(
+      row: SafetyRow(
+        isFavourite: image.isFavourite,
+        cameraMake: image.camera,
+        cameraModel: null,
+        hasExposure: false,
+        faces: <FaceBox>[],
+        previewWidth: 64,
+        previewHeight: 64,
+        previewRgba: _drawing(image.pattern == 0 ? number : image.pattern),
+      ),
     );
   }
 

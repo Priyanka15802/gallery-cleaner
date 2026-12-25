@@ -12,22 +12,40 @@ import '../state/swipe_session.dart';
 import '../widgets/large_view.dart';
 import '../widgets/thumbnail.dart';
 import '../words.dart';
+import 'done_screen.dart';
 import 'swipe_screen.dart';
 
+/// One shelf, or the person's videos, in a grid to tick.
 class ReviewScreen extends StatefulWidget {
-  const ReviewScreen({required this.shelf, super.key});
+  const ReviewScreen({required Shelf this.shelf, super.key});
 
-  final Shelf shelf;
+  /// The person's videos, largest first. Only for an engine that is also a
+  /// [VideoApi], once the person has let the app see them.
+  const ReviewScreen.videos({super.key}) : shelf = null;
+
+  /// Null for videos.
+  final Shelf? shelf;
 
   @override
   State<ReviewScreen> createState() => _ReviewScreenState();
 }
 
 class _ReviewScreenState extends State<ReviewScreen> {
-  late final ReviewController _review = ReviewController(
-    AppScope.of(context).engine,
-    widget.shelf,
-  );
+  late final ReviewController _review = switch (widget.shelf) {
+    final Shelf shelf => ReviewController(
+      AppScope.of(context).engine,
+      shelf,
+      binLog: AppScope.of(context).binLog,
+    ),
+    null => ReviewController.videos(
+      AppScope.of(context).engine,
+      AppScope.of(context).engine as VideoApi,
+      binLog: AppScope.of(context).binLog,
+    ),
+  };
+
+  /// Videos are a part of Pro, like the Pro shelves.
+  bool get _needsPro => _review.isVideos || proShelves.contains(widget.shelf);
 
   /// From the first press until everything is decided.
   bool _asking = false;
@@ -62,16 +80,20 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final scope = AppScope.of(context);
     final text = AppText.of(context);
     final navigator = Navigator.of(context);
-    if (proShelves.contains(widget.shelf) &&
-        await scope.store.status().first != ProStatus.pro) {
+    if (_needsPro && await scope.store.status().first != ProStatus.pro) {
       if (mounted) unawaited(navigator.pushNamed(Routes.pro));
       return;
     }
     if (!mounted) return;
     final ids = _review.tickedIds;
+    final videos = _review.isVideos;
+    final notMoved = videos ? text.videosNotMoved : text.someFailed;
     final yes = await showKitSheet<bool>(
       context,
-      title: text.confirmTitle(ids.length, text.number(ids.length)),
+      title: (videos ? text.videosConfirmTitle : text.confirmTitle)(
+        ids.length,
+        text.number(ids.length),
+      ),
       message: text.confirmBody(ids.length),
       child: Text(
         text.confirmSize(text.size(_review.tickedBytes)),
@@ -91,16 +113,25 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
     if (yes != true || !mounted) return;
     setState(() => _moving = true);
+    await scope.binLog.asking(ids, videos: videos);
     final BinResult result;
     try {
       result = await scope.engine.moveToBin(ids);
     } on Exception {
       KitTouch.failed();
-      _say(text.someFailed(ids.length, text.number(ids.length)));
+      _say(notMoved(ids.length, text.number(ids.length)));
       return;
     }
     // First of all, so that they can be brought back whatever happens next.
-    await scope.binLog.moved(result.changedIds);
+    // Without a no from the person, a failed one may still move: the phone's
+    // question can stay open after we stopped hearing from it.
+    final open = result.failedIds.toSet();
+    await scope.binLog.answered(
+      moved: result.changedIds,
+      notMoved: result.cancelledByPerson
+          ? ids.where((id) => !open.contains(id))
+          : const <String>[],
+    );
     if (!mounted) return;
     if (result.changedIds.isEmpty) {
       final failed = result.failedIds.length;
@@ -108,12 +139,17 @@ class _ReviewScreenState extends State<ReviewScreen> {
         _say(text.moveCancelled);
       } else {
         KitTouch.failed();
-        _say(text.someFailed(failed, text.number(failed)));
+        _say(notMoved(failed, text.number(failed)));
       }
       return;
     }
     KitTouch.done();
-    unawaited(navigator.pushReplacementNamed(Routes.done, arguments: result));
+    unawaited(
+      navigator.pushReplacementNamed(
+        Routes.done,
+        arguments: videos ? MovedVideos(result) : result,
+      ),
+    );
   }
 
   void _say(String message) {
@@ -156,7 +192,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             ? null
             : FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(text.shelf(widget.shelf)),
+                child: Text(_review.title(text)),
               ),
       ),
       body: SafeArea(
@@ -203,6 +239,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 }
 
+extension on ReviewController {
+  String title(AppText text) => switch (shelf) {
+    final Shelf shelf => text.shelf(shelf),
+    null => text.videosTitle,
+  };
+}
+
 /// What this shelf is about and how to use it, or why it is empty.
 class _Top extends StatelessWidget {
   const _Top(this.review);
@@ -212,7 +255,9 @@ class _Top extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final note = text.shelfNote(review.shelf);
+    final shelf = review.shelf;
+    final videos = review.isVideos;
+    final note = shelf == null ? text.videosNote : text.shelfNote(shelf);
     final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -228,33 +273,43 @@ class _Top extends StatelessWidget {
           if (KitType.isLarge(context))
             Semantics(
               header: true,
-              child: Text(text.shelf(review.shelf), style: KitType.heading),
+              child: Text(review.title(text), style: KitType.heading),
             ),
-          if (note != null) Text(note, style: KitType.label),
-          if (proShelves.contains(review.shelf) && !review.isEmpty)
+          if (note != null && !(videos && review.isEmpty))
+            Text(note, style: KitType.label),
+          if ((videos || proShelves.contains(shelf)) && !review.isEmpty)
             const _ProNote(),
           if (review.hasFailed && review.isEmpty)
             CalmNote(
               icon: Icons.refresh_rounded,
-              title: text.scanFailed,
+              title: videos ? text.videosFailed : text.scanFailed,
               message: text.calmNothingChanged,
               action: KitButton(label: text.tryAgain, onPressed: review.load),
             )
           else if (review.hasFailed) ...<Widget>[
             Semantics(
               liveRegion: true,
-              child: Text(text.scanFailed, style: KitType.body),
+              child: Text(
+                videos ? text.videosFailed : text.scanFailed,
+                style: KitType.body,
+              ),
             ),
             KitButton(label: text.tryAgain, onPressed: review.load),
           ] else if (!review.isEmpty)
             Text(
-              review.canPick ? text.reviewHint : text.reviewHintProtected,
+              videos
+                  ? text.videosHint
+                  : review.canPick
+                  ? text.reviewHint
+                  : text.reviewHintProtected,
               style: muted,
             )
           else if (!review.isLoading)
             CalmNote(
-              icon: Icons.photo_library_outlined,
-              title: text.reviewEmpty,
+              icon: videos
+                  ? Icons.video_library_outlined
+                  : Icons.photo_library_outlined,
+              title: videos ? text.videosNone : text.reviewEmpty,
               action: KitButton(
                 label: text.backToShelves,
                 kind: KitButtonKind.secondary,
@@ -419,12 +474,27 @@ class _ReviewTile extends StatelessWidget {
     final text = AppText.of(context);
     final id = finding.item.id;
     final stays = finding.guards.isNotEmpty || finding.isBestCopy;
+    final video = finding.item.isVideo;
     final label = <String>[
       text.spoken(finding.item),
+      // Videos are shown largest first, so their size matters.
+      if (video) text.size(finding.item.bytes),
       if (finding.isBestCopy) text.whyBestCopy,
       for (final guard in finding.guards) text.guard(guard),
     ].join('. ');
-    final picture = Thumbnail(id);
+    final picture = video
+        ? Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              Thumbnail(id),
+              PositionedDirectional(
+                top: KitSpace.xs,
+                start: KitSpace.xs,
+                child: _Size(finding.item.bytes),
+              ),
+            ],
+          )
+        : Thumbnail(id);
     return ListenableBuilder(
       listenable: review.ticks,
       builder: (context, _) => ImageTile(
@@ -436,13 +506,45 @@ class _ReviewTile extends StatelessWidget {
             : finding.item.isVideo
             ? Icons.play_arrow_rounded
             : null,
-        onTap: review.canPick ? () => review.toggle(id) : null,
+        onTap: review.canTick(finding) ? () => review.toggle(id) : null,
         // Where nothing can be ticked, a tap does the same.
         onHold: () => onEnlarge(finding),
         holdLabel: text.reviewEnlarge,
       ),
     );
   }
+}
+
+/// A video's size on its picture, on its own dark ground so that it can be
+/// read on any picture.
+class _Size extends StatelessWidget {
+  const _Size(this.bytes);
+
+  final int bytes;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xD9000000),
+        borderRadius: KitShape.picture,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: KitSpace.xs,
+          vertical: 2,
+        ),
+        child: Text(
+          AppText.of(context).size(bytes),
+          style: KitType.small.copyWith(color: const Color(0xFFFFFFFF)),
+          // A small picture has room for a short line only.
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: 1.5),
+          maxLines: 1,
+        ),
+      ),
+    ),
+  );
 }
 
 /// How many are ticked, how large they are, and the one button.
@@ -483,7 +585,9 @@ class _MoveBar extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        text.reviewPicked(count, text.number(count)),
+                        (review.isVideos
+                            ? text.videosPicked
+                            : text.reviewPicked)(count, text.number(count)),
                         style: KitType.label,
                       ),
                       if (count > 0)

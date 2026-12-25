@@ -47,7 +47,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | --- | --- |
 | Does the app collect or share any of the required types of user data? | **No** |
 
-Google counts data as collected only when it leaves the phone. The app reads images on the phone and has no internet permission, so nothing leaves it. Google Play itself takes the payment, and the app never sees card or UPI details.
+Google counts data as collected only when it leaves the phone. The app reads images and videos on the phone and has no internet permission, so nothing leaves it. Google Play itself takes the payment, and the app never sees card or UPI details.
 
 If a check in Play Console disagrees, look at the libraries for text reading, faces and payments first. They contain code that sends usage figures where an app has internet access. This app has none, and `tool/check_no_internet.sh` proves it for every build.
 
@@ -55,7 +55,9 @@ If a form asks about work in the background: only when the person has turned on 
 
 ## Photo and video permissions
 
-The app asks for `READ_MEDIA_IMAGES`, not for `READ_MEDIA_VIDEO`, because it has no screen for videos yet. Paste this as the reason:
+The app asks for `READ_MEDIA_IMAGES` when the person starts, and for `READ_MEDIA_VIDEO` only when the person opens Videos, a part of Pro. Both are for Android 13 and later. Play Console asks for a reason for each.
+
+For photos, paste this as the reason:
 
 > The app's core purpose is to manage and maintain the person's whole photo library. It finds forwarded images and copies among all images on the phone, and the person moves the ones they choose to the system bin or brings them back. Finding copies means comparing every image with the others, so they cannot be picked in advance with the photo picker: finding them is the work the app does. Images are read only on the phone.
 
@@ -63,7 +65,11 @@ If there is room for more, or a reviewer asks why the photo picker is not enough
 
 > The app manages and maintains the person's whole photo library, like a gallery app. Forwarded images are spread among all other images, and a copy can only be found by comparing images with each other. With a photo picker the person would have to find and pick every forward first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.
 
-If a form asks for a video, record one minute on a real phone: the photo permission, the scan, one shelf, "Why is this here?", move to the bin, bring back. Use only images you made for this purpose, never your own photos.
+For videos, paste this:
+
+> Videos are part of the same core purpose: the app shows the person's videos largest first and finds exact copies among all videos on the phone, so that the person can move the ones they choose to the system bin. Finding copies means comparing every video with the others, so they cannot be picked in advance with the photo picker. The app asks for this permission only when the person opens Videos, and reads videos only on the phone.
+
+If a form asks for a video, record one minute on a real phone: the photo permission, the scan, one shelf, "Why is this here?", move to the bin, bring back, then Videos with its own question. Use only images and videos you made for this purpose, never your own.
 
 ## Content rating
 
