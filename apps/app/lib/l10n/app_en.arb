@@ -46,6 +46,17 @@
       }
     }
   },
+  "firstLook": "{number} to look at so far",
+  "@firstLook": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "firstSee": "See them",
   "scanCharging": "If you close the app, the search can go on by itself while your phone charges.",
   "scanOpenShelf": "Tap a shelf to see its images.",

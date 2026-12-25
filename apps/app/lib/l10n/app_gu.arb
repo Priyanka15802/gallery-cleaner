@@ -22,6 +22,7 @@
   "firstInAll": "કુલ {number} તસવીરો.",
   "firstFromChats": "કુલ {number} તસવીરો, એમાંથી {chats} ચેટમાંથી.",
   "firstReady": "આપની પહેલી {number} તસવીરો તૈયાર છે",
+  "firstLook": "{count, plural, =1{જોવા માટે અત્યાર સુધી 1 તસવીર} other{જોવા માટે અત્યાર સુધી {number} તસવીરો}}",
   "firstSee": "તસવીરો જુઓ",
   "scanCharging": "એપ બંધ કરો તો પણ, ફોન ચાર્જ થતો હોય ત્યારે શોધ આપમેળે આગળ ચાલી શકે છે.",
   "scanOpenShelf": "તસવીરો જોવા માટે કોઈ ખાનાને અડકો.",

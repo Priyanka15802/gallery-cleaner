@@ -96,3 +96,26 @@ Checked against the app after B16 and B17.
 - **Changed differently:** 2 (B16 had already changed its first half), 21 (same words as in 11), 29 ("हे बनवलेले कार्ड वाटते, फोटो नाही", as short as the English), 30 ("गॅलरीत येण्याआधी थांबवा", because "येण्याआधीच" is wider than a small phone at double text size), 55 (only "महिन्यातून", because "आवाज न करता" is not checked on iPhone).
 - **Already changed by B16 or B17:** 1, 5, 6, 7, 9, 13 to 17, 35 and 37, some in other words.
 - **Waiting for a native speaker:** 8, 10, 12, 26, 38, 46, 47, 48, the last part of 49 (Mother's, Father's and Friendship Day), 50 and 60, and in the last list "इमेज" or "चित्र", "शेल्फ" or "कप्पा", "पाहा" or "बघा". For 46 to 48: the names in the app are from Apple's Marathi iPhone guide.
+
+## C22, 26 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Marathi, and every change below should be read by one before it ships.
+
+I read the lines that came with B22b, B29 and B29b, the two "did not confirm" lines, `binUnconfirmed`, and the new sentence in `apps/app/assets/privacy/mr.txt`, the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the heading of the first-win card at 1.7×, as the code clamps it), in the room each line really has: 248 points inside the first-win card, 200 on its button, 280 elsewhere. No Marathi word is wider than its space. `scanOrder` is no longer on main: B29 took it out, so there is nothing to read. Placeholders are unchanged.
+
+The worst problem is the count under the heading. The heading says "तुमच्या फोटोंमध्ये फॉरवर्ड शोधत आहोत", so "एकूण 12,000 इमेज" right under it sounds like 12,000 forwards were found. The number is everything in the gallery. Second, "थांबण्याची गरज नाही" can be heard as "no need to stop", with the "थांबवा" button just below. In the privacy sentence, "शोध पुढे चालत नाही" can be heard as "the search doesn't work".
+
+1. **`scanCharging`**: fine.
+2. **`scanStill`**: "शोध सुरू आहे, चॅटमधून आलेल्या इमेज आधी. तुम्हाला थांबण्याची गरज नाही." → "शोध सुरू आहे, आधी चॅटमधून आलेल्या इमेजमध्ये. तुम्हाला वाट पाहायची गरज नाही." Why: थांबणे is also "stop", and the Stop button "थांबवा" stands just below; "वाट पाहणे" can only mean wait, and the first half now says where the search is.
+3. **`firstWaiting`**: fine.
+4. **`firstReady`**: "तुमच्या पहिल्या {number} इमेज तयार आहेत" → "पहिल्या {number} इमेज सापडल्या". Why: "तुमच्या पहिल्या इमेज" sounds like his earliest pictures, and "तयार" sounds like something was made; "सापडल्या" says the app found them. One line shorter at double size. **Native speaker to decide:** "सापडल्या" or "पाहण्यासाठी तयार आहेत".
+5. **`firstSee`**: fine.
+6. **`firstInAll`**: "एकूण {number} इमेज." → "फोनमध्ये एकूण {number} इमेज आहेत." Why: under a heading about finding forwards, the bare count sounds like forwards found; "फोनमध्ये" makes it the whole gallery. One line longer, but the card's height is set by `firstFromChats`, so nothing moves.
+7. **`firstFromChats`**: "एकूण {number} इमेज, त्यांपैकी {chats} चॅटमधून." → "फोनमध्ये एकूण {number} इमेज, त्यांपैकी {chats} चॅटमधून आलेल्या." Why: the same as 6, and "चॅटमधून" alone needs "आलेल्या" to be heard as "came from chats". One line longer (4 at double size), which can make the first-win card one line taller. **Native speaker to decide:** when a person let the app see only some photos, "फोनमध्ये" says too much; "ॲपला एकूण {number} इमेज पाहायच्या आहेत" is exact in both cases but one more line again (5).
+8. **`doneGoesOn`**: fine. Read together with `scanCharging`, as the Done screen shows them, it is fine too.
+9. **`someFailed`**: fine.
+10. **`videosNotMoved`**: fine.
+11. **`binUnconfirmed`**: fine.
+12. **Privacy, the new sentence** (`assets/privacy/mr.txt`, line 9): "… ते फक्त इमेज पाहते आणि त्यांची विभागणी करते, … “थांबवा” दाबल्यानंतर शोध पुढे चालत नाही." → "तुम्ही शोध सुरू करून तो पूर्ण होण्याआधी ॲप बंद केले, तर फोन चार्ज होत असताना ॲप तो शोध आपोआप पूर्ण करू शकते. ते फक्त इमेज पाहते आणि त्यांची वर्गवारी करते, आणि हे तुमच्या फोनमध्येच होते. ते आपोआप कधीही काही बिनमध्ये टाकत नाही किंवा पुसत नाही. “थांबवा” दाबल्यानंतर शोध पुढे चालू राहत नाही." Why: "चालत नाही" is everyday Marathi for "doesn't work", so the last sentence can be heard as "after Stop the search doesn't work"; "चालू राहत नाही" says it doesn't go on, like `scanCharging`. "विभागणी" sounds like dividing up property. **Native speaker to decide:** "वर्गवारी करते" or "शेल्फमध्ये लावते" for "sorts".
+
+Count: 5 of 12 changed (`scanStill`, `firstReady`, `firstInAll`, `firstFromChats`, the privacy sentence).
