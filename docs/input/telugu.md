@@ -153,3 +153,5 @@ The worst problem is the count under the heading. The heading says "మీ ఫ�
 11. **`binUnconfirmed`**: fine. The spelling ఖచ్చితంగా is already open in "Native speaker to decide", item 14.
 
 Count: 4 of 11 changed (`firstReady`, `firstSee`, `firstInAll`, `firstFromChats`).
+
+**Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.

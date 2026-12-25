@@ -252,6 +252,9 @@ Future<void> visitScreens(
   await tester.longPress(find.byType(ImageTile).first);
   await tester.pumpAndSettle();
   await onScreen('large_view');
+  await tapOn(button(text.reviewKeep));
+  await onScreen('large_view_kept');
+  await tapOn(button(text.swipeUndo));
   await back();
   await tapOn(button(text.reviewMove));
   await onScreen('confirm');

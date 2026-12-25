@@ -384,14 +384,86 @@ void main() {
     await tester.longPress(find.byType(ImageTile).first);
     await tester.pumpAndSettle();
     expect(find.text(text.whyHere), findsOneWidget);
-    expect(find.text(text.reasonReceivedOnChat), findsOneWidget);
-    expect(find.text(text.reasonGreetingText), findsOneWidget);
+    for (final reason in <String>[
+      text.reasonReceivedOnChat,
+      text.reasonGreetingText,
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(reason),
+        50,
+        scrollable: find.byType(Scrollable).last,
+      );
+    }
     await press(tester, text.reviewUntickOne);
     expect(find.text(text.reviewTickOne), findsOneWidget);
     await tester.tap(find.byType(CloseButton));
     await tester.pumpAndSettle();
     final after = tester.widget<ImageTile>(find.byType(ImageTile).first);
     expect(after.ticked, isFalse);
+  });
+
+  testWidgets('"Always keep" holds when a ticked shelf opens again', (
+    tester,
+  ) async {
+    final phone = Phone();
+    await start(tester, phone);
+    await openShelf(tester, Shelf.goodMorning);
+    final items = await phone.findings(Shelf.goodMorning, limit: 500);
+    final id = items.first.item.id;
+    ImageTile tile() => tester.widget<ImageTile>(find.byType(ImageTile).first);
+    Future<bool> isKept() async {
+      final now = await phone.findings(Shelf.goodMorning, limit: 500);
+      return now
+          .firstWhere((f) => f.item.id == id)
+          .guards
+          .contains(Guard.keptByUser);
+    }
+
+    Future<void> enlarge() async {
+      await tester.longPress(find.byType(ImageTile).first);
+      await tester.pumpAndSettle();
+    }
+
+    // Taken back in time.
+    await enlarge();
+    final button = find.widgetWithText(KitButton, text.reviewKeep);
+    final place = tester.getCenter(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text(text.guardKeptByUser), findsOneWidget);
+    // A quick second tap in the same place changes nothing.
+    await tester.tapAt(place);
+    await tester.pumpAndSettle();
+    expect(find.text(text.guardKeptByUser), findsOneWidget);
+    await press(tester, text.swipeUndo);
+    expect(find.text(text.guardKeptByUser), findsNothing);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(await isKept(), isFalse);
+    expect(tile().ticked, isTrue);
+
+    // For good.
+    await enlarge();
+    await press(tester, text.reviewKeep);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(await isKept(), isTrue);
+    expect(tile().ticked, isFalse);
+    expect(find.text(picked(items.length - 1)), findsOneWidget);
+    await enlarge();
+    expect(find.text(text.reviewKeep), findsNothing);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await openShelf(tester, Shelf.goodMorning);
+    expect(tile().ticked, isFalse);
+    expect(find.text(picked(items.length - 1)), findsOneWidget);
+    // Nor does "Tick our picks" take it.
+    await press(tester, text.reviewUntickAll);
+    await press(tester, text.reviewTickPicks);
+    expect(tile().ticked, isFalse);
   });
 
   test('"Why is this here?" always has an answer', () async {

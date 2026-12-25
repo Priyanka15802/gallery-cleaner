@@ -212,7 +212,11 @@ void main() {
     final ticked = shownVideos(tester).firstWhere((v) => v.$2).$1;
     await tester.longPress(find.byKey(ValueKey<String>(ticked)));
     await tester.pumpAndSettle();
-    expect(find.text(text.reasonSameVideoAgain), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(text.reasonSameVideoAgain),
+      50,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text(text.reasonSameImageAgain), findsNothing);
     expect(button(text.videosUntickOne), findsOneWidget);
     expect(

@@ -159,14 +159,18 @@ class _ReviewScreenState extends State<ReviewScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _enlarge(Finding finding) => unawaited(
-    Navigator.of(context).push(
+  /// What the person decides to keep there is kept once they leave it, so that
+  /// a slip can be undone.
+  Future<void> _enlarge(Finding finding) async {
+    final keep = ValueNotifier<bool>(false);
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => LargeView(finding, review: _review),
+        builder: (_) => LargeView(finding, review: _review, keep: keep),
       ),
-    ),
-  );
+    );
+    if (keep.value) await _review.keep(<String>[finding.item.id]);
+  }
 
   /// One image at a time. Choices for the bin come back as ticks.
   Future<void> _swipe() async {

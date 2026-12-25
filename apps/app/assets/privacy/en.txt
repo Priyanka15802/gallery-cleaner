@@ -14,13 +14,13 @@ android: Android 13 and later ask about videos apart from photos, and you can sa
 iphone: On iPhone, your answer for photos also covers videos.
 All of this happens on your phone. No video, and nothing about one, leaves it.
 # What stays on your phone
-All of this work happens on your phone. The app keeps its own notes there: what it found and why, the words it read on your images, which images you asked it to keep and a very small copy of how they look, which ones you moved to the bin or brought back, and your settings. When it sees that an image is a bill, a document, a ticket or a medical paper, it uses the words once, to decide that, and does not keep them. If it does not recognise such a paper, the words stay in its notes like those of any other image. “Erase this app's data” in Settings removes these notes and does not touch your photos.
+All of this work happens on your phone. The app keeps its own notes there: what it found and why, the words it read on your images, a very small copy of how each image looks (to find copies), which images you asked it to keep, which ones you moved to the bin or brought back, and your settings. When it sees that an image is a bill, a document, a ticket or a medical paper, it uses the words once, to decide that, and does not keep them. If it does not recognise such a paper, the words stay in its notes like those of any other image. “Erase this app's data” in Settings removes these notes and does not touch your photos.
 android: The app's notes are left out of your phone's backups.
 iphone: If you back up to iCloud or a computer, that backup may include the app's notes. Your iPhone makes that backup, and we cannot see it.
 # If you turn on festival reminders
 Reminders are a part of Pro. They are off until you turn them on in Settings, and you can turn them off there at any time.
 android: The app then counts, once a day while your phone is charging, how many new images have come in on chat apps. It does not open them for this. After a festival it may show you a quiet notice with that number. All of this stays on your phone.
-iphone: The app does not count anything while it is closed. It plans its notices from a calendar of festivals. All of this stays on your phone.
+iphone: The app counts no new images for reminders. It plans its notices from a calendar of festivals. All of this stays on your phone.
 # If you share a card
 After a move, the app can make a card with the number of images. It has none of your photos on it. It goes only where you send it from your phone's share menu.
 # What the app does not do

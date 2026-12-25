@@ -133,3 +133,5 @@ The worst problem is the count under the heading. The heading says "આપના
 11. **`binUnconfirmed`**: fine.
 
 Count: 3 of 11 changed (`firstReady`, `firstInAll`, `firstFromChats`).
+
+**Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.
