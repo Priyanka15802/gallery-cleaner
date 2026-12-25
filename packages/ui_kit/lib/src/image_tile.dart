@@ -31,7 +31,9 @@ class ImageTile extends StatelessWidget {
   /// Changes the tick. Null for images that are kept safe.
   final VoidCallback? onTap;
 
-  /// Opens the large view. Without [onTap], a tap does the same.
+  /// Opens the large view. Without [onTap], a tap does the same. With it, a
+  /// small magnifier shows that there is more to see, because few people
+  /// would think of holding.
   final VoidCallback? onHold;
 
   /// What [onHold] does, in the person's language. Screen readers list it as
@@ -95,8 +97,9 @@ class ImageTile extends StatelessWidget {
                   right: KitSpace.s,
                   child: _Disc(
                     time: time,
-                    fill: ticked ? c.primary : c.surface,
-                    edge: ticked ? c.onPrimary : c.outline,
+                    // White in dark mode too: a dark disc looks filled in.
+                    fill: ticked ? c.primary : KitColors.light.surface,
+                    edge: ticked ? c.onPrimary : KitColors.light.outline,
                     // The mark grows in and is gone at once, so a tile never
                     // looks ticked after it was unticked.
                     child: ticked
@@ -115,6 +118,25 @@ class ImageTile extends StatelessWidget {
                         : null,
                   ),
                 ),
+              if (onTap != null && this.onHold != null)
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: this.onHold,
+                    child: const SizedBox.square(
+                      dimension: KitSpace.touch,
+                      child: Align(
+                        alignment: Alignment.bottomRight,
+                        child: Padding(
+                          padding: EdgeInsets.all(KitSpace.s),
+                          child: _Magnifier(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               if (badge != null)
                 Positioned(
                   left: KitSpace.s,
@@ -131,6 +153,23 @@ class ImageTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Looks different from the tick's disc, so that nobody takes it for one.
+class _Magnifier extends StatelessWidget {
+  const _Magnifier();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      color: Color(0xA6000000),
+      borderRadius: KitShape.picture,
+    ),
+    child: SizedBox.square(
+      dimension: 26,
+      child: Icon(Icons.zoom_in_rounded, size: 20, color: Color(0xFFFFFFFF)),
+    ),
+  );
 }
 
 class _Disc extends StatelessWidget {

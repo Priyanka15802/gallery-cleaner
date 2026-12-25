@@ -231,6 +231,8 @@ class _Top extends StatelessWidget {
               child: Text(text.shelf(review.shelf), style: KitType.heading),
             ),
           if (note != null) Text(note, style: KitType.label),
+          if (proShelves.contains(review.shelf) && !review.isEmpty)
+            const _ProNote(),
           if (review.hasFailed && review.isEmpty)
             CalmNote(
               icon: Icons.refresh_rounded,
@@ -263,6 +265,26 @@ class _Top extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Said before anyone goes through a whole shelf, not after "Move to bin".
+class _ProNote extends StatefulWidget {
+  const _ProNote();
+
+  @override
+  State<_ProNote> createState() => _ProNoteState();
+}
+
+class _ProNoteState extends State<_ProNote> {
+  late final Stream<ProStatus> _status = AppScope.of(context).store.status();
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<ProStatus>(
+    stream: _status,
+    builder: (context, status) => status.hasData && status.data != ProStatus.pro
+        ? Text(AppText.of(context).reviewProNote, style: KitType.body)
+        : const SizedBox.shrink(),
+  );
 }
 
 /// The way into [SwipeScreen], while something is undecided.
@@ -330,7 +352,7 @@ class _GroupHead extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(
             KitSpace.screen,
             KitSpace.s,
-            KitSpace.xs,
+            KitSpace.m,
             KitSpace.s,
           ),
           child: OverflowBar(
@@ -475,7 +497,7 @@ class _MoveBar extends StatelessWidget {
                   ),
                   KitButton(
                     label: text.reviewMove,
-                    wide: false,
+                    wide: KitType.isLarge(context),
                     busy: moving,
                     onPressed: review.isLoading || count == 0 ? null : onMove,
                   ),
