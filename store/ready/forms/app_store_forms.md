@@ -1,6 +1,6 @@
 # App Store: answers for the forms
 
-Written on 25 December 2026 from what the app is meant to do on iPhone and from Apple's help pages. The iPhone engine (A10) is not built yet, so read every answer again when it is.
+Written on 25 December 2026 from what the app is meant to do on iPhone and from Apple's help pages. The iPhone engine is built, with videos, but has run in simulators only, so read every answer again beside the app on a real iPhone.
 
 **Before you send anything:** the lines under "Check first" in `store/README.md` must all be true.
 
