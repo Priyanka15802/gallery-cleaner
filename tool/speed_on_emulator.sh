@@ -72,7 +72,7 @@ for _ in $(seq 120); do
 done
 [ "$listed" -ge "$expected" ] || fail "The phone lists only $listed of $expected images."
 
-rm -f "$out/numbers.txt"
+rm -f "$out/numbers.txt" "$out"/ticks*.txt
 measure() {
   adb install -r -d "$2"
   adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES
@@ -94,6 +94,7 @@ measure() {
     fi
     sleep 5
   done
+  [ ! -f "$out/ticks.txt" ] || mv "$out/ticks.txt" "$out/ticks-before.txt"
   # Which shelf each image is on, and whether it is ticked.
   adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT folder || name || '|' || coalesce(shelf, '')
       || '|' || ticked FROM images\"" | tr -d '\r' >"$out/ticks.txt"
@@ -101,7 +102,7 @@ measure() {
     echo "$1"
     echo "EMULATOR, not a phone. $(nproc) processors of $(lscpu | sed -n 's/^Model name: *//p')"
     sed -n 's/.*SPEED_RUN //p' "$log"
-    python3 tool/score_speed.py "$out/ticks.txt"
+    python3 tool/score_speed.py "$out/ticks.txt" "$out/ticks-before.txt"
     # What the second look for people did.
     adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT 'Ticked: ' || sum(ticked)
       || ', looked at twice: ' || sum(safety LIKE '%\\\"twice\\\":true%')

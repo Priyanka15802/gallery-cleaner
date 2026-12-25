@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Which drawn images did a search on an emulator tick, and which wrongly?
 
-Usage: score_speed.py <ticks.txt>
+Usage: score_speed.py <ticks.txt> [ticks of the earlier version]
 Each line is folder and name, shelf, and 1 when ticked, as the app's database
 has them. Further copies of the gallery are counted like the first one.
 """
@@ -40,6 +40,17 @@ def main():
     print(f"{ticked} ticked, {len(wrong)} of them not allowed. {safe} of {guarded} guarded ones on Kept safe")
     for one in wrong:
         print(f"  not allowed: {one}")
+    if len(sys.argv) > 2 and pathlib.Path(sys.argv[2]).exists():
+        before, now = ticks(sys.argv[2]), ticks(sys.argv[1])
+        for path in sorted(before.keys() & now.keys()):
+            if before[path][1] != now[path][1]:
+                print(f"  {'newly ticked' if now[path][1] == '1' else 'no longer ticked'}: "
+                      f"{path} ({before[path][0]}, now {now[path][0]})")
+
+
+def ticks(file):
+    lines = pathlib.Path(file).read_text("utf-8").splitlines()
+    return {path: (shelf, tick) for path, shelf, tick in (line.rsplit("|", 2) for line in lines)}
 
 
 if __name__ == "__main__":
