@@ -36,7 +36,9 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 
 `SafetyReader().read(uri)` asks the phone for favourites, faces, camera details and a small preview. Turn a good answer into facts for the rules with `SafetyFacts.fromPhone(row, keptByPerson: ...)`. Null means the image is gone or could not be looked at. The same preview can go into `ImageFingerprint.fromRgba`, so that an image is opened once. The iPhone answers through `IphoneApi.read` instead.
 
-`DecisionRules` decides what these facts mean. A face is a guard unless everything says it is on a card: the words are a greeting, a festival, a quote or faith, there are at most two faces, each is small, the image is smooth, and no camera details are in the file.
+`DecisionRules` decides what these facts mean. Nothing with a face on it is ever ticked. A face is a guard unless everything says it could be on a card: the words are a greeting, a festival, a quote or faith, there are at most two faces, each is small, the image is smooth, and no camera details are in the file. Then the person decides, on Take a look.
+
+The look for faces in `read` is quick and misses some. So `ImageSource.lookCloser` looks again, slowly and on a larger picture, before an image gets its tick. On an iPhone it also finds people whose face cannot be seen. The rules tick nothing without it (`SafetyFacts.lookedTwice`). `tool/people_photos.py` tries both on real photos with greetings on them.
 
 `test/guards/gallery_test.dart` needs the drawn test gallery (`python3 testdata/make_gallery.py`) and is skipped without it. GitHub always draws it.
 
@@ -45,6 +47,7 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 `StagedScan` runs three stages. It lists the gallery, finds equal files, then opens every image that no earlier run has finished, the likeliest forwards first (`ReadingOrder`): chat images from a morning or a festival day, then other chat images, then the rest. Copies that were resized or compressed again are found at the end, because that needs a look at every image.
 
 - `ScanStore` saves the first image at once and then up to eight at a time, together with their findings, so the app can be closed at any moment. The database is `scan.db`, in a folder that the phone leaves out of its backups.
+- Only images that are about to be ticked get the second look for people, most of them right after their words were read. Changed copies, and images from before an update, are marked `second_look` in the database and come at the end or at the start of the next search.
 - `imagesBySource()` counts what the search has listed so far, without listing the gallery again.
 - Raise `ScanStore.version` when the tables, the rules or a reader change enough that every image should be looked at again. What the person kept stays.
 - Findings come from what is saved. A new favourite or a Keep changes them without opening the image again.
