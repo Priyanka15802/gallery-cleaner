@@ -106,7 +106,7 @@ Sources: [Create and set up your app](https://support.google.com/googleplay/andr
 42. Full description: paste `store/ready/google_play/english/full_description.txt`.
 43. App icon: upload `store/ready/google_play/icon_512.png`.
 44. Feature graphic: upload `store/ready/google_play/english/feature_graphic.png`. Alt text: the line under `feature_graphic.png` in `store/ready/google_play/english/picture_descriptions.txt`.
-45. Phone screenshots: upload `1_shelves.png`, `2_review.png`, `3_why.png`, `4_confirm.png`, `5_safe.png` and `6_private.png` from `store/ready/google_play/english/`, in that order.
+45. Phone screenshots: upload `1_shelves.png`, `2_why.png`, `3_safe.png`, `4_review.png`, `5_confirm.png` and `6_private.png` from `store/ready/google_play/english/`, in that order.
 46. For each screenshot, paste its alt text: the line under its file name in `store/ready/google_play/english/picture_descriptions.txt`.
 47. Click **Save**.
 48. Add Hindi (hi-IN) as a store listing language. Google's page says "You can also add localized graphic assets for your store listing pages" but does not name the button; look on the store listing page for the option to manage translations and add your own.

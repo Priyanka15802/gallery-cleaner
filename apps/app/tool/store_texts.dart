@@ -12,13 +12,14 @@ const Map<String, String> storeLanguages = <String, String>{
   'hi': 'hindi',
 };
 
-/// The screenshots, in the order in which a store shows them.
+/// The screenshots, in the order in which a store shows them. What other
+/// cleaners do not show comes first: the reasons, and what is set aside.
 const List<String> storeScreens = <String>[
   'shelves',
-  'review',
   'why',
-  'confirm',
   'safe',
+  'review',
+  'confirm',
   'private',
 ];
 
@@ -33,13 +34,16 @@ const Map<String, int> _longest = <String, int>{
   'apple/subtitle.txt': 30,
   'apple/promotional_text.txt': 170,
   'apple/description.txt': 4000,
+  // One help page of Apple says bytes. Its search guide says characters, and
+  // a Thai list of 100 characters, over 200 bytes, was accepted:
+  // https://developer.apple.com/forums/thread/705360
+  'apple/keywords.txt': 100,
   'apple/pro_name.txt': 30,
   'apple/pro_description.txt': 45,
 };
 
 /// Apple counts these in bytes, and a Hindi letter has three.
 const Map<String, int> _mostBytes = <String, int>{
-  'apple/keywords.txt': 100,
   'forms/notes_for_apple.txt': 4000,
 };
 
