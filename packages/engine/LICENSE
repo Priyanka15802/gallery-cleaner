@@ -1,7 +1,9 @@
+EfficientDet-Lite0 (TensorFlow, LiteRT Community), and
 PP-OCRv5 mobile text detection and PP-OCRv5 mobile Devanagari text recognition (PaddleOCR)
 
+Copyright (c) The TensorFlow Authors. All Rights Reserved.
 Copyright (c) PaddlePaddle Authors. All Rights Reserved.
-Changes: both models were converted to Core ML with half the precision and one
+Changes: the first is unchanged. Both PP-OCRv5 models were converted to Core ML with half the precision and one
 fixed input size, and the reader answers with its best letter only.
 
 

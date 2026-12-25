@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:engine/src/bin/phone_bin.dart';
+import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/messages.g.dart';
 import 'package:engine/src/real_engine.dart';
@@ -54,6 +55,9 @@ class FakeImage {
 
   /// Looks like a sheet with small print, whatever its words say.
   final bool isPage;
+
+  /// What the second look finds. Null when it does not work.
+  CloserLook? closer = const CloserLook();
   final DateTime addedAt;
   int changedAt = 1;
   bool isFavourite = false;
@@ -79,6 +83,9 @@ class FakePhone extends PhoneApi {
 
   /// Those whose words were read.
   final List<int> read = <int>[];
+
+  /// Those that got a second look.
+  final List<int> closer = <int>[];
 
   /// Runs before an image is opened.
   Future<void> Function(int id)? beforeOpening;
@@ -188,6 +195,12 @@ class _Opener implements ImageSource {
             : _drawing(image.pattern == 0 ? number : image.pattern),
       ),
     );
+  }
+
+  @override
+  Future<CloserLook?> lookCloser(String id) async {
+    phone.closer.add(int.parse(id));
+    return phone.images[int.parse(id)]?.closer;
   }
 
   @override

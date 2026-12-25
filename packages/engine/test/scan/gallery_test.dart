@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:contracts/contracts.dart';
 import 'package:engine/src/guards/image_look.dart';
+import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/messages.g.dart';
 import 'package:engine/src/real_engine.dart';
@@ -213,6 +214,9 @@ class _Files implements ImageSource {
     codec.dispose();
     return OpenedImage(row: row);
   }
+
+  @override
+  Future<CloserLook?> lookCloser(String id) async => const CloserLook();
 
   @override
   Future<String?> words(String id) async => images[int.parse(id)]['text'];

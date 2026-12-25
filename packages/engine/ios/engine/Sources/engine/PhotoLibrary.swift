@@ -90,25 +90,36 @@ final class PhotoLibrary: IphoneApi {
 
   func read(id: String, side: Int64, previewSide: Int64) async throws -> PhotoReading? {
     guard let asset = await inBackground({ PHAsset.find(id) }) else { return nil }
+    return try await withoutChipIfAway { onProcessor in
+      try await self.reader.read(
+        asset, side: Int(side), previewSide: Int(previewSide), onProcessor: onProcessor)
+    }
+  }
+
+  func findPeople(id: String, side: Int64) async throws -> FoundPeople? {
+    guard let asset = await inBackground({ PHAsset.find(id) }) else { return nil }
+    return try await withoutChipIfAway { onProcessor in
+      try await self.reader.findPeople(asset, side: Int(side), onProcessor: onProcessor)
+    }
+  }
+
+  /// [look] is told whether to leave the graphics chip alone.
+  private func withoutChipIfAway<T>(_ look: (Bool) async throws -> T) async throws -> T {
     let presence = Presence.shared
     let isAway = await presence.isAway
     let timesLeft = await presence.timesLeft
-    func look(onProcessor: Bool) async throws -> PhotoReading? {
-      try await reader.read(
-        asset, side: Int(side), previewSide: Int(previewSide), onProcessor: onProcessor)
-    }
     do {
-      return try await look(onProcessor: isAway)
+      return try await look(isAway)
     } catch {
       // While the person is elsewhere, for example on a call, the phone keeps its
       // graphics chip from us. That says nothing about the image, so try once more.
       guard await presence.timesLeft != timesLeft else { throw error }
     }
     do {
-      return try await look(onProcessor: true)
+      return try await look(true)
     } catch {
       await presence.untilBack()
-      return try await look(onProcessor: false)
+      return try await look(false)
     }
   }
 

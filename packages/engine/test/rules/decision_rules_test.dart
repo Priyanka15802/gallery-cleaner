@@ -39,6 +39,7 @@ void main() {
             guards: guards,
             hasCameraDetails: camera,
             hasUnreadWords: unread,
+            lookedTwice: true,
           ),
       looksKept: looksKept,
     ),

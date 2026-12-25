@@ -43,14 +43,72 @@ void main() {
       List<FaceBox> faces, {
       ImageLook look = smooth,
       bool camera = false,
-    }) => SafetyFacts(faces: faces, look: look, hasCameraDetails: camera);
+    }) => SafetyFacts(
+      faces: faces,
+      look: look,
+      hasCameraDetails: camera,
+      lookedTwice: true,
+    );
 
-    test('a small face on a greeting card is not a guard', () {
-      for (final text in <String>['Good Morning', 'Happy Diwali']) {
-        final found = decide(text, faces(<FaceBox>[small]))!;
-        expect(found.guards, isEmpty, reason: text);
-        expect(found.tickedInAdvance, isTrue, reason: text);
+    test('a small face on a greeting is for the person to decide', () {
+      final tiny = FaceBox(left: 0.7, top: 0.7, right: 0.72, bottom: 0.72);
+      for (final text in <String>[
+        'Good Morning',
+        'Good Afternoon',
+        'Happy Diwali',
+        'Happy Birthday',
+      ]) {
+        for (final seen in <List<FaceBox>>[
+          <FaceBox>[tiny],
+          <FaceBox>[small, small],
+        ]) {
+          for (final isCopy in <bool>[true, false]) {
+            final found = decide(text, faces(seen), isCopy: isCopy)!;
+            expect(found.guards, isEmpty, reason: text);
+            expect(found.shelf, Shelf.notSure, reason: text);
+            expect(found.tickedInAdvance, isFalse, reason: text);
+          }
+        }
       }
+    });
+
+    test('somebody without a face is too, also on a copy without words', () {
+      const back = SafetyFacts(
+        look: smooth,
+        showsPerson: true,
+        lookedTwice: true,
+      );
+      for (final (text, isCopy) in <(String, bool)>[
+        ('Good Morning', false),
+        ('Good Morning', true),
+        ('', true),
+        ('Meeting at 5 pm', true),
+      ]) {
+        final found = decide(text, back, isCopy: isCopy)!;
+        expect(found.shelf, Shelf.notSure, reason: text);
+        expect(found.tickedInAdvance, isFalse, reason: text);
+      }
+    });
+
+    test('one quick look is not enough for a tick', () {
+      const once = SafetyFacts(look: smooth);
+      for (final isCopy in <bool>[true, false]) {
+        expect(
+          decide('Good Morning', once, isCopy: isCopy)!.tickedInAdvance,
+          isFalse,
+        );
+        final twice = once.after(const CloserLook());
+        expect(
+          decide('Good Morning', twice, isCopy: isCopy)!.tickedInAdvance,
+          isTrue,
+        );
+      }
+    });
+
+    test('the second look never takes away a face that the first saw', () {
+      final facts = SafetyFacts(faces: <FaceBox>[small], look: smooth);
+      expect(facts.after(const CloserLook()).faces, <FaceBox>[small]);
+      expect(facts.after(const CloserLook()).hasPeople, isTrue);
     });
 
     test('nor on a card of faith, which is still never ticked', () {
@@ -95,7 +153,7 @@ void main() {
   });
 
   group('a page of small print', () {
-    const safety = SafetyFacts(look: page);
+    const safety = SafetyFacts(look: page, lookedTwice: true);
 
     test('is protected when its words could not be read', () {
       expect(decide('', safety, isCopy: true)!.guards, <Guard>[Guard.document]);
@@ -117,7 +175,7 @@ void main() {
   });
 
   group('without a measure of its own', () {
-    const smoothLook = SafetyFacts(look: smooth);
+    const smoothLook = SafetyFacts(look: smooth, lookedTwice: true);
 
     test('a smooth image with words is a card', () {
       final found = decide('Good Morning', smoothLook)!;
@@ -134,7 +192,7 @@ void main() {
       expect(decide('', smoothLook), isNull);
       final found = decide(
         'Good Morning',
-        const SafetyFacts(look: textured),
+        const SafetyFacts(look: textured, lookedTwice: true),
         source: MediaSource.download,
       )!;
       expect(found.reasons, isNot(contains(Reason.designedCard)));
@@ -144,7 +202,11 @@ void main() {
 
   test('a copy of a plain light image without words is not ticked', () {
     const card = ImageLook(flatShare: 0.8, isPlainAndLight: true);
-    final found = decide('', const SafetyFacts(look: card), isCopy: true)!;
+    final found = decide(
+      '',
+      const SafetyFacts(look: card, lookedTwice: true),
+      isCopy: true,
+    )!;
     expect(found.shelf, Shelf.copies);
     expect(found.tickedInAdvance, isFalse);
   });
@@ -173,8 +235,10 @@ void main() {
       previewHeight: 64,
       previewRgba: Uint8List(64 * 64 * 4),
     );
-    Finding decideRow(SafetyRow row, {bool kept = false}) =>
-        decide('Good Morning', SafetyFacts.fromPhone(row, keptByPerson: kept))!;
+    Finding decideRow(SafetyRow row, {bool kept = false}) => decide(
+      'Good Morning',
+      SafetyFacts.fromPhone(row, keptByPerson: kept).after(const CloserLook()),
+    )!;
 
     test('without any sign, a greeting is ticked', () {
       expect(decideRow(row()).tickedInAdvance, isTrue);
@@ -193,6 +257,23 @@ void main() {
       }
     });
 
+    test('somebody without a face counts from a quarter on', () async {
+      for (final (person, shows) in <(double, bool)>[
+        (0.1, false),
+        (0.25, true),
+        (0.9, true),
+      ]) {
+        final look = await SafetyReader(_Phone('', person: person))
+            .lookCloser('content://1');
+        expect(look!.showsPerson, shows, reason: '$person');
+      }
+    });
+
+    test('a second look that fails is not "nobody there"', () async {
+      final reader = SafetyReader(_Phone('damaged'));
+      expect(await reader.lookCloser('content://1'), isNull);
+    });
+
     test('an image that cannot be looked at gives nothing', () async {
       expect(await SafetyReader(_Phone('damaged')).read('content://1'), isNull);
     });
@@ -207,9 +288,21 @@ void main() {
 }
 
 class _Phone extends SafetyApi {
-  _Phone(this.error);
+  _Phone(this.error, {this.person});
 
   final String error;
+
+  /// Null when the second look fails too.
+  final double? person;
+
+  @override
+  Future<PeopleRow?> findPeople(
+    String uri,
+    int side,
+    double smallestFace,
+  ) async => person == null
+      ? throw PlatformException(code: error)
+      : PeopleRow(faces: <FaceBox>[], person: person!);
 
   @override
   Future<SafetyRow?> inspect(

@@ -63,8 +63,7 @@ wait_for_end() {
 }
 
 adb install -r "$apk"
-adb root
-adb wait-for-device
+bash tool/adb_root.sh
 adb logcat -G 16M
 owner="$(adb shell stat -c %u "/data/user/0/$app")"
 adb shell mkdir -p "$home"

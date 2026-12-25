@@ -584,6 +584,49 @@ struct PhotoReading: Hashable, CustomStringConvertible {
   }
 }
 
+/// Where people are on an image.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct FoundPeople: Hashable, CustomStringConvertible {
+  var faces: [FoundBox]
+  /// Whole people and upper bodies, also from behind.
+  var bodies: [FoundBox]
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> FoundPeople? {
+    let faces = pigeonVar_list[0] as! [FoundBox]
+    let bodies = pigeonVar_list[1] as! [FoundBox]
+
+    return FoundPeople(
+      faces: faces,
+      bodies: bodies
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      faces,
+      bodies,
+    ]
+  }
+  static func == (lhs: FoundPeople, rhs: FoundPeople) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return IphoneMessagesPigeonInternal.deepEquals(lhs.faces, rhs.faces) && IphoneMessagesPigeonInternal.deepEquals(lhs.bodies, rhs.bodies)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("FoundPeople")
+    IphoneMessagesPigeonInternal.deepHash(value: faces, hasher: &hasher)
+    IphoneMessagesPigeonInternal.deepHash(value: bodies, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "FoundPeople(faces: \(String(describing: faces)), bodies: \(String(describing: bodies)))"
+  }
+}
+
 private class IphoneMessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -601,6 +644,8 @@ private class IphoneMessagesPigeonCodecReader: FlutterStandardReader {
       return PhotoFile.fromList(self.readValue() as! [Any?])
     case 135:
       return PhotoReading.fromList(self.readValue() as! [Any?])
+    case 136:
+      return FoundPeople.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -629,6 +674,9 @@ private class IphoneMessagesPigeonCodecWriter: FlutterStandardWriter {
       super.writeValue(value.toList())
     } else if let value = value as? PhotoReading {
       super.writeByte(135)
+      super.writeValue(value.toList())
+    } else if let value = value as? FoundPeople {
+      super.writeByte(136)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -664,6 +712,9 @@ protocol IphoneApi {
   /// preview has a longer side of [previewSide]. A smaller image is not
   /// enlarged. Null when the image is gone or damaged.
   func read(id: String, side: Int64, previewSide: Int64) async throws -> PhotoReading?
+  /// Looks only for people, after reducing the longer side to [side] pixels.
+  /// Null when the image is gone or damaged.
+  func findPeople(id: String, side: Int64) async throws -> FoundPeople?
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.
   func thumbnail(id: String, size: Int64) async throws -> FlutterStandardTypedData?
   /// Moves images to Recently Deleted after the phone's own question. Answers
@@ -767,6 +818,26 @@ class IphoneApiSetup {
       }
     } else {
       readChannel.setMessageHandler(nil)
+    }
+    /// Looks only for people, after reducing the longer side to [side] pixels.
+    /// Null when the image is gone or damaged.
+    let findPeopleChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.IphoneApi.findPeople\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      findPeopleChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        let sideArg = args[1] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.findPeople(id: idArg, side: sideArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      findPeopleChannel.setMessageHandler(nil)
     }
     /// JPEG, or PNG when it is see-through. Null when it cannot be read.
     let thumbnailChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.IphoneApi.thumbnail\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

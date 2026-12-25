@@ -84,6 +84,11 @@ jobs:
       contents: read
     uses: ./.github/workflows/hard.yml
 
+  people:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/people.yml
+
   closed:
     permissions:
       contents: read
