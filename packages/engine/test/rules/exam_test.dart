@@ -11,92 +11,178 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'read_rule_book.dart';
 
-/// Track C's exam: 400 invented images described in words, with the answer a
-/// careful person would give. `docs/input/exam_README.md` explains it.
+/// Track C's two exams: 400 invented images from a whole year and 300 from
+/// January, described in words, with the answer a careful person would give.
+/// `docs/input/exam_README.md` explains them.
 ///
-/// It shows what the rules miss. Never write a rule or a word from its rows.
+/// They show what the rules miss. Never write a rule or a word from their rows.
 /// Text recognition is taken to be perfect, and the picture itself is known
 /// only from the column `other_clues`, so this measures the rules and not the
-/// whole engine.
+/// whole engine. A phone does not read Tamil or Bengali, for example.
 void main() {
-  final file = File('../../docs/input/exam.csv');
+  final rules = DecisionRules(readRuleBook());
+  _exam(
+    rules,
+    'exam.csv',
+    atLeast: 120,
+    outOfReach: const <String>{
+      'E347', // kept in a gallery app's own album, which Android does not show us
+      'E348', // the sign of faith is in the picture, not in the words
+    },
+  );
+  _exam(rules, 'exam2.csv', atLeast: 110);
+}
+
+void _exam(
+  DecisionRules rules,
+  String name, {
+  required int atLeast,
+  Set<String> outOfReach = const <String>{},
+}) {
+  final file = File('../../docs/input/$name');
   if (!file.existsSync()) {
-    test('the exam', () {}, skip: 'docs/input/exam.csv is not here');
+    test(name, () {}, skip: 'docs/input/$name is not here');
     return;
   }
-  final rules = DecisionRules(readRuleBook());
-  final [titles, ...lines] = <List<String>>[
-    for (final line in file.readAsLinesSync())
-      if (line.isNotEmpty) splitCsvLine(line),
-  ];
-  final rows = <_Row>[
-    for (final line in lines)
-      <String, String>{for (final (i, title) in titles.indexed) title: line[i]},
-  ];
-  final copied = <String>{for (final row in rows) row['copy_of']!}..remove('');
-  final found = <_Row, Finding?>{
-    for (final row in rows) row: rules.decide(_facts(row, copied)),
-  };
-  bool ticks(_Row row) => found[row]?.tickedInAdvance ?? false;
-  String describe(_Row row) =>
-      '${row['id']} ${row['answer']} got ${found[row]?.shelf.name} '
-      '${found[row]?.festivalKey ?? ''} (${row['other_clues']})';
+  final exam = _Exam(rules, file);
 
-  const forwards = <String>{
+  // ignore: avoid_print
+  test('$name: the score', () => print('$name: ${exam.score}'));
+
+  test('$name: ticked images are forwards', () {
+    expect(exam.may.where(exam.ticks).length, greaterThanOrEqualTo(atLeast));
+    expect(exam.wrong.length / exam.ticked.length, lessThan(0.05));
+  });
+
+  test('$name: nothing is ticked that must not be', () {
+    final others = exam.wrong.where((r) => !outOfReach.contains(r['id']));
+    expect(others.map(exam.describe), isEmpty);
+  });
+
+  if (!outOfReach.contains('E347')) return;
+  test('an album that only a gallery app knows is still out of reach', () {
+    // Android names the WhatsApp folder and nothing else for E347. If this
+    // fails, the gap is closed: take E347 out of the list above.
+    final kept = exam.rows.singleWhere((r) => r['id'] == 'E347');
+    expect(_isInOwnAlbum(kept), isFalse);
+    expect(exam.ticks(kept), isTrue);
+  });
+}
+
+/// One exam and what the rules answered.
+final class _Exam {
+  _Exam(DecisionRules rules, File file) : rows = _read(file) {
+    final copied = <String>{for (final row in rows) row['copy_of']!}
+      ..remove('');
+    for (final row in rows) {
+      _found[row] = rules.decide(_facts(row, copied));
+    }
+  }
+
+  static const Set<String> _forwards = <String>{
     'goodMorning',
     'festivals',
     'birthdays',
     'quotes',
     'copies',
   };
-  final ticked = rows.where(ticks).toList();
-  final wrong = ticked.where((r) => !forwards.contains(r['answer'])).toList();
-  final may = rows.where((r) => forwards.contains(r['answer'])).toList();
 
-  bool onItsShelf(_Row row) {
-    final finding = found[row];
+  final List<_Row> rows;
+  final Map<_Row, Finding?> _found = <_Row, Finding?>{};
+
+  bool ticks(_Row row) => _found[row]?.tickedInAdvance ?? false;
+
+  late final List<_Row> ticked = rows.where(ticks).toList();
+  late final List<_Row> may = rows
+      .where((r) => _forwards.contains(r['answer']))
+      .toList();
+  late final List<_Row> wrong = ticked
+      .where((r) => !_forwards.contains(r['answer']))
+      .toList();
+
+  bool _isOnItsShelf(_Row row) {
+    final finding = _found[row];
     if (finding == null) return row['answer'] == 'none';
     return finding.shelf.name == row['answer'] ||
         (finding.isBestCopy && finding.shelf == Shelf.copies);
   }
 
-  test('the score', () {
+  String _got(_Row row) => _found[row]?.shelf.name ?? 'none';
+
+  String describe(_Row row) =>
+      '${row['id']} ${row['answer']} got ${_got(row)} '
+      '${_found[row]?.festivalKey ?? ''} (${row['other_clues']})';
+
+  String get score {
     final cards = rows.where((r) => r['answer'] == 'festivals').toList();
-    final keys = cards.where((r) => found[r]?.festivalKey == r['festival_key']);
+    final otherKey = cards
+        .where((r) => _found[r]?.festivalKey != r['festival_key'])
+        .toList();
     final guarded = rows.where((r) => r['answer'] == 'protected').toList();
-    final safe = guarded.where((r) => found[r]?.shelf == Shelf.protected);
-    // ignore: avoid_print
-    print(
-      'Exam: ${ticked.length} ticked, ${wrong.length} of them wrongly. '
-      '${may.where(ticks).length} of ${may.length} forwards ticked. '
-      '${rows.where(onItsShelf).length} of ${rows.length} on their shelf. '
-      '${keys.length} of ${cards.length} festival keys. '
-      '${safe.length} of ${guarded.length} protected.\n'
-      '${wrong.map(describe).join('\n')}',
-    );
-  });
+    final unsafe = guarded.where((r) => _found[r]?.shelf != Shelf.protected);
+    final elsewhere = rows.where((r) => !_isOnItsShelf(r)).toList();
+    return <String>[
+      '${ticked.length} ticked, ${wrong.length} of them wrongly. '
+          '${may.where(ticks).length} of ${may.length} forwards ticked. '
+          '${rows.length - elsewhere.length} of ${rows.length} on their shelf. '
+          '${cards.length - otherKey.length} of ${cards.length} festival keys. '
+          '${guarded.length - unsafe.length} of ${guarded.length} protected.',
+      ...wrong.map((r) => '  Wrong tick: ${describe(r)}'),
+      ..._byKind('Forwards not ticked', may.where((r) => !ticks(r)), _whyNot),
+      ..._byKind(
+        'On another shelf',
+        elsewhere,
+        (r) => '${r['answer']}, got ${_got(r)}',
+      ),
+      ..._byKind(
+        'Another festival key',
+        otherKey,
+        (r) => '${r['festival_key']}, got ${_found[r]?.festivalKey ?? _got(r)}',
+      ),
+      ..._byKind('Guarded, but not on Kept safe', unsafe, _got),
+    ].join('\n');
+  }
 
-  test('ticked images are forwards', () {
-    expect(ticked.length, greaterThanOrEqualTo(120));
-    expect(wrong.length / ticked.length, lessThan(0.05));
-  });
+  String _whyNot(_Row row) {
+    final finding = _found[row];
+    if (finding == null) return 'nothing recognised';
+    if (finding.isBestCopy) return 'the copy that stays';
+    if (finding.guards.isNotEmpty) return 'guard ${finding.guards.first.name}';
+    if (finding.shelf == Shelf.devotional) return 'words of faith';
+    return finding.confidence > 40 ? 'too little certainty' : 'unclear words';
+  }
 
-  test('an album that only a gallery app knows is still out of reach', () {
-    // Android names the WhatsApp folder and nothing else for E347. If this
-    // fails, the gap is closed: take E347 out of the list below.
-    final kept = rows.singleWhere((r) => r['id'] == 'E347');
-    expect(_isInOwnAlbum(kept), isFalse);
-    expect(ticks(kept), isTrue);
-  });
+  /// The row numbers of each kind of miss, the largest kind first.
+  static List<String> _byKind(
+    String title,
+    Iterable<_Row> rows,
+    String Function(_Row) kindOf,
+  ) {
+    final kinds = <String, List<String>>{};
+    for (final row in rows) {
+      kinds.putIfAbsent(kindOf(row), () => <String>[]).add(row['id']!);
+    }
+    final sorted = kinds.entries.toList()
+      ..sort((a, b) => b.value.length.compareTo(a.value.length));
+    return <String>[
+      '  $title: ${rows.length}',
+      for (final MapEntry(:key, :value) in sorted)
+        '    ${value.length} $key: ${value.join(' ')}',
+    ];
+  }
 
-  test('nothing is ticked that must not be', () {
-    const outOfReach = <String>{
-      'E347', // kept in a gallery app's own album, which Android does not show us
-      'E348', // the sign of faith is in the picture, not in the words
-    };
-    final others = wrong.where((r) => !outOfReach.contains(r['id']));
-    expect(others.map(describe), isEmpty);
-  });
+  static List<_Row> _read(File file) {
+    final [titles, ...lines] = <List<String>>[
+      for (final line in file.readAsLinesSync())
+        if (line.isNotEmpty) splitCsvLine(line),
+    ];
+    return <_Row>[
+      for (final line in lines)
+        <String, String>{
+          for (final (i, title) in titles.indexed) title: line[i],
+        },
+    ];
+  }
 }
 
 typedef _Row = Map<String, String>;
@@ -105,7 +191,8 @@ ImageFacts _facts(_Row row, Set<String> copied) {
   final clues = row['other_clues']!;
   final copyOf = row['copy_of']!;
   final isBest = copied.contains(row['id']);
-  final hasFace = _face.hasMatch(clues.replaceAll('no faces', ''));
+  final shown = clues.replaceAll(_notShown, '');
+  final hasFace = _face.hasMatch(shown);
   return ImageFacts(
     item: MediaItem(
       id: row['id']!,
@@ -134,7 +221,7 @@ ImageFacts _facts(_Row row, Set<String> copied) {
         if (hasFace) FaceBox(left: 0.3, top: 0.2, right: 0.7, bottom: 0.6),
       ],
       // A real photo has grain, a card is smooth.
-      look: _photo.hasMatch(clues)
+      look: _photo.hasMatch(shown)
           ? ImageLook.unknown
           : const ImageLook(flatShare: 0.8),
     ),
@@ -161,6 +248,9 @@ bool _isInOwnAlbum(_Row row) {
       ? isInOwnFolder(folder: '$folder/', name: row['file_name']!)
       : isOwnAlbum(album[1]!);
 }
+
+/// "Cartoon friends, no real photos" is a drawing.
+final RegExp _notShown = RegExp(r'no (?:faces|real (?:photos?|people|faces))');
 
 /// Clues about a picture in which the phone would find a large face.
 final RegExp _face = RegExp(

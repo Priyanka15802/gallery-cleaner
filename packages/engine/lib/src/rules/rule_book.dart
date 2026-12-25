@@ -10,6 +10,9 @@ enum Heading {
   birthday,
   quote,
   quoteWord,
+
+  /// Someone whose sayings are passed on. The name alone is not a quote.
+  quoteAuthor,
   devotional,
 
   /// "God" in any language. Part of many ordinary wishes.
@@ -43,7 +46,24 @@ enum Heading {
 
   /// Known words that are also a first name or a relative, such as "Khushi" or
   /// "Didi". On a birthday card they name someone.
-  name;
+  name,
+
+  /// "Dadi", "our first", "married": the card is about someone in the family.
+  family,
+
+  /// "I made", "was", "with the": words of a caption. Ordinary on a card with a
+  /// wish. Beside a festival's name alone they say that it is someone's own.
+  ownStory,
+
+  /// "May this", "have a blessed", "आपके जीवन में": a wish without the word.
+  blessing,
+
+  /// Small words around the name of a festival: "the", "of India".
+  title,
+
+  /// Words of jokes. A joke about New Year is not a wish. "Husband" and "wife"
+  /// are here too: such a card is a joke or the couple's own.
+  joke;
 
   static Heading? _named(String csvName) {
     final wanted = csvName.replaceAll('_', '').toLowerCase();
@@ -87,12 +107,29 @@ final class Festival {
   }
 }
 
+/// A phrase that means a festival only on the days around it.
+final class FestivalHint {
+  const FestivalHint(this.festival, {required this.isSaying, this.year});
+
+  final Festival festival;
+
+  /// A card may say this and nothing else.
+  final bool isSaying;
+
+  /// The only year of the festival that is meant: "2027" is not New Year 2026.
+  final int? year;
+}
+
 /// What a phrase stands for.
 final class Meaning {
   Meaning._();
 
   final Set<Heading> headings = <Heading>{};
   final List<Festival> festivals = <Festival>[];
+
+  /// Festivals that this phrase only hints at. It counts near the festival,
+  /// and next to a wish unless it is a saying such as "Jai Hind".
+  final List<FestivalHint> hints = <FestivalHint>[];
 
   /// Hindi in English letters.
   bool isHinglish = false;
@@ -147,6 +184,12 @@ final class RuleBook {
         book._addFestival(phrase, festival, isWish: isWish);
         if (!isWish) book._addFestival('happy $phrase', festival, isWish: true);
       }
+      for (final phrase in row['sayings']!.split('|')) {
+        book._addHint(phrase, festival, isSaying: true);
+      }
+      for (final phrase in row['hints']!.split('|')) {
+        book._addHint(phrase, festival, isSaying: false);
+      }
     }
     return book;
   }
@@ -179,6 +222,26 @@ final class RuleBook {
     final meaning = _words.meaningOf(phrase);
     if (isWish) meaning.headings.add(Heading.wish);
     if (!meaning.festivals.contains(festival)) meaning.festivals.add(festival);
+  }
+
+  /// "{year}" in a phrase stands for the year of the festival, and "{last}" for
+  /// the one before it.
+  void _addHint(String phrase, Festival festival, {required bool isSaying}) {
+    if (phrase.isEmpty) return;
+    final years = phrase.contains('{')
+        ? festival.dates.map((d) => d.start.year).toSet()
+        : <int?>{null};
+    for (final year in years) {
+      final written = year == null
+          ? phrase
+          : phrase
+                .replaceAll('{year}', '$year')
+                .replaceAll('{last}', '${year - 1}');
+      _words
+          .meaningOf(written)
+          .hints
+          .add(FestivalHint(festival, isSaying: isSaying, year: year));
+    }
   }
 
   /// Image text as words, with single wrong letters put right.
