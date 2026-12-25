@@ -3,8 +3,14 @@ import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'lab_page.dart';
+import 'text_run.dart';
 
 void main() {
+  final time = TextRunPage.timeFromScript();
+  if (time != null) {
+    runApp(MaterialApp(home: TextRunPage(time: time)));
+    return;
+  }
   runApp(LabApp(real: RealEngine(), pretend: FakeEngine()));
 }
 

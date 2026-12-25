@@ -53,9 +53,27 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Maven Central refuses a machine that asks for too many files.
+      - uses: actions/cache/restore@v5
+        id: gradle
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
       - name: Build the test APKs and prove they cannot use the internet
         run: bash tool/build_android.sh
+      # Only main saves, because every pull request can read what main saved.
+      - uses: actions/cache/save@v5
+        if: github.ref == 'refs/heads/main' && steps.gradle.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
