@@ -24,6 +24,8 @@ NOW = datetime.now(timezone.utc)
 INDIA = timezone(timedelta(hours=5, minutes=30))
 LAST_DAY = datetime(2027, 1, 5, tzinfo=INDIA)
 TITLE = "Is everything running?"
+# Work of the planning chat says nothing about whether a helper is running.
+FROM_PLANNING = ("Planning:", "Next task for Track")
 LABEL = "pulse"
 
 # After so many minutes without a sign of life a helper is quiet, then stopped.
@@ -102,7 +104,7 @@ def look():
         moment, _, subject = head.partition("\t")
         # Claude Duet also finishes tasks from the other lists, in their folders.
         key = "c" if "Track C" in subject else helper_of(names.split())
-        if key and not subject.startswith("Planning:"):
+        if key and not subject.startswith(FROM_PLANNING):
             signs[key].append((when(moment), f"finished: {subject}"))
 
     testing = set()
@@ -118,7 +120,7 @@ def look():
             continue
         files = run("git", "diff", "--name-only", f"origin/main...origin/{branch}", check=False).split()
         key = helper_of(files, branch)
-        if not key or subject.startswith("Planning:"):
+        if not key or subject.startswith(FROM_PLANNING):
             continue
         signs[key].append((when(moment), subject))
         if branch in testing:
