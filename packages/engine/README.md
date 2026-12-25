@@ -72,7 +72,11 @@ To teach the rules a new word, add a line to `assets/rules/words.csv` and a case
 - Nothing is ever downloaded. If the original is not on the phone, the smaller copy that is there gets read. Then the size, equal files and camera details stay unknown.
 - An image counts as WhatsApp's only if it is in WhatsApp's album.
 - Before iOS 27 the phone does not say how large a file is. The scan counts it when it opens the image, so equal files are found at the end and not at the start.
-- Apple's Vision reads no Hindi, and overlooks a quarter of the Hindi images altogether. So an image counts as read only when Vision found writing and is sure of every line. Every other image gets `SafetyFacts.hasUnreadWords` and is never ticked, not even as a copy. That includes pictures without words, until A13.
+- Apple's Vision reads no Hindi and overlooks many Hindi lines. Two models from PaddleOCR do that instead: `TextFinder` finds lines in any script, `DevanagariLines` reads them. Together they add 6.6 MB. `IphoneWords` puts both readings together.
+- `SafetyFacts.hasUnreadWords` says that there is, or may be, writing that neither could read: a line in Tamil, a guess, or no word at all. Such an image is never ticked, not even as a copy.
+- `tool/make_hindi_model.py` makes the model files from PaddleOCR's own. Keep one fixed input size: with several sizes, Core ML crashed on every processor we tried except an Intel Mac's graphics chip.
+- `tool/hindi_on_mac.sh` in the main folder reads the test gallery on a Mac without a simulator. The `iphone` workflow does it for 60 images. Its full result is `test/iphone/gallery_readings.jsonl.gz`.
+- `LICENSE` holds the models' licence. Flutter shows it on the app's licence page, and it has to stay.
 - In the simulator, `ImageLabel` has the same low values for every image. The labels can only be judged on a real iPhone, and no rule uses them yet.
 - An app that uses the engine needs `NSPhotoLibraryUsageDescription` in its `Info.plist`, or the iPhone closes it at the permission question.
 

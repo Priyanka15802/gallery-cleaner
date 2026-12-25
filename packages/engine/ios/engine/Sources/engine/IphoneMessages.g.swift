@@ -507,6 +507,10 @@ struct PhotoReading: Hashable, CustomStringConvertible {
   var lines: [ReadLine]
   /// Where there is writing, also in scripts that cannot be read.
   var textAreas: [FoundBox]
+  /// Every place where our own models see writing, read by one that knows
+  /// Devanagari. The text is empty where it knows no letter. Null when the
+  /// models could not run.
+  var hindiLines: [ReadLine]? = nil
   var labels: [ImageLabel]
   /// A small copy without see-through parts, the right way up.
   var previewWidth: Int64
@@ -521,10 +525,11 @@ struct PhotoReading: Hashable, CustomStringConvertible {
     let faces = pigeonVar_list[2] as! [FoundBox]
     let lines = pigeonVar_list[3] as! [ReadLine]
     let textAreas = pigeonVar_list[4] as! [FoundBox]
-    let labels = pigeonVar_list[5] as! [ImageLabel]
-    let previewWidth = pigeonVar_list[6] as! Int64
-    let previewHeight = pigeonVar_list[7] as! Int64
-    let previewRgba = pigeonVar_list[8] as! FlutterStandardTypedData
+    let hindiLines: [ReadLine]? = nilOrValue(pigeonVar_list[5])
+    let labels = pigeonVar_list[6] as! [ImageLabel]
+    let previewWidth = pigeonVar_list[7] as! Int64
+    let previewHeight = pigeonVar_list[8] as! Int64
+    let previewRgba = pigeonVar_list[9] as! FlutterStandardTypedData
 
     return PhotoReading(
       isFavourite: isFavourite,
@@ -532,6 +537,7 @@ struct PhotoReading: Hashable, CustomStringConvertible {
       faces: faces,
       lines: lines,
       textAreas: textAreas,
+      hindiLines: hindiLines,
       labels: labels,
       previewWidth: previewWidth,
       previewHeight: previewHeight,
@@ -545,6 +551,7 @@ struct PhotoReading: Hashable, CustomStringConvertible {
       faces,
       lines,
       textAreas,
+      hindiLines,
       labels,
       previewWidth,
       previewHeight,
@@ -555,7 +562,7 @@ struct PhotoReading: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return IphoneMessagesPigeonInternal.deepEquals(lhs.isFavourite, rhs.isFavourite) && IphoneMessagesPigeonInternal.deepEquals(lhs.file, rhs.file) && IphoneMessagesPigeonInternal.deepEquals(lhs.faces, rhs.faces) && IphoneMessagesPigeonInternal.deepEquals(lhs.lines, rhs.lines) && IphoneMessagesPigeonInternal.deepEquals(lhs.textAreas, rhs.textAreas) && IphoneMessagesPigeonInternal.deepEquals(lhs.labels, rhs.labels) && IphoneMessagesPigeonInternal.deepEquals(lhs.previewWidth, rhs.previewWidth) && IphoneMessagesPigeonInternal.deepEquals(lhs.previewHeight, rhs.previewHeight) && IphoneMessagesPigeonInternal.deepEquals(lhs.previewRgba, rhs.previewRgba)
+    return IphoneMessagesPigeonInternal.deepEquals(lhs.isFavourite, rhs.isFavourite) && IphoneMessagesPigeonInternal.deepEquals(lhs.file, rhs.file) && IphoneMessagesPigeonInternal.deepEquals(lhs.faces, rhs.faces) && IphoneMessagesPigeonInternal.deepEquals(lhs.lines, rhs.lines) && IphoneMessagesPigeonInternal.deepEquals(lhs.textAreas, rhs.textAreas) && IphoneMessagesPigeonInternal.deepEquals(lhs.hindiLines, rhs.hindiLines) && IphoneMessagesPigeonInternal.deepEquals(lhs.labels, rhs.labels) && IphoneMessagesPigeonInternal.deepEquals(lhs.previewWidth, rhs.previewWidth) && IphoneMessagesPigeonInternal.deepEquals(lhs.previewHeight, rhs.previewHeight) && IphoneMessagesPigeonInternal.deepEquals(lhs.previewRgba, rhs.previewRgba)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -565,6 +572,7 @@ struct PhotoReading: Hashable, CustomStringConvertible {
     IphoneMessagesPigeonInternal.deepHash(value: faces, hasher: &hasher)
     IphoneMessagesPigeonInternal.deepHash(value: lines, hasher: &hasher)
     IphoneMessagesPigeonInternal.deepHash(value: textAreas, hasher: &hasher)
+    IphoneMessagesPigeonInternal.deepHash(value: hindiLines, hasher: &hasher)
     IphoneMessagesPigeonInternal.deepHash(value: labels, hasher: &hasher)
     IphoneMessagesPigeonInternal.deepHash(value: previewWidth, hasher: &hasher)
     IphoneMessagesPigeonInternal.deepHash(value: previewHeight, hasher: &hasher)
@@ -572,7 +580,7 @@ struct PhotoReading: Hashable, CustomStringConvertible {
   }
 
   public var description: String {
-    return "PhotoReading(isFavourite: \(String(describing: isFavourite)), file: \(String(describing: file)), faces: \(String(describing: faces)), lines: \(String(describing: lines)), textAreas: \(String(describing: textAreas)), labels: \(String(describing: labels)), previewWidth: \(String(describing: previewWidth)), previewHeight: \(String(describing: previewHeight)), previewRgba: \(String(describing: previewRgba)))"
+    return "PhotoReading(isFavourite: \(String(describing: isFavourite)), file: \(String(describing: file)), faces: \(String(describing: faces)), lines: \(String(describing: lines)), textAreas: \(String(describing: textAreas)), hindiLines: \(String(describing: hindiLines)), labels: \(String(describing: labels)), previewWidth: \(String(describing: previewWidth)), previewHeight: \(String(describing: previewHeight)), previewRgba: \(String(describing: previewRgba)))"
   }
 }
 
