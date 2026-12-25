@@ -372,7 +372,6 @@ final class _PhoneImages implements ImageSource {
   }
 
   @override
-<<<<<<< HEAD
   Future<OpenedImage?> open(String id) async {
     try {
       final (row, text) = await (_safety.read(_address(id)), words(id)).wait;
@@ -385,10 +384,6 @@ final class _PhoneImages implements ImageSource {
   }
 
   /// All the words on the image, empty when there are none.
-  Future<String?> words(String id) =>
-      throw UnimplementedError('Not built yet. It arrives with task A4.');
-=======
   Future<String?> words(String id) async =>
       (await _text.read(_address(id)))?.text;
->>>>>>> origin/main
 }

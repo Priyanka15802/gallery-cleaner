@@ -6,24 +6,17 @@ import 'iphone_run.dart';
 import 'lab_page.dart';
 import 'text_run.dart';
 
-<<<<<<< HEAD
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final run = await IphoneRunPage.ifWanted();
+  final time = TextRunPage.timeFromScript();
+  final run = time == null
+      ? await IphoneRunPage.ifWanted()
+      : TextRunPage(time: time);
   runApp(
     run == null
         ? LabApp(real: RealEngine(), pretend: FakeEngine())
         : MaterialApp(home: run),
   );
-=======
-void main() {
-  final time = TextRunPage.timeFromScript();
-  if (time != null) {
-    runApp(MaterialApp(home: TextRunPage(time: time)));
-    return;
-  }
-  runApp(LabApp(real: RealEngine(), pretend: FakeEngine()));
->>>>>>> origin/main
 }
 
 class LabApp extends StatelessWidget {
