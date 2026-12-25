@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'colors.dart';
 import 'measures.dart';
 import 'picture_row.dart';
+import 'room.dart';
 import 'type.dart';
 
 /// One shelf in the list: its name, one line about it, and a few pictures.
@@ -11,6 +12,7 @@ class ShelfTile extends StatelessWidget {
     super.key,
     required this.title,
     required this.detail,
+    this.detailRoom = const [],
     required this.onTap,
     this.pictures = const [],
     this.note,
@@ -21,6 +23,9 @@ class ShelfTile extends StatelessWidget {
 
   /// For example the count and size.
   final String detail;
+
+  /// The longest that [detail] can become while it changes.
+  final List<String> detailRoom;
   final VoidCallback? onTap;
 
   /// The first four are shown. With keys, a new one slides in.
@@ -81,8 +86,9 @@ class ShelfTile extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: KitRoom(
                           detail,
+                          room: detailRoom,
                           style: KitType.body.copyWith(color: c.textMuted),
                         ),
                       ),

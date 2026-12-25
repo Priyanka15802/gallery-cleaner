@@ -8,7 +8,6 @@ import 'package:app/src/pretend_gallery.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui_kit/ui_kit.dart';
 
 import 'support/visit.dart';
 
@@ -18,6 +17,7 @@ void main() {
   for (final (code, size) in const <(String, Size)>[
     ('hi', Size(360, 740)),
     ('en', Size(320, 568)),
+    ('ta', Size(360, 740)),
   ]) {
     testWidgets('no shelf moves while the search runs: $code, '
         '${size.width.round()}x${size.height.round()}, text 2x', (
@@ -54,6 +54,11 @@ void main() {
       for (var second = 1; second <= 70; second++) {
         await tester.pump(const Duration(seconds: 1));
         await tester.pumpAndSettle();
+        // Once it is over, the largest shelf comes first.
+        if (find.text(text.scanStop).evaluate().isEmpty) {
+          expect(second, greaterThan(20), reason: 'the search was too short');
+          break;
+        }
         final now = shelves();
         for (final MapEntry(key: shelf, value: was) in before.entries) {
           expect(
@@ -66,7 +71,6 @@ void main() {
           );
         }
         before = now;
-        if (find.text(text.scanStop).evaluate().isEmpty) break;
       }
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 5));
