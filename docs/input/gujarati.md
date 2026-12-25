@@ -100,3 +100,13 @@ Lines listed: 63.
 - 30 lines listed only for a native speaker to decide: `binTitle`, `reviewMove`, `swipeBin`, `scanOpenShelf`, `reviewHint`, `binHintPick`, `howChoose`, `videosHint`, `sourceAllTitle`, `sourceAll`, `proBadge`, `proOnce`, `proRestore`, `proBuy`, `doneProBody`, `doneProBodyVideos`, `shelfCopies`, `shelfDevotional`, `reasonDevotionalText`, `shareLine`, `swipeUndo`, the five `binStep*` lines, `sourceUntick`, `sourceGroupAndroid`, `sourceGroupIphone` and `privacyTitle`.
 
 The other 175 read well as they are.
+
+## What Track B did (B30, 25 December 2026)
+
+Checked against the app after B29.
+
+- **Changed as suggested:** 2 to 5, 8, 10 to 17 and 19 to 31, and the shorter `howTitle`. Item 5 keeps "અડકો", because the word for a tap is open.
+- **No longer in the app:** 18. B29 took `scanOrder` out.
+- **Waiting for a native speaker:** 1, 6, 9, 32, the short name for `eid_al_adha`, and everything under "Native speaker to decide". Item 7 waits too, because it is the same word as 6.
+- **Not read by Track C:** the lines that came with B22b and B29: `scanCharging`, `scanStill`, `firstWaiting`, `firstReady`, `firstSee` and `doneGoesOn`.
+- **Screen check:** passes at normal size, and at double text size on a phone 320 wide and on phones on their side (740 by 360 and 568 by 320).

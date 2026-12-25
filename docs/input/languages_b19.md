@@ -1,6 +1,6 @@
 # Four more languages, waiting for a native speaker (B19, Track C)
 
-25 December 2026. Gujarati, Bengali, Tamil and Telugu are in `apps/app/lib/l10n` (`app_gu.arb`, `app_bn.arb`, `app_ta.arb`, `app_te.arb`). They were written by Claude, not by a native speaker, so the app never offers them: they wait in `waitingForReader` in `apps/app/lib/src/state/app_settings.dart`, and a phone set to one of them opens in English.
+25 December 2026. Gujarati, Bengali, Tamil and Telugu are in `apps/app/lib/l10n` (`app_gu.arb`, `app_bn.arb`, `app_ta.arb`, `app_te.arb`). They were written by Claude, not by a native speaker. Track C read them again (`gujarati.md`, `bengali.md`, `tamil.md` and `telugu.md` in this folder), and B30 corrected them. The end of each of those files says what was done and what still needs a native speaker, so read it together with the notes here. Until a native speaker has read them, the app never offers them: they wait in `waitingForReader` in `apps/app/lib/src/state/app_settings.dart`, and a phone set to one of them opens in English.
 
 ## How a native speaker reads one
 
@@ -14,7 +14,7 @@
 - Add it to `CFBundleLocalizations` in `apps/app/ios/Runner/Info.plist`.
 - Add `apps/app/ios/Runner/<code>.lproj/InfoPlist.strings` with its `permissionWhy`, and its lines in `project.pbxproj` beside the Marathi ones. `test/iphone_words_test.dart` fails until this is done.
 - Add its double-size looks to `apps/app/test/every_screen_test.dart` and `apps/app/test/pictures_test.dart`, then draw the pictures again.
-- Tamil and Telugu: at double text size on a 320-wide phone, many words are still wider than the screen (for example பண்டிகைகள் and పూర్తయింది in titles). Shorter words from the native speaker, or titles that may shrink, must fix this first.
+- At double text size on a 320-wide phone, many Tamil words are still wider than the screen. In Telugu only `videosSelectedTitle` and `howTitle` are left (B30). Shorter words from the native speaker, or titles that may shrink, must fix this first.
 - Decide whether the app carries the script's font (Anek Gujarati, Bangla, Tamil or Telugu, about 0.2 to 0.7 MB each) or uses the phone's own. Today only the tests have them, in `apps/app/test/fonts`.
 - Translate the privacy policy into `apps/app/assets/privacy/<code>.txt`, with the same kinds of line as `en.txt`, and have it checked. Until then the privacy screen shows the English policy under translated headings.
 - Decide how the app's name is written in the script. Until then these languages show the name in English letters (Tidymento).
@@ -88,10 +88,10 @@ Written for West Bengal, with আপনি throughout. It follows the fixes in t
 
 | Shelf | Bengali |
 | --- | --- |
-| goodMorning | শুভ সকাল আর শুভ রাত্রি |
+| goodMorning | শুভ সকাল ও শুভ রাত্রি |
 | copies | হুবহু কপি |
 | festivals | উৎসব |
-| birthdays | জন্মদিন আর বিবাহবার্ষিকী |
+| birthdays | জন্মদিন ও বিবাহবার্ষিকী |
 | quotes | বাণী আর শায়েরি |
 | devotional | ভক্তি |
 | notSure | আপনি দেখে নিন |
@@ -107,7 +107,7 @@ Written for West Bengal, with আপনি throughout. It follows the fixes in t
 6. **iPhone steps (binStepOpen, Find, Select, Delete, Recover)**: ফটো, ইউটিলিটি, সম্প্রতি মুছে ফেলা, বাছুন, মুছে ফেলুন and ফিরিয়ে আনুন are my guesses. Check them against a real iPhone set to Bengali.
 7. **WhatsApp steps (source…)**: the Bengali names are descriptive, with the English in brackets as in Hindi. Check them against WhatsApp in Bengali.
 8. **shareLine "ছবি আমার গ্যালারি থেকে সরালাম"**: does it read naturally after a big number on the card, without টি? Is সরালাম too casual?
-9. **swipeKept "আর বেছে দেব না"**: this stands for "won't suggest again". Is it clear?
+9. **swipeKept "আর বিনে পাঠানোর জন্য বাছব না"**: this stands for "won't suggest again". Is it clear?
 10. **cancel "থাক"**: short and natural, but is it polite enough as a button? The other option is বাতিল করুন.
 
 ## Tamil (`ta`)
@@ -128,7 +128,7 @@ Register: polite நீங்கள் throughout; buttons use the short polite 
 | bring back | திரும்பக் கொண்டுவர | Plain; not மீட்டெடு (bookish) except where it names the iPhone button. |
 | settings | செட்டிங்ஸ் (phone) / அமைப்புகள் (Settings) (WhatsApp steps) | People say செட்டிங்ஸ்; menu steps quote the on-screen label. |
 
-Shelves: காலை வணக்கம், இரவு வணக்கம் · ஒரே மாதிரி நகல்கள் · பண்டிகைகள் · பிறந்தநாள், திருமண நாள் · பொன்மொழிகள், கவிதைகள் · பக்தி · நீங்களே பாருங்கள் · பத்திரமாக வைத்தவை
+Shelves: காலை வணக்கம், இரவு வணக்கம் · ஒரே படத்தின் நகல்கள் · பண்டிகை · பிறந்தநாள், திருமண நாள் · பொன்மொழிகள், கவிதைகள் · பக்தி · ஒருமுறை பாருங்கள் · பத்திரமாக வைத்தவை
 
 ### Look at these first
 
@@ -159,8 +159,8 @@ Written for a 55-year-old in a town in Andhra Pradesh or Telangana. Respectful "
 - **Tick:** ఎంచుకోండి. **Untick:** "ఎంపిక తీసేయండి". Never "వదిలేయండి" (could mean "keep"). Only the WhatsApp checkbox step says "టిక్ తీసేసి".
 - **Tap an image:** తాకండి. **Press a button:** నొక్కండి. **Hold:** "వేలితో నొక్కి పట్టుకోండి". No "ట్యాప్", "స్వైప్".
 - **Bring back:** "తిరిగి తీసుకురండి / తెచ్చుకోవచ్చు". **Undo:** "మునుపటిలా చేయండి" (kept apart from bring back).
-- **Pro:** ప్రో. **Payment:** "ఒక్కసారి కడితే చాలు, సబ్‌స్క్రిప్షన్ లేదు". **Restore purchase:** "ఇంతకుముందు కొన్న ప్రో మళ్లీ పొందండి" (does not sound like a refund).
-- **Limited access:** "యాప్‌ను కొన్ని ఫోటోలే చూడనిచ్చారు" (they let it see, they did not "show").
+- **Pro:** ప్రో. **Payment:** "ఒక్కసారి కడితే చాలు, సబ్‌స్క్రిప్షన్ లేదు". **Restore purchase:** "ముందు కొన్న ప్రో మళ్లీ పొందండి" (does not sound like a refund).
+- **Limited access:** "కొన్ని ఫోటోలకే అనుమతి ఇచ్చారు" (they gave permission, they did not "show").
 
 ### Shelf names
 
@@ -186,7 +186,7 @@ Written for a 55-year-old in a town in Andhra Pradesh or Telangana. Respectful "
 7. **`cancel`** "వద్దు": short and natural, but confirm it doesn't read as "No" to the bin question rather than "Cancel".
 8. **`shareLine`** "…చిత్రాలను నా గ్యాలరీ నుంచి తీసేశాను": follows the number on the card ("214 చిత్రాలను…"). Check the case ending reads well after a number.
 9. **`guardDocument`** uses డాక్యుమెంట్ (what people say) rather than పత్రం. Check which is clearer.
-10. **`remindersDetail`** "నిశ్శబ్దంగా ఒక్క నోటిఫికేషన్": "quiet notice" may sound like "silent (no sound)". Check that it reads as "gentle".
+10. **`remindersDetail`** "ఒక చిన్న నోటిఫికేషన్ మాత్రమే": "a small notice", because "నిశ్శబ్దంగా" was heard as "without sound" (B30).
 
 Tagline (`tagline_te.txt`): "ఫార్వర్డ్‌లు బయటకు, జ్ఞాపకాలు దగ్గరే." ("forwards out, memories close"), on the model of the Marathi line. It avoids శుభ్రం. Check it sounds like a slogan, not a sentence cut short.
 
@@ -194,4 +194,4 @@ The Tamil lines for the swipe labels, the title of "How it works", the title of 
 
 Three lines that came with B17 (`permissionNext`, `scanOpenShelf`, `reviewProNote`) were added in all four languages after the rest and have had no second look: read them first.
 
-Tamil, found in B28: on a phone on its side (740 by 360) with text at twice its size, the count and the Move button do not fit side by side, so the message after an unconfirmed move is partly off the screen. A shorter `reviewMove` or `reviewPicked` would solve it. `random_use_message_sideways_test.dart` checks each language as soon as it is in `languages`.
+Tamil, found in B28: on a phone on its side (740 by 360) with text at twice its size, the count and the Move button do not fit side by side, so the message after an unconfirmed move is partly off the screen. The shorter `reviewPicked` from B30 is not enough, so `reviewMove` has to become shorter too. `random_use_message_sideways_test.dart` checks each language as soon as it is in `languages`.
