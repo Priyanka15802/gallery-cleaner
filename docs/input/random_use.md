@@ -2,6 +2,8 @@
 
 25 December 2026. Run on `main` at b4dae77. The test is `apps/app/test/random_use_test.dart`, with `apps/app/test/support/random_phone.dart`.
 
+**Fixed in B28 on 25 December:** all four findings. Their tests are now `apps/app/test/random_use_*_test.dart`, and `knownBugs` is empty. The rest of this file describes the app before that.
+
 ## Summary
 
 The three promises held in every one of 24,000 random steps. Nothing went into or out of the bin unless the person had just pressed the button for it and the phone's own box said yes. Each move was exactly the ticks that the person could see, and its question showed that number. Nothing that the rules never tick in advance was ticked unless the person touched it. The count and size above the Move button always matched the ticks in the grid.
