@@ -26,6 +26,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Maven Central refuses a machine that asks for too many files. ci.yml saves these on main.
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -53,11 +61,21 @@ jobs:
           path: out/
           if-no-files-found: ignore
 
-  # The test build goes out even if this fails.
+  # The test build goes out even if these three fail.
   bin:
     permissions:
       contents: read
     uses: ./.github/workflows/bin.yml
+
+  walk:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/walk.yml
+
+  iphone-engine:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/iphone_engine.yml
 
   # Android goes out first. A Mac can take a long time to become free, and the
   # Android test build must never wait for it.

@@ -29,8 +29,24 @@ for i, label in enumerate(labels):
     shutil.copy2(path, pathlib.Path(sys.argv[1], f"IMG_{i:04}{path.suffix}"))
 PY
 find "$photos" -type f -print0 | sort -z | xargs -0 -n 100 xcrun simctl addmedia "$phone"
-xcrun simctl install "$phone" "$app"
-xcrun simctl privacy "$phone" grant photos "$id"
+
+# ui <test>: presses the buttons in the phone's own questions, which an app
+# cannot do. Also installs the app. "simctl privacy" does not grant photos.
+ui() {
+  echo "== $1"
+  xcodebuild test-without-building -workspace apps/engine_lab/ios/Runner.xcworkspace \
+    -scheme RunnerUITests -destination "id=$phone" -derivedDataPath "$out/../ui" \
+    -only-testing:"RunnerUITests/LabTests/$1" >"$out/$1.txt" 2>&1 || {
+    echo "::error::$1 failed."
+    grep -E "error:|Button|StaticText" "$out/$1.txt" | cut -c1-400 | head -80
+    tail -20 "$out/$1.txt"
+    return 1
+  }
+  grep "Test Case" "$out/$1.txt"
+}
+xcodebuild build-for-testing -workspace apps/engine_lab/ios/Runner.xcworkspace \
+  -scheme RunnerUITests -destination "id=$phone" -derivedDataPath "$out/../ui" >"$out/ui-build.txt" 2>&1 ||
+  { grep "error:" "$out/ui-build.txt"; tail -30 "$out/ui-build.txt"; exit 1; }
 
 # run <part> <seconds>: the app writes what it says and finds into $out, because
 # the simulator sees the computer's own files and prints reach no console.
@@ -61,7 +77,10 @@ run() {
 }
 
 good=1
+ui testAllowingAllPhotos
 run prepare 600
+ui testSayingNoAndThenYes || good=0
+run scan 2700 && python3 tool/score_iphone.py "$out" || good=0
 if [ "${READINGS:-}" = 1 ]; then
   run read 2400
   echo "READINGS-BEGIN"
@@ -79,12 +98,4 @@ for at in range(0, len(packed), 4000):
 PY
   echo "READINGS-END"
 fi
-run scan 1800 && python3 tool/score_iphone.py "$out" || good=0
-
-echo "== bin"
-cd apps/engine_lab/ios
-xcodebuild test -workspace Runner.xcworkspace -scheme RunnerUITests \
-  -destination "id=$phone" -resultBundlePath "$out/bin.xcresult" >"$out/bin.txt" 2>&1 ||
-  { grep -E "error:|No button|Button|StaticText" "$out/bin.txt" | head -80; good=0; }
-grep -E "Test Case|TEST" "$out/bin.txt" || true
 [ "$good" = 1 ]

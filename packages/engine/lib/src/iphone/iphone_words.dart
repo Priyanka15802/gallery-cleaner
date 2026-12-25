@@ -30,6 +30,9 @@ final class IphoneWords {
         : <FoundBox>[
             for (final line in own)
               if (_isWriting(line.text) || _isStrange(line, reading)) line.box,
+            // Apple sees writing where our finder found nothing to look at.
+            for (final area in reading.textAreas)
+              if (!own.any((line) => _samePlace(area, line.box))) area,
           ];
     return IphoneWords._(
       _inOrder(lines),

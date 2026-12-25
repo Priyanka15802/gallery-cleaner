@@ -4,9 +4,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'iphone_run.dart';
 import 'lab_page.dart';
+import 'text_run.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final time = TextRunPage.timeFromScript();
+  if (time != null) {
+    runApp(MaterialApp(home: TextRunPage(time: time)));
+    return;
+  }
   final run = await IphoneRunPage.ifWanted();
   runApp(
     run == null

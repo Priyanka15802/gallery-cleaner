@@ -7,6 +7,7 @@ import 'package:engine/src/iphone/iphone_bin.dart';
 import 'package:engine/src/iphone/iphone_gallery.dart';
 import 'package:engine/src/iphone/iphone_images.dart';
 import 'package:engine/src/iphone/iphone_messages.g.dart';
+import 'package:engine/src/scan/staged_scan.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -70,6 +71,25 @@ void main() {
     final found = await find(engine, 'a');
     expect(found?.shelf, Shelf.goodMorning);
     expect(found?.reasons, isNot(contains(Reason.noCameraDetails)));
+  });
+
+  test('writing that was not read, or was guessed at, counts as unread', () {
+    final area = FoundBox(left: 0.1, top: 0.4, right: 0.8, bottom: 0.5);
+    ReadLine line(double confidence, {double top = 0.4}) => ReadLine(
+      text: 'Good morning',
+      confidence: confidence,
+      box: FoundBox(left: 0.1, top: top, right: 0.8, bottom: top + 0.1),
+    );
+    OpenedImage open(List<ReadLine> lines) =>
+        openedImageFrom(reading('', lines: lines, textAreas: [area]));
+
+    expect(open([line(1)]).hasUnreadWords, isFalse);
+    expect(open([line(1)]).text, 'Good morning');
+    expect(open([]).hasUnreadWords, isTrue);
+    expect(open([line(1, top: 0.8)]).hasUnreadWords, isTrue);
+    expect(open([line(0.3)]).hasUnreadWords, isTrue);
+    expect(open([line(0.3)]).text, isEmpty);
+    expect(openedImageFrom(reading('')).hasUnreadWords, isFalse);
   });
 
   test('moves to Recently Deleted, and asks once', () async {

@@ -1,6 +1,5 @@
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -17,6 +16,10 @@ void main() {
     expect(await engine.requestAccess(), PhotoAccess.full);
 
     await _scan(engine);
+
+    // The words were read, and what they say was understood.
+    expect(await engine.findings(Shelf.goodMorning), isNotEmpty);
+    expect(await engine.findings(Shelf.festivals), isNotEmpty);
 
     final chosen = await _choose(engine, 100);
     final ids = <String>[for (final f in chosen) f.item.id];
@@ -56,27 +59,13 @@ void main() {
     expect((await later.binState()).count, 0);
     expect(await later.thumbnail(ids.first), isNull);
     expect((await later.restoreFromBin(ids)).failedIds, hasLength(100));
-  }, timeout: const Timeout(Duration(minutes: 20)));
+  }, timeout: const Timeout(Duration(minutes: 40)));
 }
 
-/// Until text reading (A4) is connected, a scan on a phone ends after the copies
-/// stage. That is enough to choose from. Any other error fails the test.
+/// Opens and reads every image that no earlier scan has finished.
 Future<void> _scan(RealEngine engine) async {
-  Object? error;
-  final before = FlutterError.onError;
-  FlutterError.onError = (details) => error = details.exception;
-  final ScanProgress end;
-  try {
-    end = await timed('scan', () => engine.scan().last);
-  } finally {
-    FlutterError.onError = before;
-  }
-  say('scan ended ${end.stage.name}, ${end.done} of ${end.total}, $error');
-  if (error case UnimplementedError(:final message?)
-      when message.contains('A4')) {
-    return;
-  }
-  expect(error, isNull);
+  final end = await timed('scan', () => engine.scan().last);
+  say('scan ended ${end.stage.name}, ${end.done} of ${end.total}');
   expect(end.stage, ScanStage.done);
   expect(end.total, greaterThan(600));
 }

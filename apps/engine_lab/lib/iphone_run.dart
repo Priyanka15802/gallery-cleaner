@@ -65,6 +65,9 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _say('started');
     _say('${await _engine.describePhone()}, ${(await _engine.access()).name}');
     switch (widget.part) {
+      case 'allow':
+        _check(await _engine.access() == PhotoAccess.notAsked, 'not asked yet');
+        _check(await _engine.requestAccess() == PhotoAccess.full, 'allowed');
       case 'prepare':
         await _prepare();
       case 'read':
@@ -213,24 +216,26 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _say('20 thumbnails take ${_clock.elapsedMilliseconds} ms');
   }
 
-  /// `BinTests.swift` answers the phone's questions: first no, then yes.
+  /// `LabTests.swift` answers the phone's questions: first no, then yes. The
+  /// oldest images are the simulator's own, so the drawn ones all stay.
   Future<void> _bin() async {
-    final ids = (await _photos.imageIds(null)).take(100).toList();
+    final all = await _photos.imageIds(null);
+    final ids = all.sublist(all.length - 5);
     final before = await _engine.binState();
     _check(!before.canRestoreInApp && !before.canEmptyInApp, 'a closed bin');
 
     final refused = await _engine.moveToBin(ids);
     _check(refused.cancelledByPerson, 'a no is a no');
-    _check((await _photos.images(ids)).length == 100, 'nothing has moved');
+    _check((await _photos.images(ids)).length == 5, 'nothing has moved');
     _say('The person said no');
     // Long enough for the test to see it.
     await Future<void>.delayed(const Duration(seconds: 5));
 
     final moved = await _engine.moveToBin(ids);
-    _check(moved.changedIds.length == 100, '100 images have moved');
+    _check(moved.changedIds.length == 5, '5 images have moved');
     _check((await _photos.images(ids)).isEmpty, 'they left the library');
     final after = await _engine.binState();
-    _check(after.count == before.count + 100, 'they are counted');
+    _check(after.count == before.count + 5, 'they are counted');
   }
 
   Future<void> _save(String name, String text) async =>

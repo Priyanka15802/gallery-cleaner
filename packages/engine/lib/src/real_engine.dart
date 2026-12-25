@@ -21,6 +21,7 @@ import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
 import 'scan/scan_store.dart';
 import 'scan/staged_scan.dart';
+import 'text/text_reader.dart';
 import 'videos/phone_videos.dart';
 import 'videos/video_findings.dart';
 import 'videos/video_scan.dart';
@@ -84,6 +85,8 @@ class RealEngine implements EngineApi {
     seesEverything: _seesEverything,
   );
 
+  final TextReader _text = TextReader();
+
   Future<ScanStore>? _opened;
   StagedScan? _scan;
   VideoScan? _videoScan;
@@ -138,6 +141,11 @@ class RealEngine implements EngineApi {
     final info = await _phone.deviceInfo();
     return '${info.model}, ${info.systemVersion}';
   }
+
+  /// The words on the image at a `content://` or `file://` address, for the lab
+  /// app. Null when it cannot be opened. Android only. Not part of the contract.
+  Future<String?> readText(String address) async =>
+      (await _text.read(address))?.text;
 
   /// How many images came from each place, for the lab app. Adds up as it reads.
   /// Not part of the contract.
@@ -346,6 +354,7 @@ final class _PhoneImages implements ImageSource {
 
   final PhoneApi _phone;
   final SafetyReader _safety = SafetyReader();
+  final TextReader _text = TextReader();
 
   static String _address(String id) =>
       'content://media/external/images/media/$id';
@@ -375,6 +384,6 @@ final class _PhoneImages implements ImageSource {
   }
 
   /// All the words on the image, empty when there are none.
-  Future<String?> words(String id) =>
-      throw UnimplementedError('Not built yet. It arrives with task A4.');
+  Future<String?> words(String id) async =>
+      (await _text.read(_address(id)))?.text;
 }
