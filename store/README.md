@@ -46,7 +46,8 @@ The pack describes the finished app. These have to be true before anything is se
 
 **Fill in**
 - `ownerName` in `brand/brand.json`, spelled as in both store accounts. The app's Privacy policy page shows only the support address until then. The same name goes into the copyright line and the website.
-- On the website, on the day that name is known: put it into the four gaps (`class="blank"` on Privacy and Terms, in both languages) and, in the same change, run the one command in that repository's `README.md` that takes `noindex` off. Everything else that search engines need is there. The two pages with sample cards and the "not found" page keep `noindex`.
+- On the website, on the day that name is known: put it into the four gaps (`class="blank"` on Privacy and Terms, in both languages) and, in the same change, run the one command in that repository's `README.md` that takes `noindex` off. Everything else that search engines need is there. The two pages with sample cards, the two for testers and the "not found" page keep `noindex`.
+- On the website, once the closed test is published: copy the joining link from Play Console (Test and release > Testing > Closed testing > Manage track > Testers) into the marked gap (`class="blank"`) of `public/testers.html` and `public/hi/testers.html`, and take out the line "The test has not started yet" in both. Then send people https://tidymento.app/testers.html or https://tidymento.app/hi/testers.html together with the invitation in `docs/input/launch/invite_whatsapp.md`. No other page links there.
 - Address, phone number, bank and tax details in both accounts.
 - A name, phone number and email for Apple's reviewers.
 
