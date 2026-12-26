@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:contracts/contracts.dart';
 import 'package:engine/src/messages.g.dart';
+import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/real_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -100,6 +101,40 @@ void main() {
       }
       phone.beforeOpening = null;
       expect((await engine.scan().last).foundCount, 8);
+    });
+
+    test('ends the scan also while images wait for a second look', () async {
+      final phone = greetings(3);
+      for (final image in phone.images.values) {
+        image.closer = null;
+      }
+      final engine = phone.engine();
+      expect((await engine.scan().last).stage, ScanStage.done);
+
+      for (final image in phone.images.values) {
+        image.closer = const CloserLook();
+      }
+      phone.beforeLooking = (id) => setFull(phone, true);
+      expect((await engine.scan().last).stage, ScanStage.failed);
+      phone.beforeLooking = null;
+      await setFull(phone, false);
+      expect((await engine.scan().last).stage, ScanStage.done);
+    });
+
+    test('ends the scan also while files are compared', () async {
+      final phone = FakePhone({
+        for (var id = 1; id <= 12; id++)
+          id: FakeImage(words: 'Good Morning', bytes: id < 3 ? 7 : id * 100),
+      });
+      addTearDown(phone.throwAway);
+      final engine = phone.engine();
+      phone.beforeHashing = (id) =>
+          Future<void>.delayed(const Duration(milliseconds: 200));
+      phone.beforeOpening = (id) => setFull(phone, true);
+      expect((await engine.scan().last).stage, ScanStage.failed);
+      phone.beforeOpening = null;
+      await setFull(phone, false);
+      expect((await engine.scan().last).stage, ScanStage.done);
     });
 
     test('when even the database cannot be opened, the scan fails and says so '

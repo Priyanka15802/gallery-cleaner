@@ -150,12 +150,18 @@ final class StagedScan {
 
       if (!_stopped) {
         yield await store.progress(ScanStage.copies);
-        yield* _readWhileComparing(store);
+        // Not `yield*`: it would hand an error to the listener, past the
+        // `catch` below.
+        await for (final now in _readWhileComparing(store)) {
+          yield now;
+        }
       }
 
       if (!_stopped) await store.finishEqualFiles();
       // Images that were read before an update of the app.
-      yield* _lookAgain(store);
+      await for (final now in _lookAgain(store)) {
+        yield now;
+      }
       final unread = _stopped
           ? const <String>[]
           : <String>[
@@ -174,7 +180,9 @@ final class StagedScan {
       if (!_stopped && (unread.isNotEmpty || _hasReadEarly)) {
         await _findCopies(store);
       }
-      yield* _lookAgain(store);
+      await for (final now in _lookAgain(store)) {
+        yield now;
+      }
 
       final end = await store.progress(
         _stopped ? ScanStage.cancelled : ScanStage.done,
