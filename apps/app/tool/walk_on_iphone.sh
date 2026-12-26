@@ -60,7 +60,7 @@ walk() {
     xcodebuild test-without-building "${same[@]/Runner.xcworkspace/apps/app/ios/Runner.xcworkspace}" \
     -destination "id=$phone" -parallel-testing-enabled NO -collect-test-diagnostics never \
     -only-testing:"RunnerUITests/WalkTests/$1" >"$out/$3$1.txt" 2>&1 || {
-    grep -E "error:|^WALK|    t =.*(Tap|Press)" "$out/$3$1.txt" | cut -c1-300 | tail -40
+    grep -E "error:|^WALK|    t =.*Tap" "$out/$3$1.txt" | cut -c1-300 | tail -40
     echo "The screen says:"
     sed -n '/ON-THE-SCREEN/,/Path to element/p' "$out/$3$1.txt" | grep label: | cut -c1-250 | head -80
     echo "::error::$1 failed. The pictures of the way there are kept with this run."
@@ -74,6 +74,8 @@ xcrun simctl spawn "$phone" log stream --level debug --style compact \
 log=$!
 good=1
 walk testTheWholeApp en "" || good=0
+walk testPhotosApp en photos- || true
+grep -A150 "WALK nothing\|WALK Attrib" "$out/photos-testPhotosApp.txt" | grep label: | cut -c1-200 | head -150 || true
 
 xcrun simctl ui "$phone" appearance dark
 walk testALook en dark- || good=0

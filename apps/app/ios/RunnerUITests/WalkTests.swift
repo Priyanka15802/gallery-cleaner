@@ -46,7 +46,7 @@ final class WalkTests: XCTestCase {
     picture("first-shelf")
 
     // As every iPhone app goes back.
-    swipeBack()
+    swipeBack(to: "shelvesTitle")
     see(text("shelvesTitle"))
     see(text("scanNothingMoves"), within: 1500)
     picture("search-done")
@@ -89,18 +89,18 @@ final class WalkTests: XCTestCase {
     app.swipeUp()
     settle()
     picture("bin-further-down")
-    swipeBack()
+    swipeBack(to: "shelvesTitle")
     see(text("shelvesTitle"))
 
     openShelf("shelfNotSure")
     settle()
     picture("take-a-look")
     press("swipeStart")
-    see(text("swipeHow"))
+    see(button("swipeKeep"), enabled: true)
     settle()
     picture("one-by-one")
     tap(app.buttons["Close"].firstMatch)
-    swipeBack()
+    swipeBack(to: "shelvesTitle")
     openShelf("shelfFestivals")
     settle()
     picture("festivals")
@@ -108,16 +108,16 @@ final class WalkTests: XCTestCase {
     see(text("proOnce"))
     settle(3)
     picture("pro")
-    swipeBack()
-    swipeBack()
+    swipeBack(to: "reviewMove")
+    swipeBack(to: "shelvesTitle")
     openShelf("shelfProtected")
     settle()
     picture("kept-safe")
-    swipeBack()
+    swipeBack(to: "shelvesTitle")
     openShelf("videosTitle")
     settle(3)
     picture("videos")
-    swipeBack()
+    swipeBack(to: "shelvesTitle")
 
     press("settingsTitle")
     see(text("settingsLanguage"))
@@ -128,7 +128,7 @@ final class WalkTests: XCTestCase {
       press(row)
       settle()
       picture(name)
-      swipeBack()
+      swipeBack(to: "settingsTextSize")
     }
     find(text("eraseTitle"))
     picture("settings-further-down")
@@ -159,6 +159,36 @@ final class WalkTests: XCTestCase {
     picture("stopped")
   }
 
+  /// TRIAL: does the Photos app look as our steps say?
+  func testPhotosApp() {
+    let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
+    photos.launch()
+    settle(8)
+    picture("photos")
+    func go(_ name: String) -> Bool {
+      for _ in 0..<6 {
+        let it = photos.descendants(matching: .any).matching(
+          NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")
+        ).firstMatch
+        if it.exists && it.isHittable {
+          it.tap()
+          settle(4)
+          picture("photos-" + name.replacingOccurrences(of: " ", with: "-"))
+          return true
+        }
+        photos.swipeUp()
+        settle()
+      }
+      print("WALK nothing called \(name)\n\(photos.debugDescription)")
+      return false
+    }
+    for name in ["Continue", "Not Now"] where photos.buttons[name].exists { _ = go(name) }
+    for name in ["Collections", "Recently Deleted", "View Album", "Select", "Recover"] { _ = go(name) }
+    if photos.buttons.matching(NSPredicate(format: "label CONTAINS 'Recover'")).firstMatch.exists {
+      print("WALK \(photos.debugDescription)")
+    }
+  }
+
   /// The same first screens in Hindi, in the dark and with large text, as the
   /// phone is set by the script. Photos are allowed by now.
   func testALook() {
@@ -176,7 +206,7 @@ final class WalkTests: XCTestCase {
     press("binTitle")
     settle()
     picture("bin")
-    swipeBack()
+    swipeBack(to: "shelvesTitle")
     press("settingsTitle")
     settle()
     picture("settings")
@@ -206,8 +236,19 @@ final class WalkTests: XCTestCase {
     settle()
   }
 
-  /// From the left edge to the right.
-  private func swipeBack() {
+  /// From the left edge to the right, until the screen with these words is
+  /// back. A finger may slip once, but not twice.
+  private func swipeBack(to key: String) {
+    let there = text(key)
+    for turn in 1...2 {
+      swipeFromTheEdge()
+      if there.waitForExistence(timeout: 5) { return }
+      print("WALK swipe \(turn) did not go back to \(key)")
+    }
+    fail("The swipe from the edge does not go back to \(key)")
+  }
+
+  private func swipeFromTheEdge() {
     let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
     let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
     from.press(forDuration: 0.05, thenDragTo: to)
