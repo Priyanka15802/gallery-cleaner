@@ -11,6 +11,7 @@ export 'src/overview_api.dart';
 export 'src/reminder_api.dart';
 export 'src/screenshot_api.dart';
 export 'src/search_notice_api.dart';
+export 'src/space_api.dart';
 export 'src/store_api.dart';
 export 'src/video_api.dart';
 export 'src/year_api.dart';

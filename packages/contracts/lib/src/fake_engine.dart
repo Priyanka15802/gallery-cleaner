@@ -7,6 +7,7 @@ import 'memory_api.dart';
 import 'models.dart';
 import 'overview_api.dart';
 import 'screenshot_api.dart';
+import 'space_api.dart';
 import 'video_api.dart';
 import 'year_api.dart';
 
@@ -17,6 +18,7 @@ class FakeEngine
     implements
         EngineApi,
         OverviewApi,
+        SpaceApi,
         VideoApi,
         ScreenshotApi,
         YearApi,
@@ -151,6 +153,22 @@ class FakeEngine
       counts.update(f.item.source, (n) => n + 1, ifAbsent: () => 1);
     }
     return counts;
+  }
+
+  @override
+  Future<Map<MediaSource, PlaceSummary>> spaceBySource() async {
+    final places = <MediaSource, List<Finding>>{};
+    if (!_listed) return const <MediaSource, PlaceSummary>{};
+    for (final f in _all.where(_isInGallery)) {
+      places.putIfAbsent(f.item.source, () => <Finding>[]).add(f);
+    }
+    return <MediaSource, PlaceSummary>{
+      for (final entry in places.entries)
+        entry.key: PlaceSummary(
+          count: entry.value.length,
+          bytes: _sum(entry.value),
+        ),
+    };
   }
 
   @override

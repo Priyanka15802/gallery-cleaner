@@ -149,6 +149,19 @@ void main() {
     expect(await e.imagesBySource(), isEmpty);
   });
 
+  test('the list alone says where the space is', () async {
+    final e = engine();
+    expect(await e.spaceBySource(), isEmpty);
+    await e.scan().first;
+    final counts = await e.imagesBySource();
+    final space = await e.spaceBySource();
+    expect(space.keys, unorderedEquals(counts.keys));
+    for (final place in space.entries) {
+      expect(place.value.count, counts[place.key]);
+      expect(place.value.bytes, isPositive);
+    }
+  });
+
   test('a year is told in numbers, also after a clean', () async {
     final e = engine();
     expect(await e.year(2026), isNull);
