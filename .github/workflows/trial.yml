@@ -1,0 +1,56 @@
+name: trial
+# Builds both apps for a real iPhone and packs them with a small Xcode project that signs
+# them on the owner's Mac, without Flutter: docs/input/launch/iphone_trial.md. nightly.yml
+# puts the zip on the test build page. Here it is tried with both Xcodes the owner may have.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "tool/build_trial.sh"
+      - "tool/walk_trial.sh"
+      - "tool/iphone_trial/**"
+      - ".github/workflows/trial.yml"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: trial-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The build number counts the changes.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash tool/build_trial.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trial
+          path: out/iphone-trial.zip
+          if-no-files-found: error
+
+  mac:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, xcode-27]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: trial
+          path: out
+      - run: bash tool/walk_trial.sh out/iphone-trial.zip

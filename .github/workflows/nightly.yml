@@ -106,6 +106,12 @@ jobs:
       contents: write
     uses: ./.github/workflows/upload.yml
 
+  # Both apps for the owner's iPhone, with the project that signs them on the owner's Mac.
+  trial:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/trial.yml
+
   # Android goes out first. A Mac can take a long time to become free, and the
   # Android test build must never wait for it.
   publish:
@@ -129,10 +135,13 @@ jobs:
             echo "Nothing was built, so the last build stays."
             exit 0
           fi
+          # The iPhone's zip comes later, or never if no Mac is free. Until then the last one stays.
+          gh release download nightly --pattern iphone-trial.zip --dir files || true
+          files=(files/*)
           gh release delete nightly --yes --cleanup-tag || true
           gh release create nightly "${files[@]}" --prerelease --target "$GITHUB_SHA" \
             --title "Test build $(TZ=Asia/Kolkata date '+%d %b, %H:%M')" \
-            --notes "For testing only. On an Android phone, open this page and tap app-android.apk."
+            --notes "For testing only. On an Android phone, open this page and tap app-android.apk. For an iPhone you need a Mac: [every click](https://github.com/$GH_REPO/blob/main/docs/input/launch/iphone_trial.md)."
 
   add-iphone:
     needs: [publish, iphone]
@@ -160,3 +169,18 @@ jobs:
             exit 0
           fi
           gh release upload nightly "${files[@]}" --clobber
+
+  # Only once a Mac has tried it.
+  add-trial:
+    needs: [publish, trial]
+    if: ${{ !cancelled() && needs.trial.result == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: trial
+          path: files
+      - run: gh release upload nightly files/iphone-trial.zip --clobber
