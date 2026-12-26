@@ -4,6 +4,7 @@ import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/screens/year_screen.dart';
 import 'package:app/src/state/year_back.dart';
+import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/services.dart';
@@ -45,7 +46,10 @@ class _BrokenYears extends YearPhone {
 
 void main() {
   late AppText text;
-  final line = find.byIcon(Icons.wb_sunny_outlined);
+  // In every language the year is in it, and in no other row.
+  final line = find.byWidgetPredicate(
+    (w) => w is MoreRow && w.title.contains(RegExp('20[0-9]{2}')),
+  );
 
   Finder button(String label) => find.widgetWithText(KitButton, label);
 

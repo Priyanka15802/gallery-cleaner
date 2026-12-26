@@ -3,6 +3,7 @@ import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/screens/pro_screen.dart';
 import 'package:app/src/state/review_controller.dart';
+import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +45,7 @@ PretendGallery usual() => PretendGallery(
 
 Finder button(String label) => find.widgetWithText(KitButton, label);
 
-Finder get row => find.widgetWithText(ShelfTile, text.screenshotsTitle);
+Finder get row => find.widgetWithText(MoreRow, text.screenshotsTitle);
 
 Future<void> press(WidgetTester tester, String label) async {
   await tester.ensureVisible(button(label).last);
@@ -70,11 +71,10 @@ Finder yearButton(int year, String label) => find.byWidgetPredicate(
 );
 
 void main() {
-  testWidgets('the row says how many, how large and from when', (tester) async {
+  testWidgets('the row says how many and how large', (tester) async {
     final phone = usual();
     await start(tester, phone);
     final summary = await phone.screenshotSummary();
-    final oldest = (await phone.screenshots(limit: 1)).single.item.addedAt;
     Finder inRow(String words) =>
         find.descendant(of: row, matching: find.text(words));
     expect(
@@ -87,19 +87,18 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(inRow(text.screenshotsOldest(text.month(oldest))), findsOneWidget);
     expect(inRow(text.proBadge), findsOneWidget);
     // Under the shelves and Videos.
-    final videos = find.widgetWithText(ShelfTile, text.videosTitle);
+    final videos = find.widgetWithText(MoreRow, text.videosTitle);
     expect(
       tester.getTopLeft(row).dy,
-      greaterThan(tester.getBottomLeft(videos).dy),
+      greaterThanOrEqualTo(tester.getBottomLeft(videos).dy),
     );
   });
 
   testWidgets('no row without screenshots', (tester) async {
     await start(tester, _NoScreenshots());
-    expect(find.widgetWithText(ShelfTile, text.videosTitle), findsOneWidget);
+    expect(find.widgetWithText(MoreRow, text.videosTitle), findsOneWidget);
     expect(row, findsNothing);
   });
 

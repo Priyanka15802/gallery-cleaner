@@ -52,6 +52,7 @@ import 'package:app/src/state/scan_controller.dart';
 import 'package:app/src/widgets/bin_panel.dart';
 import 'package:app/src/widgets/first_win.dart';
 import 'package:app/src/widgets/large_view.dart';
+import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -918,6 +919,7 @@ class Walk {
       ),
       'tile': reach<ImageTile>((w) => w.onTap != null || w.onHold != null),
       'shelf': reach<ShelfTile>((w) => w.onTap != null),
+      'more': reach<MoreRow>((_) => true),
       'row': reach<ListTile>(
         (w) =>
             w.onTap != null &&
@@ -939,6 +941,7 @@ class Walk {
     final label = switch (widget) {
       KitButton(:final label) => '"$label"',
       ShelfTile(:final title) => '"$title"',
+      MoreRow(:final title) => '"$title"',
       ListTile(title: Text(:final data)) => '"$data"',
       ImageTile() => _idOf(target) ?? 'tile',
       IconButton(:final tooltip) => tooltip ?? 'icon',

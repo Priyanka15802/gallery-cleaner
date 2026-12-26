@@ -4,6 +4,7 @@ import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/screens/pro_screen.dart';
 import 'package:app/src/screens/videos_screen.dart';
+import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,7 +42,7 @@ Future<void> start(
 
 Finder button(String label) => find.widgetWithText(KitButton, label);
 
-Finder get videosTile => find.widgetWithText(ShelfTile, text.videosTitle);
+Finder get videosTile => find.widgetWithText(MoreRow, text.videosTitle);
 
 Future<void> press(WidgetTester tester, String label) async {
   await tester.ensureVisible(button(label).last);
