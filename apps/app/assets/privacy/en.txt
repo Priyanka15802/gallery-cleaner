@@ -25,7 +25,7 @@ iphone: The app counts no new images for reminders. It plans its notices from a 
 Your phone may then ask whether the app may show notices. The app never asks unless you tap this or turn on reminders.
 If the search finishes while the app is closed, your phone shows one quiet notice, with the number of images picked for you. It comes once for that search, and not while the app is open. You can take it back while the search is running. All of this stays on your phone.
 # If you share a card
-After a move, the app can make a card with the number of images. It has none of your photos on it. It goes only where you send it from your phone's share menu.
+After a move, the app can make a card with the number of images. It can also make one about your year: how many greetings and quotes came, the busiest day, and the festival with the most. A card has none of your photos and nobody's name on it. It goes only where you send it from your phone's share menu.
 # What the app does not do
 - It does not send your photos, or anything about them, to us or to anyone else.
 android: - It does not have permission to use the internet.

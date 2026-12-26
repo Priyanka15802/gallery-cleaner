@@ -14,18 +14,34 @@ import '../words.dart';
 /// share sheet.
 Future<void> showShareCard(BuildContext context, int count) {
   final text = AppText.of(context);
-  return showKitSheet<void>(
+  final words = '${text.number(count)} ${text.shareLine(count)}';
+  return showPicture(
     context,
-    title: text.shareTitle,
     message: text.shareWhat,
-    child: _ShareCardPanel(count),
+    spoken: '$words. ${text.appName}. ${text.tagline}',
+    picture: ShareCard(count),
   );
 }
 
-class _ShareCardPanel extends StatefulWidget {
-  const _ShareCardPanel(this.count);
+/// Shows a [picture] of [ShareCard.size] before it is shared, with [message]
+/// about what is on it. A screen reader says [spoken] for it.
+Future<void> showPicture(
+  BuildContext context, {
+  required String message,
+  required String spoken,
+  required Widget picture,
+}) => showKitSheet<void>(
+  context,
+  title: AppText.of(context).shareTitle,
+  message: message,
+  child: _ShareCardPanel(picture: picture, spoken: spoken),
+);
 
-  final int count;
+class _ShareCardPanel extends StatefulWidget {
+  const _ShareCardPanel({required this.picture, required this.spoken});
+
+  final Widget picture;
+  final String spoken;
 
   @override
   State<_ShareCardPanel> createState() => _ShareCardPanelState();
@@ -104,15 +120,13 @@ class _ShareCardPanelState extends State<_ShareCardPanel> {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final words =
-        '${text.number(widget.count)} ${text.shareLine(widget.count)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: KitSpace.m,
       children: <Widget>[
         Semantics(
           image: true,
-          label: text.shareSpoken('$words. ${text.appName}. ${text.tagline}'),
+          label: text.shareSpoken(widget.spoken),
           excludeSemantics: true,
           child: Center(
             child: ConstrainedBox(
@@ -120,10 +134,7 @@ class _ShareCardPanelState extends State<_ShareCardPanel> {
               child: ClipRRect(
                 borderRadius: KitShape.card,
                 child: FittedBox(
-                  child: RepaintBoundary(
-                    key: _card,
-                    child: ShareCard(widget.count),
-                  ),
+                  child: RepaintBoundary(key: _card, child: widget.picture),
                 ),
               ),
             ),

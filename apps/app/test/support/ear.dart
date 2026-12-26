@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:app/src/widgets/gallery_drawing.dart';
 import 'package:app/src/widgets/share_card.dart';
+import 'package:app/src/widgets/year_cards.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -238,7 +239,8 @@ bool _isDrawn(Element element) {
     drawn =
         widget is GalleryDrawing ||
         widget is PhotosStayDrawing ||
-        widget is ShareCard;
+        widget is ShareCard ||
+        widget is YearCard;
     return !drawn;
   });
   return drawn;

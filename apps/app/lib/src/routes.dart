@@ -14,6 +14,8 @@ import 'screens/source_screen.dart';
 import 'screens/space_screen.dart';
 import 'screens/videos_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'screens/year_screen.dart';
+import 'state/year_back.dart';
 
 /// Every screen a person can go to.
 ///
@@ -51,6 +53,9 @@ abstract final class Routes {
   /// How much room the images from each place take.
   static const String space = '/space';
 
+  /// Takes the [YearBack] to show.
+  static const String year = '/year';
+
   static Route<void> make(RouteSettings to) => MaterialPageRoute<void>(
     settings: to,
     builder: (_) => switch (to.name) {
@@ -70,6 +75,7 @@ abstract final class Routes {
       privacy => const PrivacyScreen(),
       source => const SourceScreen(),
       space => const SpaceScreen(),
+      year => YearScreen(year: to.arguments! as YearBack),
       _ => WelcomeScreen(erased: to.arguments == true),
     },
   );

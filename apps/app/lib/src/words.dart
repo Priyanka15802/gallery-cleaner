@@ -3,6 +3,10 @@ import 'package:intl/intl.dart';
 
 import '../l10n/app_text.dart';
 import 'brand.g.dart';
+import 'state/year_back.dart';
+
+/// The name of a festival, and its year.
+final RegExp _festivalKey = RegExp(r'^(.+)-(\d{4})$');
 
 /// Turns numbers and engine values into words for a person.
 extension Words on AppText {
@@ -79,10 +83,50 @@ extension Words on AppText {
 
   /// `eid-al-fitr-2026` becomes "Eid al-Fitr 2026".
   String festival(String? key) {
-    final parts = RegExp(r'^(.+)-(\d{4})$').firstMatch(key ?? '');
+    final parts = _festivalKey.firstMatch(key ?? '');
     if (parts == null) return festivalName('other');
     final name = festivalName(parts[1]!.replaceAll('-', '_'));
     return festivalGroup(name, parts[2]!);
+  }
+
+  /// 8 November, for a year that is named beside it.
+  String dayOfYear(DateTime date) =>
+      (DateFormat('d MMMM', localeName)..useNativeDigits = false).format(date);
+
+  /// `diwali-2026` becomes "Diwali". Null when it has no name here.
+  String? festivalOfYear(String? key) {
+    final parts = _festivalKey.firstMatch(key ?? '');
+    if (parts == null) return null;
+    final name = festivalName(parts[1]!.replaceAll('-', '_'));
+    return name == festivalName('other') ? null : name;
+  }
+
+  /// "Your 2026 in forwards", or "My" on the picture that is [mine] to share.
+  String yearTitleOf(YearBack back, {bool mine = false}) {
+    final year = '${back.numbers.year}';
+    return switch ((mine, back.soFar)) {
+      (false, false) => yearTitle(year),
+      (false, true) => yearTitleSoFar(year),
+      (true, false) => yearMine(year),
+      (true, true) => yearMineSoFar(year),
+    };
+  }
+
+  /// The sentence that a year begins with: the words before its number, the
+  /// number, and the words after it.
+  (String, String, String) yearSentence(YearBack back, {bool mine = false}) {
+    final year = '${back.numbers.year}';
+    final count = back.morningsFirst ? back.mornings : back.numbers.total;
+    // Where the number stands differs between the languages.
+    const place = '\n';
+    final words = switch ((back.morningsFirst, mine)) {
+      (true, false) => yearMornings(count, year, place),
+      (true, true) => yearMorningsMine(count, year, place),
+      (false, false) => yearAll(year, place),
+      (false, true) => yearAllMine(year, place),
+    };
+    final [before, after] = words.split(place);
+    return (before.trim(), number(count), after.trim());
   }
 
   /// Why an item is on its shelf, in the order that matters to a person. Among
