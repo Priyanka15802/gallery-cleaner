@@ -133,7 +133,7 @@ To each person who sent a Gmail address since yesterday:
 
 ### Mon 11 Jan — Send the questions
 
-**Step (15 min):** Send the eight questions to every tester who has had the app for about three days.
+**Step (15 min):** Send the seven questions to every tester who has had the app for about three days.
 **To:** Android testers with "done"; iPhone testers who installed it.
 **Words:** `tester_questions.md`, the English or the Hindi block, as is. For iPhone testers change the optional last line to: "Optional: your iPhone model and iOS version, if you know them." / "चाहें तो: आपके iPhone का मॉडल और iOS वर्ज़न, अगर पता हो।"
 
@@ -141,7 +141,7 @@ To each person who sent a Gmail address since yesterday:
 
 ### Tue 12 Jan — Read the answers and the private feedback
 
-**Step (20 min):** Read the WhatsApp answers, Play's private feedback (Ratings and reviews > Testing feedback) and TestFlight's feedback. Testers cannot leave public reviews on Play for a test version, so this is the only feedback for now. Count the answers to question 3 ("Was anything you wanted to keep ticked?"). Put only counts and kinds of picture, no names, into a private note.
+**Step (20 min):** Read the WhatsApp answers, Play's private feedback (Ratings and reviews > Testing feedback) and TestFlight's feedback. Testers cannot leave public reviews on Play for a test version, so this is the only feedback for now. Count the answers to question 3 ("Was anything picked that you would have wanted to keep?"). Put only counts and kinds of picture, no names, into a private note.
 **To:** each tester who answered (WhatsApp, or a reply on Play's Testing feedback page).
 **Words (new):**
 - Thanks — EN: Thank you so much for the answers! 🙏 They help a lot. Please keep the app until I say Google has said yes.
@@ -268,11 +268,11 @@ In the Hindi family text of §2, replace "आपके टैप के बि�
 
 ### Fri 22 Jan — Apply for Play production (if D was 8 January)
 
-**Step (20 min):** In Play Console, open Dashboard and click **Apply for production**. Fill in the three parts ("About your closed test", "About your app/game", "About your production readiness") and save each with Next or Apply, because leaving the page loses the answers (Part 1, step 100). Answer only what is true; use the counts from your private note.
+**Step (20 min):** In Play Console, open Dashboard and click **Apply for production**. Fill in the three parts ("About your closed test", "About your app/game", "About your production readiness") and save each with Next or Apply, because leaving the page loses the answers (Part 1, step 100). Answer only what is true; use the counts from your private note. Every question, with a draft answer and the gaps to fill, is in [`production_questions.md`](production_questions.md).
 **To:** Google.
 **Words (EN only; it goes to Google. Building blocks, to fit the questions on the day):**
 > We recruited [number] testers among family and friends, invited one by one on WhatsApp. [Number] stayed opted in for 14 days or more.
-> We collected feedback with eight short questions on WhatsApp and through Play's private feedback. [Number] testers answered. They asked about [one or two themes from your note].
+> We collected feedback with seven short questions on WhatsApp and through Play's private feedback. [Number] testers answered. They asked about [one or two themes from your note].
 > Testers used the main features: the shelves, "Why is this here?", Move to bin, and bringing images back from the bin.
 > [What changed, or: The test version is the version we plan to publish. Feedback that needs a code change is planned for the next update.]
 
