@@ -75,17 +75,15 @@ log=$!
 good=1
 walk testTheWholeApp en "" || good=0
 
-if [ "$good" = 1 ]; then
-  xcrun simctl ui "$phone" appearance dark
-  walk testALook en dark- || good=0
-  xcrun simctl ui "$phone" appearance light
-  xcrun simctl ui "$phone" content_size accessibility-extra-large
-  walk testALook en large- || good=0
-  xcrun simctl ui "$phone" content_size large
-  # The phone's own settings, as when a person chooses Hindi for the phone.
-  xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array hi-IN en-IN
-  walk testALook hi hindi- || good=0
-fi
+xcrun simctl ui "$phone" appearance dark
+walk testALook en dark- || good=0
+xcrun simctl ui "$phone" appearance light
+xcrun simctl ui "$phone" content_size accessibility-extra-large
+walk testALook en large- || good=0
+xcrun simctl ui "$phone" content_size large
+# The phone's own settings, as when a person chooses Hindi for the phone.
+xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array hi-IN en-IN
+walk testALook hi hindi- || good=0
 
 # What does not fit, or went wrong without closing the app.
 if grep -E "EXCEPTION CAUGHT|overflowed by|Unhandled Exception" "$out/app.txt"; then

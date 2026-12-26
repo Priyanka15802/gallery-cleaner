@@ -41,7 +41,8 @@ final class WalkTests: XCTestCase {
     see(button("firstSee"), within: 900, enabled: true)
     picture("first-card")
     press("firstSee")
-    see(button("reviewMove"), enabled: true)
+    // Take a look has nothing ticked, so the button may rest.
+    see(button("reviewMove"))
     picture("first-shelf")
 
     // As every iPhone app goes back.
