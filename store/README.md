@@ -46,6 +46,7 @@ The pack describes the finished app. These have to be true before anything is se
 
 **Fill in**
 - `ownerName` in `brand/brand.json`, spelled as in both store accounts. The app's Privacy policy page shows only the support address until then. The same name goes into the copyright line and the website.
+- On the website, on the day that name is known: put it into the four gaps (`class="blank"` on Privacy and Terms, in both languages) and, in the same change, run the one command in that repository's `README.md` that takes `noindex` off. Everything else that search engines need is there. The two pages with sample cards and the "not found" page keep `noindex`.
 - Address, phone number, bank and tax details in both accounts.
 - A name, phone number and email for Apple's reviewers.
 
