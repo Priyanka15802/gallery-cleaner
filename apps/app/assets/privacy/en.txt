@@ -14,7 +14,7 @@ android: Android 13 and later ask about videos apart from photos, and you can sa
 iphone: On iPhone, your answer for photos also covers videos.
 All of this happens on your phone. No video, and nothing about one, leaves it.
 # What stays on your phone
-All of this work happens on your phone. The app keeps its own notes there: what it found and why, whether it saw people on an image and where their faces are, the words it read on your images, a very small copy of how each image looks (to find copies), which images you asked it to keep, which ones you moved to the bin or brought back, and your settings. When it sees that an image is a bill, a document, a ticket or a medical paper, it uses the words once, to decide that, and does not keep them. If it does not recognise such a paper, the words stay in its notes like those of any other image. “Erase this app's data” in Settings removes these notes and does not touch your photos.
+All of this work happens on your phone. The app keeps its own notes there: what it found and why, whether it saw people on an image and where their faces are, the words it read on your images, a very small copy of how each image looks (to find copies), which images you asked it to keep, which ones you moved to the bin or brought back, how often you moved some and when it asked for a rating, and your settings. When it sees that an image is a bill, a document, a ticket or a medical paper, it uses the words once, to decide that, and does not keep them. If it does not recognise such a paper, the words stay in its notes like those of any other image. “Erase this app's data” in Settings removes these notes and does not touch your photos.
 android: The app's notes are left out of your phone's backups.
 iphone: If you back up to iCloud or a computer, that backup may include the app's notes. Your iPhone makes that backup, and we cannot see it.
 # If you turn on festival reminders
@@ -26,6 +26,10 @@ Your phone may then ask whether the app may show notices. The app never asks unl
 If the search finishes while the app is closed, your phone shows one quiet notice, with the number of images picked for you. It comes once for that search, and not while the app is open. You can take it back while the search is running. All of this stays on your phone.
 # If you share a card
 After a move, the app can make a card with the number of images. It can also make one about your year: how many greetings and quotes came, the busiest day, and the festival with the most. A card has none of your photos and nobody's name on it. It goes only where you send it from your phone's share menu.
+# If you rate the app
+android: After some moves, the app may show one line about ratings, twice at the most. “Rate” opens the app's page in Google Play. The app does not learn whether you rate it.
+iphone: After some moves, the app may let your iPhone show Apple's own question for a rating, twice at the most. The app does not learn whether you rate it.
+A rating or review goes to the store, under its own rules. Others can see a review there, and so can we.
 # What the app does not do
 - It does not send your photos, or anything about them, to us or to anyone else.
 android: - It does not have permission to use the internet.
