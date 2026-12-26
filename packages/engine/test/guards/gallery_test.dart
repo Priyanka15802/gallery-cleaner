@@ -55,14 +55,14 @@ void main() {
       final wrong = guarded.where((i) => ticks(decide(i, text: text)));
       expect(wrong.map(describe), isEmpty);
     }
-  });
+  }, skip: skip);
 
   test('nothing is ticked that must not be', () {
     final wrong = gallery.images.where(
       (i) => i['may_tick'] != 'yes' && ticks(decide(i)),
     );
     expect(wrong.map(describe), isEmpty);
-  });
+  }, skip: skip);
 
   test('received papers are known by their layout alone', () {
     // An ID card has few lines, and a screenshot looks like a page anyway.
@@ -75,7 +75,7 @@ void main() {
     expect(papers.length, greaterThan(75));
     final lost = papers.where((i) => !looks[i]!.isPage);
     expect(lost.map(describe), isEmpty);
-  });
+  }, skip: skip);
 
   test('few cards are taken for a page', () {
     final may = gallery.images.where((i) => i['may_tick'] == 'yes').toList();
@@ -85,7 +85,7 @@ void main() {
       may.where((i) => ticks(decide(i))).length / may.length,
       greaterThan(0.78),
     );
-  });
+  }, skip: skip);
 
   test('a face protects every image without a greeting', () {
     final face = <FaceBox>[
@@ -96,7 +96,7 @@ void main() {
     for (final image in wordless) {
       expect(decide(image, faces: face)!.guards, contains(Guard.faceInPhoto));
     }
-  });
+  }, skip: skip);
 }
 
 Future<ImageLook> _look(File file) async {

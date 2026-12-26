@@ -148,7 +148,9 @@ PY
     sleep 5
   done
   echo "The scan took $((SECONDS - start)) s, $(a_minute "$count"), and at most $((most / 1024)) MB"
-  tail -2 "$log"
+  grep -a '^space ' "$log"
+  tail -1 "$log"
+  has_said "^space while searching: $count images" || fail "Not every image had its place when the list was complete."
   has_said "^done $count of $count" || fail "Not every image was counted."
   has_said '^ended done' || fail "The scan did not finish."
   [ "$(db 'SELECT count(*) FROM images WHERE finished = 1')" = "$count" ] || fail "Some images were left out."

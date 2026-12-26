@@ -114,6 +114,7 @@ final class ScanStore {
           await VideoStore.create(db);
           await _createKeptLooks(db);
           await _createBroughtBack(db);
+          await _createPlaces(db);
         },
       ),
     );
@@ -225,6 +226,13 @@ final class ScanStore {
       'ON brought_back (name, bytes)',
     );
   }
+
+  /// Holds all that [spaceBySource] asks for, so that it does not read past the
+  /// words of every image. Has no part in [version], because no image has to be
+  /// judged again for it.
+  static Future<void> _createPlaces(Database db) => db.execute(
+    'CREATE INDEX IF NOT EXISTS by_place ON images (source, id, bytes)',
+  );
 
   /// Whether the person kept this row of `images`.
   static String _isKept(String image) => _isIn('kept', image);
@@ -1126,13 +1134,21 @@ final class ScanStore {
     );
   }
 
-  /// How many listed images came from each place.
-  Future<Map<MediaSource, int>> imagesBySource() async => <MediaSource, int>{
-    for (final row in await _db.rawQuery(
-      'SELECT source, count(*) AS n FROM images WHERE $_notInBin '
-      'GROUP BY source',
-    ))
-      MediaSource.values.byName(row['source']! as String): row['n']! as int,
+  /// How many listed images came from each place and how large they are
+  /// together. `unsized` of them have no known size and count as nothing.
+  Future<Map<MediaSource, ({PlaceSummary space, int unsized})>>
+  spaceBySource() async => <MediaSource, ({PlaceSummary space, int unsized})>{
+    for (final row in await _db.rawQuery('''
+          SELECT source, count(*) AS n, sum(bytes) AS size,
+            sum(bytes = 0) AS unsized
+          FROM images WHERE $_notInBin GROUP BY source'''))
+      MediaSource.values.byName(row['source']! as String): (
+        space: PlaceSummary(
+          count: row['n']! as int,
+          bytes: row['size']! as int,
+        ),
+        unsized: row['unsized']! as int,
+      ),
   };
 
   Future<List<ShelfSummary>> shelves() => _db.readTransaction((txn) async {

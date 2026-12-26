@@ -11,6 +11,15 @@ final class SpeedReport {
   /// Images by where they came from.
   Map<MediaSource, int> counts = const <MediaSource, int>{};
 
+  /// Where the space is, as the search has saved it.
+  Map<MediaSource, PlaceSummary> space = const <MediaSource, PlaceSummary>{};
+
+  /// How long that answer took, right after the list was complete.
+  Duration? spaceTook;
+
+  /// Null when the person has not allowed all videos.
+  PlaceSummary? chatVideos;
+
   /// Every step of the scan, with the time since it began.
   final List<({Duration at, ScanProgress progress})> steps =
       <({Duration at, ScanProgress progress})>[];
@@ -123,6 +132,19 @@ final class SpeedReport {
         'Ended: ${end.progress.stage.name}, ${end.progress.done} of '
             '${end.progress.total} after ${describeLong(end.at)}',
         '$_all images: $_whatsapp from WhatsApp, $_camera from the camera',
+        if (space.isNotEmpty) ...[
+          'Where the space is${switch (spaceTook) {
+            final took? => ', known ${describeTime(took)} after the list',
+            null => '',
+          }}:',
+          for (final source in MediaSource.values)
+            if (space[source] case final place?)
+              '  ${source.name}: ${describePlace(place)}',
+          switch (chatVideos) {
+            final videos? => '  videos from chats: ${describePlace(videos)}',
+            null => '  videos from chats: not allowed to look',
+          },
+        ],
         'First shelf: ${_orNever(firstShelf)} (target 10 s)',
         'First ticked image: ${_orNever(_tickedAt(1))}',
         'First $firstTicks ticked images: ${_orNever(_tickedAt(firstTicks))}',

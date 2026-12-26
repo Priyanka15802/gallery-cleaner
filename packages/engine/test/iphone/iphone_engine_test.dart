@@ -49,6 +49,36 @@ void main() {
     expect((end.stage, end.total), (ScanStage.done, 0));
   });
 
+  test('a place has no size until all of its images have one', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final photos = FakePhotos([
+      photo('a', bytes: null),
+      photo('b', bytes: 300),
+      photo('c', isScreenshot: true, bytes: 70),
+    ]);
+    for (final id in ['a', 'b', 'c']) {
+      photos.readings[id] = reading('', file: file(5000, id.codeUnitAt(0)));
+    }
+    final engine = engineOn(photos);
+    Future<Map<MediaSource, (int, int)>> space() async => {
+      for (final MapEntry(:key, :value)
+          in (await engine.spaceBySource()).entries)
+        key: (value.count, value.bytes),
+    };
+    await for (final now in engine.scan()) {
+      if (now.stage == ScanStage.copies) break;
+    }
+    expect(await space(), {
+      MediaSource.other: (2, 0),
+      MediaSource.screenshot: (1, 70),
+    });
+    await engine.scan().drain<void>();
+    final other = (await space())[MediaSource.other]!;
+    expect(other.$1, 2);
+    expect(other.$2, greaterThan(5000));
+  });
+
   test('a permission taken away while listing erases nothing', () async {
     final photos = FakePhotos([photo('a')]);
     photos.readings['a'] = reading('Good Morning', file: file(5000, 1));

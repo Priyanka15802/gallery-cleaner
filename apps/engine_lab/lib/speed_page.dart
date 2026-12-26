@@ -110,6 +110,10 @@ class _SpeedPageState extends State<SpeedPage> {
         final at = clock.elapsed;
         report.steps.add((at: at, progress: progress));
         if (widget.engine.pace != Pace.full) report.stepsSpared++;
+        if (report.spaceTook == null && progress.stage != ScanStage.listing) {
+          await widget.engine.spaceBySource();
+          report.spaceTook = clock.elapsed - at;
+        }
         if (report.firstShelf == null && progress.total > 0) {
           final shelves = await widget.engine.shelves();
           if (shelves.any((s) => s.shelf != Shelf.protected)) {
@@ -124,6 +128,8 @@ class _SpeedPageState extends State<SpeedPage> {
       listener.dispose();
     }
     report
+      ..space = await widget.engine.spaceBySource()
+      ..chatVideos = await widget.engine.chatVideos()
       ..parts = widget.engine.scanTimes
       ..ticks = await widget.engine.explainTicks();
     if (defaultTargetPlatform == TargetPlatform.android) {

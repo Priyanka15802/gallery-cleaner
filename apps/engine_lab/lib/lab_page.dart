@@ -142,6 +142,7 @@ class _LabPageState extends State<LabPage> {
         'describePhone': (name) => _run(name, real.describePhone),
         'countBySource': (name) => _watch(name, real.countBySource()),
         'imagesBySource': (name) => _run(name, real.imagesBySource),
+        'spaceBySource': (name) => _run(name, real.spaceBySource),
         'turnOnReminders': (name) => _run(name, _turnOnReminders),
         'reminderStatus': (name) => _run(name, _reminders.status),
         'checkToday': (name) => _run(name, _reminders.checkToday),
