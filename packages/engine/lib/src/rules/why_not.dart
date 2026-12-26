@@ -18,7 +18,9 @@ enum WhyNot {
   camera('taken with a camera'),
   chosen('kept, favourite, filed or brought back by the person'),
   faith('words of faith'),
-  message('a message: a time, a price, a phone number, a notice'),
+  message(
+    'a message: news to somebody, a time, a price, a phone number, a notice',
+  ),
   name('a name on a birthday card'),
   unclear('a festival or a quote that is not clear'),
   joke('a joke'),

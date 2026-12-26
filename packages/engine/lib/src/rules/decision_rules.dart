@@ -483,12 +483,12 @@ typedef _FestivalSeen = ({String slug, int year, bool isNear});
 
 /// Everything the text of one image says.
 final class _Reading {
-  _Reading(RuleBook book, this._raw, this._day) : words = book.read(_raw) {
-    _matches = book.find(words);
+  _Reading(this._book, this._raw, this._day) : words = _book.read(_raw) {
+    _matches = _book.find(words);
     for (final match in _matches) {
       _headings.addAll(match.meaning.headings);
     }
-    for (final match in book.findSafety(words)) {
+    for (final match in _book.findSafety(words)) {
       for (final heading in match.meaning.headings) {
         _safety
             .putIfAbsent(heading, () => <String>{})
@@ -498,6 +498,7 @@ final class _Reading {
     festival = _findFestival(_day);
   }
 
+  final RuleBook _book;
   final String _raw;
   final DateTime _day;
   final List<String> words;
@@ -638,9 +639,107 @@ final class _Reading {
         _percent.hasMatch(_raw)) {
       return true;
     }
+    if (_isGreeting && _tellsSomething) return true;
     final allowed = _isGreeting || has(Heading.quote) ? 0 : 1;
     return _count(Heading.noticeMaybe) > allowed;
   }
+
+  /// A greeting and then news, a question or an errand, such as "Good morning
+  /// beta, your grandfather is better now. Come home soon."
+  late final bool _tellsSomething = () {
+    if (words.any(_iWill.hasMatch)) return true;
+    final hints = <String>{};
+    final addressee = _addressee;
+    if (addressee != null) {
+      hints.add('to somebody');
+      // A card for one relative is short and says what cards say.
+      final isLong = words.length >= _longerThanAWish;
+      if (isLong && _known.indexOf(false, addressee) >= 0) return true;
+    }
+    int? tellerEnds;
+    var toldByYou = false;
+    for (final Match(:start, :end, :meaning) in _book.findMessage(words)) {
+      final headings = meaning.headings;
+      if (headings.contains(Heading.message)) return true;
+      if (headings.contains(Heading.messageMaybe)) {
+        hints.add(words.sublist(start, end).join(' '));
+      }
+      if (headings.contains(Heading.teller)) {
+        tellerEnds = end;
+        toldByYou = words[start] == 'you';
+      } else if (headings.contains(Heading.helper) && tellerEnds == start) {
+        tellerEnds = end;
+      }
+      if (tellerEnds == null || tellerEnds >= words.length) continue;
+      // "The sweets you sent" can be a card as well.
+      if (_isDeed(tellerEnds)) {
+        if (!toldByYou) return true;
+        hints.add('you did');
+      }
+      tellerEnds = tellerEnds == end ? end : null;
+    }
+    return hints.length >= 2;
+  }();
+
+  bool _isDeed(int at) =>
+      _book
+          .findMessage(<String>[words[at]])
+          .any((m) => m.meaning.headings.contains(Heading.deed)) ||
+      (_doneOrDoing.hasMatch(words[at]) && !_doneOnCards.contains(words[at]));
+
+  /// Where the text after "Good morning beta" or "Good morning Kavya" begins.
+  int? get _addressee {
+    for (final Match(:end, :meaning) in _matches) {
+      final isGreeting =
+          meaning.festivals.isNotEmpty ||
+          meaning.headings.contains(Heading.goodMorning) ||
+          meaning.headings.contains(Heading.goodNight);
+      if (!isGreeting) continue;
+      var at = end;
+      while (at < words.length && _beforeAddressee.contains(words[at])) {
+        at++;
+      }
+      if (at >= words.length) return null;
+      for (final m in _book.findMessage(words.sublist(at))) {
+        if (m.start > 0) break;
+        if (m.meaning.headings.contains(Heading.addressee)) return at + m.end;
+      }
+      final isName =
+          !_known[at] &&
+          !isDevanagari(words[at]) &&
+          _beforeComma.contains(words[at]);
+      if (isName) return at + 1;
+    }
+    return null;
+  }
+
+  /// "Kavya" in "Good morning Kavya, ...", but not "Relations" in "Good
+  /// morning. Relations are like birds."
+  late final Set<String> _beforeComma = <String>{
+    for (final match in _commaWord.allMatches(_raw)) ...wordsIn(match[1]!),
+  };
+  static final RegExp _commaWord = RegExp('([A-Za-z]{3,}) *,');
+
+  static const Set<String> _beforeAddressee = <String>{
+    'dear',
+    'my',
+    'mr',
+    'mrs',
+  };
+  static const int _longerThanAWish = 8;
+
+  /// "Knitted", "sitting". Cards say "I prayed" and "we are sending" too.
+  static final RegExp _doneOrDoing = RegExp(r'^[a-z]{2,}(?:ed|ing)$');
+  static final Set<String> _doneOnCards = wordsIn(
+    'blessed loved need wished prayed hoped wishing sending praying hoping '
+    'loving living being learned learning celebrating bring sing king spring '
+    'indeed hundred used',
+  ).toSet();
+
+  /// "karunga", "aaungi", "करूंगा": only somebody speaking of themselves.
+  static final RegExp _iWill = RegExp(
+    '(?:[uo]n+g[ai]|\u0942\u0902\u0917[\u093e\u0940]|\u090a\u0902\u0917[\u093e\u0940])\$',
+  );
 
   bool get _isGreeting =>
       has(Heading.goodMorning) ||

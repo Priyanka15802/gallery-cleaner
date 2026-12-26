@@ -68,10 +68,13 @@ final class ScanStore {
   /// Raise it when the tables change, or when the rules or readers become
   /// better and every image should be looked at again. What the person kept and
   /// what is in the bin are never forgotten by this.
-  static const int version = 5;
+  static const int version = 6;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
+
+  /// From here on every tick has had its second look, so ticks may stay.
+  static const int _lookedTwice = 5;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -96,8 +99,11 @@ final class ScanStore {
           await _createBin(db);
           await _createResults(db);
         },
-        onUpgrade: (db, before, _) =>
-            before < _sameTables ? _startAgain(db) : _judgeAgain(db),
+        onUpgrade: (db, before, _) => switch (before) {
+          < _sameTables => _startAgain(db),
+          < _lookedTwice => _judgeAgain(db),
+          _ => _judgeWordsAgain(db),
+        },
         onDowngrade: (db, _, _) => _startAgain(db),
         onOpen: (db) async {
           await VideoStore.create(db);
@@ -127,6 +133,12 @@ final class ScanStore {
       [Finding.tickFrom - 5],
     );
   }
+
+  /// The rules understand words better than before. What was read is judged
+  /// again before anything is shown, and no image is opened for it.
+  static Future<void> _judgeWordsAgain(Database db) => db.rawUpdate(
+    "UPDATE images SET second_look = $_toJudge WHERE words <> ''",
+  );
 
   static const String _secondLookIndex =
       'CREATE INDEX waiting ON images (second_look, added_at)';
