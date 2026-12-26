@@ -5,6 +5,7 @@ import 'package:contracts/contracts.dart';
 import '../guards/safety_facts.dart';
 import 'normalise.dart';
 import 'rule_book.dart';
+import 'why_not.dart';
 
 /// What is known about one image when the rules look at it.
 final class ImageFacts {
@@ -135,24 +136,7 @@ final class DecisionRules {
     final topic = _topic(read);
 
     final safety = facts.safety;
-    final guards = <Guard>{
-      ...?safety?.guards,
-      if (facts.item.source == MediaSource.camera ||
-          (safety?.hasCameraDetails ?? false))
-        Guard.takenWithCamera,
-      ...read.guards,
-      if (safety != null &&
-          safety.faces.isNotEmpty &&
-          !_facesAreOnCard(facts, safety, read, topic))
-        Guard.faceInPhoto,
-      // The words say better what kind of paper it is. A screenshot looks like
-      // a page whatever it shows.
-      if (safety != null &&
-          safety.look.isPage &&
-          read.guards.isEmpty &&
-          facts.item.source != MediaSource.screenshot)
-        Guard.document,
-    };
+    final guards = _guards(facts, read, topic);
     if (guards.isNotEmpty) {
       return _finding(facts, Shelf.protected, 95, guards: guards.toList());
     }
@@ -195,6 +179,28 @@ final class DecisionRules {
       return _finding(facts, Shelf.notSure, _worthALook);
     }
     return null;
+  }
+
+  static Set<Guard> _guards(ImageFacts facts, _Reading read, _Topic? topic) {
+    final safety = facts.safety;
+    return <Guard>{
+      ...?safety?.guards,
+      if (facts.item.source == MediaSource.camera ||
+          (safety?.hasCameraDetails ?? false))
+        Guard.takenWithCamera,
+      ...read.guards,
+      if (safety != null &&
+          safety.faces.isNotEmpty &&
+          !_facesAreOnCard(facts, safety, read, topic))
+        Guard.faceInPhoto,
+      // The words say better what kind of paper it is. A screenshot looks like
+      // a page whatever it shows.
+      if (safety != null &&
+          safety.look.isPage &&
+          read.guards.isEmpty &&
+          facts.item.source != MediaSource.screenshot)
+        Guard.document,
+    };
   }
 
   static const int _worthALook = 40;
@@ -299,22 +305,112 @@ final class DecisionRules {
   }
 
   int _confidence(ImageFacts facts, _Reading read, _Topic topic) {
-    var points = topic.clear ? 70 : 45;
-    if (_fromChat(facts.item.source)) points += 15;
-    if (facts.item.source == MediaSource.screenshot) points -= 40;
-    if (_isCard(facts)) points += 10;
-    if (_isPhoto(facts)) points -= 25;
-    if (facts.safety?.hasCameraDetails == false) points += 5;
-    if (read.words.length > _longText) points -= 25;
-    points -= 15 * read.everydayPaperWords;
-    if (topic.shelf != Shelf.quotes && read.isMostlyUnfamiliar) points -= 35;
     // What could not be read may be a prayer, a name or an amount.
     final sure =
         topic.clear &&
         !(topic.shelf == Shelf.festivals && read.isJoke) &&
         !(facts.safety?.hasUnreadWords ?? false);
-    return points.clamp(0, sure ? 99 : _justNoTick);
+    return _points(facts, read, topic).clamp(0, sure ? 99 : _justNoTick);
   }
+
+  int _points(ImageFacts facts, _Reading read, _Topic topic) {
+    var points = topic.clear ? 70 : 45;
+    if (_fromChat(facts.item.source)) points += 15;
+    if (_isCard(facts)) points += 10;
+    if (_isPhoto(facts)) points -= 25;
+    if (facts.safety?.hasCameraDetails == false) points += 5;
+    return _penalties(
+      facts,
+      read,
+      topic,
+    ).values.fold(points, (sum, penalty) => sum - penalty);
+  }
+
+  static Map<WhyNot, int> _penalties(
+    ImageFacts facts,
+    _Reading read,
+    _Topic topic,
+  ) => <WhyNot, int>{
+    if (facts.item.source == MediaSource.screenshot) WhyNot.screenshot: 40,
+    if (read.words.length > _longText) WhyNot.tooMany: 25,
+    if (read.everydayPaperWords > 0)
+      WhyNot.paperWords: 15 * read.everydayPaperWords,
+    if (topic.shelf != Shelf.quotes && read.isMostlyUnfamiliar)
+      WhyNot.unfamiliar: 35,
+  };
+
+  /// What stands between this image and a tick, for the speed run of the lab
+  /// app. It decides nothing: [decide] does.
+  Explanation explain(ImageFacts facts) {
+    final finding = decide(facts);
+    final read = _Reading(book, facts.text ?? '', facts.item.addedAt);
+    final topic = _topic(read);
+    final kinds = <WordKind>{
+      if (read.has(Heading.goodMorning) || read.has(Heading.goodNight))
+        WordKind.greeting,
+      if (read.festival != null || topic?.shelf == Shelf.festivals)
+        WordKind.festival,
+      if (read.has(Heading.birthday)) WordKind.birthday,
+      if (read.has(Heading.quote) || topic?.shelf == Shelf.quotes)
+        WordKind.quote,
+      if (topic?.shelf == Shelf.devotional || read.has(Heading.god))
+        WordKind.faith,
+    };
+    final isTicked = finding?.tickedInAdvance ?? false;
+    if (topic == null || isTicked) {
+      return Explanation(
+        wordCount: read.words.length,
+        kinds: kinds,
+        isTicked: isTicked,
+      );
+    }
+
+    final safety = facts.safety;
+    final guards = _guards(facts, read, topic);
+    final isDevotional = topic.shelf == Shelf.devotional;
+    final penalties = isDevotional
+        ? const <WhyNot, int>{}
+        : _penalties(facts, read, topic);
+    final points = _points(facts, read, topic);
+    final isShort = !isDevotional && points < Finding.tickFrom;
+    final withoutPenalties = penalties.values.fold(points, (a, b) => a + b);
+    final reasons = <WhyNot>{
+      if ((safety?.hasPeople ?? false) || guards.contains(Guard.faceInPhoto))
+        WhyNot.face,
+      if (guards.any(papers.contains)) WhyNot.paper,
+      if (guards.contains(Guard.takenWithCamera)) WhyNot.camera,
+      if (guards.contains(Guard.favourite) ||
+          guards.contains(Guard.keptByUser) ||
+          facts.looksKept ||
+          facts.wasBroughtBack)
+        WhyNot.chosen,
+      if (isDevotional) WhyNot.faith,
+      if (read.isPersonal) WhyNot.message,
+      if (!topic.clear)
+        topic.shelf == Shelf.birthdays ? WhyNot.name : WhyNot.unclear,
+      if (topic.shelf == Shelf.festivals && read.isJoke) WhyNot.joke,
+      if (safety?.hasUnreadWords ?? false) WhyNot.unread,
+      if (isShort) ...penalties.keys,
+      if (isShort && topic.clear && withoutPenalties < Finding.tickFrom)
+        WhyNot.tooFew,
+      if (facts.repeat?.isBest ?? false) WhyNot.staying,
+    };
+    return Explanation(
+      wordCount: read.words.length,
+      kinds: kinds,
+      isTicked: false,
+      reasons: reasons.isEmpty ? const <WhyNot>{WhyNot.secondLook} : reasons,
+      missingPoints: isShort ? Finding.tickFrom - points : 0,
+    );
+  }
+
+  /// Guards that say what kind of paper it is.
+  static const Set<Guard> papers = <Guard>{
+    Guard.document,
+    Guard.bill,
+    Guard.ticket,
+    Guard.medical,
+  };
 
   /// More words than this is a letter or an article, not a card.
   static const int _longText = 60;
