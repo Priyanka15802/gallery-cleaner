@@ -29,7 +29,7 @@ The pack describes the finished app. These have to be true before anything is se
 - [ ] A trademark lawyer has looked at the name, and the owner has decided to go ahead with it.
 - [x] The new icon is in `brand/icons`, and `make.sh` was run after that.
 - [ ] The real engine works on a phone. It is in every release build since B8, and was tried on emulators only.
-- [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b).
+- [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b). On the iPhone it works in Apple's local test shop, in a simulator. Apple's Sandbox and Google's test shop still need the owner's accounts.
 - [ ] iPhone: the app works on a real iPhone, with photos and videos. The engine exists (A10, A14) and has run in simulators only.
 - [ ] The website is live at the address in `brand.json`, and its privacy page matches the app.
 - [ ] Every line of both descriptions was read once more beside the finished app. Videos are in since the engine finds them on both phones. Festival reminders are in since B34, which read every line beside the app of 26 December.
