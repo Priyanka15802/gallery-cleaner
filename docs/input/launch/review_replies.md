@@ -1,6 +1,6 @@
 # Replies to common reviews
 
-Google Play allows at most 350 characters in a reply. Every reply below is under that limit, counted in Unicode characters. If you fill a placeholder, count again. Replace [support email] with the address in `brand/brand.json` once it is set.
+Google Play allows at most 350 characters in a reply. Every reply below is under that limit, counted in Unicode characters. If you fill a placeholder, count again. Replace support@tidymento.app with the address in `brand/brand.json` once it is set.
 
 Reply in the language of the review. Change a word or two so the reply fits the person; do not paste the same text under every review. iPhone reviews arrive on the App Store, not on Play, but the same replies fit there.
 
@@ -11,10 +11,10 @@ Never argue, never blame the person, never promise a date or a feature we have n
 ## 1. Asks for a refund
 
 **English**
-Sorry the app did not work out for you. Google Play handles payments, so please ask for a refund from your order history in the Play Store. If that does not work, write to us at [support email] with your order number and we will look into it.
+Sorry the app did not work out for you. Google Play handles payments, so please ask for a refund from your order history in the Play Store. If that does not work, write to us at support@tidymento.app with your order number and we will look into it.
 
 **Hindi**
-माफ़ कीजिए, ऐप आपके काम नहीं आया। भुगतान Google Play संभालता है, इसलिए कृपया Play Store में अपनी ऑर्डर हिस्ट्री से रिफ़ंड माँगिए। अगर वहाँ से न हो, तो अपने ऑर्डर नंबर के साथ हमें [support email] पर लिखिए, हम देखेंगे।
+माफ़ कीजिए, ऐप आपके काम नहीं आया। भुगतान Google Play संभालता है, इसलिए कृपया Play Store में अपनी ऑर्डर हिस्ट्री से रिफ़ंड माँगिए। अगर वहाँ से न हो, तो अपने ऑर्डर नंबर के साथ हमें support@tidymento.app पर लिखिए, हम देखेंगे।
 
 ---
 
@@ -31,10 +31,10 @@ We are sorry this worried you. The app moves images only after you tap "Move to 
 ## 3. Says it missed many forwards
 
 **English**
-Thank you for telling us. When the app is not sure, it leaves an image alone rather than risk a photo you want to keep. Please look at the "Take a look" shelf too. If you write to [support email] and tell us what kind of images were missed (no pictures needed), it helps us improve.
+Thank you for telling us. When the app is not sure, it leaves an image alone rather than risk a photo you want to keep. Please look at the "Take a look" shelf too. If you write to support@tidymento.app and tell us what kind of images were missed (no pictures needed), it helps us improve.
 
 **Hindi**
-बताने के लिए धन्यवाद। जिस तस्वीर पर ऐप को भरोसा नहीं होता, उसे वह छोड़ देता है, ताकि आपकी कोई ज़रूरी फ़ोटो न चुनी जाए। कृपया "आप देख लीजिए" शेल्फ़ भी देखिए। किस तरह की तस्वीरें छूटीं, यह [support email] पर लिख दें (तस्वीर भेजने की ज़रूरत नहीं), इससे हमें सुधार में मदद मिलेगी।
+बताने के लिए धन्यवाद। जिस तस्वीर पर ऐप को भरोसा नहीं होता, उसे वह छोड़ देता है, ताकि आपकी कोई ज़रूरी फ़ोटो न चुनी जाए। कृपया "आप देख लीजिए" शेल्फ़ भी देखिए। किस तरह की तस्वीरें छूटीं, यह support@tidymento.app पर लिख दें (तस्वीर भेजने की ज़रूरत नहीं), इससे हमें सुधार में मदद मिलेगी।
 
 ---
 
@@ -81,10 +81,10 @@ Good news: the app is already in Hindi. Open Settings in the app, tap Language a
 ## 8. Crash
 
 **English**
-Sorry the app closed on you. Nothing is moved unless you tap, so your images are safe. Please write to [support email] with your phone's name, Android version and what you were doing when it closed. That helps us find the problem.
+Sorry the app closed on you. Nothing is moved unless you tap, so your images are safe. Please write to support@tidymento.app with your phone's name, Android version and what you were doing when it closed. That helps us find the problem.
 
 **Hindi**
-माफ़ कीजिए, ऐप बंद हो गया। आपके टैप के बिना कुछ नहीं हटता, इसलिए आपकी तस्वीरें सुरक्षित हैं। कृपया [support email] पर अपने फ़ोन का नाम, Android वर्ज़न और ऐप बंद होते समय आप क्या कर रहे थे, यह लिखिए। इससे हमें गड़बड़ी ढूँढने में मदद मिलेगी।
+माफ़ कीजिए, ऐप बंद हो गया। आपके टैप के बिना कुछ नहीं हटता, इसलिए आपकी तस्वीरें सुरक्षित हैं। कृपया support@tidymento.app पर अपने फ़ोन का नाम, Android वर्ज़न और ऐप बंद होते समय आप क्या कर रहे थे, यह लिखिए। इससे हमें गड़बड़ी ढूँढने में मदद मिलेगी।
 
 ---
 
@@ -111,10 +111,10 @@ Thank you so much! 🙏 We are glad your gallery feels lighter. If your family g
 ## 11. Says it ticked a devotional image
 
 **English**
-We are sorry. The Devotional shelf is never ticked for you, but a good morning or festival card with a devotional picture can land on a ticked shelf. Tap it to untick it. If it was moved, bring it back from the Bin within 30 days. Please tell us at [support email] so we can fix it.
+We are sorry. The Devotional shelf is never ticked for you, but a good morning or festival card with a devotional picture can land on a ticked shelf. Tap it to untick it. If it was moved, bring it back from the Bin within 30 days. Please tell us at support@tidymento.app so we can fix it.
 
 **Hindi**
-माफ़ कीजिए। भक्ति वाली शेल्फ़ में कुछ भी अपने आप नहीं चुना जाता, पर धार्मिक तस्वीर वाला सुप्रभात या त्योहार का कार्ड किसी चुनी हुई शेल्फ़ में आ सकता है। उस पर टैप कीजिए, चुनाव हट जाएगा। अगर बिन में चला गया हो, तो 30 दिन के अंदर वापस लाइए। कृपया [support email] पर बताइए, ताकि हम इसे ठीक करें।
+माफ़ कीजिए। भक्ति वाली शेल्फ़ में कुछ भी अपने आप नहीं चुना जाता, पर धार्मिक तस्वीर वाला सुप्रभात या त्योहार का कार्ड किसी चुनी हुई शेल्फ़ में आ सकता है। उस पर टैप कीजिए, चुनाव हट जाएगा। अगर बिन में चला गया हो, तो 30 दिन के अंदर वापस लाइए। कृपया support@tidymento.app पर बताइए, ताकि हम इसे ठीक करें।
 
 ---
 

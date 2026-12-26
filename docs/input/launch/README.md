@@ -12,7 +12,7 @@ Text for Google's closed test and for launch day. Destination in the repository:
 | `review_replies.md` | Replies to twelve common Play Store review types, each under Play's 350-character limit. English and Hindi. |
 | `mail_answers.md` | Replies to the ten mails most likely to reach the support address first, checked against the code, with what the owner still has to decide. English and Hindi (C24). |
 
-Placeholders to fill before use: `[opt-in link]`, `[Play link]`, `[App Store link]`, `[date]` / `[तारीख़]`, `[your name]` / `[आपका नाम]`, `[support email]`.
+Placeholders to fill before use: `[opt-in link]`, `[Play link]`, `[App Store link]`, `[date]` / `[तारीख़]`, `[your name]` / `[आपका नाम]`.
 
 ## Google's testing rule, as checked on 24 December 2026
 
