@@ -85,6 +85,17 @@ final class SafetyFacts {
     lookedTwice: true,
   );
 
+  /// The same facts when another copy of this picture shows somebody.
+  SafetyFacts withPerson() => SafetyFacts(
+    guards: guards,
+    hasCameraDetails: hasCameraDetails,
+    faces: faces,
+    look: look,
+    hasUnreadWords: hasUnreadWords,
+    showsPerson: true,
+    lookedTwice: lookedTwice,
+  );
+
   /// True when the image is kept safe whatever its words say: a photo from a
   /// camera, or of people. Reading them would cost time and change nothing.
   bool get isSafeWithoutWords =>

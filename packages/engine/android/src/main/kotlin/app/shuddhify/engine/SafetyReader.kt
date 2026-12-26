@@ -20,8 +20,10 @@ import com.google.mlkit.vision.face.FaceDetectorOptions
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /** Collects what the guards need to know. The model is inside the app, so nothing is downloaded. */
 internal class SafetyReader(
@@ -63,6 +65,8 @@ internal class SafetyReader(
         uri: String,
         side: Long,
         smallestFace: Double,
+        facePart: Double,
+        personPart: Double,
         callback: (Result<PeopleRow?>) -> Unit,
     ) {
         closer.execute {
@@ -70,24 +74,50 @@ internal class SafetyReader(
                 runCatching {
                     val bitmap =
                         openImage(context, Uri.parse(uri)) { width, height ->
-                            side.toDouble() / max(width, height)
+                            closerScale(width, height, side.toDouble())
                         }
                     try {
-                        bitmap?.let {
-                            var found = closeFaces(it, whole(it), smallestFace.toFloat())
-                            // The parts are larger than the whole, and may show a face that was too small.
-                            for (part in parts(it)) {
-                                if (found.isNotEmpty()) break
-                                found = closeFaces(it, part, smallestFace.toFloat())
-                            }
-                            PeopleRow(faces = found, person = people.look(it))
-                        }
+                        bitmap?.let { lookCloser(it, smallestFace.toFloat(), facePart, personPart) }
                     } finally {
                         bitmap?.recycle()
                     }
                 }
             main.post { callback(result) }
         }
+    }
+
+    private fun lookCloser(
+        image: Bitmap,
+        smallestFace: Float,
+        facePart: Double,
+        personPart: Double,
+    ): PeopleRow {
+        var found = closeFaces(image, whole(image), smallestFace)
+        // The parts are larger than the whole, and may show a face that was too small.
+        for (part in parts(image, facePart)) {
+            if (found.isNotEmpty()) break
+            found = closeFaces(image, part, smallestFace)
+        }
+        val inParts = if (found.isEmpty()) parts(image, personPart) else emptyList()
+        return PeopleRow(
+            faces = found,
+            person = people.look(image, whole(image)),
+            personInPart = inParts.maxOfOrNull { people.look(image, it) } ?: 0.0,
+        )
+    }
+
+    /**
+     * A panorama that is reduced like any other photo leaves nothing of the people on it. So its
+     * shorter side counts as well, as long as it takes no more memory than a square photo.
+     */
+    private fun closerScale(
+        width: Int,
+        height: Int,
+        side: Double,
+    ): Double {
+        val long = max(width, height).toDouble()
+        val short = minOf(width, height).toDouble()
+        return side / minOf(long, max(short * 2, sqrt(long * short)))
     }
 
     fun close() {
@@ -206,16 +236,32 @@ internal class SafetyReader(
 
     private fun whole(image: Bitmap) = Rect(0, 0, image.width, image.height)
 
-    /** Four squares that overlap in the middle, so that a face on an edge is whole in one of them. */
-    private fun parts(image: Bitmap): List<Rect> {
-        val side = (max(image.width, image.height) * PART).roundToInt()
+    /**
+     * Squares that together show the whole image, each with [share] of its longer side. On a long,
+     * narrow image they are as high as it is wide, or the people on it would stay tiny.
+     */
+    private fun parts(
+        image: Bitmap,
+        share: Double,
+    ): List<Rect> {
+        val long = max(image.width, image.height)
+        val short = minOf(image.width, image.height)
+        val side = max(minOf(long * share, short.toDouble()), long * SMALLEST_PART).roundToInt()
         val width = minOf(side, image.width)
         val height = minOf(side, image.height)
-        return listOf(0, image.height - height)
-            .distinct()
-            .flatMap { top ->
-                listOf(0, image.width - width).distinct().map { left -> Rect(left, top, left + width, top + height) }
-            }
+        return starts(image.height, height).flatMap { top ->
+            starts(image.width, width).map { left -> Rect(left, top, left + width, top + height) }
+        }
+    }
+
+    /** Where parts of this [size] begin, so that someone on an edge is whole in one of them. */
+    private fun starts(
+        length: Int,
+        size: Int,
+    ): List<Int> {
+        val steps = ceil((length - size) / (size * (1 - OVERLAP))).toInt()
+        if (steps == 0) return listOf(0)
+        return (0..steps).map { ((length - size).toDouble() * it / steps).roundToInt() }
     }
 
     /** The accurate search in one part of the image. The places are those on the whole image. */
@@ -279,7 +325,10 @@ internal class SafetyReader(
         /** The side of the picture that the accurate search for faces gets. Its memory grows with it. */
         const val SQUARE = 768
 
-        /** How much of the longer side each of the four parts shows. */
-        const val PART = 0.6
+        /** How much of one part the next one shows again, at least. */
+        const val OVERLAP = 0.25
+
+        /** Keeps the number of parts small on an image that is extremely long. */
+        const val SMALLEST_PART = 0.1
     }
 }

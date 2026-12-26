@@ -310,20 +310,27 @@ data class PeopleRow (
    * How sure the model is that somebody is there, from 0 to 1. It also knows
    * people from behind and from far away.
    */
-  val person: Double
+  val person: Double,
+  /**
+   * The same for the part of the image where it is surest. Zero when there was
+   * no need to look at the parts.
+   */
+  val personInPart: Double
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): PeopleRow {
       val faces = pigeonVar_list[0] as List<FaceBox>
       val person = pigeonVar_list[1] as Double
-      return PeopleRow(faces, person)
+      val personInPart = pigeonVar_list[2] as Double
+      return PeopleRow(faces, person, personInPart)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       faces,
       person,
+      personInPart,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -334,17 +341,18 @@ data class PeopleRow (
       return true
     }
     val other = other as PeopleRow
-    return SafetyMessagesPigeonUtils.deepEquals(this.faces, other.faces) && SafetyMessagesPigeonUtils.deepEquals(this.person, other.person)
+    return SafetyMessagesPigeonUtils.deepEquals(this.faces, other.faces) && SafetyMessagesPigeonUtils.deepEquals(this.person, other.person) && SafetyMessagesPigeonUtils.deepEquals(this.personInPart, other.personInPart)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + SafetyMessagesPigeonUtils.deepHash(this.faces)
     result = 31 * result + SafetyMessagesPigeonUtils.deepHash(this.person)
+    result = 31 * result + SafetyMessagesPigeonUtils.deepHash(this.personInPart)
     return result
   }
   override fun toString(): String {
-    return "PeopleRow(faces=$faces, person=$person)"
+    return "PeopleRow(faces=$faces, person=$person, personInPart=$personInPart)"
   }
 }
 private open class SafetyMessagesPigeonCodec : StandardMessageCodec() {
@@ -402,12 +410,15 @@ interface SafetyApi {
   /**
    * Looks only for people: for faces with the slower, more accurate mode, and
    * for whole people. The longer side is reduced to [side] pixels first. Faces
-   * are looked for on the whole image, and when it shows none, on four larger
-   * parts of it. [smallestFace] is a share of the longer side of each.
+   * and people are looked for on the whole image, and when it shows no face, on
+   * parts of it that overlap. [smallestFace] is a share of the longer side of
+   * each, and [facePart] and [personPart] say how much of the image's longer
+   * side a part shows. On a long, narrow image it is less. There [side] is
+   * what the longer side of a wide photo would get, so that it stays sharp.
    *
    * Null when the image is gone or damaged.
    */
-  fun findPeople(uri: String, side: Long, smallestFace: Double, callback: (Result<PeopleRow?>) -> Unit)
+  fun findPeople(uri: String, side: Long, smallestFace: Double, facePart: Double, personPart: Double, callback: (Result<PeopleRow?>) -> Unit)
 
   companion object {
     /** The codec used by SafetyApi. */
@@ -449,7 +460,9 @@ interface SafetyApi {
             val uriArg = args[0] as String
             val sideArg = args[1] as Long
             val smallestFaceArg = args[2] as Double
-            api.findPeople(uriArg, sideArg, smallestFaceArg) { result: Result<PeopleRow?> ->
+            val facePartArg = args[3] as Double
+            val personPartArg = args[4] as Double
+            api.findPeople(uriArg, sideArg, smallestFaceArg, facePartArg, personPartArg) { result: Result<PeopleRow?> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(SafetyMessagesPigeonUtils.wrapError(error))

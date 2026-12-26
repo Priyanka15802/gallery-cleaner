@@ -26,9 +26,11 @@ PhotoRow photo(
 
 final FoundBox _middle = FoundBox(left: 0.1, top: 0.4, right: 0.9, bottom: 0.6);
 
-/// A smooth card in two colours with these words on it.
+/// A smooth card in two colours with these words on it. Cards with the same
+/// number of [stripes] are the same picture.
 PhotoReading reading(
   String words, {
+  int stripes = 1,
   PhotoFile? file,
   List<ReadLine>? lines,
   List<ReadLine>? hindiLines = const <ReadLine>[],
@@ -47,7 +49,7 @@ PhotoReading reading(
   previewHeight: 64,
   previewRgba: Uint8List.fromList(<int>[
     for (var i = 0; i < 64 * 64; i++) ...<int>[
-      i % 64 < 32 ? 200 : 40,
+      i % 64 * stripes ~/ 32 % 2 == 0 ? 200 : 40,
       90,
       60,
       255,

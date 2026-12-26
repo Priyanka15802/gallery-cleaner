@@ -47,7 +47,11 @@ void main() {
 
   const extra = RepeatFacts(group: 'g', sameBytes: true);
   const best = RepeatFacts(group: 'g', isBest: true, sameBytes: true);
-  const near = RepeatFacts(group: 'g', bestText: 'Lake view point one');
+  const near = RepeatFacts(
+    group: 'g',
+    bestText: 'Lake view point one',
+    bestWasLookedAt: true,
+  );
 
   group('an image that looks like a kept one', () {
     test('is not suggested, whatever it says', () {
@@ -154,6 +158,14 @@ void main() {
       final found = decide(null, repeat: extra)!;
       expect(found.shelf, Shelf.copies);
       expect(found.tickedInAdvance, isFalse);
+    });
+
+    test('a near copy waits for a look at the copy that stays', () {
+      const unseen = RepeatFacts(group: 'g', bestText: 'Lake view point one');
+      for (final text in ['Lake view point one', 'Good Morning']) {
+        expect(decide(text, repeat: unseen)!.tickedInAdvance, isFalse);
+        expect(decide(text, repeat: near)!.tickedInAdvance, isTrue);
+      }
     });
 
     test('a near copy needs the same text', () {

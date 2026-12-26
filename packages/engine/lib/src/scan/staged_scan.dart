@@ -429,7 +429,20 @@ final class StagedScan {
   /// Most had theirs when they were opened. Here come the changed copies, and
   /// those from before an update.
   Stream<ScanProgress> _lookAgain(ScanStore store) async* {
-    final ids = _stopped ? const <String>[] : await store.waiting();
+    final tried = <String>{};
+    while (!_stopped) {
+      final ids = <String>[
+        for (final id in await store.waiting())
+          if (tried.add(id)) id,
+      ];
+      if (ids.isEmpty) return;
+      // A changed copy without people may still need a look at the copy that
+      // stays, so ask again afterwards.
+      yield* _lookAt(store, ids);
+    }
+  }
+
+  Stream<ScanProgress> _lookAt(ScanStore store, List<String> ids) async* {
     final settled = <String>{};
     for (var from = 0; from < ids.length && !_stopped; from += batchSize) {
       final part = ids
@@ -512,25 +525,19 @@ final class StagedScan {
         () => _measureInBackground(opened),
       );
       var text = opened.text;
+      var isKnown = false;
       // Reading takes far longer than everything else.
       if (text == null && !safety.isSafeWithoutWords) {
         final known = fingerprint == null || safety.hasPeople
             ? null
             : _seen.wordsOn(fingerprint, preview);
+        // Only the words. This copy may be larger and show people that could not
+        // be seen on the other one, so it gets a careful look of its own.
         if (known != null) {
           times.count(ScanPart.again);
-          return ImageReading(
-            id: id,
-            text: known,
-            // The same picture shows the same people: nobody.
-            safety: safety.after(const CloserLook()),
-            isFavourite: opened.row.isFavourite,
-            fingerprint: fingerprint,
-            bytes: opened.bytes,
-            contentKey: opened.contentKey,
-          );
+          isKnown = true;
         }
-        text = await _words(store, id, safety, cut);
+        text = known ?? await _words(store, id, safety, cut);
         if (text == null) return null;
       }
       final reading = ImageReading(
@@ -549,6 +556,7 @@ final class StagedScan {
       // An answer that came without reading would hide what could not be read.
       if (fingerprint != null &&
           opened.text == null &&
+          !isKnown &&
           await store.isTickedGreeting(whole)) {
         _seen.add(fingerprint, preview, text!);
       }

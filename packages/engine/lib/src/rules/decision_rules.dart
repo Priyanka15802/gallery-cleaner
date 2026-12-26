@@ -44,12 +44,13 @@ final class ImageFacts {
   /// only they may tick it again.
   final bool wasBroughtBack;
 
-  ImageFacts withSafety(SafetyFacts safety) => ImageFacts(
+  /// The same if every careful look finds nobody.
+  ImageFacts afterLooks() => ImageFacts(
     item: item,
     text: text,
     designed: designed,
-    repeat: repeat,
-    safety: safety,
+    repeat: repeat?.afterLookAtBest,
+    safety: safety?.after(const CloserLook()),
     looksKept: looksKept,
     wasBroughtBack: wasBroughtBack,
   );
@@ -62,6 +63,7 @@ final class RepeatFacts {
     this.isBest = false,
     this.sameBytes = false,
     this.bestText,
+    this.bestWasLookedAt = false,
   });
 
   final String group;
@@ -75,7 +77,26 @@ final class RepeatFacts {
 
   /// The text of the copy we keep, for near copies.
   final String? bestText;
+
+  /// The copy we keep has had its careful look for people too. A smaller copy
+  /// can hide people that are plain to see on it.
+  final bool bestWasLookedAt;
+
+  /// Whether a tick has to wait for a look at the copy we keep. A file with the
+  /// same bytes shows the same, so its own look is enough.
+  bool get needsLookAtBest => !isBest && !sameBytes && !bestWasLookedAt;
+
+  RepeatFacts get afterLookAtBest => RepeatFacts(
+    group: group,
+    isBest: isBest,
+    sameBytes: sameBytes,
+    bestText: bestText,
+    bestWasLookedAt: true,
+  );
 }
+
+/// Which careful look for people an image needs before it can be ticked.
+enum LookNeeded { none, own, ofBest }
 
 /// Decides the shelf, the confidence and the reasons for one image.
 ///
@@ -119,14 +140,18 @@ final class DecisionRules {
       )?.tickedInAdvance ??
       false;
 
-  /// Whether only the second look for people keeps [facts] from being ticked.
-  bool waitsForSecondLook(ImageFacts facts) {
+  /// The look that keeps [facts] from being ticked, when nothing else does. Its
+  /// own comes first: if that shows people, the other is not needed.
+  LookNeeded lookNeeded(ImageFacts facts) {
     final safety = facts.safety;
-    if (safety == null || safety.lookedTwice) return false;
+    if (safety == null) return LookNeeded.none;
+    final needsBest = facts.repeat?.needsLookAtBest ?? false;
+    if (safety.lookedTwice && !needsBest) return LookNeeded.none;
     final now = decide(facts);
-    if (now == null || now.confidence < _justNoTick) return false;
-    final then = decide(facts.withSafety(safety.after(const CloserLook())));
-    return then!.tickedInAdvance;
+    if (now == null || now.confidence < _justNoTick) return LookNeeded.none;
+    final then = decide(facts.afterLooks());
+    if (!then!.tickedInAdvance) return LookNeeded.none;
+    return safety.lookedTwice ? LookNeeded.ofBest : LookNeeded.own;
   }
 
   Finding? _decide(ImageFacts facts) {
@@ -446,6 +471,7 @@ final class DecisionRules {
         safety != null &&
         safety.lookedTwice &&
         !safety.hasPeople &&
+        !(repeat?.needsLookAtBest ?? false) &&
         !facts.wasBroughtBack;
     return Finding(
       item: facts.item,
