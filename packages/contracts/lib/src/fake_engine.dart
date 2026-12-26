@@ -3,17 +3,28 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'engine_api.dart';
+import 'memory_api.dart';
 import 'models.dart';
 import 'overview_api.dart';
+import 'screenshot_api.dart';
 import 'video_api.dart';
+import 'year_api.dart';
 
 /// A pretend phone gallery. Same seed, same photos, every time.
 ///
 /// Track B builds every screen on this, so it never waits for the real engine.
-class FakeEngine implements EngineApi, OverviewApi, VideoApi {
+class FakeEngine
+    implements
+        EngineApi,
+        OverviewApi,
+        VideoApi,
+        ScreenshotApi,
+        YearApi,
+        MemoryApi {
   FakeEngine({
     int count = 1200,
     int videoCount = 60,
+    int screenshotCount = 90,
     int seed = 7,
     PhotoAccess startAccess = PhotoAccess.notAsked,
     this.answer = PhotoAccess.full,
@@ -23,7 +34,8 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
   })  : _access = startAccess,
         _videoAccess = startAccess,
         _all = _makeFindings(count, seed),
-        _allVideos = _makeVideos(videoCount, seed);
+        _allVideos = _makeVideos(videoCount, seed),
+        _allScreenshots = _makeScreenshots(screenshotCount, seed);
 
   /// What the person picks when the system asks for photo access.
   final PhotoAccess answer;
@@ -45,6 +57,7 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
   PhotoAccess _videoAccess;
   List<Finding> _all;
   List<Finding> _allVideos;
+  List<Finding> _allScreenshots;
   int _scanned = 0;
   bool _listed = false;
   bool _videosScanned = false;
@@ -62,6 +75,9 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
 
   Iterable<Finding> get _visibleVideos =>
       _allVideos.where((f) => _videosScanned && _isInGallery(f));
+
+  Iterable<Finding> get _visibleScreenshots =>
+      _allScreenshots.where((f) => _scanned >= _all.length && _isInGallery(f));
 
   bool _isInGallery(Finding f) =>
       !_bin.contains(f.item.id) && !_gone.contains(f.item.id);
@@ -216,6 +232,94 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
     return all.skip(offset).take(limit).toList();
   }
 
+  @override
+  Future<ScreenshotSummary> screenshotSummary() async {
+    final offered = _visibleScreenshots.where((f) => f.guards.isEmpty).toList();
+    return ScreenshotSummary(
+      count: offered.length,
+      bytes: _sum(offered),
+      keptSafeCount: _visibleScreenshots.length - offered.length,
+    );
+  }
+
+  @override
+  Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) async {
+    final all = _visibleScreenshots.where((f) => f.guards.isEmpty).toList()
+      ..sort((a, b) => a.item.addedAt.compareTo(b.item.addedAt));
+    return all.skip(offset).take(limit).toList();
+  }
+
+  @override
+  Future<YearInForwards?> year(int year) async {
+    if (_scanned < _all.length) return null;
+    const kinds = <Shelf>{
+      Shelf.goodMorning,
+      Shelf.festivals,
+      Shelf.birthdays,
+      Shelf.quotes,
+    };
+    final found = _all
+        .where((f) => kinds.contains(f.shelf) && f.item.addedAt.year == year)
+        .toList();
+    if (found.isEmpty) return null;
+    final counts = <Shelf, int>{};
+    final byMonth = List<int>.filled(12, 0);
+    final days = <DateTime, int>{};
+    final festivals = <String, int>{};
+    for (final f in found) {
+      final at = f.item.addedAt;
+      byMonth[at.month - 1]++;
+      _count(counts, f.shelf);
+      _count(days, DateTime(at.year, at.month, at.day));
+      final key = f.festivalKey;
+      if (key != null) _count(festivals, key);
+    }
+    final day = _most(days);
+    final festival = _most(festivals);
+    return YearInForwards(
+      year: year,
+      counts: counts,
+      byMonth: byMonth,
+      busiestDay: day?.key,
+      busiestDayCount: day?.value ?? 0,
+      topFestivalKey: festival?.key,
+      topFestivalCount: festival?.value ?? 0,
+    );
+  }
+
+  static void _count<K>(Map<K, int> counts, K key) =>
+      counts.update(key, (n) => n + 1, ifAbsent: () => 1);
+
+  static MapEntry<K, int>? _most<K>(Map<K, int> counts) {
+    MapEntry<K, int>? most;
+    for (final entry in counts.entries) {
+      if (most == null || entry.value > most.value) most = entry;
+    }
+    return most;
+  }
+
+  /// Three own photos: one, two and three years before [day].
+  @override
+  Future<MediaItem?> ownPhoto(
+    DateTime day, {
+    Set<String> without = const <String>{},
+  }) async {
+    if (!_canRead) return null;
+    for (var years = 1; years <= 3; years++) {
+      final id = 'fake-own-$years';
+      if (without.contains(id)) continue;
+      return MediaItem(
+        id: id,
+        source: MediaSource.camera,
+        bytes: 3400000,
+        width: 4080,
+        height: 3072,
+        addedAt: DateTime(day.year - years, day.month, day.day, 17, 30),
+      );
+    }
+    return null;
+  }
+
   ScanProgress _videoProgress(ScanStage stage) {
     final all = _visibleVideos.toList();
     final ticked = all.where((f) => f.tickedInAdvance).toList();
@@ -236,7 +340,9 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
   Future<BinResult> moveToBin(List<String> ids) async {
     if (personSaysNo) return BinResult.cancelled;
     final known = <String>{
-      for (final f in _visible.followedBy(_visibleVideos)) f.item.id,
+      for (final f
+          in _visible.followedBy(_visibleVideos).followedBy(_visibleScreenshots))
+        f.item.id,
     };
     final moved = ids.where(known.contains).toList();
     _bin.addAll(moved);
@@ -280,6 +386,7 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
         ];
     _all = guarded(_all);
     _allVideos = guarded(_allVideos);
+    _allScreenshots = guarded(_allScreenshots);
   }
 
   @override
@@ -312,8 +419,12 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
     );
   }
 
-  int _bytesOf(Set<String> ids) =>
-      _sum(_all.followedBy(_allVideos).where((f) => ids.contains(f.item.id)));
+  int _bytesOf(Set<String> ids) => _sum(
+        _all
+            .followedBy(_allVideos)
+            .followedBy(_allScreenshots)
+            .where((f) => ids.contains(f.item.id)),
+      );
 
   static int _sum(Iterable<Finding> items) =>
       items.fold(0, (total, f) => total + f.item.bytes);
@@ -406,6 +517,28 @@ class FakeEngine implements EngineApi, OverviewApi, VideoApi {
         guards: isOwn ? const <Guard>[Guard.takenWithCamera] : const <Guard>[],
         copyGroup: inGroup ? 'video-group-${i ~/ 5}' : null,
         isBestCopy: isBest,
+      );
+    });
+  }
+
+  /// Every eighth screenshot is a ticket and kept safe.
+  static List<Finding> _makeScreenshots(int count, int seed) {
+    final random = Random(seed);
+    final newest = DateTime(2026, 12, 20, 18);
+    return List<Finding>.generate(count, (i) {
+      final isTicket = i % 8 == 3;
+      return Finding(
+        item: MediaItem(
+          id: 'fake-screenshot-$i',
+          source: MediaSource.screenshot,
+          bytes: 150000 + random.nextInt(900000),
+          width: 1080,
+          height: 2400,
+          addedAt: newest.subtract(Duration(days: 9 * i)),
+        ),
+        shelf: isTicket ? Shelf.protected : Shelf.notSure,
+        confidence: isTicket ? 95 : 40,
+        guards: isTicket ? const <Guard>[Guard.ticket] : const <Guard>[],
       );
     });
   }

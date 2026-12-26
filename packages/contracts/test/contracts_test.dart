@@ -149,6 +149,78 @@ void main() {
     expect(await e.imagesBySource(), isEmpty);
   });
 
+  test('a year is told in numbers, also after a clean', () async {
+    final e = engine();
+    expect(await e.year(2026), isNull);
+    await e.scan().drain<void>();
+    final year = await e.year(2026);
+    expect(year, isNotNull);
+    expect(year!.total, isPositive);
+    expect(year.byMonth, hasLength(12));
+    expect(year.byMonth.fold<int>(0, (sum, n) => sum + n), year.total);
+    expect(year.counts.keys, isNot(contains(Shelf.devotional)));
+    expect(year.busiestDay?.year, 2026);
+    expect(year.busiestDayCount, isPositive);
+    expect(year.topFestivalKey, isNotNull);
+
+    final some = await e.findings(Shelf.goodMorning);
+    await e.moveToBin(<String>[for (final f in some) f.item.id]);
+    expect((await e.year(2026))!.total, year.total);
+    expect(await e.year(1999), isNull);
+  });
+
+  test('old screenshots come first and are never ticked', () async {
+    final e = engine();
+    expect((await e.screenshotSummary()).count, 0);
+    await e.scan().drain<void>();
+    final before = await e.screenshotSummary();
+    expect(before.count, isPositive);
+    expect(before.keptSafeCount, isPositive);
+    final all = await e.screenshots(limit: 1000);
+    expect(all, hasLength(before.count));
+    expect(all.any((f) => f.tickedInAdvance), isFalse);
+    expect(all.first.item.addedAt.isBefore(all.last.item.addedAt), isTrue);
+
+    await e.keep(<String>[all.first.item.id]);
+    final result = await e.moveToBin(<String>[all.last.item.id]);
+    expect(result.changedIds, hasLength(1));
+    expect(result.bytes, all.last.item.bytes);
+    final after = await e.screenshotSummary();
+    expect(after.count, before.count - 2);
+    expect(after.keptSafeCount, before.keptSafeCount + 1);
+  });
+
+  test('an own photo from an earlier year, and not one that was refused',
+      () async {
+    final day = DateTime(2026, 12, 27);
+    final e = engine();
+    final first = await e.ownPhoto(day);
+    expect(first?.source, MediaSource.camera);
+    expect(first!.addedAt.year, lessThan(day.year));
+    final second = await e.ownPhoto(day, without: <String>{first.id});
+    expect(second?.id, isNot(first.id));
+    final closed = engine(access: PhotoAccess.denied);
+    expect(await closed.ownPhoto(day), isNull);
+  });
+
+  test('a notice after the search is there only when it was asked for',
+      () async {
+    final reminders = FakeReminders(phoneAllows: false);
+    expect(await reminders.searchNotice(), ReminderStatus.off);
+    final answer = await reminders.tellWhenDone(
+      channelName: 'Search finished',
+      title: 'The search is done',
+      body: '{count} images are ready for you.',
+      bodyWithNone: 'Nothing new to clear.',
+    );
+    expect(answer, ReminderStatus.blocked);
+    reminders.phoneAllows = true;
+    expect(await reminders.searchNotice(), ReminderStatus.on);
+    expect(await reminders.status(), ReminderStatus.off);
+    await reminders.dontTell();
+    expect(await reminders.searchNotice(), ReminderStatus.off);
+  });
+
   test('buying Pro changes the status once', () async {
     final store = FakeStore();
     expect(await store.status().first, ProStatus.free);
