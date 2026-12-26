@@ -71,6 +71,10 @@ extension Words on AppText {
     localeName,
   )..useNativeDigits = false).format(date);
 
+  /// December 2026, for how old something is.
+  String month(DateTime date) =>
+      (DateFormat('MMMM y', localeName)..useNativeDigits = false).format(date);
+
   /// What a screen reader says about one image or video.
   String spoken(MediaItem item) {
     final day = date(item.addedAt);
@@ -125,8 +129,9 @@ extension Words on AppText {
     return (before.trim(), number(count), after.trim());
   }
 
-  /// Why an item is on its shelf, in the order that matters to a person.
-  List<String> why(Finding finding) {
+  /// Why an item is on its shelf, in the order that matters to a person. Among
+  /// the screenshots, that it is one says enough.
+  List<String> why(Finding finding, {bool asScreenshot = false}) {
     final video = finding.item.isVideo;
     return <String>[
       if (finding.isBestCopy) whyBestCopy,
@@ -135,7 +140,9 @@ extension Words on AppText {
         video && reason == Reason.sameImageAgain
             ? reasonSameVideoAgain
             : this.reason(reason),
-      if (finding.shelf == Shelf.notSure ||
+      if (asScreenshot)
+        whyScreenshot
+      else if (finding.shelf == Shelf.notSure ||
           finding.guards.isEmpty && finding.confidence < Finding.tickFrom)
         // The engine does not look at what a video shows, so it cannot be
         // sure about one.

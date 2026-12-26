@@ -769,6 +769,50 @@
   "@proVideos": {
     "description": "On the Pro screen, under the list of Pro shelves."
   },
+  "proScreenshots": "You can clear screenshots too.",
+  "@proScreenshots": {
+    "description": "On the Pro screen, under proVideos."
+  },
+  "screenshotsTitle": "Screenshots",
+  "@screenshotsTitle": {
+    "description": "The row under Videos, and the title of the page it opens."
+  },
+  "screenshotsFound": "{count, plural, =1{1 screenshot} other{{number} screenshots}}, {size}",
+  "@screenshotsFound": {
+    "description": "Under the name of the row, and under each year.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "screenshotsOldest": "The oldest is from {month}.",
+  "@screenshotsOldest": {
+    "description": "A quiet line on the row. The month is like March 2022.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "screenshotsNote": "We keep payments, tickets and papers safe and leave them out here. We can miss one, so please look before you choose.",
+  "@screenshotsNote": {
+    "description": "At the top of the page with the screenshots, which stand by year."
+  },
+  "screenshotsTickYear": "Tick all",
+  "@screenshotsTickYear": {
+    "description": "Button beside a year, for all screenshots of that year."
+  },
+  "whyScreenshot": "This is a screenshot. We never tick these, because only you know which ones you still need.",
+  "@whyScreenshot": {
+    "description": "In the large view of a screenshot: why it is here and not ticked."
+  },
   "doneProBodyVideos": "Pro also clears your videos and these shelves: {shelves}. One payment, no subscription.",
   "@doneProBodyVideos": {
     "description": "The quiet Pro card on Done, in an app that has videos. Same as doneProBody, with videos.",

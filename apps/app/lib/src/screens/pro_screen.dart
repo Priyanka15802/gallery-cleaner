@@ -131,6 +131,11 @@ class _ProScreenState extends State<ProScreen> {
             text.proVideos,
             style: KitType.body.copyWith(color: colours.text),
           ),
+        if (AppScope.of(context).engine is ScreenshotApi)
+          Text(
+            text.proScreenshots,
+            style: KitType.body.copyWith(color: colours.text),
+          ),
         if (AppScope.of(context).reminders.exist)
           Text(
             text.proReminders,
