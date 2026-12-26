@@ -1,0 +1,5 @@
+Do not send the texts and pictures in this folder to a store yet.
+
+They were written by Claude. A native speaker of Marathi must read every line first, and the words on the pictures too. The words to decide are listed in docs/input/marathi_store.md. Then the owner says yes.
+
+This note is not a store text. Do not upload it.

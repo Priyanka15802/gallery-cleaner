@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Walks the owner's way from first-upload.zip to a signed bundle, on a Mac of GitHub, with a
-# key that is thrown away. Then Google's bundletool has to accept the result.
+# Walks the owner's way from first-upload.zip to a signed bundle, with a key that is thrown
+# away. GitHub runs it on Linux before it hands the bundle out, and on a Mac of its own. Then Google's bundletool has to accept the result.
 # Usage: walk_upload.sh <first-upload.zip> [--rehearsal]
 set -euo pipefail
 zip="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
@@ -15,16 +15,19 @@ bundletool_sha=a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
 unpack() {
   rm -rf "$work/Downloads"
   mkdir -p "$work/Downloads"
-  # Safari unpacks a zip like this.
-  ditto -x -k "$zip" "$work/Downloads"
+  # Safari unpacks a zip with ditto, which only a Mac has.
+  if command -v ditto >/dev/null; then ditto -x -k "$zip" "$work/Downloads"; else unzip -q "$zip" -d "$work/Downloads"; fi
 }
 
 # sign <option> <line typed>...: runs the script as a fresh Mac would, without the tools
-# and settings that GitHub adds to its own. Java comes from the system's own place.
+# and settings that GitHub adds to its own. Java comes from the system's own place,
+# which only a Mac has.
 sign() {
-  local option="$1"
+  local option="$1" java=()
   shift
+  [ "$(uname)" = Darwin ] || java=(JAVA_HOME="$JAVA_HOME")
   printf '%s\n' "$@" | env -i HOME="$work/home" PATH=/usr/bin:/bin:/usr/sbin:/sbin GH_TOKEN="${GH_TOKEN:-}" \
+    ${java[@]+"${java[@]}"} \
     /bin/bash "$work/Downloads/first-upload/tool/sign_upload.sh" ${option:+"$option"} 2>&1 | tee "$work/said"
 }
 

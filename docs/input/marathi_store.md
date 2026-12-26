@@ -6,6 +6,8 @@
 
 The three texts are for the Google Play store listing, in the language **Marathi – mr-IN**. They follow `store/words/en/google/` sentence by sentence, as `store/ready/google_play/hindi/` does, and use the app's own Marathi words from `apps/app/lib/l10n/app_mr.arb` and the rules in `docs/input/marathi.md`. The brand name is written as the app shows it to Marathi readers: `nameHindi` in `brand/brand.json` (टाइडीमेंटो), because `words.dart` uses it for both `hi` and `mr`.
 
+**Track B, 27 December 2026 (B48):** the texts are in `store/words/mr` now; edit them there. New since this page, and also waiting for a native speaker: the line about screenshots, "शुभ सकाळ आणि Good Morning" in the paragraph about families (the engine knows "शुभ सकाळ" since A32), the Pro texts, all of `store/words/mr/apple`, the words on and about the pictures (`pictures.json`), and the words on the pretend cards (`_marathi` in `apps/app/tool/store_cards.dart`).
+
 ## The three texts
 
 ### Name line (title)

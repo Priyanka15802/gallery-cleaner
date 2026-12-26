@@ -1,6 +1,8 @@
 # The store pack
 
-Everything for the Google Play and App Store pages, in English and Hindi.
+Everything for the Google Play and App Store pages, in English, Hindi and Marathi.
+
+> **Nothing in Marathi goes to a store before a native speaker of Marathi has read every line**, the words on the pictures too. Claude wrote it. `docs/input/marathi_store.md` lists the words to decide. Both `marathi` folders in `ready/` say so in `READ_FIRST.txt`. Delete that file from `words/mr/google` and `words/mr/apple`, and from `ready/`, once it is done. English and Hindi do not wait for it.
 
 > **Nothing goes to a store yet.** The owner chose the name Tidymento on 25 December 2026. No trademark register has been searched for it, so a trademark lawyer should look at it before the first release. The icon is final: the wooden camera that washes. The app id can never change after the first upload, so do not upload a build until the name and the id are settled.
 
@@ -20,7 +22,7 @@ It writes everything in `ready/` again, and copies the name and icon into the ap
 
 The screenshots are the real screens of the app with pretend images, drawn by `apps/app/tool/store_pictures.dart`. No picture is of a real person or a real document.
 
-If the new name does not fit the store's 30 letters, the script says so. The Hindi title is in `words/hi/google/title.txt` and `words/hi/apple/name.txt`.
+If the new name does not fit the store's 30 letters, the script says so. The Hindi title is in `words/hi/google/title.txt` and `words/hi/apple/name.txt`, the Marathi one in the same places under `words/mr`.
 
 ## Check first
 
@@ -31,12 +33,13 @@ The pack describes the finished app. These have to be true before anything is se
 - [ ] The real engine works on a phone. It is in every release build since B8, and was tried on emulators only.
 - [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b). On the iPhone it works in Apple's local test shop, in a simulator. Apple's Sandbox and Google's test shop still need the owner's accounts.
 - [ ] iPhone: the app works on a real iPhone, with photos and videos. The engine exists (A10, A14) and has run in simulators only.
-- [ ] Screenshots: the row under Videos is there with the real engine, and payments, tickets and papers are not in it. It comes with A37 in `docs/TRACK_A.md`. Until then the app shows no such row, so take the lines about screenshots out of both descriptions, the Pro texts and the notes for reviewers if the app goes out without it.
+- [ ] Screenshots: the row under Videos is there with the real engine, and payments, tickets and papers are not in it. It comes with A37 in `docs/TRACK_A.md`. Until then the app shows no such row, so take the lines about screenshots out of every description, the Pro texts and the notes for reviewers if the app goes out without it.
 - [ ] The website is live at the address in `brand.json`, and its privacy page matches the app.
 - [ ] The notice when a search is done exists in the app (A35), came once on a phone, and the website's privacy page names it. The policy in the app, How it works and the forms name it since B41. The website's words wait on the branch `claude/project-thread-kq2uyp` of `gallery-cleaner-site`.
 - [ ] "You kept this one" exists in the app (A38), was seen on a phone, and the website's privacy page names it. The policy in the app and the notes for both stores name it since B44. The website's words wait on the branch `claude/project-thread-0yyvju` of `gallery-cleaner-site`.
 - [ ] Every line of both descriptions was read once more beside the finished app. Videos are in since the engine finds them on both phones. Festival reminders are in since B34, which read every line beside the app of 26 December.
 - [ ] Someone who speaks Hindi at home has read the Hindi texts.
+- [ ] Someone who grew up speaking Marathi has read the Marathi texts and pictures. Until then, leave Marathi out of both stores.
 
 ## Only the owner can do these
 
