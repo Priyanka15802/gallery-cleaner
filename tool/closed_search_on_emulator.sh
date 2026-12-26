@@ -48,7 +48,13 @@ said() {
 }
 is_new_run() { said && grep -qE '^start ' "$log" && [ "$(head -1 "$log")" != "$last_run" ]; }
 has_said() { said && grep -aqE "$1" "$log"; }
-is_closed() { [ -z "$(adb shell pidof "$app" | tr -d '\r' || true)" ]; }
+# Android may start the app's process anew right away, without a screen, for a job
+# of ML Kit's. So this closes it again until it stays closed.
+is_closed() {
+  [ -z "$(adb shell pidof "$app" | tr -d '\r' || true)" ] && return 0
+  adb shell am kill "$app"
+  return 1
+}
 db() { adb shell "sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'; }
 # How many images are read. Empty while the app is just writing.
 count() { db 'SELECT count(*) FROM images WHERE finished = 1' || true; }
