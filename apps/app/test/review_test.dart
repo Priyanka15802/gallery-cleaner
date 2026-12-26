@@ -466,6 +466,27 @@ void main() {
     expect(tile().ticked, isFalse);
   });
 
+  testWidgets('"Always keep" is not offered among copies', (tester) async {
+    // The engine would keep the smaller copies too, and they could never be
+    // cleared again.
+    await start(tester, Phone());
+    await openShelf(tester, Shelf.copies);
+    final tiles = tester.widgetList<ImageTile>(find.byType(ImageTile)).toList();
+    final stays = tiles.indexWhere((tile) => !tile.ticked);
+    final extra = tiles.indexWhere((tile) => tile.ticked);
+    for (final (i, tick) in <(int, String)>[
+      (stays, text.reviewTickOne),
+      (extra, text.reviewUntickOne),
+    ]) {
+      await tester.longPress(find.byType(ImageTile).at(i));
+      await tester.pumpAndSettle();
+      expect(find.text(tick), findsOneWidget);
+      expect(find.text(text.reviewKeep), findsNothing);
+      await tester.tap(find.byType(CloseButton));
+      await tester.pumpAndSettle();
+    }
+  });
+
   test('"Why is this here?" always has an answer', () async {
     for (final locale in <Locale>[english, hindi, marathi]) {
       final words = await AppText.delegate.load(locale);
