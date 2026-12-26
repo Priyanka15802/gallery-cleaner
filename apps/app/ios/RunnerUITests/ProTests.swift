@@ -113,6 +113,7 @@ final class ProTests: Walk {
   }
 
   /// No connection to the shop, and a payment that fails.
+  @available(iOS 17.0, *)
   func testTheShopIsAway() throws {
     session.disableDialogs = true
     now { try await $0.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts) }
