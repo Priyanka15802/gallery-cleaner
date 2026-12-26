@@ -61,7 +61,7 @@ class KitProgress extends StatelessWidget {
                 ? KitType.small.copyWith(color: c.textMuted)
                 : KitType.body.copyWith(color: c.text),
           ),
-          const SizedBox(height: KitSpace.s),
+          SizedBox(height: quiet ? KitSpace.xs : KitSpace.s),
           if (value == null)
             // Without movement, a half-full bar would look like a number.
             MediaQuery.disableAnimationsOf(context) ? bar(0) : bar(null)

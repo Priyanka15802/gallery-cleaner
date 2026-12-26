@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
+import '../app_scope.dart';
 
 /// Five short steps, in the order they happen.
 class HowScreen extends StatelessWidget {
@@ -12,7 +13,13 @@ class HowScreen extends StatelessWidget {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
     final steps = <(IconData, String, String)>[
-      (Icons.search, text.howLookTitle, text.howLook),
+      (
+        Icons.search,
+        text.howLookTitle,
+        AppScope.of(context).notice.exist
+            ? '${text.howLook} ${text.howNotice}'
+            : text.howLook,
+      ),
       (Icons.photo_library_outlined, text.howShelvesTitle, text.howShelves),
       (Icons.lock_outline, text.howSafeTitle, text.howSafe),
       (Icons.touch_app_outlined, text.howChooseTitle, text.howChoose),

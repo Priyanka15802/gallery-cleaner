@@ -39,7 +39,12 @@ void main() {
       tick: tick,
     );
     await tester.pumpWidget(
-      GalleryApp(engine: phone, store: FakeStore(), locale: locale),
+      GalleryApp(
+        engine: phone,
+        store: FakeStore(),
+        reminders: FakeReminders(),
+        locale: locale,
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text(text.welcomeButton));
