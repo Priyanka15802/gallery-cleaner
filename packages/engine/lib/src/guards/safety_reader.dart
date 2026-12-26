@@ -14,7 +14,7 @@ final class SafetyReader {
   /// whether they had 1,024, 640 or 512 pixels, and took 170, 90 and 61 ms on an
   /// emulator. With 384 it found somebody on 66. What it misses, the second look
   /// is there for.
-  static const int _faceSide = 512;
+  static const int _faceSide = 640;
   static const double _smallestFace = 0.05;
 
   /// The second look works on a larger picture, because someone far away is
