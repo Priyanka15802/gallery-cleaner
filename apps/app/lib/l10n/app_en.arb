@@ -18,6 +18,8 @@
   "shelvesTitle": "Your forwards",
   "scanLooking": "Looking through your photos",
   "scanStill": "Still looking, images from chats first. You don't have to wait.",
+  "scanPhoneWarm": "Your phone is warm. The search goes on when it has cooled down.",
+  "scanBatteryLow": "The battery is low. The search goes on when your phone charges.",
   "firstWaiting": "What the app finds shows up here.",
   "firstInAll": "{number} photos in all.",
   "@firstInAll": {

@@ -10,6 +10,7 @@ public class EnginePlugin: NSObject, FlutterPlugin, PhoneApi {
     IphoneVideoApiSetup.setUp(binaryMessenger: registrar.messenger(), api: VideoLibrary())
     ReminderPhoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: Reminders())
     LaterSearchApiSetup.setUp(binaryMessenger: registrar.messenger(), api: LaterSearch())
+    ConditionApiSetup.setUp(binaryMessenger: registrar.messenger(), api: Condition())
   }
 
   /// Call this before the app has finished launching. The phone may then finish a search

@@ -23,6 +23,8 @@ const Set<String> _pictured = <String>{
   'permission',
   'scan_start',
   'scan',
+  'scan_warm',
+  'scan_battery',
   'scan_over',
   'scan_few',
   'done_early',

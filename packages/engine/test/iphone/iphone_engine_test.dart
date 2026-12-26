@@ -25,6 +25,7 @@ void main() {
     final phone = on ?? FakeIphone(folder: folder.path);
     return RealEngine(
       later: FakeLater(),
+      condition: FakeCondition(),
       phone: phone,
       gallery: IphoneGallery(phone, photos),
       images: IphoneImages(photos),

@@ -226,6 +226,35 @@ void main() {
     expect((await found(engine)).length, 4);
   });
 
+  test(
+    'a hot phone rests meanwhile, and the comparison is not held up',
+    () async {
+      final phone = FakePhone({
+        for (var id = 1; id <= 6; id++)
+          id: FakeImage(
+            words: 'Good Morning',
+            bytes: id <= 2 ? 1 : 1000 + id,
+            content: '$id',
+          ),
+      });
+      addTearDown(phone.throwAway);
+      phone.condition.heat = 5;
+      final slow = Completer<void>();
+      phone.beforeHashing = (_) => slow.future;
+      var rests = 0;
+      final now = await phone.engine().scan().map((now) {
+        if (now.rest == ScanRest.phoneIsHot && ++rests == 3) slow.complete();
+        if (rests == 20) phone.condition.heat = 0;
+        if (rests < 20) expect(phone.opened, isEmpty);
+        return now;
+      }).last;
+      expect(now.stage, ScanStage.done);
+      expect(rests, greaterThanOrEqualTo(20));
+      expect(phone.hashed, hasLength(2));
+      expect(phone.opened..sort(), [1, 2, 3, 4, 5, 6]);
+    },
+  );
+
   test('a listener that leaves meanwhile ends the comparison too', () async {
     final phone = FakePhone({
       for (var id = 1; id <= 60; id++)

@@ -25,6 +25,7 @@ class BrokenPhone extends PretendGallery {
 
 void main() {
   late AppText text;
+  late PretendGallery phone;
 
   /// What the app asked of the phone, in order.
   late List<Object?> asked;
@@ -55,7 +56,7 @@ void main() {
     text = await AppText.delegate.load(const Locale('en'));
     await tester.pumpWidget(
       GalleryApp(
-        engine: PretendGallery(
+        engine: phone = PretendGallery(
           count: 300,
           startAccess: PhotoAccess.full,
           tick: tick,
@@ -94,23 +95,66 @@ void main() {
     expect(asked, <bool>[true, false, true, false]);
   });
 
+  void become(WidgetTester tester, List<AppLifecycleState> states) =>
+      states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+  testWidgets('a rest lets go, and the search going on holds it again', (
+    tester,
+  ) async {
+    await search(tester);
+    for (final rest in ScanRest.values) {
+      asked.clear();
+      phone.rest = rest;
+      await steps(tester, 5);
+      expect(asked, <bool>[false]);
+      phone.rest = null;
+      await steps(tester, 5);
+      expect(asked, <bool>[false, true]);
+    }
+    await steps(tester, 80);
+    expect(asked.last, false);
+  });
+
+  testWidgets('a rest that ends while the screen is dark holds it only once '
+      'the person is back', (tester) async {
+    await search(tester);
+    phone.rest = ScanRest.phoneIsHot;
+    await steps(tester, 5);
+    become(tester, <AppLifecycleState>[
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]);
+    phone.rest = null;
+    await steps(tester, 5);
+    expect(asked, <bool>[true, false]);
+    become(tester, <AppLifecycleState>[
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]);
+    await steps(tester, 5);
+    expect(asked, <bool>[true, false, true]);
+    await steps(tester, 80);
+    expect(find.text(text.scanStop), findsNothing);
+    expect(asked.last, false);
+  });
+
   testWidgets('leaving the app lets go, coming back holds it again', (
     tester,
   ) async {
     await search(tester);
-    void become(List<AppLifecycleState> states) =>
-        states.forEach(tester.binding.handleAppLifecycleStateChanged);
     // A pulled-down notification is not leaving.
-    become(<AppLifecycleState>[AppLifecycleState.inactive]);
+    become(tester, <AppLifecycleState>[AppLifecycleState.inactive]);
     await tester.pump();
     expect(asked, <bool>[true]);
-    become(<AppLifecycleState>[
+    become(tester, <AppLifecycleState>[
       AppLifecycleState.hidden,
       AppLifecycleState.paused,
     ]);
     await tester.pump();
     expect(asked, <bool>[true, false]);
-    become(<AppLifecycleState>[
+    become(tester, <AppLifecycleState>[
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,

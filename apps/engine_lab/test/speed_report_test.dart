@@ -98,6 +98,14 @@ void main() {
     expect('$slow', contains('each 1000 images: 200.0 MB, 200.0 MB'));
   });
 
+  test('a run on a warm phone says so', () {
+    expect('${report(whatsapp: 1000)}', isNot(contains('NOT AT FULL')));
+    expect(
+      '${report(whatsapp: 1000)..stepsSpared = 2}',
+      contains('NOT AT FULL SPEED: at 2 of 5 steps'),
+    );
+  });
+
   test('memory, late frames and leaving the app', () {
     final text =
         '${report(whatsapp: 1000)
