@@ -422,15 +422,14 @@ void main() {
         expect(find.text(text.firstWaiting), findsOneWidget);
         await tester.pump(tick);
         await tester.pumpAndSettle();
-        final all = (await phone.imagesBySource()).values.reduce(
-          (a, b) => a + b,
-        );
-        expect(all, 300);
+        final places = await phone.spaceBySource();
+        final bytes = places.values.fold(0, (sum, p) => sum + p.bytes);
+        expect(places.values.fold(0, (sum, p) => sum + p.count), 300);
         expect(
           find.text(
             platform == TargetPlatform.iOS
                 ? text.firstInAll('300')
-                : text.firstFromChats('300', '300'),
+                : text.firstFromChatsSize('300', '300', text.wholeSize(bytes)),
           ),
           findsOneWidget,
         );
@@ -446,7 +445,7 @@ void main() {
     addTearDown(scan.dispose);
     await tester.pump(const Duration(seconds: 1));
     expect(scan.isRunning, isFalse);
-    expect(scan.sources, null);
+    expect(scan.places, null);
   });
 
   for (final scale in <double>[1, 2]) {

@@ -187,6 +187,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                     onlySome: onlySome,
                     onContinue: _continue,
                     onOpen: (shelf) => _open(Routes.review, shelf),
+                    onSpace: () => _open(Routes.space),
                   ),
                   if (onlySome)
                     _OnlySomeNote(onAllowAll: _engine.openSystemSettings),
@@ -296,12 +297,14 @@ class _Header extends StatelessWidget {
     required this.onlySome,
     required this.onContinue,
     required this.onOpen,
+    required this.onSpace,
   });
 
   final ScanController scan;
   final bool onlySome;
   final VoidCallback onContinue;
   final ValueChanged<Shelf> onOpen;
+  final VoidCallback onSpace;
 
   @override
   Widget build(BuildContext context) {
@@ -329,11 +332,12 @@ class _Header extends StatelessWidget {
             ready: first,
             look: look,
             // Of only some photos, the number says nothing about the phone.
-            sources: onlySome ? null : scan.sources,
+            places: onlySome ? null : scan.places,
             pictures: shown == null
                 ? const <String>[]
                 : _pictures(context, scan, shown),
             onOpen: onOpen,
+            onSpace: onSpace,
           ),
         if (!running && scan.pickedCount > 0)
           _Picked(scan, large: first == null),

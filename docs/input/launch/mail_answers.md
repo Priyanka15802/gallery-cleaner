@@ -6,7 +6,7 @@ Short replies to the ten mails that will probably reach the support address firs
 
 ## How to use them
 
-- **Before any of this works:** `brand/brand.json` has no `supportEmail` and no `ownerName` yet, so nobody can write to us today (claims.md F3). **[Owner: open the support mailbox and choose the name to sign with.]** Until then, these are drafts.
+- **Since 26 December** `support@tidymento.app` receives mail, and the app and the website name it. `brand/brand.json` has no `ownerName` yet (claims.md F3). **[Owner: choose the name to sign with.]**
 - Start with "Hello," / "नमस्ते," and end with "[owner's name], Tidymento" / "[owner's name], टाइडीमेंटो". The greeting and sign-off are not counted in the word limits.
 - Reply in the language of the mail. Change a word or two so the reply fits the person. Never paste a reply without reading their mail first.
 - Ask people never to send photos of documents or anything private. A description in words is enough.
