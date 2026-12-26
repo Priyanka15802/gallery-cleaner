@@ -36,13 +36,13 @@ final class ProTests: Walk {
 
     tap(find(buy))
     pay(["Purchase", "Buy", "Confirm"])
+    // "You're all set." The app hears of the purchase after this.
+    pay(["OK"], picture: "all-set")
     see(text("proOwned"))
     settle(3)
     picture("bought")
     XCTAssertEqual(session.allTransactions().count, 1)
 
-    // Apple's "You're all set" may still be there.
-    if homeScreen.buttons["OK"].exists { homeScreen.buttons["OK"].tap() }
     swipeBack(to: "reviewMove")
     press("reviewMove")
     see(button("cancel"))
@@ -128,7 +128,13 @@ final class ProTests: Walk {
     tap(find(buy))
     see(text("proFailed"))
     picture("payment-failed")
-    now { try await $0.setSimulatedError(nil, forAPI: .purchase) }
+    now {
+      try await $0.setSimulatedError(nil, forAPI: .purchase)
+      print("WALK the shop's mistake is now \(String(describing: await $0.simulatedError(forAPI: .purchase)))")
+    }
+    // Taking the mistake back is not enough in iOS 26.2.
+    session.resetToDefaultState()
+    session.disableDialogs = true
     tap(find(buy))
     see(text("proOwned"))
   }
