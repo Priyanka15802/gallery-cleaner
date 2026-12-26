@@ -1,0 +1,112 @@
+name: upload
+# Builds the bundle for Google Play from main and leaves it unsigned. The owner's Mac
+# signs it with Java alone: docs/input/launch/first_upload.md. The same way is walked
+# here on a Mac first, with a key that is thrown away. It uploads nothing to Google.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "brand/brand.json"
+      - "docs/input/launch/first_upload.md"
+      - "tool/CheckUpload.java"
+      - "tool/build_release.sh"
+      - "tool/check_bundle.py"
+      - "tool/make_release_key.sh"
+      - "tool/release_common.sh"
+      - "tool/sign_upload.sh"
+      - "tool/walk_upload.sh"
+      - ".github/workflows/upload.yml"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: upload-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The build number counts the changes.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Maven Central refuses a machine that asks for too many files. ci.yml saves these on main.
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash tool/build_release.sh android --unsigned ${{ github.ref != 'refs/heads/main' && '--rehearsal' || '' }}
+      - id: file
+        run: echo "sha=$(sha256sum out/first-upload/bundle/*.aab | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      # The name is the proof of where the bundle was built. CheckUpload.java asks GitHub for it.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upload-${{ steps.file.outputs.sha }}
+          path: out/first-upload.zip
+          if-no-files-found: error
+          retention-days: 90
+
+  mac:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: upload-*
+          path: out
+          merge-multiple: true
+      - name: Install Java from the links in first_upload.md
+        run: |
+          links="$(grep -o 'https://api.adoptium.net/[^)> ]*' docs/input/launch/first_upload.md | sort -u)"
+          [ "$(wc -l <<<"$links")" -eq 2 ]
+          curl -fsSLI --retry 3 -o /dev/null "$(grep /x64/ <<<"$links")"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/java.pkg" "$(grep /aarch64/ <<<"$links")"
+          sudo installer -pkg "$RUNNER_TEMP/java.pkg" -target /
+          /usr/libexec/java_home -V
+      - name: Walk the owner's way
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tool/walk_upload.sh out/first-upload.zip ${{ github.ref != 'refs/heads/main' && '--rehearsal' || '' }}
+
+  publish:
+    needs: mac
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: upload-*
+          path: files
+          merge-multiple: true
+      - name: Replace the last bundle
+        run: |
+          name="$(unzip -Z1 files/first-upload.zip | sed -n 's|.*/bundle/android-\(.*\)\.aab$|\1|p')"
+          gh release delete first-upload --yes --cleanup-tag || true
+          gh release create first-upload files/first-upload.zip --prerelease --target "$GITHUB_SHA" \
+            --title "For Google Play: ${name/-/, number }" \
+            --notes "For the owner only. Nobody can install this file: it is not signed yet. To test the app, take the test build instead. The next steps are in [first_upload.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/input/launch/first_upload.md)."
