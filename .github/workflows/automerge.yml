@@ -55,7 +55,13 @@ jobs:
           # A free Mac can take a long time to become available, so an iPhone build
           # that is still waiting does not hold up the merge. One that has already
           # failed does. The nightly run builds main for the iPhone as well.
-          checks="$(gh pr checks "$BRANCH" --json workflow,name,bucket || true)"
+          #
+          # Marking a pull request ready starts every workflow a second time and
+          # cancels the first run. Jobs that had not begun stay behind there as
+          # cancelled, so only the newest run of each workflow counts.
+          newest='map(.run = ((.link | capture("/runs/(?<id>[0-9]+)/").id | tonumber) // 0))
+            | group_by(.workflow) | map((map(.run) | max) as $last | map(select(.run == $last))) | add // []'
+          checks="$(gh pr checks "$BRANCH" --json workflow,name,bucket,link | jq "$newest" || true)"
           if jq -e 'any(.[]; .bucket == "fail" or (.bucket == "cancel" and .workflow != "iphone"))' <<<"$checks" >/dev/null; then
             echo "A check failed, so this stays open for its author to fix."
             exit 0
