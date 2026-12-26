@@ -169,6 +169,23 @@ void main() {
       expect(counts.every((s) => s.tickedCount == 0), isTrue);
     });
 
+    test('it rests on a hot phone too', () async {
+      phone.condition.heat = 3;
+      final engine = phone.engine();
+      ScanProgress? last;
+      final search = engine.scan().forEach((now) => last = now);
+      while (last?.rest == null) {
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(last!.rest, ScanRest.phoneIsHot);
+      expect(phone.closer, isEmpty);
+      phone.condition.heat = 0;
+      await search;
+      expect((last!.stage, last!.rest), (ScanStage.done, null));
+      expect(phone.closer.toSet(), {1, 2});
+    });
+
     test('the search only looks closer and opens nothing again', () async {
       final engine = phone.engine();
       final end = await engine.scan().last;

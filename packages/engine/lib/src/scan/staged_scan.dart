@@ -14,6 +14,7 @@ import '../repeats/find_repeats.dart';
 import '../repeats/image_fingerprint.dart';
 import '../repeats/seen_greetings.dart';
 import '../text/reading_parts.dart';
+import 'pace.dart';
 import 'scan_store.dart';
 import 'scan_times.dart';
 import 'without_values.dart';
@@ -79,6 +80,7 @@ final class StagedScan {
     required this.images,
     required this.canRead,
     required this.times,
+    required this.pace,
   });
 
   final Gallery gallery;
@@ -89,13 +91,16 @@ final class StagedScan {
 
   final ScanTimes times;
 
+  /// Spares a phone that is warm or nearly empty.
+  final PaceKeeper pace;
+
   /// Saved together. Closing the app loses at most this many images' work.
   static const int batchSize = 8;
 
   /// Saved earlier than that on a slow phone, so that the shelves keep growing.
   static const Duration _longestWait = Duration(seconds: 2);
 
-  /// Images that are open at the same time.
+  /// Images that are open at the same time, while the phone is cool.
   static const int _lanes = 2;
 
   /// As many as the phone's side of the bridge works on.
@@ -113,7 +118,10 @@ final class StagedScan {
   final SeenGreetings _seen = SeenGreetings();
 
   /// Ends the run as soon as the images that are open now are done.
-  void stop() => _stopped = true;
+  void stop() {
+    _stopped = true;
+    pace.stop();
+  }
 
   /// Ends with [ScanStage.failed] when something goes wrong, also in [open].
   /// What was saved before stays.
@@ -157,7 +165,9 @@ final class StagedScan {
       await for (final left in _read(store, unread)) {
         // Images that could not be opened count as done for this run.
         final now = await store.progress(ScanStage.reading);
-        yield _stopped ? now : _withDone(now, now.total - left);
+        yield _stopped
+            ? now
+            : _withDone(now, now.total - left, rest: pace.latest.rest);
       }
       // Copies that were resized or compressed again show only now that every
       // image has been opened.
@@ -209,13 +219,15 @@ final class StagedScan {
     foundBytes: 0,
   );
 
-  static ScanProgress _withDone(ScanProgress p, int done) => ScanProgress(
-    stage: p.stage,
-    done: done,
-    total: p.total,
-    foundCount: p.foundCount,
-    foundBytes: p.foundBytes,
-  );
+  static ScanProgress _withDone(ScanProgress p, int done, {ScanRest? rest}) =>
+      ScanProgress(
+        stage: p.stage,
+        done: done,
+        total: p.total,
+        foundCount: p.foundCount,
+        foundBytes: p.foundBytes,
+        rest: rest,
+      );
 
   bool _hasReadEarly = false;
 
@@ -243,7 +255,8 @@ final class StagedScan {
         ];
         await for (final _ in _read(store, others, isOver: () => isCompared)) {
           _hasReadEarly = true;
-          yield await store.progress(ScanStage.reading);
+          final now = await store.progress(ScanStage.reading);
+          yield _withDone(now, now.done, rest: pace.latest.rest);
         }
       }
       isRead = true;
@@ -309,9 +322,10 @@ final class StagedScan {
     });
   }
 
-  /// Opens these images in this order, always [_lanes] at once, and saves the
-  /// results as they come. After each save it says how many are left. When
-  /// [isOver] says so, it ends early, as after [stop].
+  /// Opens these images in this order, [_lanes] at once or fewer when [pace]
+  /// says so, and saves the results as they come. After each save, and from time
+  /// to time while it rests, it says how many are left. When [isOver] says so,
+  /// it ends early, as after [stop].
   Stream<int> _read(
     ScanStore store,
     List<String> ids, {
@@ -353,7 +367,9 @@ final class StagedScan {
 
     try {
       while (true) {
-        while (open.length < _lanes && next < ids.length && !isEnding()) {
+        final now = await pace.now();
+        final lanes = now.lanes(_lanes);
+        while (open.length < lanes && next < ids.length && !isEnding()) {
           if (next == announced) {
             final end = min(ids.length, next + batchSize);
             await store.startReading(ids.sublist(next, end));
@@ -364,18 +380,28 @@ final class StagedScan {
             start(ids[next++]);
           }
         }
+        final work = Stopwatch()..start();
         if (open.isNotEmpty) await Future.any(open);
+        if (now == Pace.gentle) await pace.pause(work.elapsed);
         // Closing the app would also lose the images that are open now.
         final isFull = ready.length + open.length >= batchSize;
         final isLate = sinceSave == null || sinceSave.elapsed > _longestWait;
         if (open.isNotEmpty && !isFull && !(isLate && ready.isNotEmpty)) {
           continue;
         }
+        // A phone may close the app while it rests, and that must not count as a
+        // failed try of the images that were to come next.
+        final isResting = lanes == 0 && open.isEmpty;
         final isLast = isEnding();
-        await save(isLast: isLast);
+        await save(isLast: isLast || isResting);
         sinceSave = Stopwatch()..start();
         yield ids.length - next + open.length + ready.length - known.length;
         if (open.isEmpty && (isLast || next == ids.length)) break;
+        while (isResting && !isEnding() && (await pace.now()).isRest) {
+          await times.measure(ScanPart.rest, () => pace.pause());
+          // Lets a listener leave, and shows the app that the search is alive.
+          yield ids.length - next;
+        }
       }
     } finally {
       // The listener has left, or an image has ended the scan. Keep what the
@@ -404,25 +430,34 @@ final class StagedScan {
           .where((id) => !settled.contains(id))
           .toList();
       if (part.isEmpty) continue;
+      var now = await pace.now();
+      while (now.isRest && !_stopped) {
+        await times.measure(ScanPart.rest, () => pace.pause());
+        final resting = await store.progress(ScanStage.reading);
+        yield _withDone(resting, resting.done, rest: now.rest);
+        now = await pace.now();
+      }
+      if (_stopped) break;
       await store.startReading(part);
       final looks = <String, CloserLook>{};
       var next = 0;
       Future<void> lane() async {
         while (next < part.length && !_stopped) {
           final id = part[next++];
+          final work = Stopwatch()..start();
           final look = await _lookCloser(id);
           if (look != null) looks[id] = look;
+          if (now == Pace.gentle) await pace.pause(work.elapsed);
         }
       }
 
       await Future.wait(<Future<void>>[
-        for (var i = 0; i < _lanes; i++) lane(),
+        for (var i = 0; i < now.lanes(_lanes); i++) lane(),
       ]);
       settled.addAll(
         await store.saveLooks(looks, notTried: part.sublist(next)),
       );
-      final now = await store.progress(ScanStage.reading);
-      yield now;
+      yield await store.progress(ScanStage.reading);
     }
   }
 

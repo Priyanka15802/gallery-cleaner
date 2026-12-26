@@ -22,7 +22,9 @@ import 'reminders/real_reminders.dart';
 import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
+import 'scan/condition_messages.g.dart';
 import 'scan/later_search_messages.g.dart';
+import 'scan/pace.dart';
 import 'scan/reading_order.dart';
 import 'scan/scan_store.dart';
 import 'scan/scan_times.dart';
@@ -45,6 +47,8 @@ class RealEngine implements EngineApi, OverviewApi, VideoApi {
     @visibleForTesting PhoneVideos? videos,
     @visibleForTesting sqflite.DatabaseFactory? databases,
     @visibleForTesting RealReminders? reminders,
+    @visibleForTesting ConditionApi? condition,
+    @visibleForTesting Duration askEvery = const Duration(seconds: 3),
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
   }) : this._(
          phone ?? PhoneApi(),
@@ -56,6 +60,8 @@ class RealEngine implements EngineApi, OverviewApi, VideoApi {
          reminders,
          loadRules,
          later ?? LaterSearchApi(),
+         condition ?? ConditionApi(),
+         askEvery,
        );
 
   RealEngine._(
@@ -68,6 +74,8 @@ class RealEngine implements EngineApi, OverviewApi, VideoApi {
     RealReminders? reminders,
     this._loadRules,
     this._later,
+    this._condition,
+    this._askEvery,
   ) : _gallery =
           gallery ??
           (_isIphone
@@ -95,6 +103,8 @@ class RealEngine implements EngineApi, OverviewApi, VideoApi {
   final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
   final LaterSearchApi _later;
+  final ConditionApi _condition;
+  final Duration _askEvery;
   late final Bin _bin = Bin(
     phone: _phoneBin,
     store: _store,
@@ -165,6 +175,10 @@ class RealEngine implements EngineApi, OverviewApi, VideoApi {
   /// `docs/BENCH.md`. Numbers only, no word or name of any image. Not part of
   /// the contract.
   Future<String> explainTicks() async => (await _store()).explainTicks();
+
+  /// How hard the latest scan works the phone, or why it rests, for the lab app.
+  /// Not part of the contract.
+  Pace get pace => _scan?.pace.latest ?? Pace.full;
 
   /// Reads the same chat images with one, two and three readers at once, to see
   /// for the lab app what this phone gains. Gives the milliseconds per image.
@@ -277,6 +291,7 @@ class RealEngine implements EngineApi, OverviewApi, VideoApi {
       images: _images,
       canRead: () async => _canRead(await access()),
       times: _times = ScanTimes(),
+      pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
     );
   }
 
