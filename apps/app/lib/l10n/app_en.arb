@@ -884,6 +884,43 @@
       }
     }
   },
+  "keptTitle": "You kept this one",
+  "@keptTitle": {
+    "description": "On Done after a clean, below one of the person's own camera photos from this week of an earlier year. Warm and short."
+  },
+  "keptWeek": "This week in {year}",
+  "@keptWeek": {
+    "description": "Below keptTitle: the photo was taken in this week of that year.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "keptNotThis": "Not this one",
+  "@keptNotThis": {
+    "description": "Button beside that photo: show another one, and never this one again. The photo may hurt, so the words are calm."
+  },
+  "keptOff": "Don't show my photos here",
+  "@keptOff": {
+    "description": "Button below that photo: never show own photos on this screen again."
+  },
+  "keptNoMore": "There is no other photo for today.",
+  "@keptNoMore": {
+    "description": "In place of the photo, after \"Not this one\", when there is no other."
+  },
+  "keptOffNow": "Your photos are not shown here any more. You can turn this on again in Settings.",
+  "@keptOffNow": {
+    "description": "In place of the photo, after \"Don't show my photos here\"."
+  },
+  "settingsKept": "Show one of my photos after a clean",
+  "@settingsKept": {
+    "description": "A switch in Settings."
+  },
+  "settingsKeptDetail": "From this week in an earlier year, once a day at most.",
+  "@settingsKeptDetail": {
+    "description": "Below settingsKept: which photo, and how often."
+  },
   "ratingAsk": "A rating helps other families find {app}.",
   "@ratingAsk": {
     "description": "Android only, after the third clean. The stores forbid asking whether people like the app.",

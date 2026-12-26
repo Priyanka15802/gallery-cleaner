@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'memory_phone.dart';
 import 'quiet_phone.dart';
 import 'space_phone.dart';
 import 'video_phone.dart';
@@ -321,6 +322,22 @@ Future<void> visitScreens(
   }
   await tapOn(find.byType(ImageTile).first);
   await onScreen('bin_picked');
+
+  // An own photo after a clean, and both ways out. Whoever has Pro sees no
+  // card about it.
+  for (final (name, way) in <(String, String)>[
+    ('done_kept_none', text.keptNotThis),
+    ('done_kept_off', text.keptOff),
+  ]) {
+    await start(MemoryPhone(own: 1), store: FakeStore(start: ProStatus.pro));
+    await tapOn(button(text.welcomeButton));
+    await tapOn(find.widgetWithText(ShelfTile, text.shelf(Shelf.goodMorning)));
+    await tapOn(button(text.reviewMove));
+    await tapOn(button(text.reviewMove).last);
+    if (way == text.keptNotThis) await onScreen('done_kept');
+    await tapOn(button(way));
+    await onScreen(name);
+  }
 
   // The third clean, with the question for a rating.
   final notes = MemoryNotes();

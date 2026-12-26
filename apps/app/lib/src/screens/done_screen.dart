@@ -8,8 +8,10 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../state/rating_question.dart';
+import '../state/kept_photo.dart';
 import '../widgets/bin_panel.dart';
 import '../widgets/gallery_drawing.dart';
+import '../widgets/kept_photo_card.dart';
 import '../widgets/rating_card.dart';
 import '../widgets/share_card.dart';
 import '../widgets/tell_me.dart';
@@ -43,6 +45,10 @@ class _DoneScreenState extends State<DoneScreen> {
 
   bool _showPro = false;
   bool _showRating = false;
+
+  /// One of the person's own photos. Never beside the card about Pro or the
+  /// question for a rating.
+  KeptPhoto? _kept;
   Timer? _beforeAsking;
 
   late final RatingQuestion _rating;
@@ -55,7 +61,7 @@ class _DoneScreenState extends State<DoneScreen> {
     super.initState();
     final scope = AppScope.of(context);
     _rating = RatingQuestion(scope.notes, scope.now);
-    unawaited(_offer());
+    unawaited(_fill());
   }
 
   @override
@@ -64,9 +70,10 @@ class _DoneScreenState extends State<DoneScreen> {
     super.dispose();
   }
 
-  /// At most one of the two, Pro first.
-  Future<void> _offer() async {
-    final scan = AppScope.of(context).scan;
+  /// At most one of the three: Pro, then a rating, then one of the person's own
+  /// photos.
+  Future<void> _fill() async {
+    final AppScope(:scan, :keptPhoto) = AppScope.of(context);
     final pro = await _checkPro();
     // Counted also when the person has already left.
     if (mounted && pro) setState(() => _showPro = true);
@@ -76,7 +83,12 @@ class _DoneScreenState extends State<DoneScreen> {
       allWell:
           failedIds.isEmpty && scan.progress?.stage != ScanStage.failed && !pro,
     );
-    if (!due || !mounted) return;
+    if (!mounted || pro) return;
+    if (!due) {
+      final photo = keptPhoto.take(moved: changedIds);
+      if (photo != null) setState(() => _kept = photo);
+      return;
+    }
     if (PhoneShop.asksItself) {
       _beforeAsking = Timer(_moment, () => unawaited(_letPhoneAsk()));
     } else if (await _rating.asking() && mounted) {
@@ -107,10 +119,12 @@ class _DoneScreenState extends State<DoneScreen> {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final moved = widget.result.changedIds.length;
+    final kept = _kept;
     return Scaffold(
       appBar: AppBar(),
       body: BinPanel(
-        drawing: moved > 0 ? const PhotosStayDrawing() : null,
+        drawing: moved > 0 && kept == null ? const PhotosStayDrawing() : null,
+        gift: kept == null ? null : KeptPhotoCard(kept),
         heading: text.doneTitle,
         failedCount: widget.result.failedIds.length,
         failedAreVideos: widget.videos,

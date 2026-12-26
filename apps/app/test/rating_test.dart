@@ -3,6 +3,7 @@ import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/state/rating_question.dart';
+import 'package:app/src/widgets/kept_photo_card.dart';
 import 'package:app/src/widgets/rating_card.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
@@ -10,6 +11,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
+
+import 'support/memory_phone.dart';
 
 /// A phone that cannot write anything down.
 class _Full implements PhoneNotes {
@@ -206,6 +209,51 @@ void main() {
         expect(find.byType(RatingCard), findsNothing);
         expect(await notes.read('rating_asked_times'), isNull);
         await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    // B44. The photo waits for the next clean.
+    testWidgets('never beside an own photo, and goes first', (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 740)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      text = await AppText.delegate.load(const Locale('en'));
+      notes = MemoryNotes();
+      await notes.write('pro_card_shown', 'yes');
+      await notes.write('cleans', '2');
+      await tester.pumpWidget(
+        GalleryApp(
+          engine: MemoryPhone(own: 1),
+          store: FakeStore(),
+          notes: notes,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tap(tester, text.welcomeButton);
+      for (final (shelf, question) in <(Shelf, bool)>[
+        (Shelf.goodMorning, true),
+        (Shelf.copies, false),
+      ]) {
+        final tile = find.widgetWithText(ShelfTile, text.shelf(shelf));
+        await tester.ensureVisible(tile);
+        await tester.pumpAndSettle();
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        await tap(tester, text.reviewMove);
+        await tester.tap(button(text.reviewMove).last);
+        await tester.pumpAndSettle();
+        expect(find.text(text.doneTitle), findsOneWidget);
+        expect(
+          find.byType(RatingCard),
+          question ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byType(KeptPhotoCard),
+          question ? findsNothing : findsOneWidget,
+        );
+        await tap(tester, text.backToShelves);
       }
     });
 

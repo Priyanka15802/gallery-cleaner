@@ -7,4 +7,4 @@
 - Name and app id: `brand/brand.json`. After a change there, run `dart run tool/brand.dart`.
 - Screens are in `lib/src/screens`, one file each, and `lib/src/routes.dart` joins them.
 - Payments: `lib/src/store`. The pretend store is used with the pretend gallery. To try the real one, add `--dart-define=STORE=real`.
-- iPhone payments without an Apple account: run `flutter build ios --simulator --debug --dart-define=STORE=real`, open `ios/Runner.xcworkspace` in Xcode and press Run. The scheme uses the local shop in `ios/Runner/Pro.storekit`. Debug > StoreKit in Xcode has refunds and purchases that wait for approval.
+- iPhone payments without an Apple account: `bash apps/app/tool/buy_on_iphone.sh` on a Mac buys Pro in a simulator, cancels, waits, restores and refunds, and leaves pictures in `out/buy-iphone`. To try it by hand, run `flutter build ios --simulator --debug --dart-define=STORE=real`, open `ios/Runner.xcworkspace` in Xcode and press Run. The scheme uses the local shop in `ios/Runner/Pro.storekit`. Debug > StoreKit in Xcode has refunds and purchases that wait for approval.

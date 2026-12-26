@@ -112,6 +112,7 @@
 | T34 | Notes for reviewers: Start, Continue, the bin at the top of the shelves, and the Pro page after "Move to bin" on a Pro shelf. | Both notes for reviewers | `app_en.arb:4` and `:9`, `shelves_screen.dart:91`, `review_screen.dart:84`. |
 | T35 | Permission sentence "To find forwards, this app has to see your photos. Nothing leaves your phone." in three languages; no encryption of our own. | `app_store_forms.md` | `Info.plist:37-38`, `ios/Runner/{en,hi,mr}.lproj/InfoPlist.strings`, `Info.plist:33-34` (`ITSAppUsesNonExemptEncryption` false). |
 | T36 | The website has no cookies, no trackers and no forms. | Website footer and privacy | No `<script>`, `<form>`, `<iframe>` or outside resource in any `public/*.html` or `public/hi/*.html`. |
+| T37 | After a clean, one own camera photo from the same week of an earlier year, once a day at most, only on the screen, with two ways out. | App policy, notes for both stores | `kept_photo.dart` (once a day, never again after "Not this one", off), `kept_photo_card.dart`. Which photo is chosen, and that a few are looked at for it, is the engine's part and becomes true with A38. |
 
 ## Other things found
 

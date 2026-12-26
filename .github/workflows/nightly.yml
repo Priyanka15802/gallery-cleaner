@@ -99,6 +99,13 @@ jobs:
       contents: read
     uses: ./.github/workflows/closed.yml
 
+  # The bundle for Google Play, unsigned, on a page of its own.
+  upload:
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/upload.yml
+
   # Android goes out first. A Mac can take a long time to become free, and the
   # Android test build must never wait for it.
   publish:

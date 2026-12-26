@@ -10,6 +10,7 @@ import 'brand.g.dart';
 import 'routes.dart';
 import 'state/app_settings.dart';
 import 'state/bin_log.dart';
+import 'state/kept_photo.dart';
 import 'state/phone_language.dart';
 import 'state/phone_notes.dart';
 import 'state/reminder_controller.dart';
@@ -55,6 +56,11 @@ class _GalleryAppState extends State<GalleryApp> {
   late final PhoneNotes _notes = widget.notes ?? MemoryNotes();
   late final ScanController _scan = ScanController(widget.engine, _notes);
   late final BinLog _binLog = BinLog(_notes);
+  late final KeptPhotoController _keptPhoto = KeptPhotoController(
+    widget.engine,
+    _notes,
+    () => widget.now(),
+  );
   late final AppSettings _settings = AppSettings(
     _notes,
     locale: widget.locale,
@@ -88,6 +94,7 @@ class _GalleryAppState extends State<GalleryApp> {
   void dispose() {
     _lifecycle.dispose();
     _notice.dispose();
+    _keptPhoto.dispose();
     _scan.dispose();
     _settings.dispose();
     _reminders.dispose();
@@ -104,6 +111,7 @@ class _GalleryAppState extends State<GalleryApp> {
     notice: _notice,
     scan: _scan,
     binLog: _binLog,
+    keptPhoto: _keptPhoto,
     now: widget.now,
     child: ListenableBuilder(
       listenable: _settings,

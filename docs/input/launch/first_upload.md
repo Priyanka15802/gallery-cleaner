@@ -1,0 +1,96 @@
+# The first upload to Google Play, click by click (Track A, task A40)
+
+For the owner, on the Mac, without Flutter, Xcode or Android Studio. You have never opened a terminal? That is fine: there is one line to paste.
+
+GitHub has already built the app from `main` and checked it. What is missing is your signature, and that can only be made with a key that stays on your Mac. You need about half an hour the first time.
+
+**Before you start**
+
+- Your developer account and the app exist in Play Console: steps 1 to 36 in [`stores_step_by_step.md`](stores_step_by_step.md).
+- You have decided to go ahead under this name. The app id `app.tidymento.gallery` can never change after the first upload. "Check first" in [`store/README.md`](../../../store/README.md) lists what else should be true.
+- Your password manager is open. You will make one new password.
+
+## 1. Install Java (once)
+
+Java is the free tool that signs the file. This one comes from Eclipse Adoptium.
+
+1. Click the Apple menu at the top left of the screen, then **About This Mac**. Look at the line **Chip** or **Processor**.
+2. Click the link that fits. A file ending in `.pkg` lands in your Downloads folder.
+   - The line says **Apple** M1, M2 or any other M: [Java for Apple chips](https://api.adoptium.net/v3/installer/latest/25/ga/mac/aarch64/jdk/hotspot/normal/eclipse)
+   - The line says **Intel**: [Java for Intel](https://api.adoptium.net/v3/installer/latest/25/ga/mac/x64/jdk/hotspot/normal/eclipse)
+3. Open the Downloads folder and double-click that file. An installer opens.
+4. Click **Continue** until it asks about the licence, click **Agree**, then **Install**.
+5. Type the password that you use to unlock your Mac, and confirm.
+6. When it says that the installation was successful, click **Close**. If it offers to move the installer to the Bin, you may agree.
+
+## 2. Download the app
+
+1. Click [first-upload.zip](https://github.com/Priyanka15802/gallery-cleaner/releases/download/first-upload/first-upload.zip). If your browser asks whether to allow downloads from GitHub, allow it.
+2. Open the Downloads folder. There should be a folder named `first-upload`. If you see only `first-upload.zip`, double-click it, and the folder appears.
+3. Is there an older `first-upload` folder from another day, so that the new one is called `first-upload 2`? Move the older one somewhere else and rename the new one to `first-upload`.
+
+## 3. Sign it
+
+1. Press **Command** and the **space bar** together, type `Terminal`, and press **Return**. A window with a little text opens.
+2. Copy this line, click into the window, press **Command V** to paste it, and press **Return**:
+
+   ```
+   bash ~/Downloads/first-upload/tool/sign_upload.sh
+   ```
+
+3. If the Mac asks whether Terminal may access files in your Downloads folder, click **Allow** (or **OK**).
+4. The script first looks at the file: its id, its version, its permissions, and whether GitHub built exactly this file from `main`. It needs the internet for the last one. The file is not sent anywhere.
+5. The first time, it makes your key and asks for a new password, at least 12 characters. Let your password manager make one and save it there now, under a name such as "Google Play upload key".
+   - Paste it with **Command V** and press **Return**. **The window shows nothing while you do that, not even dots.** That is right.
+   - It asks for the same password again. Paste it again and press **Return**.
+6. It asks a last time, for signing. Paste it once more and press **Return**.
+7. When you see **DONE**, a Finder window opens with the finished file selected. Its name ends in `.aab`. Leave that window open.
+
+If it says **STOPPED**, nothing was signed and nothing is broken. The words beside it, or in the line above, say why. See "If something goes wrong" below.
+
+## 4. Put the key in a second safe place (once)
+
+1. Copy this line into the same Terminal window and press **Return**. A Finder window opens:
+
+   ```
+   open ~/release-keys
+   ```
+
+2. Open the folder in it. The file `upload.jks` is your key.
+3. Copy it to a USB stick, or add it as a file to your password manager. Do not mail it, do not send it in a chat, and do not put it on GitHub.
+
+If you ever lose the key or the password, Google can accept a new one, but that takes a request and some waiting.
+
+## 5. Give the file to Google
+
+1. In your browser, open [Play Console](https://play.google.com/console) and click the app.
+2. On the left, open **Test and release > Testing > Closed testing** and click **Manage track**. If the testers' list is not there yet, do steps 68 to 75 in [`stores_step_by_step.md`](stores_step_by_step.md) first.
+3. Near the top right, click **Create new release**. If that button is grey, the Dashboard of the app shows which tasks are still open.
+4. If it asks about Play App Signing, keep the key that Google makes. Yours is only the upload key.
+5. Click **Upload**. In the window that opens, go to **Downloads > first-upload > finished**, open the folder in it, choose the file ending in `.aab`, and click **Open**. Or drag the file from the Finder window onto the upload area.
+6. Wait until the version appears in the list. This can take some minutes.
+7. Go on with step 79 in [`stores_step_by_step.md`](stores_step_by_step.md): the name of the release, the notes, the form about photos, and sending it for review.
+
+Then move the folder inside `finished` to a place where you keep it, such as Documents. It makes crash reports from this version readable.
+
+## The next version
+
+Java and the key are there already. Do only parts 2, 3 and 5. It asks for the password once. GitHub builds a new file several times a day, and [its page](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows the version and number. Google takes each number only once, so a second upload needs a file with a higher number.
+
+## If something goes wrong
+
+| What it says | What to do |
+| --- | --- |
+| `No such file or directory` | The folder has another name or place. Type `bash` and a space, drag the file `sign_upload.sh` from the folder `first-upload > tool` into the Terminal window, and press **Return**. |
+| `Operation not permitted` | Terminal may not read the Downloads folder. Open **System Settings > Privacy & Security > Files and Folders**, switch on **Downloads Folder** under Terminal, and paste the line again. |
+| `Java is missing` or `This Java is too old` | Do part 1, then close the Terminal window, open a new one, and paste the line again. |
+| `GitHub could not be reached` | The Mac is not online. |
+| `GitHub has been asked too often` | Wait an hour. |
+| `GitHub does not know this file` | Download the zip again. A file older than 90 days is not known any more. |
+| `Is the password right?` | It is the password of the key, not that of your Mac. Paste the line and try again. |
+| `The two are different` or `shorter than 12 characters` | No key was made. Paste the line and try again. |
+| Google says that the version code was used already | Download a newer file (see "The next version"). |
+| Google says that the file is signed with the wrong key | You have used another key for the first upload. Stop, and ask Track A before you make a new one. |
+| Anything else | Copy the text of the window into the project conversation. Your password is not in it. |
+
+**Checked.** GitHub walks parts 1 to 3 on a Mac of its own each time it builds this file, with a key that it throws away, and Google's own `bundletool` has to accept the result before the file goes on the page. Nobody has walked part 5: that needs your account. The names of its buttons are from [Prepare and roll out a release](https://support.google.com/googleplay/android-developer/answer/9859348), and those of the installer from [Adoptium's guide](https://adoptium.net/installation/macOS/) (both read on 27 December 2026).
