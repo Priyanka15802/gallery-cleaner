@@ -107,6 +107,10 @@ What is left is mostly reading words, about 60 in 100 of the work, and the secon
 
 The `speed` workflow has three inputs: how often to load the gallery, a branch to measure first on the same emulator, and whether each image gets a shape of its own.
 
+### Where the space is (A34), 26 December 2026
+
+EMULATOR, NOT A PHONE. Android 16, 50,000 tiny images, all from WhatsApp (run of #167). The answer took 7.7 ms right after the list was complete, while the search went on, and 7.5 ms after the search. The whole search took 1,951 s, 1,536 images a minute, with at most 151 MB.
+
 ## Why images were not ticked, in the drawn gallery
 
 Not a phone: the scan in `test/scan/gallery_test.dart`, with the true words of the 826 drawn images, 26 December 2026. It prints this table again at each run. On a phone the words are read from the picture, so the numbers there will differ.
