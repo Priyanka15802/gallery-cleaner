@@ -1,0 +1,72 @@
+name: walk-iphone
+# Walks the real app in an iPhone simulator, from the first screen to erasing its
+# data, and keeps a picture of every screen: every night, and by hand. No pull
+# request waits for it, because a free Mac can take an hour. The walk itself
+# belongs to Track B.
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      pictures_in_log:
+        description: Also print the pictures, for helpers that cannot open the files
+        type: boolean
+        default: false
+
+concurrency:
+  group: walk-iphone-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The fonts are set by a library that Macs do not have.
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Draw the test gallery
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/make_gallery.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: walk-gallery
+          path: testdata/gallery
+          retention-days: 1
+
+  simulator:
+    needs: gallery
+    # Intel Macs take about 15 seconds to read one image.
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: walk-gallery
+          path: testdata/gallery
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash apps/app/tool/walk_on_iphone.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: walk-iphone
+          path: out/walk-iphone
+          if-no-files-found: ignore
+      - name: The pictures, as base64
+        if: always() && inputs.pictures_in_log
+        run: |
+          cd out/walk-iphone
+          mkdir small
+          sips -s format jpeg -s formatOptions 60 -Z 1100 ./*.png --out small >/dev/null
+          for file in small/*.jpg app.txt; do
+            echo "FILE $file"
+            gzip -c "$file" | base64 -b 4000
+          done
+          echo "FILE end"
