@@ -4,6 +4,7 @@ import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/state/phone_notes.dart';
+import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -392,7 +393,7 @@ Future<void> visitScreens(
   Future<void> openVideos(VideoPhone phone, {StoreApi? store}) async {
     await start(phone, store: store);
     await tapOn(button(text.welcomeButton));
-    await tapOn(find.widgetWithText(ShelfTile, text.videosTitle));
+    await tapOn(find.widgetWithText(MoreRow, text.videosTitle));
   }
 
   await openVideos(VideoPhone());
@@ -417,7 +418,7 @@ Future<void> visitScreens(
   // Screenshots by year, with one year ticked, and one of them large.
   await start(gallery());
   await tapOn(button(text.welcomeButton));
-  await tapOn(find.widgetWithText(ShelfTile, text.screenshotsTitle));
+  await tapOn(find.widgetWithText(MoreRow, text.screenshotsTitle));
   await onScreen('screenshots');
   while (button(text.screenshotsTickYear).evaluate().isEmpty) {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
@@ -454,7 +455,7 @@ Future<void> visitScreens(
 
   // The year in numbers, and the picture of it. Then a year "so far" in which
   // other kinds came more often than good mornings.
-  final yearLine = find.byIcon(Icons.wb_sunny_outlined);
+  final yearLine = find.widgetWithText(MoreRow, text.yearTitle('2026'));
   await start(YearPhone());
   await tapOn(button(text.welcomeButton));
   await tester.ensureVisible(yearLine);
@@ -466,7 +467,7 @@ Future<void> visitScreens(
   await onScreen('year_card');
   await start(YearPhone(YearPhone.festive), day: DateTime(2027, 8, 3));
   await tapOn(button(text.welcomeButton));
-  await tapOn(yearLine);
+  await tapOn(find.widgetWithText(MoreRow, text.yearTitleSoFar('2027')));
   await onScreen('year_so_far');
   await tapOn(button(text.shareNow));
   await onScreen('year_card_so_far');

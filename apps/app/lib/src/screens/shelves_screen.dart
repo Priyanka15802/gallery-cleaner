@@ -11,10 +11,10 @@ import '../routes.dart';
 import '../state/scan_controller.dart';
 import '../state/search_notice_controller.dart';
 import '../widgets/first_win.dart';
+import '../widgets/more_list.dart';
 import '../widgets/screen_on.dart';
 import '../widgets/tell_me.dart';
 import '../widgets/thumbnail.dart';
-import '../widgets/year_line.dart';
 import '../words.dart';
 
 /// Scan and reveal in one place: the shelves grow while the scan runs, and
@@ -226,54 +226,28 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                         ),
                       ),
                     // Once the search is over, so that it does not move down
-                    // while shelves arrive. Opening it asks for the videos,
-                    // never before.
-                    if (_engine is VideoApi &&
-                        _scan.progress != null &&
-                        !_scan.isRunning)
+                    // while shelves arrive.
+                    if (_scan.progress != null && !_scan.isRunning)
                       SizedBox(
-                        key: const ValueKey<String>('videos'),
+                        key: const ValueKey<String>('more'),
                         width: shelfWidth,
-                        child: KitArrive(
-                          child: ShelfTile(
-                            title: text.videosTitle,
-                            detail: text.videosDetail,
-                            mark: hasPro ? null : text.proBadge,
-                            onTap: () => _open(Routes.videos),
-                          ),
-                        ),
-                      ),
-                    // Below what came from others, because these are the
-                    // person's own.
-                    if (_scan.screenshots case final Screenshots found)
-                      SizedBox(
-                        key: const ValueKey<String>('screenshots'),
-                        width: shelfWidth,
-                        child: KitArrive(
-                          child: ShelfTile(
-                            title: text.screenshotsTitle,
-                            detail: text.screenshotsFound(
-                              found.count,
-                              text.number(found.count),
-                              text.size(found.bytes),
-                            ),
-                            note: text.screenshotsOldest(
-                              text.month(found.oldest),
-                            ),
-                            mark: hasPro ? null : text.proBadge,
-                            onTap: () => _open(Routes.screenshots),
-                          ),
+                        child: MoreList(
+                          screenshots: _scan.screenshots,
+                          hasPro: hasPro,
+                          // Of only some photos, the numbers would say nothing
+                          // about a year.
+                          withYear:
+                              !onlySome &&
+                              _scan.progress?.stage == ScanStage.done,
+                          onVideos: () => _open(Routes.videos),
+                          onScreenshots: () => _open(Routes.screenshots),
+                          onYear: (year) => _open(Routes.year, year),
                         ),
                       ),
                   ],
                 );
               },
             ),
-            // Of only some photos, the numbers would say nothing about a year.
-            if (!onlySome &&
-                !_scan.isRunning &&
-                _scan.progress?.stage == ScanStage.done)
-              YearLine(onOpen: (year) => _open(Routes.year, year)),
             // Below the shelves, which matter more.
             if (_scan.isRunning)
               Container(
@@ -281,10 +255,15 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                 padding: EdgeInsets.only(
                   top: _scan.shelves.isEmpty ? 0 : KitSpace.m,
                 ),
-                child: Text(
-                  text.scanCharging,
-                  style: KitType.small.copyWith(
-                    color: KitColors.of(context).textMuted,
+                // A search that rests says itself when it goes on. The room
+                // stays, so that nothing moves.
+                child: Visibility.maintain(
+                  visible: _scan.progress?.rest == null,
+                  child: Text(
+                    text.scanCharging,
+                    style: KitType.small.copyWith(
+                      color: KitColors.of(context).textMuted,
+                    ),
                   ),
                 ),
               ),
@@ -426,7 +405,10 @@ class _Header extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: KitSpace.xs,
                     children: <Widget>[
-                      Text(text.scanOpenShelf, style: KitType.body),
+                      // Not beside a button that leads to a shelf, and not
+                      // for someone who has cleared one already.
+                      if (first == null && scan.beforeFirstClean)
+                        Text(text.scanOpenShelf, style: KitType.body),
                       Text(text.scanNothingMoves, style: muted),
                     ],
                   )

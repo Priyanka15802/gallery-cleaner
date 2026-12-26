@@ -197,16 +197,13 @@ class _GoesOnState extends State<_GoesOn> {
               liveRegion:
                   notice.state != ReminderStatus.off && notice.state != _known,
               child: KitRoom(
-                '${noticeLine(text, notice.state) ?? text.doneGoesOn} '
-                '${text.scanCharging}',
+                noticeLine(text, notice.state) ?? text.doneGoesOn,
                 room: <String>[
-                  if (notice.exist)
-                    for (final line in <String>[
-                      text.doneGoesOn,
-                      text.noticeOn,
-                      text.noticeBlocked,
-                    ])
-                      '$line ${text.scanCharging}',
+                  if (notice.exist) ...<String>[
+                    text.doneGoesOn,
+                    text.noticeOn,
+                    text.noticeBlocked,
+                  ],
                 ],
                 style: KitType.body.copyWith(
                   color: KitColors.of(context).textMuted,
