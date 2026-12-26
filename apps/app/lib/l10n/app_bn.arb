@@ -289,5 +289,8 @@
   "spaceImages": "{count, plural, =1{1টি ছবি} other{{number}টি ছবি}}",
   "spacePhotos": "{count, plural, =1{1টি ফটো} other{{number}টি ফটো}}",
   "spaceVideos": "{count, plural, =1{1টি ভিডিও} other{{number}টি ভিডিও}}",
-  "reviewTimes": "{number} বার"
+  "reviewTimes": "{number} বার",
+  "ratingAsk": "আপনার রেটিং অন্য পরিবারকে {app} খুঁজে পেতে সাহায্য করে।",
+  "ratingYes": "রেটিং দিন",
+  "ratingNo": "এখন নয়"
 }

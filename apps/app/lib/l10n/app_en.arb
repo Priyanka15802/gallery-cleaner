@@ -883,5 +883,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ratingAsk": "A rating helps other families find {app}.",
+  "@ratingAsk": {
+    "description": "Android only, after the third clean. The stores forbid asking whether people like the app.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingYes": "Rate",
+  "ratingNo": "Not now"
 }

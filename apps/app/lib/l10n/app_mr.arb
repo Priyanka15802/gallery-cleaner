@@ -289,5 +289,8 @@
   "spaceImages": "{count, plural, =1{1 इमेज} other{{number} इमेज}}",
   "spacePhotos": "{count, plural, =1{1 फोटो} other{{number} फोटो}}",
   "spaceVideos": "{count, plural, =1{1 व्हिडिओ} other{{number} व्हिडिओ}}",
-  "reviewTimes": "{number} वेळा"
+  "reviewTimes": "{number} वेळा",
+  "ratingAsk": "तुमच्या रेटिंगमुळे इतर कुटुंबांना {app} शोधायला मदत होते.",
+  "ratingYes": "रेटिंग द्या",
+  "ratingNo": "आत्ता नको"
 }

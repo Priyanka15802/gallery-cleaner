@@ -7,8 +7,10 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
+import '../state/rating_question.dart';
 import '../widgets/bin_panel.dart';
 import '../widgets/gallery_drawing.dart';
+import '../widgets/rating_card.dart';
 import '../widgets/share_card.dart';
 import '../widgets/tell_me.dart';
 import '../words.dart';
@@ -36,7 +38,14 @@ class DoneScreen extends StatefulWidget {
 class _DoneScreenState extends State<DoneScreen> {
   static const String _proShown = 'pro_card_shown';
 
+  /// How long Done stands before the iPhone asks, as Apple's guide does it.
+  static const Duration _moment = Duration(seconds: 2);
+
   bool _showPro = false;
+  bool _showRating = false;
+  Timer? _beforeAsking;
+
+  late final RatingQuestion _rating;
 
   /// The search still ran when this screen opened.
   late final bool _searchGoesOn = AppScope.of(context).scan.isRunning;
@@ -44,20 +53,54 @@ class _DoneScreenState extends State<DoneScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_checkPro());
+    final scope = AppScope.of(context);
+    _rating = RatingQuestion(scope.notes, scope.now);
+    unawaited(_offer());
+  }
+
+  @override
+  void dispose() {
+    _beforeAsking?.cancel();
+    super.dispose();
+  }
+
+  /// At most one of the two, Pro first.
+  Future<void> _offer() async {
+    final scan = AppScope.of(context).scan;
+    final pro = await _checkPro();
+    // Counted also when the person has already left.
+    if (mounted && pro) setState(() => _showPro = true);
+    final BinResult(:changedIds, :failedIds) = widget.result;
+    if (changedIds.isEmpty) return;
+    final due = await _rating.cleaned(
+      allWell:
+          failedIds.isEmpty && scan.progress?.stage != ScanStage.failed && !pro,
+    );
+    if (!due || !mounted) return;
+    if (PhoneShop.asksItself) {
+      _beforeAsking = Timer(_moment, () => unawaited(_letPhoneAsk()));
+    } else if (await _rating.asking() && mounted) {
+      setState(() => _showRating = true);
+    }
+  }
+
+  Future<void> _letPhoneAsk() async {
+    // Not on top of the share card, Pro or anything else opened meanwhile.
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    if (await _rating.asking()) await PhoneShop.ask();
   }
 
   /// The Pro card appears once, after the first free clean, and never again.
-  Future<void> _checkPro() async {
+  Future<bool> _checkPro() async {
     final scope = AppScope.of(context);
     try {
-      if (await scope.notes.read(_proShown) != null) return;
-      if (await scope.store.status().first != ProStatus.free) return;
+      if (await scope.notes.read(_proShown) != null) return false;
+      if (await scope.store.status().first != ProStatus.free) return false;
       await scope.notes.write(_proShown, 'yes');
+      return true;
     } on Exception {
-      return;
+      return false;
     }
-    if (mounted) setState(() => _showPro = true);
   }
 
   @override
@@ -89,6 +132,7 @@ class _DoneScreenState extends State<DoneScreen> {
                 ),
               ),
             if (_showPro) const _ProCard(),
+            if (_showRating) RatingCard(question: _rating),
           ],
         ),
         lastAction: KitButton(

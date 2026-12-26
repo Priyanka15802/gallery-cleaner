@@ -289,5 +289,8 @@
   "spaceImages": "{count, plural, =1{1 படம்} other{{number} படங்கள்}}",
   "spacePhotos": "{count, plural, =1{1 போட்டோ} other{{number} போட்டோக்கள்}}",
   "spaceVideos": "{count, plural, =1{1 வீடியோ} other{{number} வீடியோக்கள்}}",
-  "reviewTimes": "{number} முறை"
+  "reviewTimes": "{number} முறை",
+  "ratingAsk": "உங்கள் ரேட்டிங் மற்ற குடும்பங்கள் {app} ஆப்பைக் கண்டறிய உதவும்.",
+  "ratingYes": "ரேட்டிங் தரவும்",
+  "ratingNo": "இப்போது வேண்டாம்"
 }

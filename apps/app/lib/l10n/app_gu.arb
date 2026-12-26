@@ -289,5 +289,8 @@
   "spaceImages": "{count, plural, =1{1 તસવીર} other{{number} તસવીરો}}",
   "spacePhotos": "{count, plural, =1{1 ફોટો} other{{number} ફોટા}}",
   "spaceVideos": "{count, plural, =1{1 વીડિયો} other{{number} વીડિયો}}",
-  "reviewTimes": "{number} વાર"
+  "reviewTimes": "{number} વાર",
+  "ratingAsk": "તમારા રેટિંગથી બીજા પરિવારોને {app} શોધવામાં મદદ મળે છે.",
+  "ratingYes": "રેટિંગ આપો",
+  "ratingNo": "હમણાં નહીં"
 }

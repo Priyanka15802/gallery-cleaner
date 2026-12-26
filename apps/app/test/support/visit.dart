@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
+import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -95,6 +96,7 @@ Future<void> visitScreens(
     StoreApi? store,
     ReminderApi? reminders,
     DateTime? day,
+    PhoneNotes? notes,
   }) async {
     await tester.pumpWidget(
       RepaintBoundary(
@@ -104,6 +106,7 @@ Future<void> visitScreens(
           engine: engine,
           store: store ?? FakeStore(),
           reminders: reminders ?? FakeReminders(),
+          notes: notes,
           locale: look.locale,
           // A day in the year of the pretend gallery.
           now: () => day ?? DateTime(2026, 12, 28),
@@ -318,6 +321,20 @@ Future<void> visitScreens(
   }
   await tapOn(find.byType(ImageTile).first);
   await onScreen('bin_picked');
+
+  // The third clean, with the question for a rating.
+  final notes = MemoryNotes();
+  await notes.write('pro_card_shown', 'yes');
+  await notes.write('cleans', '2');
+  final third = gallery();
+  await start(third, notes: notes);
+  await tapOn(button(text.welcomeButton));
+  final last = await third.findings(Shelf.goodMorning, limit: 20);
+  await go(
+    '/done',
+    await third.moveToBin(<String>[for (final f in last) f.item.id]),
+  );
+  await onScreen('done_rating');
 
   // "Take a look", one image at a time.
   await start(gallery());
