@@ -153,7 +153,8 @@ Future<void> visitScreens(
   }
 
   // A scan that is still at work, and one that was stopped.
-  await start(gallery(tick: const Duration(milliseconds: 100)));
+  final working = gallery(tick: const Duration(milliseconds: 100));
+  await start(working);
   await tester.ensureVisible(button(text.welcomeButton));
   await tester.pumpAndSettle();
   await tester.tap(button(text.welcomeButton));
@@ -166,6 +167,17 @@ Future<void> visitScreens(
     await tester.pump(const Duration(milliseconds: 100));
   }
   await onScreen('scan');
+  for (final (name, rest) in <(String, ScanRest)>[
+    ('scan_warm', ScanRest.phoneIsHot),
+    ('scan_battery', ScanRest.batteryIsLow),
+  ]) {
+    working.rest = rest;
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await onScreen(name);
+  }
+  working.rest = null;
   await tester.ensureVisible(button(text.scanStop));
   await tester.pump();
   await tester.tap(button(text.scanStop));
