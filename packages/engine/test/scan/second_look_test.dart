@@ -177,5 +177,35 @@ void main() {
       expect(await ticked(engine), {'1'});
       expect(end.done, end.total);
     });
+
+    test('a tick that better rules would not give is gone at once', () async {
+      const message = 'Good morning beta. Reached home, call me tomorrow.';
+      final phone = phoneWith({
+        1: FakeImage(words: morning, bytes: 1),
+        2: FakeImage(words: message, bytes: 2),
+      });
+      final before = phone.engine();
+      await before.scan().drain<void>();
+      await before.finishSearch();
+      final db = await databaseFactoryFfiNoIsolate.openDatabase(
+        '${phone.folder.path}/scan.db',
+      );
+      await db.rawUpdate(
+        "UPDATE images SET shelf = 'goodMorning', confidence = 95, ticked = 1 "
+        "WHERE id = '2'",
+      );
+      await db.execute('PRAGMA user_version = 5');
+      await db.close();
+      phone.opened.clear();
+      phone.closer.clear();
+
+      final engine = phone.engine();
+      expect(await ticked(engine), {'1'});
+      expect((await found(engine))['2']!.shelf, Shelf.notSure);
+      await engine.scan().drain<void>();
+      expect(await ticked(engine), {'1'});
+      expect(phone.opened, isEmpty);
+      expect(phone.closer, isEmpty);
+    });
   });
 }
