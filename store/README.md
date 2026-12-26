@@ -32,6 +32,7 @@ The pack describes the finished app. These have to be true before anything is se
 - [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b).
 - [ ] iPhone: the app works on a real iPhone, with photos and videos. The engine exists (A10, A14) and has run in simulators only.
 - [ ] The website is live at the address in `brand.json`, and its privacy page matches the app.
+- [ ] The notice when a search is done exists in the app (A35), came once on a phone, and the website's privacy page names it. The policy in the app, How it works and the forms name it since B41. The website's words wait on the branch `claude/project-thread-kq2uyp` of `gallery-cleaner-site`.
 - [ ] Every line of both descriptions was read once more beside the finished app. Videos are in since the engine finds them on both phones. Festival reminders are in since B34, which read every line beside the app of 26 December.
 - [ ] Someone who speaks Hindi at home has read the Hindi texts.
 
