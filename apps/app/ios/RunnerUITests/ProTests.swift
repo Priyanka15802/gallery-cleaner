@@ -116,7 +116,10 @@ final class ProTests: Walk {
   @available(iOS 17.0, *)
   func testTheShopIsAway() throws {
     session.disableDialogs = true
-    now { try await $0.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts) }
+    now {
+      try await $0.setSimulatedError(
+        .generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts)
+    }
     openPro()
     see(text("proUnavailable"))
     picture("shop-away")
@@ -128,11 +131,7 @@ final class ProTests: Walk {
     tap(find(buy))
     see(text("proFailed"))
     picture("payment-failed")
-    now {
-      try await $0.setSimulatedError(nil, forAPI: .purchase)
-      print("WALK the shop's mistake is now \(String(describing: await $0.simulatedError(forAPI: .purchase)))")
-    }
-    // Taking the mistake back is not enough in iOS 26.2.
+    // Setting this mistake to nil is not enough in iOS 26.2: the next purchase fails too.
     session.resetToDefaultState()
     session.disableDialogs = true
     tap(find(buy))
@@ -188,11 +187,10 @@ final class ProTests: Walk {
       ].map { XCUIApplication(bundleIdentifier: $0) }
     let end = Date().addingTimeInterval(60)
     while Date() < end {
-      for place in places where place.state == .runningForeground || place.state == .runningBackground {
+      for place in places where [.runningForeground, .runningBackground].contains(place.state) {
         for label in names where place.buttons[label].exists {
           settle(2)
           if let name { picture(name) }
-          print("WALK \(label) is in \(place)")
           place.buttons[label].firstMatch.tap()
           settle()
           return

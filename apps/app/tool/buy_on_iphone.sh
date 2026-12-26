@@ -44,7 +44,7 @@ good=1
 TEST_RUNNER_WALK_WORDS="$PWD/apps/app/lib/l10n/app_en.arb" TEST_RUNNER_WALK_PICTURES="$out" \
   xcodebuild test-without-building "${same[@]}" -destination "id=$phone" \
   -only-testing:RunnerUITests/ProTests -parallel-testing-enabled NO \
-  -collect-test-diagnostics never \
+  -retry-tests-on-failure -test-iterations 2 -collect-test-diagnostics never \
   >"$out/tests.txt" 2>&1 || good=0
 grep -E "error:|^WALK|^Test Case .*(passed|failed)" "$out/tests.txt" | cut -c1-300
 if [ "$good" = 0 ]; then

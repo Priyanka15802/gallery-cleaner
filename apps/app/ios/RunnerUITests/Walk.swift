@@ -14,7 +14,7 @@ class Walk: XCTestCase {
     continueAfterFailure = false
     let given = ProcessInfo.processInfo.environment
     // The simulator sees the computer's own files.
-    let file = try XCTUnwrap(given["WALK_WORDS"], "Start this with tool/walk_on_iphone.sh or tool/buy_on_iphone.sh")
+    let file = try XCTUnwrap(given["WALK_WORDS"], "Start this with a script in apps/app/tool")
     pictures = URL(fileURLWithPath: try XCTUnwrap(given["WALK_PICTURES"]))
     let json = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: file)))
     words = try XCTUnwrap(json as? [String: Any])
