@@ -80,7 +80,10 @@ class LargeView extends StatelessWidget {
               ),
               const SizedBox(height: KitSpace.l),
               KitHeading(child: Text(text.whyHere, style: KitType.heading)),
-              for (final line in text.why(finding))
+              for (final line in text.why(
+                finding,
+                asScreenshot: review.isScreenshots,
+              ))
                 Padding(
                   padding: const EdgeInsets.only(top: KitSpace.s),
                   child: Text(line, style: KitType.body),

@@ -1,4 +1,5 @@
 import Flutter
+import StoreKit
 import UIKit
 import engine
 
@@ -47,6 +48,19 @@ import engine
       default:
         result(FlutterMethodNotImplemented)
       }
+    }
+    // The other side is lib/src/state/rating_question.dart.
+    FlutterMethodChannel(
+      name: "app/shop",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler { call, result in
+      guard call.method == "ask" else { return result(FlutterMethodNotImplemented) }
+      let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+      guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) else {
+        return result(false)
+      }
+      AppStore.requestReview(in: scene)
+      result(true)
     }
   }
 }

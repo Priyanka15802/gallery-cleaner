@@ -367,11 +367,12 @@ void main() {
         tester.widget<KitButton>(find.byType(KitButton)).label,
         text.yearTitle('2026'),
       );
-      // Every shelf, then Videos.
-      expect(find.byType(ShelfTile), findsNWidgets(shelves.length + 1));
+      // Every shelf, then Videos and Screenshots.
+      expect(find.byType(ShelfTile), findsNWidgets(shelves.length + 2));
       final tiles = tester.widgetList<ShelfTile>(find.byType(ShelfTile));
       expect(tiles.elementAt(shelves.length - 1).title, text.shelfProtected);
-      expect(tiles.last.title, text.videosTitle);
+      expect(tiles.elementAt(shelves.length).title, text.videosTitle);
+      expect(tiles.last.title, text.screenshotsTitle);
     });
 
     for (final access in <PhotoAccess>[

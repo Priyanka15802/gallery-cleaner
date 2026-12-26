@@ -7,6 +7,10 @@ import '../words.dart';
 import 'phone_notes.dart';
 import 'places.dart';
 
+/// How many screenshots are on no shelf, how large they are, and from when the
+/// oldest is.
+typedef Screenshots = ({int count, int bytes, DateTime oldest});
+
 /// Runs the scan and keeps the shelves up to date while it works.
 class ScanController extends ChangeNotifier {
   ScanController(this._engine, this._notes);
@@ -200,6 +204,31 @@ class ScanController extends ChangeNotifier {
     }
   }
 
+  /// The screenshots that are on no shelf. Null until a search has finished,
+  /// when there are none, and with an engine that does not know them.
+  Screenshots? _screenshots;
+  Screenshots? get screenshots => _screenshots;
+
+  Future<Screenshots?> _readScreenshots() async {
+    if (isRunning || _progress?.stage != ScanStage.done) return null;
+    if (_engine is! ScreenshotApi) return null;
+    final api = _engine as ScreenshotApi;
+    try {
+      final summary = await api.screenshotSummary();
+      if (summary.count == 0) return null;
+      final oldest = await api.screenshots(limit: 1);
+      if (oldest.isEmpty) return null;
+      return (
+        count: summary.count,
+        bytes: summary.bytes,
+        oldest: oldest.first.item.addedAt,
+      );
+    } on Exception {
+      // The shelves then do without.
+      return null;
+    }
+  }
+
   final Map<Shelf, _Pictures> _pictures = <Shelf, _Pictures>{};
   int _sincePictures = 0;
   bool _findingPictures = false;
@@ -296,6 +325,7 @@ class ScanController extends ChangeNotifier {
     _isOutOfDate = false;
     _again = false;
     _isStopping = false;
+    _screenshots = null;
     _ended = Completer<void>();
     _untilLess = Timer(firstWinWait, () {
       _lessIsEnough = true;
@@ -367,6 +397,7 @@ class ScanController extends ChangeNotifier {
     _lessIsEnough = false;
     _places = null;
     _askedPlaces = false;
+    _screenshots = null;
     _pictures.clear();
     _shelves = const <ShelfSummary>[];
     _notify();
@@ -376,11 +407,15 @@ class ScanController extends ChangeNotifier {
     if (_isOutOfDate) return;
     final number = ++_refreshes;
     final found = await _engine.shelves();
+    // Together with the shelves, so that nothing below moves later.
+    final screenshots = await _readScreenshots();
     // An older answer never replaces a newer one. A slow answer still counts,
     // or a slow phone would show no shelf until the end.
     if (_disposed || number < _shown) return;
     _shown = number;
     _shelves = _inOrder(found);
+    // A search may have begun in the meantime.
+    _screenshots = isRunning ? null : screenshots;
     _chooseFirst();
     _notify();
     unawaited(_renewPictures());

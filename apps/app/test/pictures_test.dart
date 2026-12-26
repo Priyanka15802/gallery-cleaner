@@ -46,6 +46,7 @@ const Set<String> _pictured = <String>{
   'done',
   'done_kept',
   'done_kept_off',
+  'done_rating',
   'share_card',
   'bin',
   'pro',
@@ -67,6 +68,9 @@ const Set<String> _pictured = <String>{
   'year_card',
   'year_so_far',
   'year_card_so_far',
+  'screenshots',
+  'screenshots_year',
+  'screenshots_large',
 };
 
 void main() {

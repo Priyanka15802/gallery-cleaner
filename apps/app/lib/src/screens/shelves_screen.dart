@@ -243,6 +243,28 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           ),
                         ),
                       ),
+                    // Below what came from others, because these are the
+                    // person's own.
+                    if (_scan.screenshots case final Screenshots found)
+                      SizedBox(
+                        key: const ValueKey<String>('screenshots'),
+                        width: shelfWidth,
+                        child: KitArrive(
+                          child: ShelfTile(
+                            title: text.screenshotsTitle,
+                            detail: text.screenshotsFound(
+                              found.count,
+                              text.number(found.count),
+                              text.size(found.bytes),
+                            ),
+                            note: text.screenshotsOldest(
+                              text.month(found.oldest),
+                            ),
+                            mark: hasPro ? null : text.proBadge,
+                            onTap: () => _open(Routes.screenshots),
+                          ),
+                        ),
+                      ),
                   ],
                 );
               },
