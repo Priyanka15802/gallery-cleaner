@@ -117,7 +117,7 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
 
     await look(
       'quick',
-      () async => (await api.inspect(uri, 1024, 0.05, 256))!.faces.length,
+      () async => (await api.inspect(uri, 512, 0.05, 256))!.faces.length,
     );
     late PeopleRow people;
     await look('careful', () async {

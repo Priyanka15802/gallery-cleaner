@@ -12,6 +12,8 @@ import '../guards/safety_facts.dart';
 import '../guards/safety_messages.g.dart';
 import '../repeats/find_repeats.dart';
 import '../repeats/image_fingerprint.dart';
+import '../repeats/seen_greetings.dart';
+import '../text/reading_parts.dart';
 import 'pace.dart';
 import 'scan_store.dart';
 import 'scan_times.dart';
@@ -26,8 +28,9 @@ abstract interface class ImageSource {
   Future<OpenedImage?> open(String id);
 
   /// All the words on the image, empty when there are none. The scan asks only
-  /// when [open] did not say them and they can change something.
-  Future<String?> words(String id);
+  /// when [open] did not say them and they can change something. Only the part
+  /// from [top] to [bottom] is read, from 0 to 1 down the image.
+  Future<String?> words(String id, {double top = 0, double bottom = 1});
 
   /// A slower, more careful search for people than the one in [open]. The scan
   /// asks only about images that are about to be ticked.
@@ -105,6 +108,15 @@ final class StagedScan {
 
   bool _stopped = false;
 
+  /// The reading has ended with an error or without a listener, so nobody needs
+  /// the comparison that runs beside it.
+  bool _leftAlone = false;
+
+  /// Could not be opened, and not tried again in this run.
+  final Set<String> _failed = <String>{};
+
+  final SeenGreetings _seen = SeenGreetings();
+
   /// Ends the run as soon as the images that are open now are done.
   void stop() {
     _stopped = true;
@@ -138,13 +150,18 @@ final class StagedScan {
 
       if (!_stopped) {
         yield await store.progress(ScanStage.copies);
-        await _findCopies(store);
+        yield* _readWhileComparing(store);
       }
 
       if (!_stopped) await store.finishEqualFiles();
       // Images that were read before an update of the app.
       yield* _lookAgain(store);
-      final unread = _stopped ? const <String>[] : await store.unread();
+      final unread = _stopped
+          ? const <String>[]
+          : <String>[
+              for (final id in await store.unread())
+                if (!_failed.contains(id)) id,
+            ];
       await for (final left in _read(store, unread)) {
         // Images that could not be opened count as done for this run.
         final now = await store.progress(ScanStage.reading);
@@ -154,7 +171,9 @@ final class StagedScan {
       }
       // Copies that were resized or compressed again show only now that every
       // image has been opened.
-      if (!_stopped && unread.isNotEmpty) await _findCopies(store);
+      if (!_stopped && (unread.isNotEmpty || _hasReadEarly)) {
+        await _findCopies(store);
+      }
       yield* _lookAgain(store);
 
       final end = await store.progress(
@@ -210,22 +229,66 @@ final class StagedScan {
         rest: rest,
       );
 
-  Future<void> _findCopies(ScanStore store) async {
-    final known = await store.comparable();
+  bool _hasReadEarly = false;
+
+  /// Comparing files of equal size takes seconds on a large gallery. Meanwhile
+  /// this opens images that have no such file, so that the first ones are on
+  /// their shelves soon.
+  Stream<ScanProgress> _readWhileComparing(ScanStore store) async* {
+    final uncompared = _uncompared(await store.comparable()).toSet();
+    var isCompared = false;
+    (Object, StackTrace)? problem;
+    final comparing = _findCopies(store)
+        .then<void>(
+          (_) {},
+          onError: (Object e, StackTrace s) {
+            problem = (e, s);
+          },
+        )
+        .whenComplete(() => isCompared = true);
+    var isRead = false;
+    try {
+      if (uncompared.isNotEmpty) {
+        final others = <String>[
+          for (final id in await store.unread())
+            if (!uncompared.contains(id)) id,
+        ];
+        await for (final _ in _read(store, others, isOver: () => isCompared)) {
+          _hasReadEarly = true;
+          final now = await store.progress(ScanStage.reading);
+          yield _withDone(now, now.done, rest: pace.latest.rest);
+        }
+      }
+      isRead = true;
+    } finally {
+      _leftAlone = !isRead;
+      await comparing;
+    }
+    if (problem case (final error, final stack)?) {
+      Error.throwWithStackTrace(error, stack);
+    }
+  }
+
+  /// Files that share their size with another one and have no content key yet.
+  static List<String> _uncompared(Map<MediaItem, String?> known) {
     final sizes = <int, int>{};
     for (final MediaItem(:bytes) in known.keys) {
       sizes[bytes] = (sizes[bytes] ?? 0) + 1;
     }
-    // The first shelf waits for these, so several files are read at once.
-    final missing = <String>[
+    return <String>[
       for (final MapEntry(key: item, value: key) in known.entries)
         if (key == null && item.bytes > 0 && sizes[item.bytes]! > 1) item.id,
     ];
+  }
+
+  Future<void> _findCopies(ScanStore store) async {
+    final known = await store.comparable();
+    final missing = _uncompared(known);
     final found = <String, String>{};
     final unsaved = <String, String>{};
     var next = 0;
     Future<void> lane() async {
-      while (next < missing.length && !_stopped) {
+      while (next < missing.length && !_stopped && !_leftAlone) {
         final id = missing[next++];
         final key = await times.measure(
           ScanPart.files,
@@ -244,7 +307,7 @@ final class StagedScan {
       for (var i = 0; i < _filesAtOnce; i++) lane(),
     ]);
     if (unsaved.isNotEmpty) await store.saveContentKeys(unsaved);
-    if (_stopped) return;
+    if (_stopped || _leftAlone) return;
     final exact = await groupExactCopies(
       known.keys,
       contentKey: (item) async => known[item] ?? found[item.id],
@@ -261,9 +324,15 @@ final class StagedScan {
 
   /// Opens these images in this order, [_lanes] at once or fewer when [pace]
   /// says so, and saves the results as they come. After each save, and from time
-  /// to time while it rests, it says how many are left.
-  Stream<int> _read(ScanStore store, List<String> ids) async* {
+  /// to time while it rests, it says how many are left. When [isOver] says so,
+  /// it ends early, as after [stop].
+  Stream<int> _read(
+    ScanStore store,
+    List<String> ids, {
+    bool Function()? isOver,
+  }) async* {
     if (ids.isEmpty) return;
+    bool isEnding() => _stopped || (isOver?.call() ?? false);
     final open = <Future<void>>{};
     final ready = <ImageReading>[];
     // Unread when the list was made, but an equal file has been opened since.
@@ -277,7 +346,7 @@ final class StagedScan {
       late final Future<void> one;
       one = _open(store, id)
           .then<void>((reading) {
-            if (reading != null) ready.add(reading);
+            reading == null ? _failed.add(id) : ready.add(reading);
           })
           .whenComplete(() => open.remove(one));
       open.add(one);
@@ -300,7 +369,7 @@ final class StagedScan {
       while (true) {
         final now = await pace.now();
         final lanes = now.lanes(_lanes);
-        while (open.length < lanes && next < ids.length && !_stopped) {
+        while (open.length < lanes && next < ids.length && !isEnding()) {
           if (next == announced) {
             final end = min(ids.length, next + batchSize);
             await store.startReading(ids.sublist(next, end));
@@ -323,11 +392,12 @@ final class StagedScan {
         // A phone may close the app while it rests, and that must not count as a
         // failed try of the images that were to come next.
         final isResting = lanes == 0 && open.isEmpty;
-        await save(isLast: _stopped || isResting);
+        final isLast = isEnding();
+        await save(isLast: isLast || isResting);
         sinceSave = Stopwatch()..start();
         yield ids.length - next + open.length + ready.length - known.length;
-        if (open.isEmpty && (_stopped || next == ids.length)) break;
-        while (isResting && !_stopped && (await pace.now()).isRest) {
+        if (open.isEmpty && (isLast || next == ids.length)) break;
+        while (isResting && !isEnding() && (await pace.now()).isRest) {
           await times.measure(ScanPart.rest, () => pace.pause());
           // Lets a listener leave, and shows the app that the search is alive.
           yield ids.length - next;
@@ -402,18 +472,57 @@ final class StagedScan {
     }
   }
 
+  /// Papers first from [cut] up. Mostly that is enough to know what they are.
+  /// Null when the image could not be read.
+  Future<String?> _words(
+    ScanStore store,
+    String id,
+    SafetyFacts safety,
+    double? cut,
+  ) async {
+    if (cut == null || !safety.look.isPlainAndLight) {
+      return times.measure(ScanPart.words, () => images.words(id));
+    }
+    final above = await times.measure(
+      ScanPart.paper,
+      () => images.words(id, bottom: cut),
+    );
+    if (above == null || await store.isPaper(id, above, safety)) return above;
+    final below = await times.measure(
+      ScanPart.words,
+      () => images.words(id, top: cut),
+    );
+    return below == null ? null : '$above\n$below';
+  }
+
   Future<ImageReading?> _open(ScanStore store, String id) async {
     try {
       final opened = await times.measure(ScanPart.look, () => images.open(id));
       if (opened == null) return null;
-      final (safety, fingerprint) = await times.measure(
+      final (:safety, :fingerprint, :preview, :cut) = await times.measure(
         ScanPart.measure,
         () => _measureInBackground(opened),
       );
       var text = opened.text;
       // Reading takes far longer than everything else.
       if (text == null && !safety.isSafeWithoutWords) {
-        text = await times.measure(ScanPart.words, () => images.words(id));
+        final known = fingerprint == null || safety.hasPeople
+            ? null
+            : _seen.wordsOn(fingerprint, preview);
+        if (known != null) {
+          times.count(ScanPart.again);
+          return ImageReading(
+            id: id,
+            text: known,
+            // The same picture shows the same people: nobody.
+            safety: safety.after(const CloserLook()),
+            isFavourite: opened.row.isFavourite,
+            fingerprint: fingerprint,
+            bytes: opened.bytes,
+            contentKey: opened.contentKey,
+          );
+        }
+        text = await _words(store, id, safety, cut);
         if (text == null) return null;
       }
       final reading = ImageReading(
@@ -427,7 +536,15 @@ final class StagedScan {
       );
       if (!await store.needsSecondLook(reading)) return reading;
       final look = await _lookCloser(id);
-      return look == null ? reading : reading.after(look);
+      if (look == null) return reading;
+      final whole = reading.after(look);
+      // An answer that came without reading would hide what could not be read.
+      if (fingerprint != null &&
+          opened.text == null &&
+          await store.isTickedGreeting(whole)) {
+        _seen.add(fingerprint, preview, text!);
+      }
+      return whole;
     } on PlatformException catch (error) {
       // One bad image must not end the scan. Losing the permission, or nobody
       // answering at the other end, must.
@@ -440,21 +557,36 @@ final class StagedScan {
 // These run away from the screen's own thread, so that it stays smooth. They
 // stand outside the class, so that nothing else is sent along.
 
-Future<(SafetyFacts, ImageFingerprint?)> _measureInBackground(
-  OpenedImage opened,
-) => Isolate.run(() {
+typedef _Measured = ({
+  SafetyFacts safety,
+  ImageFingerprint? fingerprint,
+  GreyPreview preview,
+  double? cut,
+});
+
+Future<_Measured> _measureInBackground(OpenedImage opened) => Isolate.run(() {
   final row = opened.row;
   final facts = SafetyFacts.fromPhone(row, keptByPerson: false);
   return (
     // Without the favourite: the store adds that itself, because it can
     // change at any time.
-    SafetyFacts(
+    safety: SafetyFacts(
       hasCameraDetails: opened.fileWasRead ? facts.hasCameraDetails : null,
       hasUnreadWords: opened.hasUnreadWords,
       faces: facts.faces,
       look: facts.look,
     ),
-    ImageFingerprint.fromRgba(
+    fingerprint: ImageFingerprint.fromRgba(
+      row.previewRgba,
+      width: row.previewWidth,
+      height: row.previewHeight,
+    ),
+    preview: GreyPreview.fromRgba(
+      row.previewRgba,
+      width: row.previewWidth,
+      height: row.previewHeight,
+    ),
+    cut: placeToCut(
       row.previewRgba,
       width: row.previewWidth,
       height: row.previewHeight,

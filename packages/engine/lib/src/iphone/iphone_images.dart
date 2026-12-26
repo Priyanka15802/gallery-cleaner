@@ -48,7 +48,8 @@ final class IphoneImages implements ImageSource {
   }
 
   @override
-  Future<String?> words(String id) async => (await open(id))?.text;
+  Future<String?> words(String id, {double top = 0, double bottom = 1}) async =>
+      (await open(id))?.text;
 }
 
 /// Turns the iPhone's answer into what the scan works with.

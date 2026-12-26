@@ -10,9 +10,11 @@ final class SafetyReader {
 
   final SafetyApi _api;
 
-  /// ML Kit is sure of faces about 100 pixels wide, a tenth of the image here.
-  /// Smaller ones, as in a group, are worth trying.
-  static const int _faceSide = 1024;
+  /// Among 87 photos of people the quick search found somebody on 77, no matter
+  /// whether they had 1,024, 640 or 512 pixels, and took 170, 90 and 61 ms on an
+  /// emulator. With 384 it found somebody on 66. What it misses, the second look
+  /// is there for.
+  static const int _faceSide = 512;
   static const double _smallestFace = 0.05;
 
   /// The second look works on a larger picture, because someone far away is

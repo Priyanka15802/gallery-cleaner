@@ -80,3 +80,27 @@ What changed because of it:
 - The first image is saved and shown at once, and then at least every two seconds. Before, eight had to be ready.
 - A slow image no longer holds up the others.
 - Files of equal size are compared four at a time instead of one by one, because the first shelf waits for them. This came after both runs above.
+
+### Before and after A26, 26 December 2026
+
+EMULATOR, NOT A PHONE. The same 826 drawn images, the version of `main` with A29 and then the new one, one after the other on the same emulator (run 51863894924). A pair on another machine saved 22 in 100 (run 51860160220).
+
+| | Before | After |
+| --- | --- | --- |
+| Whole search | 13 min 9 s | 10 min 2 s (24 in 100 less) |
+| First shelf | 7.5 s | 2.8 s |
+| First ticked image | 20.0 s | 6.4 s |
+| First 50 ticked images | 3 min 19 s | 2 min 27 s |
+| Most memory | 301.9 MB | 278.5 MB |
+| Open an image and look for faces | 691 times, 254 ms | 691 times, 120 ms |
+| Read words | 690 times, 1,343 ms | 565 times, 1,043 ms, and only the upper part of 148 papers, 912 ms |
+| Known from the same picture | - | 18 times |
+| Look again for people | 240 times, 1,857 ms | 217 times, 1,729 ms |
+| Ticked, wrong ticks | 226, 0 | 221, 0 |
+| Guarded images on Kept safe | 190 of 190 | 190 of 190 |
+
+What is left is mostly reading words, about 60 in 100 of the work, and the second look for people, about 30 in 100. The second look keeps photos of people safe, so A26 did not shorten it.
+
+**What holds the memory.** 3,304 images, each in a shape of its own, needed 270 MB up to the first thousand, 286 up to the second and 289 at the end (run 51862402409). It does not pile up with the number of images or shapes. Of the 289 MB, 178 are native memory, where ML Kit, its models and the open images are, 60 are code and files, 32 are Java's and 41 are Dart's and the rest. **What took the Pixel 10 to 406 MB was not found on an emulator.** The speed run now says there what holds the memory, and how much it was after each 1,000 images.
+
+The `speed` workflow has three inputs: how often to load the gallery, a branch to measure first on the same emulator, and whether each image gets a shape of its own.

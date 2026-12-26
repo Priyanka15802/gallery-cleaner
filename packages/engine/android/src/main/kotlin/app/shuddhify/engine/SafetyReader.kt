@@ -38,6 +38,9 @@ internal class SafetyReader(
     // ML Kit's accurate mode keeps memory for every shape of picture it has seen, over 200 MB in
     // all. So it always gets this one square.
     private val square by lazy { Bitmap.createBitmap(SQUARE, SQUARE, Bitmap.Config.ARGB_8888) }
+
+    // The same for the quick look. One for each worker, by its side.
+    private val quickSquares = ThreadLocal.withInitial { mutableMapOf<Int, Bitmap>() }
     private val detectors = mutableMapOf<Pair<Int, Float>, FaceDetector>()
 
     override fun inspect(
@@ -112,7 +115,7 @@ internal class SafetyReader(
         val previewHeight: Int
         val pixels: ByteBuffer
         try {
-            faces = faces(bitmap, FaceDetectorOptions.PERFORMANCE_MODE_FAST, smallestFace)
+            faces = quickFaces(bitmap, faceSide, smallestFace)
             val preview = shrink(bitmap, previewSide)
             previewWidth = preview.width
             previewHeight = preview.height
@@ -171,6 +174,30 @@ internal class SafetyReader(
                 top = box.top.toDouble() / bitmap.height,
                 right = box.right.toDouble() / bitmap.width,
                 bottom = box.bottom.toDouble() / bitmap.height,
+            )
+        }
+    }
+
+    /** The quick search on the whole image, which is no larger than [side]. */
+    private fun quickFaces(
+        image: Bitmap,
+        side: Int,
+        smallestFace: Float,
+    ): List<FaceBox> {
+        val square =
+            quickSquares.get()!!.getOrPut(side) {
+                Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+            }
+        Canvas(square).apply {
+            drawColor(Color.GRAY)
+            drawBitmap(image, 0f, 0f, null)
+        }
+        return faces(square, FaceDetectorOptions.PERFORMANCE_MODE_FAST, smallestFace).map {
+            FaceBox(
+                left = it.left * side / image.width,
+                top = it.top * side / image.height,
+                right = it.right * side / image.width,
+                bottom = it.bottom * side / image.height,
             )
         }
     }

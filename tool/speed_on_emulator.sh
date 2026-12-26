@@ -2,11 +2,14 @@
 # Runs the speed run of engine_lab on a connected emulator and shows its
 # numbers. They say which part is slow and whether a change helps. They are not
 # a phone's numbers. Needs an emulator image that allows root.
-# Usage: speed_on_emulator.sh <engine_lab.apk> <how often to load the gallery>
+# Usage: speed_on_emulator.sh <engine_lab.apk> <how often to load the gallery> [<earlier.apk>]
+# With an earlier build, that one runs first, on the same emulator and images.
+# SHAPES=1 gives every image a shape of its own, as in a real gallery.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 apk="${1:?apk missing}"
 times="${2:?number missing}"
+earlier="${3:-}"
 app=app.shuddhify.engine_lab
 files="/data/user/0/$app/files"
 out=out/speed
@@ -38,9 +41,21 @@ for file in source.rglob("*"):
         copy.parent.mkdir(parents=True, exist_ok=True)
         copy.write_bytes(data + b"\0" * turn)
 PY
+if [ "${SHAPES:-0}" = 1 ]; then
+  "${PYTHON:-python3}" - <<'PY'
+import pathlib, random
+from PIL import Image
+random.seed(1)
+for file in sorted(pathlib.Path("out/speed-gallery").rglob("*")):
+    if file.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+        continue
+    with Image.open(file) as image:
+        size = [round(side * random.uniform(0.7, 1)) for side in image.size]
+        image.resize(size).save(file)
+PY
+fi
 expected="$(find out/speed-gallery -type f | wc -l)"
 
-adb install -r "$apk"
 bash tool/adb_root.sh
 adb logcat -G 16M
 # Shortly after starting, the phone's storage still refuses new files.
@@ -57,33 +72,49 @@ for _ in $(seq 120); do
 done
 [ "$listed" -ge "$expected" ] || fail "The phone lists only $listed of $expected images."
 
-adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES
-owner="$(adb shell stat -c %u "/data/user/0/$app")"
-adb shell "mkdir -p $files; touch $files/speed-run; chown -R $owner:$owner $files; restorecon -R $files"
-adb logcat -c
-adb shell am start -W -n "$app/.MainActivity" >/dev/null
-sleep 2
-pid="$(adb shell pidof "$app" || true)"
-end=$((SECONDS + 60 + expected * 2))
-next=$SECONDS
-until adb logcat -d -s flutter >"$log" && grep -aqE "SPEED_RUN finished" "$log"; do
-  ! grep -aq "SPEED_RUN failed" "$log" || fail "The run failed."
-  [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
-  [ "$(adb shell pidof "$app" || true)" = "$pid" ] || fail "The app stopped or restarted."
-  if [ "$SECONDS" -ge "$next" ]; then
-    adb shell dumpsys meminfo "$app" | grep -E "(Java Heap|Native Heap|Code|Private Other|TOTAL PSS):" || true
-    next=$((SECONDS + 60))
-  fi
-  sleep 5
-done
-{
-  echo "EMULATOR, not a phone. $(nproc) processors of $(lscpu | sed -n 's/^Model name: *//p')"
-  sed -n 's/.*SPEED_RUN //p' "$log"
-  # What the second look for people did.
-  adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT 'Ticked: ' || sum(ticked)
-    || ', looked at twice: ' || sum(safety LIKE '%\\\"twice\\\":true%')
-    || ', held back because of people: ' || sum(safety LIKE '%\\\"twice\\\":true%'
-      AND (safety LIKE '%\\\"person\\\":true%' OR safety NOT LIKE '%\\\"faces\\\":[]%'))
-    FROM images\"" | tr -d '\r'
-} | tee "$out/numbers.txt"
+rm -f "$out/numbers.txt" "$out"/ticks*.txt
+measure() {
+  adb install -r -d "$2"
+  adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES
+  owner="$(adb shell stat -c %u "/data/user/0/$app")"
+  adb shell "mkdir -p $files; touch $files/speed-run; chown -R $owner:$owner $files; restorecon -R $files"
+  adb logcat -c
+  adb shell am start -W -n "$app/.MainActivity" >/dev/null
+  sleep 2
+  pid="$(adb shell pidof "$app" || true)"
+  end=$((SECONDS + 60 + expected * 2))
+  next=$SECONDS
+  until adb logcat -d -s flutter >"$log" && grep -aqE "SPEED_RUN finished" "$log"; do
+    ! grep -aq "SPEED_RUN failed" "$log" || fail "The run failed."
+    [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
+    [ "$(adb shell pidof "$app" || true)" = "$pid" ] || fail "The app stopped or restarted."
+    if [ "$SECONDS" -ge "$next" ]; then
+      adb shell dumpsys meminfo "$app" | grep -E "(Java Heap|Native Heap|Code|Private Other|TOTAL PSS):" || true
+      next=$((SECONDS + 60))
+    fi
+    sleep 5
+  done
+  [ ! -f "$out/ticks.txt" ] || mv "$out/ticks.txt" "$out/ticks-before.txt"
+  # Which shelf each image is on, and whether it is ticked.
+  adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT folder || name || '|' || coalesce(shelf, '')
+      || '|' || ticked FROM images\"" | tr -d '\r' >"$out/ticks.txt"
+  {
+    echo "$1"
+    echo "EMULATOR, not a phone. $(nproc) processors of $(lscpu | sed -n 's/^Model name: *//p')"
+    sed -n 's/.*SPEED_RUN //p' "$log"
+    python3 tool/score_speed.py "$out/ticks.txt" "$out/ticks-before.txt"
+    # What the second look for people did.
+    adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT 'Ticked: ' || sum(ticked)
+      || ', looked at twice: ' || sum(safety LIKE '%\\\"twice\\\":true%')
+      || ', held back because of people: ' || sum(safety LIKE '%\\\"twice\\\":true%'
+        AND (safety LIKE '%\\\"person\\\":true%' OR safety NOT LIKE '%\\\"faces\\\":[]%'))
+      FROM images\"" | tr -d '\r'
+    # Drawn flowers and cups that were taken for a face.
+    adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT '  not sure, a face: ' || folder || name
+      FROM images WHERE shelf = 'notSure' AND safety NOT LIKE '%\\\"faces\\\":[]%'\"" | tr -d '\r'
+  } | tee -a "$out/numbers.txt"
+  adb uninstall "$app" >/dev/null
+}
+[ -z "$earlier" ] || measure "Before" "$earlier"
+measure "Now" "$apk"
 [ -z "${GITHUB_STEP_SUMMARY:-}" ] || { echo '```'; cat "$out/numbers.txt"; echo '```'; } >>"$GITHUB_STEP_SUMMARY"

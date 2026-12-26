@@ -110,6 +110,14 @@ final class DecisionRules {
     );
   }
 
+  /// Whether the words of [facts] are those of a greeting, a festival card or a
+  /// quote that is ticked for its own sake, and not as a copy.
+  bool isTickedGreeting(ImageFacts facts) =>
+      decide(
+        ImageFacts(item: facts.item, text: facts.text, safety: facts.safety),
+      )?.tickedInAdvance ??
+      false;
+
   /// Whether only the second look for people keeps [facts] from being ticked.
   bool waitsForSecondLook(ImageFacts facts) {
     final safety = facts.safety;

@@ -483,8 +483,10 @@ final class _PhoneImages implements ImageSource {
   }
 
   @override
-  Future<String?> words(String id) async =>
-      (await _text.read(_address(id)))?.text;
+  Future<String?> words(String id, {double top = 0, double bottom = 1}) async {
+    final found = await _text.read(_address(id), top: top, bottom: bottom);
+    return found?.text;
+  }
 
   @override
   Future<CloserLook?> lookCloser(String id) => _safety.lookCloser(_address(id));
