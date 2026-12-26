@@ -40,5 +40,5 @@ The list of testers (names, phone numbers, Gmail addresses) never goes into this
 - No unmeasured numbers, no "best", "boost" or "speed up", and none of the words CLAUDE.md forbids about anyone's images.
 - "Clean" only about a gallery. "Images" for forwards, "photos" for the person's own.
 - Space is freed only when the bin is emptied. On iPhone the app cannot bring images back or free space; replies give the steps in Photos.
-- Pro: ₹199 at launch, one payment, no subscription, no adverts. Check the price after the decision on 28 December before posting.
+- Pro: ₹199 at launch, one payment, no subscription, no adverts. The owner confirmed this price on 26 December.
 - Hindi uses आप and avoids gendered first-person verbs, so any owner can send it as is.
