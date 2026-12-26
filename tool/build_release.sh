@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Builds the files for the stores. It uploads nothing. See tool/RELEASE.md.
-# Usage: build_release.sh android|iphone [--rehearsal]
+# Usage: build_release.sh android|iphone [--unsigned] [--rehearsal]
 #
 # android: a Play bundle signed with the key of make_release_key.sh.
+# android --unsigned: the same bundle without a signature, packed with sign_upload.sh
+#          into out/first-upload.zip. GitHub builds it, and the owner's Mac signs it.
 # iphone:  an archive and an .ipa, signed by Xcode for the team in APPLE_TEAM_ID.
 # A rehearsal needs no real key and no Apple account. Its files are for checking only.
 set -euo pipefail
@@ -13,11 +15,16 @@ root="$PWD"
 stop() { echo "::error::$1"; exit 1; }
 phone="${1:-}"
 case "$phone" in android | iphone) ;; *) stop "Say android or iphone." ;; esac
-case "${2:-}" in
-  "") rehearsal='' ;;
-  --rehearsal) rehearsal=1 ;;
-  *) stop "Unknown option: $2" ;;
-esac
+shift
+rehearsal='' unsigned=''
+for option in "$@"; do
+  case "$option" in
+    --rehearsal) rehearsal=1 ;;
+    --unsigned) unsigned=1 ;;
+    *) stop "Unknown option: $option" ;;
+  esac
+done
+[ -z "$unsigned" ] || [ "$phone" = android ] || stop "Only android can be built unsigned."
 
 # The name comes from the app. The number grows with every merge, because the stores
 # refuse a number they have seen before.
@@ -56,10 +63,10 @@ build=(--release --build-name="$version" --build-number="$number" --split-debug-
 build+=(${defines[@]+"${defines[@]}"})
 
 android() {
-  local keytool jarsigner wanted signed verified test_print aab="$out/$name.aab"
-  keytool="$(find_java keytool)"
-  jarsigner="$(find_java jarsigner)"
-  if [ -n "$rehearsal" ]; then
+  local aab="$out/$name.aab"
+  if [ -n "$unsigned" ]; then
+    : # No key is needed here.
+  elif [ -n "$rehearsal" ]; then
     # Not local: the trap runs after this function has ended.
     rehearsal_dir="$(mktemp -d)"
     trap 'rm -rf "$rehearsal_dir"' EXIT
@@ -67,30 +74,32 @@ android() {
     key="$rehearsal_dir/upload.jks"
     bash tool/make_release_key.sh >/dev/null
   fi
-  [ -f "$key" ] || stop "There is no key at $key. Run: bash tool/make_release_key.sh"
-  if [ -z "${RELEASE_KEY_PASSWORD:-}" ]; then
-    read -r -s -p "Password of the release key: " RELEASE_KEY_PASSWORD; echo
+  if [ -z "$unsigned" ]; then
+    [ -f "$key" ] || stop "There is no key at $key. Run: bash tool/make_release_key.sh"
+    # Asked before the long build, so that a wrong password shows at once.
+    open_key
   fi
-  export RELEASE_KEY_PASSWORD
-  # Asked before the long build, so that a wrong password shows at once.
-  wanted="$("$keytool" -list -v -keystore "$key" -alias "$key_alias" -storepass:env RELEASE_KEY_PASSWORD 2>/dev/null | fingerprint)" \
-    || stop "The key could not be opened. Is the password right?"
-  [ -n "$wanted" ] || stop "The key could not be read."
-  test_print="$("$keytool" -list -v -keystore tool/test.keystore -storepass android 2>/dev/null | fingerprint)"
-  [ "$wanted" != "$test_print" ] || stop "This is the public test key."
 
   (cd apps/app && flutter pub get && flutter build appbundle "${build[@]}")
   cp apps/app/build/app/outputs/bundle/release/app-release.aab "$aab"
-  # Gradle signed it with the public test key. Take that signature out and put ours in.
+  # Gradle signed it with the public test key. Take that signature out.
   zip -qd "$aab" 'META-INF/MANIFEST.MF' 'META-INF/*.SF' 'META-INF/*.RSA'
-  "$jarsigner" -keystore "$key" -storepass:env RELEASE_KEY_PASSWORD \
-    -sigalg SHA256withRSA -digestalg SHA-256 "$aab" "$key_alias" >/dev/null
-  verified="$("$jarsigner" -verify "$aab")"
-  [[ "$verified" == *"jar verified"* ]] || stop "The signature is not right."
-  signed="$("$keytool" -printcert -jarfile "$aab" | fingerprint)"
-  [ "$signed" = "$wanted" ] || stop "The bundle is signed with another key."
+  [ -n "$unsigned" ] || sign_bundle "$aab"
   python3 tool/check_bundle.py "$aab" "$app_id" "$version" "$number" "$gallery"
-  echo "Signed with the key $signed"
+  if [ -n "$unsigned" ]; then pack; else echo "Signed with the key $key_print"; fi
+}
+
+# Puts the unsigned bundle and all that signing needs into one zip. The folders are those
+# of the repository, so the scripts run there as they are.
+pack() {
+  local folder="$root/out/first-upload"
+  rm -rf "$folder" "$folder.zip"
+  mkdir -p "$folder/bundle" "$folder/brand" "$folder/tool"
+  cp -R "$out/." "$folder/bundle/"
+  cp brand/brand.json "$folder/brand/"
+  cp tool/sign_upload.sh tool/make_release_key.sh tool/release_common.sh tool/CheckUpload.java \
+    tool/test.keystore "$folder/tool/"
+  (cd "$root/out" && zip -qr first-upload.zip first-upload)
 }
 
 iphone() {
@@ -143,6 +152,7 @@ iphone() {
 
 "$phone"
 echo "Ready in out/release/$name"
+[ -z "$unsigned" ] || echo "Not signed yet. out/first-upload.zip has it with the script that signs it."
 if [ -n "$rehearsal" ]; then
   echo "This was a rehearsal. Do not upload these files."
 else

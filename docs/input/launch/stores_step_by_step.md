@@ -134,7 +134,9 @@ The photo and video permissions form comes later (step 83), because Google check
 
 ## 6. Make the signed app bundle (on your Mac)
 
-From [`tool/RELEASE.md`](../../../tool/RELEASE.md). The scripts upload nothing.
+**The easy way, without Flutter:** GitHub builds the bundle, and your Mac only signs it. Do step 63, then follow [`first_upload.md`](first_upload.md) in place of steps 64 to 66. It has every click.
+
+Steps 64 to 66 are the way for a Mac that has Flutter, from [`tool/RELEASE.md`](../../../tool/RELEASE.md). Neither way uploads anything.
 
 63. Check that every box under "Check first" in [`store/README.md`](../../../store/README.md) is ticked. **[Not ready: several boxes are still open on 25 December]**
 64. Once only: run `bash tool/make_release_key.sh`, choose a password of at least 12 characters, save it in your password manager, and copy the key from `release-keys` in your home folder to a second safe place. **[Owner only]** **[Not ready: planned for 4 January, [`tool/TEST_KEY.md`](../../../tool/TEST_KEY.md)]**
@@ -160,7 +162,7 @@ Limits from Google: 2,000 testers per email list, 50 lists per track. A CSV uplo
 75. Choose the countries for the track. Include India and the countries of every tester. Google's page points to a separate article for this; the suggested list is in `google_play_forms.md`.
 76. Open the **Releases** side of the track and click **Create new release**.
 77. Follow the on-screen steps for Play App Signing and keep Google's key.
-78. Click **Upload** and choose the `.aab` from step 66.
+78. Click **Upload** and choose the `.aab` from step 66 or from [`first_upload.md`](first_upload.md).
 79. Release name: the version and number from the folder name, for example `0.1.0 (123)`. Only you see it.
 80. Release notes, each language at most 500 characters:
 
