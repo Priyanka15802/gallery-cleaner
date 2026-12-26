@@ -16,6 +16,7 @@ class BinPanel extends StatefulWidget {
   const BinPanel({
     this.drawing,
     this.heading,
+    this.gift,
     this.failedCount = 0,
     this.offerRestore = false,
     this.failedAreVideos = false,
@@ -27,6 +28,9 @@ class BinPanel extends StatefulWidget {
   /// Above the heading, and only together with it.
   final Widget? drawing;
   final String? heading;
+
+  /// Below what is in the bin, once that is known.
+  final Widget? gift;
   final int failedCount;
 
   /// The ones in [failedCount] are videos.
@@ -390,6 +394,7 @@ class _BinPanelState extends State<BinPanel> {
             ),
             style: KitType.body,
           ),
+        if (bin != null) ?widget.gift,
         if (full && !bin.canEmptyInApp)
           Steps(text.binStepsEmptyTitle, <String>[
             text.binStepOpen,

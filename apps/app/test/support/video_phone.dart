@@ -21,6 +21,13 @@ class VideoPhone extends PretendGallery {
   /// How often the phone's question for videos was shown.
   int asked = 0;
 
+  /// This phone is about videos. Done shows no own photo.
+  @override
+  Future<MediaItem?> ownPhoto(
+    DateTime day, {
+    Set<String> without = const <String>{},
+  }) async => null;
+
   @override
   Future<PhotoAccess> videoAccess() async => videoState;
 

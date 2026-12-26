@@ -37,6 +37,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(_app.keptPhoto.load());
     _watching = _app.store.status().listen(
       (status) => setState(() => _pro = status),
     );
@@ -115,6 +116,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await _app.scan.erase();
       await _app.reminders.forget();
       await _app.notice.forget();
+      await _app.keptPhoto.forget();
       await _app.binLog.clear();
       await _app.notes.forgetAll();
       _app.settings.reset();
@@ -214,6 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               listenable: Listenable.merge(<Listenable>[
                 settings,
                 _app.reminders,
+                _app.keptPhoto,
               ]),
               builder: (context, _) => ListView(
                 padding: EdgeInsets.only(bottom: KitSpace.pageEnd(context)),
@@ -261,6 +264,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     opens: true,
                     onTap: () => Navigator.of(context).pushNamed(Routes.source),
                   ),
+                  if (_app.keptPhoto.exist) ...<Widget>[
+                    const Divider(),
+                    _Switch(
+                      title: text.settingsKept,
+                      detail: text.settingsKeptDetail,
+                      live: false,
+                      on: _app.keptPhoto.on,
+                      onChanged: (on) => _app.keptPhoto.choose(on: on),
+                    ),
+                  ],
                   const Divider(),
                   _Row(
                     title: text.proTitle,

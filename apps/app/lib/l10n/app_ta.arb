@@ -289,5 +289,13 @@
   "spaceImages": "{count, plural, =1{1 படம்} other{{number} படங்கள்}}",
   "spacePhotos": "{count, plural, =1{1 போட்டோ} other{{number} போட்டோக்கள்}}",
   "spaceVideos": "{count, plural, =1{1 வீடியோ} other{{number} வீடியோக்கள்}}",
-  "reviewTimes": "{number} முறை"
+  "reviewTimes": "{number} முறை",
+  "keptTitle": "நீங்கள் வைத்திருக்கும் போட்டோ",
+  "keptWeek": "{year}-இல் இதே வாரம்",
+  "keptNotThis": "இது வேண்டாம்",
+  "keptOff": "என் போட்டோக்களை இங்கே காட்ட வேண்டாம்",
+  "keptNoMore": "இன்றைக்கு வேறு போட்டோ இல்லை.",
+  "keptOffNow": "இனி உங்கள் போட்டோக்கள் இங்கே வராது. செட்டிங்ஸில் இதை மீண்டும் ஆன் செய்யலாம்.",
+  "settingsKept": "சுத்தம் செய்த பிறகு என் போட்டோ ஒன்றைக் காட்டு",
+  "settingsKeptDetail": "முந்தைய ஒரு வருடத்தின் இதே வாரத்தில் எடுத்தது, ஒரு நாளில் ஒரு முறைக்கு மேல் வராது."
 }
