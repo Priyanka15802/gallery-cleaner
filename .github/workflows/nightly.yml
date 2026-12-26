@@ -170,10 +170,11 @@ jobs:
           fi
           gh release upload nightly "${files[@]}" --clobber
 
-  # Only once a Mac has tried it.
+  # The zip exists only if Xcode 26 could use it. If no Mac with Xcode 27 was free, it goes
+  # out all the same, but not if Xcode 27 refused it.
   add-trial:
     needs: [publish, trial]
-    if: ${{ !cancelled() && needs.trial.result == 'success' }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -181,6 +182,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: trial
+          pattern: trial*
           path: files
-      - run: gh release upload nightly files/iphone-trial.zip --clobber
+      - run: |
+          if [ -e files/trial-refused ] || [ ! -f files/trial/iphone-trial.zip ]; then
+            echo "There is no new zip that works, so the last one stays."
+            exit 0
+          fi
+          gh release upload nightly files/trial/iphone-trial.zip --clobber

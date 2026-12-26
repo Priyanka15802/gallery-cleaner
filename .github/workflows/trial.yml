@@ -33,19 +33,17 @@ jobs:
           channel: stable
           cache: true
       - run: bash tool/build_trial.sh
+      # On this Mac too, because one with an Apple processor is not always free.
+      - run: bash tool/walk_trial.sh out/iphone-trial.zip
       - uses: actions/upload-artifact@v7
         with:
           name: trial
           path: out/iphone-trial.zip
           if-no-files-found: error
 
-  mac:
+  xcode-27:
     needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-26, xcode-27]
-    runs-on: ${{ matrix.mac }}
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -54,3 +52,11 @@ jobs:
           name: trial
           path: out
       - run: bash tool/walk_trial.sh out/iphone-trial.zip
+      # Tells nightly.yml that Xcode 27 refused it. No free Mac leaves no such note.
+      - if: failure()
+        run: echo "Xcode 27 could not use this zip." >refused.txt
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: trial-refused
+          path: refused.txt
