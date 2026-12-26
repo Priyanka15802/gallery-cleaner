@@ -296,5 +296,13 @@
   "spaceImages": "{count, plural, =1{1 तस्वीर} other{{number} तस्वीरें}}",
   "spacePhotos": "{count, plural, =1{1 फ़ोटो} other{{number} फ़ोटो}}",
   "spaceVideos": "{count, plural, =1{1 वीडियो} other{{number} वीडियो}}",
-  "reviewTimes": "{number} बार"
+  "reviewTimes": "{number} बार",
+  "keptTitle": "यह फ़ोटो आपने रखी",
+  "keptWeek": "{year} में इसी हफ़्ते",
+  "keptNotThis": "यह वाली नहीं",
+  "keptOff": "मेरी फ़ोटो यहाँ न दिखाएँ",
+  "keptNoMore": "आज के लिए कोई और फ़ोटो नहीं है।",
+  "keptOffNow": "अब आपकी फ़ोटो यहाँ नहीं दिखेंगी। इसे आप सेटिंग में फिर से चालू कर सकते हैं।",
+  "settingsKept": "सफ़ाई के बाद मेरी एक फ़ोटो दिखाएँ",
+  "settingsKeptDetail": "किसी पुराने साल के इसी हफ़्ते की, दिन में ज़्यादा से ज़्यादा एक बार।"
 }

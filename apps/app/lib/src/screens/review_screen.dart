@@ -102,6 +102,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final ids = _review.tickedIds;
     final videos = _review.isVideos;
     final notMoved = videos ? text.videosNotMoved : text.someFailed;
+    unawaited(scope.keptPhoto.prepare(ids));
     final yes = await showKitSheet<bool>(
       context,
       title: (videos ? text.videosConfirmTitle : text.confirmTitle)(

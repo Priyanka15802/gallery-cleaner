@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import 'state/app_settings.dart';
 import 'state/bin_log.dart';
+import 'state/kept_photo.dart';
 import 'state/phone_notes.dart';
 import 'state/reminder_controller.dart';
 import 'state/scan_controller.dart';
@@ -19,6 +20,7 @@ class AppScope extends InheritedWidget {
     required this.notice,
     required this.scan,
     required this.binLog,
+    required this.keptPhoto,
     required this.now,
     required super.child,
     super.key,
@@ -32,6 +34,7 @@ class AppScope extends InheritedWidget {
   final SearchNoticeController notice;
   final ScanController scan;
   final BinLog binLog;
+  final KeptPhotoController keptPhoto;
 
   /// What day it is. Only tests give another answer than the phone.
   final DateTime Function() now;

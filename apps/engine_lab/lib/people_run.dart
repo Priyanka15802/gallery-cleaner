@@ -121,10 +121,11 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
     );
     late PeopleRow people;
     await look('careful', () async {
-      people = (await api.findPeople(uri, 1600, 0.1))!;
+      people = (await api.findPeople(uri, 1600, 0.1, 0.5, 0.6))!;
       return people.faces.length;
     });
-    return '${said.join(', ')}, somebody ${people.person.toStringAsFixed(2)}';
+    return '${said.join(', ')}, somebody ${people.person.toStringAsFixed(2)}, '
+        'in a part ${people.personInPart.toStringAsFixed(2)}';
   }
 
   static Future<String> _iphoneLooks(String id) async {

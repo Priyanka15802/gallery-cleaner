@@ -296,5 +296,13 @@
   "spaceImages": "{count, plural, =1{1টি ছবি} other{{number}টি ছবি}}",
   "spacePhotos": "{count, plural, =1{1টি ফটো} other{{number}টি ফটো}}",
   "spaceVideos": "{count, plural, =1{1টি ভিডিও} other{{number}টি ভিডিও}}",
-  "reviewTimes": "{number} বার"
+  "reviewTimes": "{number} বার",
+  "keptTitle": "এই ফটোটা আপনি রেখেছেন",
+  "keptWeek": "{year} সালের এই সপ্তাহে",
+  "keptNotThis": "এটা নয়",
+  "keptOff": "আমার ফটো এখানে দেখাবেন না",
+  "keptNoMore": "আজকের জন্য আর কোনো ফটো নেই।",
+  "keptOffNow": "আপনার ফটো আর এখানে দেখানো হবে না। সেটিংসে এটা আবার চালু করতে পারবেন।",
+  "settingsKept": "পরিষ্কারের পরে আমার একটা ফটো দেখান",
+  "settingsKeptDetail": "আগের কোনো বছরের এই সপ্তাহের, দিনে বড়জোর একবার।"
 }
