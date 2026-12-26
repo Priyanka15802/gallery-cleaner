@@ -1,5 +1,5 @@
 Your photos stay on your phone. We never receive them, and we have no server for them to go to.
-Last changed on 26 December 2026.
+Last changed on 27 December 2026.
 # What the app looks at
 With your permission, the app looks at the images in your gallery. It uses:
 - the picture itself, to read the words on it, to notice people, and to find copies
@@ -22,7 +22,7 @@ Reminders are a part of Pro. They are off until you turn them on in Settings, an
 android: The app then counts, once a day while your phone is charging, how many new images have come in on chat apps. It does not open them for this. After a festival it may show you a quiet notice with that number. All of this stays on your phone.
 iphone: The app counts no new images for reminders. It plans its notices from a calendar of festivals. All of this stays on your phone.
 # If you share a card
-After a move, the app can make a card with the number of images. It has none of your photos on it. It goes only where you send it from your phone's share menu.
+After a move, the app can make a card with the number of images. It can also make one about your year: how many greetings and quotes came, the busiest day, and the festival with the most. A card has none of your photos and nobody's name on it. It goes only where you send it from your phone's share menu.
 # What the app does not do
 - It does not send your photos, or anything about them, to us or to anyone else.
 android: - It does not have permission to use the internet.

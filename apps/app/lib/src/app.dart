@@ -23,6 +23,7 @@ class GalleryApp extends StatefulWidget {
     this.reminders,
     this.phoneLanguage,
     this.locale,
+    this.now = DateTime.now,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class GalleryApp extends StatefulWidget {
 
   /// Only the first language. The person can change it afterwards.
   final Locale? locale;
+
+  /// What day it is. A test says so itself.
+  final DateTime Function() now;
 
   @override
   State<GalleryApp> createState() => _GalleryAppState();
@@ -91,6 +95,7 @@ class _GalleryAppState extends State<GalleryApp> {
     reminders: _reminders,
     scan: _scan,
     binLog: _binLog,
+    now: widget.now,
     child: ListenableBuilder(
       listenable: _settings,
       builder: (context, _) => MaterialApp(

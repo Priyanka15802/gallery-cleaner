@@ -57,6 +57,11 @@ const Set<String> _pictured = <String>{
   'videos_done',
   'space',
   'review_copies',
+  'year_line',
+  'year',
+  'year_card',
+  'year_so_far',
+  'year_card_so_far',
 };
 
 void main() {

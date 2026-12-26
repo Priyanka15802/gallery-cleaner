@@ -17,6 +17,7 @@ class AppScope extends InheritedWidget {
     required this.reminders,
     required this.scan,
     required this.binLog,
+    required this.now,
     required super.child,
     super.key,
   });
@@ -28,6 +29,9 @@ class AppScope extends InheritedWidget {
   final ReminderController reminders;
   final ScanController scan;
   final BinLog binLog;
+
+  /// What day it is. Only tests give another answer than the phone.
+  final DateTime Function() now;
 
   /// These objects live as long as the app, so this may be called anywhere,
   /// also in `initState`.

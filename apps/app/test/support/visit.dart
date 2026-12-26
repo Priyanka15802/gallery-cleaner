@@ -14,6 +14,7 @@ import 'package:ui_kit/ui_kit.dart';
 import 'quiet_phone.dart';
 import 'space_phone.dart';
 import 'video_phone.dart';
+import 'year_phone.dart';
 
 /// Around the whole app, so that a picture can be taken of it.
 const Key photographed = Key('photographed');
@@ -93,6 +94,7 @@ Future<void> visitScreens(
     FakeEngine engine, {
     StoreApi? store,
     ReminderApi? reminders,
+    DateTime? day,
   }) async {
     await tester.pumpWidget(
       RepaintBoundary(
@@ -103,6 +105,8 @@ Future<void> visitScreens(
           store: store ?? FakeStore(),
           reminders: reminders ?? FakeReminders(),
           locale: look.locale,
+          // A day in the year of the pretend gallery.
+          now: () => day ?? DateTime(2026, 12, 28),
         ),
       ),
     );
@@ -356,6 +360,25 @@ Future<void> visitScreens(
   await tapOn(button(text.welcomeButton));
   await tapOn(find.widgetWithText(ShelfTile, text.shelfCopies));
   await onScreen('review_copies');
+
+  // The year in numbers, and the picture of it. Then a year "so far" in which
+  // other kinds came more often than good mornings.
+  final yearLine = find.byIcon(Icons.wb_sunny_outlined);
+  await start(YearPhone());
+  await tapOn(button(text.welcomeButton));
+  await tester.ensureVisible(yearLine);
+  await tester.pumpAndSettle();
+  await onScreen('year_line');
+  await tapOn(yearLine);
+  await onScreen('year');
+  await tapOn(button(text.shareNow));
+  await onScreen('year_card');
+  await start(YearPhone(YearPhone.festive), day: DateTime(2027, 8, 3));
+  await tapOn(button(text.welcomeButton));
+  await tapOn(yearLine);
+  await onScreen('year_so_far');
+  await tapOn(button(text.shareNow));
+  await onScreen('year_card_so_far');
 
   // Pro, before and after buying, and without a store.
   await start(gallery());
