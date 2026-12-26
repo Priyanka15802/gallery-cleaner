@@ -1,0 +1,29 @@
+name: buy-trial
+on:
+  push:
+    branches: [claude/project-thread-rl0zr3]
+permissions:
+  contents: read
+jobs:
+  buy:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash apps/app/tool/buy_on_iphone.sh
+      - name: The pictures, as base64
+        if: always()
+        run: |
+          cd out/buy-iphone
+          mkdir small
+          sips -s format jpeg -s formatOptions 50 -Z 900 ./*.png --out small >/dev/null
+          gzip -c tests.txt > small/tests.txt.gz
+          for file in small/*; do
+            echo "FILE $file"
+            base64 -b 4000 < "$file"
+          done
+          echo "FILE end"
