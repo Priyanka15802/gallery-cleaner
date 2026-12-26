@@ -509,6 +509,146 @@
   },
   "shareNow": "Share",
   "shareFailed": "The card could not be shared.",
+  "yearTitle": "Your {year} in forwards",
+  "@yearTitle": {
+    "description": "A year that is over, or nearly. The line under the shelves, and the page it opens.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearTitleSoFar": "Your {year} so far, in forwards",
+  "@yearTitleSoFar": {
+    "description": "From February to November.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearMine": "My {year} in forwards",
+  "@yearMine": {
+    "description": "On the picture that is shared.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearMineSoFar": "My {year} so far, in forwards",
+  "@yearMineSoFar": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearMornings": "{count, plural, =1{{year} wished you good morning or good night {number} time} other{{year} wished you good morning or good night {number} times}}",
+  "@yearMornings": {
+    "description": "The number stands on a line of its own, large, with the words before and after it around it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "yearMorningsMine": "{count, plural, =1{{year} wished me good morning or good night {number} time} other{{year} wished me good morning or good night {number} times}}",
+  "@yearMorningsMine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "yearAll": "{year} brought you {number} greetings and quotes",
+  "@yearAll": {
+    "description": "Instead of yearMornings when another kind came more often. At least 50.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "yearAllMine": "{year} brought me {number} greetings and quotes",
+  "@yearAllMine": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "yearMorningCards": "{count, plural, =1{good morning or good night} other{good mornings and good nights}}",
+  "@yearMorningCards": {
+    "description": "Below a large number, like the next three.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearFestivals": "{count, plural, =1{festival greeting} other{festival greetings}}",
+  "@yearFestivals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearBirthdays": "{count, plural, =1{birthday or anniversary wish} other{birthday and anniversary wishes}}",
+  "@yearBirthdays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearQuotes": "{count, plural, =1{quote or shayari} other{quotes and shayari}}",
+  "@yearQuotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearBusiestDay": "the busiest day, with {number} images",
+  "@yearBusiestDay": {
+    "description": "Below a date such as \"8 November\". At least 3.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "yearTopFestival": "the festival with the most, {number} images",
+  "@yearTopFestival": {
+    "description": "Below the name of a festival. At least 3.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "yearCounted": "Counted on this phone, from the greetings and quotes the app found. Images of faith are not counted here.",
+  "yearShareWhat": "It has only what you see here, no photo and nobody's name. We do not save it to your gallery.",
   "videosTitle": "Videos",
   "@videosTitle": {
     "description": "The place for the person's videos, on the shelves screen, its title and its line on the Pro screen's list."
