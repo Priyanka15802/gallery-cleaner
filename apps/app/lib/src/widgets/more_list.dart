@@ -140,6 +140,7 @@ class MoreRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KitColors.of(context);
+    final large = KitType.isLarge(context);
     final quiet = KitType.small.copyWith(color: colors.textMuted);
     return MergeSemantics(
       child: Semantics(
@@ -166,10 +167,12 @@ class MoreRow extends StatelessWidget {
                         ),
                         if (detail case final String detail)
                           Text(detail, style: quiet),
+                        // Large words need the whole width.
+                        if (large && mark != null) Text(mark!, style: quiet),
                       ],
                     ),
                   ),
-                  if (mark case final String mark) Text(mark, style: quiet),
+                  if (!large && mark != null) Text(mark!, style: quiet),
                   Icon(Icons.chevron_right_rounded, color: colors.primary),
                 ],
               ),

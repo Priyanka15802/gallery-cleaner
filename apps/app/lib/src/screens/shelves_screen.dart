@@ -256,9 +256,12 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                   top: _scan.shelves.isEmpty ? 0 : KitSpace.m,
                 ),
                 // A search that rests says itself when it goes on. The room
-                // stays, so that nothing moves.
-                child: Visibility.maintain(
+                // stays, so that nothing moves, and nobody hears it.
+                child: Visibility(
                   visible: _scan.progress?.rest == null,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
                   child: Text(
                     text.scanCharging,
                     style: KitType.small.copyWith(
