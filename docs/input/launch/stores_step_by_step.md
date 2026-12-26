@@ -204,7 +204,7 @@ The rule: "Developers with personal accounts created after November 13, 2023, mu
 97. Each tester opens the link on their phone with the same Google Account that you listed, taps to become a tester, and installs the app from Play.
 98. Write down, privately, the date on which the 12th tester opted in. The 14 days count from that day. A tester who leaves and comes back starts again.
 99. On day 7, send the reminder in `invite_whatsapp.md`, and collect answers with [`tester_questions.md`](tester_questions.md).
-100. After 14 full days with 12 or more testers, open **Dashboard** and click **Apply for production**. Fill in the three parts: "About your closed test", "About your app/game" and "About your production readiness". Unsaved answers are lost if you leave the page. **[Owner only]**
+100. After 14 full days with 12 or more testers, open **Dashboard** and click **Apply for production**. Fill in the three parts: "About your closed test", "About your app/game" and "About your production readiness". The questions and draft answers are in [`production_questions.md`](production_questions.md). Unsaved answers are lost if you leave the page. **[Owner only]**
 
 What to expect: Google says the review "usually takes seven days or less, but can occasionally take longer". If the 12th tester opts in on 4 January, the earliest application is 18 January and Production about 25 January. Google may also ask for more testing if engagement was low.
 
