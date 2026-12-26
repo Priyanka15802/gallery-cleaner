@@ -44,6 +44,8 @@ const Set<String> _pictured = <String>{
   'swipe_over',
   'confirm',
   'done',
+  'done_kept',
+  'done_kept_off',
   'share_card',
   'bin',
   'pro',

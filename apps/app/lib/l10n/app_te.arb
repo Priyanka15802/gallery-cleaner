@@ -289,5 +289,13 @@
   "spaceImages": "{count, plural, =1{1 చిత్రం} other{{number} చిత్రాలు}}",
   "spacePhotos": "{count, plural, =1{1 ఫోటో} other{{number} ఫోటోలు}}",
   "spaceVideos": "{count, plural, =1{1 వీడియో} other{{number} వీడియోలు}}",
-  "reviewTimes": "{number} సార్లు"
+  "reviewTimes": "{number} సార్లు",
+  "keptTitle": "మీరు ఉంచుకున్న ఫోటో",
+  "keptWeek": "{year}లో ఇదే వారం",
+  "keptNotThis": "ఇది వద్దు",
+  "keptOff": "నా ఫోటోలను ఇక్కడ చూపవద్దు",
+  "keptNoMore": "ఈ రోజుకు వేరే ఫోటో లేదు.",
+  "keptOffNow": "ఇకపై మీ ఫోటోలు ఇక్కడ కనిపించవు. సెట్టింగ్స్‌లో దీన్ని మళ్లీ ఆన్ చేయవచ్చు.",
+  "settingsKept": "క్లీన్ చేసిన తర్వాత నా ఫోటో ఒకటి చూపించు",
+  "settingsKeptDetail": "గతంలో ఒక సంవత్సరం ఇదే వారంలోనిది, రోజుకు ఒకసారి కంటే ఎక్కువ రాదు."
 }
