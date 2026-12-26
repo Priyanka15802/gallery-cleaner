@@ -16,16 +16,25 @@ import '../words.dart';
 import 'done_screen.dart';
 import 'swipe_screen.dart';
 
-/// One shelf, or the person's videos, in a grid to tick.
+/// One shelf, or the person's videos or screenshots, in a grid to tick.
 class ReviewScreen extends StatefulWidget {
-  const ReviewScreen({required Shelf this.shelf, super.key});
+  const ReviewScreen({required Shelf this.shelf, super.key})
+    : screenshots = false;
 
   /// The person's videos, largest first. Only for an engine that is also a
   /// [VideoApi], once the person has let the app see them.
-  const ReviewScreen.videos({super.key}) : shelf = null;
+  const ReviewScreen.videos({super.key}) : shelf = null, screenshots = false;
 
-  /// Null for videos.
+  /// The screenshots that are on no shelf, by year. Only for an engine that is
+  /// also a [ScreenshotApi].
+  const ReviewScreen.screenshots({super.key})
+    : shelf = null,
+      screenshots = true;
+
+  /// Null for videos and screenshots.
   final Shelf? shelf;
+
+  final bool screenshots;
 
   @override
   State<ReviewScreen> createState() => _ReviewScreenState();
@@ -38,6 +47,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
       shelf,
       binLog: AppScope.of(context).binLog,
     ),
+    null when widget.screenshots => ReviewController.screenshots(
+      AppScope.of(context).engine,
+      AppScope.of(context).engine as ScreenshotApi,
+      binLog: AppScope.of(context).binLog,
+    ),
     null => ReviewController.videos(
       AppScope.of(context).engine,
       AppScope.of(context).engine as VideoApi,
@@ -45,8 +59,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     ),
   };
 
-  /// Videos are a part of Pro, like the Pro shelves.
-  bool get _needsPro => _review.isVideos || proShelves.contains(widget.shelf);
+  bool get _needsPro => _review.needsPro;
 
   /// From the first press until everything is decided.
   bool _asking = false;
@@ -145,7 +158,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       return;
     }
     KitTouch.done();
-    if (!videos) unawaited(scope.scan.firstCleanDone());
+    // The first clean is one of forwards.
+    if (_review.shelf != null) unawaited(scope.scan.firstCleanDone());
     unawaited(
       navigator.pushReplacementNamed(
         Routes.done,
@@ -262,8 +276,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
 }
 
 extension on ReviewController {
+  /// Clearing videos and screenshots is a part of Pro, like the Pro shelves.
+  bool get needsPro => shelf == null || proShelves.contains(shelf);
+
   String title(AppText text) => switch (shelf) {
     final Shelf shelf => text.shelf(shelf),
+    null when isScreenshots => text.screenshotsTitle,
     null => text.videosTitle,
   };
 }
@@ -279,7 +297,11 @@ class _Top extends StatelessWidget {
     final text = AppText.of(context);
     final shelf = review.shelf;
     final videos = review.isVideos;
-    final note = shelf == null ? text.videosNote : text.shelfNote(shelf);
+    final note = shelf != null
+        ? text.shelfNote(shelf)
+        : videos
+        ? text.videosNote
+        : text.screenshotsNote;
     final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -297,10 +319,9 @@ class _Top extends StatelessWidget {
               ofScreen: true,
               child: Text(review.title(text), style: KitType.heading),
             ),
-          if (note != null && !(videos && review.isEmpty))
+          if (note != null && !(shelf == null && review.isEmpty))
             Text(note, style: KitType.label),
-          if ((videos || proShelves.contains(shelf)) && !review.isEmpty)
-            const _ProNote(),
+          if (review.needsPro && !review.isEmpty) const _ProNote(),
           if (review.hasFailed && review.isEmpty)
             CalmNote(
               icon: Icons.refresh_rounded,
@@ -408,7 +429,8 @@ class _OneByOne extends StatelessWidget {
   }
 }
 
-/// The festival's name, where there is one, and one button for all its ticks.
+/// The festival's name or the year, where there is one, and one button for all
+/// its ticks.
 ///
 /// Its height is the same whatever is ticked. Otherwise the images below would
 /// move under the finger, and a quick second tap would tick the wrong one.
@@ -418,7 +440,12 @@ class _GroupHead extends StatelessWidget {
   final ReviewGroup group;
   final ReviewController review;
 
-  bool get _named => review.shelf == Shelf.festivals;
+  bool get _named => review.shelf == Shelf.festivals || group.year != null;
+
+  String _title(AppText text) => switch (group.year) {
+    final int year => '$year',
+    null => text.festival(group.festivalKey),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -485,16 +512,17 @@ class _GroupHead extends StatelessWidget {
           Semantics(
             sortKey: const OrdinalSortKey(0),
             child: KitHeading(
-              child: Text(
-                text.festival(group.festivalKey),
-                style: KitType.heading,
-              ),
+              child: Text(_title(text), style: KitType.heading),
             ),
           ),
           Semantics(
             sortKey: const OrdinalSortKey(1),
             child: Text(
-              text.scanFound(count, text.number(count), text.size(bytes)),
+              (group.year == null ? text.scanFound : text.screenshotsFound)(
+                count,
+                text.number(count),
+                text.size(bytes),
+              ),
               style: KitType.small.copyWith(
                 color: KitColors.of(context).textMuted,
               ),
@@ -505,14 +533,20 @@ class _GroupHead extends StatelessWidget {
     );
   }
 
-  /// With the festival's name, because there is one button for each of them.
+  /// With the festival's name or the year, because each has a button.
   String? _spoken(AppText text, String label) =>
-      _named ? '$label. ${text.festival(group.festivalKey)}' : null;
+      _named ? '$label. ${_title(text)}' : null;
+
+  String _tickAll(AppText text) =>
+      group.year == null ? text.reviewTickPicks : text.screenshotsTickYear;
 
   /// Always as large as the larger of its two buttons, also when neither has
   /// anything to do and none is shown.
   Widget _allTicks(AppText text, {required bool large}) => IndexedStack(
-    index: review.hasTicks(group)
+    // A year with some ticks can still be ticked as a whole.
+    index: review.canTickYear(group)
+        ? 1
+        : review.hasTicks(group)
         ? 0
         : review.hasPicks(group)
         ? 1
@@ -529,11 +563,13 @@ class _GroupHead extends StatelessWidget {
         onPressed: () => review.untickAll(group),
       ),
       KitButton(
-        label: text.reviewTickPicks,
-        spoken: _spoken(text, text.reviewTickPicks),
+        label: _tickAll(text),
+        spoken: _spoken(text, _tickAll(text)),
         kind: KitButtonKind.quiet,
         wide: false,
-        onPressed: () => review.tickPicks(group),
+        onPressed: () => group.year == null
+            ? review.tickPicks(group)
+            : review.tickYear(group),
       ),
     ],
   );

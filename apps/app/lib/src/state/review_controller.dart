@@ -5,21 +5,26 @@ import 'bin_log.dart';
 
 /// Images shown together under one heading, or a whole shelf.
 class ReviewGroup {
-  ReviewGroup(this.festivalKey);
+  ReviewGroup(this.festivalKey) : year = null;
+  ReviewGroup.ofYear(int this.year) : festivalKey = null;
 
   /// Null on every shelf but festivals.
   final String? festivalKey;
+
+  /// Null everywhere but among screenshots.
+  final int? year;
   final List<Finding> items = <Finding>[];
 }
 
-/// The items of one shelf, or the person's videos, and which of them are
-/// ticked.
+/// The items of one shelf, or the person's videos or screenshots, and which
+/// of them are ticked.
 ///
 /// Listeners hear when the items change. [ticks] tells only about ticks, so
 /// that a tap does not rebuild a grid of 10,000 images.
 class ReviewController extends ChangeNotifier {
   ReviewController(EngineApi engine, Shelf this.shelf, {this.binLog})
     : _engine = engine,
+      isVideos = false,
       _fetch = ((offset, limit) =>
           engine.findings(shelf, offset: offset, limit: limit));
 
@@ -27,17 +32,31 @@ class ReviewController extends ChangeNotifier {
   /// may be ticked in advance is ticked; the rest wait for the person.
   ReviewController.videos(this._engine, VideoApi videos, {this.binLog})
     : shelf = null,
+      isVideos = true,
       _fetch = ((offset, limit) => videos.videos(offset: offset, limit: limit));
+
+  /// The screenshots that are on no shelf, by year and the oldest first. None
+  /// is ever ticked without a tap, whatever the engine says.
+  ReviewController.screenshots(
+    this._engine,
+    ScreenshotApi screenshots, {
+    this.binLog,
+  }) : shelf = null,
+       isVideos = false,
+       _fetch = ((offset, limit) =>
+           screenshots.screenshots(offset: offset, limit: limit));
 
   static const int _page = 500;
 
   final EngineApi _engine;
   final Future<List<Finding>> Function(int offset, int limit) _fetch;
 
-  /// Null for videos, which are on no shelf of their own.
+  /// Null for videos and screenshots, which are on no shelf of their own.
   final Shelf? shelf;
 
-  bool get isVideos => shelf == null;
+  final bool isVideos;
+
+  bool get isScreenshots => shelf == null && !isVideos;
 
   /// Knows which images the person brought back from the bin.
   final BinLog? binLog;
@@ -75,8 +94,9 @@ class ReviewController extends ChangeNotifier {
   bool get canPick => shelf != Shelf.protected;
 
   /// Videos that are kept safe stand among the others, but cannot be ticked.
+  /// The same holds for a screenshot, should one ever be among them.
   bool canTick(Finding finding) =>
-      canPick && !(isVideos && finding.shelf == Shelf.protected);
+      canPick && !(shelf == null && finding.shelf == Shelf.protected);
 
   bool isTicked(String id) => _ticked.contains(id);
   int get tickedCount => _ticked.length;
@@ -195,10 +215,28 @@ class ReviewController extends ChangeNotifier {
     _ticks.value++;
   }
 
+  /// What one tap on a year ticks: all but the ones that are kept safe.
+  Iterable<Finding> _ofYear(ReviewGroup group) =>
+      group.items.where((f) => canTick(f) && f.guards.isEmpty);
+
+  bool canTickYear(ReviewGroup group) =>
+      group.year != null &&
+      _ofYear(group).any((f) => !_ticked.contains(f.item.id));
+
+  void tickYear(ReviewGroup group) {
+    if (group.year == null) return;
+    for (final finding in _ofYear(group)) {
+      _set(finding.item.id, true);
+    }
+    _ticks.value++;
+  }
+
   /// The contract holds the rule for ticking in advance. An image that the
   /// person once brought back needs their own tap.
   bool _isPick(Finding finding) =>
-      finding.tickedInAdvance && !_broughtBack.contains(finding.item.id);
+      !isScreenshots &&
+      finding.tickedInAdvance &&
+      !_broughtBack.contains(finding.item.id);
 
   void _set(String id, bool ticked) {
     if (!(ticked ? _ticked.add(id) : _ticked.remove(id))) return;
@@ -217,6 +255,19 @@ class ReviewController extends ChangeNotifier {
       // Images without a known festival come last.
       final other = groups.remove(null);
       return <ReviewGroup>[...groups.values, ?other];
+    }
+    if (isScreenshots) {
+      final years = <int, ReviewGroup>{};
+      for (final finding in _items.values) {
+        final year = finding.item.addedAt.year;
+        years
+            .putIfAbsent(year, () => ReviewGroup.ofYear(year))
+            .items
+            .add(finding);
+      }
+      return <ReviewGroup>[
+        for (final year in years.keys.toList()..sort()) years[year]!,
+      ];
     }
     final all = ReviewGroup(null);
     // Videos stay largest first, as the engine sends them.

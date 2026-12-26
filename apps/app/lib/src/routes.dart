@@ -34,6 +34,9 @@ abstract final class Routes {
   /// The person's videos, a part of Pro.
   static const String videos = '/videos';
 
+  /// The screenshots that are on no shelf. Clearing them is a part of Pro.
+  static const String screenshots = '/screenshots';
+
   /// Takes the [BinResult] of the move, or [MovedVideos].
   static const String done = '/done';
   static const String bin = '/bin';
@@ -59,6 +62,7 @@ abstract final class Routes {
         _ => DoneScreen(result: to.arguments! as BinResult),
       },
       videos => const VideosScreen(),
+      screenshots => const ReviewScreen.screenshots(),
       bin => const BinScreen(),
       pro => const ProScreen(),
       settings => const SettingsScreen(),
