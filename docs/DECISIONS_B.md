@@ -184,3 +184,6 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B44: after a way out the card keeps its size and says in one line what happened, so nothing moves under the finger. Undo: `gone` in `kept_photo_card.dart`.
 - 27 Dec, B44: "Erase this app's data" also forgets that the photo was switched off and which ones were not wanted, like every other setting. Undo: `forget` in `kept_photo.dart`.
 - 27 Dec, B44: after bringing back images the button in the bin rests for 420 ms. With a phone that answers at once, a quick second tap on "Bring back 1 image" fell on "Bring all back", which takes its place (found by the random test). Undo: `_restore` in `bin_panel.dart`.
+- 27 Dec, B48: on the iPhone the Marathi texts say "Good Morning" where Google's say "शुभ सकाळ", as the Hindi ones do, because cards with only Devanagari may be missed there. Undo: `store/words/mr/apple`.
+- 27 Dec, B48: the pretend cards in the Marathi pictures have Marathi words, for example "शुभ सकाळ" for one "सुप्रभात", as a Marathi family would get them. English and Hindi pictures are unchanged. Undo: `_marathi` in `apps/app/tool/store_cards.dart`.
+- 27 Dec, B48: a `READ_FIRST.txt` lies in the folders people upload from, because the warning in `store/README.md` is easy to miss there. Undo: delete it from `store/words/mr`, and from `store/ready`.

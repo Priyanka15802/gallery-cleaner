@@ -42,9 +42,12 @@ class StoreCards {
 
   static const double _width = 540;
 
-  static Future<StoreCards> draw() async {
+  /// The cards for the pictures in [language].
+  static Future<StoreCards> draw(String language) async {
     final pictures = <(Shelf, int, int), Uint8List>{};
-    for (final MapEntry(key: shelf, value: kinds) in _kinds.entries) {
+    for (final MapEntry(key: shelf, value: kinds) in _kindsIn(
+      language,
+    ).entries) {
       for (final (i, kind) in kinds.indexed) {
         // The heights that the pretend engine gives its images.
         for (var height = 1080; height <= 1920; height += 210) {
@@ -64,7 +67,7 @@ class StoreCards {
   }
 
   static int _pick(Shelf shelf, int number) {
-    final kinds = _kinds[shelf]!.length;
+    final kinds = _numberOfKinds[shelf]!;
     // Mixed, or the few images on this shelf would mostly be the same two.
     return shelf == Shelf.protected
         ? Random(number).nextInt(kinds)
@@ -82,71 +85,111 @@ class StoreCards {
   }
 
   /// The cards on the feature graphic.
-  static final List<CardDrawing> forFeature = <CardDrawing>[
-    _card('शुभ\nरात्रि', 0xFF16324F, 0xFF3E5C76, _moon, light: true),
+  static List<CardDrawing> forFeature(String language) => <CardDrawing>[
+    _card(
+      _in(language, 'शुभ\nरात्रि'),
+      0xFF16324F,
+      0xFF3E5C76,
+      _moon,
+      light: true,
+    ),
     _card('Happy\nBirthday', 0xFFF9D5E5, 0xFFF4A9C4, _balloons),
     _card('सुप्रभात', 0xFFFFE8A3, 0xFFF6B26B, _sun),
   ];
   static const CardDrawing photo = _hills;
 
-  static final Map<Shelf, List<CardDrawing>> _kinds =
-      <Shelf, List<CardDrawing>>{
-        Shelf.goodMorning: <CardDrawing>[
-          _card('Good\nMorning', 0xFFFFE8A3, 0xFFF6B26B, _sun),
-          _card('सुप्रभात', 0xFFD7F0F7, 0xFF8ECAE6, _flowers),
-          _card('शुभ\nरात्रि', 0xFF16324F, 0xFF3E5C76, _moon, light: true),
-          _card('Good\nMorning', 0xFFE4F2D5, 0xFFA9CF8E, _cup),
-          _card('सुप्रभात', 0xFFFFD9C7, 0xFFF08A5D, _sun),
-          _card('Good\nNight', 0xFF2B2D5B, 0xFF5B6C9E, _moon, light: true),
-          _card('Have a\nnice day', 0xFFFDE2EC, 0xFFF3A6C0, _flowers),
-        ],
-        Shelf.copies: <CardDrawing>[
-          _card('Good\nMorning', 0xFFD7F0F7, 0xFF8ECAE6, _cup),
-          _card('शुभ\nदिन', 0xFFFFE8A3, 0xFFF3C35B, _flowers),
-        ],
-        Shelf.festivals: <CardDrawing>[
-          _card(
-            'Happy\nNew Year',
-            0xFF16324F,
-            0xFF0B5570,
-            _confetti,
-            light: true,
-          ),
-          _card('नया साल\nमुबारक', 0xFFFFD9C7, 0xFFF08A5D, _confetti),
-          _card('Happy\nHoli', 0xFFFDE2EC, 0xFFC7E9F1, _confetti),
-          _card('शुभ\nदीपावली', 0xFF5A1E3A, 0xFF9C3B52, _confetti, light: true),
-          _card('Eid\nMubarak', 0xFFD9F0E3, 0xFF7DBF9E, _confetti),
-        ],
-        Shelf.birthdays: <CardDrawing>[
-          _card('Happy\nBirthday', 0xFFF9D5E5, 0xFFF4A9C4, _balloons),
-          _card('जन्मदिन\nमुबारक', 0xFFFFE8A3, 0xFFF6C177, _balloons),
-          _card('Happy\nAnniversary', 0xFFD7F0F7, 0xFFA5D3E5, _balloons),
-        ],
-        Shelf.quotes: <CardDrawing>[
-          _card('आज का\nसुविचार', 0xFFF1E9DC, 0xFFDCC7A8, _lines),
-          _card('Thought\nof the day', 0xFFE4ECEF, 0xFFB4C7CF, _lines),
-          _card('दो पल\nकी शायरी', 0xFF3A2E4F, 0xFF6B4B66, _lines, light: true),
-        ],
-        Shelf.devotional: <CardDrawing>[
-          _card('शुभ\nआशीर्वाद', 0xFFFFF0D6, 0xFFF3C98B, _flowers),
-          _card('Blessings', 0xFFE6F3EA, 0xFFA8D0B5, _flowers),
-          _card('आशीर्वाद', 0xFFFDE2EC, 0xFFEBB3C4, _flowers),
-        ],
-        Shelf.notSure: <CardDrawing>[
-          _card('Family\nlunch\nSunday', 0xFFE6EEF1, 0xFFA9C4CE, _balloons),
-          _card('Thank\nyou', 0xFFFFF0D6, 0xFFEBC27F, _flowers),
-          _card('बधाई\nहो', 0xFFE4F2D5, 0xFFA9CF8E, _confetti),
-        ],
-        Shelf.protected: <CardDrawing>[
-          _hills,
-          _paper,
-          _sea,
-          _ticket,
-          _bill,
-          _garden,
-        ],
-      };
+  static final Map<Shelf, int> _numberOfKinds = _kindsIn('en')
+      .map((shelf, kinds) => MapEntry(shelf, kinds.length));
+
+  static Map<Shelf, List<CardDrawing>> _kindsIn(
+    String language,
+  ) => <Shelf, List<CardDrawing>>{
+    Shelf.goodMorning: <CardDrawing>[
+      _card('Good\nMorning', 0xFFFFE8A3, 0xFFF6B26B, _sun),
+      _card(_in(language, 'सुप्रभात'), 0xFFD7F0F7, 0xFF8ECAE6, _flowers),
+      _card(
+        _in(language, 'शुभ\nरात्रि'),
+        0xFF16324F,
+        0xFF3E5C76,
+        _moon,
+        light: true,
+      ),
+      _card('Good\nMorning', 0xFFE4F2D5, 0xFFA9CF8E, _cup),
+      _card('सुप्रभात', 0xFFFFD9C7, 0xFFF08A5D, _sun),
+      _card('Good\nNight', 0xFF2B2D5B, 0xFF5B6C9E, _moon, light: true),
+      _card('Have a\nnice day', 0xFFFDE2EC, 0xFFF3A6C0, _flowers),
+    ],
+    Shelf.copies: <CardDrawing>[
+      _card('Good\nMorning', 0xFFD7F0F7, 0xFF8ECAE6, _cup),
+      _card('शुभ\nदिन', 0xFFFFE8A3, 0xFFF3C35B, _flowers),
+    ],
+    Shelf.festivals: <CardDrawing>[
+      _card('Happy\nNew Year', 0xFF16324F, 0xFF0B5570, _confetti, light: true),
+      _card(
+        _in(language, 'नया साल\nमुबारक'),
+        0xFFFFD9C7,
+        0xFFF08A5D,
+        _confetti,
+      ),
+      _card('Happy\nHoli', 0xFFFDE2EC, 0xFFC7E9F1, _confetti),
+      _card('शुभ\nदीपावली', 0xFF5A1E3A, 0xFF9C3B52, _confetti, light: true),
+      _card('Eid\nMubarak', 0xFFD9F0E3, 0xFF7DBF9E, _confetti),
+    ],
+    Shelf.birthdays: <CardDrawing>[
+      _card('Happy\nBirthday', 0xFFF9D5E5, 0xFFF4A9C4, _balloons),
+      _card(
+        _in(language, 'जन्मदिन\nमुबारक'),
+        0xFFFFE8A3,
+        0xFFF6C177,
+        _balloons,
+      ),
+      _card('Happy\nAnniversary', 0xFFD7F0F7, 0xFFA5D3E5, _balloons),
+    ],
+    Shelf.quotes: <CardDrawing>[
+      _card(_in(language, 'आज का\nसुविचार'), 0xFFF1E9DC, 0xFFDCC7A8, _lines),
+      _card('Thought\nof the day', 0xFFE4ECEF, 0xFFB4C7CF, _lines),
+      _card(
+        _in(language, 'दो पल\nकी शायरी'),
+        0xFF3A2E4F,
+        0xFF6B4B66,
+        _lines,
+        light: true,
+      ),
+    ],
+    Shelf.devotional: <CardDrawing>[
+      _card('शुभ\nआशीर्वाद', 0xFFFFF0D6, 0xFFF3C98B, _flowers),
+      _card('Blessings', 0xFFE6F3EA, 0xFFA8D0B5, _flowers),
+      _card('आशीर्वाद', 0xFFFDE2EC, 0xFFEBB3C4, _flowers),
+    ],
+    Shelf.notSure: <CardDrawing>[
+      _card('Family\nlunch\nSunday', 0xFFE6EEF1, 0xFFA9C4CE, _balloons),
+      _card('Thank\nyou', 0xFFFFF0D6, 0xFFEBC27F, _flowers),
+      _card(_in(language, 'बधाई\nहो'), 0xFFE4F2D5, 0xFFA9CF8E, _confetti),
+    ],
+    Shelf.protected: <CardDrawing>[
+      _hills,
+      _paper,
+      _sea,
+      _ticket,
+      _bill,
+      _garden,
+    ],
+  };
 }
+
+/// What Marathi cards say instead. The other words are the same in both.
+const Map<String, String> _marathi = <String, String>{
+  'शुभ\nरात्रि': 'शुभ\nरात्री',
+  'नया साल\nमुबारक': 'नवीन वर्षाच्या\nशुभेच्छा',
+  'जन्मदिन\nमुबारक': 'वाढदिवसाच्या\nशुभेच्छा',
+  'आज का\nसुविचार': 'आजचा\nसुविचार',
+  'दो पल\nकी शायरी': 'मराठी\nशायरी',
+  'बधाई\nहो': 'मनःपूर्वक\nअभिनंदन',
+  'सुप्रभात': 'शुभ\nसकाळ',
+};
+
+String _in(String language, String words) =>
+    language == 'mr' ? _marathi[words]! : words;
 
 const Color _ink = Color(0xFF10262E);
 

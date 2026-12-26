@@ -8,22 +8,22 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 
 | Field | Answer |
 | --- | --- |
-| Name, subtitle | `name.txt` and `subtitle.txt` in `app_store/english` and `app_store/hindi` |
-| Main language | English (U.K.). Apple has no English (India). Then add Hindi. |
+| Name, subtitle | `name.txt` and `subtitle.txt` in `app_store/english`, `app_store/hindi` and `app_store/marathi` |
+| Main language | English (U.K.). Apple has no English (India). Then add Hindi. Marathi (mr-IN) comes last, and only after a native speaker has read every line of it. Apple takes Marathi since 31 March 2026. |
 | Bundle id | `app.tidymento.gallery`. It can never change after the first upload. |
 | SKU | `gallery-cleaner-1`. Only you see it. |
 | Category | Utilities. Second: Photo & Video |
 | Content rights | No, the app contains no content from others. It shows only what is on the person's phone. |
 | Licence agreement | Apple's standard one |
-| Privacy policy | https://tidymento.app/privacy.html, and https://tidymento.app/hi/privacy.html for Hindi. The same text is in the app, under Settings > Privacy policy. |
+| Privacy policy | https://tidymento.app/privacy.html, and https://tidymento.app/hi/privacy.html for Hindi. The website has no Marathi yet, so use the English address there. The same text is in the app, under Settings > Privacy policy. |
 
 ## Version page
 
 | Field | Answer |
 | --- | --- |
-| Promotional text, description, keywords | The text files in the same two folders |
-| If Apple says the Hindi keywords are too long | Remove words from the end, up to a comma, until it takes them. The most searched words come first. Apple's help pages disagree on whether the limit is 100 characters or 100 bytes. |
-| Support address | https://tidymento.app/support.html, and https://tidymento.app/hi/support.html for Hindi. Both show support@tidymento.app. |
+| Promotional text, description, keywords | The text files in the same folders |
+| If Apple says the Hindi or Marathi keywords are too long | Remove words from the end, up to a comma, until it takes them. The most searched words come first. Apple's help pages disagree on whether the limit is 100 characters or 100 bytes. |
+| Support address | https://tidymento.app/support.html, and https://tidymento.app/hi/support.html for Hindi. For Marathi, use the English one. Both show support@tidymento.app. |
 | Website | https://tidymento.app/ |
 | Screenshots | `iphone_medium` for the 6.3 inch group, which Apple asks for, and `iphone_large` for the 6.9 inch group. Upload them in the order of their numbers. |
 | Copyright | 2027 and the owner's name |
@@ -48,6 +48,8 @@ iPhone shows this sentence when the app asks. It is in the app as `NSPhotoLibrar
 > To find forwards, this app has to see your photos. Nothing leaves your phone.
 
 > फ़ॉरवर्ड ढूँढने के लिए इस ऐप को आपकी फ़ोटो देखनी होंगी। कुछ भी आपके फ़ोन से बाहर नहीं जाता।
+
+> फॉरवर्ड शोधण्यासाठी या ॲपला तुमचे फोटो पाहावे लागतात. काहीही तुमच्या फोनबाहेर जात नाही.
 
 On iPhone the same permission covers videos, so they need no sentence of their own. When the person opens Videos, the app says why first; the iPhone asks only if it has not asked before.
 
@@ -80,7 +82,7 @@ The app sends nothing and brings no encryption of its own. Answer that it uses n
 | Type | Non-consumable |
 | Reference name | Pro |
 | Product id | `pro_lifetime`. It can never be changed or used again. |
-| Name and description | `pro_name.txt` and `pro_description.txt`, in both languages |
+| Name and description | `pro_name.txt` and `pro_description.txt`, in every language you added above |
 | Price in India | ₹199 at launch, ₹299 later. Apple may only offer prices close to these. |
 | Family Sharing | Off. It can be turned on later, but never off again. |
 | Picture for the reviewers | A screenshot of the Pro page from a real iPhone |

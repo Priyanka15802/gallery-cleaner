@@ -11,6 +11,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | App name | `google_play/english/title.txt` |
 | Default language | English (India), en-IN |
 | Second language | Hindi, hi-IN |
+| Third language | Marathi, mr-IN, only after a native speaker has read every line of it. Google does not translate into it, so add the texts by hand. |
 | App or game | App |
 | Free or paid | Free. Pro is sold inside the app. A free app can never be made a paid one. |
 | App id | `app.tidymento.gallery`. It can never change after the first upload. |
@@ -19,9 +20,9 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 
 | Field | Answer |
 | --- | --- |
-| Texts | `google_play/english` and `google_play/hindi` |
+| Texts | `google_play/english`, `google_play/hindi` and `google_play/marathi` |
 | App icon | `google_play/icon_512.png` |
-| Feature graphic, screenshots | The PNG files in the same two folders. Upload them in the order of their numbers. |
+| Feature graphic, screenshots | The PNG files in the same folders. Upload them in the order of their numbers. |
 | Descriptions of the pictures | `picture_descriptions.txt` in the same folders |
 | Category | Tools |
 | Website | https://tidymento.app/ |
@@ -94,7 +95,7 @@ Monetise > Products > One-time products.
 | Field | Answer |
 | --- | --- |
 | Product id | `pro_lifetime`. It can never be changed or used again. |
-| Name and description | `pro_title.txt` and `pro_description.txt`, in both languages |
+| Name and description | `pro_title.txt` and `pro_description.txt`, in every language you added above |
 | Price in India | ₹199 at launch, ₹299 later |
 | Type | Bought once and kept. Not a subscription. |
 
