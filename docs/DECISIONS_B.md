@@ -173,3 +173,10 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B42: with only some photos shared there is no line, because the numbers would say nothing about the year. A busiest day or a top festival with fewer than 3 images is left out. Undo: `onlySome` at `YearLine` in `shelves_screen.dart`, `namedFrom` in `year_back.dart`.
 - 27 Dec, B42: the numbers of each month are not shown. The page is quick to read without them, and after a move to a new phone they can be incomplete (A36). Undo: `byMonth` is in the contract.
 - 27 Dec, B42: the picture has a glass of tea and a sun without rays or hills. No people, no religious sign, and a sun with rays between hills is a party's sign in India. Undo: `_Morning` in `year_cards.dart`.
+- 27 Dec, B44: the photo stands below "95 images are in the bin", not above "Done" as the drawn photos do. So the news of the screen stays first, and photo, words and both ways out are in sight on 360 by 740. Undo: `gift` in `bin_panel.dart`.
+- 27 Dec, B44: the photo is fetched while the person confirms the move. One that is not ready when Done opens is not shown that time, because it would push away what is about to be tapped. Undo: `prepare` and `take` in `kept_photo.dart`.
+- 27 Dec, B44: never beside the card about Pro, so that it does not look like an advert (`docs/PRODUCT.md` says "after later cleans"). Undo: `_fill` in `done_screen.dart`.
+- 27 Dec, B44: a photo that was shown does not come again for 30 days, or the same one would come every day of its week. Undo: `_rememberDays`.
+- 27 Dec, B44: after a way out the card keeps its size and says in one line what happened, so nothing moves under the finger. Undo: `gone` in `kept_photo_card.dart`.
+- 27 Dec, B44: "Erase this app's data" also forgets that the photo was switched off and which ones were not wanted, like every other setting. Undo: `forget` in `kept_photo.dart`.
+- 27 Dec, B44: after bringing back images the button in the bin rests for 420 ms. With a phone that answers at once, a quick second tap on "Bring back 1 image" fell on "Bring all back", which takes its place (found by the random test). Undo: `_restore` in `bin_panel.dart`.

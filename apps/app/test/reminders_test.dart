@@ -105,8 +105,11 @@ Future<void> tap(WidgetTester tester, String words) async {
   await tester.pumpAndSettle();
 }
 
+Finder get remindersSwitch =>
+    find.widgetWithText(SwitchListTile, text.remindersTitle);
+
 bool isOn(WidgetTester tester) =>
-    tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
+    tester.widget<SwitchListTile>(remindersSwitch).value;
 
 void main() {
   testWidgets('are turned on and off, and remembered', (tester) async {
@@ -134,7 +137,7 @@ void main() {
     testWidgets('lead to Pro without it: ${pro.name}', (tester) async {
       final reminders = ToldReminders();
       await open(tester, reminders: reminders, pro: pro);
-      expect(find.byType(SwitchListTile), findsNothing);
+      expect(remindersSwitch, findsNothing);
       expect(find.textContaining(text.remindersPro), findsOneWidget);
       await tap(tester, text.remindersTitle);
       expect(find.text(text.proReminders), findsOneWidget);
@@ -158,7 +161,7 @@ void main() {
     store.say(ProStatus.free);
     await tester.pumpAndSettle();
     expect(reminders.state, ReminderStatus.off);
-    expect(find.byType(SwitchListTile), findsNothing);
+    expect(remindersSwitch, findsNothing);
   });
 
   testWidgets('say when the phone blocks them, and notice when it no longer '
