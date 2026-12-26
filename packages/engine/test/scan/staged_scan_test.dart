@@ -230,6 +230,89 @@ void main() {
     });
   });
 
+  group('space by source', () {
+    Future<Map<MediaSource, (int, int)>> space(RealEngine engine) async => {
+      for (final MapEntry(:key, :value)
+          in (await engine.spaceBySource()).entries)
+        key: (value.count, value.bytes),
+    };
+
+    test('is complete once the list is, and stays so', () async {
+      final phone = phoneWith({
+        1: FakeImage(words: morning, bytes: 1000),
+        2: FakeImage(bytes: 200),
+        3: FakeImage(folder: 'Telegram/', bytes: 30),
+        4: FakeImage(folder: 'DCIM/Camera/', bytes: 5000000000),
+        5: FakeImage(isVideo: true, bytes: 7),
+      });
+      final engine = phone.engine();
+      expect(await space(engine), isEmpty);
+      const all = {
+        MediaSource.whatsapp: (2, 1200),
+        MediaSource.telegram: (1, 30),
+        MediaSource.camera: (1, 5000000000),
+      };
+      final seen = <ScanStage>{};
+      await for (final now in engine.scan()) {
+        if (now.stage == ScanStage.listing) continue;
+        seen.add(now.stage);
+        expect(await space(engine), all, reason: now.stage.name);
+      }
+      expect(seen, {ScanStage.copies, ScanStage.reading, ScanStage.done});
+      // It answers from what is saved, also after the app was closed.
+      phone.images[6] = FakeImage();
+      expect(await space(phone.engine()), all);
+    });
+
+    test('is right after a clean, bringing back and emptying', () async {
+      final phone = phoneWith({
+        1: FakeImage(words: morning, bytes: 1000),
+        2: FakeImage(words: morning, bytes: 200),
+        3: FakeImage(folder: 'Telegram/', bytes: 30),
+      });
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      await engine.moveToBin(['1', '3']);
+      expect(await space(engine), {MediaSource.whatsapp: (1, 200)});
+      await engine.restoreFromBin(['1']);
+      expect(await space(engine), {MediaSource.whatsapp: (2, 1200)});
+      await engine.emptyBin();
+      await engine.scan().drain<void>();
+      expect(await space(engine), {MediaSource.whatsapp: (2, 1200)});
+    });
+
+    test('never reads past the words of the images', () async {
+      final phone = greetings(3);
+      await phone.engine().scan().drain<void>();
+      final db = await databaseFactoryFfiNoIsolate.openDatabase(
+        '${phone.folder.path}/scan.db',
+      );
+      addTearDown(db.close);
+      final plan = await db.rawQuery('''
+        EXPLAIN QUERY PLAN SELECT source, count(*), sum(bytes), sum(bytes = 0)
+        FROM images WHERE id NOT IN (SELECT id FROM bin WHERE moved = 1)
+        GROUP BY source''');
+      expect(
+        plan.map((row) => row['detail']),
+        contains(contains('COVERING INDEX by_place')),
+      );
+    });
+
+    test('videos from chats, only when all videos may be seen', () async {
+      final phone = phoneWith({
+        1: FakeImage(isVideo: true, bytes: 7000),
+        2: FakeImage(isVideo: true, bytes: 500, folder: 'Telegram/'),
+        3: FakeImage(isVideo: true, bytes: 90, folder: 'DCIM/Camera/'),
+        4: FakeImage(bytes: 1),
+      });
+      final engine = phone.engine();
+      final videos = (await engine.chatVideos())!;
+      expect((videos.count, videos.bytes), (2, 7500));
+      phone.videos.granted = false;
+      expect(await engine.chatVideos(), isNull);
+    });
+  });
+
   test('closing the app halfway loses at most one batch', () async {
     final phone = greetings(100);
     // The app dies after 40 images: those that are open never answer.

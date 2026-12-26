@@ -65,6 +65,27 @@ void main() {
     expect(text, endsWith('\nWhy images were not ticked:'));
   });
 
+  test('where the space is, with videos only when they may be seen', () {
+    expect('${report(whatsapp: 10)}', isNot(contains('Where the space is')));
+    final some = report(whatsapp: 10)
+      ..spaceTook = const Duration(milliseconds: 12)
+      ..space = const {
+        MediaSource.camera: PlaceSummary(count: 3, bytes: 0),
+        MediaSource.whatsapp: PlaceSummary(count: 40, bytes: 5200000),
+      };
+    expect(
+      '$some',
+      contains(
+        'Where the space is, known 12.0 ms after the list:\n'
+        '  whatsapp: 40, 5.2 MB\n'
+        '  camera: 3, size not known\n'
+        '  videos from chats: not allowed to look\n',
+      ),
+    );
+    some.chatVideos = const PlaceSummary(count: 2, bytes: 9000000);
+    expect('$some', contains('  videos from chats: 2, 9.0 MB\n'));
+  });
+
   test('images from Telegram are read among those from WhatsApp', () {
     final text =
         '${report(whatsapp: 600)..counts = {MediaSource.whatsapp: 600, MediaSource.telegram: 400, MediaSource.camera: 1000}}';

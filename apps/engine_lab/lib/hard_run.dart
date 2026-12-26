@@ -4,6 +4,8 @@ import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'describe.dart';
+
 /// Scans as soon as the app opens, and once more for each tap on the screen. A
 /// long press stops the scan.
 /// `tool/hard_cases_on_emulator.sh` makes life hard for it meanwhile, and
@@ -64,12 +66,16 @@ class _HardRunPageState extends State<HardRunPage> {
           pace = _engine.pace;
           _say('pace ${pace.name}');
         }
+        if (last?.stage == ScanStage.listing && now.stage == ScanStage.copies) {
+          await _saySpace('while searching');
+        }
         final isNews = now.stage != last?.stage || now.isFinished;
         last = now;
         if (!isNews && sinceSaid.elapsedMilliseconds < 500) continue;
         sinceSaid.reset();
         _say('${now.stage.name} ${now.done} of ${now.total}');
       }
+      await _saySpace('at the end');
       // Whatever happened to the scan, the person can still look and clean.
       final shelves = await _engine.shelves();
       final shown = shelves.fold(0, (sum, shelf) => sum + shelf.count);
@@ -82,6 +88,16 @@ class _HardRunPageState extends State<HardRunPage> {
     } finally {
       _isRunning = false;
     }
+  }
+
+  /// How long a person waits for it with this many images.
+  Future<void> _saySpace(String when) async {
+    final clock = Stopwatch()..start();
+    final places = (await _engine.spaceBySource()).values;
+    final took = describeTime(clock.elapsed);
+    final count = places.fold(0, (sum, place) => sum + place.count);
+    final bytes = places.fold(0, (sum, place) => sum + place.bytes);
+    _say('space $when: $count images, ${describeSize(bytes)}, in $took');
   }
 
   @override

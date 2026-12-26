@@ -37,6 +37,11 @@ String describe(Object? value) => switch (value) {
     for (final source in MediaSource.values)
       if (counts[source] case final n?) '${source.name}: $n',
   ].join('\n'),
+  final Map<MediaSource, PlaceSummary> places => <String>[
+    for (final source in MediaSource.values)
+      if (places[source] case final place?)
+        '${source.name}: ${describePlace(place)}',
+  ].join('\n'),
   final List<Object?> list when list.isEmpty => 'Empty list',
   final List<Object?> list => <String>[
     '${list.length} in the list',
@@ -49,6 +54,11 @@ String describe(Object? value) => switch (value) {
 const int _shown = 10;
 
 String _names(List<Enum> values) => values.map((v) => v.name).join(' ');
+
+/// Zero bytes for images that are there means that nobody knows their size.
+String describePlace(PlaceSummary place) =>
+    '${place.count}, '
+    '${place.count > 0 && place.bytes == 0 ? 'size not known' : describeSize(place.bytes)}';
 
 String describeSize(int bytes) => bytes < 1000000
     ? '${(bytes / 1000).toStringAsFixed(0)} KB'

@@ -35,7 +35,7 @@ import 'videos/video_findings.dart';
 import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
-class RealEngine implements EngineApi, OverviewApi, VideoApi {
+class RealEngine implements EngineApi, OverviewApi, SpaceApi, VideoApi {
   /// [later] arranges that the phone finishes a search without the app. Only
   /// that search itself passes its own.
   RealEngine({
@@ -380,8 +380,43 @@ class RealEngine implements EngineApi, OverviewApi, VideoApi {
       (await _videoFindings()).skip(offset).take(limit).toList();
 
   @override
-  Future<Map<MediaSource, int>> imagesBySource() async =>
-      (await _store()).imagesBySource();
+  Future<Map<MediaSource, int>> imagesBySource() async => <MediaSource, int>{
+    for (final MapEntry(:key, :value) in (await spaceBySource()).entries)
+      key: value.count,
+  };
+
+  /// Before iOS 27 the list of an iPhone has no sizes. A place then has 0 bytes
+  /// until the size of every image in it is known, because a sum of some of
+  /// them would look like the whole.
+  @override
+  Future<Map<MediaSource, PlaceSummary>> spaceBySource() async =>
+      <MediaSource, PlaceSummary>{
+        for (final MapEntry(:key, value: (:space, :unsized))
+            in (await (await _store()).spaceBySource()).entries)
+          key: _isIphone && unsized > 0
+              ? PlaceSummary(count: space.count, bytes: 0)
+              : space,
+      };
+
+  /// How many videos came from chats and how large they are, for the speed run.
+  /// Lists them, and never asks for anything. Null when we may not see every
+  /// video. Not part of the contract.
+  Future<PlaceSummary?> chatVideos() async {
+    if (await videoAccess() != PhotoAccess.full) return null;
+    await for (final now in scanVideos()) {
+      if (now.stage == ScanStage.failed) return null;
+      // Only the list matters here, not which ones are copies.
+      if (now.stage != ScanStage.listing) break;
+    }
+    final sizes = <int>[
+      for (final video in await (await _store()).videos.all())
+        if (ReadingOrder.chats.contains(video.item.source)) video.item.bytes,
+    ];
+    return PlaceSummary(
+      count: sizes.length,
+      bytes: sizes.fold(0, (sum, bytes) => sum + bytes),
+    );
+  }
 
   @override
   Future<List<ShelfSummary>> shelves() async => (await _store()).shelves();
