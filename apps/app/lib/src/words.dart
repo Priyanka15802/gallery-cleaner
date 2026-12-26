@@ -71,10 +71,6 @@ extension Words on AppText {
     localeName,
   )..useNativeDigits = false).format(date);
 
-  /// December 2026, for how old something is.
-  String month(DateTime date) =>
-      (DateFormat('MMMM y', localeName)..useNativeDigits = false).format(date);
-
   /// What a screen reader says about one image or video.
   String spoken(MediaItem item) {
     final day = date(item.addedAt);

@@ -10,6 +10,7 @@ const String _words = '$storeFolder/words';
 const Map<String, String> storeLanguages = <String, String>{
   'en': 'english',
   'hi': 'hindi',
+  'mr': 'marathi',
 };
 
 /// The screenshots, in the order in which a store shows them. The first two say
@@ -43,7 +44,7 @@ const Map<String, int> _longest = <String, int>{
   'apple/pro_description.txt': 45,
 };
 
-/// Apple counts these in bytes, and a Hindi letter has three.
+/// Apple counts these in bytes, and a Hindi or Marathi letter has three.
 const Map<String, int> _mostBytes = <String, int>{
   'forms/notes_for_apple.txt': 4000,
 };
@@ -64,6 +65,7 @@ Map<String, String> _marks() {
     // The same sentence as in the app.
     'photoSentenceEn': _json('lib/l10n/app_en.arb')['permissionWhy'] as String,
     'photoSentenceHi': _json('lib/l10n/app_hi.arb')['permissionWhy'] as String,
+    'photoSentenceMr': _json('lib/l10n/app_mr.arb')['permissionWhy'] as String,
   };
   if (marks['supportEmail']!.isEmpty) {
     marks['supportEmail'] = 'not filled in yet';

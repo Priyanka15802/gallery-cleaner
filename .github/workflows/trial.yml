@@ -1,7 +1,7 @@
 name: trial
 # Builds both apps for a real iPhone and packs them with a small Xcode project that signs
 # them on the owner's Mac, without Flutter: docs/input/launch/iphone_trial.md. nightly.yml
-# puts the zip on the test build page. Here it is tried with both Xcodes the owner may have.
+# puts the zip on the test build page. Here it is tried with the Xcodes the owner may have.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -41,8 +41,11 @@ jobs:
           path: out/iphone-trial.zip
           if-no-files-found: error
 
+  # Not for pull requests: Macs with Xcode 27 are so rarely free that GitHub gives the job
+  # up, and that would hold up the merge. The nightly run tries it.
   xcode-27:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:

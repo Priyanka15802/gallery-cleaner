@@ -57,11 +57,13 @@ const Key _photographed = Key('photographed');
 const KitColors _colors = KitColors.light;
 
 void main() {
-  late final StoreCards cards;
+  final cards = <String, StoreCards>{};
 
   setUpAll(() async {
     await _loadFonts();
-    cards = await StoreCards.draw();
+    for (final code in storeLanguages.keys) {
+      cards[code] = await StoreCards.draw(code);
+    }
   });
 
   for (final code in storeLanguages.keys) {
@@ -69,7 +71,7 @@ void main() {
       testWidgets('${phone.folder} in $code', (tester) async {
         debugDefaultTargetPlatformOverride = phone.platform;
         try {
-          await _screenshots(tester, phone, code, cards);
+          await _screenshots(tester, phone, code, cards[code]!);
         } finally {
           debugDefaultTargetPlatformOverride = null;
         }
@@ -242,7 +244,6 @@ void _frame(Canvas canvas, _Phone phone, ui.Image shot, String caption) {
 /// The name and the tagline, beside greeting cards and one photo.
 Future<void> _featureGraphic(String code) async {
   const size = Size(1024, 500);
-  final hindi = code == 'hi';
   final image = StoreCards.paint(size, (canvas, _) {
     canvas.drawRect(Offset.zero & size, Paint()..color = _colors.primary);
 
@@ -267,7 +268,7 @@ Future<void> _featureGraphic(String code) async {
       canvas.restore();
     }
 
-    final cards = StoreCards.forFeature;
+    final cards = StoreCards.forFeature(code);
     card(cards[0], const Offset(628, 185), -0.2, const Size(150, 180));
     card(cards[1], const Offset(922, 170), 0.1, const Size(150, 180));
     card(cards[2], const Offset(622, 345), 0.08, const Size(150, 150));
@@ -275,7 +276,7 @@ Future<void> _featureGraphic(String code) async {
 
     _write(
       canvas,
-      hindi ? Brand.nameHindi : Brand.name,
+      code == 'en' ? Brand.name : Brand.nameHindi,
       const Rect.fromLTRB(70, 130, 540, 240),
       largest: 84,
       color: _colors.onPrimary,
