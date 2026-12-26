@@ -184,6 +184,21 @@ private object ReminderMessagesPigeonUtils {
 
 }
 
+enum class NoticeKind(val raw: Int) {
+  /** New images after a festival. */
+  FESTIVAL(0),
+  /** A search has finished without the app. */
+  SEARCH(1);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): NoticeKind? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /**
  * A notice for a later day, at a quiet hour that Dart picks. iPhone only.
  *
@@ -248,6 +263,11 @@ private open class ReminderMessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          NoticeKind.ofRaw(it.toInt())
+        }
+      }
+      130.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           PlannedNotice.fromList(it)
         }
@@ -257,8 +277,12 @@ private open class ReminderMessagesPigeonCodec : StandardMessageCodec() {
   }
   override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
     when (value) {
-      is PlannedNotice -> {
+      is NoticeKind -> {
         stream.write(129)
+        writeValue(stream, value.raw.toLong())
+      }
+      is PlannedNotice -> {
+        stream.write(130)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -274,19 +298,27 @@ interface ReminderPhoneApi {
    * closed. True on Android. If not, notices have to be planned ahead.
    */
   fun checksWhileClosed(): Boolean
-  suspend fun noticesAllowed(): Boolean
+  /** Android lets the person switch off each kind on its own. */
+  suspend fun noticesAllowed(kind: NoticeKind): Boolean
   /**
    * Shows the system's question if it still can, then says whether notices
    * are allowed.
    */
-  suspend fun askToAllowNotices(): Boolean
+  suspend fun askToAllowNotices(kind: NoticeKind): Boolean
   /**
    * Starts or stops the daily check. Starting it twice changes nothing.
    * Android only.
    */
   fun checkEveryDay(on: Boolean)
-  /** Shows a notice now, without a sound. Android only. */
-  fun showNotice(channelName: String, title: String, body: String)
+  /**
+   * Shows a notice now, without a sound. It takes the place of the last one of
+   * its kind. Only Android has a use for [channelName].
+   */
+  suspend fun showNotice(kind: NoticeKind, channelName: String, title: String, body: String)
+  /** Takes a notice away that was shown and that the person has not touched. */
+  fun removeNotice(kind: NoticeKind)
+  /** Whether the person can see the app now. */
+  fun isAppOnScreen(): Boolean
   /** Takes the place of every notice that was planned before. iPhone only. */
   suspend fun planNotices(notices: List<PlannedNotice>)
 
@@ -317,10 +349,12 @@ interface ReminderPhoneApi {
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.ReminderPhoneApi.noticesAllowed$separatedMessageChannelSuffix", codec)
         if (api != null) {
-          channel.setMessageHandler { _, reply ->
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val kindArg = args[0] as NoticeKind
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.noticesAllowed())
+                listOf(api.noticesAllowed(kindArg))
               } catch (exception: Throwable) {
                 ReminderMessagesPigeonUtils.wrapError(exception)
               }
@@ -334,10 +368,12 @@ interface ReminderPhoneApi {
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.ReminderPhoneApi.askToAllowNotices$separatedMessageChannelSuffix", codec)
         if (api != null) {
-          channel.setMessageHandler { _, reply ->
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val kindArg = args[0] as NoticeKind
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.askToAllowNotices())
+                listOf(api.askToAllowNotices(kindArg))
               } catch (exception: Throwable) {
                 ReminderMessagesPigeonUtils.wrapError(exception)
               }
@@ -371,12 +407,48 @@ interface ReminderPhoneApi {
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val channelNameArg = args[0] as String
-            val titleArg = args[1] as String
-            val bodyArg = args[2] as String
+            val kindArg = args[0] as NoticeKind
+            val channelNameArg = args[1] as String
+            val titleArg = args[2] as String
+            val bodyArg = args[3] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.showNotice(kindArg, channelNameArg, titleArg, bodyArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                ReminderMessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.ReminderPhoneApi.removeNotice$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val kindArg = args[0] as NoticeKind
             val wrapped: List<Any?> = try {
-              api.showNotice(channelNameArg, titleArg, bodyArg)
+              api.removeNotice(kindArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              ReminderMessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.ReminderPhoneApi.isAppOnScreen$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.isAppOnScreen())
             } catch (exception: Throwable) {
               ReminderMessagesPigeonUtils.wrapError(exception)
             }

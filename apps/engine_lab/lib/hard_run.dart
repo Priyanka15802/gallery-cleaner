@@ -17,10 +17,16 @@ class HardRunPage extends StatefulWidget {
   /// A folder on the computer, in the iPhone simulator only.
   final String? out;
 
+  static final File _mark = File(
+    '/data/user/0/app.shuddhify.engine_lab/files/hard-run.txt',
+  );
+
   /// True when the script has left its mark on the phone.
-  static bool get isWanted =>
-      File('/data/user/0/app.shuddhify.engine_lab/files/hard-run.txt')
-          .existsSync();
+  static bool get isWanted => _mark.existsSync();
+
+  /// True when the script also wants a notice at the end of the search.
+  static bool get _wantsNotice =>
+      isWanted && _mark.readAsStringSync().contains('tell');
 
   @override
   State<HardRunPage> createState() => _HardRunPageState();
@@ -69,12 +75,14 @@ class _HardRunPageState extends State<HardRunPage> {
         if (last?.stage == ScanStage.listing && now.stage == ScanStage.copies) {
           await _saySpace('while searching');
         }
+        if (last == null) await _askForNotice();
         final isNews = now.stage != last?.stage || now.isFinished;
         last = now;
         if (!isNews && sinceSaid.elapsedMilliseconds < 500) continue;
         sinceSaid.reset();
         _say('${now.stage.name} ${now.done} of ${now.total}');
       }
+      _say('notice after ${(await RealReminders().searchNotice()).name}');
       await _saySpace('at the end');
       // Whatever happened to the scan, the person can still look and clean.
       final shelves = await _engine.shelves();
@@ -88,6 +96,20 @@ class _HardRunPageState extends State<HardRunPage> {
     } finally {
       _isRunning = false;
     }
+  }
+
+  /// As if the person had tapped "Tell me when it's done" while it searches.
+  Future<void> _askForNotice() async {
+    final notices = RealReminders();
+    _say('notice before ${(await notices.searchNotice()).name}');
+    if (!HardRunPage._wantsNotice) return;
+    final now = await notices.tellWhenDone(
+      channelName: 'Search finished',
+      title: 'Your search is done',
+      body: 'Images picked for you to check: {count}.',
+      bodyWithNone: 'Nothing is ticked for you.',
+    );
+    _say('notice now ${now.name}');
   }
 
   /// How long a person waits for it with this many images.

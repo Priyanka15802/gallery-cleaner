@@ -23,11 +23,29 @@ final class ReminderChoice {
   final String bodyWithoutCount;
 }
 
+/// The person wants to know when this search is done, in these words.
+final class SearchNotice {
+  const SearchNotice({
+    required this.channelName,
+    required this.title,
+    required this.body,
+    required this.bodyWithNone,
+  });
+
+  final String channelName;
+  final String title;
+
+  /// With `{count}` where the number goes.
+  final String body;
+  final String bodyWithNone;
+}
+
 /// What the reminders remember, in small files.
 ///
 /// They are not in the scan's database, because the daily check runs apart from
-/// the app and the two could get in each other's way. Each file has one
-/// writer: the check writes the notices, the app the rest.
+/// the app and the two could get in each other's way. The check writes
+/// only the notices. The two files about a search are also written by the search
+/// that runs without the app.
 final class ReminderNotes {
   ReminderNotes(this._folder);
 
@@ -36,6 +54,8 @@ final class ReminderNotes {
   static const String _choice = 'reminders.json';
   static const String _notices = 'reminder_notices.json';
   static const String _lastClean = 'last_clean.json';
+  static const String _search = 'search.json';
+  static const String _searchNotice = 'search_notice.json';
 
   Future<ReminderChoice?> choice() async {
     if (await _read(_choice) case {
@@ -89,8 +109,47 @@ final class ReminderNotes {
   Future<void> saveLastClean(DateTime at) =>
       _write(_lastClean, at.millisecondsSinceEpoch);
 
+  /// Whether a search has begun that is neither done nor stopped.
+  Future<bool> isSearchOpen() async => await _read(_search) == true;
+
+  Future<void> saveSearchOpen() => _write(_search, true);
+
+  Future<void> forgetSearchOpen() => _delete(_search);
+
+  Future<SearchNotice?> searchNotice() async {
+    if (await _read(_searchNotice) case {
+      'channelName': final String channelName,
+      'title': final String title,
+      'body': final String body,
+      'bodyWithNone': final String bodyWithNone,
+    }) {
+      return SearchNotice(
+        channelName: channelName,
+        title: title,
+        body: body,
+        bodyWithNone: bodyWithNone,
+      );
+    }
+    return null;
+  }
+
+  Future<void> saveSearchNotice(SearchNotice notice) => _write(_searchNotice, {
+    'channelName': notice.channelName,
+    'title': notice.title,
+    'body': notice.body,
+    'bodyWithNone': notice.bodyWithNone,
+  });
+
+  Future<void> forgetSearchNotice() => _delete(_searchNotice);
+
   Future<void> eraseAll() async {
-    for (final name in [_choice, _notices, _lastClean]) {
+    for (final name in [
+      _choice,
+      _notices,
+      _lastClean,
+      _search,
+      _searchNotice,
+    ]) {
       await _delete(name);
     }
   }

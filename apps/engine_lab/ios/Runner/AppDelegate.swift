@@ -1,6 +1,7 @@
 import Flutter
 import Photos
 import UIKit
+import UserNotifications
 import engine
 
 @main
@@ -33,6 +34,12 @@ import engine
       }
       if call.method == "finishSearch" {
         return reply(MainActor.assumeIsolated { EnginePlugin.finishSearchNow() })
+      }
+      if call.method == "notices" {
+        return UNUserNotificationCenter.current().getDeliveredNotifications { shown in
+          let words = shown.map { "\($0.request.content.title): \($0.request.content.body)" }
+          DispatchQueue.main.async { reply(words) }
+        }
       }
       let wanted = call.arguments as? [String: Any]
       let dates = wanted?["dates"] as? [String: Int] ?? [:]

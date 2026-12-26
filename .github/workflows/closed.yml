@@ -1,6 +1,6 @@
 name: closed
 # Finishes a half-finished search on Android emulators while the app is closed and
-# the phone charges, and tries a warm, a hot and a nearly empty phone. Every night,
+# the phone charges, looks for the one notice at the end, and tries a warm, a hot and a nearly empty phone. Every night,
 # and when this part changes.
 on:
   pull_request:
@@ -12,8 +12,11 @@ on:
       - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/EnginePlugin.kt"
       - "packages/engine/lib/src/scan/**"
       - "packages/engine/lib/src/real_engine.dart"
+      - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/Reminders.kt"
+      - "packages/engine/lib/src/reminders/**"
       - "apps/engine_lab/lib/hard_run.dart"
       - "tool/closed_search_on_emulator.sh"
+      - "tool/press.sh"
       - ".github/workflows/closed.yml"
   workflow_call:
   workflow_dispatch:
