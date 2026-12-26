@@ -17,7 +17,7 @@
   "permissionOpenSettings": "Open phone settings",
   "shelvesTitle": "Your forwards",
   "scanLooking": "Looking through your photos",
-  "scanStill": "Still looking, images from chats first. You don't have to wait.",
+  "scanStill": "Still looking. You don't have to wait.",
   "scanPhoneWarm": "Your phone is warm. The search goes on when it has cooled down.",
   "scanBatteryLow": "The battery is low. The search goes on when your phone charges.",
   "firstWaiting": "What the app finds shows up here.",
@@ -60,7 +60,7 @@
     }
   },
   "firstSee": "See them",
-  "scanCharging": "If you close the app, the search can go on by itself while your phone charges.",
+  "scanCharging": "If you close the app, the search can go on while your phone charges.",
   "scanOpenShelf": "Tap a shelf to see its images.",
   "scanProgress": "{done} of {total}",
   "@scanProgress": {
@@ -653,10 +653,6 @@
   "@videosTitle": {
     "description": "The place for the person's videos, on the shelves screen, its title and its line on the Pro screen's list."
   },
-  "videosDetail": "Your videos, largest first.",
-  "@videosDetail": {
-    "description": "Under \"Videos\" on the shelves screen, before the app has looked at them."
-  },
   "videosAskTitle": "Let the app see your videos",
   "@videosAskTitle": {
     "description": "Title of the question for video access, shown only when the person opens Videos."
@@ -788,15 +784,6 @@
         "type": "String"
       },
       "size": {
-        "type": "String"
-      }
-    }
-  },
-  "screenshotsOldest": "The oldest is from {month}.",
-  "@screenshotsOldest": {
-    "description": "A quiet line on the row. The month is like March 2022.",
-    "placeholders": {
-      "month": {
         "type": "String"
       }
     }

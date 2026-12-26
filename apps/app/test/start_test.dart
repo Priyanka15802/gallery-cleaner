@@ -4,6 +4,8 @@ import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/state/scan_controller.dart';
 import 'package:app/src/widgets/gallery_drawing.dart';
+import 'package:app/src/widgets/first_win.dart';
+import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -321,7 +323,9 @@ void main() {
       expect((await phone.shelves()).fold(0, (n, s) => n + s.count), 300);
       expect(find.byType(KitProgress), findsNothing);
       expect(find.text(text.scanNothingMoves), findsOneWidget);
-      expect(find.text(text.scanOpenShelf), findsOneWidget);
+      // The first card has a button to a shelf, so nobody has to be told.
+      expect(find.byType(FirstWin), findsOneWidget);
+      expect(find.text(text.scanOpenShelf), findsNothing);
     });
 
     testWidgets('leaving and coming back does not start a second one', (
@@ -362,17 +366,24 @@ void main() {
         find.text(text.scanPicked(count, text.size(bytes))),
         findsOneWidget,
       );
-      // The only button opens the year in numbers, and moves nothing.
-      expect(
-        tester.widget<KitButton>(find.byType(KitButton)).label,
-        text.yearTitle('2026'),
-      );
-      // Every shelf, then Videos and Screenshots.
-      expect(find.byType(ShelfTile), findsNWidgets(shelves.length + 2));
+      expect(find.byType(KitButton), findsNothing);
+      // Without that button, a line says how to go on.
+      expect(find.text(text.scanOpenShelf), findsOneWidget);
+      // Every shelf, then one list with what is not a shelf.
+      expect(find.byType(ShelfTile), findsNWidgets(shelves.length));
       final tiles = tester.widgetList<ShelfTile>(find.byType(ShelfTile));
-      expect(tiles.elementAt(shelves.length - 1).title, text.shelfProtected);
-      expect(tiles.elementAt(shelves.length).title, text.videosTitle);
-      expect(tiles.last.title, text.screenshotsTitle);
+      expect(tiles.last.title, text.shelfProtected);
+      expect(
+        <String>[
+          for (final row in tester.widgetList<MoreRow>(find.byType(MoreRow)))
+            row.title,
+        ],
+        <String>[
+          text.videosTitle,
+          text.screenshotsTitle,
+          text.yearTitle('2026'),
+        ],
+      );
     });
 
     for (final access in <PhotoAccess>[
