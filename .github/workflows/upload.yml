@@ -87,7 +87,8 @@ jobs:
   # The same on a Mac, with Java from the guide's own link.
   mac:
     needs: build
-    runs-on: macos-26
+    # Macs with an Apple chip can be hard to get. The scripts do not care which one it is.
+    runs-on: macos-26-intel
     timeout-minutes: 30
     permissions:
       actions: read
@@ -103,8 +104,8 @@ jobs:
         run: |
           links="$(grep -o 'https://api.adoptium.net/[^)> ]*' docs/input/launch/first_upload.md | sort -u)"
           [ "$(wc -l <<<"$links")" -eq 2 ]
-          curl -fsSLI --retry 3 -o /dev/null "$(grep /x64/ <<<"$links")"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/java.pkg" "$(grep /aarch64/ <<<"$links")"
+          curl -fsSLI --retry 3 -o /dev/null "$(grep /aarch64/ <<<"$links")"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/java.pkg" "$(grep /x64/ <<<"$links")"
           sudo installer -pkg "$RUNNER_TEMP/java.pkg" -target /
           /usr/libexec/java_home -V
       - name: Walk the owner's way
