@@ -25,7 +25,7 @@ final class WalkTests: XCTestCase {
     if let run = testRun, run.totalFailureCount > 0 { picture("failed") }
   }
 
-  func testTheWholeApp() {
+  func testMoving() {
     app.launch()
     see(text("welcomeLine"))
     picture("welcome")
@@ -92,6 +92,15 @@ final class WalkTests: XCTestCase {
     swipeBack(to: "shelvesTitle")
     see(text("shelvesTitle"))
 
+  }
+
+  /// Opened anew after testMoving, with everything found still there.
+  func testTheOtherScreens() {
+    app.launch()
+    press("welcomeButton")
+    see(text("scanNothingMoves"), within: 300)
+    picture("opened-again")
+
     openShelf("shelfNotSure")
     settle()
     picture("take-a-look")
@@ -101,9 +110,9 @@ final class WalkTests: XCTestCase {
     picture("one-by-one")
     tap(app.buttons["Close"].firstMatch)
     swipeBack(to: "shelvesTitle")
-    openShelf("shelfFestivals")
+    openShelf("shelfBirthdays")
     settle()
-    picture("festivals")
+    picture("birthdays")
     press("reviewMove")
     see(text("proOnce"))
     settle(3)
@@ -133,13 +142,12 @@ final class WalkTests: XCTestCase {
     find(text("eraseTitle"))
     picture("settings-further-down")
 
-    // Closing the app and opening it again, with everything still there.
-    app.terminate()
+  }
+
+  func testErasing() {
     app.launch()
     press("welcomeButton")
     see(text("scanNothingMoves"), within: 300)
-    picture("opened-again")
-
     press("settingsTitle")
     press("eraseTitle")
     see(text("eraseAsk"))
@@ -165,28 +173,42 @@ final class WalkTests: XCTestCase {
     photos.launch()
     settle(8)
     picture("photos")
-    func go(_ name: String) -> Bool {
-      for _ in 0..<6 {
-        let it = photos.descendants(matching: .any).matching(
+    func dump() {
+      print("WALK Attributes")
+      let lines = photos.debugDescription.split(separator: "\n").filter { $0.contains("label:") }
+      for line in lines { print("DUMP \(line.trimmingCharacters(in: .whitespaces))") }
+    }
+    func go(_ name: String, scroll: Bool = false) {
+      for _ in 0..<(scroll ? 12 : 2) {
+        for it in photos.descendants(matching: .any).matching(
           NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")
-        ).firstMatch
-        if it.exists && it.isHittable {
-          it.tap()
-          settle(4)
-          picture("photos-" + name.replacingOccurrences(of: " ", with: "-"))
-          return true
+        ).allElementsBoundByIndex.reversed() {
+          let frame = it.frame
+          if frame.width > 0 && frame.midY > 60 && frame.midY < (scroll ? 760 : 870) {
+            it.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            settle(5)
+            picture("photos-" + name.replacingOccurrences(of: " ", with: "-"))
+            dump()
+            return
+          }
         }
-        photos.swipeUp()
+        if scroll { photos.swipeUp() }
         settle()
       }
-      print("WALK nothing called \(name)\n\(photos.debugDescription)")
-      return false
+      print("WALK nothing called \(name)")
+      picture("photos-without-" + name.replacingOccurrences(of: " ", with: "-"))
+      dump()
     }
-    for name in ["Continue", "Not Now"] where photos.buttons[name].exists { _ = go(name) }
-    for name in ["Collections", "Recently Deleted", "View Album", "Select", "Recover"] { _ = go(name) }
-    if photos.buttons.matching(NSPredicate(format: "label CONTAINS 'Recover'")).firstMatch.exists {
-      print("WALK \(photos.debugDescription)")
-    }
+    go("Continue")
+    go("Collections")
+    go("Recently Deleted", scroll: true)
+    if photos.buttons["View Album"].exists { go("View Album") }
+    go("Select")
+    photos.coordinate(withNormalizedOffset: CGVector(dx: 0.17, dy: 0.3)).tap()
+    settle(2)
+    picture("photos-one-selected")
+    dump()
+    if photos.buttons["Recover"].exists { go("Recover") } else { go("More") }
   }
 
   /// The same first screens in Hindi, in the dark and with large text, as the

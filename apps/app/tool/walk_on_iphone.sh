@@ -73,9 +73,10 @@ xcrun simctl spawn "$phone" log stream --level debug --style compact \
   --predicate 'process == "Runner" AND eventMessage CONTAINS "flutter:"' >"$out/app.txt" 2>&1 &
 log=$!
 good=1
-walk testTheWholeApp en "" || good=0
+walk testMoving en moving- || good=0
 walk testPhotosApp en photos- || true
-grep -A150 "WALK nothing\|WALK Attrib" "$out/photos-testPhotosApp.txt" | grep label: | cut -c1-200 | head -150 || true
+grep "^DUMP\|^WALK" "$out/photos-testPhotosApp.txt" | cut -c1-200 | head -600 || true
+walk testTheOtherScreens en others- || good=0
 
 xcrun simctl ui "$phone" appearance dark
 walk testALook en dark- || good=0
@@ -86,6 +87,8 @@ xcrun simctl ui "$phone" content_size large
 # The phone's own settings, as when a person chooses Hindi for the phone.
 xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array hi-IN en-IN
 walk testALook hi hindi- || good=0
+xcrun simctl spawn "$phone" defaults delete "Apple Global Domain" AppleLanguages
+walk testErasing en erasing- || good=0
 
 # What does not fit, or went wrong without closing the app.
 if grep -E "EXCEPTION CAUGHT|overflowed by|Unhandled Exception" "$out/app.txt"; then
