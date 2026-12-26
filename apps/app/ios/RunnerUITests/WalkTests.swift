@@ -184,7 +184,7 @@ final class WalkTests: XCTestCase {
           NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")
         ).allElementsBoundByIndex.reversed() {
           let frame = it.frame
-          if frame.width > 0 && frame.midY > 60 && frame.midY < (scroll ? 760 : 870) {
+          if frame.width > 0 && frame.midX > 0 && frame.midX < 400 && frame.midY > 60 && frame.midY < (scroll ? 760 : 870) {
             it.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             settle(5)
             picture("photos-" + name.replacingOccurrences(of: " ", with: "-"))

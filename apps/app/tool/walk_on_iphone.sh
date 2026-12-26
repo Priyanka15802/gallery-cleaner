@@ -73,7 +73,20 @@ xcrun simctl spawn "$phone" log stream --level debug --style compact \
   --predicate 'process == "Runner" AND eventMessage CONTAINS "flutter:"' >"$out/app.txt" 2>&1 &
 log=$!
 good=1
-walk testMoving en moving- || good=0
+# The first start of an app on a new phone can take longer than the test waits.
+xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
+id="$(python3 -c 'import json; print(json.load(open("brand/brand.json"))["appId"])')"
+for try in 1 2 3 4; do
+  xcrun simctl launch "$phone" "$id" && break
+  [ "$try" -lt 4 ] || { echo "::error::The app does not start."; exit 1; }
+  sleep 15
+done
+sleep 15
+xcrun simctl io "$phone" screenshot "$out/first-start.png" >/dev/null 2>&1 || true
+xcrun simctl terminate "$phone" "$id" || true
+
+# Everything after this needs what it allows and finds.
+walk testMoving en moving- || exit 1
 walk testPhotosApp en photos- || true
 grep "^DUMP\|^WALK" "$out/photos-testPhotosApp.txt" | cut -c1-200 | head -600 || true
 walk testTheOtherScreens en others- || good=0
