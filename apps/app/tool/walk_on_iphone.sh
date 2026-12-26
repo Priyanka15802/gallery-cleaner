@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Walks through the real app in an iPhone simulator, on a part of the drawn test
 # gallery, from Welcome to erasing the app's data: ios/RunnerUITests/WalkTests.swift.
-# Then takes a look at the first screens in Hindi, dark, with large text.
+# On the way it looks at the first screens in the dark, with large text and in Hindi.
 # Pictures of every screen are in out/walk-iphone. Needs a Mac and testdata/gallery.
 # Usage: walk_on_iphone.sh
 set -euo pipefail
@@ -87,8 +87,6 @@ xcrun simctl terminate "$phone" "$id" || true
 
 # Everything after this needs what it allows and finds.
 walk testMoving en moving- || exit 1
-walk testPhotosApp en photos- || true
-grep "^DUMP\|^WALK" "$out/photos-testPhotosApp.txt" | cut -c1-200 | head -600 || true
 walk testTheOtherScreens en others- || good=0
 
 xcrun simctl ui "$phone" appearance dark

@@ -25,6 +25,8 @@ final class WalkTests: XCTestCase {
     if let run = testRun, run.totalFailureCount > 0 { picture("failed") }
   }
 
+  /// From the first start to the bin. The other tests need what this one allows
+  /// and finds.
   func testMoving() {
     app.launch()
     see(text("welcomeLine"))
@@ -47,7 +49,6 @@ final class WalkTests: XCTestCase {
 
     // As every iPhone app goes back.
     swipeBack(to: "shelvesTitle")
-    see(text("shelvesTitle"))
     see(text("scanNothingMoves"), within: 1500)
     picture("search-done")
     app.swipeUp()
@@ -90,8 +91,6 @@ final class WalkTests: XCTestCase {
     settle()
     picture("bin-further-down")
     swipeBack(to: "shelvesTitle")
-    see(text("shelvesTitle"))
-
   }
 
   /// Opened anew after testMoving, with everything found still there.
@@ -141,9 +140,9 @@ final class WalkTests: XCTestCase {
     }
     find(text("eraseTitle"))
     picture("settings-further-down")
-
   }
 
+  /// The last one, because nothing is left after it.
   func testErasing() {
     app.launch()
     press("welcomeButton")
@@ -165,50 +164,6 @@ final class WalkTests: XCTestCase {
     press("scanStop")
     see(text("scanStopped"))
     picture("stopped")
-  }
-
-  /// TRIAL: does the Photos app look as our steps say?
-  func testPhotosApp() {
-    let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
-    photos.launch()
-    settle(8)
-    picture("photos")
-    func dump() {
-      print("WALK Attributes")
-      let lines = photos.debugDescription.split(separator: "\n").filter { $0.contains("label:") }
-      for line in lines { print("DUMP \(line.trimmingCharacters(in: .whitespaces))") }
-    }
-    func go(_ name: String, scroll: Bool = false) {
-      for _ in 0..<(scroll ? 12 : 2) {
-        for it in photos.descendants(matching: .any).matching(
-          NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")
-        ).allElementsBoundByIndex.reversed() {
-          let frame = it.frame
-          if frame.width > 0 && frame.midX > 0 && frame.midX < 400 && frame.midY > 60 && frame.midY < (scroll ? 760 : 870) {
-            it.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            settle(5)
-            picture("photos-" + name.replacingOccurrences(of: " ", with: "-"))
-            dump()
-            return
-          }
-        }
-        if scroll { photos.swipeUp() }
-        settle()
-      }
-      print("WALK nothing called \(name)")
-      picture("photos-without-" + name.replacingOccurrences(of: " ", with: "-"))
-      dump()
-    }
-    go("Continue")
-    go("Collections")
-    go("Recently Deleted", scroll: true)
-    if photos.buttons["View Album"].exists { go("View Album") }
-    go("Select")
-    photos.coordinate(withNormalizedOffset: CGVector(dx: 0.17, dy: 0.3)).tap()
-    settle(2)
-    picture("photos-one-selected")
-    dump()
-    if photos.buttons["Recover"].exists { go("Recover") } else { go("More") }
   }
 
   /// The same first screens in Hindi, in the dark and with large text, as the
