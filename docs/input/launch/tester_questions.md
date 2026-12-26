@@ -1,41 +1,48 @@
 # Questions for testers
 
-Send after the tester has tried the app once (around day 3 to 7). Each answer is a number, yes or no, or a few words. Testers reply with the question number and the answer, as in the example.
+Seven questions, one WhatsApp reply. Send after the tester has had the app for a few days. Each answer is yes or no, a letter, a number or a few words. Each question gives one fact that Google asks for when the owner applies for production; [`production_questions.md`](production_questions.md) says which.
 
-Do not ask for pictures from their gallery. Keep the answers outside the repository, without names; only counts and themes go into `docs/input/`.
+Do not ask for pictures from their gallery. Keep the answers outside the repository, without names; only counts and kinds of picture go into `docs/input/`.
 
 ---
 
 ## English
 
 Thank you for trying Tidymento! 🙏 Please reply with the number and your answer, like this:
-*1 yes, 2 no, 3 no, 4 4, 5 5, 6 yes, 7 Hindi, 8 maybe*
+*1 yes, 2 yes, 3 no, 4 a c, 5 no, 6 2-3, 7 nothing*
 
 1. Did the app finish looking through your photos? (yes / no)
-2. Did the app ever close by itself or freeze? (yes / no)
-3. Was anything you wanted to keep ticked for you? (yes / no) If yes, what kind of picture was it, in a few words? Please do not send the picture.
-4. How many forwards did it find? (1 = it missed most, 5 = it found almost all)
-5. Was "Why is this here?" easy to understand? (1 = not at all, 5 = very easy)
-6. Did you move anything to the bin? (yes / no) If you wanted something back, could you bring it back? (yes / no)
-7. Which language did you use, English or Hindi? Was any sentence hard to understand?
-8. Would you pay ₹199 once to clear festivals, birthdays, quotes and devotional images too? (yes / no / maybe)
+2. Did you clear anything in the first five minutes? (yes / no)
+3. Was anything picked that you would have wanted to keep? (yes / no) If yes, what kind of picture, in a few words? Please don't send it.
+4. What did you try? Write the letters: a "Why is this here?", b "Go one by one", c moved images to the bin, d brought an image back from the bin
+5. Did the app ever close by itself or get stuck? (yes / no) If yes, where?
+6. On how many days have you opened it? (1 / 2-3 / 4 or more)
+7. Was anything hard to understand, or is there anything you would change? (a few words, or "nothing")
 
-Optional: your phone's name and Android version, if you know them.
+If you like: your phone's name, and the language you used in the app.
 
 ---
 
 ## Hindi
 
 टाइडीमेंटो चलाकर देखने के लिए धन्यवाद! 🙏 कृपया सवाल का नंबर और अपना जवाब भेजिए, ऐसे:
-*1 हाँ, 2 नहीं, 3 नहीं, 4 4, 5 5, 6 हाँ, 7 हिंदी, 8 शायद*
+*1 हाँ, 2 हाँ, 3 नहीं, 4 a c, 5 नहीं, 6 2-3, 7 कुछ नहीं*
 
-1. क्या ऐप ने आपकी सारी फ़ोटो देख लीं, यानी खोज पूरी हुई? (हाँ / नहीं)
-2. क्या ऐप कभी अपने आप बंद हुआ या अटक गया? (हाँ / नहीं)
-3. जो आप रखना चाहते थे, क्या उसमें से कुछ पहले से चुना हुआ था? (हाँ / नहीं) अगर हाँ, तो वह किस तरह की तस्वीर थी, दो-चार शब्दों में बताइए। तस्वीर मत भेजिए।
-4. ऐप ने कितने फ़ॉरवर्ड ढूँढे? (1 = ज़्यादातर छूट गए, 5 = लगभग सब मिल गए)
-5. "यह यहाँ क्यों है?" समझने में आसान था? (1 = बिलकुल नहीं, 5 = बहुत आसान)
-6. क्या आपने कुछ बिन में डाला? (हाँ / नहीं) अगर कुछ वापस चाहिए था, तो क्या वापस ला पाए? (हाँ / नहीं)
-7. आपने कौन-सी भाषा चलाई, हिंदी या English? क्या कोई वाक्य समझने में मुश्किल लगा?
-8. त्योहार, जन्मदिन, सुविचार और भक्ति वाली तस्वीरें भी हटाने के लिए क्या आप एक बार ₹199 देंगे? (हाँ / नहीं / शायद)
+1. क्या ऐप ने आपकी सारी फ़ोटो देख लीं? (हाँ / नहीं)
+2. क्या पहले पाँच मिनट में आपने कुछ हटाया? (हाँ / नहीं)
+3. क्या ऐप ने कोई ऐसी तस्वीर चुनी, जो आप रखना चाहते? (हाँ / नहीं) अगर हाँ, तो किस तरह की तस्वीर थी, दो-चार शब्दों में बताइए। तस्वीर मत भेजिए।
+4. आपने क्या-क्या चलाकर देखा? अक्षर लिखिए: a "यह यहाँ क्यों है?", b "एक-एक करके देखें", c तस्वीरें बिन में डालना, d बिन से कोई तस्वीर वापस लाना
+5. क्या ऐप कभी अपने आप बंद हुआ या अटक गया? (हाँ / नहीं) अगर हाँ, तो कहाँ?
+6. अब तक आपने ऐप कितने दिन खोला? (1 / 2-3 / 4 या ज़्यादा)
+7. क्या कुछ समझने में मुश्किल लगा, या आप कुछ बदलना चाहेंगे? (दो-चार शब्द, या "कुछ नहीं")
 
-चाहें तो: आपके फ़ोन का नाम और Android वर्ज़न, अगर पता हो।
+चाहें तो: आपके फ़ोन का नाम, और ऐप में कौन-सी भाषा चलाई।
+
+---
+
+## On day 14
+
+To give Google the whole 14 days, add question 6 once more to the thank-you message in [`invite_whatsapp.md`](invite_whatsapp.md):
+
+- EN: One last question: in these 14 days, on how many days did you open the app? (1 / 2-3 / 4 or more)
+- HI: एक आख़िरी सवाल: इन 14 दिनों में आपने ऐप कितने दिन खोला? (1 / 2-3 / 4 या ज़्यादा)
