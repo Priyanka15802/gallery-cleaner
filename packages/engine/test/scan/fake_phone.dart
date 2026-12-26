@@ -98,6 +98,9 @@ class FakePhone extends PhoneApi {
   /// Runs before an image is opened.
   Future<void> Function(int id)? beforeOpening;
 
+  /// Runs before an image gets its second look.
+  Future<void> Function(int id)? beforeLooking;
+
   RealEngine engine() => _engine(later);
 
   /// The one that the phone starts while the app is closed.
@@ -232,6 +235,7 @@ class _Opener implements ImageSource {
 
   @override
   Future<CloserLook?> lookCloser(String id) async {
+    await phone.beforeLooking?.call(int.parse(id));
     phone.closer.add(int.parse(id));
     return phone.images[int.parse(id)]?.closer;
   }

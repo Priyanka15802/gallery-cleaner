@@ -32,6 +32,10 @@ enum Heading {
   medical,
   medicalMaybe,
 
+  /// Everyday words that papers use beside figures, such as "advance" or
+  /// "slip". They count only where nothing greets, wishes or quotes.
+  paperWord,
+
   /// Written for the people who received it: invitations, school and office
   /// notices, offers.
   notice,
@@ -63,7 +67,26 @@ enum Heading {
 
   /// Words of jokes. A joke about New Year is not a wish. "Husband" and "wife"
   /// are here too: such a card is a joke or the couple's own.
-  joke;
+  joke,
+
+  /// Somebody tells, asks or wants something: "last night", "call me",
+  /// "le aana". Beside a greeting one is enough to make it a message to one
+  /// person.
+  message,
+
+  /// Words of such messages that cards use too. It takes two different ones.
+  messageMaybe,
+
+  /// Who a message tells about, "I" or "your father", and what they did or how
+  /// they are, "reached" or "unwell". One after the other they are a message.
+  teller,
+  deed,
+
+  /// What may stand between the two: "has just".
+  helper,
+
+  /// Whom a message is for: "beta", "sir". Cards say "friends".
+  addressee;
 
   static Heading? _named(String csvName) {
     final wanted = csvName.replaceAll('_', '').toLowerCase();
@@ -158,7 +181,11 @@ final class RuleBook {
       if (heading == null) {
         throw FormatException('Unknown heading in words.csv: $row');
       }
-      final list = _safety.contains(heading) ? book._safetyWords : book._words;
+      final list = _safety.contains(heading)
+          ? book._safetyWords
+          : _message.contains(heading)
+          ? book._messageWords
+          : book._words;
       final meaning = list.meaningOf(row['phrase']!)..headings.add(heading);
       if (row['language'] == 'hinglish') meaning.isHinglish = true;
     }
@@ -204,14 +231,26 @@ final class RuleBook {
     Heading.ticketMaybe,
     Heading.medical,
     Heading.medicalMaybe,
+    Heading.paperWord,
     Heading.notice,
     Heading.noticeMaybe,
     Heading.memorial,
   };
 
+  /// On their own as well. They never hide a paper or a greeting.
+  static const Set<Heading> _message = <Heading>{
+    Heading.message,
+    Heading.messageMaybe,
+    Heading.teller,
+    Heading.deed,
+    Heading.helper,
+    Heading.addressee,
+  };
+
   final List<Festival> festivals = <Festival>[];
   final _PhraseList _words = _PhraseList();
   final _PhraseList _safetyWords = _PhraseList();
+  final _PhraseList _messageWords = _PhraseList();
   final Map<String, String> _repaired = <String, String>{};
 
   bool _isWish(String word) => _words
@@ -255,7 +294,13 @@ final class RuleBook {
   /// Documents, bills, tickets, medical papers, notices and memorials.
   List<Match> findSafety(List<String> words) => _safetyWords.find(words);
 
-  bool _knows(String word) => _words.knows(word) || _safetyWords.knows(word);
+  /// Words with which somebody tells or asks this person something.
+  List<Match> findMessage(List<String> words) => _messageWords.find(words);
+
+  bool _knows(String word) =>
+      _words.knows(word) ||
+      _safetyWords.knows(word) ||
+      _messageWords.knows(word);
 
   /// How many looked-up words to remember before starting again.
   static const int _repairedLimit = 5000;

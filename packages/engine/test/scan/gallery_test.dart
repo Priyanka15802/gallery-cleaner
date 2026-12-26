@@ -43,6 +43,8 @@ void main() {
       final last = await engine.scan().last;
       expect(last.stage, ScanStage.done);
       expect(last.total, images.length);
+      // ignore: avoid_print
+      print(await engine.explainTicks());
 
       final findings = <int, Finding>{
         for (final shelf in Shelf.values)

@@ -171,6 +171,11 @@ class RealEngine implements EngineApi, OverviewApi, VideoApi {
   /// `docs/BENCH.md`. Not part of the contract.
   Map<String, ({int count, Duration time})> get scanTimes => _times.byLabel;
 
+  /// Why images were not ticked, as a table for the lab app and
+  /// `docs/BENCH.md`. Numbers only, no word or name of any image. Not part of
+  /// the contract.
+  Future<String> explainTicks() async => (await _store()).explainTicks();
+
   /// How hard the latest scan works the phone, or why it rests, for the lab app.
   /// Not part of the contract.
   Pace get pace => _scan?.pace.latest ?? Pace.full;

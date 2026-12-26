@@ -5,6 +5,7 @@ import 'package:contracts/contracts.dart';
 import '../guards/safety_facts.dart';
 import 'normalise.dart';
 import 'rule_book.dart';
+import 'why_not.dart';
 
 /// What is known about one image when the rules look at it.
 final class ImageFacts {
@@ -135,24 +136,7 @@ final class DecisionRules {
     final topic = _topic(read);
 
     final safety = facts.safety;
-    final guards = <Guard>{
-      ...?safety?.guards,
-      if (facts.item.source == MediaSource.camera ||
-          (safety?.hasCameraDetails ?? false))
-        Guard.takenWithCamera,
-      ...read.guards,
-      if (safety != null &&
-          safety.faces.isNotEmpty &&
-          !_facesAreOnCard(facts, safety, read, topic))
-        Guard.faceInPhoto,
-      // The words say better what kind of paper it is. A screenshot looks like
-      // a page whatever it shows.
-      if (safety != null &&
-          safety.look.isPage &&
-          read.guards.isEmpty &&
-          facts.item.source != MediaSource.screenshot)
-        Guard.document,
-    };
+    final guards = _guards(facts, read, topic);
     if (guards.isNotEmpty) {
       return _finding(facts, Shelf.protected, 95, guards: guards.toList());
     }
@@ -195,6 +179,28 @@ final class DecisionRules {
       return _finding(facts, Shelf.notSure, _worthALook);
     }
     return null;
+  }
+
+  static Set<Guard> _guards(ImageFacts facts, _Reading read, _Topic? topic) {
+    final safety = facts.safety;
+    return <Guard>{
+      ...?safety?.guards,
+      if (facts.item.source == MediaSource.camera ||
+          (safety?.hasCameraDetails ?? false))
+        Guard.takenWithCamera,
+      ...read.guards,
+      if (safety != null &&
+          safety.faces.isNotEmpty &&
+          !_facesAreOnCard(facts, safety, read, topic))
+        Guard.faceInPhoto,
+      // The words say better what kind of paper it is. A screenshot looks like
+      // a page whatever it shows.
+      if (safety != null &&
+          safety.look.isPage &&
+          read.guards.isEmpty &&
+          facts.item.source != MediaSource.screenshot)
+        Guard.document,
+    };
   }
 
   static const int _worthALook = 40;
@@ -299,22 +305,112 @@ final class DecisionRules {
   }
 
   int _confidence(ImageFacts facts, _Reading read, _Topic topic) {
-    var points = topic.clear ? 70 : 45;
-    if (_fromChat(facts.item.source)) points += 15;
-    if (facts.item.source == MediaSource.screenshot) points -= 40;
-    if (_isCard(facts)) points += 10;
-    if (_isPhoto(facts)) points -= 25;
-    if (facts.safety?.hasCameraDetails == false) points += 5;
-    if (read.words.length > _longText) points -= 25;
-    points -= 15 * read.everydayPaperWords;
-    if (topic.shelf != Shelf.quotes && read.isMostlyUnfamiliar) points -= 35;
     // What could not be read may be a prayer, a name or an amount.
     final sure =
         topic.clear &&
         !(topic.shelf == Shelf.festivals && read.isJoke) &&
         !(facts.safety?.hasUnreadWords ?? false);
-    return points.clamp(0, sure ? 99 : _justNoTick);
+    return _points(facts, read, topic).clamp(0, sure ? 99 : _justNoTick);
   }
+
+  int _points(ImageFacts facts, _Reading read, _Topic topic) {
+    var points = topic.clear ? 70 : 45;
+    if (_fromChat(facts.item.source)) points += 15;
+    if (_isCard(facts)) points += 10;
+    if (_isPhoto(facts)) points -= 25;
+    if (facts.safety?.hasCameraDetails == false) points += 5;
+    return _penalties(
+      facts,
+      read,
+      topic,
+    ).values.fold(points, (sum, penalty) => sum - penalty);
+  }
+
+  static Map<WhyNot, int> _penalties(
+    ImageFacts facts,
+    _Reading read,
+    _Topic topic,
+  ) => <WhyNot, int>{
+    if (facts.item.source == MediaSource.screenshot) WhyNot.screenshot: 40,
+    if (read.words.length > _longText) WhyNot.tooMany: 25,
+    if (read.everydayPaperWords > 0)
+      WhyNot.paperWords: 15 * read.everydayPaperWords,
+    if (topic.shelf != Shelf.quotes && read.isMostlyUnfamiliar)
+      WhyNot.unfamiliar: 35,
+  };
+
+  /// What stands between this image and a tick, for the speed run of the lab
+  /// app. It decides nothing: [decide] does.
+  Explanation explain(ImageFacts facts) {
+    final finding = decide(facts);
+    final read = _Reading(book, facts.text ?? '', facts.item.addedAt);
+    final topic = _topic(read);
+    final kinds = <WordKind>{
+      if (read.has(Heading.goodMorning) || read.has(Heading.goodNight))
+        WordKind.greeting,
+      if (read.festival != null || topic?.shelf == Shelf.festivals)
+        WordKind.festival,
+      if (read.has(Heading.birthday)) WordKind.birthday,
+      if (read.has(Heading.quote) || topic?.shelf == Shelf.quotes)
+        WordKind.quote,
+      if (topic?.shelf == Shelf.devotional || read.has(Heading.god))
+        WordKind.faith,
+    };
+    final isTicked = finding?.tickedInAdvance ?? false;
+    if (topic == null || isTicked) {
+      return Explanation(
+        wordCount: read.words.length,
+        kinds: kinds,
+        isTicked: isTicked,
+      );
+    }
+
+    final safety = facts.safety;
+    final guards = _guards(facts, read, topic);
+    final isDevotional = topic.shelf == Shelf.devotional;
+    final penalties = isDevotional
+        ? const <WhyNot, int>{}
+        : _penalties(facts, read, topic);
+    final points = _points(facts, read, topic);
+    final isShort = !isDevotional && points < Finding.tickFrom;
+    final withoutPenalties = penalties.values.fold(points, (a, b) => a + b);
+    final reasons = <WhyNot>{
+      if ((safety?.hasPeople ?? false) || guards.contains(Guard.faceInPhoto))
+        WhyNot.face,
+      if (guards.any(papers.contains)) WhyNot.paper,
+      if (guards.contains(Guard.takenWithCamera)) WhyNot.camera,
+      if (guards.contains(Guard.favourite) ||
+          guards.contains(Guard.keptByUser) ||
+          facts.looksKept ||
+          facts.wasBroughtBack)
+        WhyNot.chosen,
+      if (isDevotional) WhyNot.faith,
+      if (read.isPersonal) WhyNot.message,
+      if (!topic.clear)
+        topic.shelf == Shelf.birthdays ? WhyNot.name : WhyNot.unclear,
+      if (topic.shelf == Shelf.festivals && read.isJoke) WhyNot.joke,
+      if (safety?.hasUnreadWords ?? false) WhyNot.unread,
+      if (isShort) ...penalties.keys,
+      if (isShort && topic.clear && withoutPenalties < Finding.tickFrom)
+        WhyNot.tooFew,
+      if (facts.repeat?.isBest ?? false) WhyNot.staying,
+    };
+    return Explanation(
+      wordCount: read.words.length,
+      kinds: kinds,
+      isTicked: false,
+      reasons: reasons.isEmpty ? const <WhyNot>{WhyNot.secondLook} : reasons,
+      missingPoints: isShort ? Finding.tickFrom - points : 0,
+    );
+  }
+
+  /// Guards that say what kind of paper it is.
+  static const Set<Guard> papers = <Guard>{
+    Guard.document,
+    Guard.bill,
+    Guard.ticket,
+    Guard.medical,
+  };
 
   /// More words than this is a letter or an article, not a card.
   static const int _longText = 60;
@@ -387,21 +483,25 @@ typedef _FestivalSeen = ({String slug, int year, bool isNear});
 
 /// Everything the text of one image says.
 final class _Reading {
-  _Reading(RuleBook book, this._raw, this._day) : words = book.read(_raw) {
-    _matches = book.find(words);
+  _Reading(this._book, this._raw, this._day) : words = _book.read(_raw) {
+    _matches = _book.find(words);
     for (final match in _matches) {
       _headings.addAll(match.meaning.headings);
     }
-    for (final match in book.findSafety(words)) {
+    for (final match in _book.findSafety(words)) {
       for (final heading in match.meaning.headings) {
-        _safety
-            .putIfAbsent(heading, () => <String>{})
-            .add(words.sublist(match.start, match.end).join(' '));
+        final said = words.sublist(match.start, match.end).join(' ');
+        if (heading == Heading.paperWord) {
+          _paperWords.add(said);
+        } else {
+          _safety.putIfAbsent(heading, () => <String>{}).add(said);
+        }
       }
     }
     festival = _findFestival(_day);
   }
 
+  final RuleBook _book;
   final String _raw;
   final DateTime _day;
   final List<String> words;
@@ -409,6 +509,8 @@ final class _Reading {
   late final _FestivalSeen? festival;
   final Set<Heading> _headings = <Heading>{};
   final Map<Heading, Set<String>> _safety = <Heading, Set<String>>{};
+
+  final Set<String> _paperWords = <String>{};
 
   bool has(Heading heading) => _headings.contains(heading);
 
@@ -512,7 +614,11 @@ final class _Reading {
   bool get quotesSomeone =>
       has(Heading.quoteAuthor) && quoteWords > 0 && _safety.isEmpty;
 
-  late final List<Guard> guards = <Guard>[
+  late final List<Guard> guards = _paperByWords.isEmpty
+      ? <Guard>[?_paperByFigures()]
+      : _paperByWords;
+
+  late final List<Guard> _paperByWords = <Guard>[
     if (_isPaper(Heading.document, Heading.documentMaybe) ||
         _idNumbers.any((p) => p.hasMatch(_raw)))
       Guard.document,
@@ -525,6 +631,38 @@ final class _Reading {
 
   bool _isPaper(Heading sure, Heading maybe) =>
       _count(sure) > 0 || _count(maybe) >= 2;
+
+  /// Many papers name nothing that is only on papers, but they hold figures and
+  /// an everyday word or two of any kind: "Tailor, advance 300, 20 June". A
+  /// greeting, a quote or a notice with figures is something else.
+  Guard? _paperByFigures() {
+    if (_isGreeting ||
+        has(Heading.wish) ||
+        has(Heading.quote) ||
+        has(Heading.quoteAuthor) ||
+        _count(Heading.notice) > 0 ||
+        _count(Heading.memorial) > 0) {
+      return null;
+    }
+    final kinds = <Guard, int>{
+      Guard.document: _count(Heading.documentMaybe),
+      Guard.bill: _count(Heading.billMaybe),
+      Guard.ticket: _count(Heading.ticketMaybe),
+      Guard.medical: _count(Heading.medicalMaybe),
+    };
+    final figures = words.where(_figure.hasMatch).length;
+    // Many shops carry the name of a god.
+    if (has(Heading.devotional) && figures < 3) return null;
+    final said = everydayPaperWords + _paperWords.length;
+    final isPaper =
+        said >= 2 && figures >= 1 ||
+        said >= 1 && figures >= 2 && quoteWords < 2 ||
+        figures >= 4 && figures * 4 >= words.length;
+    if (!isPaper) return null;
+    return kinds.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+  }
+
+  static final RegExp _figure = RegExp('[0-9]');
 
   /// Words that are on papers but also in ordinary sentences.
   int get everydayPaperWords =>
@@ -542,9 +680,107 @@ final class _Reading {
         _percent.hasMatch(_raw)) {
       return true;
     }
+    if (_isGreeting && _tellsSomething) return true;
     final allowed = _isGreeting || has(Heading.quote) ? 0 : 1;
     return _count(Heading.noticeMaybe) > allowed;
   }
+
+  /// A greeting and then news, a question or an errand, such as "Good morning
+  /// beta, your grandfather is better now. Come home soon."
+  late final bool _tellsSomething = () {
+    if (words.any(_iWill.hasMatch)) return true;
+    final hints = <String>{};
+    final addressee = _addressee;
+    if (addressee != null) {
+      hints.add('to somebody');
+      // A card for one relative is short and says what cards say.
+      final isLong = words.length >= _longerThanAWish;
+      if (isLong && _known.indexOf(false, addressee) >= 0) return true;
+    }
+    int? tellerEnds;
+    var toldByYou = false;
+    for (final Match(:start, :end, :meaning) in _book.findMessage(words)) {
+      final headings = meaning.headings;
+      if (headings.contains(Heading.message)) return true;
+      if (headings.contains(Heading.messageMaybe)) {
+        hints.add(words.sublist(start, end).join(' '));
+      }
+      if (headings.contains(Heading.teller)) {
+        tellerEnds = end;
+        toldByYou = words[start] == 'you';
+      } else if (headings.contains(Heading.helper) && tellerEnds == start) {
+        tellerEnds = end;
+      }
+      if (tellerEnds == null || tellerEnds >= words.length) continue;
+      // "The sweets you sent" can be a card as well.
+      if (_isDeed(tellerEnds)) {
+        if (!toldByYou) return true;
+        hints.add('you did');
+      }
+      tellerEnds = tellerEnds == end ? end : null;
+    }
+    return hints.length >= 2;
+  }();
+
+  bool _isDeed(int at) =>
+      _book
+          .findMessage(<String>[words[at]])
+          .any((m) => m.meaning.headings.contains(Heading.deed)) ||
+      (_doneOrDoing.hasMatch(words[at]) && !_doneOnCards.contains(words[at]));
+
+  /// Where the text after "Good morning beta" or "Good morning Kavya" begins.
+  int? get _addressee {
+    for (final Match(:end, :meaning) in _matches) {
+      final isGreeting =
+          meaning.festivals.isNotEmpty ||
+          meaning.headings.contains(Heading.goodMorning) ||
+          meaning.headings.contains(Heading.goodNight);
+      if (!isGreeting) continue;
+      var at = end;
+      while (at < words.length && _beforeAddressee.contains(words[at])) {
+        at++;
+      }
+      if (at >= words.length) return null;
+      for (final m in _book.findMessage(words.sublist(at))) {
+        if (m.start > 0) break;
+        if (m.meaning.headings.contains(Heading.addressee)) return at + m.end;
+      }
+      final isName =
+          !_known[at] &&
+          !isDevanagari(words[at]) &&
+          _beforeComma.contains(words[at]);
+      if (isName) return at + 1;
+    }
+    return null;
+  }
+
+  /// "Kavya" in "Good morning Kavya, ...", but not "Relations" in "Good
+  /// morning. Relations are like birds."
+  late final Set<String> _beforeComma = <String>{
+    for (final match in _commaWord.allMatches(_raw)) ...wordsIn(match[1]!),
+  };
+  static final RegExp _commaWord = RegExp('([A-Za-z]{3,}) *,');
+
+  static const Set<String> _beforeAddressee = <String>{
+    'dear',
+    'my',
+    'mr',
+    'mrs',
+  };
+  static const int _longerThanAWish = 8;
+
+  /// "Knitted", "sitting". Cards say "I prayed" and "we are sending" too.
+  static final RegExp _doneOrDoing = RegExp(r'^[a-z]{2,}(?:ed|ing)$');
+  static final Set<String> _doneOnCards = wordsIn(
+    'blessed loved need wished prayed hoped wishing sending praying hoping '
+    'loving living being learned learning celebrating bring sing king spring '
+    'indeed hundred used',
+  ).toSet();
+
+  /// "karunga", "aaungi", "करूंगा": only somebody speaking of themselves.
+  static final RegExp _iWill = RegExp(
+    '(?:[uo]n+g[ai]|\u0942\u0902\u0917[\u093e\u0940]|\u090a\u0902\u0917[\u093e\u0940])\$',
+  );
 
   bool get _isGreeting =>
       has(Heading.goodMorning) ||
