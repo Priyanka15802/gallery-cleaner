@@ -14,6 +14,7 @@ import '../widgets/first_win.dart';
 import '../widgets/screen_on.dart';
 import '../widgets/tell_me.dart';
 import '../widgets/thumbnail.dart';
+import '../widgets/year_line.dart';
 import '../words.dart';
 
 /// Scan and reveal in one place: the shelves grow while the scan runs, and
@@ -246,6 +247,11 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                 );
               },
             ),
+            // Of only some photos, the numbers would say nothing about a year.
+            if (!onlySome &&
+                !_scan.isRunning &&
+                _scan.progress?.stage == ScanStage.done)
+              YearLine(onOpen: (year) => _open(Routes.year, year)),
             // Below the shelves, which matter more.
             if (_scan.isRunning)
               Container(

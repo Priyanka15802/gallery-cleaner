@@ -446,9 +446,10 @@ class Walk {
       );
     } finally {
       debugDefaultTargetPlatformOverride = null;
-      // Lets the pretend scan and the app's timers end.
+      // Lets the pretend scan, also in the middle of a slow step, and the app's
+      // timers end.
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(seconds: 10));
+      await tester.pump(setup.tick + const Duration(seconds: 10));
     }
   }
 
@@ -498,6 +499,8 @@ class Walk {
         notes: notes,
         reminders: FakeReminders(),
         locale: Locale(setup.locale),
+        // The same steps on every day.
+        now: () => DateTime(2026, 12, 28),
       ),
     );
     await _settle();
