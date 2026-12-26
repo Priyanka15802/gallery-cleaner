@@ -214,6 +214,8 @@ internal class SafetyReader(
         side: Int,
         smallestFace: Float,
     ): List<FaceBox> {
+        // No face can be told in so few pixels, and the search takes as long as for a large image.
+        if (image.width < SMALLEST_SIDE || image.height < SMALLEST_SIDE) return emptyList()
         val square =
             quickSquares.get()!!.getOrPut(side) {
                 Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)

@@ -104,7 +104,9 @@ class LargeView extends StatelessWidget {
 }
 
 /// The tick, and below it a way to keep the image for good. Without that, a
-/// shelf would tick it again the next time it opens.
+/// shelf would tick it again the next time it opens. Not among copies: the one
+/// that stays is never ticked there, and the engine would keep the smaller ones
+/// of the same picture as well.
 class _Choice extends StatefulWidget {
   const _Choice(this.finding, {required this.review, required this.keep});
 
@@ -145,7 +147,10 @@ class _ChoiceState extends State<_Choice> {
             review.toggle(id);
           },
         );
-        if (finding.guards.contains(Guard.keptByUser)) return tick;
+        if (review.shelf == Shelf.copies ||
+            finding.guards.contains(Guard.keptByUser)) {
+          return tick;
+        }
         // Undo is not where Keep was, or a quick second tap would take the
         // choice back.
         final first = _same(keep.value, <Widget>[
