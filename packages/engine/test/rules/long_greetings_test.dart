@@ -42,7 +42,7 @@ void main() {
   // be ticked. Lower the number when the rules get better, never raise it.
   test('no more personal messages are ticked than before', () {
     expect(messages, hasLength(35));
-    expect(messages.where((e) => e.isTicked).length, lessThanOrEqualTo(24));
+    expect(messages.where((e) => e.isTicked).length, lessThanOrEqualTo(1));
   });
 }
 
