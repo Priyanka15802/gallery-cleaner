@@ -153,7 +153,10 @@ class _BinPanelState extends State<BinPanel> {
     } on Exception {
       _sayFailed();
     }
-    await _finish();
+    // The button's words change from the picked ones to all of them. A quick
+    // second tap was not meant for those.
+    await Future<void>.delayed(KitMotion.arrive);
+    if (mounted) await _finish();
   }
 
   Future<void> _finish() async {

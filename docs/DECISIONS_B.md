@@ -179,3 +179,4 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B44: a photo that was shown does not come again for 30 days, or the same one would come every day of its week. Undo: `_rememberDays`.
 - 27 Dec, B44: after a way out the card keeps its size and says in one line what happened, so nothing moves under the finger. Undo: `gone` in `kept_photo_card.dart`.
 - 27 Dec, B44: "Erase this app's data" also forgets that the photo was switched off and which ones were not wanted, like every other setting. Undo: `forget` in `kept_photo.dart`.
+- 27 Dec, B44: after bringing back images the button in the bin rests for 420 ms. With a phone that answers at once, a quick second tap on "Bring back 1 image" fell on "Bring all back", which takes its place (found by the random test). Undo: `_restore` in `bin_panel.dart`.
