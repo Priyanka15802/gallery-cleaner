@@ -65,6 +65,8 @@ class ImageTile extends StatelessWidget {
       image: true,
       button: press != null,
       checked: onTap == null ? null : ticked,
+      // VoiceOver calls a tick "dimmed" when nothing says that it works.
+      enabled: onTap == null ? null : true,
       label: semanticLabel,
       onTap: press,
       onLongPress: onHold,

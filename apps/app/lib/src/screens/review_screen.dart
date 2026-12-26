@@ -203,7 +203,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       ),
       body: SafeArea(
         top: false,
-        bottom: !_review.canPick,
+        bottom: false,
         child: ListenableBuilder(
           listenable: _review,
           builder: (context, _) => CustomScrollView(
@@ -247,7 +247,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   ),
                 ),
               ],
-              const SliverToBoxAdapter(child: SizedBox(height: KitSpace.l)),
+              SliverToBoxAdapter(
+                child: SizedBox(height: KitSpace.pageEnd(context)),
+              ),
             ],
           ),
         ),

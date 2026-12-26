@@ -76,6 +76,8 @@ void main() {
       isSemantics(
         label: 'Greeting',
         isChecked: true,
+        // Otherwise VoiceOver says that it is dimmed.
+        isEnabled: true,
         hasTapAction: true,
         hasLongPressAction: true,
         customActions: const [CustomSemanticsAction(label: 'See it larger')],

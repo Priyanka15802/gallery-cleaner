@@ -40,6 +40,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       appBar: AppBar(),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: FutureBuilder<String>(
           future: _policy,
           builder: (context, policy) {
@@ -50,11 +51,11 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             );
             return SelectionArea(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   KitSpace.screen,
                   KitSpace.s,
                   KitSpace.screen,
-                  KitSpace.l,
+                  KitSpace.pageEnd(context),
                 ),
                 children: KitPageWidth.each(<Widget>[
                   KitHeading(
