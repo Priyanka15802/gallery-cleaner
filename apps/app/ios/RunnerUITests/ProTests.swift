@@ -28,13 +28,13 @@ final class ProTests: Walk {
     seeThePrice()
     picture("pro")
 
-    press("proBuy")
+    tap(find(buy))
     pay(["Cancel", "Close", "close"], picture: "payment-sheet")
     seeThePrice()
     XCTAssertFalse(text("proFailed").exists, "Changing one's mind is not a mistake")
     picture("said-no")
 
-    press("proBuy")
+    tap(find(buy))
     pay(["Purchase", "Buy", "Confirm"])
     see(text("proOwned"))
     settle(3)
@@ -67,7 +67,7 @@ final class ProTests: Walk {
     session.disableDialogs = true
     session.askToBuyEnabled = true
     openPro()
-    press("proBuy")
+    tap(find(buy))
     see(text("proPending"))
     picture("waiting")
     try session.declineAskToBuyTransaction(identifier: bought())
@@ -75,7 +75,7 @@ final class ProTests: Walk {
     XCTAssertFalse(text("proOwned").exists)
     picture("declined")
 
-    press("proBuy")
+    tap(find(buy))
     see(text("proPending"))
     try session.approveAskToBuyTransaction(identifier: bought())
     see(text("proOwned"))
@@ -87,7 +87,7 @@ final class ProTests: Walk {
     session.disableDialogs = true
     session.askToBuyEnabled = true
     openPro()
-    press("proBuy")
+    tap(find(buy))
     see(text("proPending"))
     app.terminate()
     try session.approveAskToBuyTransaction(identifier: bought())
@@ -125,11 +125,11 @@ final class ProTests: Walk {
     seeThePrice()
 
     now { try await $0.setSimulatedError(.purchase(.productUnavailable), forAPI: .purchase) }
-    press("proBuy")
+    tap(find(buy))
     see(text("proFailed"))
     picture("payment-failed")
     now { try await $0.setSimulatedError(nil, forAPI: .purchase) }
-    press("proBuy")
+    tap(find(buy))
     see(text("proOwned"))
   }
 
@@ -154,9 +154,14 @@ final class ProTests: Walk {
 
   // MARK: The shop
 
+  /// The button ends with the price, which comes from the shop.
+  private var buy: XCUIElement {
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", beginning("proBuy"))).firstMatch
+  }
+
   private func seeThePrice() {
-    see(button("proBuy"), enabled: true)
-    XCTAssertTrue(button("proBuy").label.contains("₹199"), button("proBuy").label)
+    see(buy, enabled: true)
+    XCTAssertTrue(buy.label.contains("₹199"), buy.label)
   }
 
   /// The newest purchase, which may still wait.
