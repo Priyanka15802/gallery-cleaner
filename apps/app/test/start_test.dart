@@ -66,7 +66,12 @@ Future<void> open(
   addTearDown(tester.view.reset);
   text = await AppText.delegate.load(locale);
   await tester.pumpWidget(
-    GalleryApp(engine: engine, store: FakeStore(), locale: locale),
+    GalleryApp(
+      engine: engine,
+      store: FakeStore(),
+      locale: locale,
+      now: () => DateTime(2026, 12, 28),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -357,7 +362,11 @@ void main() {
         find.text(text.scanPicked(count, text.size(bytes))),
         findsOneWidget,
       );
-      expect(find.byType(KitButton), findsNothing);
+      // The only button opens the year in numbers, and moves nothing.
+      expect(
+        tester.widget<KitButton>(find.byType(KitButton)).label,
+        text.yearTitle('2026'),
+      );
       // Every shelf, then Videos.
       expect(find.byType(ShelfTile), findsNWidgets(shelves.length + 1));
       final tiles = tester.widgetList<ShelfTile>(find.byType(ShelfTile));
