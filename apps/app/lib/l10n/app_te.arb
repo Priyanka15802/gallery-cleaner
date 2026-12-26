@@ -249,5 +249,19 @@
   "doneProBodyVideos": "ప్రో తీసుకుంటే మీ వీడియోలను, ఈ షెల్ఫ్‌లలోని చిత్రాలను కూడా బిన్‌లో వేయవచ్చు: {shelves}. ఒక్కసారి కడితే చాలు, సబ్‌స్క్రిప్షన్ లేదు.",
   "binHoldsVideos": "{count, plural, =1{1 వీడియో బిన్‌లో ఉంది. బిన్ ఖాళీ చేస్తే {size} స్థలం దొరుకుతుంది.} other{{number} వీడియోలు బిన్‌లో ఉన్నాయి. బిన్ ఖాళీ చేస్తే {size} స్థలం దొరుకుతుంది.}}",
   "binHoldsMixed": "చిత్రాలు, వీడియోలు కలిపి {number} బిన్‌లో ఉన్నాయి. బిన్ ఖాళీ చేస్తే {size} స్థలం దొరుకుతుంది.",
-  "binEmptyNoteVideos": "బిన్ ఖాళీ చేస్తే ఇవన్నీ శాశ్వతంగా పోతాయి, ఇక తిరిగి రావు."
+  "binEmptyNoteVideos": "బిన్ ఖాళీ చేస్తే ఇవన్నీ శాశ్వతంగా పోతాయి, ఇక తిరిగి రావు.",
+  "firstFromChatsSize": "ఫోన్‌లో మొత్తం {number} చిత్రాలు, వాటిలో {chats} చాట్‌ల నుంచి వచ్చినవి ({size}).",
+  "spaceTitle": "స్థలం ఎక్కడ నిండింది",
+  "spaceIntro": "మీ ఫోన్‌లో ఏది ఎంత ఉందో, ఎక్కడి నుంచి వచ్చిందో చూడండి. ఇక్కడి నుంచి ఏదీ కదలదు.",
+  "spaceChats": "చాట్‌ల నుంచి వచ్చిన చిత్రాలు",
+  "spaceChatVideos": "చాట్‌ల నుంచి వచ్చిన వీడియోలు",
+  "spaceScreenshots": "స్క్రీన్‌షాట్‌లు",
+  "spaceDownloads": "డౌన్‌లోడ్‌లు",
+  "spaceCamera": "మీ కెమెరా",
+  "spaceCameraNote": "యాప్ వీటిని ఎప్పుడూ ముట్టుకోదు.",
+  "spaceOther": "ఇతర చిత్రాలు",
+  "spaceImages": "{count, plural, =1{1 చిత్రం} other{{number} చిత్రాలు}}",
+  "spacePhotos": "{count, plural, =1{1 ఫోటో} other{{number} ఫోటోలు}}",
+  "spaceVideos": "{count, plural, =1{1 వీడియో} other{{number} వీడియోలు}}",
+  "reviewTimes": "{number} సార్లు"
 }

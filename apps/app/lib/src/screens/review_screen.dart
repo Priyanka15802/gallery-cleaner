@@ -557,26 +557,32 @@ class _ReviewTile extends StatelessWidget {
     final id = finding.item.id;
     final stays = finding.guards.isNotEmpty || finding.isBestCopy;
     final video = finding.item.isVideo;
+    final times = review.timesHere(finding);
+    // Videos are shown largest first, so their size matters.
+    final sign = video
+        ? text.size(finding.item.bytes)
+        : times == null
+        ? null
+        : text.reviewTimes(text.number(times));
     final label = <String>[
       text.spoken(finding.item),
-      // Videos are shown largest first, so their size matters.
-      if (video) text.size(finding.item.bytes),
+      ?sign,
       if (finding.isBestCopy) text.whyBestCopy,
       for (final guard in finding.guards) text.guard(guard),
     ].join('. ');
-    final picture = video
-        ? Stack(
+    final picture = sign == null
+        ? Thumbnail(id)
+        : Stack(
             fit: StackFit.expand,
             children: <Widget>[
               Thumbnail(id),
               PositionedDirectional(
                 top: KitSpace.xs,
                 start: KitSpace.xs,
-                child: _Size(finding.item.bytes),
+                child: _Sign(sign),
               ),
             ],
-          )
-        : Thumbnail(id);
+          );
     return ListenableBuilder(
       listenable: review.ticks,
       builder: (context, _) => ImageTile(
@@ -597,12 +603,12 @@ class _ReviewTile extends StatelessWidget {
   }
 }
 
-/// A video's size on its picture, on its own dark ground so that it can be
-/// read on any picture.
-class _Size extends StatelessWidget {
-  const _Size(this.bytes);
+/// A video's size, or how often an image is there, on its picture. On its own
+/// dark ground, so that it can be read on any picture.
+class _Sign extends StatelessWidget {
+  const _Sign(this.words);
 
-  final int bytes;
+  final String words;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -617,7 +623,7 @@ class _Size extends StatelessWidget {
           vertical: 2,
         ),
         child: Text(
-          AppText.of(context).size(bytes),
+          words,
           style: KitType.small.copyWith(color: const Color(0xFFFFFFFF)),
           // A small picture has room for a short line only.
           textScaler: MediaQuery.textScalerOf(context)

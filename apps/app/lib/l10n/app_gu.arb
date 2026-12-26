@@ -249,5 +249,19 @@
   "doneProBodyVideos": "પ્રો લઈને આપ આપના વીડિયો અને આ ખાનાંની તસવીરો પણ બિનમાં મૂકી શકો છો: {shelves}. ફક્ત એક જ વાર પૈસા, કોઈ સબ્સ્ક્રિપ્શન નહીં.",
   "binHoldsVideos": "{count, plural, =1{1 વીડિયો બિનમાં છે. બિન ખાલી કરશો ત્યારે {size} જગ્યા મળશે.} other{{number} વીડિયો બિનમાં છે. બિન ખાલી કરશો ત્યારે {size} જગ્યા મળશે.}}",
   "binHoldsMixed": "{number} તસવીરો અને વીડિયો બિનમાં છે. બિન ખાલી કરશો ત્યારે {size} જગ્યા મળશે.",
-  "binEmptyNoteVideos": "બિન ખાલી કરશો એટલે આ બધું કાયમ માટે ભૂંસાઈ જશે, પછી પાછું નહીં આવે."
+  "binEmptyNoteVideos": "બિન ખાલી કરશો એટલે આ બધું કાયમ માટે ભૂંસાઈ જશે, પછી પાછું નહીં આવે.",
+  "firstFromChatsSize": "ફોનમાં કુલ {number} તસવીરો, એમાંથી {chats} ચેટમાંથી આવેલી ({size}).",
+  "spaceTitle": "જગ્યા ક્યાં ભરાઈ છે",
+  "spaceIntro": "આપના ફોનમાં શું કેટલું છે અને ક્યાંથી આવ્યું છે. અહીંથી કંઈ હટતું નથી.",
+  "spaceChats": "ચેટમાંથી આવેલી તસવીરો",
+  "spaceChatVideos": "ચેટમાંથી આવેલા વીડિયો",
+  "spaceScreenshots": "સ્ક્રીનશોટ",
+  "spaceDownloads": "ડાઉનલોડ",
+  "spaceCamera": "આપનો કેમેરા",
+  "spaceCameraNote": "એપ આને ક્યારેય અડતી નથી.",
+  "spaceOther": "બીજી તસવીરો",
+  "spaceImages": "{count, plural, =1{1 તસવીર} other{{number} તસવીરો}}",
+  "spacePhotos": "{count, plural, =1{1 ફોટો} other{{number} ફોટા}}",
+  "spaceVideos": "{count, plural, =1{1 વીડિયો} other{{number} વીડિયો}}",
+  "reviewTimes": "{number} વાર"
 }

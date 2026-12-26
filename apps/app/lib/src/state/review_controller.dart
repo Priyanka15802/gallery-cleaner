@@ -51,6 +51,16 @@ class ReviewController extends ChangeNotifier {
 
   Listenable get ticks => _ticks;
 
+  final Map<String, int> _times = <String, int>{};
+
+  /// How many images of its group are on the shelf, on the copy that stays.
+  /// Null for every other image.
+  int? timesHere(Finding finding) {
+    if (shelf != Shelf.copies || !finding.isBestCopy) return null;
+    final times = _times[finding.copyGroup] ?? 1;
+    return times > 1 ? times : null;
+  }
+
   List<ReviewGroup> _groups = const <ReviewGroup>[];
   List<ReviewGroup> get groups => _groups;
   bool get isEmpty => _items.isEmpty;
@@ -93,7 +103,8 @@ class ReviewController extends ChangeNotifier {
         // that images do not change places again and again.
         final first = offset == 0;
         _loading = page.length == _page;
-        if (first || !_loading) {
+        // Copies wait for the rest: only then is it known which came most often.
+        if (!_loading || first && shelf != Shelf.copies) {
           _groups = _grouped();
           notifyListeners();
           _ticks.value++;
@@ -221,7 +232,17 @@ class ReviewController extends ChangeNotifier {
       );
       finding.isBestCopy ? same.insert(0, finding) : same.add(finding);
     }
-    copies.values.forEach(all.items.addAll);
+    _times
+      ..clear()
+      ..addAll(copies.map((group, same) => MapEntry(group, same.length)));
+    // The ones that came most often first, and the newest of those.
+    final often = <int, List<List<Finding>>>{};
+    for (final same in copies.values) {
+      often.putIfAbsent(same.length, () => <List<Finding>>[]).add(same);
+    }
+    for (final times in often.keys.toList()..sort((a, b) => b - a)) {
+      often[times]!.forEach(all.items.addAll);
+    }
     return <ReviewGroup>[all];
   }
 
