@@ -74,6 +74,11 @@ jobs:
       contents: read
     uses: ./.github/workflows/walk.yml
 
+  walk-iphone:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/walk_iphone.yml
+
   iphone-engine:
     permissions:
       contents: read
