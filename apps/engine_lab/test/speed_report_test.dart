@@ -70,6 +70,14 @@ void main() {
     expect(text, contains('At that pace 3000 would take 5 min 2 s'));
   });
 
+  test('a run on a warm phone says so', () {
+    expect('${report(whatsapp: 1000)}', isNot(contains('NOT AT FULL')));
+    expect(
+      '${report(whatsapp: 1000)..stepsSpared = 2}',
+      contains('NOT AT FULL SPEED: at 2 of 5 steps'),
+    );
+  });
+
   test('memory, late frames and leaving the app', () {
     final text =
         '${report(whatsapp: 1000)

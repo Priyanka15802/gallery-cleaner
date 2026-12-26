@@ -45,6 +45,7 @@ class EnginePlugin :
         BinApi.setUp(binding.binaryMessenger, bin)
         laterSearch = LaterSearch(context)
         LaterSearchApi.setUp(binding.binaryMessenger, laterSearch)
+        ConditionApi.setUp(binding.binaryMessenger, Condition(context))
         VideoPhoneApi.setUp(
             binding.binaryMessenger,
             Videos(context.contentResolver, videoPermission, background),
@@ -60,6 +61,7 @@ class EnginePlugin :
         BinApi.setUp(binding.binaryMessenger, null)
         VideoPhoneApi.setUp(binding.binaryMessenger, null)
         LaterSearchApi.setUp(binding.binaryMessenger, null)
+        ConditionApi.setUp(binding.binaryMessenger, null)
         laterSearch.close()
         safetyReader.close()
     }

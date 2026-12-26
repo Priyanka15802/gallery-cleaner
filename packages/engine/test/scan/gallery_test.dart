@@ -34,6 +34,7 @@ void main() {
       addTearDown(() => phone.folder.deleteSync(recursive: true));
       final engine = RealEngine(
         later: FakeLater(),
+        condition: FakeCondition(),
         phone: phone,
         images: _Files(images),
         databases: databaseFactoryFfiNoIsolate,

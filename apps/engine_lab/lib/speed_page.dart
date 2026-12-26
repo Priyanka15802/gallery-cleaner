@@ -101,6 +101,7 @@ class _SpeedPageState extends State<SpeedPage> {
       await for (final progress in widget.engine.scan(fresh: true)) {
         final at = clock.elapsed;
         report.steps.add((at: at, progress: progress));
+        if (widget.engine.pace != Pace.full) report.stepsSpared++;
         if (report.firstShelf == null && progress.total > 0) {
           final shelves = await widget.engine.shelves();
           if (shelves.any((s) => s.shelf != Shelf.protected)) {
