@@ -133,9 +133,12 @@ PY
   open_app
   most=0
   next=0
+  # Machines differ, and a time limit alone does not show that the search became slower.
+  a_minute() { echo "$((${1:-0} * 60 / (SECONDS - start + 1))) images a minute"; }
   while ! has_said '^ended '; do
     same_app "with $count images"
-    [ $((SECONDS - start)) -lt 3000 ] || fail "The scan did not end in time."
+    [ $((SECONDS - start)) -lt 3000 ] \
+      || fail "The scan did not end in time: $(a_minute "$(done_now)")."
     used="$(adb shell dumpsys meminfo "$app" | grep -oE 'TOTAL PSS: +[0-9]+' | grep -oE '[0-9]+' || echo 0)"
     [ "$used" -le "$most" ] || most="$used"
     if [ "$SECONDS" -ge "$next" ]; then
@@ -144,7 +147,7 @@ PY
     fi
     sleep 5
   done
-  echo "The scan took $((SECONDS - start)) s and at most $((most / 1024)) MB"
+  echo "The scan took $((SECONDS - start)) s, $(a_minute "$count"), and at most $((most / 1024)) MB"
   tail -2 "$log"
   has_said "^done $count of $count" || fail "Not every image was counted."
   has_said '^ended done' || fail "The scan did not finish."

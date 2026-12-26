@@ -9,8 +9,10 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../state/scan_controller.dart';
+import '../state/search_notice_controller.dart';
 import '../widgets/first_win.dart';
 import '../widgets/screen_on.dart';
+import '../widgets/tell_me.dart';
 import '../widgets/thumbnail.dart';
 import '../words.dart';
 
@@ -194,7 +196,15 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                 ],
               ),
             ),
-            SizedBox(height: _scan.isRunning ? KitSpace.m : KitSpace.l),
+            SizedBox(
+              height: !_scan.isRunning
+                  ? KitSpace.l
+                  // The buttons at the end of the progress have room of their
+                  // own.
+                  : AppScope.of(context).notice.exist
+                  ? 0
+                  : KitSpace.m,
+            ),
             StreamBuilder<ProStatus>(
               stream: _pro,
               builder: (context, pro) {
@@ -325,7 +335,11 @@ class _Header extends StatelessWidget {
     final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: KitSpace.m,
+      // Less while there is a row of buttons more, so that the second shelf
+      // stays in sight.
+      spacing: running && AppScope.of(context).notice.exist
+          ? KitSpace.s
+          : KitSpace.m,
       children: <Widget>[
         if (first != null || running && scan.beforeFirstClean)
           FirstWin(
@@ -341,8 +355,9 @@ class _Header extends StatelessWidget {
           ),
         if (!running && scan.pickedCount > 0)
           _Picked(scan, large: first == null),
-        if (running) ...<Widget>[_Searching(scan)] else if (failed &&
-            scan.shelves.isEmpty)
+        if (running)
+          _Searching(scan)
+        else if (failed && scan.shelves.isEmpty)
           CalmNote(
             icon: Icons.refresh_rounded,
             title: text.scanFailed,
@@ -395,18 +410,40 @@ class _Header extends StatelessWidget {
 }
 
 /// How far the search is, or why it rests, with Stop beside it, so that the
-/// shelves start high.
-class _Searching extends StatelessWidget {
+/// shelves start high. The way to be told when it is done stands there too.
+class _Searching extends StatefulWidget {
   const _Searching(this.scan);
 
   final ScanController scan;
 
   @override
-  Widget build(BuildContext context) {
+  State<_Searching> createState() => _SearchingState();
+}
+
+class _SearchingState extends State<_Searching> {
+  late final SearchNoticeController _notice = AppScope.of(context).notice;
+
+  /// What a screen reader need not say, because it was so all along.
+  late final ReminderStatus _known;
+
+  @override
+  void initState() {
+    super.initState();
+    _known = _notice.state;
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _notice,
+    builder: (context, _) => _searching(context, widget.scan),
+  );
+
+  Widget _searching(BuildContext context, ScanController scan) {
     final text = AppText.of(context);
     final total = scan.progress?.total ?? 0;
     final done = scan.progress?.done ?? 0;
     final rest = scan.progress?.rest;
+    final notice = _notice.state;
     // The numbers have room of their own, empty until they are known, and
     // enough for the longest. Otherwise the shelves would move with them.
     final most = text.number(total > 88888 ? 888888 : 88888);
@@ -421,20 +458,22 @@ class _Searching extends StatelessWidget {
       label: text.scanStop,
       kind: KitButtonKind.quiet,
       wide: false,
+      low: _notice.exist,
       busy: scan.isStopping,
       onPressed: scan.stop,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Said once by a screen reader when the search begins to rest. Nothing
-        // is said when it goes on.
+        // Said once by a screen reader when the search begins to rest, and
+        // after a tap on the button below. Nothing is said when it goes on.
         Semantics(
           container: true,
-          liveRegion: rest != null,
+          liveRegion:
+              rest != null || notice != ReminderStatus.off && notice != _known,
           child: KitRoom(
             switch (rest) {
-              null => text.scanStill,
+              null => noticeLine(text, notice) ?? text.scanStill,
               ScanRest.phoneIsHot => text.scanPhoneWarm,
               ScanRest.batteryIsLow => text.scanBatteryLow,
             },
@@ -442,6 +481,7 @@ class _Searching extends StatelessWidget {
               text.scanStill,
               text.scanPhoneWarm,
               text.scanBatteryLow,
+              if (_notice.exist) ...<String>[text.noticeOn, text.noticeBlocked],
             ],
             style: KitType.small.copyWith(
               color: KitColors.of(context).textMuted,
@@ -451,7 +491,24 @@ class _Searching extends StatelessWidget {
         // Large words need the whole width.
         if (KitType.isLarge(context)) ...<Widget>[
           progress,
-          Align(alignment: AlignmentDirectional.centerStart, child: stop),
+          for (final button in <Widget>[
+            if (_notice.exist) const TellMe(),
+            stop,
+          ])
+            Align(alignment: AlignmentDirectional.centerStart, child: button),
+        ] else if (_notice.exist) ...<Widget>[
+          progress,
+          Row(
+            children: <Widget>[
+              const Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TellMe(),
+                ),
+              ),
+              stop,
+            ],
+          ),
         ] else
           Row(
             spacing: KitSpace.m,
