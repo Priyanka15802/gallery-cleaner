@@ -21,6 +21,9 @@ iphone: If you back up to iCloud or a computer, that backup may include the app'
 Reminders are a part of Pro. They are off until you turn them on in Settings, and you can turn them off there at any time.
 android: The app then counts, once a day while your phone is charging, how many new images have come in on chat apps. It does not open them for this. After a festival it may show you a quiet notice with that number. All of this stays on your phone.
 iphone: The app counts no new images for reminders. It plans its notices from a calendar of festivals. All of this stays on your phone.
+# If you tap “Tell me when it's done”
+Your phone may then ask whether the app may show notices. The app never asks unless you tap this or turn on reminders.
+If the search finishes while the app is closed, your phone shows one quiet notice, with the number of images picked for you. It comes once for that search, and not while the app is open. You can take it back while the search is running. All of this stays on your phone.
 # If you share a card
 After a move, the app can make a card with the number of images. It can also make one about your year: how many greetings and quotes came, the busiest day, and the festival with the most. A card has none of your photos and nobody's name on it. It goes only where you send it from your phone's share menu.
 # What the app does not do

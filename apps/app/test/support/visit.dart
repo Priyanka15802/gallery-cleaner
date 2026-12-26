@@ -159,7 +159,8 @@ Future<void> visitScreens(
 
   // A scan that is still at work, and one that was stopped.
   final working = gallery(tick: const Duration(milliseconds: 100));
-  await start(working);
+  final phoneNotices = FakeReminders();
+  await start(working, reminders: phoneNotices);
   await tester.ensureVisible(button(text.welcomeButton));
   await tester.pumpAndSettle();
   await tester.tap(button(text.welcomeButton));
@@ -183,6 +184,33 @@ Future<void> visitScreens(
     await onScreen(name);
   }
   working.rest = null;
+  // "Tell me when it's done", and a phone that shows no notices.
+  for (final (name, tap) in <(String, String)>[
+    ('scan_notice', text.noticeOffer),
+    ('scan_notice_blocked', text.noticeTakeBack),
+  ]) {
+    await tester.ensureVisible(button(tap));
+    await tester.pump();
+    await tester.tap(button(tap));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    if (tap == text.noticeTakeBack) {
+      phoneNotices.phoneAllows = false;
+      await tester.ensureVisible(button(text.noticeOffer));
+      await tester.pump();
+      await tester.tap(button(text.noticeOffer));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pump();
+    await onScreen(name);
+  }
   await tester.ensureVisible(button(text.scanStop));
   await tester.pump();
   await tester.tap(button(text.scanStop));
@@ -213,6 +241,8 @@ Future<void> visitScreens(
   await tapOn(button(text.reviewMove));
   await tapOn(button(text.reviewMove).last);
   await onScreen('done_early');
+  await tapOn(button(text.noticeOffer));
+  await onScreen('done_notice');
   await back();
   await onScreen('scan_after_first');
 

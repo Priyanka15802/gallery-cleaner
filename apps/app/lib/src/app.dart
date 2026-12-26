@@ -14,6 +14,7 @@ import 'state/phone_language.dart';
 import 'state/phone_notes.dart';
 import 'state/reminder_controller.dart';
 import 'state/scan_controller.dart';
+import 'state/search_notice_controller.dart';
 
 class GalleryApp extends StatefulWidget {
   const GalleryApp({
@@ -33,7 +34,8 @@ class GalleryApp extends StatefulWidget {
   /// What the app remembers between starts. Null: only until it closes.
   final PhoneNotes? notes;
 
-  /// Festival reminders. Null: this build has none, and nothing offers them.
+  /// Festival reminders, and the notice when a search is done if it is a
+  /// [SearchNoticeApi] too. Null: this build has none, and nothing offers them.
   final ReminderApi? reminders;
 
   /// The language the phone's own settings keep for this app. Null: none.
@@ -64,6 +66,11 @@ class _GalleryAppState extends State<GalleryApp> {
     widget.store,
   );
 
+  late final SearchNoticeController _notice = SearchNoticeController(
+    widget.reminders,
+    _scan,
+  );
+
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -80,6 +87,7 @@ class _GalleryAppState extends State<GalleryApp> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _notice.dispose();
     _scan.dispose();
     _settings.dispose();
     _reminders.dispose();
@@ -93,6 +101,7 @@ class _GalleryAppState extends State<GalleryApp> {
     notes: _notes,
     settings: _settings,
     reminders: _reminders,
+    notice: _notice,
     scan: _scan,
     binLog: _binLog,
     now: widget.now,
@@ -124,6 +133,7 @@ class _GalleryAppState extends State<GalleryApp> {
           ),
           child: ReminderWords(
             reminders: _reminders,
+            notice: _notice,
             child: _ShortMessages(child: child!),
           ),
         ),

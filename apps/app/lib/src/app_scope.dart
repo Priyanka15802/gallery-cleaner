@@ -6,6 +6,7 @@ import 'state/bin_log.dart';
 import 'state/phone_notes.dart';
 import 'state/reminder_controller.dart';
 import 'state/scan_controller.dart';
+import 'state/search_notice_controller.dart';
 
 /// Hands the engine, the store and the shared state to every screen.
 class AppScope extends InheritedWidget {
@@ -15,6 +16,7 @@ class AppScope extends InheritedWidget {
     required this.notes,
     required this.settings,
     required this.reminders,
+    required this.notice,
     required this.scan,
     required this.binLog,
     required this.now,
@@ -27,6 +29,7 @@ class AppScope extends InheritedWidget {
   final PhoneNotes notes;
   final AppSettings settings;
   final ReminderController reminders;
+  final SearchNoticeController notice;
   final ScanController scan;
   final BinLog binLog;
 

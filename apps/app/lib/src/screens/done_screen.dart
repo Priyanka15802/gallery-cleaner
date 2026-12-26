@@ -10,6 +10,7 @@ import '../routes.dart';
 import '../widgets/bin_panel.dart';
 import '../widgets/gallery_drawing.dart';
 import '../widgets/share_card.dart';
+import '../widgets/tell_me.dart';
 import '../words.dart';
 
 /// What [Routes.done] takes after videos were moved, instead of the
@@ -101,21 +102,61 @@ class _DoneScreenState extends State<DoneScreen> {
 }
 
 /// The search that still runs behind this screen.
-class _GoesOn extends StatelessWidget {
+class _GoesOn extends StatefulWidget {
   const _GoesOn();
 
   @override
+  State<_GoesOn> createState() => _GoesOnState();
+}
+
+class _GoesOnState extends State<_GoesOn> {
+  /// What a screen reader need not say, because it was so all along.
+  late final ReminderStatus _known;
+
+  @override
+  void initState() {
+    super.initState();
+    _known = AppScope.of(context).notice.state;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final scan = AppScope.of(context).scan;
+    final AppScope(:scan, :notice) = AppScope.of(context);
     final text = AppText.of(context);
     return ListenableBuilder(
-      listenable: scan,
+      listenable: Listenable.merge(<Listenable>[scan, notice]),
       // Keeps its room when the search ends, so that no button moves.
-      builder: (context, _) => Visibility.maintain(
+      builder: (context, _) => Visibility(
         visible: scan.isRunning,
-        child: Text(
-          '${text.doneGoesOn} ${text.scanCharging}',
-          style: KitType.body.copyWith(color: KitColors.of(context).textMuted),
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Semantics(
+              container: true,
+              liveRegion:
+                  notice.state != ReminderStatus.off && notice.state != _known,
+              child: KitRoom(
+                '${noticeLine(text, notice.state) ?? text.doneGoesOn} '
+                '${text.scanCharging}',
+                room: <String>[
+                  if (notice.exist)
+                    for (final line in <String>[
+                      text.doneGoesOn,
+                      text.noticeOn,
+                      text.noticeBlocked,
+                    ])
+                      '$line ${text.scanCharging}',
+                ],
+                style: KitType.body.copyWith(
+                  color: KitColors.of(context).textMuted,
+                ),
+              ),
+            ),
+            if (notice.exist) const TellMe(),
+          ],
         ),
       ),
     );
