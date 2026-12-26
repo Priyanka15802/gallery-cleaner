@@ -39,6 +39,9 @@ class AppScope extends InheritedWidget {
   /// What day it is. Only tests give another answer than the phone.
   final DateTime Function() now;
 
+  /// What day it is. Only tests give another answer than the phone.
+  final DateTime Function() now;
+
   /// These objects live as long as the app, so this may be called anywhere,
   /// also in `initState`.
   static AppScope of(BuildContext context) =>
