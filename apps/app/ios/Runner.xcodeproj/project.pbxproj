@@ -19,6 +19,8 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		5D1E0A052EFD000100B8A001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5D1E0A042EFD000100B8A001 /* InfoPlist.strings */; };
 		3F6612169BA8FAAD4C32E681 /* WalkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9CFE9929CE96F25D4218742 /* WalkTests.swift */; };
+		B6B0000000000000000000B1 /* ProTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6B0000000000000000000B2 /* ProTests.swift */; };
+		B6B0000000000000000000A1 /* Walk.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6B0000000000000000000A2 /* Walk.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,6 +77,8 @@
 		5D1E0A032EFD000100B8A001 /* mr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = mr; path = mr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B8D51180B21923415DC2016D /* RunnerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9CFE9929CE96F25D4218742 /* WalkTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkTests.swift; sourceTree = "<group>"; };
+		B6B0000000000000000000B2 /* ProTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProTests.swift; sourceTree = "<group>"; };
+		B6B0000000000000000000A2 /* Walk.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Walk.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -159,6 +163,8 @@
 			isa = PBXGroup;
 			children = (
 				D9CFE9929CE96F25D4218742 /* WalkTests.swift */,
+				B6B0000000000000000000B2 /* ProTests.swift */,
+				B6B0000000000000000000A2 /* Walk.swift */,
 			);
 			name = RunnerUITests;
 			path = RunnerUITests;
@@ -362,6 +368,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				3F6612169BA8FAAD4C32E681 /* WalkTests.swift in Sources */,
+				B6B0000000000000000000B1 /* ProTests.swift in Sources */,
+				B6B0000000000000000000A1 /* Walk.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

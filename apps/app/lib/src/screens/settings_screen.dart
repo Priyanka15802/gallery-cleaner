@@ -114,6 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await _app.scan.erase();
       await _app.reminders.forget();
+      await _app.notice.forget();
       await _app.binLog.clear();
       await _app.notes.forgetAll();
       _app.settings.reset();
