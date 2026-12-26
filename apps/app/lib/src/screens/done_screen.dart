@@ -7,8 +7,10 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
+import '../state/kept_photo.dart';
 import '../widgets/bin_panel.dart';
 import '../widgets/gallery_drawing.dart';
+import '../widgets/kept_photo_card.dart';
 import '../widgets/share_card.dart';
 import '../widgets/tell_me.dart';
 import '../words.dart';
@@ -38,13 +40,25 @@ class _DoneScreenState extends State<DoneScreen> {
 
   bool _showPro = false;
 
+  /// One of the person's own photos. Never beside the card about Pro.
+  KeptPhoto? _kept;
+
   /// The search still ran when this screen opened.
   late final bool _searchGoesOn = AppScope.of(context).scan.isRunning;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_checkPro());
+    unawaited(_fill());
+  }
+
+  Future<void> _fill() async {
+    await _checkPro();
+    if (!mounted || _showPro) return;
+    final moved = widget.result.changedIds;
+    if (moved.isEmpty) return;
+    final photo = AppScope.of(context).keptPhoto.take(moved: moved);
+    if (photo != null) setState(() => _kept = photo);
   }
 
   /// The Pro card appears once, after the first free clean, and never again.
@@ -64,10 +78,12 @@ class _DoneScreenState extends State<DoneScreen> {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final moved = widget.result.changedIds.length;
+    final kept = _kept;
     return Scaffold(
       appBar: AppBar(),
       body: BinPanel(
-        drawing: moved > 0 ? const PhotosStayDrawing() : null,
+        drawing: moved > 0 && kept == null ? const PhotosStayDrawing() : null,
+        gift: kept == null ? null : KeptPhotoCard(kept),
         heading: text.doneTitle,
         failedCount: widget.result.failedIds.length,
         failedAreVideos: widget.videos,

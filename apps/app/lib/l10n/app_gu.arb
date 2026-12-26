@@ -289,5 +289,13 @@
   "spaceImages": "{count, plural, =1{1 તસવીર} other{{number} તસવીરો}}",
   "spacePhotos": "{count, plural, =1{1 ફોટો} other{{number} ફોટા}}",
   "spaceVideos": "{count, plural, =1{1 વીડિયો} other{{number} વીડિયો}}",
-  "reviewTimes": "{number} વાર"
+  "reviewTimes": "{number} વાર",
+  "keptTitle": "આ ફોટો આપે રાખ્યો",
+  "keptWeek": "{year}માં આ જ અઠવાડિયે",
+  "keptNotThis": "આ નહીં",
+  "keptOff": "મારા ફોટા અહીં ન બતાવો",
+  "keptNoMore": "આજ માટે બીજો કોઈ ફોટો નથી.",
+  "keptOffNow": "હવે આપના ફોટા અહીં દેખાશે નહીં. આપ સેટિંગ્સમાં આ ફરી ચાલુ કરી શકો છો.",
+  "settingsKept": "સફાઈ પછી મારો એક ફોટો બતાવો",
+  "settingsKeptDetail": "પહેલાંના કોઈ વર્ષના આ જ અઠવાડિયાનો, દિવસમાં વધુમાં વધુ એક વાર."
 }
