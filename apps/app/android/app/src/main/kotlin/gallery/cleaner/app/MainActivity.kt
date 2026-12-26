@@ -43,6 +43,25 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // The other side is lib/src/state/rating_question.dart.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app/shop")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "page") return@setMethodCallHandler result.notImplemented()
+                val page =
+                    Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
+                val inStore = Intent(Intent.ACTION_VIEW, page).setPackage("com.android.vending")
+                // A phone without Google Play shows the page in its browser.
+                val opened =
+                    listOf(inStore, Intent(Intent.ACTION_VIEW, page)).any {
+                        try {
+                            startActivity(it)
+                            true
+                        } catch (nothingOpensIt: ActivityNotFoundException) {
+                            false
+                        }
+                    }
+                result.success(opened)
+            }
         // The other side is lib/src/state/phone_language.dart.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app/language")
             .setMethodCallHandler { call, result ->

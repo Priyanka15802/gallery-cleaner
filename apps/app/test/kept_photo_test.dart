@@ -23,7 +23,11 @@ void main() {
 
   setUp(() {
     // Whoever has seen the card about Pro can see a photo.
-    notes = MemoryNotes()..write('pro_card_shown', 'yes').ignore();
+    notes = MemoryNotes()
+      ..write('pro_card_shown', 'yes').ignore()
+      // The question for a rating came already. After the third clean it would
+      // take the photo's place.
+      ..write('rating_asked_times', '2').ignore();
     today = DateTime(2026, 12, 28, 21);
   });
 
