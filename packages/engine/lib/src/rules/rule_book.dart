@@ -32,6 +32,10 @@ enum Heading {
   medical,
   medicalMaybe,
 
+  /// Everyday words that papers use beside figures, such as "advance" or
+  /// "slip". They count only where nothing greets, wishes or quotes.
+  paperWord,
+
   /// Written for the people who received it: invitations, school and office
   /// notices, offers.
   notice,
@@ -227,6 +231,7 @@ final class RuleBook {
     Heading.ticketMaybe,
     Heading.medical,
     Heading.medicalMaybe,
+    Heading.paperWord,
     Heading.notice,
     Heading.noticeMaybe,
     Heading.memorial,

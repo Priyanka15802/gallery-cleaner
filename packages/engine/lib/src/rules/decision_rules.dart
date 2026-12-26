@@ -490,9 +490,12 @@ final class _Reading {
     }
     for (final match in _book.findSafety(words)) {
       for (final heading in match.meaning.headings) {
-        _safety
-            .putIfAbsent(heading, () => <String>{})
-            .add(words.sublist(match.start, match.end).join(' '));
+        final said = words.sublist(match.start, match.end).join(' ');
+        if (heading == Heading.paperWord) {
+          _paperWords.add(said);
+        } else {
+          _safety.putIfAbsent(heading, () => <String>{}).add(said);
+        }
       }
     }
     festival = _findFestival(_day);
@@ -506,6 +509,8 @@ final class _Reading {
   late final _FestivalSeen? festival;
   final Set<Heading> _headings = <Heading>{};
   final Map<Heading, Set<String>> _safety = <Heading, Set<String>>{};
+
+  final Set<String> _paperWords = <String>{};
 
   bool has(Heading heading) => _headings.contains(heading);
 
@@ -609,7 +614,11 @@ final class _Reading {
   bool get quotesSomeone =>
       has(Heading.quoteAuthor) && quoteWords > 0 && _safety.isEmpty;
 
-  late final List<Guard> guards = <Guard>[
+  late final List<Guard> guards = _paperByWords.isEmpty
+      ? <Guard>[?_paperByFigures()]
+      : _paperByWords;
+
+  late final List<Guard> _paperByWords = <Guard>[
     if (_isPaper(Heading.document, Heading.documentMaybe) ||
         _idNumbers.any((p) => p.hasMatch(_raw)))
       Guard.document,
@@ -622,6 +631,38 @@ final class _Reading {
 
   bool _isPaper(Heading sure, Heading maybe) =>
       _count(sure) > 0 || _count(maybe) >= 2;
+
+  /// Many papers name nothing that is only on papers, but they hold figures and
+  /// an everyday word or two of any kind: "Tailor, advance 300, 20 June". A
+  /// greeting, a quote or a notice with figures is something else.
+  Guard? _paperByFigures() {
+    if (_isGreeting ||
+        has(Heading.wish) ||
+        has(Heading.quote) ||
+        has(Heading.quoteAuthor) ||
+        _count(Heading.notice) > 0 ||
+        _count(Heading.memorial) > 0) {
+      return null;
+    }
+    final kinds = <Guard, int>{
+      Guard.document: _count(Heading.documentMaybe),
+      Guard.bill: _count(Heading.billMaybe),
+      Guard.ticket: _count(Heading.ticketMaybe),
+      Guard.medical: _count(Heading.medicalMaybe),
+    };
+    final figures = words.where(_figure.hasMatch).length;
+    // Many shops carry the name of a god.
+    if (has(Heading.devotional) && figures < 3) return null;
+    final said = everydayPaperWords + _paperWords.length;
+    final isPaper =
+        said >= 2 && figures >= 1 ||
+        said >= 1 && figures >= 2 && quoteWords < 2 ||
+        figures >= 4 && figures * 4 >= words.length;
+    if (!isPaper) return null;
+    return kinds.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+  }
+
+  static final RegExp _figure = RegExp('[0-9]');
 
   /// Words that are on papers but also in ordinary sentences.
   int get everydayPaperWords =>
