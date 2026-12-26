@@ -130,7 +130,12 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
           // At most eight shelves, so all are built. A lazy list would let
           // them arrive again each time they scroll into view.
           builder: (context, _) => ScreenOn(
-            when: _scan.isRunning && (ModalRoute.isCurrentOf(context) ?? false),
+            // While the search rests, a lit screen would only warm the phone
+            // or empty its battery.
+            when:
+                _scan.isRunning &&
+                _scan.progress?.rest == null &&
+                (ModalRoute.isCurrentOf(context) ?? false),
             child: LayoutBuilder(
               builder: (context, space) => SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
@@ -384,7 +389,8 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// How far the search is, with Stop beside it, so that the shelves start high.
+/// How far the search is, or why it rests, with Stop beside it, so that the
+/// shelves start high.
 class _Searching extends StatelessWidget {
   const _Searching(this.scan);
 
@@ -395,6 +401,7 @@ class _Searching extends StatelessWidget {
     final text = AppText.of(context);
     final total = scan.progress?.total ?? 0;
     final done = scan.progress?.done ?? 0;
+    final rest = scan.progress?.rest;
     // The numbers have room of their own, empty until they are known, and
     // enough for the longest. Otherwise the shelves would move with them.
     final most = text.number(total > 88888 ? 888888 : 88888);
@@ -415,9 +422,26 @@ class _Searching extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          text.scanStill,
-          style: KitType.small.copyWith(color: KitColors.of(context).textMuted),
+        // Said once by a screen reader when the search begins to rest. Nothing
+        // is said when it goes on.
+        Semantics(
+          container: true,
+          liveRegion: rest != null,
+          child: KitRoom(
+            switch (rest) {
+              null => text.scanStill,
+              ScanRest.phoneIsHot => text.scanPhoneWarm,
+              ScanRest.batteryIsLow => text.scanBatteryLow,
+            },
+            room: <String>[
+              text.scanStill,
+              text.scanPhoneWarm,
+              text.scanBatteryLow,
+            ],
+            style: KitType.small.copyWith(
+              color: KitColors.of(context).textMuted,
+            ),
+          ),
         ),
         // Large words need the whole width.
         if (KitType.isLarge(context)) ...<Widget>[
