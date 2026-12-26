@@ -48,6 +48,7 @@ objects = settings(
     RELEASE,
     "both apps",
     {
+        "ALWAYS_SEARCH_USER_PATHS": "NO",
         "ARCHS": "arm64",
         "CODE_SIGN_IDENTITY": "Apple Development",
         "CODE_SIGN_STYLE": "Automatic",
