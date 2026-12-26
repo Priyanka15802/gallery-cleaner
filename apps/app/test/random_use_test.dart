@@ -1078,7 +1078,11 @@ class Walk {
           for (final finding in group.items) finding.item.id: finding,
       };
       final mine = touched[review] ?? const <String>{};
-      final where = review.isVideos ? 'Videos' : text.shelf(review.shelf!);
+      final where = review.isVideos
+          ? 'Videos'
+          : review.isScreenshots
+          ? 'Screenshots'
+          : text.shelf(review.shelf!);
       for (final id in review.tickedIds) {
         final finding = shown[id];
         if (finding == null) {
@@ -1086,7 +1090,9 @@ class Walk {
           continue;
         }
         final mayPick =
-            finding.tickedInAdvance && !phone.broughtBack.contains(id);
+            !review.isScreenshots &&
+            finding.tickedInAdvance &&
+            !phone.broughtBack.contains(id);
         if (!mayPick && !mine.contains(id)) {
           problems.add(
             'ticked: ${_about(finding)} is ticked on $where, and the person '
@@ -1157,6 +1163,7 @@ class Walk {
   static String _shelfName(ReviewController? review) => switch (review) {
     null => 'no shelf',
     ReviewController(isVideos: true) => 'videos',
+    ReviewController(isScreenshots: true) => 'screenshots',
     ReviewController(:final shelf?) => shelf.name,
     _ => 'a shelf',
   };
@@ -1171,10 +1178,26 @@ class Walk {
       if (creator is! DebugCreator) continue;
       final element = creator.element;
       Element? tile;
+      String? wholeYear;
       ReviewController? review;
       void look(Element e) {
         final widget = e.widget;
         if (widget is ImageTile) tile ??= e;
+        if (widget is KitButton && widget.label == _text.screenshotsTickYear) {
+          wholeYear = widget.spoken;
+        }
+        // One tap for all screenshots of a year, without what is kept safe.
+        if (widget is ReviewScreen && wholeYear != null) {
+          final around = _reviewIn(e);
+          if (around != null) {
+            (touched[around] ??= <String>{}).addAll(<String>[
+              for (final group in around.groups)
+                if (wholeYear!.endsWith(' ${group.year}'))
+                  for (final finding in group.items)
+                    if (finding.guards.isEmpty) finding.item.id,
+            ]);
+          }
+        }
         if (widget is LargeView) {
           (touched[widget.review] ??= <String>{}).add(widget.finding.item.id);
         }

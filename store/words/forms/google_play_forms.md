@@ -65,6 +65,8 @@ If there is room for more, or a reviewer asks why the photo picker is not enough
 
 > {photoReasonLong}
 
+Screenshots need no permission of their own: the phone counts them as photos. The app shows the ones that are on no other shelf, by year, and ticks none of them.
+
 For videos, paste this:
 
 > {videoReason}
