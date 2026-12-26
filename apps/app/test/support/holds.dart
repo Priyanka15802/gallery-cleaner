@@ -27,7 +27,7 @@ void everyScreenHolds(List<Look> looks) {
         }
         // So tall that everything is in sight, because the rules below only
         // look at what is on the screen.
-        tester.view.physicalSize = Size(look.size.width, 5000);
+        tester.view.physicalSize = Size(look.size.width, 6000);
         await tester.pump();
         note(name, tester.takeException());
         for (final problem in cutWords()) {
