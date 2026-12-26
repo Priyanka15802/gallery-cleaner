@@ -1,8 +1,8 @@
 name: walk-iphone
 # Walks the real app in an iPhone simulator, from the first screen to erasing its
 # data, and keeps a picture of every screen: every night, and by hand. No pull
-# request waits for it, because a free Mac can take an hour. The walk itself
-# belongs to Track B.
+# request waits for it, because a free Mac can take an hour. A second Mac buys Pro
+# in Apple's local test shop, without an account or money. Both belong to Track B.
 on:
   workflow_call:
   workflow_dispatch:
@@ -70,3 +70,20 @@ jobs:
             gzip -c "$file" | base64 -b 4000
           done
           echo "FILE end"
+
+  buy:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash apps/app/tool/buy_on_iphone.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: buy-iphone
+          path: out/buy-iphone
+          if-no-files-found: ignore
