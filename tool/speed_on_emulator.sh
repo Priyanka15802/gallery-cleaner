@@ -109,6 +109,9 @@ measure() {
       || ', held back because of people: ' || sum(safety LIKE '%\\\"twice\\\":true%'
         AND (safety LIKE '%\\\"person\\\":true%' OR safety NOT LIKE '%\\\"faces\\\":[]%'))
       FROM images\"" | tr -d '\r'
+    # Drawn flowers and cups that were taken for a face.
+    adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT '  not sure, a face: ' || folder || name
+      FROM images WHERE shelf = 'notSure' AND safety NOT LIKE '%\\\"faces\\\":[]%'\"" | tr -d '\r'
   } | tee -a "$out/numbers.txt"
   adb uninstall "$app" >/dev/null
 }
