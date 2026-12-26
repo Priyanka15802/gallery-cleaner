@@ -4,6 +4,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_text.dart';
+import 'search_notice_controller.dart';
 
 /// Keeps festival reminders in step with what the person chose, the language,
 /// Pro, and the phone's own settings.
@@ -134,15 +135,17 @@ class ReminderController extends ChangeNotifier {
   }
 }
 
-/// Tells the reminders which language the app speaks now.
+/// Tells the reminders and the notice after a search which language the app speaks now.
 class ReminderWords extends StatefulWidget {
   const ReminderWords({
     required this.reminders,
+    required this.notice,
     required this.child,
     super.key,
   });
 
   final ReminderController reminders;
+  final SearchNoticeController notice;
   final Widget child;
 
   @override
@@ -153,7 +156,9 @@ class _ReminderWordsState extends State<ReminderWords> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    widget.reminders.speak(AppText.of(context));
+    final text = AppText.of(context);
+    widget.reminders.speak(text);
+    widget.notice.speak(text);
   }
 
   @override

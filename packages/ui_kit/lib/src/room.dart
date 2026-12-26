@@ -24,9 +24,11 @@ class KitRoom extends StatelessWidget {
         Text(words, style: style, textAlign: textAlign);
     if (room.isEmpty) return text(words);
     return IndexedStack(
-      alignment: textAlign == TextAlign.center
-          ? Alignment.center
-          : AlignmentDirectional.topStart,
+      alignment: switch (textAlign) {
+        TextAlign.center => Alignment.center,
+        TextAlign.start => AlignmentDirectional.centerStart,
+        _ => AlignmentDirectional.topStart,
+      },
       children: <Widget>[text(words), for (final other in room) text(other)],
     );
   }
