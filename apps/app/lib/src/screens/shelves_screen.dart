@@ -125,6 +125,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
       ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: ListenableBuilder(
           listenable: _scan,
           // At most eight shelves, so all are built. A lazy list would let
@@ -138,11 +139,11 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                 (ModalRoute.isCurrentOf(context) ?? false),
             child: LayoutBuilder(
               builder: (context, space) => SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   KitSpace.screen,
                   KitSpace.s,
                   KitSpace.screen,
-                  KitSpace.l,
+                  KitSpace.pageEnd(context),
                 ),
                 child: _page(
                   context,
