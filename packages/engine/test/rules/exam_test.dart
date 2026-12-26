@@ -7,6 +7,7 @@ import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/rules/decision_rules.dart';
 import 'package:engine/src/rules/rule_book.dart';
+import 'package:engine/src/rules/why_not.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'read_rule_book.dart';
@@ -49,6 +50,16 @@ void _exam(
   // ignore: avoid_print
   test('$name: the score', () => print('$name: ${exam.score}'));
 
+  test('$name: whatever has such words is ticked or has a reason', () {
+    for (final row in exam.rows) {
+      final seen = rules.explain(exam.factsOf(row));
+      expect(seen.isTicked, exam.ticks(row), reason: row['id']);
+      if (seen.isTicked || seen.kinds.isEmpty) continue;
+      expect(seen.reasons, isNotEmpty, reason: row['id']);
+      expect(seen.reasons, isNot(contains(WhyNot.secondLook)));
+    }
+  });
+
   test('$name: ticked images are forwards', () {
     expect(exam.may.where(exam.ticks).length, greaterThanOrEqualTo(atLeast));
     expect(exam.wrong.length / exam.ticked.length, lessThan(0.05));
@@ -72,12 +83,16 @@ void _exam(
 /// One exam and what the rules answered.
 final class _Exam {
   _Exam(DecisionRules rules, File file) : rows = _read(file) {
-    final copied = <String>{for (final row in rows) row['copy_of']!}
-      ..remove('');
     for (final row in rows) {
-      _found[row] = rules.decide(_facts(row, copied));
+      _found[row] = rules.decide(factsOf(row));
     }
   }
+
+  late final Set<String> _copied = <String>{
+    for (final row in rows) row['copy_of']!,
+  }..remove('');
+
+  ImageFacts factsOf(_Row row) => _facts(row, _copied);
 
   static const Set<String> _forwards = <String>{
     'goodMorning',

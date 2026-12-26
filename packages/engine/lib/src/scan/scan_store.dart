@@ -11,8 +11,10 @@ import '../guards/safety_facts.dart';
 import '../guards/safety_messages.g.dart';
 import '../repeats/image_fingerprint.dart';
 import '../rules/decision_rules.dart';
+import '../rules/why_not.dart';
 import '../videos/video_store.dart';
 import 'reading_order.dart';
+import 'tick_tally.dart';
 
 /// An image's place among its copies.
 typedef CopyPlace = ({String group, bool isBest, bool sameBytes});
@@ -664,7 +666,8 @@ final class ScanStore {
     final item = (await _items(_db, [id]))[id];
     if (item == null) return false;
     final facts = ImageFacts(item: item, text: words, safety: safety);
-    return _rules.decide(facts)?.guards.any(_papers.contains) ?? false;
+    return _rules.decide(facts)?.guards.any(DecisionRules.papers.contains) ??
+        false;
   }
 
   /// Whether this image was read as a greeting and will be ticked for it.
@@ -777,6 +780,8 @@ final class ScanStore {
     for (final row in rows) {
       final item = _item(row);
       final safety = row['safety'] as String?;
+      final wish = _wishesOnPapers[row['seen']];
+      if (wish != null) _wishesOnPapers[item.id] = wish;
       batch
         ..update(
           'images',
@@ -807,6 +812,7 @@ final class ScanStore {
 
   /// Makes the next scan look at every image again.
   Future<void> forgetResults() => _db.transaction((txn) async {
+    _wishesOnPapers.clear();
     await txn.delete('images');
     await txn.delete('prints');
   });
@@ -1080,6 +1086,41 @@ final class ScanStore {
     ];
   });
 
+  /// Papers that also carry a greeting or the like, seen since the app was
+  /// opened. In memory only, and without a word of them.
+  final Map<String, Explanation> _wishesOnPapers = <String, Explanation>{};
+
+  /// Why images were not ticked, in numbers only.
+  Future<String> explainTicks() async {
+    final tally = TickTally();
+    final ids = <String>[
+      for (final row in await _db.query(
+        'images',
+        columns: ['id'],
+        where: _notInBin,
+      ))
+        row['id']! as String,
+    ];
+    for (final part in _parts(ids)) {
+      await _db.readTransaction((txn) async {
+        final likeKept = await _likeKept(txn, part);
+        for (final row in await _rowsToDecide(txn, part)) {
+          if (row['safety'] == null) {
+            tally.addUnseen();
+            continue;
+          }
+          final id = row['id']! as String;
+          final facts = _facts(
+            row,
+            looksKept: row['equals_kept'] == 1 || likeKept.contains(id),
+          );
+          tally.add(facts, _rules.explain(facts), paper: _wishesOnPapers[id]);
+        }
+      });
+    }
+    return tally.describe(await shelves());
+  }
+
   Future<List<FestivalSummary>> festivals() async {
     final rows = await _db.rawQuery('''
       SELECT festival_key, count(*) AS n, sum(bytes) AS size FROM images
@@ -1139,13 +1180,6 @@ final class ScanStore {
 
   // Deciding.
 
-  static const Set<Guard> _papers = <Guard>{
-    Guard.document,
-    Guard.bill,
-    Guard.ticket,
-    Guard.medical,
-  };
-
   /// What may be written down about an image that was read. We need to know
   /// that it is a bill, not what is written on it. So this is decided before
   /// anything is saved: what the database never held, no file of it can show.
@@ -1154,13 +1188,15 @@ final class ScanStore {
     String? text,
     SafetyFacts safety,
   ) {
+    final facts = ImageFacts(item: item, text: text, safety: safety);
     final guards = text == null
         ? const <Guard>[]
-        : _rules
-                  .decide(ImageFacts(item: item, text: text, safety: safety))
-                  ?.guards ??
-              const <Guard>[];
-    final isPaper = guards.any(_papers.contains);
+        : _rules.decide(facts)?.guards ?? const <Guard>[];
+    final isPaper = guards.any(DecisionRules.papers.contains);
+    if (isPaper) {
+      final seen = _rules.explain(facts);
+      if (seen.kinds.isNotEmpty) _wishesOnPapers[item.id] = seen;
+    }
     return <String, Object?>{
       'words': isPaper ? null : text,
       'safety': _safetyToJson(isPaper ? SafetyFacts(guards: guards) : safety),
@@ -1262,7 +1298,7 @@ final class ScanStore {
       // Better rules can see a paper where older ones saw none.
       if (saved != null &&
           text != null &&
-          (finding?.guards.any(_papers.contains) ?? false))
+          (finding?.guards.any(DecisionRules.papers.contains) ?? false))
         ..._notes(facts.item, text, _safetyFromJson(saved, const <Guard>[])),
     };
   }

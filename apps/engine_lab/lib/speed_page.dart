@@ -122,7 +122,9 @@ class _SpeedPageState extends State<SpeedPage> {
       memory.cancel();
       listener.dispose();
     }
-    report.parts = widget.engine.scanTimes;
+    report
+      ..parts = widget.engine.scanTimes
+      ..ticks = await widget.engine.explainTicks();
     if (defaultTargetPlatform == TargetPlatform.android) {
       report.readers = await widget.engine.compareReaders();
     }
@@ -144,7 +146,8 @@ class _SpeedPageState extends State<SpeedPage> {
               'Reads every image and measures how long it takes. It moves and '
               'deletes nothing. Keep this screen open until it says Finished. '
               'With many images that can take an hour. Stop shows the numbers '
-              'so far.',
+              'so far. After ten minutes they already say why images were '
+              'not ticked.',
             ),
             const SizedBox(height: 16),
             if (_isRunning) ...[

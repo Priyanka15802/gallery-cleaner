@@ -58,6 +58,13 @@ void main() {
     expect('$more', contains('First 50 ticked images: 2 min 14 s'));
   });
 
+  test('why images were not ticked comes at the end', () {
+    expect('${report(whatsapp: 10)}', isNot(contains('not ticked')));
+    final text =
+        '${report(whatsapp: 10)..ticks = 'Why images were not ticked:'}';
+    expect(text, endsWith('\nWhy images were not ticked:'));
+  });
+
   test('images from Telegram are read among those from WhatsApp', () {
     final text =
         '${report(whatsapp: 600)..counts = {MediaSource.whatsapp: 600, MediaSource.telegram: 400, MediaSource.camera: 1000}}';

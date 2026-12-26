@@ -47,6 +47,8 @@ What it says: on this phone, opening images and looking for faces takes as long 
 4. Leave that screen open until it says **Finished**. With many images this can take an hour. **Stop** gives the numbers so far.
 5. Tap **Copy the numbers** and paste them into the project chat. They hold counts, sizes and times, and nothing from the images.
 
+From A30 on, the report ends with a table that says why images were not ticked. For that table ten minutes and then **Stop** are enough. It holds only numbers too: no word, name, file or date of any image.
+
 The report also says after how many seconds the first 50 images were ticked. Chat images are read first, those from WhatsApp and Telegram mixed, so it counts both towards the 3,000.
 
 ## On an emulator, NOT a phone
@@ -104,3 +106,44 @@ What is left is mostly reading words, about 60 in 100 of the work, and the secon
 **What holds the memory.** 3,304 images, each in a shape of its own, needed 270 MB up to the first thousand, 286 up to the second and 289 at the end (run 51862402409). It does not pile up with the number of images or shapes. Of the 289 MB, 178 are native memory, where ML Kit, its models and the open images are, 60 are code and files, 32 are Java's and 41 are Dart's and the rest. **What took the Pixel 10 to 406 MB was not found on an emulator.** The speed run now says there what holds the memory, and how much it was after each 1,000 images.
 
 The `speed` workflow has three inputs: how often to load the gallery, a branch to measure first on the same emulator, and whether each image gets a shape of its own.
+
+## Why images were not ticked, in the drawn gallery
+
+Not a phone: the scan in `test/scan/gallery_test.dart`, with the true words of the 826 drawn images, 26 December 2026. It prints this table again at each run. On a phone the words are read from the picture, so the numbers there will differ.
+
+```
+Why images were not ticked:
+  Known so far: 749 of 826, equal files included
+  With a face or a person: 0
+  Safe without reading their words: 0
+  With words: 716, 144 of them papers
+  With a greeting: 205
+  With a festival: 199
+  With a birthday: 43
+  With a quote: 29
+  With a word of faith: 49
+Greetings, festivals, birthdays and quotes: 476, 362 of them ticked
+  up to 6 words: 188, 41 not ticked
+  7 to 12: 282, 70 not ticked
+  13 to 30: 6, 3 not ticked
+Not ticked because of (one image can have several):
+  the copy that stays: 63, for 58 the only reason
+  a festival or a quote that is not clear: 19, for 12 the only reason
+  a paper: 17, for 5 the only reason
+  a message: a time, a price, a phone number, a notice: 13, for 1 the only reason
+  words of faith: 13, for 12 the only reason
+  a name on a birthday card: 11, for 6 the only reason
+  a screenshot: 2, for 0 the only reason
+  everyday words that papers use: 2, for 0 the only reason
+On the shelves:
+  protected: 0 ticked, 221 not
+  festivals: 167 ticked, 23 not
+  goodMorning: 152 ticked, 31 not
+  copies: 25 ticked, 23 not
+  notSure: 0 ticked, 53 not
+  devotional: 0 ticked, 47 not
+  birthdays: 24 ticked, 2 not
+  quotes: 12 ticked, 3 not
+```
+
+An image can have several reasons. "The only reason" counts those that would have been ticked without it.

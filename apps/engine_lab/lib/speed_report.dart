@@ -22,6 +22,9 @@ final class SpeedReport {
   Map<String, ({int count, Duration time})> parts =
       const <String, ({int count, Duration time})>{};
 
+  /// Why images were not ticked, in numbers.
+  String ticks = '';
+
   /// Milliseconds per image with one, two and three readers.
   Map<int, double> readers = const <int, double>{};
 
@@ -142,6 +145,7 @@ final class SpeedReport {
           '  $name: ${part.count} times, '
               '${(part.time.inMicroseconds / 1000 / part.count).toStringAsFixed(1)}'
               ' ms each',
+        if (ticks.isNotEmpty) ticks,
       ],
     ].join('\n');
   }
