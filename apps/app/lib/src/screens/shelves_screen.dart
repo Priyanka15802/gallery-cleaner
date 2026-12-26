@@ -130,7 +130,12 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
           // At most eight shelves, so all are built. A lazy list would let
           // them arrive again each time they scroll into view.
           builder: (context, _) => ScreenOn(
-            when: _scan.isRunning && (ModalRoute.isCurrentOf(context) ?? false),
+            // While the search rests, a lit screen would only warm the phone
+            // or empty its battery.
+            when:
+                _scan.isRunning &&
+                _scan.progress?.rest == null &&
+                (ModalRoute.isCurrentOf(context) ?? false),
             child: LayoutBuilder(
               builder: (context, space) => SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
