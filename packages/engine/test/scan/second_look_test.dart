@@ -90,8 +90,60 @@ void main() {
     });
     final engine = phone.engine();
     await engine.scan().drain<void>();
-    expect(phone.closer.toSet(), {2, 3});
-    expect(await ticked(engine), {'2'});
+    expect(phone.closer.toSet(), containsAll(<int>{2, 3}));
+    expect(await ticked(engine), isEmpty, reason: 'they are on every copy');
+    // Also when the copy that showed them has gone.
+    phone.images.remove(3);
+    await phone.engine().scan().drain<void>();
+    expect(await ticked(phone.engine()), isEmpty);
+  });
+
+  group('the copy that stays', () {
+    FakePhone copies({CloserLook? best = const CloserLook()}) => phoneWith({
+      1: FakeImage(words: 'sky and sea', pattern: 5, bytes: 900, width: 1600)
+        ..closer = best,
+      2: FakeImage(words: 'sky and sea', pattern: 5, bytes: 300, width: 800),
+    });
+
+    test('is looked at before a changed copy is ticked', () async {
+      final phone = copies();
+      final engine = phone.engine();
+      final end = await engine.scan().last;
+      expect(phone.closer..sort(), [1, 2]);
+      expect(await ticked(engine), {'2'});
+      expect(end.done, end.total);
+    });
+
+    test('holds back the others when it shows people', () async {
+      final phone = copies(best: somebody);
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      expect(await ticked(engine), isEmpty);
+      // The person moves it, and the smaller copy is alone.
+      phone.images.remove(1);
+      await engine.scan().drain<void>();
+      expect(await ticked(engine), isEmpty);
+    });
+
+    test('holds back the others when the look does not work', () async {
+      final phone = copies(best: null);
+      ScanProgress? end;
+      for (var scan = 0; scan < 5; scan++) {
+        end = await phone.engine().scan().last;
+      }
+      expect(await ticked(phone.engine()), isEmpty);
+      expect(phone.closer.length, lessThan(6), reason: 'it gives up');
+      expect(end!.done, end.total);
+    });
+
+    test('is not looked at when nothing depends on it', () async {
+      final phone = phoneWith({
+        1: FakeImage(words: 'Total Rs 200\nTax Invoice', pattern: 5, bytes: 9),
+        2: FakeImage(words: 'Total Rs 200\nTax Invoice', pattern: 5, bytes: 8),
+      });
+      await phone.engine().scan().drain<void>();
+      expect(phone.closer, isEmpty);
+    });
   });
 
   test(
@@ -217,12 +269,13 @@ void main() {
       phone.closer.clear();
 
       final engine = phone.engine();
-      expect(await ticked(engine), {'1'});
+      // The look before version 8 missed small heads, so it is done again.
+      expect(await ticked(engine), isEmpty);
       expect((await found(engine))['2']!.shelf, Shelf.notSure);
       await engine.scan().drain<void>();
       expect(await ticked(engine), {'1'});
       expect(phone.opened, isEmpty);
-      expect(phone.closer, isEmpty);
+      expect(phone.closer, [1]);
     });
   });
 }

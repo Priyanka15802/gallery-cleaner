@@ -269,6 +269,17 @@ void main() {
       }
     });
 
+    test('on a part of the image it takes more', () async {
+      for (final (inPart, shows) in <(double, bool)>[
+        (0.3, false),
+        (0.4, true),
+      ]) {
+        final look = await SafetyReader(_Phone('', person: 0.1, inPart: inPart))
+            .lookCloser('content://1');
+        expect(look!.showsPerson, shows, reason: '$inPart');
+      }
+    });
+
     test('a second look that fails is not "nobody there"', () async {
       final reader = SafetyReader(_Phone('damaged'));
       expect(await reader.lookCloser('content://1'), isNull);
@@ -288,21 +299,24 @@ void main() {
 }
 
 class _Phone extends SafetyApi {
-  _Phone(this.error, {this.person});
+  _Phone(this.error, {this.person, this.inPart = 0});
 
   final String error;
 
   /// Null when the second look fails too.
   final double? person;
+  final double inPart;
 
   @override
   Future<PeopleRow?> findPeople(
     String uri,
     int side,
     double smallestFace,
+    double facePart,
+    double personPart,
   ) async => person == null
       ? throw PlatformException(code: error)
-      : PeopleRow(faces: <FaceBox>[], person: person!);
+      : PeopleRow(faces: <FaceBox>[], person: person!, personInPart: inPart);
 
   @override
   Future<SafetyRow?> inspect(

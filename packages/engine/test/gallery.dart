@@ -69,6 +69,7 @@ final class TestGallery {
                   ? _exactGroups.contains(group)
                   : image['copy_kind'] == 'exact',
               bestText: bestText ?? text ?? _bestText[group],
+              bestWasLookedAt: true,
             ),
     );
   }

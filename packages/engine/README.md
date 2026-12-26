@@ -48,6 +48,8 @@ The look for faces in `read` is quick and misses some. So `ImageSource.lookClose
 
 - `ScanStore` saves the first image at once and then up to eight at a time, together with their findings, so the app can be closed at any moment. The database is `scan.db`, in a folder that the phone leaves out of its backups.
 - Only images that are about to be ticked get the second look for people, most of them right after their words were read. Changed copies, and images from before an update, are marked `second_look` in the database and come at the end or at the start of the next search.
+- On Android the second look searches the whole image and parts of it that overlap, because heads narrower than 6 in 100 of the longer side and people on panoramas cannot be found on the whole. `tool/people_on_emulator.sh` tries it with real photos.
+- Copies of a picture share what is known about people. When one shows somebody, `showsPerson` is written down for every copy in its group, and stays when that copy leaves the gallery. A changed copy is ticked only after the copy that stays had its second look too: `second_look` 3 waits for that.
 - `imagesBySource()` counts what the search has listed so far, without listing the gallery again.
 - Raise `ScanStore.version` when the tables, the rules or a reader change enough that every image should be looked at again. What the person kept stays.
 - Findings come from what is saved. A new favourite or a Keep changes them without opening the image again.

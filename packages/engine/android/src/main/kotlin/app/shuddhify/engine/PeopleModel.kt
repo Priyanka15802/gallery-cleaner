@@ -2,6 +2,7 @@ package app.shuddhify.engine
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Rect
 import org.tensorflow.lite.Interpreter
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -16,16 +17,19 @@ internal class PeopleModel(
 ) {
     private var model: Interpreter? = null
 
-    /** From 0 to 1. */
+    /** From 0 to 1, for one part of the image. */
     @Synchronized
-    fun look(bitmap: Bitmap): Double {
+    fun look(
+        image: Bitmap,
+        part: Rect,
+    ): Double {
         val interpreter = model ?: open().also { model = it }
         // Two answers, the places and the scores, in an order that the file decides.
         val outputs = (0 until interpreter.outputTensorCount).map { interpreter.getOutputTensor(it) }
         val answers =
             outputs.map { ByteBuffer.allocateDirect(it.numBytes()).order(ByteOrder.nativeOrder()) }
         interpreter.runForMultipleInputsOutputs(
-            arrayOf<Any>(pixels(bitmap)),
+            arrayOf<Any>(pixels(image, part)),
             answers.withIndex().associate { (index, answer) -> index to answer as Any },
         )
         val place = outputs.indexOfFirst { it.shape().last() == KINDS }
@@ -52,8 +56,18 @@ internal class PeopleModel(
         return Interpreter(buffer, Interpreter.Options().setNumThreads(2).setUseXNNPACK(false))
     }
 
-    /** The whole image squeezed into the model's square, three bytes for each pixel. */
-    private fun pixels(bitmap: Bitmap): ByteBuffer {
+    /** The part squeezed into the model's square, three bytes for each pixel. */
+    private fun pixels(
+        image: Bitmap,
+        part: Rect,
+    ): ByteBuffer {
+        val isWhole = part.width() == image.width && part.height() == image.height
+        val bitmap =
+            if (isWhole) {
+                image
+            } else {
+                Bitmap.createBitmap(image, part.left, part.top, part.width(), part.height())
+            }
         // Halves first, so that a person far away fades instead of breaking up.
         var small = bitmap
         while (small.width >= SIDE * 2 && small.height >= SIDE * 2) {
@@ -63,6 +77,7 @@ internal class PeopleModel(
         val colours = IntArray(SIDE * SIDE)
         small.getPixels(colours, 0, SIDE, 0, 0, SIDE, SIDE)
         if (small !== bitmap) small.recycle()
+        if (bitmap !== image) bitmap.recycle()
         val result = ByteBuffer.allocateDirect(SIDE * SIDE * 3)
         for (colour in colours) {
             result.put((colour shr 16).toByte()).put((colour shr 8).toByte()).put(colour.toByte())

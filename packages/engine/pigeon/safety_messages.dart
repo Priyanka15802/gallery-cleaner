@@ -61,13 +61,21 @@ class SafetyRow {
 
 /// What the second look for people found.
 class PeopleRow {
-  PeopleRow({required this.faces, required this.person});
+  PeopleRow({
+    required this.faces,
+    required this.person,
+    required this.personInPart,
+  });
 
   final List<FaceBox> faces;
 
   /// How sure the model is that somebody is there, from 0 to 1. It also knows
   /// people from behind and from far away.
   final double person;
+
+  /// The same for the part of the image where it is surest. Zero when there was
+  /// no need to look at the parts.
+  final double personInPart;
 }
 
 @HostApi()
@@ -88,10 +96,19 @@ abstract class SafetyApi {
 
   /// Looks only for people: for faces with the slower, more accurate mode, and
   /// for whole people. The longer side is reduced to [side] pixels first. Faces
-  /// are looked for on the whole image, and when it shows none, on four larger
-  /// parts of it. [smallestFace] is a share of the longer side of each.
+  /// and people are looked for on the whole image, and when it shows no face, on
+  /// parts of it that overlap. [smallestFace] is a share of the longer side of
+  /// each, and [facePart] and [personPart] say how much of the image's longer
+  /// side a part shows. On a long, narrow image it is less. There [side] is
+  /// what the longer side of a wide photo would get, so that it stays sharp.
   ///
   /// Null when the image is gone or damaged.
   @asyncCallback
-  PeopleRow? findPeople(String uri, int side, double smallestFace);
+  PeopleRow? findPeople(
+    String uri,
+    int side,
+    double smallestFace,
+    double facePart,
+    double personPart,
+  );
 }

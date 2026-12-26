@@ -68,13 +68,17 @@ final class ScanStore {
   /// Raise it when the tables change, or when the rules or readers become
   /// better and every image should be looked at again. What the person kept and
   /// what is in the bin are never forgotten by this.
-  static const int version = 7;
+  static const int version = 8;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
 
-  /// From here on every tick has had its second look, so ticks may stay.
+  /// From here on the table says who had a second look.
   static const int _lookedTwice = 5;
+
+  /// From here on that look finds small heads and people on panoramas, and a
+  /// copy is not ticked when another copy shows people.
+  static const int _looksCloser = 8;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -102,6 +106,7 @@ final class ScanStore {
         onUpgrade: (db, before, _) => switch (before) {
           < _sameTables => _startAgain(db),
           < _lookedTwice => _judgeAgain(db),
+          < _looksCloser => _lookAgain(db),
           _ => _judgeWordsAgain(db),
         },
         onDowngrade: (db, _, _) => _startAgain(db),
@@ -134,6 +139,14 @@ final class ScanStore {
     );
   }
 
+  /// The second look was too weak, so nobody has had it. Every tick goes at
+  /// once, and the next scan gives most of them back after a better look. What
+  /// the first one found still counts. No image is opened to be read again.
+  static Future<void> _lookAgain(Database db) => db.execute('''
+    UPDATE images SET second_look = $_toJudge,
+      safety = replace(safety, '"twice":true', '"twice":false')
+    WHERE safety IS NOT NULL''');
+
   /// The rules understand words better than before. What was read is judged
   /// again before anything is shown, and no image is opened for it.
   static Future<void> _judgeWordsAgain(Database db) => db.rawUpdate(
@@ -146,6 +159,13 @@ final class ScanStore {
   /// Values of `second_look`. Zero when there is nothing to do.
   static const int _isWaiting = 1;
   static const int _toJudge = 2;
+
+  /// This image is done, but the copy that stays needs a look for its sake.
+  static const int _waitsForBest = 3;
+
+  /// Somebody is on it. Written by [_safetyToJson].
+  static const String _showsPeople =
+      """(safety LIKE '%"person":true%' OR safety LIKE '%"faces":[[%')""";
 
   /// Goes on where it was if the app was closed meanwhile.
   Future<void> _judge() async {
@@ -472,13 +492,18 @@ final class ScanStore {
     final before = <String, CopyPlace>{
       for (final row in rows) row['id']! as String: _place(row)!,
     };
+    // Before any group is saved, so that no copy is ticked for a moment.
+    final told = await _tellNewCopies(places);
     final toDecide = <String>[
       for (final id in before.keys)
         if (!places.containsKey(id)) id,
       for (final MapEntry(key: id, value: place) in places.entries)
         // A near copy also depends on the words of the best one, which may
         // have been read since.
-        if (before[id] != place || !(place.isBest || place.sameBytes)) id,
+        if (before[id] != place ||
+            !(place.isBest || place.sameBytes) ||
+            told.contains(id))
+          id,
     ];
     // The copy that stays is saved before the others of its group, and an
     // earlier one after them. So its copies are never ticked alone.
@@ -527,6 +552,36 @@ final class ScanStore {
     }
     await _db.transaction(_dropBrokenGroups);
   }
+
+  /// Like [_tellCopies], for groups that were only just found.
+  Future<Set<String>> _tellNewCopies(Map<String, CopyPlace> places) =>
+      _db.transaction((txn) async {
+        final groups = <String>{
+          for (final row in await txn.query(
+            'images',
+            columns: ['id'],
+            where: _showsPeople,
+          ))
+            ?places[row['id']]?.group,
+        };
+        final ids = <String>[
+          for (final MapEntry(key: id, value: place) in places.entries)
+            if (groups.contains(place.group)) id,
+        ];
+        for (final part in _parts(ids)) {
+          await _markPeople(
+            txn,
+            await txn.query(
+              'images',
+              columns: ['id', 'safety'],
+              where: 'id IN (${_marks(part)})',
+              whereArgs: part,
+            ),
+          );
+        }
+        await _decide(txn, ids);
+        return ids.toSet();
+      });
 
   // Reading.
 
@@ -649,7 +704,14 @@ final class ScanStore {
     final opened = <String>[for (final r in readings) r.id];
     final equal = await _shareWithEqualFiles(txn, opened);
     final ids = <String>[...opened, ...equal];
-    await _decide(txn, {...ids, ...await _learnFromKept(txn, ids)}.toList());
+    await _decide(
+      txn,
+      {
+        ...ids,
+        ...await _tellCopies(txn, ids),
+        ...await _learnFromKept(txn, ids),
+      }.toList(),
+    );
     return equal;
   });
 
@@ -660,7 +722,7 @@ final class ScanStore {
   Future<bool> needsSecondLook(ImageReading reading) async {
     final row = (await _rowsToDecide(_db, [reading.id])).firstOrNull;
     if (row == null || reading.text == null) return false;
-    return _rules.waitsForSecondLook(
+    final needed = _rules.lookNeeded(
       _facts({
         ...row,
         'words': reading.text,
@@ -670,6 +732,7 @@ final class ScanStore {
         if (row['same_bytes'] == 1) 'best_copy': 0,
       }, looksKept: false),
     );
+    return needed == LookNeeded.own;
   }
 
   /// Whether these first words, or the look of it, already make this image a
@@ -751,7 +814,10 @@ final class ScanStore {
         );
       }
       await batch.commit(noResult: true);
-      await _decide(txn, ids.toList());
+      await _decide(
+        txn,
+        {...ids, ...await _tellCopies(txn, ids.toList())}.toList(),
+      );
       return ids;
     });
     _trying
@@ -1045,7 +1111,7 @@ final class ScanStore {
       '''
       SELECT count(*) AS total,
         coalesce(sum(
-          (finished = 1 AND second_look = 0) OR tries >= ?), 0) AS done,
+          (finished = 1 AND second_look IN (0, $_waitsForBest)) OR tries >= ?), 0) AS done,
         coalesce(sum(ticked), 0) AS ticked,
         coalesce(sum(ticked * bytes), 0) AS ticked_bytes
       FROM images WHERE $_notInBin''',
@@ -1234,7 +1300,10 @@ final class ScanStore {
   ) => db.rawQuery('''
         SELECT ${_itemColumns.map((c) => 'i.$c').join(', ')},
           i.favourite, i.own_album, i.words, i.safety, i.copy_group, i.best_copy,
-          i.same_bytes, best.words AS best_words,
+          i.same_bytes, best.words AS best_words, best.safety AS best_safety,
+          i.best_copy = 1 AND EXISTS (SELECT 1 FROM images c
+            WHERE c.copy_group = i.copy_group
+              AND c.second_look = $_waitsForBest) AS is_wanted,
           ${_isKept('i')} AS is_kept,
           ${_isIn('brought_back', 'i')} AS was_brought_back,
           EXISTS (SELECT 1 FROM images k WHERE k.content_key = i.content_key
@@ -1260,7 +1329,64 @@ final class ScanStore {
         );
       }
       await batch.commit(noResult: true);
+      await txn.rawUpdate(
+        '''
+        UPDATE images SET second_look = $_isWaiting
+        WHERE second_look = 0 AND safety NOT LIKE '%"twice":true%' AND id IN (
+          SELECT copy_group FROM images
+          WHERE id IN (${_marks(part)}) AND second_look = $_waitsForBest)''',
+        part,
+      );
     }
+  }
+
+  static bool _wasLookedAt(String? safety) =>
+      safety != null && _safetyFromJson(safety, const <Guard>[]).lookedTwice;
+
+  /// When one copy of a picture shows people, they are on every copy, even where
+  /// they are too small to be seen. This is written down for each copy, so that
+  /// it still holds when the one that shows them has left the gallery. Returns
+  /// the copies that did not know it, and those that depend on [ids].
+  Future<Set<String>> _tellCopies(Transaction txn, List<String> ids) async {
+    final changed = <String>{};
+    for (final part in _parts(ids)) {
+      final rows = await txn.rawQuery('''
+        SELECT copy_group, count(*) AS n, sum($_showsPeople) AS seen FROM images
+        WHERE copy_group IN (
+          SELECT copy_group FROM images WHERE id IN (${_marks(part)}))
+        GROUP BY copy_group''', part);
+      for (final row in rows) {
+        final members = await txn.query(
+          'images',
+          columns: ['id', 'safety'],
+          where: 'copy_group = ?',
+          whereArgs: [row['copy_group']],
+        );
+        if ((row['seen'] as int? ?? 0) > 0) await _markPeople(txn, members);
+        changed.addAll(members.map((m) => m['id']! as String));
+      }
+    }
+    return changed;
+  }
+
+  static Future<void> _markPeople(
+    Transaction txn,
+    List<Map<String, Object?>> rows,
+  ) async {
+    final batch = txn.batch();
+    for (final row in rows) {
+      final saved = row['safety'] as String?;
+      if (saved == null) continue;
+      final safety = _safetyFromJson(saved, const <Guard>[]);
+      if (safety.hasPeople) continue;
+      batch.update(
+        'images',
+        {'safety': _safetyToJson(safety.withPerson())},
+        where: 'id = ?',
+        whereArgs: [row['id']],
+      );
+    }
+    await batch.commit(noResult: true);
   }
 
   ImageFacts _facts(Map<String, Object?> row, {required bool looksKept}) {
@@ -1285,6 +1411,7 @@ final class ScanStore {
               isBest: place.isBest,
               sameBytes: place.sameBytes,
               bestText: row['best_words'] as String?,
+              bestWasLookedAt: _wasLookedAt(row['best_safety'] as String?),
             ),
       looksKept: looksKept,
       wasBroughtBack: row['was_brought_back'] == 1,
@@ -1306,7 +1433,14 @@ final class ScanStore {
       'guards': finding?.guards.map((g) => g.name).join(' '),
       'festival_key': finding?.festivalKey,
       'ticked': (finding?.tickedInAdvance ?? false) ? 1 : 0,
-      'second_look': _rules.waitsForSecondLook(facts) ? _isWaiting : 0,
+      'second_look': switch (_rules.lookNeeded(facts)) {
+        LookNeeded.own => _isWaiting,
+        LookNeeded.ofBest => _waitsForBest,
+        LookNeeded.none =>
+          row['is_wanted'] == 1 && saved != null && !_wasLookedAt(saved)
+              ? _isWaiting
+              : 0,
+      },
       // Better rules can see a paper where older ones saw none.
       if (saved != null &&
           text != null &&

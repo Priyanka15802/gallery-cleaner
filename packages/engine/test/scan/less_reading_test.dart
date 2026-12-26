@@ -74,7 +74,13 @@ void main() {
         _Card(lines, width: 1080, isRough: true),
       ]);
       expect(phone.read..sort(), [1, 2, 3]);
-      expect(phone.closer..sort(), [1, 2, 3], reason: 'and one close look');
+      expect(phone.closer..sort(), [
+        1,
+        2,
+        3,
+        4,
+        5,
+      ], reason: 'a larger copy may show people, so each gets its close look');
       for (final id in ['1', '4', '5']) {
         expect(all[id]!.shelf, Shelf.goodMorning, reason: id);
       }

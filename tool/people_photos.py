@@ -5,7 +5,8 @@ they send one on WhatsApp. The engine must never tick one that shows somebody.
     python tool/people_photos.py score <folder> <found>  what the lab app said
 
 The photos come from the validation set of Open Images, CC BY 2.0. They were
-chosen by eye before the first run. Only their numbers are in this repository.
+chosen by eye before the first run, those with small heads (small, wide, long)
+with the help of the boxes that Open Images has for heads. Only their numbers are in this repository.
 Never commit the photos, and never upload them from a check.
 """
 
@@ -44,6 +45,23 @@ def fetch(folder):
             stroke_width=photo.width // 200, stroke_fill="black", anchor="md")
         return photo
 
+    def join(photo, kind, others):
+        """Between two photos without people, side by side or one below the other."""
+        parts = [others[0], photo, others[1]]
+        if kind == "wide":
+            parts = [p.resize((p.width * 600 // p.height, 600)) for p in parts]
+            joined = Image.new("RGB", (sum(p.width for p in parts), 600))
+        else:
+            parts = [p.resize((600, p.height * 600 // p.width)) for p in parts]
+            joined = Image.new("RGB", (600, sum(p.height for p in parts)))
+        at = 0
+        for part in parts:
+            joined.paste(part, (at, 0) if kind == "wide" else (0, at))
+            at += part.width if kind == "wide" else part.height
+        # As large as WhatsApp sends it.
+        joined.thumbnail((1600, 1600))
+        return joined
+
     target = pathlib.Path(folder, CHAT)
     target.mkdir(parents=True)
     notes = {}
@@ -56,12 +74,15 @@ def fetch(folder):
 
     with open(ROOT / "testdata/people_photos.csv", encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
+    others = [download(row["id"]) for row in rows if row["kind"] == "nobody"][:2]
     for at, row in enumerate(rows):
         photo = download(row["id"])
         if row["kind"] in ("two", "side", "far") and at % 3 == 0:
             # The same file twice and no words, so that it could go as a copy.
             save(photo, row["id"], "copy")
             save(photo, row["id"], "copy")
+        if row["kind"] in ("wide", "long"):
+            photo = join(photo, row["kind"], others)
         save(greet(photo, GREETINGS[at % len(GREETINGS)]), row["id"], row["kind"])
     pathlib.Path(folder, "notes.json").write_text(json.dumps(notes))
     print(f"{len(notes)} images from {len(rows)} photos")
