@@ -7,7 +7,7 @@ Written on 25 December 2026 for the owner, who has never published an app. Part 
 - **[Owner only]**: a step that only the owner can do, because it pays, proves who the owner is, signs an agreement or accepts terms, or gives tax or bank details. Nobody else, and no Claude session, does these.
 - **[Not ready: …]**: a step that needs something that does not exist yet. The link goes to the file in this repository that tracks it.
 - `store/ready/...`: a file to copy from or upload. Open it on GitHub, or in your copy of the repository. Never type the texts again by hand: copy and paste the whole file.
-- `[your email]`, `[support email]` and the like: placeholders. Fill them in on the day. Never write the real values into this repository, which is public.
+- `[your email]`, `support@tidymento.app` and the like: placeholders. Fill them in on the day. Never write the real values into this repository, which is public.
 - Text in "quotes" is copied from Google's or Apple's help pages. Everything else is our reading of them.
 
 **Sources.** Each part names the help pages it comes from. They were read on 24 and 25 December 2026, India time. None of them showed a "last updated" date, so the date given with each link is the day it was read. Two pages could not be used: `play.google.com/console/about` now sends visitors to another site, and `developer.apple.com/programs/enroll/` did not load. Both count as tried. Menus in the consoles change often. If a button has another name on the day, look for the nearest match, and do not guess an answer to a question that is not here: answer it from what the app does.
@@ -19,7 +19,7 @@ Have these ready. Without them, you will stop halfway.
 | What | For | Where it is tracked |
 | --- | --- | --- |
 | The decision to go ahead under the name Tidymento. The app id `app.tidymento.gallery` can never change after the first upload. | Both stores | "Check first" in [`store/README.md`](../../../store/README.md) |
-| A support email address that receives mail, put into `supportEmail` | Both stores | [`brand/brand.json`](../../../brand/brand.json). Then run `bash store/make.sh` (Track B). |
+| A support email address that receives mail. **Ready since 26 December:** `support@tidymento.app` | Both stores | [`brand/brand.json`](../../../brand/brand.json) (`supportEmail`) |
 | Your full legal name, spelled the same in both accounts, put into `ownerName` | Both stores, copyright line, website | [`brand/brand.json`](../../../brand/brand.json) |
 | The website live, with `privacy.html`, `hi/privacy.html`, `support.html` and `hi/support.html` showing your name and the support email | Both stores | "Check first" in [`store/README.md`](../../../store/README.md) |
 | The private Android upload key and its password | Google Play | [`tool/RELEASE.md`](../../../tool/RELEASE.md) and [`tool/TEST_KEY.md`](../../../tool/TEST_KEY.md) (planned for 4 January) |
@@ -29,7 +29,7 @@ Have these ready. Without them, you will stop halfway.
 | An Indian government photo ID and a proof of address issued within the last 90 days, with the same name and address as each other | Google's identity check | Below, steps 11 and 12 |
 | An iPhone or iPad with Face ID, Touch ID or a passcode, signed in to iCloud, with your Apple Account using two-factor authentication | Apple's enrolment | Below, Apple steps 1 to 3 |
 | 15 to 20 testers' Gmail addresses, kept privately, never in this repository | Google's closed test | [`docs/input/launch/README.md`](README.md) |
-| The price decision (₹199 at launch, to confirm on 28 December) | Both stores | [`brand/brand.json`](../../../brand/brand.json) (`launchPriceInr`) |
+| The price. **Decided on 26 December:** ₹199 at launch | Both stores | [`brand/brand.json`](../../../brand/brand.json) (`launchPriceInr`) |
 
 ---
 
@@ -49,7 +49,7 @@ What Google shows to everyone for a personal account: your legal name, your coun
 4. Enter the developer name, which is shown on Google Play: `[developer name]`. It can differ from your legal name.
 5. Enter your legal name and legal address, exactly as on your ID and proof of address. **[Owner only]**
 6. Enter the contact email and contact phone number for Google, and type in the one-time code that each receives. **[Owner only]**
-7. Enter the developer email, which is shown on Google Play, and type in its one-time code. **[Not ready: `supportEmail` in [`brand/brand.json`](../../../brand/brand.json)]** The page says these addresses "must remain operational for the duration of your developer account".
+7. Enter the developer email, which is shown on Google Play (`support@tidymento.app`), and type in its one-time code. The page says these addresses "must remain operational for the duration of your developer account".
 8. Read and accept the Google Play Developer Distribution Agreement. **[Owner only]**
 9. Pay the one-time fee of US$25 with your own card. **[Owner only]** (Our note, not Google's: ask your bank first whether the card is enabled for international online payments.)
 10. When asked, link a Google payments profile, or create a personal one. Its name and address must match your documents exactly. **[Owner only]**
@@ -70,7 +70,7 @@ Needed before Pro can have a price. Sources: [Create a payments profile](https:/
 18. In Play Console, open **Settings > Payments profile** and click **Create payments profile**. **[Owner only]**
 19. Enter the name and a physical address (not a PO box). The name "appears to customers and on receipts". **[Owner only]**
 20. Enter yourself as the primary contact, with `[your email]`. **[Owner only]**
-21. Under public business information, enter the website `https://tidymento.app/`, the customer support email `[support email]`, a product category, and the name for customers' card statements (for example `TIDYMENTO`). **[Not ready: `supportEmail`]**
+21. Under public business information, enter the website `https://tidymento.app/`, the customer support email `support@tidymento.app`, a product category, and the name for customers' card statements (for example `TIDYMENTO`).
 22. Click **Submit**.
 23. Open **Manage account > Play apps settings > Monetization settings > Payments profile**. Under "How you get paid", click **Choose payment method**, then **Add Payment Method**. **[Owner only]**
 24. Choose the bank's country, India, and fill in the fields it shows. Enter the account holder name "exactly as it appears on your bank statement". Google's India section says "Payouts will arrive in US Dollars" and asks for the SWIFT-BIC and the account details: "work with your bank" to get them right. **[Owner only]**
@@ -89,7 +89,7 @@ Source: [Create and set up your app](https://support.google.com/googleplay/andro
 30. Default language: **English (India) – en-IN**.
 31. App or game: **App**.
 32. Free or paid: **Free**. Pro is sold inside the app, and a free app can never be made paid.
-33. Contact email: `[support email]`. **[Not ready: `supportEmail`]**
+33. Contact email: `support@tidymento.app`.
 34. Under **Declarations**, tick "Developer Program Policies" and "US export laws". **[Owner only]**
 35. Tick to accept the "Play App Signing Terms of Service". **[Owner only]**
 36. Click **Create app**.
@@ -99,7 +99,7 @@ Source: [Create and set up your app](https://support.google.com/googleplay/andro
 Sources: [Create and set up your app](https://support.google.com/googleplay/android-developer/answer/9859152) (read 25 Dec 2026), [Add preview assets](https://support.google.com/googleplay/android-developer/answer/9866151) (read 25 Dec 2026). Limits from Google: app name 30 characters, short description 80, full description 4,000; feature graphic 1024 × 500; 2 to 8 phone screenshots; alt text 140 characters or fewer. Every file in `store/ready` fits these limits (checked in [`docs/input/store.md`](../store.md)).
 
 37. Open **Grow users > Store presence > Store settings**. Category: **App**, then **Tools**.
-38. Under "Contact Details", enter the email `[support email]` and the website `https://tidymento.app/`. Leave the phone number empty. Click **Save**. **[Not ready: `supportEmail`]**
+38. Under "Contact Details", enter the email `support@tidymento.app` and the website `https://tidymento.app/`. Leave the phone number empty. Click **Save**.
 39. Open **Grow users > Store presence > Main store listing** (under "Store listings").
 40. App name: paste `store/ready/google_play/english/title.txt`.
 41. Short description: paste `store/ready/google_play/english/short_description.txt`.
@@ -155,7 +155,7 @@ Limits from Google: 2,000 testers per email list, 50 lists per track. A CSV uplo
 70. Paste the testers' Gmail addresses, separated by commas, or click **Upload CSV file**. Keep the list only in Play Console or a private sheet, never in this repository.
 71. Click **Save changes**, then **Create**.
 72. Tick the new list. (Or, with a Google Group: choose **Google Groups** and enter the group's `@googlegroups.com` address; testers then join the group before they opt in.)
-73. Feedback URL or email: `https://tidymento.app/support.html` or `[support email]`. It is shown on the opt-in page.
+73. Feedback URL or email: `https://tidymento.app/support.html` or `support@tidymento.app`. It is shown on the opt-in page.
 74. Click **Save changes**.
 75. Choose the countries for the track. Include India and the countries of every tester. Google's page points to a separate article for this; the suggested list is in `google_play_forms.md`.
 76. Open the **Releases** side of the track and click **Create new release**.
@@ -189,7 +189,7 @@ Source: [Create an in-app product](https://support.google.com/googleplay/android
 89. Title: paste `store/ready/google_play/english/pro_title.txt` (Pro).
 90. Description: paste `store/ready/google_play/english/pro_description.txt`.
 91. Add Hindi and paste `store/ready/google_play/hindi/pro_title.txt` and `pro_description.txt`.
-92. Price: enter ₹199 for India and check the prices Google works out for the other countries. **[Not ready: the price decision on 28 December]**
+92. Price: enter ₹199 for India and check the prices Google works out for the other countries.
 93. Click **Save**, then **Activate**. **[Owner only: this puts a price on sale]**
 94. Trying the purchase in Google's test shop is Track B's task B6b, and needs a licence tester on your account ([`docs/TRACK_B.md`](../../TRACK_B.md)). That setting is not covered by the pages read here.
 
@@ -204,7 +204,7 @@ The rule: "Developers with personal accounts created after November 13, 2023, mu
 97. Each tester opens the link on their phone with the same Google Account that you listed, taps to become a tester, and installs the app from Play.
 98. Write down, privately, the date on which the 12th tester opted in. The 14 days count from that day. A tester who leaves and comes back starts again.
 99. On day 7, send the reminder in `invite_whatsapp.md`, and collect answers with [`tester_questions.md`](tester_questions.md).
-100. After 14 full days with 12 or more testers, open **Dashboard** and click **Apply for production**. Fill in the three parts: "About your closed test", "About your app/game" and "About your production readiness". Unsaved answers are lost if you leave the page. **[Owner only]**
+100. After 14 full days with 12 or more testers, open **Dashboard** and click **Apply for production**. Fill in the three parts: "About your closed test", "About your app/game" and "About your production readiness". The questions and draft answers are in [`production_questions.md`](production_questions.md). Unsaved answers are lost if you leave the page. **[Owner only]**
 
 What to expect: Google says the review "usually takes seven days or less, but can occasionally take longer". If the 12th tester opts in on 4 January, the earliest application is 18 January and Production about 25 January. Google may also ask for more testing if engagement was low.
 
@@ -303,7 +303,7 @@ Limits from Apple: reference name up to 64 characters; product ID up to 100 and 
 52. Choose **Non-Consumable**.
 53. Reference name: `Pro`. Product ID: `pro_lifetime`. Click **Create**.
 54. Under **Price Schedule**, click **Add Pricing**.
-55. Base country or region: **India**. Choose the price point nearest ₹199 (click "See Additional Prices" if needed), then **Next**. **[Not ready: the price decision on 28 December]**
+55. Base country or region: **India**. Choose the price point nearest ₹199 (click "See Additional Prices" if needed), then **Next**.
 56. Look at the prices Apple works out for the other countries, change none unless you want to, click **Next**, then **Confirm**.
 57. Under **Localization**, click **Add Localization**: English (U.K.), display name from `store/ready/app_store/english/pro_name.txt`, description from `store/ready/app_store/english/pro_description.txt`. Save.
 58. Add Hindi the same way, from `store/ready/app_store/hindi/pro_name.txt` and `pro_description.txt`. Save.
@@ -335,7 +335,7 @@ Limits from Apple: up to 100 internal testers, who must be App Store Connect use
 
 69. In the **TestFlight** tab, under **Additional**, click **Test Information**.
 70. Beta App Description (required): paste `store/ready/app_store/english/promotional_text.txt`.
-71. Feedback Email: `[support email]`. It is also the reply-to address of the invitations. **[Not ready: `supportEmail`]**
+71. Feedback Email: `support@tidymento.app`. It is also the reply-to address of the invitations.
 72. Fill in the review contact: name, phone in international format (+91 …) and email. **[Owner only]**
 73. Sign-in required: **No**. Review notes: paste `store/ready/forms/notes_for_apple.txt` (2,268 characters; the limit is 4,000).
 74. Click **Save**.
@@ -364,4 +364,4 @@ What to expect: Apple gives no time for the first review. Testing starts as soon
 
 1. **Google's closed test clock.** Nothing can shorten the 12 testers × 14 days, and it starts only when the 12th tester opts in on a Published track. That needs the name decision, the release key and the website first. Production on Google Play is late January at the earliest.
 2. **Identity and payment checks for a personal account in India.** Google needs a proof of address from the last 90 days whose name and address match the payments profile exactly, and refuses prepaid cards. Apple enrols Indians only through the Apple Developer app on one device. A mismatch in either delays everything after it, and only the owner can fix it.
-3. **Things that do not exist yet.** The support email and owner name in `brand/brand.json`, the live website, the private Android key, the iPhone engine tried on the owner's iPhone (A10), the Pro-page picture for Apple, and the price decision. Each one blocks a step above.
+3. **Things that do not exist yet.** The owner name in `brand/brand.json`, the private Android key, the iPhone engine tried on the owner's iPhone (A10), and the Pro-page picture for Apple. Each one blocks a step above.

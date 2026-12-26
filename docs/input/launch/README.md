@@ -7,12 +7,13 @@ Text for Google's closed test and for launch day. Destination in the repository:
 | File | What it is for |
 | --- | --- |
 | `invite_whatsapp.md` | The invitation to the 14-day test, sent one by one on WhatsApp, plus a reminder for day 7 and a thank-you for day 14. English and Hindi. |
-| `tester_questions.md` | Eight questions testers can answer in one WhatsApp reply with numbers or yes/no, including whether anything they wanted to keep was ticked. English and Hindi. |
+| `tester_questions.md` | Seven questions testers can answer in one WhatsApp reply, each giving a fact Google asks for before production, including whether anything was picked that they wanted to keep. English and Hindi (C29). |
+| `production_questions.md` | Google's eight questions when a new personal account applies for production, with draft answers true today and the gaps only the test can fill (C29). |
 | `launch_posts.md` | Launch day posts: WhatsApp status, family group message, Instagram/Facebook caption, X post, LinkedIn post. English and Hindi. |
 | `review_replies.md` | Replies to twelve common Play Store review types, each under Play's 350-character limit. English and Hindi. |
 | `mail_answers.md` | Replies to the ten mails most likely to reach the support address first, checked against the code, with what the owner still has to decide. English and Hindi (C24). |
 
-Placeholders to fill before use: `[opt-in link]`, `[Play link]`, `[App Store link]`, `[date]` / `[तारीख़]`, `[your name]` / `[आपका नाम]`, `[support email]`.
+Placeholders to fill before use: `[opt-in link]`, `[Play link]`, `[App Store link]`, `[date]` / `[तारीख़]`, `[your name]` / `[आपका नाम]`.
 
 ## Google's testing rule, as checked on 24 December 2026
 
@@ -40,5 +41,5 @@ The list of testers (names, phone numbers, Gmail addresses) never goes into this
 - No unmeasured numbers, no "best", "boost" or "speed up", and none of the words CLAUDE.md forbids about anyone's images.
 - "Clean" only about a gallery. "Images" for forwards, "photos" for the person's own.
 - Space is freed only when the bin is emptied. On iPhone the app cannot bring images back or free space; replies give the steps in Photos.
-- Pro: ₹199 at launch, one payment, no subscription, no adverts. Check the price after the decision on 28 December before posting.
+- Pro: ₹199 at launch, one payment, no subscription, no adverts. The owner confirmed this price on 26 December.
 - Hindi uses आप and avoids gendered first-person verbs, so any owner can send it as is.

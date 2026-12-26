@@ -6,7 +6,7 @@ One small step a day for one person, the owner, from Tuesday 5 to Sunday 31 Janu
 
 This repository is public. Testers appear here only as roles ("Android testers 1–18", "iPhone testers 1–5", "family group"). Keep names, numbers and Gmail addresses in Play Console, TestFlight or a private sheet, and only counts in `docs/input/`.
 
-Placeholders, as in the other launch files: `[opt-in link]`, `[Play link]`, `[App Store link]`, `[TestFlight link]`, `[support email]`, `[your name]` / `[आपका नाम]`. **₹199** is the launch price in `brand/brand.json`. If the decision of 28 December changed it, change it in every text below before sending.
+Placeholders, as in the other launch files: `[opt-in link]`, `[Play link]`, `[App Store link]`, `[TestFlight link]`, `[your name]` / `[आपका नाम]`. **₹199** is the launch price in `brand/brand.json`. The owner confirmed it on 26 December.
 
 Hindi follows the word list in `docs/input/hindi.md` ("Use these the same way everywhere"): आप, "बिन में डालना", "चुनाव हटाना", "छूना / दबाना" instead of "टैप", "प्रो", "खाता". It avoids first-person verbs that show gender, so it works as written whoever sends it. Where a text is taken from `docs/input/launch/`, the entry says which, and says what was changed.
 
@@ -37,8 +37,8 @@ Each tester has their own 14 days. If one of the first 12 leaves on day 10, the 
 - Play: account verified (Part 1, steps 1–17), payments profile (18–26), app created (27–36), listing (37–51), App content (52–62). Identity checks give no time limit and can take days, so start them now.
 - Release key made on 4 January and the `.aab` built after the freeze (Part 1, steps 63–66).
 - Apple: membership active (Part 2, steps 1–15), Paid Apps agreement, tax and bank (16–24), app record, Pro product with the Pro-page picture from a real iPhone (25–61), the iPhone build uploaded (62–68).
-- `supportEmail` and `ownerName` filled in (`docs/input/claims.md`, F3). Without them the privacy page names no one, and the review replies below have no address to give.
-- The price decided on 28 December and set in both stores.
+- `ownerName` filled in (`docs/input/claims.md`, F3). Without it the privacy page names no one. The support address is there since 26 December.
+- The price, ₹199, set in both stores.
 - 15–20 Android testers and 3–5 iPhone testers in mind, all people who already know you. Their addresses stay out of this repository.
 
 ---
@@ -133,7 +133,7 @@ To each person who sent a Gmail address since yesterday:
 
 ### Mon 11 Jan — Send the questions
 
-**Step (15 min):** Send the eight questions to every tester who has had the app for about three days.
+**Step (15 min):** Send the seven questions to every tester who has had the app for about three days.
 **To:** Android testers with "done"; iPhone testers who installed it.
 **Words:** `tester_questions.md`, the English or the Hindi block, as is. For iPhone testers change the optional last line to: "Optional: your iPhone model and iOS version, if you know them." / "चाहें तो: आपके iPhone का मॉडल और iOS वर्ज़न, अगर पता हो।"
 
@@ -141,7 +141,7 @@ To each person who sent a Gmail address since yesterday:
 
 ### Tue 12 Jan — Read the answers and the private feedback
 
-**Step (20 min):** Read the WhatsApp answers, Play's private feedback (Ratings and reviews > Testing feedback) and TestFlight's feedback. Testers cannot leave public reviews on Play for a test version, so this is the only feedback for now. Count the answers to question 3 ("Was anything you wanted to keep ticked?"). Put only counts and kinds of picture, no names, into a private note.
+**Step (20 min):** Read the WhatsApp answers, Play's private feedback (Ratings and reviews > Testing feedback) and TestFlight's feedback. Testers cannot leave public reviews on Play for a test version, so this is the only feedback for now. Count the answers to question 3 ("Was anything picked that you would have wanted to keep?"). Put only counts and kinds of picture, no names, into a private note.
 **To:** each tester who answered (WhatsApp, or a reply on Play's Testing feedback page).
 **Words (new):**
 - Thanks — EN: Thank you so much for the answers! 🙏 They help a lot. Please keep the app until I say Google has said yes.
@@ -268,11 +268,11 @@ In the Hindi family text of §2, replace "आपके टैप के बि�
 
 ### Fri 22 Jan — Apply for Play production (if D was 8 January)
 
-**Step (20 min):** In Play Console, open Dashboard and click **Apply for production**. Fill in the three parts ("About your closed test", "About your app/game", "About your production readiness") and save each with Next or Apply, because leaving the page loses the answers (Part 1, step 100). Answer only what is true; use the counts from your private note.
+**Step (20 min):** In Play Console, open Dashboard and click **Apply for production**. Fill in the three parts ("About your closed test", "About your app/game", "About your production readiness") and save each with Next or Apply, because leaving the page loses the answers (Part 1, step 100). Answer only what is true; use the counts from your private note. Every question, with a draft answer and the gaps to fill, is in [`production_questions.md`](production_questions.md).
 **To:** Google.
 **Words (EN only; it goes to Google. Building blocks, to fit the questions on the day):**
 > We recruited [number] testers among family and friends, invited one by one on WhatsApp. [Number] stayed opted in for 14 days or more.
-> We collected feedback with eight short questions on WhatsApp and through Play's private feedback. [Number] testers answered. They asked about [one or two themes from your note].
+> We collected feedback with seven short questions on WhatsApp and through Play's private feedback. [Number] testers answered. They asked about [one or two themes from your note].
 > Testers used the main features: the shelves, "Why is this here?", Move to bin, and bringing images back from the bin.
 > [What changed, or: The test version is the version we plan to publish. Feedback that needs a code change is planned for the next update.]
 
@@ -293,26 +293,26 @@ In the Hindi family text of §2, replace "आपके टैप के बि�
 **Step (15 min):** Reply to new App Store reviews.
 **To:** App Store reviewers.
 **Words — "it missed many forwards"** (#3, with one iPhone sentence added; fits iPhone, where cards with only Hindi words may be missed):
-- EN: Thank you for telling us. When the app is not sure, it leaves an image alone rather than risk a photo you want to keep. Please look at the "Take a look" shelf too. On iPhone, cards with only Hindi words may be missed. If you write to [support email] and say what kind of images were missed (no pictures needed), it helps us improve.
-- HI: बताने के लिए धन्यवाद। जिस तस्वीर पर ऐप को भरोसा नहीं होता, उसे वह छोड़ देता है, ताकि आपकी कोई ज़रूरी फ़ोटो न चुनी जाए। कृपया "आप देख लीजिए" शेल्फ़ भी देखिए। iPhone पर सिर्फ़ हिंदी शब्दों वाले कार्ड कभी-कभी छूट सकते हैं। किस तरह की तस्वीरें छूटीं, यह [support email] पर लिख दें (तस्वीर भेजने की ज़रूरत नहीं), इससे हमें सुधार में मदद मिलेगी।
+- EN: Thank you for telling us. When the app is not sure, it leaves an image alone rather than risk a photo you want to keep. Please look at the "Take a look" shelf too. On iPhone, cards with only Hindi words may be missed. If you write to support@tidymento.app and say what kind of images were missed (no pictures needed), it helps us improve.
+- HI: बताने के लिए धन्यवाद। जिस तस्वीर पर ऐप को भरोसा नहीं होता, उसे वह छोड़ देता है, ताकि आपकी कोई ज़रूरी फ़ोटो न चुनी जाए। कृपया "आप देख लीजिए" शेल्फ़ भी देखिए। iPhone पर सिर्फ़ हिंदी शब्दों वाले कार्ड कभी-कभी छूट सकते हैं। किस तरह की तस्वीरें छूटीं, यह support@tidymento.app पर लिख दें (तस्वीर भेजने की ज़रूरत नहीं), इससे हमें सुधार में मदद मिलेगी।
 
 **Words — "please add Hindi"** (#7; Hindi changed from "टैप कीजिए" to "दबाइए"):
 - EN: Good news: the app is already in Hindi. Open Settings in the app, tap Language and choose हिन्दी. You can also make the text larger under Text size.
 - HI: अच्छी ख़बर: ऐप हिंदी में भी है। ऐप में सेटिंग खोलिए, "भाषा" दबाइए और हिन्दी चुनिए। वहीं "अक्षरों का आकार" से अक्षर बड़े भी कर सकते हैं।
 
-**Check today:** If `supportEmail` is still empty, leave out the sentence with the address. Never reply with an address that does not receive mail.
+**Check today:** Send a mail to `support@tidymento.app` from another address and see that it arrives, before you give it to anyone.
 
 ### Mon 25 Jan — Reviews about refunds and crashes
 
 **Step (15 min):** Reply to new App Store reviews. Then write the Republic Day post for Wednesday as a draft.
 **To:** App Store reviewers.
 **Words — refund** (#1, changed for iPhone: Apple handles the payment):
-- EN: Sorry the app did not work out for you. On iPhone, Apple handles payments, so please ask Apple for a refund through its Report a Problem page. If that does not work, write to us at [support email] and we will look into it.
-- HI: माफ़ कीजिए, ऐप आपके काम नहीं आया। iPhone पर भुगतान Apple संभालता है, इसलिए कृपया Apple के Report a Problem पेज से रिफ़ंड माँगिए। अगर वहाँ से न हो, तो हमें [support email] पर लिखिए, हम देखेंगे।
+- EN: Sorry the app did not work out for you. On iPhone, Apple handles payments, so please ask Apple for a refund through its Report a Problem page. If that does not work, write to us at support@tidymento.app and we will look into it.
+- HI: माफ़ कीजिए, ऐप आपके काम नहीं आया। iPhone पर भुगतान Apple संभालता है, इसलिए कृपया Apple के Report a Problem पेज से रिफ़ंड माँगिए। अगर वहाँ से न हो, तो हमें support@tidymento.app पर लिखिए, हम देखेंगे।
 
 **Words — crash** (#8, "Android version" changed to the iPhone's):
-- EN: Sorry the app closed on you. Nothing is moved unless you tap, so your images are safe. Please write to [support email] with your iPhone model, iOS version and what you were doing when it closed. That helps us find the problem.
-- HI: माफ़ कीजिए, ऐप बंद हो गया। आपके कहे बिना कुछ नहीं हटता, इसलिए आपकी तस्वीरें सुरक्षित हैं। कृपया [support email] पर अपने iPhone का मॉडल, iOS वर्ज़न और ऐप बंद होते समय आप क्या कर रहे थे, यह लिखिए। इससे हमें गड़बड़ी ढूँढने में मदद मिलेगी।
+- EN: Sorry the app closed on you. Nothing is moved unless you tap, so your images are safe. Please write to support@tidymento.app with your iPhone model, iOS version and what you were doing when it closed. That helps us find the problem.
+- HI: माफ़ कीजिए, ऐप बंद हो गया। आपके कहे बिना कुछ नहीं हटता, इसलिए आपकी तस्वीरें सुरक्षित हैं। कृपया support@tidymento.app पर अपने iPhone का मॉडल, iOS वर्ज़न और ऐप बंद होते समय आप क्या कर रहे थे, यह लिखिए। इससे हमें गड़बड़ी ढूँढने में मदद मिलेगी।
 
 **Check today:** Play Console for Google's answer or questions by email.
 
@@ -386,8 +386,8 @@ Do not offer anything for a review, and do not ask testers to post five stars: P
 **Step (20 min):** If Play is live, reply to the first Play reviews with `review_replies.md`, in the review's language. Play allows at most 350 characters, and every reply there fits; count again after filling a placeholder. Then write a private note: testers who stayed, answers to question 3, reviews and their kinds, and what waits for February.
 **To:** Play and App Store reviewers.
 **Words — "devotional image was ticked"** (#11; in the Hindi, "उस पर टैप कीजिए" becomes "उसे छूइए"):
-- EN: We are sorry. The Devotional shelf is never ticked for you, but a good morning or festival card with a devotional picture can land on a ticked shelf. Tap it to untick it. If it was moved, bring it back from the Bin within 30 days. Please tell us at [support email] so we can fix it.
-- HI: माफ़ कीजिए। भक्ति वाली शेल्फ़ में कुछ भी अपने आप नहीं चुना जाता, पर धार्मिक तस्वीर वाला सुप्रभात या त्योहार का कार्ड किसी चुनी हुई शेल्फ़ में आ सकता है। उसे छूइए, चुनाव हट जाएगा। अगर बिन में चला गया हो, तो 30 दिन के अंदर वापस लाइए। कृपया [support email] पर बताइए, ताकि हम इसे ठीक करें।
+- EN: We are sorry. The Devotional shelf is never ticked for you, but a good morning or festival card with a devotional picture can land on a ticked shelf. Tap it to untick it. If it was moved, bring it back from the Bin within 30 days. Please tell us at support@tidymento.app so we can fix it.
+- HI: माफ़ कीजिए। भक्ति वाली शेल्फ़ में कुछ भी अपने आप नहीं चुना जाता, पर धार्मिक तस्वीर वाला सुप्रभात या त्योहार का कार्ड किसी चुनी हुई शेल्फ़ में आ सकता है। उसे छूइए, चुनाव हट जाएगा। अगर बिन में चला गया हो, तो 30 दिन के अंदर वापस लाइए। कृपया support@tidymento.app पर बताइए, ताकि हम इसे ठीक करें।
 
 On iPhone, change "bring it back from the Bin" to "bring it back from Photos > Recently Deleted" / "Photos में 'हाल ही में डिलीट किए गए' (Recently Deleted) से वापस लाइए".
 

@@ -37,6 +37,9 @@ extension Words on AppText {
     return '${(bytes / 1000).ceil()} KB';
   }
 
+  /// For the middle of a sentence, where a line must not end inside it.
+  String wholeSize(int bytes) => size(bytes).replaceAll(' ', '\u00A0');
+
   String shelf(Shelf shelf) => switch (shelf) {
     Shelf.goodMorning => shelfGoodMorning,
     Shelf.copies => shelfCopies,

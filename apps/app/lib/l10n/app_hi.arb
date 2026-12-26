@@ -249,5 +249,19 @@
   "doneProBodyVideos": "प्रो लेकर आप अपने वीडियो और इन शेल्फ़ की तस्वीरें भी बिन में डाल सकते हैं: {shelves}। बस एक बार पैसे देने हैं, कोई सब्सक्रिप्शन नहीं।",
   "binHoldsVideos": "{count, plural, =1{1 वीडियो बिन में है। बिन ख़ाली करने पर {size} जगह बनेगी।} other{{number} वीडियो बिन में हैं। बिन ख़ाली करने पर {size} जगह बनेगी।}}",
   "binHoldsMixed": "{number} तस्वीरें और वीडियो बिन में हैं। बिन ख़ाली करने पर {size} जगह बनेगी।",
-  "binEmptyNoteVideos": "बिन ख़ाली करने पर ये सब हमेशा के लिए मिट जाएँगे, फिर वापस नहीं आएँगे।"
+  "binEmptyNoteVideos": "बिन ख़ाली करने पर ये सब हमेशा के लिए मिट जाएँगे, फिर वापस नहीं आएँगे।",
+  "firstFromChatsSize": "फ़ोन में कुल {number} तस्वीरें, इनमें से {chats} चैट से आईं ({size})।",
+  "spaceTitle": "जगह कहाँ भरी है",
+  "spaceIntro": "आपके फ़ोन में क्या कितना है और कहाँ से आया है। यहाँ से कुछ नहीं हटता।",
+  "spaceChats": "चैट से आई तस्वीरें",
+  "spaceChatVideos": "चैट से आए वीडियो",
+  "spaceScreenshots": "स्क्रीनशॉट",
+  "spaceDownloads": "डाउनलोड",
+  "spaceCamera": "आपका कैमरा",
+  "spaceCameraNote": "ऐप इन्हें कभी नहीं छूता।",
+  "spaceOther": "दूसरी तस्वीरें",
+  "spaceImages": "{count, plural, =1{1 तस्वीर} other{{number} तस्वीरें}}",
+  "spacePhotos": "{count, plural, =1{1 फ़ोटो} other{{number} फ़ोटो}}",
+  "spaceVideos": "{count, plural, =1{1 वीडियो} other{{number} वीडियो}}",
+  "reviewTimes": "{number} बार"
 }

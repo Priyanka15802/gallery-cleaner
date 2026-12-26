@@ -47,10 +47,14 @@ Photos taken with the phone's camera, favourites, real photos with a face, docum
 4. **Reveal.** How many images and how much space, then the shelves. No "delete everything" button.
 5. **Review.** A grid, ticked as the table above says. Tap to change, hold to enlarge. The large view has "Why is this here?" with the reasons in words.
 6. **Confirm.** Count, size, and that they can be brought back for 30 days.
-7. **Done.** Says the images are in the bin, and offers to free the space now. After the first free clean, one quiet card shows what Pro would add.
+7. **Done.** Says the images are in the bin, and offers to free the space now. After the first free clean, one quiet card shows what Pro would add. After later cleans, one of the person's own photos from this week of an earlier year may stand there: "You kept this one". "Not this one" and a way to switch it off are always beside it.
 8. **Bin.** What we moved, bring back, free the space.
 9. **Pro.** One price, one payment, what it adds, restore purchase.
 10. **Settings.** Language, text size, reminders, erase this app's data, how it works, about.
+11. **Where the space is.** Images from chats, videos, screenshots, downloads and the camera, each with its count and size. Nothing on it moves anything. For phones with few greetings.
+12. **Your year in forwards.** Counts only, made on the phone when a search has finished, with one picture to share. No photo, name or word of any image, and never a word about waste.
+
+The first screen stays as simple as it is. Everything new sits below what is there, or behind one tap.
 
 ## Words
 
@@ -79,9 +83,13 @@ Images in the bin still take up space until the bin is emptied. Never say space 
 | Free the space inside the app | Yes, the system asks | No. Show the steps in Photos |
 | Reads text | English and Devanagari | English first. Hindi is a later task |
 
+## Notices
+
+Two kinds, and no others: festival reminders, for people who have Pro, and one notice when a search has finished, for everyone who tapped "Tell me when it's done". The phone is asked for permission only after such a tap.
+
 ## Free and Pro
 
-Free: everything not marked Pro in the shelves table. Pro is one payment, ₹199 at launch and ₹299 later, and it adds the Pro shelves, videos and festival reminders. No subscription and no adverts, ever. Offer it after the first free clean, or when someone tries to clear a Pro shelf. Never block or nag.
+Free: everything not marked Pro in the shelves table. Pro is one payment, ₹199 at launch and ₹299 later, and it adds the Pro shelves, videos, old screenshots and festival reminders. The owner confirmed the price on 26 December 2026. No subscription and no adverts, ever. Offer it after the first free clean, or when someone tries to clear a Pro shelf. Never block or nag.
 
 ## Targets, on a phone of about ₹15,000
 
