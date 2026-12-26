@@ -1,6 +1,6 @@
 # Launch day posts
 
-Drafts for the owner to post. Replace everything in [square brackets]. If the iPhone version is not out on launch day, remove the [App Store link] line. Check the price against the decision of 28 December before posting.
+Drafts for the owner to post. Replace everything in [square brackets]. If the iPhone version is not out on launch day, remove the [App Store link] line. The price was confirmed on 26 December.
 
 Every claim here is in `docs/PRODUCT.md` or the store listing. Do not add numbers of images, megabytes or minutes unless they come from a real phone.
 

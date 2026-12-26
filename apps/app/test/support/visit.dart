@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'quiet_phone.dart';
+import 'space_phone.dart';
 import 'video_phone.dart';
 
 /// Around the whole app, so that a picture can be taken of it.
@@ -344,6 +345,17 @@ Future<void> visitScreens(
   await onScreen('videos_confirm');
   await tapOn(button(text.reviewMove).last);
   await onScreen('videos_done');
+
+  // Where the space is, from the line on the first card.
+  await start(SpacePhone());
+  await go('/space');
+  await onScreen('space');
+
+  // The most repeated first.
+  await start(gallery());
+  await tapOn(button(text.welcomeButton));
+  await tapOn(find.widgetWithText(ShelfTile, text.shelfCopies));
+  await onScreen('review_copies');
 
   // Pro, before and after buying, and without a store.
   await start(gallery());

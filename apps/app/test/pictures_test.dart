@@ -55,6 +55,8 @@ const Set<String> _pictured = <String>{
   'videos',
   'videos_confirm',
   'videos_done',
+  'space',
+  'review_copies',
 };
 
 void main() {

@@ -650,5 +650,80 @@
   "binEmptyNoteVideos": "Emptying the bin deletes these for good. They cannot be brought back.",
   "@binEmptyNoteVideos": {
     "description": "Like binEmptyNote, when the bin holds videos too."
+  },
+  "firstFromChatsSize": "{number} photos, {chats} from chats ({size}).",
+  "@firstFromChatsSize": {
+    "description": "Like firstFromChats. The size is that of the images from chats.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "chats": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "spaceTitle": "Where the space is",
+  "spaceIntro": "How much is on your phone, and where it came from. Nothing moves from here.",
+  "@spaceIntro": {
+    "description": "Never says that space can be freed."
+  },
+  "spaceChats": "Images from chats",
+  "spaceChatVideos": "Videos from chats",
+  "spaceScreenshots": "Screenshots",
+  "spaceDownloads": "Downloads",
+  "spaceCamera": "Your camera",
+  "spaceCameraNote": "The app never touches these.",
+  "@spaceCameraNote": {
+    "description": "Below the number of photos from the phone's own camera."
+  },
+  "spaceOther": "Other images",
+  "@spaceOther": {
+    "description": "Images that came from none of the places above."
+  },
+  "spaceImages": "{count, plural, =1{1 image} other{{number} images}}",
+  "@spaceImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "spacePhotos": "{count, plural, =1{1 photo} other{{number} photos}}",
+  "@spacePhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "spaceVideos": "{count, plural, =1{1 video} other{{number} videos}}",
+  "@spaceVideos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTimes": "{number} times",
+  "@reviewTimes": {
+    "description": "On the copy that stays: how many images of it are on this shelf, at least 2.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   }
 }

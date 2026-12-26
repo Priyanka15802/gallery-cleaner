@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
+import '../state/places.dart';
 import '../words.dart';
 import 'thumbnail.dart';
 
@@ -22,8 +23,9 @@ class FirstWin extends StatefulWidget {
     required this.ready,
     this.look,
     required this.pictures,
-    this.sources,
+    this.places,
     required this.onOpen,
+    required this.onSpace,
     super.key,
   });
 
@@ -39,7 +41,10 @@ class FirstWin extends StatefulWidget {
   final ValueChanged<Shelf> onOpen;
 
   /// How many images came from each place. Null when not known.
-  final Map<MediaSource, int>? sources;
+  final Map<MediaSource, Place>? places;
+
+  /// The line about [places] was tapped.
+  final VoidCallback onSpace;
 
   @override
   State<FirstWin> createState() => _FirstWinState();
@@ -79,9 +84,10 @@ class _FirstWinState extends State<FirstWin> {
     BuildContext context,
     double width,
     String title,
-    String line,
-  ) {
-    double of(String words, TextStyle style, TextScaler scale) {
+    String line, {
+    bool opens = false,
+  }) {
+    double of(String words, TextStyle style, TextScaler scale, double width) {
       final painter = TextPainter(
         text: TextSpan(
           text: words,
@@ -96,33 +102,43 @@ class _FirstWinState extends State<FirstWin> {
       return height;
     }
 
-    return of(title, KitType.heading, _titleScale(context)) +
+    final scale = MediaQuery.textScalerOf(context);
+    return of(title, KitType.heading, _titleScale(context), width) +
         _between +
-        of(line, KitType.body, MediaQuery.textScalerOf(context));
+        (opens
+            ? math.max(
+                KitSpace.touch,
+                of(line, KitType.body, scale, width - _arrow),
+              )
+            : of(line, KitType.body, scale, width));
   }
 
-  static const Set<MediaSource> _chats = <MediaSource>{
-    MediaSource.whatsapp,
-    MediaSource.whatsappBusiness,
-    MediaSource.telegram,
-  };
-
-  /// What is there, as soon as it is known.
-  String _waitingLine(AppText text) {
-    final sources = widget.sources ?? const <MediaSource, int>{};
-    var all = 0;
-    var chats = 0;
-    for (final MapEntry(key: source, value: count) in sources.entries) {
-      all += count;
-      if (_chats.contains(source)) chats += count;
-    }
-    if (all < 2) return text.firstWaiting;
+  /// What is there, once it is known. Null until then.
+  String? _placesLine(AppText text) {
+    final places = widget.places ?? const <MediaSource, Place>{};
+    final all = addUp(places.values).count;
+    if (all < 2) return null;
+    final chats = addUp(<Place>[
+      for (final source in chatPlaces) ?places[source],
+    ]);
     // An iPhone does not tell where most images came from, so the number from
     // chats would be too small.
-    return chats == 0 || defaultTargetPlatform == TargetPlatform.iOS
-        ? text.firstInAll(text.number(all))
-        : text.firstFromChats(text.number(all), text.number(chats));
+    if (chats.count == 0 || defaultTargetPlatform == TargetPlatform.iOS) {
+      return text.firstInAll(text.number(all));
+    }
+    final (number, fromChats) = (text.number(all), text.number(chats.count));
+    return switch (chats.bytes) {
+      null => text.firstFromChats(number, fromChats),
+      final int bytes => text.firstFromChatsSize(
+        number,
+        fromChats,
+        text.wholeSize(bytes),
+      ),
+    };
   }
+
+  /// What says that a line opens something, and its room beside the line.
+  static const double _arrow = 24;
 
   @override
   Widget build(BuildContext context) {
@@ -131,11 +147,11 @@ class _FirstWinState extends State<FirstWin> {
     final ready = widget.ready;
     final look = widget.look;
     final open = (ready ?? look)?.shelf;
-    final waiting = _waitingLine(text);
+    final places = _placesLine(text);
 
     String line(Shelf shelf, int bytes) =>
         '${text.shelf(shelf)}, ${text.size(bytes)}';
-    Widget words(String title, String line) => Column(
+    Widget words(String title, Widget line) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: _between,
       children: <Widget>[
@@ -146,8 +162,39 @@ class _FirstWinState extends State<FirstWin> {
             textScaler: _titleScale(context),
           ),
         ),
-        Text(line, style: KitType.body.copyWith(color: colors.onPrimarySoft)),
+        line,
       ],
+    );
+    Text plain(String line) =>
+        Text(line, style: KitType.body.copyWith(color: colors.onPrimarySoft));
+    // No larger than the line it was before it could be tapped, unless that
+    // was too small for a finger.
+    Widget opens(String line) => Semantics(
+      container: true,
+      button: true,
+      label: '$line ${text.spaceTitle}',
+      onTap: widget.onSpace,
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: widget.onSpace,
+          borderRadius: KitShape.picture,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: KitSpace.touch),
+            child: Row(
+              children: <Widget>[
+                Expanded(child: plain(line)),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: _arrow,
+                  color: colors.onPrimarySoft,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
 
     return Container(
@@ -165,11 +212,18 @@ class _FirstWinState extends State<FirstWin> {
               final width = space.maxWidth;
               // Room for whatever may stand here before the first clean.
               final room = <double>[
-                for (final line in <String>[
-                  text.firstWaiting,
-                  text.firstFromChats(text.number(88888), text.number(88888)),
-                ])
-                  _height(context, width, text.scanLooking, line),
+                _height(context, width, text.scanLooking, text.firstWaiting),
+                _height(
+                  context,
+                  width,
+                  text.scanLooking,
+                  text.firstFromChatsSize(
+                    text.number(88888),
+                    text.number(88888),
+                    text.wholeSize(88800000000),
+                  ),
+                  opens: true,
+                ),
                 for (final shelf in const <Shelf>[
                   Shelf.goodMorning,
                   Shelf.copies,
@@ -202,7 +256,7 @@ class _FirstWinState extends State<FirstWin> {
                         key: const ValueKey<String>('ready'),
                         builder: (context, count) => words(
                           text.firstReady(text.number(count)),
-                          line(ready.shelf, ready.tickedBytes),
+                          plain(line(ready.shelf, ready.tickedBytes)),
                         ),
                       )
                     : look != null
@@ -211,10 +265,15 @@ class _FirstWinState extends State<FirstWin> {
                         key: ValueKey<Shelf>(look.shelf),
                         builder: (context, count) => words(
                           _lookTitle(text, count),
-                          line(look.shelf, look.bytes),
+                          plain(line(look.shelf, look.bytes)),
                         ),
                       )
-                    : words(text.scanLooking, waiting),
+                    : words(
+                        text.scanLooking,
+                        places == null
+                            ? plain(text.firstWaiting)
+                            : opens(places),
+                      ),
               );
             },
           ),

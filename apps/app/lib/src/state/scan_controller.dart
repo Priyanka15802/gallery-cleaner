@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../words.dart';
 import 'phone_notes.dart';
+import 'places.dart';
 
 /// Runs the scan and keeps the shelves up to date while it works.
 class ScanController extends ChangeNotifier {
@@ -181,19 +182,18 @@ class ScanController extends ChangeNotifier {
 
   /// Where the listed images came from. Null while the phone still lists them,
   /// and with an engine that cannot say.
-  Map<MediaSource, int>? _sources;
-  Map<MediaSource, int>? get sources => _sources;
-  bool _askedSources = false;
+  Map<MediaSource, Place>? _places;
+  Map<MediaSource, Place>? get places => _places;
+  bool _askedPlaces = false;
 
-  Future<void> _readSources() async {
-    final engine = _engine;
-    if (engine is! OverviewApi || _askedSources || !beforeFirstClean) return;
-    _askedSources = true;
+  Future<void> _readPlaces() async {
+    if (_askedPlaces || !beforeFirstClean) return;
+    _askedPlaces = true;
     try {
-      final sources = await (engine as OverviewApi).imagesBySource();
+      final places = await readPlaces(_engine);
       // Erased in the meantime.
-      if (!_askedSources) return;
-      _sources = sources;
+      if (!_askedPlaces) return;
+      _places = places;
       _notify();
     } on Exception {
       // The card then does without.
@@ -303,7 +303,7 @@ class ScanController extends ChangeNotifier {
       _notify();
     });
     // More photos may have been shared since the last one.
-    _askedSources = false;
+    _askedPlaces = false;
     if (_hasCleaned == null) unawaited(_readCleaned());
     _running = _engine.scan().listen(
       _onProgress,
@@ -365,8 +365,8 @@ class ScanController extends ChangeNotifier {
     _first = null;
     _look = null;
     _lessIsEnough = false;
-    _sources = null;
-    _askedSources = false;
+    _places = null;
+    _askedPlaces = false;
     _pictures.clear();
     _shelves = const <ShelfSummary>[];
     _notify();
@@ -410,7 +410,7 @@ class ScanController extends ChangeNotifier {
     _progress = value;
     // Complete once every image is listed.
     if (value.stage == ScanStage.copies || value.stage == ScanStage.reading) {
-      unawaited(_readSources());
+      unawaited(_readPlaces());
     }
     _notify();
     if (_untilRefresh != null) {
