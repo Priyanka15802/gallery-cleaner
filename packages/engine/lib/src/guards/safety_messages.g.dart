@@ -246,6 +246,7 @@ class PeopleRow {
   PeopleRow({
     required this.faces,
     required this.person,
+    required this.personInPart,
   });
 
   List<FaceBox> faces;
@@ -254,10 +255,15 @@ class PeopleRow {
   /// people from behind and from far away.
   double person;
 
+  /// The same for the part of the image where it is surest. Zero when there was
+  /// no need to look at the parts.
+  double personInPart;
+
   List<Object?> _toList() {
     return <Object?>[
       faces,
       person,
+      personInPart,
     ];
   }
 
@@ -269,6 +275,7 @@ class PeopleRow {
     return PeopleRow(
       faces: (result[0]! as List<Object?>).cast<FaceBox>(),
       person: result[1]! as double,
+      personInPart: result[2]! as double,
     );
   }
 
@@ -281,7 +288,7 @@ class PeopleRow {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(faces, other.faces) && _deepEquals(person, other.person);
+    return _deepEquals(faces, other.faces) && _deepEquals(person, other.person) && _deepEquals(personInPart, other.personInPart);
   }
 
   @override
@@ -290,7 +297,7 @@ class PeopleRow {
 
   @override
   String toString() {
-    return 'PeopleRow(faces: $faces, person: $person)';
+    return 'PeopleRow(faces: $faces, person: $person, personInPart: $personInPart)';
   }
 }
 
@@ -374,18 +381,21 @@ class SafetyApi {
 
   /// Looks only for people: for faces with the slower, more accurate mode, and
   /// for whole people. The longer side is reduced to [side] pixels first. Faces
-  /// are looked for on the whole image, and when it shows none, on four larger
-  /// parts of it. [smallestFace] is a share of the longer side of each.
+  /// and people are looked for on the whole image, and when it shows no face, on
+  /// parts of it that overlap. [smallestFace] is a share of the longer side of
+  /// each, and [facePart] and [personPart] say how much of the image's longer
+  /// side a part shows. On a long, narrow image it is less. There [side] is
+  /// what the longer side of a wide photo would get, so that it stays sharp.
   ///
   /// Null when the image is gone or damaged.
-  Future<PeopleRow?> findPeople(String uri, int side, double smallestFace) async {
+  Future<PeopleRow?> findPeople(String uri, int side, double smallestFace, double facePart, double personPart) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.engine.SafetyApi.findPeople$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uri, side, smallestFace]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uri, side, smallestFace, facePart, personPart]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
         pigeonVar_replyList,

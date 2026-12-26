@@ -130,7 +130,11 @@ void main() {
       albumsByTitle: {'WhatsApp': ids},
     );
     for (final (i, id) in ids.indexed) {
-      photos.readings[id] = reading('Good Afternoon', file: file(5000 + i, i));
+      photos.readings[id] = reading(
+        'Good Afternoon',
+        stripes: i + 1,
+        file: file(5000 + i, i),
+      );
     }
     final box = FoundBox(left: 0.5, top: 0.5, right: 0.52, bottom: 0.52);
     photos.people['far face'] = FoundPeople(faces: [box], bodies: []);

@@ -21,13 +21,25 @@ final class SafetyReader {
   /// small on it. WhatsApp sends up to 1,600 pixels, and more only in HD.
   static const int _closerSide = 1600;
 
-  /// Of the whole image, and of each of four parts that show six tenths of it.
-  /// Below a tenth ML Kit's accurate mode takes over 100 MB of memory.
+  /// Of the whole image, and of each part. Below a tenth ML Kit's accurate mode
+  /// takes over 100 MB of memory, so smaller parts have to find small faces.
   static const double _closerSmallestFace = 0.1;
+
+  /// With a smallest face of a tenth, the parts show heads from 5 in 100 of the
+  /// longer side on, as the quick look does.
+  static const double _facePart = 0.5;
+
+  /// The model sees smaller people than that, so larger and fewer parts do.
+  static const double _personPart = 0.6;
 
   /// Most photos of people get more than 0.5 and most others less than 0.1.
   /// Lower it to miss fewer people and lose more ticks.
   static const double _surelySomebody = 0.25;
+
+  /// On a part without people the model is less sure of itself. Of 278 photos
+  /// of people with small heads the whole image alone misses 17, with the parts
+  /// 4. Of 443 drawn cards this takes the tick from one, and 0.25 from 11.
+  static const double _somebodyInPart = 0.4;
 
   /// Null when the image is gone, damaged, or could not be looked at. The rules
   /// tick nothing without these facts. The preview in the answer also suits
@@ -56,11 +68,15 @@ final class SafetyReader {
         uri,
         _closerSide,
         _closerSmallestFace,
+        _facePart,
+        _personPart,
       );
       if (people == null) return null;
       return CloserLook(
         faces: people.faces,
-        showsPerson: people.person >= _surelySomebody,
+        showsPerson:
+            people.person >= _surelySomebody ||
+            people.personInPart >= _somebodyInPart,
       );
     } on PlatformException catch (error) {
       if (error.code == 'channel-error') rethrow;
