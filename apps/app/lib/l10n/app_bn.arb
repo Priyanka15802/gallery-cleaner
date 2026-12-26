@@ -249,5 +249,19 @@
   "doneProBodyVideos": "প্রো নিলে আপনার ভিডিও আর এই তাকগুলোর ছবিও বিনে পাঠাতে পারবেন: {shelves}। একবারই টাকা দিতে হবে, কোনো সাবস্ক্রিপশন নেই।",
   "binHoldsVideos": "{count, plural, =1{1টি ভিডিও বিনে আছে। বিন খালি করলে ফোনে {size} জায়গা হবে।} other{{number}টি ভিডিও বিনে আছে। বিন খালি করলে ফোনে {size} জায়গা হবে।}}",
   "binHoldsMixed": "{number}টি ছবি আর ভিডিও বিনে আছে। বিন খালি করলে ফোনে {size} জায়গা হবে।",
-  "binEmptyNoteVideos": "বিন খালি করলে এগুলো চিরদিনের মতো মুছে যাবে, আর ফিরিয়ে আনা যাবে না।"
+  "binEmptyNoteVideos": "বিন খালি করলে এগুলো চিরদিনের মতো মুছে যাবে, আর ফিরিয়ে আনা যাবে না।",
+  "firstFromChatsSize": "ফোনে মোট {number}টি ছবি, তার মধ্যে {chats}টি চ্যাট থেকে আসা ({size})।",
+  "spaceTitle": "জায়গা কোথায় ভরেছে",
+  "spaceIntro": "আপনার ফোনে কী কতটা আছে আর কোথা থেকে এসেছে। এখান থেকে কিছুই সরে না।",
+  "spaceChats": "চ্যাট থেকে আসা ছবি",
+  "spaceChatVideos": "চ্যাট থেকে আসা ভিডিও",
+  "spaceScreenshots": "স্ক্রিনশট",
+  "spaceDownloads": "ডাউনলোড",
+  "spaceCamera": "আপনার ক্যামেরা",
+  "spaceCameraNote": "অ্যাপ এগুলোয় কখনও হাত দেয় না।",
+  "spaceOther": "অন্য ছবি",
+  "spaceImages": "{count, plural, =1{1টি ছবি} other{{number}টি ছবি}}",
+  "spacePhotos": "{count, plural, =1{1টি ফটো} other{{number}টি ফটো}}",
+  "spaceVideos": "{count, plural, =1{1টি ভিডিও} other{{number}টি ভিডিও}}",
+  "reviewTimes": "{number} বার"
 }

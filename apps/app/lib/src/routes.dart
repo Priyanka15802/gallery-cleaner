@@ -11,6 +11,7 @@ import 'screens/review_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/shelves_screen.dart';
 import 'screens/source_screen.dart';
+import 'screens/space_screen.dart';
 import 'screens/videos_screen.dart';
 import 'screens/welcome_screen.dart';
 
@@ -44,6 +45,9 @@ abstract final class Routes {
   /// How to get fewer forwards in the first place.
   static const String source = '/source';
 
+  /// How much room the images from each place take.
+  static const String space = '/space';
+
   static Route<void> make(RouteSettings to) => MaterialPageRoute<void>(
     settings: to,
     builder: (_) => switch (to.name) {
@@ -61,6 +65,7 @@ abstract final class Routes {
       how => const HowScreen(),
       privacy => const PrivacyScreen(),
       source => const SourceScreen(),
+      space => const SpaceScreen(),
       _ => WelcomeScreen(erased: to.arguments == true),
     },
   );
