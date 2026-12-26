@@ -242,7 +242,7 @@ final class ScanStore {
     // image is in it, because it may come back. Once it has left the phone,
     // only its kind and the day it came remain, as 20261223.
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS cleared (
+      CREATE TABLE IF NOT EXISTS binned_forwards (
         id TEXT UNIQUE,
         shelf TEXT NOT NULL,
         day INTEGER NOT NULL,
@@ -1089,7 +1089,7 @@ final class ScanStore {
         INSERT OR REPLACE INTO brought_back (id, name, bytes)
         SELECT id, name, bytes FROM bin
         WHERE moved = 1 AND id IN (${_marks(part)})''', part);
-      for (final table in ['bin', 'cleared']) {
+      for (final table in ['bin', 'binned_forwards']) {
         await txn.delete(
           table,
           where: 'id IN (${_marks(part)})',
@@ -1113,7 +1113,7 @@ final class ScanStore {
   Future<void> forget(List<String> ids) => _db.transaction((txn) async {
     for (final part in _parts(ids)) {
       await txn.rawUpdate(
-        'UPDATE cleared SET id = NULL WHERE id IN (${_marks(part)})',
+        'UPDATE binned_forwards SET id = NULL WHERE id IN (${_marks(part)})',
         part,
       );
       for (final table in _aboutOne) {
@@ -1174,13 +1174,13 @@ final class ScanStore {
       final rows = await txn.rawQuery('''
         SELECT $_yearColumns FROM images
         WHERE id IN (${_marks(part)}) AND shelf IN ($_yearShelves)
-          AND NOT EXISTS (SELECT 1 FROM cleared WHERE cleared.id = images.id)
+          AND NOT EXISTS (SELECT 1 FROM binned_forwards b WHERE b.id = images.id)
         ''', part);
       final batch = txn.batch();
       for (final row in rows) {
         final (:shelf, :arrival, :festivalKey) = _forward(row);
         final (:day, :isSure) = arrival;
-        batch.insert('cleared', {
+        batch.insert('binned_forwards', {
           'id': row['id'],
           'shelf': shelf.name,
           'day': day.year * 10000 + day.month * 100 + day.day,
@@ -1209,7 +1209,7 @@ final class ScanStore {
       count.add(shelf, arrival, festivalKey);
     }
     final cleared = await txn.query(
-      'cleared',
+      'binned_forwards',
       where: 'day / 10000 = ?',
       whereArgs: [year],
     );

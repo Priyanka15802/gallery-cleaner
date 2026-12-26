@@ -135,7 +135,7 @@ void main() {
       '${phone.folder.path}/scan.db',
     );
     addTearDown(db.close);
-    expect(await db.query('cleared', orderBy: 'day'), [
+    expect(await db.query('binned_forwards', orderBy: 'day'), [
       {
         'id': null,
         'shelf': 'goodMorning',
