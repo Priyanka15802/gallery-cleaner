@@ -57,12 +57,13 @@ class SourceScreen extends StatelessWidget {
       appBar: AppBar(),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             KitSpace.screen,
             KitSpace.s,
             KitSpace.screen,
-            KitSpace.l,
+            KitSpace.pageEnd(context),
           ),
           itemCount: parts.length,
           separatorBuilder: (_, _) => const SizedBox(height: KitSpace.l),

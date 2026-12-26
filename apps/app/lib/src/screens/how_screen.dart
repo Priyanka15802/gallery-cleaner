@@ -22,12 +22,13 @@ class HowScreen extends StatelessWidget {
       appBar: AppBar(title: Text(text.howTitle)),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             KitSpace.screen,
             KitSpace.s,
             KitSpace.screen,
-            KitSpace.l,
+            KitSpace.pageEnd(context),
           ),
           itemCount: steps.length,
           separatorBuilder: (_, _) => const SizedBox(height: KitSpace.l),

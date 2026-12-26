@@ -23,6 +23,11 @@ abstract final class KitSpace {
     return size.height < 500 && size.width > size.height;
   }
 
+  /// The room below the last thing on a page that scrolls. The page itself goes
+  /// on to the lower edge of the phone, behind the line for going home.
+  static double pageEnd(BuildContext context) =>
+      l + MediaQuery.paddingOf(context).bottom;
+
   /// The smallest size of anything a person can press.
   static const double touch = 48;
 }
