@@ -58,7 +58,12 @@ class _HardRunPageState extends State<HardRunPage> {
       _say('start $number, access ${(await _engine.access()).name}');
       final sinceSaid = Stopwatch()..start();
       ScanProgress? last;
+      Pace? pace;
       await for (final now in _engine.scan()) {
+        if (_engine.pace != pace) {
+          pace = _engine.pace;
+          _say('pace ${pace.name}');
+        }
         final isNews = now.stage != last?.stage || now.isFinished;
         last = now;
         if (!isNews && sinceSaid.elapsedMilliseconds < 500) continue;

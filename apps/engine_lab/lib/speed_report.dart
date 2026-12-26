@@ -38,6 +38,9 @@ final class SpeedReport {
   Duration slowestFrame = Duration.zero;
   int timesLeft = 0;
 
+  /// Steps while the search spared a warm or nearly empty phone.
+  int stepsSpared = 0;
+
   /// How many ticked images a person should soon have in front of them.
   static const int firstTicks = 50;
 
@@ -134,6 +137,9 @@ final class SpeedReport {
               '${slowestFrame.inMilliseconds} ms',
         if (timesLeft > 0)
           'NOT VALID: the app was left $timesLeft times during the run',
+        if (stepsSpared > 0)
+          'NOT AT FULL SPEED: at $stepsSpared of ${steps.length} steps the '
+              'phone was warm or its battery low',
         for (final MapEntry(key: count, value: time) in readers.entries)
           'Reading words with $count at once: ${time.toStringAsFixed(0)} ms '
               'per image',

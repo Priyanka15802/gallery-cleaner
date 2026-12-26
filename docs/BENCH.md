@@ -42,7 +42,7 @@ What it says: on this phone, opening images and looking for faces takes as long 
 ### How to measure
 
 1. Install `engine_lab-android.apk` from Releases > Test build.
-2. Charge the phone to at least half, close other apps, and open Engine Lab.
+2. Charge the phone to at least half, let it cool down, close other apps, and open Engine Lab. On a warm phone the search goes slower on purpose, and the report then says NOT AT FULL SPEED.
 3. Tap **Speed run** at the top, then **Start**, and allow all photos. It moves and deletes nothing.
 4. Leave that screen open until it says **Finished**. With many images this can take an hour. **Stop** gives the numbers so far.
 5. Tap **Copy the numbers** and paste them into the project chat. They hold counts, sizes and times, and nothing from the images.
