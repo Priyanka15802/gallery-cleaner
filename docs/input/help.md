@@ -98,8 +98,8 @@
 ## 11. It is taking very long. Is it stuck?
 
 - **Hindi:** स्कैन में बहुत टाइम लग रहा है, अटक गया क्या?
-- **EN:** The app reads every image on your phone itself, so a big gallery takes a while the first time; WhatsApp images come first, newest first. You can open a shelf while it is still looking, and the screen stays on while the shelves page is open. If you press Stop, it continues later from where it stopped.
-- **HI:** ऐप हर तस्वीर आपके फ़ोन में ही देखता है, इसलिए बड़ी गैलरी में पहली बार कुछ समय लगता है; WhatsApp की तस्वीरें पहले देखी जाती हैं, सबसे नई से शुरू करके। खोज चलते हुए भी आप कोई शेल्फ़ खोल सकते हैं, और शेल्फ़ वाला पेज खुला रहे तो फ़ोन की स्क्रीन बंद नहीं होती। “रोकें” दबाने पर खोज बाद में वहीं से आगे बढ़ती है।
+- **EN:** The app reads every image on your phone itself, so a big gallery takes a while the first time; WhatsApp images come first, newest first. You can open a shelf while it is still looking, and the screen stays on while the shelves page is open, except while the search rests because the phone is warm or the battery is low. If you press Stop, it waits until you tap Continue, and then goes on from where it stopped. (Changed 26 Dec 2026: Stop is remembered, and a resting search lets the screen go dark.)
+- **HI:** ऐप हर तस्वीर आपके फ़ोन में ही देखता है, इसलिए बड़ी गैलरी में पहली बार कुछ समय लगता है; WhatsApp की तस्वीरें पहले देखी जाती हैं, सबसे नई से शुरू करके। खोज चलते हुए भी आप कोई शेल्फ़ खोल सकते हैं, और शेल्फ़ वाला पेज खुला रहे तो फ़ोन की स्क्रीन बंद नहीं होती, सिवाय तब जब फ़ोन गर्म होने या बैटरी कम होने से खोज रुकी हो। “रोकें” दबाने पर खोज तब तक रुकी रहती है जब तक आप “जारी रखें” न दबाएँ, फिर वहीं से आगे बढ़ती है।
 - **Proof:** `scan_store.dart:460-472`; `app_en.arb:20-21`, `:35`; `shelves_screen.dart:131-132` and `apps/app/lib/src/widgets/screen_on.dart:6-9` (screen kept on while the scan runs and the shelves page is in front); `apps/app/lib/src/state/scan_controller.dart:46-47`. No times are promised, since none has been measured on a ₹15,000 phone.
 - **Website: no.**
 
