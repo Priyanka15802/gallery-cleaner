@@ -68,7 +68,7 @@ final class ScanStore {
   /// Raise it when the tables change, or when the rules or readers become
   /// better and every image should be looked at again. What the person kept and
   /// what is in the bin are never forgotten by this.
-  static const int version = 6;
+  static const int version = 7;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
