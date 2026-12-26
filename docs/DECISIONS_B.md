@@ -180,3 +180,6 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B44: after a way out the card keeps its size and says in one line what happened, so nothing moves under the finger. Undo: `gone` in `kept_photo_card.dart`.
 - 27 Dec, B44: "Erase this app's data" also forgets that the photo was switched off and which ones were not wanted, like every other setting. Undo: `forget` in `kept_photo.dart`.
 - 27 Dec, B44: after bringing back images the button in the bin rests for 420 ms. With a phone that answers at once, a quick second tap on "Bring back 1 image" fell on "Bring all back", which takes its place (found by the random test). Undo: `_restore` in `bin_panel.dart`.
+- 27 Dec, B47: the guides were written before B46, which waits for three merges and shares no file with them.
+- 27 Dec, B47: Hindi page titles write फोन and फोटो without the dot, as people type them, and the text keeps the dot. Google's button names are from its Hindi help. Where no Hindi help page was read, the English name stands in brackets or alone. Undo: the `<title>` lines.
+- 27 Dec, B47: Samsung's page says 60 days for the bin of Google Photos, Google's own page says 30. The guides follow Google. Undo: `deleted-photo.html`, both languages.
