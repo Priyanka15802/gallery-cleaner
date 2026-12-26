@@ -208,13 +208,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           appBar: AppBar(title: Text(text.settingsTitle)),
           body: SafeArea(
             top: false,
+            bottom: false,
             child: ListenableBuilder(
               listenable: Listenable.merge(<Listenable>[
                 settings,
                 _app.reminders,
               ]),
               builder: (context, _) => ListView(
-                padding: const EdgeInsets.only(bottom: KitSpace.l),
+                padding: EdgeInsets.only(bottom: KitSpace.pageEnd(context)),
                 children: KitPageWidth.each(<Widget>[
                   _Heading(text.settingsLanguage),
                   RadioGroup<String>(

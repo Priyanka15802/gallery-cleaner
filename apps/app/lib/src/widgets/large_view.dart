@@ -32,57 +32,61 @@ class LargeView extends StatelessWidget {
       appBar: AppBar(),
       body: SafeArea(
         top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            KitSpace.screen,
-            0,
-            KitSpace.screen,
-            KitSpace.l,
-          ),
-          children: KitPageWidth.each(<Widget>[
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.45,
-              ),
-              child: Center(
-                heightFactor: 1,
-                child: AspectRatio(
-                  // Some files do not say how large they are.
-                  aspectRatio: item.width > 0 && item.height > 0
-                      ? item.width / item.height
-                      : 1,
-                  child: Semantics(
-                    image: true,
-                    // What this screen is about, read out when it opens.
-                    namesRoute: KitHeading.namesScreens ? true : null,
-                    label: about,
-                    child: ClipRRect(
-                      borderRadius: KitShape.picture,
-                      child: Thumbnail(
-                        item.id,
-                        size: 1024,
-                        fit: BoxFit.contain,
+        bottom: false,
+        // Its own context, because the buttons below take the edge for themselves.
+        child: Builder(
+          builder: (context) => ListView(
+            padding: EdgeInsets.fromLTRB(
+              KitSpace.screen,
+              0,
+              KitSpace.screen,
+              KitSpace.pageEnd(context),
+            ),
+            children: KitPageWidth.each(<Widget>[
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.45,
+                ),
+                child: Center(
+                  heightFactor: 1,
+                  child: AspectRatio(
+                    // Some files do not say how large they are.
+                    aspectRatio: item.width > 0 && item.height > 0
+                        ? item.width / item.height
+                        : 1,
+                    child: Semantics(
+                      image: true,
+                      // What this screen is about, read out when it opens.
+                      namesRoute: KitHeading.namesScreens ? true : null,
+                      label: about,
+                      child: ClipRRect(
+                        borderRadius: KitShape.picture,
+                        child: Thumbnail(
+                          item.id,
+                          size: 1024,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: KitSpace.s),
-            ExcludeSemantics(
-              child: Text(
-                about,
-                style: KitType.small.copyWith(color: colors.textMuted),
+              const SizedBox(height: KitSpace.s),
+              ExcludeSemantics(
+                child: Text(
+                  about,
+                  style: KitType.small.copyWith(color: colors.textMuted),
+                ),
               ),
-            ),
-            const SizedBox(height: KitSpace.l),
-            KitHeading(child: Text(text.whyHere, style: KitType.heading)),
-            for (final line in text.why(finding))
-              Padding(
-                padding: const EdgeInsets.only(top: KitSpace.s),
-                child: Text(line, style: KitType.body),
-              ),
-          ], insideMargins: true),
+              const SizedBox(height: KitSpace.l),
+              KitHeading(child: Text(text.whyHere, style: KitType.heading)),
+              for (final line in text.why(finding))
+                Padding(
+                  padding: const EdgeInsets.only(top: KitSpace.s),
+                  child: Text(line, style: KitType.body),
+                ),
+            ], insideMargins: true),
+          ),
         ),
       ),
       bottomNavigationBar: !review.canTick(finding)
