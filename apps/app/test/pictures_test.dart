@@ -46,6 +46,7 @@ const Set<String> _pictured = <String>{
   'done',
   'done_kept',
   'done_kept_off',
+  'done_rating',
   'share_card',
   'bin',
   'pro',
