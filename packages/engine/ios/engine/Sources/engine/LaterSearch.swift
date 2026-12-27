@@ -1,5 +1,6 @@
 import BackgroundTasks
 import Flutter
+import UIKit
 
 /// Plans the rest of the app's search for when the phone charges. The phone picks the
 /// time, mostly at night.
@@ -17,6 +18,10 @@ final class LaterSearch: LaterSearchApi {
   private static weak var searching: LaterSearch?
   private static var task: BGTask?
   private static var closed: ClosedSearch?
+
+  /// The seconds that the phone gives the app's search after the person has left.
+  private static var lastSeconds = UIBackgroundTaskIdentifier.invalid
+  private static var watchers: [NSObjectProtocol] = []
 
   nonisolated init() {}
 
@@ -48,16 +53,49 @@ final class LaterSearch: LaterSearchApi {
     switch state {
     case .running:
       Self.searching = self
+      Self.watchForLeaving()
       Self.plan()
     case .unfinished:
       Self.searching = nil
+      Self.giveSecondsBack()
       Self.end(isOver: false)
     case .over:
       Self.searching = nil
+      Self.giveSecondsBack()
       BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.id)
       Self.end(isOver: true)
       Self.closed?.stop()
     }
+  }
+
+  /// Without this the phone may stop the app the moment the person leaves it. A search
+  /// that is about to end would then not end, and its notice would not come.
+  private static func watchForLeaving() {
+    guard watchers.isEmpty else { return }
+    let center = NotificationCenter.default
+    // Without a queue they run before the phone goes on, and it posts both on the main thread.
+    watchers = [
+      center.addObserver(
+        forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
+      ) { _ in MainActor.assumeIsolated { takeSeconds() } },
+      center.addObserver(
+        forName: UIApplication.willEnterForegroundNotification, object: nil, queue: nil
+      ) { _ in MainActor.assumeIsolated { giveSecondsBack() } },
+    ]
+  }
+
+  private static func takeSeconds() {
+    guard searching != nil, lastSeconds == .invalid else { return }
+    lastSeconds = UIApplication.shared.beginBackgroundTask(withName: "search") {
+      MainActor.assumeIsolated { giveSecondsBack() }
+    }
+  }
+
+  /// The phone ends an app that does not do this in time.
+  private static func giveSecondsBack() {
+    guard lastSeconds != .invalid else { return }
+    UIApplication.shared.endBackgroundTask(lastSeconds)
+    lastSeconds = .invalid
   }
 
   /// Takes the place of an earlier plan.
