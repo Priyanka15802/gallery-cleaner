@@ -13,16 +13,19 @@ class StoreGallery extends FakeEngine {
     this._cards, {
     required super.startAccess,
     required super.behavesLikeIPhone,
-  }) : super(count: 700, tick: Duration.zero);
+    super.count = 700,
+    super.tick = Duration.zero,
+  }) : _count = count;
 
   final StoreCards _cards;
+  final int _count;
   final Map<String, Finding> _known = <String, Finding>{};
 
   @override
   Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
     if (!_known.containsKey(id)) {
       for (final shelf in Shelf.values) {
-        for (final finding in await findings(shelf, limit: 700)) {
+        for (final finding in await findings(shelf, limit: _count)) {
           _known[finding.item.id] = finding;
         }
       }
