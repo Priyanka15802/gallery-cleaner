@@ -40,6 +40,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # The machine's own tools do not know versions with a dot, such as 37.0.
+      - name: Newer tools for Android 17
+        if: matrix.api == '37.0'
+        run: bash tool/newer_sdk_tools.sh
       # Maven Central refuses a machine that asks for too many files.
       - uses: actions/cache/restore@v5
         id: gradle
@@ -81,10 +85,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      # The machine's own tools do not know versions with a dot, such as 37.0.
-      - name: Newer tools for Android 17
-        if: matrix.api == '37.0'
-        run: bash tool/newer_sdk_tools.sh
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
