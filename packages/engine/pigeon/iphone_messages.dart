@@ -181,10 +181,13 @@ abstract class IphoneApi {
   @async
   PhotoReading? read(String id, int side, int previewSide);
 
-  /// Looks only for people, after reducing the longer side to [side] pixels.
-  /// Null when the image is gone or damaged.
+  /// Looks only for people, after reducing the longer side to [side] pixels: on
+  /// the whole image, and when it shows nobody, on parts of it that overlap.
+  /// [part] says how much of the longer side each of them shows. On a long,
+  /// narrow image it is less, and more pixels are kept. Null when the image is
+  /// gone or damaged.
   @async
-  FoundPeople? findPeople(String id, int side);
+  FoundPeople? findPeople(String id, int side, double part);
 
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.
   @async

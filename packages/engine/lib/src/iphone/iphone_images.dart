@@ -37,9 +37,13 @@ final class IphoneImages implements ImageSource {
   /// The first look works on [_readingSide]. Someone far away is small there.
   static const int _closerSide = 2400;
 
+  /// How much of the longer side each part shows that is searched when the whole
+  /// image shows nobody.
+  static const double _closerPart = 0.5;
+
   @override
   Future<CloserLook?> lookCloser(String id) async {
-    final people = await _photos.findPeople(id, _closerSide);
+    final people = await _photos.findPeople(id, _closerSide, _closerPart);
     if (people == null) return null;
     return CloserLook(
       faces: people.faces.map(_faceBox).toList(),

@@ -805,16 +805,19 @@ class IphoneApi {
     return pigeonVar_replyValue as PhotoReading?;
   }
 
-  /// Looks only for people, after reducing the longer side to [side] pixels.
-  /// Null when the image is gone or damaged.
-  Future<FoundPeople?> findPeople(String id, int side) async {
+  /// Looks only for people, after reducing the longer side to [side] pixels: on
+  /// the whole image, and when it shows nobody, on parts of it that overlap.
+  /// [part] says how much of the longer side each of them shows. On a long,
+  /// narrow image it is less, and more pixels are kept. Null when the image is
+  /// gone or damaged.
+  Future<FoundPeople?> findPeople(String id, int side, double part) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.findPeople$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, side]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, side, part]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
         pigeonVar_replyList,
