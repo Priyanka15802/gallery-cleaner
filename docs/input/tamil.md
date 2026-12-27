@@ -129,3 +129,13 @@ The worst problem is width. Three of these lines have a word wider than a 320-wi
 Count: 7 of 11 changed (`scanStill`, `firstReady`, `firstSee`, `firstInAll`, `firstFromChats`, `someFailed`, `videosNotMoved`).
 
 **Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.
+
+## C30 part 2, 27 December 2026
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Tamil, and every change below should be read by one before it ships.
+
+New since 638f528 in this language: one line, `screenshotsNote`, at the top of the Screenshots page (B43, changed in #188 so that it says what the engine leaves out). Read aloud against `app_en.arb` ("We leave out payments, tickets, papers, chats and anything we are not sure about. We can still miss one, so please look before you choose."). Widths were not measured this time: the line wraps freely on its page and has no word longer than those already there. No placeholders.
+
+1. **`screenshotsNote`**: fine. The new words "சாட்" and "எங்களுக்கு உறுதியாகத் தெரியாதவை" are plain, and "இருந்தும் ஒன்றிரண்டு தவறலாம்" says that one may still be missed.
+
+Count: 0 of 1 changed.
