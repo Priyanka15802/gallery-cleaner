@@ -14,6 +14,7 @@ import csv
 import io
 import json
 import pathlib
+import re
 import sys
 import time
 import urllib.request
@@ -142,6 +143,12 @@ def score(folder, found):
     # on a Mac, reads far slower than an iPhone.
     if sys.platform != "darwin" and not any("_people" in (answer["name"] or "") for answer in own):
         sys.exit("::error::No own photo of people was found.")
+    # While a shelf is scrolled, and while a search is running. The iPhone does not try it.
+    for where, found, asked in re.findall(
+            r"^tries, (\w+): (\d+) of (\d+) found", pathlib.Path(found).read_text(encoding="utf-8"), re.M):
+        print(f"One own photo while {where}: {found} of {asked} times")
+        if int(found) < 0.9 * int(asked):
+            sys.exit(f"::error::Too often there was no own photo in time while {where}.")
     missing = notes.keys() - said.keys()
     if missing:
         sys.exit(f"::error::The app said nothing about {len(missing)} images, such as {min(missing)}.")

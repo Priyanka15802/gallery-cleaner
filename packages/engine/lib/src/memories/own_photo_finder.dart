@@ -21,10 +21,6 @@ final class OwnPhotoFinder {
   /// How long photos are opened. After that, one that was opened is chosen.
   final Duration openFor;
 
-  // For the trial only.
-  static int lanes = 1;
-  static bool rests = true;
-
   /// Nobody waits for the answer any more.
   bool _isOver = false;
 
@@ -54,16 +50,17 @@ final class OwnPhotoFinder {
       }
     }
 
-    Future<void> lane() async {
-      while (isOpening && !_isOver && next < photos.length) {
+    Future<void> open() async {
+      var took = Duration.zero;
+      while (next < photos.length) {
+        // The person is looking through a shelf, and a search may be running.
+        // Both get the phone for as long as the photo before has taken.
+        await Future<void>.delayed(took);
+        if (!isOpening || _isOver) return;
         final item = photos[next++].item;
         final work = Stopwatch()..start();
         final opened = await _images.open(item.id);
-        // The person is looking through a shelf, and a search may be running.
-        // Both get the phone for as long as this photo has taken.
-        if (rests && next < photos.length && isOpening && !_isOver) {
-          await Future<void>.delayed(work.elapsed);
-        }
+        took = work.elapsed;
         if (opened == null) continue;
         final safety = SafetyFacts.fromPhone(opened.row, keptByPerson: false);
         if (!_isFromCamera(item, opened, safety)) continue;
@@ -89,13 +86,10 @@ final class OwnPhotoFinder {
       }
     }
 
-    final all = Future.wait(<Future<void>>[
-      for (var i = 0; i < lanes; i++) lane(),
-    ]);
     // One with people is the answer at once. Otherwise all are opened first.
     final found = await Future.any(<Future<MediaItem?>>[
       withPeople.future,
-      all.then((_) => null),
+      open().then((_) => null),
     ]).timeout(openFor, onTimeout: () => null);
     isOpening = false;
     if (found != null) return found;

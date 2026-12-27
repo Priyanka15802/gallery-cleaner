@@ -1,11 +1,8 @@
-// The lab looks behind the engine's public face on purpose.
-// ignore_for_file: implementation_imports
 import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
-import 'package:engine/src/memories/own_photo_finder.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,26 +56,18 @@ class _OwnPhotoCostState extends State<OwnPhotoCost> {
     super.dispose();
   }
 
-  static const Map<String, (int, bool)?> _kinds = {
-    'alone': null,
-    'two at once': (2, false),
-    'one': (1, false),
-    'one with rests': (1, true),
-  };
-
   Future<void> _run() async {
     await WidgetsBinding.instance.endOfFrame;
     // Not counted: the first pictures, and the models.
     await _scrollThrough('warm', asks: false, at: 0);
-    final asked = <String, List<(int, bool)>>{};
+    final tries = <(int, bool)>[];
     for (var at = 0; at < _tries; at++) {
-      for (final MapEntry(key: name, value: kind) in _kinds.entries) {
-        _use(kind);
-        final answer = await _scrollThrough(name, asks: kind != null, at: at);
-        if (answer != null) (asked[name] ??= []).add(answer);
+      await _scrollThrough('alone', asks: false, at: at);
+      if (await _scrollThrough('asking', asks: true, at: at) case final one?) {
+        tries.add(one);
       }
     }
-    for (final name in _kinds.keys) {
+    for (final name in ['alone', 'asking']) {
       final frames = _frames[name]!..sort();
       final pictures = _pictures[name]!..sort();
       widget.say(
@@ -88,19 +77,10 @@ class _OwnPhotoCostState extends State<OwnPhotoCost> {
         '${pictures.length} pictures, half within ${_part(pictures, 0.5)} ms, '
         '90 in 100 within ${_part(pictures, 0.9)} ms',
       );
-      if (asked[name] case final all?) _sayTries('scrolling, $name', all);
     }
-    for (final name in ['alone', 'two at once', 'one with rests', 'alone']) {
-      _use(_kinds[name]);
-      await _search(name, asks: name != 'alone');
-    }
-  }
-
-  void _use((int, bool)? kind) {
-    if (kind case (final lanes, final rests)) {
-      OwnPhotoFinder.lanes = lanes;
-      OwnPhotoFinder.rests = rests;
-    }
+    _sayTries('scrolling', tries);
+    await _search('alone', asks: false);
+    await _search('asking', asks: true);
   }
 
   void _sayTries(String where, List<(int, bool)> all) {
@@ -170,7 +150,7 @@ class _OwnPhotoCostState extends State<OwnPhotoCost> {
       }
     }
     await asking;
-    if (asks) _sayTries('searching, $name', tries);
+    if (asks) _sayTries('searching', tries);
   }
 
   @override
