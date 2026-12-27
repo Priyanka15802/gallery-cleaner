@@ -16,7 +16,12 @@ Future<Map<MediaSource, Place>?> readPlaces(EngineApi engine) async {
     return <MediaSource, Place>{
       for (final MapEntry(:key, :value)
           in (await space.spaceBySource()).entries)
-        key: (count: value.count, bytes: value.bytes),
+        // Images without any bytes: an iPhone before iOS 27 does not know the
+        // size of all of them.
+        key: (
+          count: value.count,
+          bytes: value.bytes == 0 && value.count > 0 ? null : value.bytes,
+        ),
     };
   }
   if (engine case final OverviewApi overview) {
