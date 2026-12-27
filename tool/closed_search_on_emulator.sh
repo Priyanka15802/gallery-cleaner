@@ -61,7 +61,9 @@ is_closed() {
   adb shell am kill "$app"
   return 1
 }
-db() { adb shell "sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'; }
+# Never before the app has made it: sqlite3 would make an empty one that belongs to
+# root, and the app could not open it.
+db() { adb shell "[ ! -s $data/no_backup/scan.db ] || sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'; }
 # How many images are read. Empty while the app is just writing.
 count() { db 'SELECT count(*) FROM images WHERE finished = 1' || true; }
 has_read() { [ "$(count)" -ge "$1" ] 2>/dev/null; }
