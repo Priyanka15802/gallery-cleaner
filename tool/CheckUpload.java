@@ -122,6 +122,9 @@ public class CheckUpload {
     System.out.println("  Version:     " + version + " (" + number + ")");
     System.out.println("  Permissions: no internet, no advertising ID. It asks for:");
     for (String permission : permissions) System.out.println("    " + permission);
+    if (!behind.isEmpty()) {
+      System.out.println("  A search goes on behind other apps in it. Google Play wants to be told: second_upload.md.");
+    }
   }
 
   /** A manifest in a bundle is an aapt.pb.XmlNode. check_bundle.py explains the numbers. */

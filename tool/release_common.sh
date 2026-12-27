@@ -57,7 +57,8 @@ sign_bundle() {
 
 # Whether a search goes on behind other apps in the bundle for Google Play (A43): yes or no.
 # Google wants a declaration and a video for it first: Play Console > App content >
-# Foreground service permissions. This line is the only switch.
+# Foreground service permissions. So the first upload is without it. The second one gets it from
+# `build_release.sh android --search-behind`, which also changes this line in its zip.
 search_behind=no
 
 app_id="$(brand appId)"

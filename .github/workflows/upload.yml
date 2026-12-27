@@ -2,12 +2,17 @@ name: upload
 # Builds the bundle for Google Play from main and leaves it unsigned. The owner's Mac
 # signs it with Java alone: docs/input/launch/first_upload.md. The same way is walked
 # here first, with a key that is thrown away. It uploads nothing to Google.
+#
+# Started by hand with "search_behind", it makes the second upload instead, in which a search
+# goes on behind other apps: docs/input/launch/second_upload.md. It has a page of its own and
+# never touches the first one. Nothing makes it by itself.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "brand/brand.json"
       - "docs/input/launch/first_upload.md"
+      - "tool/bundletool.sh"
       - "tool/CheckUpload.java"
       - "tool/build_release.sh"
       - "tool/check_bundle.py"
@@ -18,13 +23,21 @@ on:
       - ".github/workflows/upload.yml"
   workflow_call:
   workflow_dispatch:
+    inputs:
+      search_behind:
+        description: "The second upload: a search goes on behind other apps"
+        type: boolean
+        default: false
 
 concurrency:
-  group: upload-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: upload-${{ github.workflow }}-${{ github.head_ref || github.ref }}-${{ inputs.search_behind && 'second' || 'first' }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+
+env:
+  UPLOAD: ${{ inputs.search_behind && 'second-upload' || 'first-upload' }}
 
 jobs:
   build:
@@ -50,14 +63,14 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: bash tool/build_release.sh android --unsigned ${{ github.ref != 'refs/heads/main' && '--rehearsal' || '' }}
+      - run: bash tool/build_release.sh android --unsigned ${{ inputs.search_behind && '--search-behind' || '' }} ${{ github.ref != 'refs/heads/main' && '--rehearsal' || '' }}
       - id: file
-        run: echo "sha=$(sha256sum out/first-upload/bundle/*.aab | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "sha=$(sha256sum "out/$UPLOAD"/bundle/*.aab | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       # The name is the proof of where the bundle was built. CheckUpload.java asks GitHub for it.
       - uses: actions/upload-artifact@v7
         with:
           name: upload-${{ steps.file.outputs.sha }}
-          path: out/first-upload.zip
+          path: out/${{ env.UPLOAD }}.zip
           if-no-files-found: error
           retention-days: 90
 
@@ -82,7 +95,7 @@ jobs:
       - name: Walk the owner's way, and ask Google's bundletool
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash tool/walk_upload.sh out/first-upload.zip ${{ github.ref != 'refs/heads/main' && '--rehearsal' || '' }}
+        run: bash tool/walk_upload.sh "out/$UPLOAD.zip" ${{ github.ref != 'refs/heads/main' && '--rehearsal' || '' }}
 
   # The same on a Mac, with Java from the guide's own link.
   mac:
@@ -111,14 +124,68 @@ jobs:
       - name: Walk the owner's way
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash tool/walk_upload.sh out/first-upload.zip ${{ github.ref != 'refs/heads/main' && '--rehearsal' || '' }}
+        run: bash tool/walk_upload.sh "out/$UPLOAD.zip" ${{ github.ref != 'refs/heads/main' && '--rehearsal' || '' }}
+
+  # The second upload has a part that the first one does not have. So the very apps that Google
+  # Play would make out of this bundle are tried on phones, before it goes on its page.
+  phone:
+    needs: build
+    if: inputs.search_behind
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        # The first Android that wants a type for such a service, and a newer one.
+        api: [34, 36]
+        test: [walk_bundle, behind]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: upload-*
+          path: out
+          merge-multiple: true
+      - run: unzip -q "out/$UPLOAD.zip" -d out && mv "out/$UPLOAD"/bundle/*.aab out/app.aab
+      - name: Draw the test gallery
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/make_gallery.py
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          script: PYTHON=/tmp/pillow/bin/python bash tool/${{ matrix.test }}_on_emulator.sh out/app.aab
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phone-${{ matrix.test }}-${{ matrix.api }}
+          path: |
+            out/behind
+            out/walk_bundle
+          if-no-files-found: ignore
 
   publish:
-    needs: [walk, mac]
+    needs: [walk, mac, phone]
     # On some nights GitHub has no free Mac and gives the job up. The walk on Linux has
     # passed then, so the bundle goes out all the same. A Mac that finds a fault stops it.
     if: >-
       !cancelled() && needs.walk.result == 'success' && needs.mac.result != 'failure' &&
+      needs.phone.result == (inputs.search_behind && 'success' || 'skipped') &&
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -134,8 +201,15 @@ jobs:
           merge-multiple: true
       - name: Replace the last bundle
         run: |
-          name="$(unzip -Z1 files/first-upload.zip | sed -n 's|.*/bundle/android-\(.*\)\.aab$|\1|p')"
-          gh release delete first-upload --yes --cleanup-tag || true
-          gh release create first-upload files/first-upload.zip --prerelease --target "$GITHUB_SHA" \
-            --title "For Google Play: ${name/-/, number }" \
-            --notes "For the owner only. Nobody can install this file: it is not signed yet. To test the app, take the test build instead. The next steps are in [first_upload.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/input/launch/first_upload.md)."
+          name="$(unzip -Z1 "files/$UPLOAD.zip" | sed -n 's|.*/bundle/android-\(.*\)\.aab$|\1|p')"
+          name="${name/-/, number }"
+          if [ "$UPLOAD" = second-upload ]; then
+            name="$name, with the search behind other apps"
+            guide=second_upload.md
+          else
+            guide=first_upload.md
+          fi
+          gh release delete "$UPLOAD" --yes --cleanup-tag || true
+          gh release create "$UPLOAD" "files/$UPLOAD.zip" --prerelease --target "$GITHUB_SHA" \
+            --title "For Google Play: $name" \
+            --notes "For the owner only. Nobody can install this file: it is not signed yet. To test the app, take the test build instead. The next steps are in [$guide](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/input/launch/$guide)."

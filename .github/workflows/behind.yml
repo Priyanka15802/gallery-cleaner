@@ -12,6 +12,7 @@ on:
       - "packages/engine/lib/src/scan/closed_search.dart"
       - "apps/engine_lab/lib/hard_run.dart"
       - "tool/behind_on_emulator.sh"
+      - "tool/by_buttons.sh"
       - "tool/press.sh"
       - "tool/newer_sdk_tools.sh"
       - ".github/workflows/behind.yml"

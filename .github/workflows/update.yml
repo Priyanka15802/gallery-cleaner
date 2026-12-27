@@ -10,6 +10,7 @@ on:
       - "packages/engine/lib/src/reminders/reminder_notes.dart"
       - "tool/app_screen.py"
       - "tool/build_for_update.sh"
+      - "tool/by_buttons.sh"
       - "tool/update_on_emulator.sh"
       - ".github/workflows/update.yml"
   workflow_call:
