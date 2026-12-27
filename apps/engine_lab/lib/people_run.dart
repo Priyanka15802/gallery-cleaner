@@ -130,9 +130,9 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
 
   static Future<String> _iphoneLooks(String id) async {
     // Only the second one, because reading takes long in the simulator. On the
-    // whole image alone, and then with parts of several sizes.
+    // whole image alone, and then with the parts, as the engine does.
     final said = <String>[];
-    for (final part in <double>[1, 0.5, 0.35]) {
+    for (final part in <double>[1, 0.5]) {
       final clock = Stopwatch()..start();
       final people = await IphoneApi().findPeople(id, 2400, part);
       said.add(
