@@ -26,6 +26,10 @@ fail() {
   adb logcat -d >"$out/logcat.txt" || true
   adb exec-out screencap -p >"$out/screen.png" || true
   services >"$out/services.txt" || true
+  # Whether the app is busy, waits or stands still.
+  adb shell 'for task in /proc/$(pidof '"$app"')/task/*; do
+    echo "$(cat $task/comm), $(cat $task/wchan), $(grep State $task/status)"; done' | sort | uniq -c | tee "$out/threads.txt" || true
+  adb shell 'debuggerd -b $(pidof '"$app"')' >"$out/traces.txt" 2>&1 || true
   adb shell dumpsys power >"$out/power.txt" || true
   adb shell dumpsys notification --noredact >"$out/notifications.txt" || true
   adb shell cat /sdcard/screen.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | head -40 || true
