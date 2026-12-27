@@ -129,3 +129,73 @@ The worst problem is width. Three of these lines have a word wider than a 320-wi
 Count: 7 of 11 changed (`scanStill`, `firstReady`, `firstSee`, `firstInAll`, `firstFromChats`, `someFailed`, `videosNotMoved`).
 
 **Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.
+
+## C30, 27 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Tamil, and every change below should be read by one before it ships.
+
+I read the 59 lines that B40 to B48 added or changed in `app_en.arb` since 7508672 (`videosDetail` went away, so there is nothing to read there), the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the year page's title at 1.7×, as the code clamps it), in the room I estimated for each line from the code: 280 points for a line across the screen, 248 inside a card, 224 in a row with an icon, 220 beside a switch, 240 for a button with an icon, 200 for the button beside a year, and 184 for the sentence on the year page, beside its drawing. The notice's own lines (`noticeChannel`, `noticeTitle`, `noticeBody`, `noticeBodyNone`) are drawn by the phone, so their width is not ours; `reviewTimes` and the lines on the shared picture shrink to fit by design. Placeholders are unchanged. There is no Tamil privacy policy (`apps/app/assets/privacy/` has only en, hi and mr), so there is nothing to read there.
+
+The worst problem is width again: at double size on a 320-wide phone, 20 of the 59 lines have a word wider than its space, so the phone breaks it in the middle. Most have a shorter word below; five do not (`yearMornings`, `yearAll`, `screenshotsTitle`, `spaceScreenshots`, and `yearQuotes` unless `shelfQuotes` changes too), and Track B would have to let those shrink. Next, the year's title, and "ஆப் இவற்றை ஒருபோதும் தொடாது" under the camera's photos, which is untrue since the app shows one of them after a clean (finding 6 in `safety3.md`).
+
+1. **`scanStill`**: fine.
+2. **`scanCharging`**: fine.
+3. **`noticeOffer`**: fine.
+4. **`noticeOn`**: fine.
+5. **`noticeTakeBack`**: fine.
+6. **`noticeBlocked`**: fine.
+7. **`noticeAllow`**: "அறிவிப்பை அனுமதிக்கவும்" → "அறிவிப்பை இயக்கவும்". Why: "அனுமதிக்கவும்" (286 of 240) breaks mid-word on the button at double size; "இயக்கவும்" (turn on) fits (229 of 240) and is what the person does in the settings it opens. **Native speaker to decide.**
+8. **`noticeChannel`**: fine.
+9. **`noticeTitle`**: fine.
+10. **`noticeBody`**: fine.
+11. **`noticeBodyNone`**: fine.
+12. **`howNotice`**: "“முடிந்ததும் சொல்லவும்” என்பதைத் தொட்ட பிறகு, ஆப் மூடியிருக்கும்போது அந்தத் தேடல் முடிந்தால், உங்கள் போன் ஒரு அறிவிப்பைக் காட்டும்." → "“முடிந்ததும் சொல்லவும்” என்பதைத் தொட்ட பிறகு, ஆப் மூடியிருக்கும் நேரத்தில் அந்தத் தேடல் முடிந்தால், உங்கள் போன் ஒரு அறிவிப்பைக் காட்டும்.". Why: "மூடியிருக்கும்போது" is 365 of 280 and breaks mid-word; "மூடியிருக்கும் நேரத்தில்" says the same and its widest word fits (257 of 280).
+13. **`yearTitle`**: "ஃபார்வர்டுகளில் உங்கள் {year}" → "{year}-இல் உங்கள் ஃபார்வர்டு". Why: "ஃபார்வர்டுகளில்" is 434 of 280 at the title's 1.7× and breaks mid-word; "ஃபார்வர்டு" (270) fits, and the word order is natural. "உங்களுக்கு வந்த" (came to you) would be clearer, but "உங்களுக்கு" is 326 of 280 there. **Native speaker to decide.**
+14. **`yearTitleSoFar`**: "ஃபார்வர்டுகளில் உங்கள் {year}, இதுவரை" → "{year}-இல் இதுவரை உங்கள் ஃபார்வர்டு". The same.
+15. **`yearMine`**: "ஃபார்வர்டுகளில் என் {year}" → "{year}-இல் எனக்கு வந்த ஃபார்வர்டு". On the shared picture. "My forwards" would sound like forwards I sent, and many of our people send them themselves; "came to me" says what is counted.
+16. **`yearMineSoFar`**: "ஃபார்வர்டுகளில் என் {year}, இதுவரை" → "{year}-இல் இதுவரை எனக்கு வந்த ஃபார்வர்டு". The same.
+17. **`yearMornings`**: fine as words. "உங்களுக்கு" (227) and "சொன்னது" (209) are wider than the 184 points the sentence has on the year page, beside the drawing. There is no shorter word. On the shared picture the sentence shrinks to fit; Track B could let it shrink on the page too.
+18. **`yearMorningsMine`**: fine.
+19. **`yearAll`**: fine as words. "பொன்மொழிகளும்" (368 of 184) on the year page; the same as `yearMornings`, and the word changes with `yearQuotes`.
+20. **`yearAllMine`**: fine.
+21. **`yearMorningCards`**: fine.
+22. **`yearFestivals`**: fine.
+23. **`yearBirthdays`**: fine.
+24. **`yearQuotes`**: "{count, plural, =1{பொன்மொழி அல்லது கவிதை} other{பொன்மொழிகள், கவிதைகள்}}" → "{count, plural, =1{வாசகம் அல்லது கவிதை} other{வாசகங்கள், கவிதைகள்}}". Why: "பொன்மொழிகள்," is 279 of 248 in its card and breaks mid-word; "வாசகங்கள்," fits (195). Only together with the shelf's name, `shelfQuotes`, which also says "பொன்மொழிகள்", or the two will not match. **Native speaker to decide.**
+25. **`yearBusiestDay`**: fine.
+26. **`yearTopFestival`**: fine.
+27. **`yearCounted`**: "இந்த போனிலேயே எண்ணியது, ஆப் கண்டுபிடித்த வாழ்த்துகளும் பொன்மொழிகளும் மட்டும். பக்திப் படங்கள் இதில் இல்லை." → "இந்த போனிலேயே எண்ணியது, ஆப் கண்டுபிடித்த வாழ்த்துகளும் வாசகங்களும் மட்டும். பக்திப் படங்கள் இதில் இல்லை.". Why: "பொன்மொழிகளும்" (316 of 280) breaks mid-word; "வாசகங்களும்" fits (232). The same condition as `yearQuotes`. **Native speaker to decide.**
+28. **`yearShareWhat`**: "இதில் இங்கே தெரிபவை மட்டுமே உள்ளன, போட்டோவோ யாருடைய பெயரோ இல்லை. இதை உங்கள் கேலரியில் சேமிப்பதில்லை." → "இதில் இங்கே தெரிபவை மட்டுமே உள்ளன, போட்டோவோ யாருடைய பெயரோ இல்லை. இதை உங்கள் கேலரியில் சேமிக்க மாட்டோம்.". Why: "சேமிப்பதில்லை." (290 of 280) breaks mid-word; "சேமிக்க மாட்டோம்" (we will not save it) fits (246) and is a promise, which is what the sheet means.
+29. **`proScreenshots`**: "ஸ்கிரீன்ஷாட்களையும் தொட்டிக்கு அனுப்பலாம்." → "ஸ்கிரீன்ஷாட் கூட தொட்டிக்கு அனுப்பலாம்.". Why: "ஸ்கிரீன்ஷாட்களையும்" is 406 of 280; "ஸ்கிரீன்ஷாட் கூட" fits (239), as spoken Tamil says it. **Native speaker to decide.**
+30. **`screenshotsTitle`**: fine as words. "ஸ்கிரீன்ஷாட்" is 296 of 280 as the page's heading at double size. There is no shorter word; the heading could shrink.
+31. **`screenshotsFound`**: fine.
+32. **`screenshotsNote`**: "பணம் செலுத்தியவை, டிக்கெட், ஆவணங்கள் ஆகியவற்றைப் பாதுகாப்பாக வைக்கிறோம், அவை இங்கே இல்லை. ஒன்றிரண்டு தவறலாம், அதனால் டிக் செய்யும் முன் பாருங்கள்." → "பேமெண்ட், டிக்கெட், ஆவணங்கள்: இவற்றைப் பாதுகாப்பாக வைக்கிறோம், அவை இங்கே இல்லை. ஒன்றிரண்டு தவறலாம், அதனால் டிக் செய்யும் முன் பாருங்கள்.". Why: "செலுத்தியவை," (289 of 280) breaks mid-word, and "பணம் செலுத்தியவை" (things paid) is roundabout for payment screenshots; "பேமெண்ட்" is the word people use. Widest word now 263 of 280. **Native speaker to decide.**
+33. **`screenshotsTickYear`**: fine.
+34. **`whyScreenshot`**: "இது ஒரு ஸ்கிரீன்ஷாட். இவற்றை நாங்கள் ஒருபோதும் டிக் செய்வதில்லை, எது இன்னும் தேவை என்பது உங்களுக்குத்தான் தெரியும்." → "இது ஒரு ஸ்கிரீன்ஷாட். இவற்றை நாங்கள் ஒருபோதும் டிக் செய்வதில்லை, எது இன்னும் தேவை என்பது உங்களுக்கே தெரியும்.". Why: "உங்களுக்குத்தான்" (342 of 280) breaks mid-word; "உங்களுக்கே" says the same and the widest word fits (276).
+35. **`firstFromChatsSize`**: fine.
+36. **`spaceTitle`**: "இடம் எங்கே நிறைந்துள்ளது" → "இடம் எங்கே போனது". Why: "நிறைந்துள்ளது" is 492 of 280 at title size and breaks mid-word; "இடம் எங்கே போனது" (where did the space go) is how people ask it, and fits (267). **Native speaker to decide.**
+37. **`spaceIntro`**: fine.
+38. **`spaceChats`**: fine.
+39. **`spaceChatVideos`**: "சாட்களில் வந்த வீடியோக்கள்" → "சாட்களில் வந்த வீடியோ". Why: "வீடியோக்கள்" (250 of 224) breaks mid-word in the row; the singular is usual after "வந்த" and fits (187).
+40. **`spaceScreenshots`**: fine as words. "ஸ்கிரீன்ஷாட்" is 239 of 224 in its row; the same.
+41. **`spaceDownloads`**: fine.
+42. **`spaceCamera`**: fine.
+43. **`spaceCameraNote`**: "ஆப் இவற்றை ஒருபோதும் தொடாது." → "ஆப் இவற்றை ஒருபோதும் டிக் செய்யாது, நகர்த்தாது.". Why: since B44 the app looks at a few camera photos and shows one on Done (finding 6 in `docs/input/safety3.md`), so "never touches" is untrue; what stays true is that it never ticks or moves them. Fits (187 of 224).
+44. **`spaceOther`**: fine.
+45. **`spaceImages`**: fine.
+46. **`spacePhotos`**: "{count, plural, =1{1 போட்டோ} other{{number} போட்டோக்கள்}}" → "{count, plural, =1{1 போட்டோ} other{{number} போட்டோ}}". Why: "போட்டோக்கள்" (233 of 224) breaks mid-word; with a number the singular is usual ("1,706 போட்டோ") and fits (149).
+47. **`spaceVideos`**: fine.
+48. **`reviewTimes`**: fine.
+49. **`keptTitle`**: "நீங்கள் வைத்திருக்கும் போட்டோ" → "நீங்கள் பாதுகாத்த போட்டோ". Why: "வைத்திருக்கும்" (282 of 256) breaks mid-word; "பாதுகாத்த" (kept safe, cherished) fits (197) and is warmer. **Native speaker to decide.**
+50. **`keptWeek`**: fine.
+51. **`keptNotThis`**: fine.
+52. **`keptOff`**: "என் போட்டோக்களை இங்கே காட்ட வேண்டாம்" → "என் போட்டோ இங்கே வேண்டாம்". Why: "போட்டோக்களை" (314 of 224) breaks mid-word on the button; the short form fits (203) and is still polite. **Native speaker to decide.**
+53. **`keptNoMore`**: fine.
+54. **`keptOffNow`**: "இனி உங்கள் போட்டோக்கள் இங்கே வராது. செட்டிங்ஸில் இதை மீண்டும் ஆன் செய்யலாம்." → "இனி உங்கள் போட்டோ இங்கே வராது. செட்டிங்ஸில் இதை மீண்டும் ஆன் செய்யலாம்.". Why: "போட்டோக்கள்" (262 of 248) breaks mid-word in the card; the singular fits (widest word 239).
+55. **`settingsKept`**: "சுத்தம் செய்த பிறகு என் போட்டோ ஒன்றைக் காட்டு" → "சுத்தம் செய்த பிறகு என் போட்டோ ஒன்றைக் காட்டவும்". Why: "காட்டு" is the plain imperative, which sounds curt to an elder; "காட்டவும்" is how the other lines ask.
+56. **`settingsKeptDetail`**: fine.
+57. **`ratingAsk`**: fine.
+58. **`ratingYes`**: fine.
+59. **`ratingNo`**: fine.
+
+Count: 20 of 59 app lines changed.
