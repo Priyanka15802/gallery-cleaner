@@ -36,7 +36,13 @@ import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
 class RealEngine
-    implements EngineApi, OverviewApi, SpaceApi, VideoApi, YearApi {
+    implements
+        EngineApi,
+        OverviewApi,
+        ScreenshotApi,
+        SpaceApi,
+        VideoApi,
+        YearApi {
   /// [later] arranges that the phone finishes a search without the app. Only
   /// that search itself passes its own.
   RealEngine({
@@ -401,6 +407,14 @@ class RealEngine
 
   @override
   Future<YearInForwards?> year(int year) async => (await _store()).year(year);
+
+  @override
+  Future<ScreenshotSummary> screenshotSummary() async =>
+      (await _store()).screenshotSummary();
+
+  @override
+  Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) async =>
+      (await _store()).screenshots(offset: offset, limit: limit);
 
   /// How many videos came from chats and how large they are, for the speed run.
   /// Lists them, and never asks for anything. Null when we may not see every
