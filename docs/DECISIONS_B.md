@@ -230,3 +230,6 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B54: Pro names all it clears in one ticked list, so `proVideos` and `proScreenshots` are gone. Undo: `pro_screen.dart`.
 - 27 Dec, B54: the walk on Android prints its pictures in the public log, only when started by hand. They show invented images. Undo: the last lines of `walk_on_emulator.sh`.
 - 27 Dec, B54: when a search is shown not one image, the app starts it once more by itself after three seconds, while the page goes on saying that it looks. A gallery that is really empty waits those seconds too. Undo: `_onEnd` in `scan_controller.dart`.
+- 27 Dec, B58: on the day of the launch the testers' page says thank you, with the badge, and drops joining, installing and the 14 days, which would be untrue by then. Undo: `testers` in `design/launch.py` of the website repository.
+- 27 Dec, B58: the command also changes the pages that the task does not name (Questions, Support, Privacy, Terms and the press page), because each says that the app is not out. Undo: the same table.
+- 27 Dec, B58: the marks for search engines name two prices, 0 for the app and ₹199 for Pro, and no stars, because there are no ratings yet. Undo: `app_marks` in the same file.
