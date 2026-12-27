@@ -92,6 +92,18 @@ run() {
   cat "$said"
 }
 
+date
+# As in the nightly run: the first notice of a phone that is new.
+for _ in 1 2 3 4 5; do
+  for name in testTimes testBusyTimes; do
+    xcrun simctl shutdown "$phone"
+    xcrun simctl erase "$phone"
+    xcrun simctl bootstatus "$phone" -b >/dev/null
+    ui "$name" || true
+  done
+done
+exit
+
 good=1
 ui testAllowingAllPhotos
 if [ "${ONLY_PEOPLE:-}" = 1 ]; then

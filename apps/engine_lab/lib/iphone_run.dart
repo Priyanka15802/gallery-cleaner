@@ -90,6 +90,10 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         await _closed();
       case 'notice':
         await _notice();
+      case 'times':
+        await _times(busy: false);
+      case 'busytimes':
+        await _times(busy: true);
       case 'fresh':
         await _engine.wipeAppData();
     }
@@ -384,6 +388,51 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _check((await shown()).isEmpty, 'it is gone when the app is open again');
   }
 
+  // Only on this branch, to measure.
+  Future<void> _times({required bool busy}) async {
+    final line = StringBuffer();
+    final phone = _TimedPhone((what) => line.write('$what, '));
+    final reminders = RealReminders(notices: phone);
+    Future<void> tell() async {
+      await reminders.searchBegins(fresh: true);
+      await reminders.tellWhenDone(
+        channelName: 'Not on an iPhone',
+        title: 'Your search is done',
+        body: 'Picked: {count}',
+        bodyWithNone: 'None picked',
+      );
+    }
+
+    await tell();
+    await reminders.searchDone(() async => 2);
+    await reminders.searchNotice();
+    final search = LaterSearchApi();
+    if (busy) await search.searchIs(SearchState.running);
+    await tell();
+    line.clear();
+    phone.clock.reset();
+    _say('Leave the app now');
+    final quiet = ReminderPhoneApi();
+    while (await quiet.isAppOnScreen()) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    line.write('away ${phone.clock.elapsedMilliseconds}, ');
+    await reminders.searchDone(() async => 3);
+    if (busy) await search.searchIs(SearchState.over);
+    line.write('told ${phone.clock.elapsedMilliseconds}, ');
+    while (!await quiet.isAppOnScreen()) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    line.write('back ${phone.clock.elapsedMilliseconds}, list');
+    for (var i = 0; i < 10; i++) {
+      final shown =
+          await IphoneRunPage.lab.invokeListMethod<String>('notices') ?? [];
+      line.write(' ${shown.length}');
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    _say('times: $line');
+  }
+
   Future<void> _save(String name, String text) async =>
       File('${widget.out}/$name').writeAsString(text);
 
@@ -393,4 +442,40 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
   @override
   Widget build(BuildContext context) =>
       Scaffold(body: Center(child: Text(_status)));
+}
+
+class _TimedPhone extends ReminderPhoneApi {
+  _TimedPhone(this.note);
+
+  final void Function(String) note;
+  final clock = Stopwatch()..start();
+
+  Future<T> _timed<T>(String name, Future<T> Function() ask) async {
+    final start = clock.elapsedMilliseconds;
+    try {
+      final answer = await ask();
+      note('$name $start-${clock.elapsedMilliseconds} $answer');
+      return answer;
+    } catch (e) {
+      note('$name $start-${clock.elapsedMilliseconds} $e');
+      rethrow;
+    }
+  }
+
+  @override
+  Future<bool> isAppOnScreen() => _timed('onScreen', super.isAppOnScreen);
+
+  @override
+  Future<bool> noticesAllowed(NoticeKind kind) =>
+      _timed('allowed', () => super.noticesAllowed(kind));
+
+  @override
+  Future<void> showNotice(
+    NoticeKind kind,
+    String channelName,
+    String title,
+    String body,
+  ) => _timed('show', () async {
+    await super.showNotice(kind, channelName, title, body);
+  });
 }

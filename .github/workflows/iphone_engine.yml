@@ -86,6 +86,7 @@ jobs:
 
   # Real photos of people with a greeting on them. None may be ticked.
   people:
+    if: ${{ !inputs.quick }}
     runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 130
     steps:

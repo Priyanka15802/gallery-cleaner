@@ -30,6 +30,19 @@ final class LabTests: XCTestCase {
     wait(for: "finished", in: app)
   }
 
+  func testTimes() { times("times") }
+  func testBusyTimes() { times("busytimes") }
+  private func times(_ part: String) {
+    let app = launch(part)
+    tap(["Allow"], in: app)
+    wait(for: "Leave the app now", in: app)
+    XCUIDevice.shared.press(.home)
+    Thread.sleep(forTimeInterval: 10)
+    app.activate()
+    wait(for: "times:", in: app)
+    print("The lab says: \(part) \(label("times:", in: app))")
+  }
+
   /// The scan goes on through both, in the same app.
   func testTurningAndLeaving() {
     let app = launch("hard")
