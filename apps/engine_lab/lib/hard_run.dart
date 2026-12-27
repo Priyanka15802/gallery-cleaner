@@ -131,7 +131,8 @@ class _HardRunPageState extends State<HardRunPage> {
       // Whatever happened to the scan, the person can still look and clean.
       final shelves = await _engine.shelves();
       final shown = shelves.fold(0, (sum, shelf) => sum + shelf.count);
-      if (_hasShelf) await _scroll('without a search');
+      // Behind another app nothing moves, and it would wait until the end of days.
+      if (_hasShelf && _isSeen) await _scroll('without a search');
       final inBin = (await _engine.binState()).count;
       _say(
         'ended ${last?.stage.name}, $shown on the shelves, $inBin in the bin',
@@ -142,6 +143,9 @@ class _HardRunPageState extends State<HardRunPage> {
       _isRunning = false;
     }
   }
+
+  bool get _isSeen =>
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
 
   /// What the search has spent its time on so far.
   void _sayTimes() => _say(
