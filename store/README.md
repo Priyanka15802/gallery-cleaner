@@ -30,7 +30,7 @@ If the new name does not fit the store's 30 letters, the script says so. The Hin
 bash store/film.sh
 ```
 
-It films the app in about five minutes, from Welcome to the bin and back, and puts nine films into `out/film`: upright for chats, wide for YouTube, and in Apple's size for the App Store, each in English, Hindi and Marathi. They are 24 seconds long and silent. The lines beside the phone are in `words/<language>/film.json`, the story is in `apps/app/tool/film.dart`. The finished films are not in this repository, because together they are over 40 MB. They are on the release named [`film`](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/film).
+It films the app in about five minutes, from Welcome to the bin and back, and puts nine films into `out/film`: upright for chats, wide for YouTube, and in Apple's size for the App Store, each in English, Hindi and Marathi. They are 24 seconds long and silent. The lines beside the phone are in `words/<language>/film.json`, the story is in `apps/app/tool/film.dart`. The finished films are not in this repository, because together they are over 40 MB. Their place is a release of their own named `film`. **It does not exist yet**, because Claude may not create releases: see "Only the owner can do these".
 
 | Film | Where it goes |
 | --- | --- |
@@ -38,7 +38,7 @@ It films the app in about five minutes, from Welcome to the bin and back, and pu
 | `tidymento_youtube_…` | Google Play takes only a YouTube address: upload it there first, public or unlisted, not for a certain age, with adverts turned off. Then paste the video's own address into the store listing of that language. |
 | `tidymento_app_store_…` | App Store Connect, App previews, for the large iPhone (886 by 1920). Apple shows a still picture where films do not play by themselves, taken at 5 seconds unless you choose. Choose the shelf, at 8 seconds. |
 
-Film again after a changed screen, watch all nine from beginning to end, and replace the files on the release. The film shows only what the real engine can do. When it learns something new, add that to `apps/app/tool/film_gallery.dart`.
+Film again after a changed screen, watch all nine from beginning to end, and replace the files on the release, if there is one. The film shows only what the real engine can do. When it learns something new, add that to `apps/app/tool/film_gallery.dart`.
 
 ## Check first
 
@@ -77,6 +77,7 @@ The pack describes the finished app. These have to be true before anything is se
 **Do**
 - Pay for and open the two accounts, and create the product `pro_lifetime` in each.
 - Keep paying for tidymento.app every year (it is with Hostinger). The app and both stores link to it.
+- Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from Claude's message or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
 - Put the wide films on YouTube, if Google Play should show one. Nobody else may publish them.
 - Take the picture of the Pro page for Apple, on a real iPhone.
 - Record the short video, if Google asks for one.
