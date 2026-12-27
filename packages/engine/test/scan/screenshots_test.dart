@@ -143,6 +143,7 @@ void main() {
     final db = await databaseFactoryFfiNoIsolate.openDatabase(
       '${phone.folder.path}/scan.db',
     );
+    await forgetArrivals(db);
     if (version < 9) await forgetScreenshots(db);
     await db.execute('PRAGMA user_version = $version');
     await db.close();

@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../gallery/gallery_reader.dart';
 import '../gallery/media_source.dart';
+import '../scan/year_count.dart';
 import 'video_findings.dart';
 
 /// What is remembered about videos, in the same database as the images, so
@@ -87,7 +88,10 @@ final class VideoStore {
             'bytes': item.bytes,
             'width': item.width,
             'height': item.height,
-            'added_at': item.addedAt.millisecondsSinceEpoch,
+            'added_at': cameAt(
+              name: video.name,
+              addedAt: item.addedAt,
+            ).millisecondsSinceEpoch,
             'changed_at': changedAt,
             'favourite': video.isFavourite ? 1 : 0,
             'own_album': video.isInOwnAlbum ? 1 : 0,

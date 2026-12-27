@@ -51,7 +51,9 @@ said() {
 }
 is_new_run() { said && grep -qE '^start ' "$log" && [ "$(head -1 "$log")" != "$last_run" ]; }
 has_said() { said && grep -aqE "$1" "$log"; }
-db() { adb shell "sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'; }
+# Never before the app has made it: sqlite3 would make an empty one that belongs to
+# root, and the app could not open it.
+db() { adb shell "[ ! -s $data/no_backup/scan.db ] || sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'; }
 read_now() { db 'SELECT count(*) FROM images WHERE finished = 1' || true; }
 # Asks again while the app is just writing.
 count_now() {
