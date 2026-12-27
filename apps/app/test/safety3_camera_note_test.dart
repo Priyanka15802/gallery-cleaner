@@ -14,7 +14,7 @@ void main() {
       'the photos that it shows after a clean', () async {
     final text = await AppText.delegate.load(const Locale('en'));
     final policy = File('assets/privacy/en.txt').readAsStringSync();
-    expect(policy, contains('the app looks at a few of your camera photos'));
+    expect(policy, contains('the app looks at up to twelve camera photos'));
     expect(text.spaceCameraNote.toLowerCase(), isNot(contains('touch')));
   });
 }
