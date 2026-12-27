@@ -12,6 +12,8 @@ Hindi follows the word list in `docs/input/hindi.md` ("Use these the same way ev
 
 ---
 
+> **Added on 27 December (Track B, B52): an internal test for yourself comes first.** As soon as the app exists in Play Console (step 36), upload the bundle there: part 6b of [`stores_step_by_step.md`](stores_step_by_step.md). It needs no store page, no forms and no days of its own in the tables. On **U** you then do not upload the file again: click **Add from library** in the closed test and choose the same version. The internal test does not count towards the 14 days.
+
 ## How to read this calendar
 
 Every step is counted from one of these days. You only ever look up a date in a table; you never have to add days yourself.

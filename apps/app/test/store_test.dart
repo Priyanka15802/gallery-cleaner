@@ -1,9 +1,14 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:contracts/contracts.dart';
+import 'package:engine/engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/store_texts.dart';
+
+/// Whether every [T] is also an [Api].
+bool _isA<T, Api>() => <T>[] is List<Api>;
 
 void main() {
   test('the store texts match store/words and brand/brand.json', () {
@@ -13,6 +18,21 @@ void main() {
         text,
         reason: '$path is old. Run: bash store/make.sh',
       );
+    }
+  });
+
+  // Only this way round. The day the engine learns it, nothing breaks, and the
+  // sentences come from store/words/waiting.
+  test('the notes for reviewers name only what the real engine has', () {
+    for (final store in const <String>['google', 'apple']) {
+      final notes = File('$storeFolder/ready/forms/notes_for_$store.txt')
+          .readAsStringSync();
+      if (!_isA<RealEngine, MemoryApi>()) {
+        expect(notes, isNot(contains('own camera photos')), reason: store);
+      }
+      if (!_isA<RealReminders, SearchNoticeApi>()) {
+        expect(notes, isNot(contains('Tell me when')), reason: store);
+      }
     }
   });
 
