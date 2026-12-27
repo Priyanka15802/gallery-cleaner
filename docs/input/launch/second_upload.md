@@ -15,7 +15,7 @@ It is never built by itself. Ask Claude for "the second upload", or do it yourse
 1. Open [the page "upload"](https://github.com/Priyanka15802/gallery-cleaner/actions/workflows/upload.yml) and sign in to GitHub.
 2. Click **Run workflow** on the right. Leave the branch at `main`.
 3. Tick **The second upload: a search goes on behind other apps**, and click the green **Run workflow**.
-4. Wait about two hours. GitHub takes the apps for a phone out of this very file and tries them on simulated phones with Android 14 and 16. Only when all of that has passed does the file appear on [its own page](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/second-upload).
+4. Wait about an hour. GitHub takes the apps for a phone out of this very file and tries them on simulated phones with Android 14 and 16. Only when all of that has passed does the file appear on [its own page](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/second-upload).
 
 **Look at the number** in the title of that page. It must be higher than that of every version you have uploaded, because Google takes each number only once. It grows with every change on `main`, so a file built some days after the first one has a higher number by itself.
 
