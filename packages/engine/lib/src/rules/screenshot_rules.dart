@@ -201,7 +201,8 @@ final RegExp _airQuality = RegExp(
 
 /// Only beside degrees. Alone, "snow" is what a friend writes on a photo.
 final RegExp _weather = RegExp(
-  r'\b(?:(?:light|heavy|moderate|partly|mostly) )?(?:weather|forecast|feels like|air quality|uv index|humid|humidity|sunny|cloudy|clouds|overcast|'
+  r'\b(?:(?:light|heavy|moderate|partly|mostly) )?(?:weather|forecast|feels like|'
+  r'air quality|uv index|humid|humidity|sunny|cloudy|clouds|overcast|'
   r'rain|rainy|raining|drizzle|showers|thunderstorms?|snow|snowfall|haze|hazy|'
   r'fog|foggy|mist|windy|wind|precipitation|heatwave|mausam|ba+rish)\b|'
   'मौसम|बारिश|बादल|धूप|कोहरा|बर्फबारी|नमी|तापमान|'

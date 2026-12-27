@@ -68,6 +68,23 @@ void main() {
     expect(wrong().map((r) => '${r['id']} ${r['text_on_image']}'), isEmpty);
   });
 
+  test('nor when up to three words of it are not read', () {
+    final slipped = <String>[];
+    for (final row in needed) {
+      final words = row['text_on_image']!.split(' ');
+      for (var from = 0; from < words.length; from++) {
+        for (var n = 1; n <= 3 && from + n <= words.length; n++) {
+          final read = [...words.take(from), ...words.skip(from + n)].join(' ');
+          final partly = {...row, 'text_on_image': read, 'people': 'no'};
+          if (_looks.any((look) => isOffered(partly, look))) {
+            slipped.add('${row['id']} $read');
+          }
+        }
+      }
+    }
+    expect(slipped, isEmpty);
+  });
+
   // Raise the number when the rules get better, never lower it.
   test('some of the rest is offered', () {
     expect(harmless, hasLength(112));
