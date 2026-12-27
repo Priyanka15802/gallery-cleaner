@@ -66,10 +66,21 @@ count() { db 'SELECT count(*) FROM images WHERE finished = 1' || true; }
 has_read() { [ "$(count)" -ge "$1" ] 2>/dev/null; }
 is_planned() { adb shell dumpsys jobscheduler "$app" | grep "JOB #u.*FinishSearchService" >/dev/null; }
 is_not_planned() { ! is_planned; }
-charge() {
+is_charging() { adb shell cmd jobscheduler get-battery-charging 2>/dev/null | tr -d '\r' || true; }
+# Right after Android has started it can miss the plug, and would then wait for
+# it for good. So this plugs the phone in again until Android has seen it.
+plugged_in() {
   adb shell "dumpsys battery set ac 1; dumpsys battery set level 100"
   sleep 1
-  echo "Android says it charges: $(adb shell cmd jobscheduler get-battery-charging 2>/dev/null | tr -d '\r' || true)"
+  [ "$(is_charging)" != false ] && return 0
+  sleep 5
+  [ "$(is_charging)" != false ] && return 0
+  unplug
+  return 1
+}
+charge() {
+  wait_for "Android to see the charger" 90 plugged_in
+  echo "Android says it charges: $(is_charging)"
 }
 unplug() { adb shell dumpsys battery unplug; }
 # Android's own numbers: 0 is cool, 1 light, 3 severe.
