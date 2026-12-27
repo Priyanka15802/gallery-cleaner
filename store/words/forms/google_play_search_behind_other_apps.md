@@ -1,6 +1,6 @@
 # Google Play: the search that goes on behind other apps
 
-> **Not for the first upload.** This is only for a version in which the search goes on behind other apps (A43 with its switch on). The first upload has no such service, and Play Console asks nothing about it. Before you paste anything, Claude compares this page with that version.
+> **Not for the first upload.** This is only for a version in which the search goes on behind other apps (A43 with its switch on: `search_behind=yes` in `tool/release_common.sh`). The first upload has no such service, and Play Console asks nothing about it. Compared with A43 on 27 December 2026. If the engine changes before you use it, Claude compares it again.
 
 Google asks for this because the app then uses a foreground service of the type "data sync". Play Console shows the form after a bundle with it was uploaded: Monitor and improve > App content > Foreground service permissions. It may be worded a little differently on the day.
 
@@ -14,11 +14,11 @@ Google asks for this because the app then uses a foreground service of the type 
 
 What the app does with it. Paste this:
 
-> The person taps Start, and the app looks through the images on the phone to find forwarded greetings and exact copies. All of it is worked out on the phone, and the app has no internet permission. A large gallery can take an hour or more. The service lets this search go on when the person uses another app or the screen goes dark. It starts only from the person's tap, while the app is open. A notification shows the progress and has a Stop button, and a tap on it opens the app. The service ends with the search. It only looks and sorts, and never moves or deletes anything.
+> The person taps Start, and the app looks through the images on the phone to find forwarded greetings and exact copies. All of it is worked out on the phone, and the app has no internet permission. A large gallery can take an hour or more. The service lets this search go on when the person uses another app, closes this one or the screen goes dark. It starts only from the person's tap, while the app is open. A notification shows the progress and has a Stop button, and a tap on it opens the app. The service ends with the search. It only looks and sorts, and never moves or deletes anything.
 
 What happens if the work is put off or interrupted. Paste this:
 
-> The person has started the search and is waiting for its result. If it is put off, nothing seems to happen after the tap. If it is interrupted, only a part of the images has been looked at, and the person has to keep the app open on the screen, for an hour or more with a large gallery. No image is lost or changed. The search goes on from where it stopped when the app is opened again.
+> The person has started the search and is waiting for its result. If it is put off, nothing seems to happen after the tap. If it is interrupted, only a part of the images has been looked at, and the person has to keep the app open on the screen, for an hour or more with a large gallery. No image is lost or changed. The search goes on from where it stopped when the app is opened again, or while the phone charges.
 
 ## The video, 30 seconds
 
