@@ -84,7 +84,8 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 **Before a version in which the search goes on behind other apps (A43 with its switch on):**
 
 - [ ] `ready/forms/google_play_search_behind_other_apps.md` was compared with that version, its texts are in Play Console, and its video of 30 seconds is filmed and uploaded. The steps are there. Not for the first upload.
-- [ ] The website's privacy page has the sentence about it that the policy in the app has (`behind: ` in `apps/app/assets/privacy`).
+- [x] The website's privacy page names it, in both languages. It says that not every version of the app can do it, and that How it works in the app says whether yours can.
+- [ ] The owner has added this notification to "Notices" in `docs/PRODUCT.md`, which allows two kinds. This is a third.
 
 **Before the iPhone version goes to Apple:**
 
