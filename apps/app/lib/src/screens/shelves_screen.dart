@@ -235,6 +235,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           // Of only some photos, the numbers would say nothing
                           // about the phone or a year.
                           places: onlySome ? null : _scan.places,
+                          binBytes: _scan.binBytes,
                           screenshots: _scan.screenshots,
                           hasPro: hasPro,
                           withYear:
