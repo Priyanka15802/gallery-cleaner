@@ -86,4 +86,24 @@ void main() {
       lessThanOrEqualTo(tester.getRect(tile).right - ImageTile.tickRoom),
     );
   });
+
+  testWidgets('on a small phone the reason is in sight under the image', (
+    tester,
+  ) async {
+    for (final scale in <double>[1, 1.5]) {
+      await open(
+        tester,
+        Routes.review,
+        to: Shelf.goodMorning,
+        size: const Size(320, 640),
+        scale: scale,
+      );
+      await tester.longPress(find.byType(ImageTile).first);
+      await tester.pumpAndSettle();
+      final why = tester.getRect(find.text(text.whyHere));
+      final button = tester.getRect(find.byType(KitButton).first);
+      expect(why.bottom + KitSpace.xl, lessThan(button.top), reason: '$scale');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 }
