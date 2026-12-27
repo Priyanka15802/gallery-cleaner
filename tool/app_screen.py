@@ -45,10 +45,10 @@ class Node:
         self.can_tick = node.get("checkable") == "true"
         self.is_on = node.get("checked") == "true"
 
-    def says(self, words):
+    def says(self, words, lines):
         if words.endswith("*"):
-            return self.words[0].startswith(words[:-1])
-        return self.words[0] == words
+            return any(line.startswith(words[:-1]) for line in self.words[:lines])
+        return words in self.words[:lines]
 
     def spot(self):
         return f"{(self.left + self.right) // 2} {(self.top + self.bottom) // 2}"
@@ -69,7 +69,8 @@ def main():
             if any(node.words):
                 print("  ", " | ".join(node.words), "(on)" if node.is_on else "")
         return 0
-    found = [n for n in nodes if n.says(args[0])]
+    # The first line is the name. Android reads some sentences out as one, so then any line.
+    found = [n for n in nodes if n.says(args[0], 1)] or [n for n in nodes if n.says(args[0], None)]
     if do == "is_on":
         return 0 if any(n.is_on for n in found) else 1
     if do in ("tile", "tiles"):

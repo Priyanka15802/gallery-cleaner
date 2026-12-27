@@ -120,7 +120,7 @@ search_ends() {
   done
   wait_for "the end of the search" 1200 shows "$(words "$1" "$2" scanNothingMoves)"
   says 'SELECT count(*) FROM images;' "$total" || fail "It knows $(db 'SELECT count(*) FROM images;') images and not $total."
-  echo "The search has ended after $((SECONDS - start)) s, $(count 'ticked = 1') are ticked"
+  echo "The search has ended after $((SECONDS - start)) s, $(count "ticked = 1 AND id NOT IN (SELECT id FROM $in_bin)") are ticked"
 }
 no_crash() {
   adb logcat -d >"$out/logcat-$1.txt"
@@ -265,7 +265,7 @@ nothing_again 0
 as_it_was
 # What the screen ticks, and not only what the database says.
 tap "$(words new hi shelfGoodMorning)"
-picks="$(count "ticked = 1 AND shelf = 'goodMorning'")"
+picks="$(count "ticked = 1 AND shelf = 'goodMorning' AND id NOT IN (SELECT id FROM $in_bin)")"
 [ "$picks" -gt 1 ] || fail "Nothing is ticked on the first shelf any more."
 wait_for "$picks ticks on the shelf" 30 shows "$(words new hi reviewPicked "$picks")"
 back
