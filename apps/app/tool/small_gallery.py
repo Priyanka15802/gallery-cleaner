@@ -17,8 +17,8 @@ import shutil
 import sys
 
 WANTED = 150
-# The app tells about a year from 50 forwards on. The phone may miss a few.
-OF_THE_YEAR = 60
+# The app tells about a year from 50 forwards on. The phone puts some elsewhere.
+OF_THE_YEAR = 100
 YEAR = "2026"
 # Not festivals: on a phone that got all its images today, those may be on Take a look.
 YEAR_KINDS = ("goodMorning", "birthdays")
