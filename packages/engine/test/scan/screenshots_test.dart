@@ -1,4 +1,5 @@
 import 'package:contracts/contracts.dart';
+import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/real_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -70,7 +71,7 @@ void main() {
     expect(await offered(phone.engine()), ['2', '3', '1']);
   });
 
-  test('a search opens and reads nothing more for it', () async {
+  test('only those that are offered get a careful look', () async {
     final phone = phoneWith(some());
     final engine = await searched(phone);
     expect(phone.opened, hasLength(8));
@@ -80,9 +81,26 @@ void main() {
     await summary(engine);
     expect(phone.opened, hasLength(8));
     expect(phone.closer, hasLength(looks));
-    // None that is offered had a careful look.
-    expect(phone.closer.toSet().intersection({1, 2, 3}), isEmpty);
+    expect(phone.closer, unorderedEquals([1, 2, 3]));
   });
+
+  test(
+    'one with somebody far away is kept, and one without a look waits',
+    () async {
+      final phone = phoneWith(some());
+      phone.images[1]!.closer = const CloserLook(showsPerson: true);
+      phone.images[3]!.closer = null;
+      final engine = await searched(phone);
+      expect(await offered(engine), ['2']);
+      // The person counts among those kept safe.
+      expect((await engine.screenshotSummary()).keptSafeCount, greaterThan(3));
+
+      phone.images[3]!.closer = const CloserLook();
+      await engine.scan().drain<void>();
+      expect(await offered(engine), ['2', '3']);
+      expect(await summary(engine), (2, 6, 4));
+    },
+  );
 
   test('copies are on their own shelf, not here', () async {
     final engine = await searched(

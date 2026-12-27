@@ -8,7 +8,8 @@ import 'rule_book.dart';
 ///
 /// No list of what matters is ever complete. So it is not enough that nothing
 /// speaks against it: either the page is full of what only such apps write, or
-/// it is a picture with hardly a word on it. Everything else is in doubt. The
+/// it is a picture with hardly a word on it, and one that only apps write.
+/// Everything else is in doubt. The
 /// caller still has to look for papers and messages in the words that are left.
 String? restOfIdleScreenshot(RuleBook book, String text, ImageLook look) {
   if (_signs.any((sign) => sign.hasMatch(text))) return null;
@@ -31,8 +32,11 @@ String? restOfIdleScreenshot(RuleBook book, String text, ImageLook look) {
   bool isWord(String word) => !isNumber(word) && word != _taken;
   final count = words.where(isWord).length;
   final left = rest.where(isWord).length;
+  // A picture on which nothing was read may hold a chat or a payment in a script
+  // that the phone does not know. So something has to say what it is.
+  final isKnown = said.isNotEmpty || _scores.hasMatch(text);
   final isIdle = _isPicture(look)
-      ? count <= _fewWords && left <= 1
+      ? isKnown && count <= _fewWords && left <= 1
       : apps >= 1 && said.length >= 2 && left * 3 <= count;
   return isIdle ? rest.join(' ') : null;
 }

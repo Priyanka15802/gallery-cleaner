@@ -35,9 +35,10 @@ void main() {
   bool isOffered(_Row row) =>
       rules.isOldScreenshot(_facts(row.text, look: _looks[row.look]!));
 
-  // Raise a number when the rules get better, never lower it.
+  // Raise a number when the rules get better, never lower it. The first one was
+  // 28 until a picture without a word that we know was left out.
   for (final (set, matter, harmless, atLeast) in <(String, int, int, int)>[
-    ('first', 49, 41, 28),
+    ('first', 49, 41, 26),
     ('second', 38, 22, 13),
     ('third', 20, 0, 0),
     ('fourth', 18, 10, 8),
@@ -86,6 +87,25 @@ void main() {
       );
     });
 
+    test('one that nobody has looked at closely', () {
+      final facts = _facts(settings, lookedTwice: false);
+      expect(rules.isOldScreenshot(facts), isFalse);
+      expect(rules.lookNeeded(facts), LookNeeded.own);
+      expect(rules.lookNeeded(_facts(settings)), LookNeeded.none);
+      // It would not be offered after that look either.
+      final chat = _facts('Rohit\nonline\nkal aana', lookedTwice: false);
+      expect(rules.lookNeeded(chat), LookNeeded.none);
+    });
+
+    test('a picture on which only the clock was read', () {
+      for (final text in ['', '9:41', '9:41 5G 81%', '9:41\nwmmb']) {
+        final facts = _facts(text, look: _looks['photo']!);
+        expect(rules.isOldScreenshot(facts), isFalse, reason: text);
+      }
+      final game = _facts('9:41\nLevel 34', look: _looks['photo']!);
+      expect(rules.isOldScreenshot(game), isTrue);
+    });
+
     test('one that was not read, or not all of it', () {
       expect(rules.isOldScreenshot(_facts(null)), isFalse);
       expect(
@@ -121,6 +141,7 @@ ImageFacts _facts(
   bool showsPerson = false,
   bool hasUnreadWords = false,
   bool looksKept = false,
+  bool lookedTwice = true,
 }) => ImageFacts(
   item: MediaItem(
     id: '1',
@@ -138,5 +159,6 @@ ImageFacts _facts(
     faces: faces,
     showsPerson: showsPerson,
     hasUnreadWords: hasUnreadWords,
+    lookedTwice: lookedTwice,
   ),
 );
