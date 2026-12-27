@@ -60,7 +60,7 @@
     }
   },
   "firstSee": "See them",
-  "scanCharging": "If you close the app, the search can go on while your phone charges.",
+  "scanCharging": "If you leave, the search can go on while charging, or when you return.",
   "scanOpenShelf": "Tap a shelf to see its images.",
   "scanProgress": "{done} of {total}",
   "@scanProgress": {
@@ -395,7 +395,7 @@
   "settingsVersion": "Version",
   "settingsNewForwards": "New forwards",
   "noticeOffer": "Tell me when it's done",
-  "noticeOn": "Still looking. We'll tell you when it's done.",
+  "noticeOn": "Still looking. You may get a notice afterwards.",
   "noticeTakeBack": "Don't tell me",
   "noticeBlocked": "Your phone does not show notices from this app.",
   "noticeAllow": "Allow notices",
@@ -411,9 +411,9 @@
     }
   },
   "noticeBodyNone": "Nothing is ticked for you. Would you like to have a look?",
-  "howNotice": "If you tap “Tell me when it's done”, your phone shows one notice when that search finishes while the app is not open.",
+  "howNotice": "If you tap “Tell me when it's done”, your phone can show one notice when that search finishes while the app is not open. If none comes, open the app to see how far it is.",
   "remindersTitle": "Festival reminders",
-  "remindersDetail": "One quiet notice after a festival, two a month at most.",
+  "remindersDetail": "A quiet notice may come after a festival, two a month at most.",
   "remindersPro": "Part of Pro.",
   "remindersBlocked": "Your phone does not let this app show notices. Allow them in your phone's settings.",
   "remindersFailed": "That did not work. Please try again.",
@@ -865,7 +865,7 @@
   "spaceScreenshots": "Screenshots",
   "spaceDownloads": "Downloads",
   "spaceCamera": "Your camera",
-  "spaceCameraNote": "The app never touches these.",
+  "spaceCameraNote": "The app never ticks or moves these.",
   "@spaceCameraNote": {
     "description": "Below the number of photos from the phone's own camera."
   },
