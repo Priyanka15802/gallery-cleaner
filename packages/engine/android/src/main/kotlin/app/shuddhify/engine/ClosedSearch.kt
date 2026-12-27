@@ -71,7 +71,7 @@ internal class ClosedSearch(
         private const val LIBRARY = "package:engine/src/scan/closed_search.dart"
 
         // The app waits for this when it opens.
-        private const val LONGEST_WAIT = 5000L
+        private const val LONGEST_WAIT = 300L
 
         var current: ClosedSearch? = null
             private set
