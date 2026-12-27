@@ -111,11 +111,13 @@ all_read() {
 }
 # search_ends <old|new> <language>
 search_ends() {
-  local now="" last="" moved=$SECONDS start=$SECONDS
+  local now="" last="" moved=$SECONDS start=$SECONDS seen="finished = 1"
+  # Images that were read before may need the second, careful look first. Version 4 has none.
+  [ "$1" = old ] || seen="finished = 1 AND second_look <> 1"
   until all_read; do
-    now="$(db 'SELECT count(*) FROM images WHERE finished = 1;')"
+    now="$(db "SELECT count(*) FROM images WHERE $seen;")"
     if [ -n "$now" ] && [ "$now" != "$last" ]; then last="$now" moved=$SECONDS; fi
-    [ $((SECONDS - moved)) -lt 240 ] || fail "The search stands still at $last of $total."
+    [ $((SECONDS - moved)) -lt 240 ] || fail "The search stands still: $last of $total are done."
     sleep 5
   done
   wait_for "the end of the search" 1200 shows "$(words "$1" "$2" scanNothingMoves)"
@@ -257,7 +259,7 @@ adb shell input keyevent KEYCODE_HOME
 adb install -r "$new/app.apk" >/dev/null
 opens_as_before hi
 nothing_again 0
-echo "The database has version $(ask 'PRAGMA user_version;') now, and $(count 'finished = 0') screenshots are opened again"
+echo "The database has version $(ask 'PRAGMA user_version;') now. $(count 'finished = 0') screenshots are opened again, and $(count 'second_look = 1') images get the careful look"
 [ "$(count 'shelf IS NOT NULL')" -ge $((shelved / 2)) ] || fail "Most of the shelves are empty."
 as_it_was
 search_ends new hi
