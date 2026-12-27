@@ -41,9 +41,25 @@ class ToldPhone extends PretendGallery {
     );
   }
 
+  /// Stop was tapped on the notification after the app was closed. The next
+  /// search then ends at once, one time, as in the real engine.
+  bool stoppedWhileClosed = false;
+
   @override
   Stream<ScanProgress> scan({bool fresh = false}) {
     told.add('scan');
+    if (stoppedWhileClosed) {
+      stoppedWhileClosed = false;
+      return Stream<ScanProgress>.value(
+        const ScanProgress(
+          stage: ScanStage.cancelled,
+          done: 0,
+          total: 0,
+          foundCount: 0,
+          foundBytes: 0,
+        ),
+      );
+    }
     return super.scan(fresh: fresh);
   }
 }
@@ -187,6 +203,44 @@ void main() {
     await wait(tester, 2);
     expect(await notes.read('search_stopped'), isNull);
     expect(find.text(text.scanBehind), findsOneWidget);
+    await end(tester);
+  });
+
+  testWidgets('Stop on the notification after the app was closed waits for '
+      'Continue too', (tester) async {
+    final phone = ToldPhone(can: true);
+    await search(tester, phone);
+    await wait(tester, 30);
+    expect(find.byType(ShelfTile), findsWidgets);
+    await end(tester);
+
+    phone.stoppedWhileClosed = true;
+    await search(tester, phone);
+    expect(find.text(text.scanStopped), findsOneWidget);
+    expect(await notes.read('search_stopped'), isNotNull);
+    // What was found before may be out of date.
+    expect(find.byType(ShelfTile), findsNothing);
+
+    await tester.tap(button(text.scanContinue));
+    await wait(tester, 2);
+    expect(await notes.read('search_stopped'), isNull);
+    expect(find.byType(ShelfTile), findsWidgets);
+    await end(tester);
+  });
+
+  testWidgets('the phone is asked again before each search', (tester) async {
+    final phone = ToldPhone(can: true);
+    await search(tester, phone);
+    expect(find.text(text.scanBehind), findsOneWidget);
+    await tester.tap(button(text.scanStop));
+    await wait(tester, 2);
+
+    // The person has restricted the app in the phone's settings.
+    phone.behind = false;
+    await tester.tap(button(text.scanContinue));
+    await wait(tester, 2);
+    expect(find.text(text.scanBehind), findsNothing);
+    expect(find.text(text.scanStill), findsOneWidget);
     await end(tester);
   });
 }
