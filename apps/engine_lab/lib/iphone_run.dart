@@ -8,6 +8,7 @@ import 'package:engine/engine.dart';
 import 'package:engine/src/iphone/iphone_messages.g.dart';
 import 'package:engine/src/iphone/iphone_video_messages.g.dart';
 import 'package:engine/src/reminders/reminder_messages.g.dart';
+import 'package:engine/src/scan/later_search_messages.g.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -306,7 +307,31 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _check(!(again ?? true), 'none starts while the app is open');
   }
 
-  /// `LabTests.swift` allows notices, and leaves the app when it is told to.
+  /// Waits until the person has left the app and is back. An app that the phone
+  /// stops at once never sees that it was left, only that time has passed.
+  Future<({bool sawIt, Duration slept})> _untilBack({
+    Future<void> Function()? whenAway,
+  }) async {
+    final phone = ReminderPhoneApi();
+    var sawIt = false;
+    var slept = Duration.zero;
+    while (true) {
+      final before = DateTime.now();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      final isAway = !await phone.isAppOnScreen();
+      final gap = DateTime.now().difference(before);
+      if (gap > slept) slept = gap;
+      if (isAway && !sawIt) {
+        sawIt = true;
+        await whenAway?.call();
+      }
+      if (!isAway && (sawIt || slept > const Duration(seconds: 3))) {
+        return (sawIt: sawIt, slept: slept);
+      }
+    }
+  }
+
+  /// `LabTests.swift` allows notices, and leaves the app twice when it is told to.
   Future<void> _notice() async {
     final reminders = RealReminders();
     Future<ReminderStatus> tell() async {
@@ -328,16 +353,26 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _check((await shown()).isEmpty, 'none while the app is open');
     _check(await reminders.searchNotice() == ReminderStatus.off, 'off');
 
-    await tell();
+    // Only to know: this phone may stop an app at once that has nothing to do.
     _say('Leave the app now');
-    final phone = ReminderPhoneApi();
-    while (await phone.isAppOnScreen()) {
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    }
-    await reminders.searchDone(() async => 3);
-    while (!await phone.isAppOnScreen()) {
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    }
+    final idle = await _untilBack();
+    final slept = (idle.slept.inMilliseconds / 1000).toStringAsFixed(1);
+
+    // As the engine does it. The phone then leaves a search some seconds.
+    final search = LaterSearchApi();
+    await search.searchIs(SearchState.running);
+    await tell();
+    _say(
+      'Leave the app again. Without a search it stood still for $slept s and '
+      '${idle.sawIt ? 'saw' : 'did not see'} that it was left',
+    );
+    final busy = await _untilBack(
+      whenAway: () async {
+        await reminders.searchDone(() async => 3);
+        await search.searchIs(SearchState.over);
+      },
+    );
+    _check(busy.sawIt, 'a search sees that the app was left');
     final words = await shown();
     _check(
       words.length == 1 && words.single == 'Your search is done: Picked: 3',
