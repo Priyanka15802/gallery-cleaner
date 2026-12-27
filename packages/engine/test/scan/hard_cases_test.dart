@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:contracts/contracts.dart';
@@ -63,6 +64,102 @@ void main() {
     expect((await engine.moveToBin([])).changedIds, isEmpty);
     expect((await engine.emptyBin()).changedIds, isEmpty);
     expect((await engine.binState()).count, 0);
+  });
+
+  group('an app that is closed while images are open', () {
+    /// Opens the app, and closes it when the image [onOpening] is opened. The
+    /// open images never answer. Null when the search came to its end.
+    Future<int?> closeAt(
+      FakePhone phone,
+      bool Function(int id) onOpening,
+    ) async {
+      final closed = Completer<int?>();
+      phone.beforeOpening = (id) {
+        if (closed.isCompleted) return Completer<void>().future;
+        if (!onOpening(id)) return Future.value();
+        closed.complete(id);
+        return Completer<void>().future;
+      };
+      unawaited(
+        phone.engine().scan().drain<void>().then((_) {
+          if (!closed.isCompleted) closed.complete(null);
+        }),
+      );
+      return closed.future;
+    }
+
+    test('leaves none out, however soon it is closed each time', () async {
+      final phone = greetings(20);
+      for (var i = 0; i < 5; i++) {
+        await closeAt(phone, (_) => true);
+      }
+      phone.beforeOpening = null;
+      final last = await phone.engine().scan().last;
+      expect((last.done, last.foundCount), (20, 20));
+      expect(await onShelves(phone.engine()), 20);
+    });
+
+    test('leaves none out when the phone was full before it', () async {
+      final phone = greetings(8);
+      await closeAt(phone, (_) => true);
+      await closeAt(phone, (_) => true);
+      phone.beforeOpening = (_) => setFull(phone, true);
+      expect((await phone.engine().scan().last).stage, ScanStage.failed);
+      // Closed before there was room to write that no image was at fault.
+      await setFull(phone, false);
+      phone.beforeOpening = null;
+      expect((await phone.engine().scan().last).foundCount, 8);
+    });
+
+    test(
+      'an image that brings the app down is left out, and only this one',
+      () async {
+        final phone = greetings(30);
+        var closings = 0;
+        while (await closeAt(phone, (id) => id == 11) != null) {
+          closings++;
+          expect(closings, lessThan(10));
+        }
+        expect(closings, 3);
+        expect(phone.opened.where((id) => id == 11), hasLength(3));
+        expect(await onShelves(phone.engine()), 29);
+      },
+    );
+
+    test('those left out before an update get their turn again', () async {
+      final phone = greetings(3);
+      await closeAt(phone, (_) => true);
+      final db = await databaseFactoryFfiNoIsolate.openDatabase(
+        '${phone.folder.path}/scan.db',
+      );
+      await db.execute('UPDATE images SET tries = 3');
+      await db.execute('PRAGMA user_version = 11');
+      await db.close();
+      phone.beforeOpening = null;
+      expect((await phone.engine().scan().last).foundCount, 3);
+    });
+
+    test('the same while images wait for a second look', () async {
+      final phone = greetings(20);
+      for (final image in phone.images.values) {
+        image.closer = null;
+      }
+      await phone.engine().scan().drain<void>();
+      for (final image in phone.images.values) {
+        image.closer = const CloserLook();
+      }
+      for (var i = 0; i < 4; i++) {
+        final closed = Completer<void>();
+        phone.beforeLooking = (_) {
+          if (!closed.isCompleted) closed.complete();
+          return Completer<void>().future;
+        };
+        unawaited(phone.engine().scan().drain<void>());
+        await closed.future;
+      }
+      phone.beforeLooking = null;
+      expect((await phone.engine().scan().last).foundCount, 20);
+    });
   });
 
   group('a full phone', () {
