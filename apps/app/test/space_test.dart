@@ -4,6 +4,7 @@ import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/screens/space_screen.dart';
 import 'package:app/src/state/places.dart';
 import 'package:app/src/state/review_controller.dart';
+import 'package:app/src/widgets/first_win.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -26,6 +27,19 @@ class _NoSizes implements EngineApi, OverviewApi {
   @override
   Object? noSuchMethod(Invocation invocation) =>
       throw UnsupportedError('${invocation.memberName}');
+}
+
+/// Before iOS 27: only the size of the screenshots is known.
+class _OldIphone extends SpacePhone {
+  _OldIphone() : super(videoState: PhotoAccess.notAsked);
+
+  @override
+  Future<Map<MediaSource, PlaceSummary>> spaceBySource() async =>
+      const <MediaSource, PlaceSummary>{
+        MediaSource.whatsapp: PlaceSummary(count: 32, bytes: 0),
+        MediaSource.screenshot: PlaceSummary(count: 640, bytes: 210000000),
+        MediaSource.camera: PlaceSummary(count: 1706, bytes: 0),
+      };
 }
 
 /// Copies as the test says: the group of each, the newest first.
@@ -182,6 +196,65 @@ void main() {
     final places = (await readPlaces(_NoSizes()))!;
     expect(places[MediaSource.whatsapp], (count: 30, bytes: null));
     expect(addUp(places.values), (count: 1230, bytes: null));
+  });
+
+  testWidgets('0 bytes of some images means that their size is not known', (
+    tester,
+  ) async {
+    final phone = _OldIphone();
+    final places = (await readPlaces(phone))!;
+    expect(places[MediaSource.camera], (count: 1706, bytes: null));
+    expect(addUp(places.values), (count: 2378, bytes: null));
+    for (final platform in <TargetPlatform>[
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    ]) {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        await openSpace(tester, phone);
+        expect(line('640 images, 210\u00A0MB'), findsOneWidget);
+        expect(line('1,706 photos'), findsOneWidget);
+        expect(line('32 images'), findsOneWidget);
+        expect(find.textContaining('KB', skipOffstage: false), findsNothing);
+        // No bar, because nobody knows which one would be the longest.
+        expect(
+          find.byType(FractionallySizedBox, skipOffstage: false),
+          findsNothing,
+        );
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    }
+    await openSpace(tester, SpacePhone());
+    expect(
+      find.byType(FractionallySizedBox, skipOffstage: false),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('the first card leaves out a size that is not known', (
+    tester,
+  ) async {
+    text = await AppText.delegate.load(const Locale('en'));
+    final places = await readPlaces(_OldIphone());
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppText.localizationsDelegates,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: FirstWin(
+              ready: null,
+              places: places,
+              pictures: const <String>[],
+              onOpen: (_) {},
+              onSpace: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(line(text.firstFromChats('2,378', '32')), findsOneWidget);
   });
 
   testWidgets('an iPhone does not say what came from chats', (tester) async {
