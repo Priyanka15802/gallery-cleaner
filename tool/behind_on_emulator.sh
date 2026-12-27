@@ -172,7 +172,7 @@ adb shell mkdir -p "'$more'"
 adb push "$out/more.tar" /data/local/tmp/more.tar | tail -1
 rm "$out/more.tar"
 adb shell "cd '${more/\/sdcard//data/media/0}' && tar -xf /data/local/tmp/more.tar && rm /data/local/tmp/more.tar && restorecon -R ."
-adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+list_images
 wait_for "the phone to list them" 300 listed
 
 echo "== A tap on the notification, and Stop"
