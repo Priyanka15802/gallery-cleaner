@@ -24,6 +24,8 @@ class TextLine {
     required this.top,
     required this.right,
     required this.bottom,
+    required this.confidence,
+    required this.language,
   });
 
   final String text;
@@ -31,6 +33,10 @@ class TextLine {
   final double top;
   final double right;
   final double bottom;
+
+  /// From 0 to 1, how sure the reader is.
+  final double confidence;
+  final String language;
 }
 
 @HostApi()

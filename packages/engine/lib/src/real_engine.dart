@@ -180,6 +180,18 @@ class RealEngine
   Future<String?> readText(String address) async =>
       (await _text.read(address))?.text;
 
+  /// The same, line by line, with how sure the reader is of each.
+  Future<List<Map<String, Object>>?> readLines(String address) async =>
+      <Map<String, Object>>[
+        for (final line in (await _text.read(address))?.lines ?? const [])
+          {
+            'text': line.text,
+            'sure': line.confidence,
+            'lang': line.language,
+            'box': [line.left, line.top, line.right, line.bottom],
+          },
+      ];
+
   /// What the latest scan spent its time on, for the lab app and
   /// `docs/BENCH.md`. Not part of the contract.
   Map<String, ({int count, Duration time})> get scanTimes => _times.byLabel;

@@ -18,8 +18,15 @@ class _Phone extends TextApi {
   ) async => answer();
 }
 
-TextLine _line(String text) =>
-    TextLine(text: text, left: 0, top: 0, right: 1, bottom: 0.1);
+TextLine _line(String text) => TextLine(
+  text: text,
+  left: 0,
+  top: 0,
+  right: 1,
+  bottom: 0.1,
+  confidence: 1,
+  language: "en",
+);
 
 void main() {
   Future<ImageText?> read(List<TextLine>? Function() answer) =>
