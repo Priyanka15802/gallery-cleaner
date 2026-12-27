@@ -335,6 +335,33 @@ void main() {
     expect(photos.take(), isNull);
   });
 
+  test('a look that nobody waits for any more does not ask again, which '
+      'would end the one that counts', () async {
+    final first = Completer<void>();
+    final phone = MemoryPhone(fromChat: const <String>{'fake-own-1'})
+      ..wait = first.future;
+    final photos = KeptPhotoController(phone, notes, () => today);
+    addTearDown(photos.dispose);
+    final old = photos.prepare();
+    await pumpEventQueue();
+    await photos.choose(on: false);
+    await photos.choose(on: true);
+    final second = Completer<void>();
+    phone.wait = second.future;
+    final now = photos.prepare();
+    await pumpEventQueue();
+    expect(phone.asked, hasLength(2));
+
+    // The first answer is one that is passed over.
+    first.complete();
+    await old;
+    await pumpEventQueue();
+    expect(phone.asked, hasLength(2));
+    second.complete();
+    await now;
+    expect(photos.take()?.id, 'fake-own-2');
+  });
+
   testWidgets('a shelf where nothing can be picked looks for none', (
     tester,
   ) async {
