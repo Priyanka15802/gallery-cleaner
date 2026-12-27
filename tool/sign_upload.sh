@@ -31,8 +31,30 @@ java_version="$("$java" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' 
 find_java jarsigner >/dev/null 2>&1 || stop "This Java cannot sign. Install the JDK, not the JRE."
 
 echo "1 of 3: Looking at the file that GitHub has built ..."
-"$java" tool/CheckUpload.java "$bundle" "$app_id" Priyanka15802/gallery-cleaner ${rehearsal:+"$rehearsal"} \
-  || stop "This file must not be signed. The reason is in the line above."
+repository=Priyanka15802/gallery-cleaner
+check() { "$java" tool/CheckUpload.java "$bundle" "$app_id" "$repository" ${rehearsal:+"$rehearsal"}; }
+result=0
+check || result=$?
+if [ "$result" -eq 3 ]; then
+  cat <<TEXT
+
+GitHub needs a token from you for this. It can only look, and it ends after a day:
+  1. Open this page and sign in:
+     https://github.com/settings/personal-access-tokens/new?name=Sign+the+app&expires_in=1&actions=read
+  2. Under "Repository access" choose "Only select repositories", then ${repository#*/}.
+  3. Click "Generate token" and copy it.
+Paste it here and press Return. The screen shows nothing. That is right.
+TEXT
+  # It stays in this window's memory. Nothing writes it down or prints it.
+  read -r -s -p "Token: " token || true
+  echo
+  [[ "${token:-}" =~ ^[A-Za-z0-9_.-]+$ ]] || stop "That is not a token from GitHub. Run the same line again."
+  result=0
+  GH_TOKEN="$token" check || result=$?
+  unset token
+  [ "$result" -ne 3 ] || stop "The token does not fit. Run the same line again and make a new one as the steps say."
+fi
+[ "$result" -eq 0 ] || stop "This file must not be signed. The reason is in the line above."
 
 echo
 if [ -f "$key" ]; then
