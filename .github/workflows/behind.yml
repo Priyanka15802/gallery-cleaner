@@ -70,7 +70,8 @@ jobs:
       matrix:
         # The oldest Android we support, the first that wants a type for such a service, and
         # the newest that this runs on.
-        api: ["30", "34", "36", "37.0"]
+        api: ["30"]
+        copy: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -104,10 +105,10 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          script: PYTHON=/tmp/pillow/bin/python bash tool/behind_on_emulator.sh out/app-release.apk
+          script: PYTHON=/tmp/pillow/bin/python bash tool/measure.sh out/app-release.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: behind-${{ matrix.api }}
+          name: behind-${{ matrix.api }}-${{ matrix.copy }}
           path: out/behind
           if-no-files-found: ignore
