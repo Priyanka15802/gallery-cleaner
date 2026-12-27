@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
+import 'package:app/src/state/kept_photo.dart';
 import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/widgets/gallery_drawing.dart';
 import 'package:app/src/widgets/kept_photo_card.dart';
@@ -252,6 +253,100 @@ void main() {
     await cleaned(tester, phone);
     expect(find.text('This week in 2024'), findsOneWidget);
     expect(phone.asked.last, contains('fake-own-1'));
+  });
+
+  testWidgets('it is looked for as soon as a shelf is opened, not when the '
+      'move is confirmed', (tester) async {
+    final phone = MemoryPhone();
+    await open(tester, phone);
+    await tap(tester, button(text.welcomeButton));
+    expect(phone.asked, isEmpty);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator))
+      ..pushNamed('/review', arguments: Shelf.goodMorning).ignore();
+    await tester.pumpAndSettle();
+    expect(phone.asked, hasLength(1));
+
+    // Whatever takes this long is there in time while the person looks.
+    await tap(tester, button(text.reviewMove));
+    await tap(tester, button(text.reviewMove).last);
+    expect(navigator.canPop(), isTrue);
+    expect(card, findsOneWidget);
+    expect(phone.asked, hasLength(1));
+  });
+
+  testWidgets('a slow phone has as long as the person looks', (tester) async {
+    final found = Completer<void>();
+    final phone = MemoryPhone()..wait = found.future;
+    await open(tester, phone);
+    await tap(tester, button(text.welcomeButton));
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    // From shelf to shelf there is one search, not one for each.
+    for (final shelf in <Shelf>[Shelf.copies, Shelf.goodMorning]) {
+      navigator.popUntil((route) => route.isFirst);
+      navigator.pushNamed('/review', arguments: shelf).ignore();
+      await tester.pumpAndSettle();
+    }
+    expect(phone.asked, hasLength(1));
+    found.complete();
+    await tester.pumpAndSettle();
+    await tap(tester, button(text.reviewMove));
+    await tap(tester, button(text.reviewMove).last);
+    expect(card, findsOneWidget);
+  });
+
+  testWidgets('a "no" before the move keeps it', (tester) async {
+    final phone = MemoryPhone();
+    await open(tester, phone);
+    await tap(tester, button(text.welcomeButton));
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pushNamed('/review', arguments: Shelf.goodMorning)
+        .ignore();
+    await tester.pumpAndSettle();
+    await tap(tester, button(text.reviewMove));
+    await tap(tester, button(text.cancel));
+    await tap(tester, button(text.reviewMove));
+    await tap(tester, button(text.reviewMove).last);
+    expect(card, findsOneWidget);
+    expect(phone.asked, hasLength(1));
+  });
+
+  test('one that is moved to the bin itself is not shown', () async {
+    final photos = KeptPhotoController(MemoryPhone(), notes, () => today);
+    addTearDown(photos.dispose);
+    await photos.prepare();
+    photos.moved(<String>['another']);
+    expect(photos.take()?.id, 'fake-own-1');
+
+    await photos.prepare();
+    photos.moved(<String>['fake-own-1']);
+    expect(photos.take(), isNull);
+  });
+
+  test('one that was not found before the move is not shown', () async {
+    final found = Completer<void>();
+    final phone = MemoryPhone()..wait = found.future;
+    final photos = KeptPhotoController(phone, notes, () => today);
+    addTearDown(photos.dispose);
+    final search = photos.prepare();
+    photos.moved(<String>['another']);
+    found.complete();
+    await search;
+    expect(photos.take(), isNull);
+  });
+
+  testWidgets('a shelf where nothing can be picked looks for none', (
+    tester,
+  ) async {
+    final phone = MemoryPhone();
+    await open(tester, phone);
+    await tap(tester, button(text.welcomeButton));
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pushNamed('/review', arguments: Shelf.protected)
+        .ignore();
+    await tester.pumpAndSettle();
+    expect(phone.asked, isEmpty);
   });
 
   testWidgets('one that comes late does not push anything away', (
