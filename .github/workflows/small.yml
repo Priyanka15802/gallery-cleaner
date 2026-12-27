@@ -1,13 +1,7 @@
 name: small
 # Searches 10,000 images on Android emulators with 2 and 3 GB of memory and two or four processors,
-# with the app open and behind three other apps. It takes one to two hours, so it runs by hand, and
-# when it changes itself.
+# with the app open and behind three other apps. It takes one to two hours, so it runs only by hand.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - "tool/small_phone_on_emulator.sh"
-      - ".github/workflows/small.yml"
   workflow_dispatch:
 
 concurrency:
