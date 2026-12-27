@@ -78,9 +78,17 @@ notices() { adb shell dumpsys notification --noredact | grep -A60 "NotificationR
 has_notice() { notices | grep "channel=search_behind" >/dev/null; }
 has_no_notice() { ! has_notice; }
 pid() { adb shell pidof "$app" | tr -d '\r' || true; }
-is_gone() { [ -z "$(pid)" ]; }
 is_open() { adb shell dumpsys activity activities | grep -iE "ResumedActivity.*$app" >/dev/null; }
-is_closed() { ! adb shell dumpsys activity activities | grep "ActivityRecord.*$app" >/dev/null; }
+is_closed() { ! adb shell dumpsys activity activities | grep -E "Hist +#.*$app" >/dev/null; }
+# As a swipe in the list of recent apps does.
+swipe_away() {
+  local task
+  task="$(adb shell am stack list | tr -d '\r' | awk -v app="$app/" \
+    'match($0, /(Stack|Task) id=[0-9]+/) { id = substr($0, RSTART, RLENGTH); sub(/.*=/, "", id) } index($0, app) { print id; exit }')"
+  [ -n "$task" ] || { adb shell am stack list || true; fail "The app has no task."; }
+  adb shell am stack remove "$task"
+  wait_for "the app's screen to go" 30 is_closed
+}
 unplug() { adb shell dumpsys battery unplug; }
 wake() {
   adb shell dumpsys deviceidle unforce >/dev/null
@@ -143,17 +151,22 @@ from PIL import Image
 draw = random.Random(7)
 with tarfile.open(sys.argv[1], "w") as tar:
     for i in range(int(sys.argv[2])):
-        # Soft colours without a word, as large as a forwarded image.
+        # Soft colours without a word, as large as a forwarded image. No drawn image has this day.
         small = Image.frombytes("RGB", (8, 6), draw.randbytes(144))
         data = io.BytesIO()
         small.resize((1280, 960), Image.BICUBIC).save(data, "JPEG", quality=60)
-        file = tarfile.TarInfo(f"IMG-20261101-WA{i:04}.jpg")
+        file = tarfile.TarInfo(f"IMG-20200101-WA{i:04}.jpg")
         file.size, file.mode, file.uid, file.gid = data.tell(), 0o664, 1023, 1023
         data.seek(0)
         tar.addfile(file, data)
 PY
 copy() { adb push testdata/gallery/. /sdcard/ >"$out/push.txt" 2>&1; }
-listed() { [ "$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)" -ge "$count" ]; }
+listed() {
+  local now
+  now="$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)"
+  echo "The phone lists $now"
+  [ "$now" -ge "$count" ]
+}
 wait_for "copying the images" 180 copy
 adb shell mkdir -p "'$more'"
 adb push "$out/more.tar" /data/local/tmp/more.tar | tail -1
@@ -162,41 +175,10 @@ adb shell "cd '${more/\/sdcard//data/media/0}' && tar -xf /data/local/tmp/more.t
 adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
 wait_for "the phone to list them" 300 listed
 
-echo "== $count images, no charger, a dark screen"
-prepare
-allow_notices
-is_not_behind || fail "It runs before the person has started a search."
-begin
-wait_for "the notification" 30 has_notice
-before="$(pid)"
-leave
-is_awake || fail "Nothing keeps the phone awake."
-start=$SECONDS first="$(count_now)" next=$SECONDS last="" moved=$SECONDS
-echo "Left at $first of $count"
-while ! has_said '^ended '; do
-  now="$(read_now)"
-  if [ -n "$now" ] && [ "$now" != "$last" ]; then last="$now" moved=$SECONDS; fi
-  [ $((SECONDS - moved)) -lt 180 ] || fail "The search stands still at $last of $count."
-  [ $((SECONDS - start)) -lt 2700 ] || fail "The search did not end: $last of $count."
-  if [ "$SECONDS" -ge "$next" ]; then
-    echo "$((SECONDS - start)) s: $last, $(notices | grep -m1 "android.text=" | tr -d '\r' | xargs || true)"
-    next=$((SECONDS + 120))
-  fi
-  sleep 5
-done
-has_said '^ended done' || fail "The search did not end as done."
-[ "$(count_now)" = "$count" ] || fail "Not every image was read."
-[ "$before" = "$(pid)" ] || fail "The app was closed meanwhile."
-echo "All $count are read, $((count - first)) of them behind other apps in $((SECONDS - start)) s"
-wait_for "the service to end with the search" 30 is_not_behind
-wait_for "the notification to go" 30 has_no_notice
-is_not_awake || fail "It keeps the phone awake after the end."
-if is_planned; then fail "The search is still planned after its end."; fi
-no_crash end
-
 echo "== A tap on the notification, and Stop"
 prepare
 allow_notices
+is_not_behind || fail "It runs before the person has started a search."
 begin
 adb shell input keyevent KEYCODE_HOME
 wait_for "the notification" 30 has_notice
@@ -241,11 +223,7 @@ wait_for "the phone to be kept awake again" 30 is_awake
 
 echo "== The app is swiped away"
 wake
-before="$(count_now)"
-task="$(adb shell am stack list | tr -d '\r' | grep -oE "taskId=[0-9]+: $app/" | grep -oE '[0-9]+' | head -1)"
-[ -n "$task" ] || fail "The app has no task."
-adb shell am stack remove "$task"
-wait_for "the app's screen to go" 30 is_closed
+swipe_away
 is_behind || fail "The service has ended with the app's screen."
 goes_on "the app was swiped away"
 is_closed || fail "A screen of the app is open."
@@ -260,8 +238,7 @@ echo "== The app is opened again"
 open_app
 goes_on "the app is open again"
 wait_for "the service" 30 is_behind
-adb shell am stack remove "$(adb shell am stack list | tr -d '\r' | grep -oE "taskId=[0-9]+: $app/" | grep -oE '[0-9]+' | head -1)"
-wait_for "the app's screen to go" 30 is_closed
+swipe_away
 goes_on "swiped away once more"
 before="$(count_now)"
 open_app
@@ -311,6 +288,37 @@ if [ "$api" -ge 35 ]; then
   no_crash timeout
   [ -n "$(pid)" ] || echo "Android has closed the app since."
 fi
+echo "== $count images, no charger, a dark screen"
+prepare
+allow_notices
+begin
+wait_for "the notification" 30 has_notice
+before="$(pid)"
+leave
+is_awake || fail "Nothing keeps the phone awake."
+start=$SECONDS first="$(count_now)" next=$SECONDS last="" moved=$SECONDS
+echo "Left at $first of $count"
+while ! has_said '^ended '; do
+  now="$(read_now)"
+  if [ -n "$now" ] && [ "$now" != "$last" ]; then last="$now" moved=$SECONDS; fi
+  [ $((SECONDS - moved)) -lt 180 ] || fail "The search stands still at $last of $count."
+  [ $((SECONDS - start)) -lt 2700 ] || fail "The search did not end: $last of $count."
+  if [ "$SECONDS" -ge "$next" ]; then
+    echo "$((SECONDS - start)) s: $last, $(notices | grep -m1 "android.text=" | tr -d '\r' | xargs || true)"
+    next=$((SECONDS + 120))
+  fi
+  sleep 5
+done
+has_said '^ended done' || fail "The search did not end as done."
+[ "$(count_now)" = "$count" ] || fail "Not every image was read."
+[ "$before" = "$(pid)" ] || fail "The app was closed meanwhile."
+echo "All $count are read, $((count - first)) of them behind other apps in $((SECONDS - start)) s"
+wait_for "the service to end with the search" 30 is_not_behind
+wait_for "the notification to go" 30 has_no_notice
+is_not_awake || fail "It keeps the phone awake after the end."
+if is_planned; then fail "The search is still planned after its end."; fi
+no_crash end
+
 no_crash last
 wake
 echo "Good: $count images were searched behind other apps with a dark screen, Stop stops, and nothing starts without a tap."
