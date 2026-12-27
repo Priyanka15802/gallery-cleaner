@@ -147,6 +147,12 @@ class KeptPhotoController extends ChangeNotifier {
         if (item == null || item.addedAt.year >= now.year) return null;
         // The engine was asked to leave these out.
         if (without.contains(item.id)) return null;
+        // Others may be looking at Done, so nothing but a photo that the
+        // camera took is ever shown there, whatever the engine says.
+        if (item.source != MediaSource.camera || item.isVideo) {
+          without.add(item.id);
+          continue;
+        }
         final picture = await _engine.thumbnail(item.id, size: 1024);
         if (picture != null) return KeptPhoto(item, picture);
         without.add(item.id);

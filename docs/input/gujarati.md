@@ -135,3 +135,83 @@ The worst problem is the count under the heading. The heading says "આપના
 Count: 3 of 11 changed (`firstReady`, `firstInAll`, `firstFromChats`).
 
 **Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.
+
+## C30, 27 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Gujarati, and every change below should be read by one before it ships.
+
+I read the 59 lines that B40 to B48 added or changed in `app_en.arb` since 7508672 (`videosDetail` went away, so there is nothing to read there), the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the year page's title at 1.7×, as the code clamps it), in the room I estimated for each line from the code: 280 points for a line across the screen, 248 inside a card, 224 in a row with an icon, 220 beside a switch, 240 for a button with an icon, 200 for the button beside a year, and 184 for the sentence on the year page, beside its drawing. The notice's own lines (`noticeChannel`, `noticeTitle`, `noticeBody`, `noticeBodyNone`) are drawn by the phone, so their width is not ours; `reviewTimes` and the lines on the shared picture shrink to fit by design. Placeholders are unchanged. There is no Gujarati privacy policy (`apps/app/assets/privacy/` has only en, hi and mr), so there is nothing to read there.
+
+Nothing is wider than its space. The worst problem is the year's title, which keeps English word order. Next, "એપ આને ક્યારેય અડતી નથી" under the camera's photos is untrue since the app shows one of them after a clean (finding 6 in `safety3.md`), and in `whyScreenshot` "આને" is heard as "this one".
+
+1. **`scanStill`**: fine.
+2. **`scanCharging`**: fine.
+3. **`noticeOffer`**: fine.
+4. **`noticeOn`**: fine.
+5. **`noticeTakeBack`**: fine.
+6. **`noticeBlocked`**: fine.
+7. **`noticeAllow`**: fine.
+8. **`noticeChannel`**: fine.
+9. **`noticeTitle`**: fine.
+10. **`noticeBody`**: fine.
+11. **`noticeBodyNone`**: fine.
+12. **`howNotice`**: fine.
+13. **`yearTitle`**: "ફોરવર્ડમાં આપનું {year}" → "{year}માં આપને આવેલા ફોરવર્ડ". Why: "ફોરવર્ડમાં આપનું 2026" is English word order and sounds translated; the new title says what is counted. Widest word 157 of 280 at 1.7×. **Native speaker to decide.**
+14. **`yearTitleSoFar`**: "ફોરવર્ડમાં આપનું {year}, અત્યાર સુધી" → "{year}માં અત્યાર સુધી આપને આવેલા ફોરવર્ડ". The same.
+15. **`yearMine`**: "ફોરવર્ડમાં મારું {year}" → "{year}માં મને આવેલા ફોરવર્ડ". On the shared picture. "My forwards" would sound like forwards I sent, and many of our people send them themselves; "came to me" says what is counted.
+16. **`yearMineSoFar`**: "ફોરવર્ડમાં મારું {year}, અત્યાર સુધી" → "{year}માં અત્યાર સુધી મને આવેલા ફોરવર્ડ". The same.
+17. **`yearMornings`**: fine.
+18. **`yearMorningsMine`**: fine.
+19. **`yearAll`**: fine.
+20. **`yearAllMine`**: fine.
+21. **`yearMorningCards`**: fine.
+22. **`yearFestivals`**: fine.
+23. **`yearBirthdays`**: fine.
+24. **`yearQuotes`**: fine.
+25. **`yearBusiestDay`**: fine.
+26. **`yearTopFestival`**: fine.
+27. **`yearCounted`**: fine.
+28. **`yearShareWhat`**: fine.
+29. **`proScreenshots`**: fine.
+30. **`screenshotsTitle`**: fine.
+31. **`screenshotsFound`**: fine.
+32. **`screenshotsNote`**: fine.
+33. **`screenshotsTickYear`**: fine.
+34. **`whyScreenshot`**: "આ સ્ક્રીનશોટ છે. આને અમે ક્યારેય જાતે પસંદ કરતા નથી, કારણ કે કયો હજી કામનો છે એ આપ જ જાણો છો." → "આ સ્ક્રીનશોટ છે. આવા સ્ક્રીનશોટ અમે ક્યારેય જાતે પસંદ કરતા નથી, કારણ કે કયો હજી કામનો છે એ આપ જ જાણો છો.". Why: "આને" is heard as "this one", as if only this screenshot is never picked; the rule is for all of them.
+35. **`firstFromChatsSize`**: fine.
+36. **`spaceTitle`**: fine.
+37. **`spaceIntro`**: fine.
+38. **`spaceChats`**: fine.
+39. **`spaceChatVideos`**: fine.
+40. **`spaceScreenshots`**: fine.
+41. **`spaceDownloads`**: fine.
+42. **`spaceCamera`**: fine.
+43. **`spaceCameraNote`**: "એપ આને ક્યારેય અડતી નથી." → "એપ આને ક્યારેય પસંદ કરતી નથી કે ખસેડતી નથી.". Why: since B44 the app looks at a few camera photos and shows one on Done (finding 6 in `docs/input/safety3.md`), so "never touches" is untrue; what stays true is that it never ticks or moves them.
+44. **`spaceOther`**: fine.
+45. **`spaceImages`**: fine.
+46. **`spacePhotos`**: fine.
+47. **`spaceVideos`**: fine.
+48. **`reviewTimes`**: fine.
+49. **`keptTitle`**: "આ ફોટો આપે રાખ્યો" → "આ ફોટો આપે સાચવીને રાખ્યો". Why: "આ ફોટો આપે રાખ્યો" reads as a plain fact; "સાચવીને" (with care) carries the warmth of "You kept this one". Two lines at double size, as now. **Native speaker to decide.**
+50. **`keptWeek`**: fine.
+51. **`keptNotThis`**: fine.
+52. **`keptOff`**: fine.
+53. **`keptNoMore`**: fine.
+54. **`keptOffNow`**: fine.
+55. **`settingsKept`**: fine.
+56. **`settingsKeptDetail`**: fine.
+57. **`ratingAsk`**: fine.
+58. **`ratingYes`**: fine.
+59. **`ratingNo`**: fine.
+
+Count: 7 of 59 app lines changed.
+
+## C30 part 2, 27 December 2026
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Gujarati, and every change below should be read by one before it ships.
+
+New since 638f528 in this language: one line, `screenshotsNote`, at the top of the Screenshots page (B43, changed in #188 so that it says what the engine leaves out). Read aloud against `app_en.arb` ("We leave out payments, tickets, papers, chats and anything we are not sure about. We can still miss one, so please look before you choose."). Widths were not measured this time: the line wraps freely on its page and has no word longer than those already there. No placeholders.
+
+1. **`screenshotsNote`**: "છતાં અમારાથી કોઈ રહી જાય, એટલે પસંદ કરતાં પહેલાં જોઈ લો." → "છતાં અમારાથી કોઈ રહી જઈ શકે, એટલે પસંદ કરતાં પહેલાં જોઈ લો." Why: without "શકે" the half sentence sounds like an unfinished "if one is left", not "one may still be missed". The first sentence is fine.
+
+Count: 1 of 1 changed.

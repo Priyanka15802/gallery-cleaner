@@ -55,7 +55,7 @@ class SearchNoticeController extends ChangeNotifier {
     }),
   );
 
-  /// The phone shows the notice while the app is closed, so it has to know the
+  /// The phone shows the notice while the app is not open, so it has to know the
   /// words beforehand.
   void speak(AppText text) {
     _text = text;
