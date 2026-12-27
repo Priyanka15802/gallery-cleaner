@@ -86,6 +86,7 @@ wait_for() {
   done
   echo "::error::\"$1\" did not appear. The screen says:"
   python3 apps/app/tool/screen.py <<<"$screen" || echo "nothing that can be read"
+  echo "The phone lists $(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true) images."
   adb exec-out screencap -p >"$out/not-found.png" || true
   return 1
 }

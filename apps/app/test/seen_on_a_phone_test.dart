@@ -18,6 +18,37 @@ class _NoVideos extends VideoPhone {
       const <Finding>[];
 }
 
+/// Right after the person allowed photos, it lists none of those it has.
+class _LatePhone extends FakeEngine {
+  _LatePhone({required this.emptyFor, this.photos = 0})
+    : super(startAccess: PhotoAccess.full, count: 300, tick: Duration.zero);
+
+  int emptyFor;
+
+  /// What it does list, and none of them is a forward.
+  final int photos;
+  int searches = 0;
+
+  @override
+  Stream<ScanProgress> scan({bool fresh = false}) {
+    searches++;
+    if (emptyFor-- <= 0) return super.scan();
+    return Stream<ScanProgress>.value(
+      ScanProgress(
+        stage: ScanStage.done,
+        done: photos,
+        total: photos,
+        foundCount: 0,
+        foundBytes: 0,
+      ),
+    );
+  }
+
+  @override
+  Future<List<ShelfSummary>> shelves() async =>
+      emptyFor >= 0 ? const <ShelfSummary>[] : await super.shelves();
+}
+
 void main() {
   setUpAll(loadFonts);
   late AppText text;
@@ -105,5 +136,39 @@ void main() {
       expect(why.bottom + KitSpace.xl, lessThan(button.top), reason: '$scale');
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('a phone that lists no image is asked once more', (tester) async {
+    final phone = _LatePhone(emptyFor: 1);
+    await open(tester, Routes.settings, phone: phone);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    expect(phone.searches, 2);
+    expect(find.text(text.nothingFound), findsNothing);
+    expect(find.text(text.scanNothingMoves), findsOneWidget);
+  });
+
+  testWidgets('a phone that shows no image is not called clean', (
+    tester,
+  ) async {
+    final phone = _LatePhone(emptyFor: 9);
+    await open(tester, Routes.settings, phone: phone);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    expect(phone.searches, 2);
+    expect(find.text(text.nothingFound), findsOneWidget);
+    expect(find.text(text.calmGalleryClean), findsNothing);
+    expect(find.text(text.calmLookAgain), findsOneWidget);
+  });
+
+  testWidgets('a phone with photos and no forward is called clean at once', (
+    tester,
+  ) async {
+    final phone = _LatePhone(emptyFor: 9, photos: 12);
+    await open(tester, Routes.settings, phone: phone);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    expect(phone.searches, 1);
+    expect(find.text(text.calmGalleryClean), findsOneWidget);
   });
 }

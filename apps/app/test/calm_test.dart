@@ -53,7 +53,8 @@ void main() {
   ) async {
     await open(tester, QuietPhone());
     expect(calm(text.nothingFound), findsOneWidget);
-    expect(find.text(text.calmGalleryClean), findsOneWidget);
+    // Not a single image: the phone may not have answered yet.
+    expect(find.text(text.calmGalleryClean), findsNothing);
     await tap(tester, find.text(text.calmLookAgain));
     expect(calm(text.nothingFound), findsOneWidget);
   });
