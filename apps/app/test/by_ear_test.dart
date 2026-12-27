@@ -64,7 +64,7 @@ void main() {
     await open(tester, Routes.review, Shelf.goodMorning);
     int ticked() {
       final said = live(tester).single;
-      expect(said, matches(RegExp(r'^\d+ images ticked\n\d+ MB$')));
+      expect(said, matches(RegExp(r'^\d+ images ticked\n\d+\u00A0MB$')));
       return int.parse(said.split(' ').first);
     }
 

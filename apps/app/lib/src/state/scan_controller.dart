@@ -34,6 +34,10 @@ class ScanController extends ChangeNotifier {
   /// New pictures slide in at most every so many refreshes, to stay calm.
   static const int _picturesEvery = 5;
 
+  /// Seen once on Android 11: right after the person allowed photos, the phone
+  /// listed none of the 163 it had. So an empty list is asked for once more.
+  static const Duration emptyWait = Duration(seconds: 3);
+
   static const String _cleaned = 'first_clean_done';
   static const String _stopNote = 'search_stopped';
 
@@ -54,6 +58,8 @@ class ScanController extends ChangeNotifier {
   int _refreshes = 0;
   int _shown = 0;
   bool _again = false;
+  bool _askedTwice = false;
+  Timer? _untilAgain;
   bool _disposed = false;
 
   ScanProgress? _progress;
@@ -71,6 +77,10 @@ class ScanController extends ChangeNotifier {
   bool get hasForwards => _shelves.any((s) => s.shelf != Shelf.protected);
 
   bool get isRunning => _running != null;
+
+  /// The last search was not shown a single image, forward or not.
+  bool get sawNothing =>
+      _progress?.stage == ScanStage.done && _progress?.total == 0;
 
   bool _isStopping = false;
 
@@ -377,7 +387,7 @@ class ScanController extends ChangeNotifier {
           foundBytes: _progress?.foundBytes ?? 0,
         ),
       ),
-      onDone: _onDone,
+      onDone: _onEnd,
     );
     _notify();
   }
@@ -423,6 +433,7 @@ class ScanController extends ChangeNotifier {
     _isOutOfDate = false;
     _progress = null;
     _hasCleaned = null;
+    _askedTwice = false;
     _first = null;
     _look = null;
     _lessIsEnough = false;
@@ -508,6 +519,15 @@ class ScanController extends ChangeNotifier {
     });
   }
 
+  void _onEnd() {
+    if (_isStopping || _askedTwice || !sawNothing) return _onDone();
+    _askedTwice = true;
+    _untilAgain = Timer(emptyWait, () {
+      _again = !_isStopping;
+      _onDone();
+    });
+  }
+
   void _onDone() {
     _running = null;
     _untilLess?.cancel();
@@ -546,6 +566,7 @@ class ScanController extends ChangeNotifier {
     _disposed = true;
     _untilRefresh?.cancel();
     _untilLess?.cancel();
+    _untilAgain?.cancel();
     // Not cancelScan, which is the person's Stop. Without a listener the engine
     // stops as well, and the phone may finish the search while it charges.
     unawaited(_running?.cancel());

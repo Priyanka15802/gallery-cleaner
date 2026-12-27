@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Walks through the real app in an iPhone simulator, on a part of the drawn test
 # gallery, from Welcome to erasing the app's data: ios/RunnerUITests/WalkTests.swift.
-# On the way it looks at the first screens in the dark, with large text and in Hindi.
+# On the way it looks at the first screens in the dark, with large text, in Hindi and in
+# Marathi, and at last at a phone without any forward.
 # Pictures of every screen are in out/walk-iphone. Needs a Mac and testdata/gallery.
 # Usage: walk_on_iphone.sh
 set -euo pipefail
@@ -40,17 +41,20 @@ xcodebuild build-for-testing -quiet "${same[@]}" -destination "generic/platform=
 cd ../../..
 
 xcrun simctl bootstatus "$phone" -b
-# Plain names, because an iPhone gives forwards no telling name.
-gallery="$PWD/out/walk-gallery"
-python3 apps/app/tool/small_gallery.py testdata "$gallery"
-photos="$(mktemp -d)"
-number=0
-while IFS= read -r file; do
-  number=$((number + 1))
-  cp -p "$file" "$photos/IMG_$(printf %04d "$number").${file##*.}"
-done < <(find "$gallery" -type f | sort)
-find "$photos" -type f -print0 | sort -z | xargs -0 xcrun simctl addmedia "$phone"
-echo "$number images on the phone"
+# fill_phone [photos]: puts the drawn gallery on the phone, or only its photos.
+fill_phone() {
+  local gallery="$PWD/out/walk-gallery" photos number=0 file
+  python3 apps/app/tool/small_gallery.py testdata "$gallery" "$@"
+  # Plain names, because an iPhone gives forwards no telling name.
+  photos="$(mktemp -d)"
+  while IFS= read -r file; do
+    number=$((number + 1))
+    cp -p "$file" "$photos/IMG_$(printf %04d "$number").${file##*.}"
+  done < <(find "$gallery" -type f | sort)
+  find "$photos" -type f -print0 | sort -z | xargs -0 xcrun simctl addmedia "$phone"
+  echo "$number images on the phone"
+}
+fill_phone
 
 # walk <test> <language> <prefix>
 walk() {
@@ -69,9 +73,12 @@ walk() {
   grep -E "^WALK|^Test Case" "$out/$3$1.txt"
 }
 
-xcrun simctl spawn "$phone" log stream --level debug --style compact \
-  --predicate 'process == "Runner" AND eventMessage CONTAINS "flutter:"' >"$out/app.txt" 2>&1 &
-log=$!
+listen() {
+  xcrun simctl spawn "$phone" log stream --level debug --style compact \
+    --predicate 'process == "Runner" AND eventMessage CONTAINS "flutter:"' >>"$out/app.txt" 2>&1 &
+  log=$!
+}
+listen
 good=1
 # The first start of an app on a new phone can take longer than the test waits.
 xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
@@ -98,8 +105,20 @@ xcrun simctl ui "$phone" content_size large
 # The phone's own settings, as when a person chooses Hindi for the phone.
 xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array hi-IN en-IN
 walk testALook hi hindi- || good=0
+xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array mr-IN en-IN
+walk testALook mr marathi- || good=0
 xcrun simctl spawn "$phone" defaults delete "Apple Global Domain" AppleLanguages
 walk testErasing en erasing- || good=0
+
+# And once a phone whose owner never got a forward.
+kill "$log" 2>/dev/null || true
+xcrun simctl shutdown "$phone"
+xcrun simctl erase "$phone"
+xcrun simctl bootstatus "$phone" -b
+listen
+fill_phone photos
+xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
+walk testNoForwards en none- || good=0
 
 # What does not fit, or went wrong without closing the app.
 if grep -E "EXCEPTION CAUGHT|overflowed by|Unhandled Exception" "$out/app.txt"; then

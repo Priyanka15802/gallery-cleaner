@@ -122,11 +122,7 @@ void main() {
 
     final all = addUp((await readPlaces(phone))!.values);
     expect(all.count, 30);
-    final words = text.firstFromChatsSize(
-      '30',
-      '30',
-      text.wholeSize(all.bytes!),
-    );
+    final words = text.firstFromChatsSize('30', '30', text.size(all.bytes!));
     // In the place of the line that was there, with the button still idle.
     expect(line(words), findsOneWidget);
     expect(line(text.spaceTitle), findsNothing);
@@ -179,7 +175,7 @@ void main() {
 
     Future<String> chats(EngineApi engine) async {
       final bytes = fromChats((await readPlaces(engine))!)!.bytes!;
-      return '${text.spaceChats}, ${text.wholeSize(bytes)}';
+      return '${text.spaceChats}, ${text.size(bytes)}';
     }
 
     Future<void> openAndBack(WidgetTester tester) async {
@@ -300,7 +296,7 @@ void main() {
     expect(videos.count, lessThan((await phone.videoSummary()).count));
     for (final words in <String>[
       '27,134 images, 3.9\u00A0GB',
-      '${videos.count} videos, ${text.wholeSize(videos.bytes!)}',
+      '${videos.count} videos, ${text.size(videos.bytes!)}',
       '640 images, 210\u00A0MB',
       '1 image, 400\u00A0KB',
       '1,706 photos, 4.1\u00A0GB',

@@ -85,7 +85,7 @@ class _MoreListState extends State<MoreList> {
           title: text.spaceTitle,
           detail: chatBytes == null
               ? null
-              : '${text.spaceChats}, ${text.wholeSize(chatBytes)}',
+              : '${text.spaceChats}, ${text.size(chatBytes)}',
           onTap: widget.onSpace,
         ),
       // Opening it asks for the videos, never before.

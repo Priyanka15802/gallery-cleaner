@@ -434,7 +434,7 @@ void main() {
           find.text(
             platform == TargetPlatform.iOS
                 ? text.firstInAll('300')
-                : text.firstFromChatsSize('300', '300', text.wholeSize(bytes)),
+                : text.firstFromChatsSize('300', '300', text.size(bytes)),
           ),
           findsOneWidget,
         );
