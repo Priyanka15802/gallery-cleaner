@@ -225,6 +225,9 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B53: a search that ends as cancelled without a tap in the app counts as the person's Stop, so it waits for Continue, also after a restart. Undo: `_onDone` in `scan_controller.dart`.
 - 27 Dec, B53: the pretend gallery says no, as the app of the first upload does, so that the store pictures and the film stay true. The checks of every screen visit both answers. Undo: `PretendGallery`.
 - 27 Dec, B53 with A43: the app does not ask for permission to show the search's own notification. The phone would ask at Start, before anybody knows why, and `docs/PRODUCT.md` lets the app ask only after a tap on the reminders or on "Tell me when it's done". Whoever said yes there sees it. Undo: ask in `ScanController.start`.
+- 27 Dec, B58: on the day of the launch the testers' page says thank you, with the badge, and drops joining, installing and the 14 days, which would be untrue by then. Undo: `testers` in `design/launch.py` of the website repository.
+- 27 Dec, B58: the command also changes the pages that the task does not name (Questions, Support, Privacy, Terms and the press page), because each says that the app is not out. Undo: the same table.
+- 27 Dec, B58: the marks for search engines name two prices, 0 for the app and ₹199 for Pro, and no stars, because there are no ratings yet. Undo: `app_marks` in the same file.
 - 27 Dec, B54: an image opened large takes a third of the screen, not 45 percent, on a phone lower than 700 or with large text, because the reason below it matters more than its size. Undo: `_roomForImage` in `large_view.dart`.
 - 27 Dec, B54: where the count and Move to bin do not fit beside each other, the button goes below at full width. Undo: `_MoveBar` in `review_screen.dart`.
 - 27 Dec, B54: Pro names all it clears in one ticked list, so `proVideos` and `proScreenshots` are gone. Undo: `pro_screen.dart`.
