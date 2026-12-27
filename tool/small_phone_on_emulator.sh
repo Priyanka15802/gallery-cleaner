@@ -47,7 +47,8 @@ said() {
 }
 has_said() { said && grep -aqE "$1" "$log"; }
 is_new_run() { said && grep -qE '^start ' "$log" && [ "$(head -1 "$log")" != "$last_run" ]; }
-db() { adb shell "sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'; }
+# Only once the app has made it: otherwise root would make an empty one that the app can't open.
+db() { adb shell "[ -f $data/no_backup/scan.db ] && sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'; }
 # Asks again while the app is just writing.
 count_now() {
   local now=""
