@@ -118,11 +118,10 @@ final class DecisionRules {
       return finding;
     }
     // The person chose to keep this picture, so do not ask about it again. Only
-    // its other copies may go, also resized ones, because the best one stays.
+    // its other copies may go, also resized ones. The best one stands beside
+    // them, never ticked, because the person did not keep that one themselves.
     // Never one that would not be ticked for its own sake.
-    final repeat = facts.repeat;
-    final isExtraCopy = repeat != null && !repeat.isBest;
-    if (isExtraCopy &&
+    if (facts.repeat != null &&
         finding.shelf != Shelf.devotional &&
         finding.shelf != Shelf.notSure) {
       return _repeat(facts);
