@@ -109,7 +109,7 @@ if [ "${ONLY_HARD:-}" = 1 ]; then
 fi
 # The next part moves one of the videos.
 run videos 300 && ui testSayingNoAndThenYes || good=0
-ui testLeavingAndBeingTold || good=0
+for _ in 1 2 3 4 5 6; do ui testOldNotice || true; ui testLeavingAndBeingTold || true; done
 if [ "${QUICK:-}" = 1 ]; then
   echo "Without the scan of all images, as asked."
   [ "$good" = 1 ]

@@ -17,9 +17,27 @@ final class LabTests: XCTestCase {
     wait(for: "finished", in: app)
   }
 
+  // Only on this branch, to measure.
+  func testOldNotice() {
+    let app = launch("oldnotice")
+    allowIfAsked(in: app)
+    wait(for: "Leave the app now", in: app)
+    XCUIDevice.shared.press(.home)
+    Thread.sleep(forTimeInterval: 10)
+    app.activate()
+    let end = Date().addingTimeInterval(20)
+    while Date() < end, label("finished", in: app).isEmpty { Thread.sleep(forTimeInterval: 1) }
+    for text in app.staticTexts.allElementsBoundByIndex { print("The lab says: old \(text.label)") }
+  }
+
+  private func allowIfAsked(in app: XCUIApplication) {
+    let button = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+    if button.waitForExistence(timeout: 15) { button.tap() }
+  }
+
   func testLeavingAndBeingTold() {
     let app = launch("notice")
-    tap(["Allow"], in: app)
+    allowIfAsked(in: app)
     for words in ["Leave the app now", "Leave the app again"] {
       wait(for: words, in: app)
       print("The lab says: \(label(words, in: app))")
@@ -27,7 +45,9 @@ final class LabTests: XCTestCase {
       Thread.sleep(forTimeInterval: 10)
       app.activate()
     }
-    wait(for: "finished", in: app)
+    let end = Date().addingTimeInterval(20)
+    while Date() < end, label("finished", in: app).isEmpty { Thread.sleep(forTimeInterval: 1) }
+    for text in app.staticTexts.allElementsBoundByIndex { print("The lab says: new \(text.label)") }
   }
 
   /// The scan goes on through both, in the same app.

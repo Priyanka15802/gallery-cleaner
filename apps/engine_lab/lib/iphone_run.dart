@@ -90,6 +90,8 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         await _closed();
       case 'notice':
         await _notice();
+      case 'oldnotice':
+        await _oldNotice();
       case 'fresh':
         await _engine.wipeAppData();
     }
@@ -305,6 +307,51 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _check(shelves.isNotEmpty, 'the app sees what was found');
     final again = await IphoneRunPage.lab.invokeMethod<bool>('finishSearch');
     _check(!(again ?? true), 'none starts while the app is open');
+  }
+
+  // Only on this branch, to measure.
+  Future<void> _oldNotice() async {
+    final reminders = RealReminders();
+    Future<ReminderStatus> tell() async {
+      await reminders.searchBegins(fresh: true);
+      return reminders.tellWhenDone(
+        channelName: 'Not on an iPhone',
+        title: 'Your search is done',
+        body: 'Picked: {count}',
+        bodyWithNone: 'None picked',
+      );
+    }
+
+    Future<List<String>> shown() async =>
+        await IphoneRunPage.lab.invokeListMethod<String>('notices') ??
+        const <String>[];
+
+    _check(await tell() == ReminderStatus.on, 'notices are allowed');
+    await reminders.searchDone(() async => 2);
+    _check((await shown()).isEmpty, 'none while the app is open');
+    _check(await reminders.searchNotice() == ReminderStatus.off, 'off');
+
+    await tell();
+    _say('Leave the app now');
+    final phone = ReminderPhoneApi();
+    while (await phone.isAppOnScreen()) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    _say('old: saw it');
+    await reminders.searchDone(() async => 3);
+    _say('old: told');
+    while (!await phone.isAppOnScreen()) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    final words = await shown();
+    _check(
+      words.length == 1 && words.single == 'Your search is done: Picked: 3',
+      'one notice behind another app: $words',
+    );
+    await reminders.searchNotice();
+    // The phone takes it away in its own time.
+    await Future<void>.delayed(const Duration(seconds: 2));
+    _check((await shown()).isEmpty, 'it is gone when the app is open again');
   }
 
   /// Waits until the person has left the app and is back. An app that the phone
