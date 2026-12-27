@@ -70,7 +70,7 @@ If there is room for more, or a reviewer asks why the photo picker is not enough
 
 > The app manages and maintains the person's whole photo library, like a gallery app. Forwarded images are spread among all other images, and a copy can only be found by comparing images with each other. With a photo picker the person would have to find and pick every forward first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.
 
-Screenshots need no permission of their own: the phone counts them as photos. The app shows the ones that are on no other shelf, by year, and ticks none of them.
+Screenshots need no permission of their own: the phone counts them as photos. The app shows old ones by year and ticks none of them. It leaves out payments, tickets, papers, chats and anything it is not sure about.
 
 For videos, paste this:
 

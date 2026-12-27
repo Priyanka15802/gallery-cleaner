@@ -7,6 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/store_texts.dart';
 
+/// Whether every [T] is also an [Api].
+bool _isA<T, Api>() => <T>[] is List<Api>;
+
 void main() {
   test('the store texts match store/words and brand/brand.json', () {
     for (final MapEntry(key: path, value: text) in storeTexts().entries) {
@@ -24,10 +27,10 @@ void main() {
     for (final store in const <String>['google', 'apple']) {
       final notes = File('$storeFolder/ready/forms/notes_for_$store.txt')
           .readAsStringSync();
-      if (<RealEngine>[] is! List<MemoryApi>) {
+      if (!_isA<RealEngine, MemoryApi>()) {
         expect(notes, isNot(contains('own camera photos')), reason: store);
       }
-      if (<RealReminders>[] is! List<SearchNoticeApi>) {
+      if (!_isA<RealReminders, SearchNoticeApi>()) {
         expect(notes, isNot(contains('Tell me when')), reason: store);
       }
     }
