@@ -64,7 +64,7 @@ void main() {
     // The kind of each line: for which phone, heading, item or sentence.
     List<String?> kinds(String language) => <String?>[
       for (final line in File('assets/privacy/$language.txt').readAsLinesSync())
-        RegExp('^(android: |iphone: |notice: |photo: )?(# |- )?')
+        RegExp('^(android: |iphone: |notice: |photo: |behind: )?(# |- )?')
             .stringMatch(line),
     ];
     expect(kinds('hi'), kinds('en'));
@@ -88,11 +88,22 @@ void main() {
   });
 
   test('the privacy policy names only what this build has', () {
-    for (final (language, notice, photo) in const <(String, String, String)>[
-      ('en', 'Tell me when', 'own photos after'),
-      ('hi', 'पूरी होने पर मुझे बताएँ', 'सफ़ाई के बाद आपकी एक फ़ोटो'),
-      ('mr', 'पूर्ण झाल्यावर मला सांगा', 'साफसफाईनंतर तुमचा एक फोटो'),
-    ]) {
+    for (final (language, notice, photo, behind)
+        in const <(String, String, String, String)>[
+          ('en', 'Tell me when', 'own photos after', 'use other apps'),
+          (
+            'hi',
+            'पूरी होने पर मुझे बताएँ',
+            'सफ़ाई के बाद आपकी एक फ़ोटो',
+            'दूसरे ऐप इस्तेमाल',
+          ),
+          (
+            'mr',
+            'पूर्ण झाल्यावर मला सांगा',
+            'साफसफाईनंतर तुमचा एक फोटो',
+            'दुसरी ॲप्स',
+          ),
+        ]) {
       final policy = File('assets/privacy/$language.txt').readAsStringSync();
       for (final has in const <bool>[true, false]) {
         final lines = privacyLines(
@@ -100,10 +111,12 @@ void main() {
           iPhone: false,
           notice: has,
           ownPhoto: !has,
+          behind: has,
         ).join('\n');
         expect(lines.contains(notice), has, reason: language);
         expect(lines.contains(photo), !has, reason: language);
-        expect(lines, isNot(matches(RegExp('notice: |photo: '))));
+        expect(lines.contains(behind), has, reason: language);
+        expect(lines, isNot(matches(RegExp('notice: |photo: |behind: '))));
       }
     }
   });

@@ -217,3 +217,6 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B52: Hindi goes into the store only after somebody who speaks it at home has read it, and English can go alone. Undo: step 48.
 - 27 Dec, B52: a line of the policy can belong to a part that not every engine has (`notice: `, `photo: `), so that the text is right in every build without a second pull request. Undo: `privacyLines`.
 - 27 Dec, B52: the form for Google has short notes for the reviewers too, because no page of Google says how long the box is. Undo: `google_play_forms.md`.
+- 27 Dec, B53: the new line takes the place of "You don't have to wait" above the progress, where people look first, and not of the line about charging below all shelves. That one then goes too, because "If you close the app, the search can go on while your phone charges" beside it would sound like the opposite. Undo: `_Searching` and `_page` in `shelves_screen.dart`.
+- 27 Dec, B53: a search that ends as cancelled without a tap in the app counts as the person's Stop, so it waits for Continue, also after a restart. Undo: `_onDone` in `scan_controller.dart`.
+- 27 Dec, B53: the pretend gallery says no, as the app of the first upload does, so that the store pictures and the film stay true. The checks of every screen visit both answers. Undo: `PretendGallery`.

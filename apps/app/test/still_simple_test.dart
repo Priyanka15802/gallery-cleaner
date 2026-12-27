@@ -22,6 +22,8 @@ const Map<String, int> _words = <String, int>{
   // The size of the images from chats, on the first card (B40).
   'scan_start': 133,
   'scan': 132,
+  // One line instead of two (B53).
+  'scan_behind': 119,
   'scan_warm': 134,
   'scan_battery': 133,
   'scan_notice': 132,

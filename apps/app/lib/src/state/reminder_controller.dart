@@ -4,6 +4,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_text.dart';
+import 'scan_controller.dart';
 import 'search_notice_controller.dart';
 
 /// Keeps festival reminders in step with what the person chose, the language,
@@ -140,12 +141,14 @@ class ReminderWords extends StatefulWidget {
   const ReminderWords({
     required this.reminders,
     required this.notice,
+    required this.scan,
     required this.child,
     super.key,
   });
 
   final ReminderController reminders;
   final SearchNoticeController notice;
+  final ScanController scan;
   final Widget child;
 
   @override
@@ -159,6 +162,7 @@ class _ReminderWordsState extends State<ReminderWords> {
     final text = AppText.of(context);
     widget.reminders.speak(text);
     widget.notice.speak(text);
+    widget.scan.speak(text);
   }
 
   @override

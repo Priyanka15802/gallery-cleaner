@@ -18,6 +18,11 @@
   "shelvesTitle": "Your forwards",
   "scanLooking": "Looking through your photos",
   "scanStill": "Still looking. You don't have to wait.",
+  "scanBehind": "Still looking. You can use other apps meanwhile.",
+  "behindChannel": "Search in progress",
+  "@behindChannel": {
+    "description": "What Android calls the notification of a search that goes on behind other apps, in its settings."
+  },
   "scanPhoneWarm": "Your phone is warm. The search goes on when it has cooled down.",
   "scanBatteryLow": "The battery is low. The search goes on when your phone charges.",
   "firstWaiting": "What the app finds shows up here.",
@@ -457,6 +462,7 @@
   "howChoose": "Tap an image to tick or untick it. Hold it to see it larger and to read why it is there. Nothing moves until you say so.",
   "howBinTitle": "Images go to the bin first",
   "howBin": "You can bring them back for 30 days. They still take up space until the bin is emptied.",
+  "howBehind": "While you use other apps, the search can go on. Your phone may then show its progress in a quiet notice. It comes only for a search that you started, and “Stop” on it stops the search.",
   "privacyTitle": "Privacy policy",
   "privacyWho": "Who is responsible",
   "privacyContact": "{name} makes this app in India. For a question or a complaint about privacy, write to:",

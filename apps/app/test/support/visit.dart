@@ -234,6 +234,27 @@ Future<void> visitScreens(
   // Over, with the first images still to clear.
   await onScreen('scan_over');
 
+  // On a phone where a search goes on behind other apps.
+  final behind = gallery(tick: const Duration(milliseconds: 100))
+    ..behind = true;
+  await start(behind);
+  await tester.ensureVisible(button(text.welcomeButton));
+  await tester.pumpAndSettle();
+  await tester.tap(button(text.welcomeButton));
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await onScreen('scan_behind');
+  for (var i = 0; i < 70; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await tester.pumpAndSettle();
+  await go('/how');
+  await onScreen('how_behind');
+  await back();
+  await go('/privacy');
+  await onScreen('privacy_behind');
+
   // The first clean while the search goes on. So slow that settling does not
   // reach its end.
   const slow = Duration(seconds: 5);

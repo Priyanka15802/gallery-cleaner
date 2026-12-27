@@ -51,6 +51,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
               iPhone: defaultTargetPlatform == TargetPlatform.iOS,
               notice: AppScope.of(context).notice.exist,
               ownPhoto: AppScope.of(context).keptPhoto.exist,
+              behind: AppScope.of(context).scan.goesOnBehind,
             );
             return SelectionArea(
               child: ListView(
@@ -98,18 +99,21 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
 /// The lines for this phone and this build. A line may be for one kind of
 /// phone only, and then starts with `android: ` or `iphone: `. One about a
 /// part that not every engine has starts with `notice: ` ("Tell me when it's
-/// done") or `photo: ` ("You kept this one").
+/// done"), `photo: ` ("You kept this one") or `behind: ` (a search that goes on
+/// while the person uses other apps).
 List<String> privacyLines(
   String policy, {
   required bool iPhone,
   bool notice = true,
   bool ownPhoto = true,
+  bool behind = true,
 }) {
   final shown = <String, bool>{
     'android: ': !iPhone,
     'iphone: ': iPhone,
     'notice: ': notice,
     'photo: ': ownPhoto,
+    'behind: ': behind,
   };
   return <String>[
     for (final line in policy.trim().split('\n'))

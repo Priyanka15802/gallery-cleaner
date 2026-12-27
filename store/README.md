@@ -76,6 +76,11 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 - [ ] Someone who speaks Hindi at home has read the lines in the film.
 - [ ] Someone who grew up speaking Marathi has read the Marathi texts and pictures, and the lines in the film. Until then, leave Marathi out of both stores.
 
+**Before a version in which the search goes on behind other apps (A43 with its switch on):**
+
+- [ ] `ready/forms/google_play_search_behind_other_apps.md` was compared with that version, its texts are in Play Console, and its video of 30 seconds is filmed and uploaded. The steps are there. Not for the first upload.
+- [ ] The website's privacy page has the sentence about it that the policy in the app has (`behind: ` in `apps/app/assets/privacy`).
+
 **Before the iPhone version goes to Apple:**
 
 - [ ] The app works on a real iPhone, with photos and videos. The engine exists (A10, A14) and has run in simulators only.
@@ -103,4 +108,4 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 - Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from Claude's message or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
 - Put the wide films on YouTube, if Google Play should show one. Nobody else may publish them.
 - Take the picture of the Pro page for Apple, on a real iPhone.
-- Record the short video, if Google asks for one.
+- Record the short video, if Google asks for one. For the search that goes on behind other apps it will: see "Check first".
