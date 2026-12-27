@@ -74,6 +74,7 @@ GitHub has already built the apps. What is missing is your signature, because an
 5. Untick all but two or three images that you can spare. Tap Move, then **Delete** in the iPhone's question. Are exactly those in Photos under **Recently Deleted**?
 6. Bring one back there with **Recover**. Open the app again: the image must not be ticked again.
 7. Close the app halfway through a search and open it again. Does it go on, with everything it had found?
+8. While a search is running, tap **Tell me when it's done** and allow notices. When the search is nearly over, go to the Home Screen and look at the clock. Does one notice come, and after about how many seconds or minutes? If none comes within half an hour, open the app: had the search finished, or had it stopped halfway?
 
 **In Engine Lab**
 
@@ -91,6 +92,7 @@ Hindi cards found: yes / no
 Moved ... images, and exactly those were in Recently Deleted: yes / no
 The one I brought back was not ticked again: yes / no
 It went on after closing: yes / no
+The notice that the search is done came: yes / no, after about ... When I opened the app, the search had finished / had stopped halfway
 Smooth: yes / no. Warm: yes / no
 What looked odd:
 The numbers from Engine Lab:

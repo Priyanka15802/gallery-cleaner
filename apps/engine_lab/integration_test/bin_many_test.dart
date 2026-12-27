@@ -31,5 +31,6 @@ void main() {
     expect(back.changedIds, hasLength(count));
     expect((await engine.binState()).count, 0);
     expect(await engine.chatImageIds(count), unorderedEquals(ids));
+    await untilNobodyReadsTheScreen();
   }, timeout: const Timeout(Duration(minutes: 15)));
 }

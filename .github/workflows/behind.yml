@@ -13,6 +13,7 @@ on:
       - "apps/engine_lab/lib/hard_run.dart"
       - "tool/behind_on_emulator.sh"
       - "tool/press.sh"
+      - "tool/newer_sdk_tools.sh"
       - ".github/workflows/behind.yml"
   workflow_call:
   workflow_dispatch:
@@ -69,13 +70,22 @@ jobs:
       matrix:
         # The oldest Android we support, the first that wants a type for such a service, and
         # the newest that this runs on.
-        api: [30, 34, 36]
+        api: ["30", "34", "36", "37.0"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: behind-apk
           path: out
+      - uses: actions/setup-java@v5
+        if: matrix.api == '37.0'
+        with:
+          distribution: temurin
+          java-version: "21"
+      # The machine's own tools do not know versions with a dot, such as 37.0.
+      - name: Newer tools for Android 17
+        if: matrix.api == '37.0'
+        run: bash tool/newer_sdk_tools.sh
       - name: Draw the test gallery
         run: |
           python3 -m venv /tmp/pillow

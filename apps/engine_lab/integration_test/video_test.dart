@@ -59,5 +59,6 @@ void main() {
     expect(emptied.bytes, copy.bytes);
     expect((await later.scanVideos().last).total, 5);
     expect((await later.videos()).where((f) => f.tickedInAdvance), isEmpty);
+    await untilNobodyReadsTheScreen();
   }, timeout: const Timeout(Duration(minutes: 5)));
 }
