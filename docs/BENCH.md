@@ -183,3 +183,11 @@ On the shelves:
 ```
 
 An image can have several reasons. "The only reason" counts those that would have been ticked without it.
+
+## Versions that were uploaded
+
+Each version in Google Play gets a line here when it is uploaded: its number (it is in the file's name), its commit (`git rev-list HEAD | tail -n <number> | head -1` gives it on `main`) and the Flutter it was built with. The nightly `update` run installs today's app over the last one in this list.
+
+| Day | Number | Commit | Flutter |
+| --- | --- | --- | --- |
+| 25 Dec 2026 | not uploaded, the first one to compare with (A44) | `7f55d28` | 3.50.3 |
