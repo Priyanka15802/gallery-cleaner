@@ -204,3 +204,4 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B49: the phone's own questions, for the photos and before the move, are not in the film, because only a real phone can show them. The line beside the second one says that the phone asks too. Undo: `confirm` in `store/words/*/film.json`.
 - 27 Dec, B49: on the iPhone the film ends with the steps in Photos, because an iPhone app cannot bring images back. Undo: `binPhotos`.
 - 27 Dec, B49: the App Store films are smaller than Apple's 10 to 12 Mbps, because a screen that stands still needs less. They have a silent sound track, as Apple describes one. If Apple refuses a film at the upload, look here first. Undo: `encoder` in `film.dart`.
+- 27 Dec, B40: as long as the size of one place is not known, "Where the space is" draws no bars at all, because the longest one would look like the largest place. Undo: `compares` in `space_screen.dart`.
