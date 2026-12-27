@@ -442,7 +442,7 @@ Future<void> visitScreens(
   await tester.pumpAndSettle();
   await onScreen('screenshots_large');
 
-  // Where the space is, from the line on the first card.
+  // Where the space is, from the first card or the list under the shelves.
   await start(SpacePhone());
   await go('/space');
   await onScreen('space');
