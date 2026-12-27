@@ -40,7 +40,9 @@ has_read() { [ "$(done_now || echo 0)" -ge "$1" ] 2>/dev/null; }
 pid_now() { adb shell pidof "$app" | tr -d '\r' || true; }
 is_closed() { [ -z "$(pid_now)" ]; }
 same_app() { [ "$(pid_now)" = "$pid" ] || fail "The app stopped or restarted: $1."; }
-db() { adb shell "sqlite3 $data/no_backup/scan.db '$1'" | tr -d '\r'; }
+# Never before the app has made it: sqlite3 would make an empty one that belongs to
+# root, and the app could not open it.
+db() { adb shell "[ ! -s $data/no_backup/scan.db ] || sqlite3 $data/no_backup/scan.db '$1'" | tr -d '\r'; }
 
 # wait_for <what> <seconds> <command...>
 wait_for() {
