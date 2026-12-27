@@ -4,7 +4,7 @@ For the owner, on the Mac. These scripts only write files. They upload nothing. 
 
 ## Without Flutter on the Mac
 
-`upload.yml` builds the bundle for Google Play from `main` with every check of `build_release.sh`, leaves it unsigned, and puts `first-upload.zip` on the page [`first-upload`](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload). It runs with every nightly build and by hand. The Mac needs only Java. `sign_upload.sh`, inside the zip, looks at the bundle, asks GitHub whether a run on `main` built exactly this file, makes the key if there is none, and signs. The owner's guide is `docs/input/launch/first_upload.md`.
+`upload.yml` builds the bundle for Google Play from `main` with every check of `build_release.sh`, leaves it unsigned, and puts `first-upload.zip` on the page [`first-upload`](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload). It runs with every nightly build and by hand. The Mac needs only Java. `sign_upload.sh`, inside the zip, looks at the bundle, asks GitHub whether a run on `main` built exactly this file (with a token that the owner pastes, once the repository is private), makes the key if there is none, and signs. The owner's guide is `docs/input/launch/first_upload.md`.
 
 The rest of this page is the way with Flutter on the Mac. Both use the same key.
 

@@ -58,7 +58,7 @@ Planned with: you upload the day after A; Google's review of the closed test tak
 
 **Three things this table assumes, each a choice of yours:**
 
-1. **The key is made on upload day, not on 4 January.** `first_upload.md` makes the release key the first time you sign, and the same key must sign every later bundle. If U falls before 4 January, that is when the key is made. If you would rather keep the key for 4 January as `tool/TEST_KEY.md` plans, then for an approval from 29 December to 2 January use the row of **A = Sun 3 Jan** (upload on Mon 4 Jan).
+1. **The key is made on upload day, not on 4 January.** `first_upload.md` makes the release key the first time you sign, and the same key must sign every later bundle. If U falls before 4 January, that is when the key is made. If you would rather keep the key for 4 January, then for an approval from 29 December to 2 January use the row of **A = Sun 3 Jan** (upload on Mon 4 Jan).
 2. **A bundle from before the freeze may start the test.** If U is before Sun 3 Jan, 9 pm, the testers start on the build of that day, and the frozen build follows on Tue 5 Jan (fixed days, below). Google counts testers, not builds: the 14 days do not start again with a new build of the same app.
 3. **The name is final.** The app id `app.tidymento.gallery` can never change after the first upload (`first_upload.md`, "Before you start"; `store/README.md`, "Check first").
 
@@ -143,7 +143,7 @@ On 4 January the code becomes private. Four things change.
 1. **GitHub's test builds stop being free.** "GitHub Actions usage is free for standard GitHub-hosted runners in public repositories." For a private repository, a free personal account gets **$12 of compute a month** and 500 MB of storage. At GitHub's prices, $0.006 a minute on Linux and **$0.062 a minute on a Mac**, that is about 2,000 Linux minutes or about 190 Mac minutes a month (our arithmetic), and "GitHub rounds the minutes and partial minutes each job uses up to the nearest whole minute". **Without a payment method, "usage is blocked once you consume the included compute usage"**, until the next billing cycle.
 2. **Our own workflows would use the month up within days.** `pulse` starts four times an hour and after every `ci` run: about 96 jobs a day, at least a minute each, so by itself about 2,900 Linux minutes a month. `nightly` starts three times a day (about 9:15 am, 5:15 pm and 7:45 pm India time) and runs several Mac jobs, each with a limit of 30 to 130 minutes, so one run can cost more than the month's $12. The bundle for Google Play (`first-upload`) and the iPhone trial (`iphone-trial.zip`) come only from these runs.
 3. **Downloads need you signed in.** The links in `first_upload.md` and `iphone_trial.md` point at this repository's Releases, which only you can open once it is private.
-4. **The signing script stops.** Before it signs, `first_upload.md` asks GitHub, without signing in, which run built the bundle (`tool/CheckUpload.java`, `origin`). Once the code is private, GitHub answers such a question with "not found" (404), so the script says STOPPED ("GitHub could not say where the file was built") and signs nothing. **Sign every bundle you will upload before you switch.** (Reported to Track A in `docs/input/for_track_a.md`.)
+4. **The signing script asks for a token.** Before it signs, `first_upload.md` asks GitHub which run built the bundle. Once the code is private, GitHub answers only you, so the script shows a link and three steps for a token that can only look and ends after a day. You paste it into the Terminal window, and it is saved nowhere. **A bundle that you sign before you switch needs none**, and GitHub knows a bundle for 90 days only.
 
 The website lives in its own repository. Keep that one public: GitHub Pages is "available in public repositories with GitHub Free", and both stores need its privacy page.
 
@@ -154,7 +154,7 @@ The website lives in its own repository. Keep that one public: GitHub Pages is "
 3. **Stop the timers:** **Actions**, click `pulse` in the left list, click the three-dot button "Show workflow options", **Disable workflow**. Do the same for `nightly`. You can switch them on again in the same place.
 4. **Then make the code private.** Do not touch the website's repository.
 
-After 4 January, a new bundle or a new iPhone build needs either a Mac with Flutter (`tool/RELEASE.md`) or a paid GitHub month, and a bundle from GitHub cannot be signed with `first_upload.md` until Track A changes the check. Plan so that the frozen files are the ones you upload. The iPhone build for the App Store (table C, I + 3) is not made by GitHub today; if it is to be, Track A has to add that before 3 January.
+After 4 January, a new bundle or a new iPhone build needs either a Mac with Flutter (`tool/RELEASE.md`) or a paid GitHub month, and signing a bundle from GitHub with `first_upload.md` needs a token (point 4 above). Plan so that the frozen files are the ones you upload. The iPhone build for the App Store (table C, I + 3) is not made by GitHub today; if it is to be, Track A has to add that before 3 January.
 
 ---
 

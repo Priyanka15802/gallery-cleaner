@@ -55,7 +55,7 @@ void main() {
 
   group('an image that looks like a kept one', () {
     test('is not suggested, whatever it says', () {
-      for (final repeat in <RepeatFacts?>[null, near, best]) {
+      for (final repeat in <RepeatFacts?>[null, best]) {
         for (final text in <String>[
           'Good Morning',
           'Jai Shri Ram',
@@ -74,9 +74,32 @@ void main() {
       expect(found.tickedInAdvance, isTrue);
     });
 
+    test('is a copy when it is a resized one', () {
+      const sameWords = RepeatFacts(
+        group: 'g',
+        bestText: 'Good Morning Friends',
+        bestWasLookedAt: true,
+      );
+      final found = decide(
+        'Good Morning Friends',
+        repeat: sameWords,
+        looksKept: true,
+      )!;
+      expect(found.shelf, Shelf.copies);
+      expect(found.tickedInAdvance, isTrue);
+    });
+
+    test('is not ticked as a resized copy when it says something else', () {
+      final found = decide('Good Morning', repeat: near, looksKept: true)!;
+      expect(found.shelf, Shelf.copies);
+      expect(found.tickedInAdvance, isFalse);
+    });
+
     test('is never offered as a copy when it is devotional', () {
-      final found = decide('Jai Shri Ram', repeat: extra, looksKept: true)!;
-      expect(found.shelf, Shelf.protected);
+      for (final repeat in <RepeatFacts>[extra, near]) {
+        final found = decide('Jai Shri Ram', repeat: repeat, looksKept: true)!;
+        expect(found.shelf, Shelf.protected);
+      }
     });
 
     test('keeps its own guard', () {

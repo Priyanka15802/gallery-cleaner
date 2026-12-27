@@ -53,6 +53,15 @@ public class CheckUpload {
     }
   }
 
+  /** GitHub wants to know who asks. sign_upload.sh then asks the owner for a token and tries again. */
+  static class NobodySignedIn extends Problem {
+    NobodySignedIn(String text) {
+      super(text);
+    }
+  }
+
+  static final int NOBODY_SIGNED_IN = 3;
+
   public static void main(String[] args) throws Exception {
     try {
       boolean rehearsal = args.length == 5 && args[4].equals("--rehearsal");
@@ -62,6 +71,9 @@ public class CheckUpload {
       Path file = Path.of(args[0]);
       look(file, args[1], args[3].equals("yes") ? BEHIND : Set.of());
       origin(sha256(file), args[2], rehearsal);
+    } catch (NobodySignedIn problem) {
+      System.err.println(problem.getMessage());
+      System.exit(NOBODY_SIGNED_IN);
     } catch (Problem problem) {
       System.err.println("Problem: " + problem.getMessage());
       System.exit(1);
@@ -224,12 +236,28 @@ public class CheckUpload {
       connection.setConnectTimeout(20_000);
       connection.setReadTimeout(20_000);
       connection.setRequestProperty("Accept", "application/vnd.github+json");
-      // Only GitHub's own machines set this. Many of them share one address, and GitHub
-      // answers each address without a name only 60 times an hour.
+      // GitHub's own machines set this. Many of them share one address, and GitHub answers
+      // each address without a name only 60 times an hour. On the owner's Mac sign_upload.sh
+      // sets it once the code is private. It is never printed and never written down.
       String token = System.getenv("GH_TOKEN");
-      if (token != null && !token.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + token);
+      boolean named = token != null && !token.isEmpty();
+      if (named) {
+        connection.setRequestProperty("Authorization", "Bearer " + token);
+        // The token must not go anywhere else.
+        connection.setInstanceFollowRedirects(false);
+      }
       int status = connection.getResponseCode();
-      if (status == 403 || status == 429) throw new Problem("GitHub has been asked too often. Try again in an hour.");
+      boolean tooOften = status == 429
+          || status == 403 && (!named || "0".equals(connection.getHeaderField("x-ratelimit-remaining"))
+              || connection.getHeaderField("retry-after") != null);
+      if (tooOften) throw new Problem("GitHub has been asked too often. Try again in an hour.");
+      // A private repository looks as if it did not exist.
+      if (status == 401) throw new NobodySignedIn("GitHub does not know this token. It is wrong, or its time is over.");
+      if (status == 403 || status == 404) {
+        throw new NobodySignedIn(named
+            ? "This token may not see where the file was built."
+            : "The code is private now, so GitHub says only to you where the file was built.");
+      }
       if (status != 200) throw new Problem("GitHub could not say where the file was built (answer " + status + "). Try again later.");
       ByteArrayOutputStream answer = new ByteArrayOutputStream();
       try (InputStream in = connection.getInputStream()) {
