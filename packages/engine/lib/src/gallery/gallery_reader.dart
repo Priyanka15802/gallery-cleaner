@@ -45,18 +45,37 @@ Future<void> checkAccess(PhoneApi phone) async {
 
 /// The gallery of an Android phone.
 class GalleryReader implements Gallery {
-  GalleryReader(this._phone, {this.pageSize = 500});
+  GalleryReader(
+    this._phone, {
+    this.pageSize = 500,
+    this.emptyWaits = const <Duration>[
+      Duration(milliseconds: 500),
+      Duration(seconds: 1),
+      Duration(milliseconds: 1500),
+    ],
+  });
 
   final PhoneApi _phone;
   final int pageSize;
+
+  /// Seen once on Android 11: right after the person allowed photos, the phone
+  /// listed none of the 163 it had. So an empty list is asked for again after
+  /// each of these, and believed only then.
+  final List<Duration> emptyWaits;
 
   /// Asks the phone for the next page only when the listener is ready for it.
   @override
   Stream<List<GalleryImage>> pages() async* {
     await checkAccess(_phone);
     int? before;
+    var doubts = 0;
     while (true) {
       final rows = await _phone.listImages(before, pageSize);
+      if (rows.isEmpty && before == null && doubts < emptyWaits.length) {
+        await checkAccess(_phone);
+        await Future<void>.delayed(emptyWaits[doubts++]);
+        continue;
+      }
       if (rows.isNotEmpty) yield rows.map(_image).toList();
       if (rows.length < pageSize) {
         // The list also ends early when the permission is taken away meanwhile.

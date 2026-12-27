@@ -36,9 +36,20 @@ Arrival arrivalOf({
   );
 }
 
-/// The festival of a card that came on [arrival]. [key] was chosen by the
-/// phone's time, which can be that of a move a year later. Null when no such
-/// festival was near.
+/// When an image came, for the rules and for what the person reads about it. The
+/// phone's own time, unless the file name says another day. Then it is noon of
+/// that day, so that it stays the same day in a time zone nearby.
+DateTime cameAt({required String name, required DateTime addedAt}) {
+  final added = addedAt.toLocal();
+  final day = arrivalOf(name: name, addedAt: addedAt, isCrowded: false).day;
+  return day == DateTime(added.year, added.month, added.day)
+      ? addedAt
+      : DateTime(day.year, day.month, day.day, 12);
+}
+
+/// The festival of a card that came on [arrival]. [key] was chosen for
+/// the same day, unless many images came at once. Null when no such festival was
+/// near.
 String? festivalOn(Arrival arrival, String? key, List<Festival> festivals) {
   if (key == null || !arrival.isSure) return null;
   final slug = key.substring(0, key.lastIndexOf('-'));

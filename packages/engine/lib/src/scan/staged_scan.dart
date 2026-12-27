@@ -146,13 +146,20 @@ final class StagedScan {
 
       final listing = await store.nextListing();
       if (!_stopped) {
-        await for (final page in gallery.pages()) {
-          if (_stopped) break;
-          await times.measure(
-            ScanPart.list,
-            () => store.addListed(page, listing),
-          );
-          yield await store.progress(ScanStage.listing);
+        // An empty list would wipe out what earlier searches have found, so then
+        // it takes a second one to be believed.
+        var isEmpty = true;
+        for (var turn = 0; turn < 2 && isEmpty && !_stopped; turn++) {
+          if (turn > 0 && !await store.hasImages()) break;
+          await for (final page in gallery.pages()) {
+            if (_stopped) break;
+            isEmpty = false;
+            await times.measure(
+              ScanPart.list,
+              () => store.addListed(page, listing),
+            );
+            yield await store.progress(ScanStage.listing);
+          }
         }
       }
       if (!_stopped) await store.removeUnlisted(listing);
