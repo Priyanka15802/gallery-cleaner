@@ -82,14 +82,10 @@ class _SpaceScreenState extends State<SpaceScreen> {
     final camera = take(const <MediaSource>{MediaSource.camera});
     final other = addUp(left.values);
     final videos = _withVideos ? _videos : null;
-    final most = <Place>[
-      chats,
-      ?videos,
-      screenshots,
-      downloads,
-      camera,
-      other,
-    ].fold(1, (most, place) => math.max(most, place.bytes ?? 0));
+    final all = <Place>[chats, ?videos, screenshots, downloads, camera, other];
+    final most = all.fold(1, (most, place) => math.max(most, place.bytes ?? 0));
+    // Beside a place of unknown size, the longest bar may not be the largest.
+    final compares = addUp(all).bytes != null;
 
     _PlaceRow row(
       IconData icon,
@@ -108,7 +104,7 @@ class _SpaceScreenState extends State<SpaceScreen> {
                 count(place.count, text.number(place.count)),
                 if (bytes != null) text.wholeSize(bytes),
               ].join(', '),
-        share: bytes == null ? null : bytes / most,
+        share: bytes == null || !compares ? null : bytes / most,
         note: note,
       );
     }
