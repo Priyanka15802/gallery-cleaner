@@ -6,6 +6,7 @@ Text for Google's closed test and for launch day. Destination in the repository:
 
 | File | What it is for |
 | --- | --- |
+| `calendar.md` | One small step a day, counted from the day Google approves the account, with every date for an approval from 29 December to 8 January, the iPhone counted from Apple's approval, and what to do before the code becomes private on 4 January (C20, C32). |
 | `first_upload.md` | From installing Java to the signed file in Play Console, every click, for a Mac without Flutter (A40). |
 | `iphone_trial.md` | The app on the owner's own iPhone, every click, for a Mac with Xcode but without Flutter (A41). |
 | `invite_whatsapp.md` | The invitation to the 14-day test, sent one by one on WhatsApp, plus a reminder for day 7 and a thank-you for day 14. English and Hindi. |

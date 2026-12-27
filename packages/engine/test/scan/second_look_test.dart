@@ -280,5 +280,36 @@ void main() {
       expect(phone.opened, isEmpty);
       expect(phone.closer, [1]);
     });
+
+    test('better words alone leave the other ticks as they are', () async {
+      const message = 'शुभ सकाळ ताई. काल आईला ताप होता, आता बरं वाटतंय.';
+      final phone = phoneWith({
+        1: FakeImage(words: morning, bytes: 1),
+        2: FakeImage(words: message, bytes: 2),
+        3: FakeImage(words: 'Tax Invoice\nTotal Rs 200', bytes: 3),
+      });
+      final before = phone.engine();
+      await before.scan().drain<void>();
+      await before.finishSearch();
+      final db = await databaseFactoryFfiNoIsolate.openDatabase(
+        '${phone.folder.path}/scan.db',
+      );
+      await db.rawUpdate(
+        "UPDATE images SET shelf = 'goodMorning', confidence = 95, ticked = 1 "
+        "WHERE id = '2'",
+      );
+      await db.execute('PRAGMA user_version = 9');
+      await db.close();
+      phone.opened.clear();
+      phone.closer.clear();
+
+      final engine = phone.engine();
+      expect(await ticked(engine), {'1'});
+      final all = await found(engine);
+      expect(all['2']!.shelf, Shelf.notSure);
+      expect(all['3']!.shelf, Shelf.protected);
+      expect(phone.opened, isEmpty);
+      expect(phone.closer, isEmpty);
+    });
   });
 }

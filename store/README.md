@@ -6,7 +6,7 @@ Everything for the Google Play and App Store pages, in English, Hindi and Marath
 
 1. **The owner:** decide to go ahead under the name Tidymento, with or without a trademark lawyer's view. The app id can never change after the first upload.
 2. **The owner:** open the Google Play account and create the app: steps 1 to 36 in [`stores_step_by_step.md`](../docs/input/launch/stores_step_by_step.md). Google checks who you are, and names no time for it.
-3. **The owner:** sign the app and upload it as an internal test, for yourself: [`first_upload.md`](../docs/input/launch/first_upload.md). That needs only 1 and 2, and no review.
+3. **The owner:** sign the app and upload it as an internal test, for yourself: [`first_upload.md`](../docs/input/launch/first_upload.md). That needs only 1 and 2, and no review. Do it before the code becomes private on 4 January, because the signing check needs the public repository.
 4. **The owner:** try that version on a real phone, and create Pro and buy it as a licence tester (part 6b of the steps).
 5. **The owner, before the closed test:** say which name to show as the maker. **Claude** then puts it into the app and the website, and a new build is needed.
 6. **The owner, before the closed test:** ask somebody who speaks Hindi at home to read the Hindi texts and pictures. Without that, upload English alone. Marathi waits for its own reader.
@@ -70,7 +70,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 **Before the app is public:**
 
 - [ ] Screenshots: on a real phone, the row under Videos shows no payment, ticket, paper or chat. The engine has it since A37, tried with invented screenshots only.
-- [ ] The notice when a search is done came once on a real phone (A35), and the website's privacy page names it. The words wait on the branch `claude/project-thread-kq2uyp` of `gallery-cleaner-site`.
+- [ ] The notice when a search is done came once on a real phone (A35). The website's privacy page names it.
 - [ ] "You kept this one" exists in the app (A38), was seen on a phone, and the notes for both stores and the website's privacy page name it. The policy in the app shows its part by itself once the engine has it. The words for the notes are in `words/waiting`, those for the website on the branch `claude/project-thread-0yyvju` of `gallery-cleaner-site`.
 - [ ] Every line of both descriptions was read once more beside the finished app.
 - [ ] Someone who speaks Hindi at home has read the lines in the film.

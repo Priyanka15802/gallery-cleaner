@@ -60,7 +60,7 @@ If a form asks about work in the background, there are two kinds, both only whil
 
 ## Photo and video permissions
 
-The app asks for `READ_MEDIA_IMAGES` when the person starts, and for `READ_MEDIA_VIDEO` only when the person opens Videos, a part of Pro. Both are for Android 13 and later. On Android 11 and 12, `READ_EXTERNAL_STORAGE` covers both, and the app still looks at videos only once Videos is opened. Play Console asks for a reason for each.
+The app asks for `READ_MEDIA_IMAGES` when the person starts, and for `READ_MEDIA_VIDEO` only when the person opens Videos, a part of Pro. Both are for Android 13 and later. On Android 11 and 12, `READ_EXTERNAL_STORAGE` covers both, and the app still looks at videos only once Videos or "Where the space is" is opened. That page counts them and reads their sizes, and asks for no permission. Play Console asks for a reason for each.
 
 For photos, paste this as the reason:
 
