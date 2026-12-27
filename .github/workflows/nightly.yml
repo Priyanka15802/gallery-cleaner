@@ -104,6 +104,11 @@ jobs:
       contents: read
     uses: ./.github/workflows/behind.yml
 
+  update:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/update.yml
+
   # The bundle for Google Play, unsigned, on a page of its own.
   upload:
     permissions:
