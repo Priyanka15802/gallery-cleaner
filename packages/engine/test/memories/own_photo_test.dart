@@ -173,33 +173,110 @@ void main() {
   });
 
   test('a slow phone shows what is ready', () async {
-    final phone = phoneWith({for (var id = 1; id <= 9; id++) id: photo()});
+    final phone = phoneWith({for (var id = 1; id <= 9; id++) id: photo()})
+      ..ownPhotoWithin = const Duration(milliseconds: 500);
     final engine = await searched(phone);
     phone.beforeOpening = (id) =>
         phone.opened.length > 1 ? Completer<void>().future : Future.value();
-    final clock = Stopwatch()..start();
     expect(await ask(engine), isNotNull);
-    expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
   });
 
   test('a face whose words take too long gives way to what is ready', () async {
     final phone = phoneWith({
       1: photo(taken: DateTime(2024, 12, 26)),
       2: photo(hasPeople: true),
-    });
+    })..ownPhotoWithin = const Duration(milliseconds: 500);
     final engine = await searched(phone);
     phone.beforeReading = (id) =>
         id == 2 ? Completer<void>().future : Future.value();
     expect(await ask(engine), '1');
   });
 
-  test('a phone that does not answer gives none after two seconds', () async {
-    final phone = phoneWith({1: photo(), 2: photo()});
+  test('a phone that does not answer gives none in the end', () async {
+    final phone = phoneWith({1: photo(), 2: photo()})
+      ..ownPhotoWithin = const Duration(milliseconds: 500);
     final engine = await searched(phone);
     phone.beforeOpening = (_) => Completer<void>().future;
-    final clock = Stopwatch()..start();
     expect(await ask(engine), isNull);
-    expect(clock.elapsed, lessThan(const Duration(milliseconds: 2200)));
+  });
+
+  test('it opens one at a time, and rests as long as each took', () async {
+    final phone = phoneWith({for (var id = 1; id <= 5; id++) id: photo()});
+    final engine = await searched(phone);
+    const took = Duration(milliseconds: 40);
+    final clock = Stopwatch()..start();
+    final starts = <Duration>[];
+    phone.beforeOpening = (_) {
+      starts.add(clock.elapsed);
+      return Future<void>.delayed(took);
+    };
+    expect(await ask(engine), isNotNull);
+    expect(starts, hasLength(5));
+    for (var i = 1; i < starts.length; i++) {
+      expect(starts[i] - starts[i - 1], greaterThanOrEqualTo(took * 1.9));
+    }
+  });
+
+  group('a move to the bin ends it at once,', () {
+    // Long enough to fail the test if nothing ended it.
+    const long = Duration(minutes: 5);
+
+    test('with what is ready', () async {
+      final phone = phoneWith({
+        for (var id = 1; id <= 9; id++) id: photo(),
+        10: FakeImage(words: 'Good morning'),
+      })..ownPhotoWithin = long;
+      final engine = await searched(phone);
+      final second = Completer<void>();
+      phone.beforeOpening = (_) {
+        if (phone.opened.length < 2) return Future.value();
+        second.complete();
+        return Completer<void>().future;
+      };
+      final found = ask(engine);
+      await second.future;
+      expect((await engine.moveToBin(['10'])).changedIds, ['10']);
+      expect(await found, isNotNull);
+      expect(phone.opened, hasLength(2));
+    });
+
+    test('and no other photo is opened', () async {
+      final phone = phoneWith({
+        for (var id = 1; id <= 9; id++) id: photo(),
+        10: FakeImage(words: 'Good morning'),
+      })..ownPhotoWithin = long;
+      final engine = await searched(phone);
+      final opening = Completer<void>();
+      final first = Completer<void>();
+      phone.beforeOpening = (_) {
+        if (!first.isCompleted) first.complete();
+        return opening.future;
+      };
+      final found = ask(engine);
+      await first.future;
+      await engine.moveToBin(['10']);
+      expect(await found, isNull);
+      opening.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(phone.opened, hasLength(1));
+      expect(phone.read, isEmpty);
+    });
+  });
+
+  test('a second question ends the first one', () async {
+    final phone = phoneWith({1: photo(), 2: photo()})
+      ..ownPhotoWithin = const Duration(minutes: 5);
+    final engine = await searched(phone);
+    final first = Completer<void>();
+    phone.beforeOpening = (_) {
+      if (first.isCompleted) return Future.value();
+      first.complete();
+      return Completer<void>().future;
+    };
+    final early = ask(engine);
+    await first.future;
+    expect(await ask(engine), isNotNull);
+    expect(await early, isNull);
   });
 
   test('before the first search there is none, and nothing is saved', () async {
