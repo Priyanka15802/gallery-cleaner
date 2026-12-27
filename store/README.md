@@ -69,7 +69,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 
 **Before the app is public:**
 
-- [ ] Screenshots: the row under Videos was seen on a real phone, and no payments, tickets or papers were in it. It has real screenshots since A37.
+- [ ] Screenshots: on a real phone, the row under Videos shows no payment, ticket, paper or chat. The engine has it since A37, tried with invented screenshots only.
 - [ ] The notice when a search is done came once on a real phone (A35), and the website's privacy page names it. The words wait on the branch `claude/project-thread-kq2uyp` of `gallery-cleaner-site`.
 - [ ] "You kept this one" exists in the app (A38), was seen on a phone, and the notes for both stores and the website's privacy page name it. The policy in the app shows its part by itself once the engine has it. The words for the notes are in `words/waiting`, those for the website on the branch `claude/project-thread-0yyvju` of `gallery-cleaner-site`.
 - [ ] Every line of both descriptions was read once more beside the finished app.
