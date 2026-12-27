@@ -136,7 +136,7 @@ if [ "$part" = behind ]; then
   echo "In front of it: ${others[*]}"
   next_app
 fi
-ended=0 most=0 most_pss=0 least=99999999 next=$SECONDS before="$(count_now)" moved=$SECONDS scrolled=0
+ended=0 most=0 most_pss=0 least=99999999 next=$SECONDS before="$(count_now)" moved=$SECONDS scrolled=0 told=0
 while ! has_said '^ended '; do
   now="$(count_now)"
   if [ "$now" != "$before" ]; then moved=$SECONDS; fi
@@ -169,6 +169,9 @@ while ! has_said '^ended '; do
     [ "$free" -ge "$least" ] || least="$free"
     echo "$((SECONDS - start)) s: $now of $count, $(in_mb "$used") MB, PSS $(in_mb "$pss") MB, free $(in_mb "$free") MB"
     next=$((SECONDS + 120))
+    said
+    grep -aE '^(shelf|times)' "$log" | tail -n +$((told + 1)) || true
+    told="$(grep -acE '^(shelf|times)' "$log" || true)"
     if [ "$part" = open ]; then
       # Some while words are read, some later.
       if [ "$scrolled" -lt 4 ]; then adb shell input tap 300 60 && scrolled=$((scrolled + 1)); fi
@@ -179,8 +182,7 @@ while ! has_said '^ended '; do
 done
 took=$((SECONDS - start))
 said
-adb logcat -d -s flutter | tr -d '\r' | sed -n 's/.*HARD_RUN \(shelf \)/\1/p'
-tail -1 "$log"
+grep -aE '^(shelf|times|ended)' "$log" | tail -n +$((told + 1))
 has_said '^ended done' || fail "The search did not end as done."
 [ "$(count_now)" = "$count" ] || fail "Not every image was read: $(count_now) of $count."
 [ "$(db 'SELECT count(*) FROM images')" = "$count" ] || fail "Not every image is on the list."

@@ -125,6 +125,7 @@ class _HardRunPageState extends State<HardRunPage> {
         sinceSaid.reset();
         _say('${now.stage.name} ${now.done} of ${now.total}');
       }
+      _sayTimes();
       _say('notice after ${(await RealReminders().searchNotice()).name}');
       await _saySpace('at the end');
       // Whatever happened to the scan, the person can still look and clean.
@@ -142,12 +143,18 @@ class _HardRunPageState extends State<HardRunPage> {
     }
   }
 
+  /// What the search has spent its time on so far.
+  void _sayTimes() => _say(
+    'times: ${<String>[for (final MapEntry(:key, value: (:count, :time)) in _engine.scanTimes.entries) '$key $count times, ${describeTime(time ~/ count)} each'].join('; ')}',
+  );
+
   Future<void> _tapped() =>
       _hasShelf && _isRunning ? _scroll('while searching') : _run();
 
   Future<void> _scroll(String when) async {
     if (_isScrolling) return;
     _isScrolling = true;
+    _sayTimes();
     try {
       _say('shelf $when: ${await _shelf.currentState?.scroll()}');
     } finally {
