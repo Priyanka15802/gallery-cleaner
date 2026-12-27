@@ -25,7 +25,7 @@ THE SHELVES
 • Take a look. The app is not sure about these, such as a photo of friends with a greeting written on it, so nothing is ticked.
 • Kept safe
 • Videos, largest first. Only an extra copy of exactly the same video is ticked for you.
-• Screenshots, by year and the oldest first. We never tick them for you. Payments, tickets and papers go to "Kept safe".
+• Screenshots, by year and the oldest first. We never tick them for you. The app leaves out payments, tickets, papers, chats and anything it is not sure about.
 
 IMPORTANT IMAGES ARE SET ASIDE
 Photos from your camera, favourites, real photos with a face, documents, bills, tickets and medical papers go to "Kept safe". No app gets every image right, so please look before you move anything.

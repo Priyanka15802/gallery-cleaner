@@ -712,9 +712,12 @@ protocol IphoneApi {
   /// preview has a longer side of [previewSide]. A smaller image is not
   /// enlarged. Null when the image is gone or damaged.
   func read(id: String, side: Int64, previewSide: Int64) async throws -> PhotoReading?
-  /// Looks only for people, after reducing the longer side to [side] pixels.
-  /// Null when the image is gone or damaged.
-  func findPeople(id: String, side: Int64) async throws -> FoundPeople?
+  /// Looks only for people, after reducing the longer side to [side] pixels: on
+  /// the whole image, and when it shows nobody, on parts of it that overlap.
+  /// [part] says how much of the longer side each of them shows. On a long,
+  /// narrow image it is less, and more pixels are kept. Null when the image is
+  /// gone or damaged.
+  func findPeople(id: String, side: Int64, part: Double) async throws -> FoundPeople?
   /// JPEG, or PNG when it is see-through. Null when it cannot be read.
   func thumbnail(id: String, size: Int64) async throws -> FlutterStandardTypedData?
   /// Moves images to Recently Deleted after the phone's own question. Answers
@@ -819,17 +822,21 @@ class IphoneApiSetup {
     } else {
       readChannel.setMessageHandler(nil)
     }
-    /// Looks only for people, after reducing the longer side to [side] pixels.
-    /// Null when the image is gone or damaged.
+    /// Looks only for people, after reducing the longer side to [side] pixels: on
+    /// the whole image, and when it shows nobody, on parts of it that overlap.
+    /// [part] says how much of the longer side each of them shows. On a long,
+    /// narrow image it is less, and more pixels are kept. Null when the image is
+    /// gone or damaged.
     let findPeopleChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.IphoneApi.findPeople\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       findPeopleChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
         let idArg = args[0] as! String
         let sideArg = args[1] as! Int64
+        let partArg = args[2] as! Double
         Task { @MainActor in
           do {
-            let result = try await api.findPeople(id: idArg, side: sideArg)
+            let result = try await api.findPeople(id: idArg, side: sideArg, part: partArg)
             reply(wrapResult(result))
           } catch {
             reply(wrapError(error))

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'fake_phone.dart';
+import 'old_database.dart';
 
 const String morning = 'Good Morning\nHave a nice day';
 
@@ -178,6 +179,7 @@ void main() {
         '${phone.folder.path}/scan.db',
       );
       await db.execute('DROP INDEX waiting');
+      await forgetScreenshots(db);
       await db.execute('ALTER TABLE images DROP COLUMN second_look');
       await db.rawUpdate(
         "UPDATE images SET safety = json_remove(safety, '\$.twice', '\$.person')",
@@ -263,6 +265,7 @@ void main() {
         "UPDATE images SET shelf = 'goodMorning', confidence = 95, ticked = 1 "
         "WHERE id = '2'",
       );
+      await forgetScreenshots(db);
       await db.execute('PRAGMA user_version = 5');
       await db.close();
       phone.opened.clear();

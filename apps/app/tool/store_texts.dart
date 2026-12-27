@@ -94,6 +94,12 @@ Map<String, PictureWords> pictureWords(String language) {
   };
 }
 
+/// The lines beside the phone in the film, by the names in film.json.
+Map<String, String> filmWords(String language) => <String, String>{
+  for (final entry in _json('$_words/$language/film.json').entries)
+    entry.key: entry.value as String,
+};
+
 /// The name of a screenshot file, such as `1_shelves.png`.
 String screenshotName(String screen) =>
     '${storeScreens.indexOf(screen) + 1}_$screen.png';

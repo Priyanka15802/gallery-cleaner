@@ -70,5 +70,16 @@ void main() {
     for (final MapEntry(key: path, value: text) in storeTexts().entries) {
       expect(words.stringMatch(text), isNull, reason: path);
     }
+    for (final code in storeLanguages.keys) {
+      for (final line in filmWords(code).values) {
+        expect(words.stringMatch(line), isNull, reason: 'the film in $code');
+      }
+    }
+  });
+
+  test('the film has the same lines in every language', () {
+    for (final code in storeLanguages.keys) {
+      expect(filmWords(code).keys, filmWords('en').keys, reason: code);
+    }
   });
 }

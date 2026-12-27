@@ -35,7 +35,14 @@ import 'videos/video_findings.dart';
 import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
-class RealEngine implements EngineApi, OverviewApi, SpaceApi, VideoApi {
+class RealEngine
+    implements
+        EngineApi,
+        OverviewApi,
+        ScreenshotApi,
+        SpaceApi,
+        VideoApi,
+        YearApi {
   /// [later] arranges that the phone finishes a search without the app. Only
   /// that search itself passes its own.
   RealEngine({
@@ -115,6 +122,9 @@ class RealEngine implements EngineApi, OverviewApi, SpaceApi, VideoApi {
 
   Future<ScanStore>? _opened;
   StagedScan? _scan;
+
+  /// This engine finishes a search without the app.
+  bool _isAlone = false;
   ScanTimes _times = ScanTimes();
   VideoScan? _videoScan;
 
@@ -267,6 +277,7 @@ class RealEngine implements EngineApi, OverviewApi, SpaceApi, VideoApi {
     }
     // Whoever stopped this scan, or started another, has told the phone.
     if (identical(_scan, scan)) await _later.searchIs(SearchState.running);
+    if (identical(_scan, scan)) await _reminders.searchBegins(fresh: fresh);
     var state = SearchState.unfinished;
     try {
       final run = scan.run(() async {
@@ -275,13 +286,22 @@ class RealEngine implements EngineApi, OverviewApi, SpaceApi, VideoApi {
         return _store();
       }, fresh: fresh);
       await for (final now in run) {
-        if (now.stage == ScanStage.done) state = SearchState.over;
+        if (now.stage == ScanStage.done) {
+          state = SearchState.over;
+          // Before the listener hears of it, and asks whether a notice waits.
+          await _reminders.searchDone(_pickedCount);
+        }
         yield now;
       }
     } finally {
       if (identical(_scan, scan)) await _later.searchIs(state);
+      // Again, because Stop may have come while the start was being noted.
+      if (_scan == null) await _reminders.searchStopped();
     }
   }
+
+  Future<int> _pickedCount() async =>
+      (await shelves()).fold<int>(0, (sum, shelf) => sum + shelf.tickedCount);
 
   StagedScan _newScan() {
     // Only one at a time. The earlier one says that it was cancelled.
@@ -299,12 +319,14 @@ class RealEngine implements EngineApi, OverviewApi, SpaceApi, VideoApi {
   /// closed. It never asks for anything. Closes the database at the end, so the
   /// engine is of no use afterwards. Not part of the contract.
   Future<SearchState> finishSearch() async {
+    _isAlone = true;
     final scan = _newScan();
     // The app's next search plans this again, once we may see the photos.
     if (!_canRead(await access())) return SearchState.over;
     // Our notes about the bin stay as they are: the phone's question about it
     // can still be open, although the app was closed.
     final end = await scan.run(_store, fresh: false).last;
+    if (end.stage == ScanStage.done) await _reminders.searchDone(_pickedCount);
     try {
       await (await _opened)?.close();
     } catch (_) {
@@ -325,10 +347,12 @@ class RealEngine implements EngineApi, OverviewApi, SpaceApi, VideoApi {
   }
 
   /// The phone does not go on with it either.
-  Future<void> _stopScan() {
+  Future<void> _stopScan() async {
     _scan?.stop();
     _scan = null;
-    return _later.searchIs(SearchState.over);
+    await _later.searchIs(SearchState.over);
+    // Without the app it is the phone that stops the search, not the person.
+    if (!_isAlone) await _reminders.searchStopped();
   }
 
   @override
@@ -397,6 +421,17 @@ class RealEngine implements EngineApi, OverviewApi, SpaceApi, VideoApi {
               ? PlaceSummary(count: space.count, bytes: 0)
               : space,
       };
+
+  @override
+  Future<YearInForwards?> year(int year) async => (await _store()).year(year);
+
+  @override
+  Future<ScreenshotSummary> screenshotSummary() async =>
+      (await _store()).screenshotSummary();
+
+  @override
+  Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) async =>
+      (await _store()).screenshots(offset: offset, limit: limit);
 
   /// How many videos came from chats and how large they are, for the speed run.
   /// Lists them, and never asks for anything. Null when we may not see every

@@ -5,6 +5,7 @@ import 'package:contracts/contracts.dart';
 import '../guards/safety_facts.dart';
 import 'normalise.dart';
 import 'rule_book.dart';
+import 'screenshot_rules.dart';
 import 'why_not.dart';
 
 /// What is known about one image when the rules look at it.
@@ -152,6 +153,27 @@ final class DecisionRules {
     final then = decide(facts.afterLooks());
     if (!then!.tickedInAdvance) return LookNeeded.none;
     return safety.lookedTwice ? LookNeeded.ofBest : LookNeeded.own;
+  }
+
+  /// Whether this may be offered as an old screenshot: it is on no shelf, nobody
+  /// is on it, and it shows nothing that may matter later. In doubt it is not
+  /// offered. It is never ticked either way.
+  bool isOldScreenshot(ImageFacts facts) {
+    final text = facts.text;
+    final safety = facts.safety;
+    if (facts.item.source != MediaSource.screenshot ||
+        text == null ||
+        safety == null ||
+        safety.hasUnreadWords ||
+        safety.hasPeople ||
+        facts.looksKept ||
+        decide(facts) != null) {
+      return false;
+    }
+    final day = facts.item.addedAt;
+    if (_Reading(book, text, day).holdsPhoneOrMoney) return false;
+    final rest = restOfIdleScreenshot(book, text, safety.look);
+    return rest != null && !_Reading(book, rest, day).mayBeNeeded;
   }
 
   Finding? _decide(ImageFacts facts) {
@@ -710,6 +732,13 @@ final class _Reading {
     final allowed = _isGreeting || has(Heading.quote) ? 0 : 1;
     return _count(Heading.noticeMaybe) > allowed;
   }
+
+  bool get holdsPhoneOrMoney => _phone.hasMatch(_raw) || _money.hasMatch(_raw);
+
+  /// Any sign of a paper, a notice or a message, for screenshots. The clock and
+  /// the battery stand on every one of them and say nothing.
+  bool get mayBeNeeded =>
+      _safety.isNotEmpty || _paperWords.isNotEmpty || _tellsSomething;
 
   /// A greeting and then news, a question or an errand, such as "Good morning
   /// beta, your grandfather is better now. Come home soon."

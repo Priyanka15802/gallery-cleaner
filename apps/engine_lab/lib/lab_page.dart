@@ -99,6 +99,14 @@ class _LabPageState extends State<LabPage> {
     bodyWithoutCount: 'New images may have come in. Have a look?',
   );
 
+  /// Only while a search runs, or while one waits to go on.
+  Future<Object?> _tellWhenDone() => _reminders.tellWhenDone(
+    channelName: 'Search finished',
+    title: 'Your search is done',
+    body: 'Images picked for you to check: {count}.',
+    bodyWithNone: 'Nothing is ticked for you.',
+  );
+
   /// Shows the largest ones, and puts the ticked ones in the ids field.
   Future<Object?> _videos(RealEngine engine) async {
     final found = await engine.videos();
@@ -147,6 +155,9 @@ class _LabPageState extends State<LabPage> {
         'reminderStatus': (name) => _run(name, _reminders.status),
         'checkToday': (name) => _run(name, _reminders.checkToday),
         'turnOffReminders': (name) => _run(name, _reminders.turnOff),
+        'tellWhenDone': (name) => _run(name, _tellWhenDone),
+        'searchNotice': (name) => _run(name, _reminders.searchNotice),
+        'dontTell': (name) => _run(name, _reminders.dontTell),
         'move $_many and bring back': (name) =>
             _watch(name, _thereAndBack(real)),
         'restoreAll': (name) => _run(name, real.restoreAll),

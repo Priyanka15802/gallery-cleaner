@@ -15,6 +15,12 @@ final class YearBack {
   /// The year still has a good part to go.
   final bool soFar;
 
+  /// Whether most images have a day that can be trusted. After a move to a new
+  /// phone many have none, and those that are left would name a wrong busiest
+  /// day. The months hold only images with a day.
+  bool get daysAreKnown =>
+      numbers.byMonth.fold(0, (sum, n) => sum + n) * 4 >= numbers.total * 3;
+
   int get mornings => numbers.counts[Shelf.goodMorning] ?? 0;
 
   /// Good mornings are what the page begins with, unless another kind came

@@ -11,6 +11,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.view.View
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.PluginRegistry
 import kotlinx.coroutines.CompletableDeferred
@@ -30,6 +31,7 @@ internal class Reminders(
 
     fun attach(newBinding: ActivityPluginBinding) {
         binding = newBinding
+        withScreen.add(this)
         newBinding.addRequestPermissionsResultListener(this)
     }
 
@@ -37,18 +39,26 @@ internal class Reminders(
     fun detach(nobodyWillAnswer: Boolean) {
         binding?.removeRequestPermissionsResultListener(this)
         binding = null
+        withScreen.remove(this)
         if (nobodyWillAnswer) finishQuestion()
     }
 
     override fun checksWhileClosed() = true
 
-    override suspend fun noticesAllowed(): Boolean {
-        val channel = notices.getNotificationChannel(CHANNEL)
+    // The search without the app has a bridge of its own, so this asks for all of them. A
+    // window is no longer visible behind another app, or when the phone is locked.
+    override fun isAppOnScreen() =
+        withScreen.any {
+            it.binding?.activity?.window?.decorView?.windowVisibility == View.VISIBLE
+        }
+
+    override suspend fun noticesAllowed(kind: NoticeKind): Boolean {
+        val channel = notices.getNotificationChannel(channelOf(kind))
         return notices.areNotificationsEnabled() &&
             channel?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    override suspend fun askToAllowNotices(): Boolean {
+    override suspend fun askToAllowNotices(kind: NoticeKind): Boolean {
         val activity = binding?.activity
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             activity != null &&
@@ -65,7 +75,7 @@ internal class Reminders(
                 }
             open.await()
         }
-        return noticesAllowed()
+        return noticesAllowed(kind)
     }
 
     override fun onRequestPermissionsResult(
@@ -100,23 +110,24 @@ internal class Reminders(
         jobs.schedule(job)
     }
 
-    override fun showNotice(
+    override suspend fun showNotice(
+        kind: NoticeKind,
         channelName: String,
         title: String,
         body: String,
     ) {
-        // Low means no sound and no pop-up: the check often runs at night.
+        // Low means no sound and no pop-up: phones mostly charge at night.
         notices.createNotificationChannel(
-            NotificationChannel(CHANNEL, channelName, NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(channelOf(kind), channelName, NotificationManager.IMPORTANCE_LOW),
         )
         val open =
             context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
                 PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
             }
         notices.notify(
-            NOTICE,
+            idOf(kind),
             Notification
-                .Builder(context, CHANNEL)
+                .Builder(context, channelOf(kind))
                 .setSmallIcon(R.drawable.engine_notice)
                 .setContentTitle(title)
                 .setContentText(body)
@@ -127,13 +138,28 @@ internal class Reminders(
         )
     }
 
+    override fun removeNotice(kind: NoticeKind) = notices.cancel(idOf(kind))
+
+    private fun channelOf(kind: NoticeKind) =
+        when (kind) {
+            NoticeKind.FESTIVAL -> "festival_reminders"
+            NoticeKind.SEARCH -> "search_finished"
+        }
+
+    private fun idOf(kind: NoticeKind) =
+        when (kind) {
+            NoticeKind.FESTIVAL -> 0x5348
+            NoticeKind.SEARCH -> 0x534A
+        }
+
     override suspend fun planNotices(notices: List<PlannedNotice>): Unit =
         throw UnsupportedOperationException("Android checks every day instead.")
 
     private companion object {
-        const val CHANNEL = "festival_reminders"
-        const val NOTICE = 0x5348
         const val JOB = 0x5348
         const val REQUEST_CODE = 0x5349
+
+        /** Those that belong to a screen of the app. */
+        val withScreen = mutableSetOf<Reminders>()
     }
 }

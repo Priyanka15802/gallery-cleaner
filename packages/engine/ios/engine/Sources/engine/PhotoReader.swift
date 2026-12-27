@@ -23,21 +23,99 @@ final class PhotoReader {
 
   /// The second look, before an image is ticked. It wants only people, on a larger
   /// picture, and also finds those whose face cannot be seen.
-  func findPeople(_ asset: PHAsset, side: Int, onProcessor: Bool) async throws -> FoundPeople? {
+  func findPeople(
+    _ asset: PHAsset, side: Int, part: Double, onProcessor: Bool
+  ) async throws -> FoundPeople? {
     try await open(asset, side: side) { file, small in
-      guard let image = Self.picture(file: file, small: small, side: side) else { return nil }
-      let faces = VNDetectFaceRectanglesRequest()
-      let upperBodies = VNDetectHumanRectanglesRequest()
-      upperBodies.upperBodyOnly = true
-      let wholeBodies = VNDetectHumanRectanglesRequest()
-      wholeBodies.upperBodyOnly = false
-      try Self.perform([faces, upperBodies, wholeBodies], on: image, onProcessor: onProcessor)
-      return FoundPeople(
-        faces: (faces.results ?? []).map { Self.box($0.boundingBox) },
-        bodies: ((upperBodies.results ?? []) + (wholeBodies.results ?? [])).map {
-          Self.box($0.boundingBox)
-        })
+      let enough = file.map { Self.sideForPeople($0, side: side) } ?? side
+      guard let image = Self.picture(file: file, small: small, side: enough) else { return nil }
+      let whole = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+      var found = try Self.people(on: image, in: whole, onProcessor: onProcessor)
+      // Vision makes every picture small before it looks. A part of it stays larger.
+      for place in Self.parts(of: image, share: part) {
+        if !found.faces.isEmpty || !found.bodies.isEmpty { break }
+        found = try autoreleasepool {
+          try Self.people(on: image, in: place, onProcessor: onProcessor)
+        }
+      }
+      return found
     }
+  }
+
+  /// The people in one part of the image. Their places are those on the whole image.
+  private static func people(
+    on image: CGImage, in part: CGRect, onProcessor: Bool
+  ) throws -> FoundPeople {
+    // Nil would mean that the part lies outside. That must not pass for "nobody there".
+    guard let picture = image.cropping(to: part) else { throw CocoaError(.featureUnsupported) }
+    let faces = VNDetectFaceRectanglesRequest()
+    let upperBodies = VNDetectHumanRectanglesRequest()
+    upperBodies.upperBodyOnly = true
+    let wholeBodies = VNDetectHumanRectanglesRequest()
+    wholeBodies.upperBodyOnly = false
+    try perform([faces, upperBodies, wholeBodies], on: picture, onProcessor: onProcessor)
+    let x = Double(part.minX) / Double(image.width)
+    let y = Double(part.minY) / Double(image.height)
+    let width = Double(part.width) / Double(image.width)
+    let height = Double(part.height) / Double(image.height)
+    func placed(_ found: CGRect) -> FoundBox {
+      let inPart = box(found)
+      return FoundBox(
+        left: x + inPart.left * width, top: y + inPart.top * height,
+        right: x + inPart.right * width, bottom: y + inPart.bottom * height)
+    }
+    return FoundPeople(
+      faces: (faces.results ?? []).map { placed($0.boundingBox) },
+      bodies: ((upperBodies.results ?? []) + (wholeBodies.results ?? [])).map {
+        placed($0.boundingBox)
+      })
+  }
+
+  /// Squares that together show the whole image, as in Android's `SafetyReader`: each has
+  /// [share] of the longer side, or less on a long, narrow image. None for a share of 1.
+  private static func parts(of image: CGImage, share: Double) -> [CGRect] {
+    if share >= 1 { return [] }
+    let long = Double(max(image.width, image.height))
+    let short = Double(min(image.width, image.height))
+    let side = max(min(long * share, short), long * smallestPart).rounded()
+    let width = min(Int(side), image.width)
+    let height = min(Int(side), image.height)
+    return starts(image.height, height).flatMap { top in
+      starts(image.width, width).map { left in
+        CGRect(x: left, y: top, width: width, height: height)
+      }
+    }
+  }
+
+  /// Where parts of this [size] begin, so that someone on an edge is whole in one of them.
+  private static func starts(_ length: Int, _ size: Int) -> [Int] {
+    let rest = Double(length - size)
+    let steps = Int((rest / (Double(size) * (1 - overlap))).rounded(.up))
+    if steps == 0 { return [0] }
+    return (0...steps).map { Int((rest * Double($0) / Double(steps)).rounded()) }
+  }
+
+  /// How much of one part the next one shows again, at least.
+  private static let overlap = 0.25
+
+  /// Keeps the number of parts small on an image that is extremely long.
+  private static let smallestPart = 0.1
+
+  /// The longer side to reduce to. A panorama that is reduced like any other photo leaves
+  /// nothing of the people on it, so its shorter side counts too, as long as it takes no more
+  /// memory than a square photo.
+  private static func sideForPeople(_ file: Data, side: Int) -> Int {
+    guard let source = CGImageSourceCreateWithData(file as CFData, nil),
+      let all = CGImageSourceCopyPropertiesAtIndex(
+        source, CGImageSourceGetPrimaryImageIndex(source), nil) as? [CFString: Any],
+      let width = (all[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,
+      let height = (all[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
+      width > 0, height > 0
+    else { return side }
+    let long = max(width, height)
+    let short = min(width, height)
+    let measure = min(long, max(short * 2, (long * short).squareRoot()))
+    return Int((Double(side) * long / measure).rounded())
   }
 
   /// Gives [look] the file, or a smaller copy when the file is not on the phone.

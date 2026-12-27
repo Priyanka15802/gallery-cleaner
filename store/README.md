@@ -24,6 +24,22 @@ The screenshots are the real screens of the app with pretend images, drawn by `a
 
 If the new name does not fit the store's 30 letters, the script says so. The Hindi title is in `words/hi/google/title.txt` and `words/hi/apple/name.txt`, the Marathi one in the same places under `words/mr`.
 
+## The film
+
+```
+bash store/film.sh
+```
+
+It films the app in about five minutes, from Welcome to the bin and back, and puts nine films into `out/film`: upright for chats, wide for YouTube, and in Apple's size for the App Store, each in English, Hindi and Marathi. They are 24 seconds long and silent. The lines beside the phone are in `words/<language>/film.json`, the story is in `apps/app/tool/film.dart`. The finished films are not in this repository, because together they are over 40 MB. Their place is a release of their own named `film`. **It does not exist yet**, because Claude may not create releases: see "Only the owner can do these".
+
+| Film | Where it goes |
+| --- | --- |
+| `tidymento_chat_…` | Send it in WhatsApp with the invitation. About 2.5 MB. |
+| `tidymento_youtube_…` | Google Play takes only a YouTube address: upload it there first, public or unlisted, not for a certain age, with adverts turned off. Then paste the video's own address into the store listing of that language. |
+| `tidymento_app_store_…` | App Store Connect, App previews, for the large iPhone (886 by 1920). Apple shows a still picture where films do not play by themselves, taken at 5 seconds unless you choose. Choose the shelf, at 8 seconds. |
+
+Film again after a changed screen, watch all nine from beginning to end, and replace the files on the release, if there is one. The film shows only what the real engine can do. When it learns something new, add that to `apps/app/tool/film_gallery.dart`.
+
 ## Check first
 
 The pack describes the finished app. These have to be true before anything is sent:
@@ -33,13 +49,13 @@ The pack describes the finished app. These have to be true before anything is se
 - [ ] The real engine works on a phone. It is in every release build since B8, and was tried on emulators only.
 - [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b). On the iPhone it works in Apple's local test shop, in a simulator. Apple's Sandbox and Google's test shop still need the owner's accounts.
 - [ ] iPhone: the app works on a real iPhone, with photos and videos. The engine exists (A10, A14) and has run in simulators only.
-- [ ] Screenshots: the row under Videos is there with the real engine, and payments, tickets and papers are not in it. It comes with A37 in `docs/TRACK_A.md`. Until then the app shows no such row, so take the lines about screenshots out of every description, the Pro texts and the notes for reviewers if the app goes out without it.
+- [ ] Screenshots: on a real phone, the row under Videos shows no payment, ticket, paper or chat. The engine has it since A37, tried with invented screenshots only.
 - [ ] The website is live at the address in `brand.json`, and its privacy page matches the app.
 - [ ] The notice when a search is done exists in the app (A35), came once on a phone, and the website's privacy page names it. The policy in the app, How it works and the forms name it since B41. The website's words wait on the branch `claude/project-thread-kq2uyp` of `gallery-cleaner-site`.
 - [ ] "You kept this one" exists in the app (A38), was seen on a phone, and the website's privacy page names it. The policy in the app and the notes for both stores name it since B44. The website's words wait on the branch `claude/project-thread-0yyvju` of `gallery-cleaner-site`.
 - [ ] Every line of both descriptions was read once more beside the finished app. Videos are in since the engine finds them on both phones. Festival reminders are in since B34, which read every line beside the app of 26 December.
-- [ ] Someone who speaks Hindi at home has read the Hindi texts.
-- [ ] Someone who grew up speaking Marathi has read the Marathi texts and pictures. Until then, leave Marathi out of both stores.
+- [ ] Someone who speaks Hindi at home has read the Hindi texts, the lines in the film too.
+- [ ] Someone who grew up speaking Marathi has read the Marathi texts and pictures, and the lines in the film. Until then, leave Marathi out of both stores.
 
 ## Only the owner can do these
 
@@ -52,7 +68,7 @@ The pack describes the finished app. These have to be true before anything is se
 
 **Fill in**
 - `ownerName` in `brand/brand.json`, spelled as in both store accounts. The app's Privacy policy page shows only the support address until then. The same name goes into the copyright line and the website.
-- On the website, on the day that name is known: put it into the four gaps (`class="blank"` on Privacy and Terms, in both languages) and, in the same change, run the one command in that repository's `README.md` that takes `noindex` off. Everything else that search engines need is there. The two pages with sample cards, the two for testers and the "not found" page keep `noindex`.
+- On the website, on the day that name is known: put it into the six gaps (`class="blank"` on Privacy, Terms and `press.html`, in both languages) and, in the same change, run the one command in that repository's `README.md` that takes `noindex` off. Everything else that search engines need is there. The two pages with sample cards, the two for testers and the "not found" page keep `noindex`. The two `press.html` keep it until the launch.
 - On the website, once the closed test is published: copy the joining link from Play Console (Test and release > Testing > Closed testing > Manage track > Testers) into the marked gap (`class="blank"`) of `public/testers.html` and `public/hi/testers.html`, and take out the line "The test has not started yet" in both. Then send people https://tidymento.app/testers.html or https://tidymento.app/hi/testers.html together with the invitation in `docs/input/launch/invite_whatsapp.md`. No other page links there.
 - Nothing for the question about a rating (B45), but one gap to know of: the app has no page in either store yet. On Android "Rate" opens `https://play.google.com/store/apps/details?id=` with the app id from `brand.json`, which says "not found" until the app is published. On the iPhone Apple's own question needs no number. The number Apple gives the app (Apple ID, under App Information in App Store Connect) **does not exist yet**. It is needed only if we ever link to the App Store page, from the website for example.
 - Address, phone number, bank and tax details in both accounts.
@@ -61,5 +77,7 @@ The pack describes the finished app. These have to be true before anything is se
 **Do**
 - Pay for and open the two accounts, and create the product `pro_lifetime` in each.
 - Keep paying for tidymento.app every year (it is with Hostinger). The app and both stores link to it.
+- Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from Claude's message or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
+- Put the wide films on YouTube, if Google Play should show one. Nobody else may publish them.
 - Take the picture of the Pro page for Apple, on a real iPhone.
 - Record the short video, if Google asks for one.

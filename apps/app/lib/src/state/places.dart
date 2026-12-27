@@ -1,4 +1,5 @@
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 
 /// How many images came from one place, and how large they are. No size when
 /// the engine does not know it.
@@ -16,7 +17,12 @@ Future<Map<MediaSource, Place>?> readPlaces(EngineApi engine) async {
     return <MediaSource, Place>{
       for (final MapEntry(:key, :value)
           in (await space.spaceBySource()).entries)
-        key: (count: value.count, bytes: value.bytes),
+        // Images without any bytes: an iPhone before iOS 27 does not know the
+        // size of all of them.
+        key: (
+          count: value.count,
+          bytes: value.bytes == 0 && value.count > 0 ? null : value.bytes,
+        ),
     };
   }
   if (engine case final OverviewApi overview) {
@@ -40,6 +46,16 @@ Place addUp(Iterable<Place> places) => places.fold(
     },
   ),
 );
+
+/// What came from chats. Null when nothing did, and on an iPhone, which does
+/// not tell where most images came from, so that the number would be too small.
+Place? fromChats(Map<MediaSource, Place> places) {
+  if (defaultTargetPlatform == TargetPlatform.iOS) return null;
+  final chats = addUp(<Place>[
+    for (final source in chatPlaces) ?places[source],
+  ]);
+  return chats.count == 0 ? null : chats;
+}
 
 /// Whether the app may see every video. This never asks. Of only some videos,
 /// the number says nothing about the phone.

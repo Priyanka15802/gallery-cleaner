@@ -10,7 +10,7 @@ The real `EngineApi` from `packages/contracts`. Decisions live in Dart, with tes
 | `lib/src/scan/` | The scan: its stages, and the database that remembers them. |
 | `lib/src/iphone/` | The iPhone's own gallery, image reader and bin, behind the same interfaces. |
 | `lib/src/videos/` | Listing videos and finding exact copies. |
-| `lib/src/reminders/` | The notice after a festival. |
+| `lib/src/reminders/` | The notices after a festival and after a search. |
 | `assets/rules/` | Words, festivals and festival dates, as data. `tool/make_festival_dates.py` writes the dates and checks each one against a second source. |
 | `pigeon/messages.dart` | What Dart may ask of the phone. |
 | `android/`, `ios/` | The phone's side of the bridge. |
@@ -48,9 +48,11 @@ The look for faces in `read` is quick and misses some. So `ImageSource.lookClose
 
 - `ScanStore` saves the first image at once and then up to eight at a time, together with their findings, so the app can be closed at any moment. The database is `scan.db`, in a folder that the phone leaves out of its backups.
 - Only images that are about to be ticked get the second look for people, most of them right after their words were read. Changed copies, and images from before an update, are marked `second_look` in the database and come at the end or at the start of the next search.
-- On Android the second look searches the whole image and parts of it that overlap, because heads narrower than 6 in 100 of the longer side and people on panoramas cannot be found on the whole. `tool/people_on_emulator.sh` tries it with real photos.
+- The second look searches the whole image and parts of it that overlap, because heads narrower than 6 in 100 of the longer side and people on panoramas cannot be found on the whole. `tool/people_on_emulator.sh` and the `people` job of `iphone_engine.yml` try it with real photos.
 - Copies of a picture share what is known about people. When one shows somebody, `showsPerson` is written down for every copy in its group, and stays when that copy leaves the gallery. A changed copy is ticked only after the copy that stays had its second look too: `second_look` 3 waits for that.
 - `imagesBySource()` and `spaceBySource()` add up what the search has listed so far, without listing the gallery again. The index `by_place` holds all they need, so they take no longer when many words are saved. Before iOS 27 an iPhone's list has no sizes: a place then has 0 bytes until the size of every image in it is known.
+- `screenshots()` gives what `DecisionRules.isOldScreenshot` allows. It is decided with everything else and saved in the column `offered`. `screenshot_rules.dart` says why it leaves out whatever is in doubt. Its words are in `words.csv` under `screenshot_app` (only apps write this), `screenshot_topic` (everyday words on such pages) and `screenshot_matters` (one is enough to leave it out). They change nothing for other images. `test/rules/screenshots.csv` has the examples.
+- `year()` counts the images on the shelves of `yearKinds` by the day they came (`arrivalOf`), and those that this app moved to the bin since. The table `binned_forwards` holds the kind and the day of each of those, and its id only while it can come back. `crowded_minutes` remembers which times say nothing about the day, because after a clean too few images are left to show it. None of these tables has a part in `ScanStore.version`.
 - Raise `ScanStore.version` when the tables, the rules or a reader change enough that every image should be looked at again. What the person kept stays.
 - Findings come from what is saved. A new favourite or a Keep changes them without opening the image again.
 - Keep also covers images that look like the kept one, now and later, even when the kept one has left the gallery. They get the same guard and move to Kept safe. Only an extra file with exactly the same bytes is still offered, as a copy, and never on Devotional or Take a look. `kept_looks` holds what is needed for this, a hash and 24 by 24 colours, until `wipeAppData()`. A mostly plain image has no such look, so only its equal files are recognised.
@@ -110,6 +112,17 @@ An iPhone can keep its graphics chip from an app that is not on the screen, and 
 - The check shares only small files with the app (`ReminderNotes`), never `scan.db`, because the app may be scanning at the same moment.
 
 `tool/reminders_on_emulator.sh` tries the whole path on an emulator.
+
+## The notice after a search
+
+`RealReminders` is the contract's `SearchNoticeApi` too. After "Tell me when it's done" it shows one quiet notice when that search has finished and the app is not on the screen: closed, behind another app, or on a locked phone.
+
+- `search.json` says that a search has begun and is neither done nor stopped. `search_notice.json` holds the words, and is there only while a notice waits. `RealEngine` writes the first and deletes both at the end, before it says `done` and before it shows anything. So the notice comes at most once, and `searchNotice()` answers `off` as soon as the search is over.
+- A search that the app or the phone goes on with keeps the notice. Stop, a fresh search and `wipeAppData()` end it.
+- `searchNotice()` also takes a shown notice away when the app is on the screen.
+- `tellWhenDone()` asks the phone's question only when notices are not allowed yet.
+
+`tool/closed_search_on_emulator.sh` tries it on an emulator, and the `notice` part of `apps/engine_lab/lib/iphone_run.dart` in an iPhone simulator.
 
 ## The bin
 

@@ -15,6 +15,7 @@ import '../rules/why_not.dart';
 import '../videos/video_store.dart';
 import 'reading_order.dart';
 import 'tick_tally.dart';
+import 'year_count.dart';
 
 /// An image's place among its copies.
 typedef CopyPlace = ({String group, bool isBest, bool sameBytes});
@@ -66,9 +67,10 @@ final class ScanStore {
   ScanStore._(this._db, this._rules);
 
   /// Raise it when the tables change, or when the rules or readers become
-  /// better and every image should be looked at again. What the person kept and
+  /// better and every image should be looked at again. For better rules alone,
+  /// mark what was read with [_toJudge], as [_judgeScreenshots] does. What the person kept and
   /// what is in the bin are never forgotten by this.
-  static const int version = 8;
+  static const int version = 9;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -79,6 +81,9 @@ final class ScanStore {
   /// From here on that look finds small heads and people on panoramas, and a
   /// copy is not ticked when another copy shows people.
   static const int _looksCloser = 8;
+
+  /// From here on the table says which screenshots may be offered.
+  static const int _knowsScreenshots = 9;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -103,11 +108,14 @@ final class ScanStore {
           await _createBin(db);
           await _createResults(db);
         },
-        onUpgrade: (db, before, _) => switch (before) {
-          < _sameTables => _startAgain(db),
-          < _lookedTwice => _judgeAgain(db),
-          < _looksCloser => _lookAgain(db),
-          _ => _judgeWordsAgain(db),
+        onUpgrade: (db, before, _) async {
+          if (before < _sameTables) return _startAgain(db);
+          await switch (before) {
+            < _lookedTwice => _judgeAgain(db),
+            < _looksCloser => _lookAgain(db),
+            _ => Future<void>.value(),
+          };
+          if (before < _knowsScreenshots) await _judgeScreenshots(db);
         },
         onDowngrade: (db, _, _) => _startAgain(db),
         onOpen: (db) async {
@@ -115,6 +123,7 @@ final class ScanStore {
           await _createKeptLooks(db);
           await _createBroughtBack(db);
           await _createPlaces(db);
+          await _createYear(db);
         },
       ),
     );
@@ -148,11 +157,23 @@ final class ScanStore {
       safety = replace(safety, '"twice":true', '"twice":false')
     WHERE safety IS NOT NULL''');
 
-  /// The rules understand words better than before. What was read is judged
-  /// again before anything is shown, and no image is opened for it.
-  static Future<void> _judgeWordsAgain(Database db) => db.rawUpdate(
-    "UPDATE images SET second_look = $_toJudge WHERE words <> ''",
-  );
+  /// Nobody has asked yet whether a screenshot may be offered. What was read is
+  /// enough to say it, so no image is opened for it.
+  static Future<void> _judgeScreenshots(Database db) async {
+    await db.execute(
+      'ALTER TABLE images ADD COLUMN offered INTEGER NOT NULL DEFAULT 0',
+    );
+    await db.execute(_screenshotIndex);
+    await db.rawUpdate(
+      'UPDATE images SET second_look = $_toJudge '
+      "WHERE source = '${MediaSource.screenshot.name}' AND safety IS NOT NULL",
+    );
+  }
+
+  /// Holds every column that the questions about screenshots need.
+  static const String _screenshotIndex =
+      'CREATE INDEX screenshots ON images '
+      '(source, offered, added_at, id, bytes, shelf, finished)';
 
   static const String _secondLookIndex =
       'CREATE INDEX waiting ON images (second_look, added_at)';
@@ -234,6 +255,30 @@ final class ScanStore {
     'CREATE INDEX IF NOT EXISTS by_place ON images (source, id, bytes)',
   );
 
+  /// What [year] needs beyond `images`. Has no part in [version] either.
+  static Future<void> _createYear(Database db) async {
+    // The forwards that we moved to the bin. The id is there only while an
+    // image is in it, because it may come back. Once it has left the phone,
+    // only its kind and the day it came remain, as 20261223.
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS binned_forwards (
+        id TEXT UNIQUE,
+        shelf TEXT NOT NULL,
+        day INTEGER NOT NULL,
+        day_is_sure INTEGER NOT NULL,
+        festival_key TEXT
+      )''');
+    // The minutes in which many images were added. Kept, because a minute has
+    // fewer images left after a clean.
+    await db.execute(
+      'CREATE TABLE IF NOT EXISTS crowded_minutes (minute INTEGER PRIMARY KEY)',
+    );
+    // Has a row once a search has reached its end.
+    await db.execute(
+      'CREATE TABLE IF NOT EXISTS finished_search (one INTEGER PRIMARY KEY)',
+    );
+  }
+
   /// Whether the person kept this row of `images`.
   static String _isKept(String image) => _isIn('kept', image);
 
@@ -252,6 +297,7 @@ final class ScanStore {
     await _createBin(db);
     await db.execute('DROP TABLE IF EXISTS images');
     await db.execute('DROP TABLE IF EXISTS prints');
+    await db.execute('DROP TABLE IF EXISTS finished_search');
     await _createResults(db);
   }
 
@@ -284,9 +330,11 @@ final class ScanStore {
         guards TEXT,
         festival_key TEXT,
         ticked INTEGER NOT NULL DEFAULT 0,
-        second_look INTEGER NOT NULL DEFAULT 0
+        second_look INTEGER NOT NULL DEFAULT 0,
+        offered INTEGER NOT NULL DEFAULT 0
       )''');
     await db.execute(_secondLookIndex);
+    await db.execute(_screenshotIndex);
     // These hold every column their question needs, so that the words are not
     // read each time.
     await db.execute(
@@ -405,6 +453,7 @@ final class ScanStore {
 
   /// Forgets images that were not in this listing: they left the gallery.
   Future<void> removeUnlisted(int listing) => _db.transaction((txn) async {
+    await _noteCrowdedMinutes(txn);
     await txn.delete(
       'images',
       // Those in the bin are not listed, but they may come back.
@@ -901,7 +950,12 @@ final class ScanStore {
     _wishesOnPapers.clear();
     await txn.delete('images');
     await txn.delete('prints');
+    await txn.delete('finished_search');
   });
+
+  /// A search has reached its end.
+  Future<void> noteFinished() =>
+      _db.rawInsert('INSERT OR IGNORE INTO finished_search (one) VALUES (1)');
 
   // The person's own choice.
 
@@ -1044,6 +1098,7 @@ final class ScanStore {
         part,
       );
     }
+    await _noteCleared(txn, ids);
     await _dropBrokenGroups(txn);
   });
 
@@ -1055,11 +1110,13 @@ final class ScanStore {
         INSERT OR REPLACE INTO brought_back (id, name, bytes)
         SELECT id, name, bytes FROM bin
         WHERE moved = 1 AND id IN (${_marks(part)})''', part);
-      await txn.delete(
-        'bin',
-        where: 'id IN (${_marks(part)})',
-        whereArgs: part,
-      );
+      for (final table in ['bin', 'binned_forwards']) {
+        await txn.delete(
+          table,
+          where: 'id IN (${_marks(part)})',
+          whereArgs: part,
+        );
+      }
     }
     await _dropBrokenGroups(txn);
     await _decide(txn, ids);
@@ -1076,6 +1133,10 @@ final class ScanStore {
   /// These have left the phone.
   Future<void> forget(List<String> ids) => _db.transaction((txn) async {
     for (final part in _parts(ids)) {
+      await txn.rawUpdate(
+        'UPDATE binned_forwards SET id = NULL WHERE id IN (${_marks(part)})',
+        part,
+      );
       for (final table in _aboutOne) {
         await txn.delete(
           table,
@@ -1084,6 +1145,103 @@ final class ScanStore {
         );
       }
     }
+  });
+
+  // A year in numbers.
+
+  static Future<void> _noteCrowdedMinutes(Transaction txn) => txn.rawInsert(
+    '''
+    INSERT OR IGNORE INTO crowded_minutes (minute)
+    SELECT added_at / ${Duration.millisecondsPerMinute} AS minute FROM images
+    GROUP BY minute HAVING count(*) >= ?''',
+    [ReadingOrder.crowd],
+  );
+
+  static final String _yearShelves = yearKinds
+      .map((shelf) => "'${shelf.name}'")
+      .join(', ');
+
+  static const String _yearColumns =
+      '''
+      id, name, added_at, shelf, festival_key,
+      added_at / ${Duration.millisecondsPerMinute} IN (
+        SELECT minute FROM crowded_minutes) AS is_crowded''';
+
+  ({Shelf shelf, Arrival arrival, String? festivalKey}) _forward(
+    Map<String, Object?> row,
+  ) {
+    final arrival = arrivalOf(
+      name: row['name']! as String,
+      addedAt: DateTime.fromMillisecondsSinceEpoch(row['added_at']! as int),
+      isCrowded: row['is_crowded'] == 1,
+    );
+    return (
+      shelf: Shelf.values.byName(row['shelf']! as String),
+      arrival: arrival,
+      festivalKey: festivalOn(
+        arrival,
+        row['festival_key'] as String?,
+        _rules.book.festivals,
+      ),
+    );
+  }
+
+  /// Writes down what [year] will want to know about these once they have left
+  /// the phone.
+  Future<void> _noteCleared(Transaction txn, List<String> ids) async {
+    if (ids.isEmpty) return;
+    await _noteCrowdedMinutes(txn);
+    for (final part in _parts(ids)) {
+      final rows = await txn.rawQuery('''
+        SELECT $_yearColumns FROM images
+        WHERE id IN (${_marks(part)}) AND shelf IN ($_yearShelves)
+          AND NOT EXISTS (SELECT 1 FROM binned_forwards b WHERE b.id = images.id)
+        ''', part);
+      final batch = txn.batch();
+      for (final row in rows) {
+        final (:shelf, :arrival, :festivalKey) = _forward(row);
+        final (:day, :isSure) = arrival;
+        batch.insert('binned_forwards', {
+          'id': row['id'],
+          'shelf': shelf.name,
+          'day': day.year * 10000 + day.month * 100 + day.day,
+          'day_is_sure': isSure ? 1 : 0,
+          'festival_key': festivalKey,
+        });
+      }
+      await batch.commit(noResult: true);
+    }
+  }
+
+  /// Null until a search has finished, and for a year without any.
+  Future<YearInForwards?> year(int year) => _db.readTransaction((txn) async {
+    if ((await txn.query('finished_search')).isEmpty) return null;
+    final count = YearCount(year);
+    final images = await txn.rawQuery(
+      '''
+      SELECT $_yearColumns FROM images
+      WHERE shelf IN ($_yearShelves) AND added_at >= ? AND $_notInBin''',
+      // A file name can say an earlier day than the time, never a later one but
+      // for a time zone.
+      [DateTime(year - 1, 12, 30).millisecondsSinceEpoch],
+    );
+    for (final row in images) {
+      final (:shelf, :arrival, :festivalKey) = _forward(row);
+      count.add(shelf, arrival, festivalKey);
+    }
+    final cleared = await txn.query(
+      'binned_forwards',
+      where: 'day / 10000 = ?',
+      whereArgs: [year],
+    );
+    for (final row in cleared) {
+      final day = row['day']! as int;
+      count.add(Shelf.values.byName(row['shelf']! as String), (
+        day: DateTime(day ~/ 10000, day ~/ 100 % 100, day % 100),
+        isSure: row['day_is_sure'] == 1,
+      ), row['festival_key'] as String?);
+    }
+    return count.result();
   });
 
   /// A copy may only be suggested while the best one stays in the gallery. The
@@ -1272,6 +1430,44 @@ final class ScanStore {
     ];
   }
 
+  // Old screenshots.
+
+  static final String _isScreenshot =
+      "source = '${MediaSource.screenshot.name}' AND $_notInBin";
+
+  /// Those that were not opened yet, or that are on a shelf of their own, count
+  /// nowhere.
+  Future<ScreenshotSummary> screenshotSummary() async {
+    final row = (await _db.rawQuery('''
+      SELECT coalesce(sum(offered), 0) AS n,
+        coalesce(sum(offered * bytes), 0) AS size,
+        coalesce(sum(offered = 0 AND finished = 1 AND
+          (shelf IS NULL OR shelf = '${Shelf.protected.name}')), 0) AS safe
+      FROM images WHERE $_isScreenshot''')).single;
+    return ScreenshotSummary(
+      count: row['n']! as int,
+      bytes: row['size']! as int,
+      keptSafeCount: row['safe']! as int,
+    );
+  }
+
+  /// Oldest first.
+  Future<List<Finding>> screenshots({
+    required int offset,
+    required int limit,
+  }) async => <Finding>[
+    for (final row in await _db.query(
+      'images',
+      columns: _itemColumns,
+      where: 'offered = 1 AND $_isScreenshot',
+      orderBy: 'added_at, id',
+      offset: offset,
+      limit: limit,
+    ))
+      // On no shelf. This one is never ticked in advance.
+      Finding(item: _item(row), shelf: Shelf.notSure, confidence: 0),
+  ];
+
   // Deciding.
 
   /// What may be written down about an image that was read. We need to know
@@ -1449,6 +1645,7 @@ final class ScanStore {
       'guards': finding?.guards.map((g) => g.name).join(' '),
       'festival_key': finding?.festivalKey,
       'ticked': (finding?.tickedInAdvance ?? false) ? 1 : 0,
+      'offered': finding == null && _rules.isOldScreenshot(facts) ? 1 : 0,
       'second_look': switch (_rules.lookNeeded(facts)) {
         LookNeeded.own => _isWaiting,
         LookNeeded.ofBest => _waitsForBest,
