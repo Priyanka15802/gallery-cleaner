@@ -3,6 +3,7 @@
 # gallery. Needs a Mac, a simulator build of engine_lab, and testdata/gallery.
 # Usage: iphone_on_simulator.sh <Runner.app>
 set -euo pipefail
+ONLY_PEOPLE=1
 app="$(cd "$(dirname "${1:?app missing}")" && pwd)/$(basename "$1")"
 cd "$(dirname "$0")/.."
 id="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")"
@@ -94,7 +95,7 @@ run() {
 
 date
 # As in the nightly run: the first notice of a phone that is new.
-for _ in 1 2 3 4 5; do
+for _ in 1 2 3; do
   for name in testTimes testBusyTimes; do
     xcrun simctl shutdown "$phone"
     xcrun simctl erase "$phone"

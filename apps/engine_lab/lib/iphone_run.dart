@@ -431,6 +431,8 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
       await Future<void>.delayed(const Duration(seconds: 1));
     }
     _say('times: $line');
+    // Before the next words take their place.
+    await Future<void>.delayed(const Duration(minutes: 2));
   }
 
   Future<void> _save(String name, String text) async =>
