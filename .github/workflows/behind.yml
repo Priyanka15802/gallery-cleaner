@@ -1,21 +1,13 @@
 name: behind
-# Lets a search go on behind other apps on Android emulators, with a dark screen and without
-# a charger, and stops it from its notification. Every night, and when this part changes.
+# Searches 10,000 images on Android emulators with 2 and 3 GB of memory and two processors, with
+# the app open and behind three other apps. It takes one to two hours, so it runs by hand, and
+# when it changes itself.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - "packages/engine/android/build.gradle.kts"
-      - "packages/engine/android/src/behind/**"
-      - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/*Search*"
-      - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/Behind*"
-      - "packages/engine/lib/src/scan/closed_search.dart"
-      - "apps/engine_lab/lib/hard_run.dart"
-      - "tool/behind_on_emulator.sh"
-      - "tool/press.sh"
-      - "tool/newer_sdk_tools.sh"
-      - ".github/workflows/behind.yml"
-  workflow_call:
+      - "tool/small_phone_on_emulator.sh"
+      - ".github/workflows/small.yml"
   workflow_dispatch:
 
 concurrency:
@@ -58,34 +50,26 @@ jobs:
           exit 1
       - uses: actions/upload-artifact@v7
         with:
-          name: behind-apk
+          name: small-apk
           path: apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk
 
   emulator:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 175
     strategy:
       fail-fast: false
       matrix:
-        # The oldest Android we support, the first that wants a type for such a service, and
-        # the newest that this runs on.
-        api: ["30", "34", "36", "37.0"]
+        phone:
+          - { api: 30, memory: 2048M }
+          - { api: 34, memory: 3072M }
+        part: [open, behind]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: behind-apk
+          name: small-apk
           path: out
-      - uses: actions/setup-java@v5
-        if: matrix.api == '37.0'
-        with:
-          distribution: temurin
-          java-version: "21"
-      # The machine's own tools do not know versions with a dot, such as 37.0.
-      - name: Newer tools for Android 17
-        if: matrix.api == '37.0'
-        run: bash tool/newer_sdk_tools.sh
       - name: Draw the test gallery
         run: |
           python3 -m venv /tmp/pillow
@@ -98,16 +82,16 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: ${{ matrix.phone.api }}
           target: google_apis
           arch: x86_64
-          cores: 4
-          ram-size: 4096M
+          cores: 2
+          ram-size: ${{ matrix.phone.memory }}
           disk-size: 8G
-          script: PYTHON=/tmp/pillow/bin/python bash tool/behind_on_emulator.sh out/app-release.apk
+          script: PYTHON=/tmp/pillow/bin/python bash tool/small_phone_on_emulator.sh out/app-release.apk ${{ matrix.part }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: behind-${{ matrix.api }}
-          path: out/behind
+          name: small-${{ matrix.phone.api }}-${{ matrix.part }}
+          path: out/small
           if-no-files-found: ignore
