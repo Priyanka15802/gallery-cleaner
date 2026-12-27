@@ -6,6 +6,8 @@ out/
 *.iml
 .idea/
 .DS_Store
+# The checks write it. In a pull request it would wait for the owner.
+packages/contracts/pubspec.lock
 
 # Keys and passwords never go into this repository
 *.jks
