@@ -156,6 +156,11 @@ has_right_notice() {
 # Starts everything above Android's kernel anew. What Android knows about jobs
 # and notices is then only what it had written down.
 restart_android() {
+  local bucket
+  # A phone writes down how often each app is used before it goes off. Without
+  # that, Android takes the app for one that nobody has ever opened, and gives its
+  # job no second turn after the first eight minutes.
+  adb shell dumpsys usagestats flush >/dev/null
   adb shell setprop sys.boot_completed 0
   adb shell stop
   sleep 3
@@ -166,6 +171,13 @@ restart_android() {
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell wm dismiss-keyguard || true
   wait_for "the phone to list the images again" 180 listed
+  # 10 is active, 50 never used.
+  bucket="$(adb shell am get-standby-bucket "$app" | tr -d '\r')"
+  echo "Android's bucket for the app: $bucket"
+  if [ "$bucket" -ge 40 ]; then
+    echo "::warning::Android has forgotten that the app was used, so the script says it again."
+    adb shell am set-standby-bucket "$app" active
+  fi
 }
 has_booted() { [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; }
 # As if newly installed. With "tell", the person taps "Tell me when it's done"
