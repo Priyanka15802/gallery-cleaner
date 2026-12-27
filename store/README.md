@@ -49,7 +49,7 @@ The pack describes the finished app. These have to be true before anything is se
 - [ ] The real engine works on a phone. It is in every release build since B8, and was tried on emulators only.
 - [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b). On the iPhone it works in Apple's local test shop, in a simulator. Apple's Sandbox and Google's test shop still need the owner's accounts.
 - [ ] iPhone: the app works on a real iPhone, with photos and videos. The engine exists (A10, A14) and has run in simulators only.
-- [ ] Screenshots: the row under Videos is there with the real engine, and payments, tickets and papers are not in it. It comes with A37 in `docs/TRACK_A.md`. Until then the app shows no such row, so take the lines about screenshots out of every description, the Pro texts and the notes for reviewers if the app goes out without it.
+- [ ] Screenshots: on a real phone, the row under Videos shows no payment, ticket, paper or chat. The engine has it since A37, tried with invented screenshots only.
 - [ ] The website is live at the address in `brand.json`, and its privacy page matches the app.
 - [ ] The notice when a search is done exists in the app (A35), came once on a phone, and the website's privacy page names it. The policy in the app, How it works and the forms name it since B41. The website's words wait on the branch `claude/project-thread-kq2uyp` of `gallery-cleaner-site`.
 - [ ] "You kept this one" exists in the app (A38), was seen on a phone, and the website's privacy page names it. The policy in the app and the notes for both stores name it since B44. The website's words wait on the branch `claude/project-thread-0yyvju` of `gallery-cleaner-site`.

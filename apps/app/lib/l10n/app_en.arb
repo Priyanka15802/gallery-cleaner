@@ -788,7 +788,7 @@
       }
     }
   },
-  "screenshotsNote": "We keep payments, tickets and papers safe and leave them out here. We can miss one, so please look before you choose.",
+  "screenshotsNote": "We leave out payments, tickets, papers, chats and anything we are not sure about. We can still miss one, so please look before you choose.",
   "@screenshotsNote": {
     "description": "At the top of the page with the screenshots, which stand by year."
   },
