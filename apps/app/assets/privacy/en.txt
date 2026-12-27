@@ -24,7 +24,7 @@ android: The app then counts, once a day while your phone is charging, how many 
 iphone: The app counts no new images for reminders. It plans its notices from a calendar of festivals. All of this stays on your phone.
 notice: # If you tap “Tell me when it's done”
 notice: Your phone may then ask whether the app may show notices. The app never asks unless you tap this or turn on reminders.
-notice: If the search finishes while the app is closed, your phone shows one quiet notice, with the number of images picked for you. It comes once for that search, and not while the app is open. You can take it back while the search is running. All of this stays on your phone.
+notice: If the search finishes while the app is not open, your phone shows one quiet notice, with the number of images picked for you. That can also be while you use another app or your phone is locked. It comes once for that search, and not while the app is open. You can take it back while the search is running. All of this stays on your phone.
 photo: # One of your own photos after a clean
 photo: After a move, the app may show you one photo that your phone's camera took in the same week of an earlier year. It comes once a day at most, and only on your screen. To choose it, the app looks at a few of your camera photos from that week. It prefers one with people in it, but does not work out who they are.
 photo: “Not this one” never shows that photo again. “Don't show my photos here”, or the switch in Settings, turns this off. The app notes which photos it showed in the last weeks and which ones you did not want. All of this stays on your phone.
