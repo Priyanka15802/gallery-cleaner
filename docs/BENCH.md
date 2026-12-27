@@ -111,6 +111,38 @@ The `speed` workflow has three inputs: how often to load the gallery, a branch t
 
 EMULATOR, NOT A PHONE. Android 16, 50,000 tiny images, all from WhatsApp (run of #167). The answer took 7.7 ms right after the list was complete, while the search went on, and 7.5 ms after the search. The whole search took 1,951 s, 1,536 images a minute, with at most 151 MB.
 
+## Memory: how far we are from the limits (A42), 27 December 2026
+
+**What Google Play will judge.** From 15 February 2027 an app that uses too much may be shown less or not be published ([Google's page](https://support.google.com/googleplay/android-developer/answer/18852573), read on 27 December 2026). It counts the memory that no file stands behind, in use or swapped out ("anonymous RSS + swap"), each day, over seven days, and looks at the value that 9 of 10 measurements stay under. The limit depends on the phone's memory:
+
+| Phone | App open | Behind other apps |
+| --- | --- | --- |
+| under 3.2 GB | no limit | no limit |
+| 4 GB | 2 GB | 1 GB |
+| 6 GB | 2.25 GB | 1.25 GB |
+| 8 GB | 2.25 GB | 1.5 GB |
+| 12 GB | 3.25 GB | 1.75 GB |
+| 16 GB | 4.25 GB | 2 GB |
+
+Pictures are counted on their own: 200 MB behind other apps, 400 MB once Android has put the app to rest, no limit while it is open. An app with more than 10 MB of Java code must also shrink a quarter of it.
+
+**What Android 17 does by itself.** It slows an app down near a limit and ends it above ([Android's page](https://source.android.com/docs/core/perf/memory-limiter)). Pixels do this now, and Google expects other makers to follow within a year. On a phone with 4 GB that is 2 GiB with the app on the screen and 1 GiB without, on one with 12 GB 8 and 4 GiB. It also counts the files that are open.
+
+**Where we are.** EMULATOR, NOT A PHONE: Android 17, 4 GB, 826 drawn images, release build (run 52054096523). The smallest phone with a limit has the tightest one, so this compares with 4 GB.
+
+| | Most | 9 of 10 looks up to | Limit | Used |
+| --- | --- | --- | --- | --- |
+| Google Play, app open | 268 MB | 259 MB | 2,000 MB | 13 in 100 |
+| Google Play, searching behind another app | 259 MB | 250 MB | 1,000 MB | 25 in 100 |
+| Pictures, searching behind another app | 15 MiB | - | 200 MB | 8 in 100 |
+| Android 17, app open, files included | 399 MiB | - | 2,048 MiB | 19 in 100 |
+| Android 17, behind another app, files included | 382 MiB | - | 1,024 MiB | 37 in 100 |
+| Java code in the app | 2.4 MB | - | 10 MB | 24 in 100 |
+
+The rows for Android 17 were looked at once a minute, so a short peak can be missing. They take all of the app's memory (RSS), the closest number that can be seen from outside, not Android's own count. "Behind another app" was a search that had begun on the screen. Android called it a service then, which Google counts as "background".
+
+**Not measured:** these numbers on a real phone. The Pixel 10 had 406 MB on 26 December, counted in another way (its share of all memory, files included), and its limits are far higher. The speed run in Engine Lab now says Google's number, with the app open and behind other apps, and the limit of that phone. For the second one, open another app for some minutes during the run. No app can ask Android how much its pictures take, so that line comes only from the script on an emulator (`speed` workflow, `behind` = 1).
+
 ## Why images were not ticked, in the drawn gallery
 
 Not a phone: the scan in `test/scan/gallery_test.dart`, with the true words of the 826 drawn images, 26 December 2026. It prints this table again at each run. On a phone the words are read from the picture, so the numbers there will differ.
