@@ -93,8 +93,8 @@ void main() {
       expect(nearFound / near, greaterThan(0.7));
       final size = File('${phone.folder.path}/scan.db').lengthSync();
 
-      // Keep the original of every copy. It and the best copy are then safe, and
-      // the other copies can still go. No other picture is touched.
+      // Keep the original of every copy. It is then safe, the best copy
+      // stays unticked, and the other copies can still go. No other picture is touched.
       final originals = <int>[
         for (final (i, image) in images.indexed)
           if (image['copy_kind'] == 'original') i,

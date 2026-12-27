@@ -1,12 +1,9 @@
 name: nightly
-# Puts one fresh test build at the same link three times a day, at about 9:30 am,
-# 5:30 pm and 8 pm India time: Releases > Test build. GitHub can start it a little
-# late. Run it by hand from the Actions tab at any time.
+# Puts a fresh test build at the same link: Releases > Test build. pulse.yml starts
+# it, day and night, when the app has changed, the last build is two hours old and
+# none is running or waiting. Run it by hand from the Actions tab at any time: it then
+# begins when the running one has ended.
 on:
-  schedule:
-    - cron: "43 3 * * *"
-    - cron: "43 11 * * *"
-    - cron: "13 14 * * *"
   workflow_dispatch:
 
 permissions:
@@ -14,7 +11,8 @@ permissions:
 
 concurrency:
   group: nightly
-  cancel-in-progress: true
+  # A finished build matters more than the newest change.
+  cancel-in-progress: false
 
 jobs:
   android:
