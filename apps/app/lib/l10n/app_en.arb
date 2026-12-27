@@ -476,7 +476,7 @@
   "eraseTitle": "Erase this app's data",
   "eraseDetail": "Your photos stay as they are.",
   "eraseAsk": "Erase this app's data?",
-  "eraseWhat": "The app forgets everything it found, and your choices here: language, text size and reminders. Your photos stay as they are.",
+  "eraseWhat": "The app forgets everything it found, and your choices here: language, text size, reminders, and which of your photos it may show after a clean. Your photos stay as they are.",
   "eraseBin": "{count, plural, =1{1 image is in the bin. It stays there for the rest of its 30 days, but this app can no longer bring it back.} other{{number} images are in the bin. They stay there for the rest of their 30 days, but this app can no longer bring them back.}}",
   "@eraseBin": {
     "placeholders": {
