@@ -127,6 +127,31 @@ void main() {
     );
   });
 
+  test('memory as Google counts it, open and behind other apps', () {
+    expect('${report(whatsapp: 10)}', isNot(contains('Google Play')));
+    final some = report(whatsapp: 10)
+      ..countedOpen.addAll([for (var i = 1; i <= 10; i++) i * 30000000]);
+    expect(
+      '$some',
+      contains(
+        'Memory as Google Play counts it, anonymous and swapped:\n'
+        '  app open: most 300.0 MB, 9 of 10 looks up to 270.0 MB, '
+        'no limit on this phone\n'
+        '  behind other apps: not measured\n',
+      ),
+    );
+    some
+      ..allowed = (open: 2000000000, behind: 1000000000)
+      ..countedBehind.add(150000000);
+    expect(
+      '$some',
+      contains(
+        '  behind other apps: most 150.0 MB, 9 of 10 looks up to 150.0 MB, '
+        'limit 1000.0 MB\n',
+      ),
+    );
+  });
+
   test('memory, late frames and leaving the app', () {
     final text =
         '${report(whatsapp: 1000)

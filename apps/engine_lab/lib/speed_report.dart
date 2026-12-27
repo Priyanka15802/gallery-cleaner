@@ -45,6 +45,13 @@ final class SpeedReport {
 
   /// The most memory in use up to each thousandth image.
   final List<int> memoryByThousand = <int>[];
+
+  /// The memory that Google Play judges an app by, every few seconds.
+  final List<int> countedOpen = <int>[];
+  final List<int> countedBehind = <int>[];
+
+  /// What Google allows on this phone.
+  ({int open, int behind})? allowed;
   int frames = 0;
   int lateFrames = 0;
   Duration slowestFrame = Duration.zero;
@@ -157,11 +164,17 @@ final class SpeedReport {
         if (memoryByThousand.isNotEmpty)
           'Most memory up to each 1000 images: '
               '${memoryByThousand.map(describeSize).join(', ')}',
+        if (countedOpen.isNotEmpty || countedBehind.isNotEmpty) ...[
+          'Memory as Google Play counts it, anonymous and swapped:',
+          '  app open: ${_counted(countedOpen, allowed?.open)}',
+          '  behind other apps: ${_counted(countedBehind, allowed?.behind)}',
+        ],
         if (frames > 0)
           'Screen: $frames frames, $lateFrames late, slowest '
               '${slowestFrame.inMilliseconds} ms',
         if (timesLeft > 0)
-          'NOT VALID: the app was left $timesLeft times during the run',
+          'NOT VALID as a speed: the app was left $timesLeft times'
+              ' during the run',
         if (stepsSpared > 0)
           'NOT AT FULL SPEED: at $stepsSpared of ${steps.length} steps the '
               'phone was warm or its battery low',
@@ -181,6 +194,16 @@ final class SpeedReport {
   /// When [count] images were ticked.
   Duration? _tickedAt(int count) =>
       steps.where((s) => s.progress.foundCount >= count).firstOrNull?.at;
+
+  static String _counted(List<int> looks, int? limit) {
+    if (looks.isEmpty) return 'not measured';
+    final sorted = looks.toList()..sort();
+    // Google takes the 90th percentile too, but of all people's phones.
+    final most = sorted[(sorted.length * 0.9).ceil() - 1];
+    return 'most ${describeSize(sorted.last)}, 9 of 10 looks up to '
+        '${describeSize(most)}, '
+        '${limit == null ? 'no limit on this phone' : 'limit ${describeSize(limit)}'}';
+  }
 
   static String _orNever(Duration? time) =>
       time == null ? 'none' : describeLong(time);

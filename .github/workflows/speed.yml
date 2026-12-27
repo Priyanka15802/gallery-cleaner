@@ -13,6 +13,12 @@ on:
       shapes:
         description: 1 gives every image a shape of its own, as in a real gallery
         default: "0"
+      api:
+        description: Android's version as a number, such as 35 or 37.0
+        default: "35"
+      behind:
+        description: 1 measures a second time with another app in front, for the memory
+        default: "0"
 
 concurrency:
   group: speed-${{ github.ref }}
@@ -28,6 +34,7 @@ jobs:
     env:
       TIMES: ${{ inputs.times || '1' }}
       SHAPES: ${{ inputs.shapes || '0' }}
+      BEHIND: ${{ inputs.behind || '0' }}
       PYTHON: /tmp/pillow/bin/python
     steps:
       - uses: actions/checkout@v7
@@ -68,9 +75,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Newer tools for Android 17
+        if: startsWith(inputs.api, '37')
+        run: bash tool/newer_sdk_tools.sh
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ inputs.api || '35' }}
           target: google_apis
           arch: x86_64
           cores: 4
