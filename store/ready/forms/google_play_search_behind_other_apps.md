@@ -10,7 +10,7 @@ Google asks for this because the app then uses a foreground service of the type 
 | --- | --- |
 | Type | Data sync (`FOREGROUND_SERVICE_DATA_SYNC`) |
 | What it is used for | Local processing: other |
-| Video | The address of the video below |
+| Video | The YouTube address of the film below |
 
 What the app does with it. Paste this:
 
@@ -20,34 +20,25 @@ What happens if the work is put off or interrupted. Paste this:
 
 > The person has started the search and is waiting for its result. If it is put off, nothing seems to happen after the tap. If it is interrupted, only a part of the images has been looked at, and the person has to keep the app open on the screen, for an hour or more with a large gallery. No image is lost or changed. The search goes on from where it stopped when the app is opened again, or while the phone charges.
 
-## The video, 30 seconds
+## The video
 
-Google wants to see that the person starts the work, and what the notification does.
+Google wants to see that the person starts the work, and what the notification does. **The film is ready**, so nobody has to film: `search_behind_other_apps.mp4`, 32 seconds, without sound. It is in the project of Track B (Library, `track-b/b57/`), not in this repository. It was taken in one piece on 27 December 2026, on a simulated phone with Android 16, and shows invented images only. A dot shows where the finger is.
 
-**Before you film**
-
-1. Use an Android phone with version 14 or later, and with the version that you upload. Nobody's photos may be seen, so take a phone without private ones.
-2. The search must still run while you film. Put about 1,000 pictures on the phone, such as bursts of a wall or the sky, and the made-up cards from https://tidymento.app/samples.html.
-3. Open the app once, allow all photos and tap "Tell me when it's done", so that the phone may show the app's notifications. Then Settings > "Erase this app's data", so that the search begins anew, and close the app.
-4. Turn on "Do not disturb", so that no message from anybody comes into the picture. Take the phone off the charger.
-5. Start the phone's own screen recorder. It needs no sound.
-
-**What to film**
-
-| Seconds | What you do | What must be seen |
+| Seconds | What happens | What can be seen |
 | --- | --- | --- |
-| 0 to 6 | Open Tidymento and tap Start | The search begins after your tap |
-| 6 to 10 | Wait | The progress, and the line "Still looking. You can use other apps meanwhile." |
-| 10 to 15 | Go to the home screen and open another app, such as the calculator | The app is no longer on the screen |
-| 15 to 22 | Pull down the notifications | The notification with the progress, which has grown, and Stop |
-| 22 to 26 | Tap Stop on it | The notification goes away |
-| 26 to 30 | Open Tidymento again | "You stopped the search. It can continue from where it stopped." |
+| 0 to 4 | Tidymento is opened | Its first screen |
+| 4 to 6 | A tap on Start | The search begins after the tap |
+| 6 to 11 | Nothing is touched | The progress, and the line "Still looking. You can use other apps meanwhile." |
+| 11 to 15 | The home screen, then the phone's clock | Tidymento is no longer on the screen |
+| 15 to 23 | The notifications are pulled down | The notification with the progress, which goes on growing (from 80 to 82 images; a simulated phone is slow), and Stop |
+| 23 to 26 | A tap on Stop | The notification goes away |
+| 26 to 32 | Tidymento is opened again | After a moment: "You stopped the search. It can continue from where it stopped." |
 
-**Afterwards**
+**What is left to do**
 
-1. Watch it once from beginning to end. No private photo, name or message may be in it.
+1. Watch it once from beginning to end. If the app that you upload looks different or behaves differently, ask Claude to film again: `bash apps/app/tool/film_search_behind.sh` with a simulated phone.
 2. Upload it to YouTube as "unlisted", without adverts and without an age limit.
-3. Open the link in a private window. If it plays there, paste it into the form.
+3. Open the link in a private window. If it plays there, paste it into the form, at "Video".
 
 ## Where this comes from
 

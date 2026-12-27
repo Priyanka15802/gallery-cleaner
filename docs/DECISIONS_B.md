@@ -230,3 +230,5 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B54: Pro names all it clears in one ticked list, so `proVideos` and `proScreenshots` are gone. Undo: `pro_screen.dart`.
 - 27 Dec, B54: the walk on Android prints its pictures in the public log, only when started by hand. They show invented images. Undo: the last lines of `walk_on_emulator.sh`.
 - 27 Dec, B54: when a search is shown not one image, the app starts it once more by itself after three seconds, while the page goes on saying that it looks. A gallery that is really empty waits those seconds too. Undo: `_onEnd` in `scan_controller.dart`.
+- 27 Dec, B57: the film shows the phone's clock as the other app, because the simulated phone has no calculator, and it is 32 seconds long, not 30, so that the last screen can be read. Google names no length. Undo: the times in `film_search_behind.sh`.
+- 27 Dec, B57: the workflow does not film by itself. To film on GitHub, let `walk_on_emulator.sh` start `film_search_behind.sh` on a branch that is not merged, and start the walk there by hand. Undo: a workflow of its own, which Track A would own.
