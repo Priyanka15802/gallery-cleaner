@@ -54,11 +54,11 @@ ui() {
     -only-testing:"RunnerUITests/LabTests/$1" >"$out/$1.txt" 2>&1 || {
     echo "::error::$1 failed."
     # Not each of the test's own looks at the screen.
-    grep -vE '^ *t = ' "$out/$1.txt" | grep -E "error:|The lab says|Button|StaticText" | cut -c1-400 | head -80
+    grep -vE '^ *t = ' "$out/$1.txt" | grep -E "error:|Button|StaticText" | cut -c1-400 | head -80
     tail -20 "$out/$1.txt"
     return 1
   }
-  grep -E "Test Case|The lab says" "$out/$1.txt"
+  grep "Test Case" "$out/$1.txt"
 }
 xcodebuild build-for-testing -workspace apps/engine_lab/ios/Runner.xcworkspace \
   -scheme RunnerUITests -destination "id=$phone" -derivedDataPath "$out/../ui" >"$out/ui-build.txt" 2>&1 ||

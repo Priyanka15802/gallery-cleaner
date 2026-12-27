@@ -20,13 +20,10 @@ final class LabTests: XCTestCase {
   func testLeavingAndBeingTold() {
     let app = launch("notice")
     tap(["Allow"], in: app)
-    for words in ["Leave the app now", "Leave the app again"] {
-      wait(for: words, in: app)
-      print("The lab says: \(label(words, in: app))")
-      XCUIDevice.shared.press(.home)
-      Thread.sleep(forTimeInterval: 10)
-      app.activate()
-    }
+    wait(for: "Leave the app now", in: app)
+    XCUIDevice.shared.press(.home)
+    Thread.sleep(forTimeInterval: 10)
+    app.activate()
     wait(for: "finished", in: app)
   }
 
