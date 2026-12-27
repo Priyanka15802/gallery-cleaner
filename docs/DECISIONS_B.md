@@ -217,3 +217,4 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B52: Hindi goes into the store only after somebody who speaks it at home has read it, and English can go alone. Undo: step 48.
 - 27 Dec, B52: a line of the policy can belong to a part that not every engine has (`notice: `, `photo: `), so that the text is right in every build without a second pull request. Undo: `privacyLines`.
 - 27 Dec, B52: the form for Google has short notes for the reviewers too, because no page of Google says how long the box is. Undo: `google_play_forms.md`.
+- 27 Dec, B44 and A38: the policy says "one camera photo from your own gallery" and no longer "that your phone's camera took", because it can come from an older phone, and on an iPhone from a friend. Undo: the `photo: ` lines in `assets/privacy/*.txt` and the website's privacy page.
