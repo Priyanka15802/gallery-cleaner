@@ -60,6 +60,38 @@ final class ImageReading {
   );
 }
 
+/// Images that wait to be opened, in this order.
+final class ToOpen {
+  ToOpen._(Iterable<String> ids, Map<String, int> tries)
+    : sure = <String>[
+        for (final id in ids)
+          if (tries[id] == 0) id,
+      ],
+      doubtful = <String>[
+        // Those with fewer tries first. So none has its last one because the
+        // app was closed again and again while the same image was open.
+        for (var n = 1; n < ScanStore._maxTries; n++)
+          for (final id in ids)
+            if (tries[id] == n) id,
+      ];
+
+  const ToOpen._of(this.sure, this.doubtful);
+
+  static const ToOpen nothing = ToOpen._of(<String>[], <String>[]);
+
+  final List<String> sure;
+
+  /// An earlier scan began with these and did not finish them. Mostly somebody
+  /// closed the app, or the phone was full, but one of them may have brought the
+  /// app down. Open them one by one, so that the others are not blamed for it.
+  final List<String> doubtful;
+
+  bool get isEmpty => sure.isEmpty && doubtful.isEmpty;
+
+  ToOpen where(bool Function(String id) test) =>
+      ToOpen._of(sure.where(test).toList(), doubtful.where(test).toList());
+}
+
 /// What the scan remembers, in a database on the phone.
 ///
 /// Every change to an image and the finding that follows from it are saved
@@ -71,7 +103,7 @@ final class ScanStore {
   /// better and every image should be looked at again. For better rules alone,
   /// call [_judgeWordsAgain]. What the person kept and what is in the bin are never
   /// forgotten by this.
-  static const int version = 11;
+  static const int version = 12;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -93,6 +125,10 @@ final class ScanStore {
   /// From here on a screenshot is offered only after the careful look for people,
   /// and when no writing was seen on it that the phone could not read.
   static const int _readsScreenshots = 11;
+
+  /// From here on an image that was read has no tries, and those that were only
+  /// open together with others when the app was closed are not left out.
+  static const int _countsTries = 12;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -132,6 +168,10 @@ final class ScanStore {
               // Before that nobody had asked which ones may be offered.
               onlyOffered: before >= _knowsScreenshots,
             );
+          }
+          // Some were left out only because the app had been closed a few times.
+          if (before < _countsTries) {
+            await db.rawUpdate('UPDATE images SET tries = 0 WHERE tries > 0');
           }
         },
         onDowngrade: (db, _, _) => _startAgain(db),
@@ -672,17 +712,18 @@ final class ScanStore {
 
   // Reading.
 
-  /// Images still to be opened, the likeliest forwards first.
-  Future<List<String>> unread() async {
+  /// Images still to be opened, the likeliest forwards first, and behind them
+  /// the [ToOpen.doubtful] ones.
+  Future<ToOpen> unread() async {
     if (_owedTries.isNotEmpty) await giveBackTries();
     _trying.clear();
     final rows = await _db.query(
       'images',
-      columns: ['id', 'name', 'source', 'added_at'],
+      columns: ['id', 'name', 'source', 'added_at', 'tries'],
       where: 'finished = 0 AND tries < ? AND $_notInBin',
       whereArgs: [_maxTries],
     );
-    if (rows.isEmpty) return const <String>[];
+    if (rows.isEmpty) return ToOpen.nothing;
     // All images count here, also those that were opened before.
     final crowded = await _db.rawQuery(
       '''
@@ -694,7 +735,7 @@ final class ScanStore {
       _rules.book.festivals,
       crowdedMinutes: <int>{for (final row in crowded) row['minute']! as int},
     );
-    return order.sort(<ListedImage>[
+    final sorted = order.sort(<ListedImage>[
       for (final row in rows)
         (
           id: row['id']! as String,
@@ -703,10 +744,14 @@ final class ScanStore {
           addedAt: DateTime.fromMillisecondsSinceEpoch(row['added_at']! as int),
         ),
     ]);
+    return ToOpen._(sorted, <String, int>{
+      for (final row in rows) row['id']! as String: row['tries']! as int,
+    });
   }
 
-  /// Call before opening these images. If one of them brings the app down, the
-  /// scan gets past it after a few tries.
+  /// Call before opening these images, and announce a [ToOpen.doubtful] one
+  /// alone. If one of them brings the app down, the scan gets past it after a
+  /// few tries.
   Future<void> startReading(List<String> ids) async {
     await _db.rawUpdate(
       'UPDATE images SET tries = tries + 1 WHERE id IN (${_marks(ids)})',
@@ -763,6 +808,7 @@ final class ScanStore {
         'images',
         {
           'finished': 1,
+          'tries': 0,
           'favourite': reading.isFavourite ? 1 : 0,
           ..._notes(item, reading.text, reading.safety),
           'bytes': ?reading.bytes,
@@ -849,17 +895,21 @@ final class ScanStore {
   static const String _waiting =
       'second_look = $_isWaiting AND tries < $_maxTries AND $_notInBin';
 
-  /// Images that only the second look keeps from being ticked, the newest
-  /// first. Announce them with [startReading].
-  Future<List<String>> waiting() async {
+  /// Images that only the second look keeps from being ticked, the newest first,
+  /// and behind them the [ToOpen.doubtful] ones. Announce them with
+  /// [startReading].
+  Future<ToOpen> waiting() async {
     if (_owedTries.isNotEmpty) await giveBackTries();
     final rows = await _db.query(
       'images',
-      columns: ['id'],
+      columns: ['id', 'tries'],
       where: _waiting,
       orderBy: 'added_at DESC, id DESC',
     );
-    return <String>[for (final row in rows) row['id']! as String];
+    final tries = <String, int>{
+      for (final row in rows) row['id']! as String: row['tries']! as int,
+    };
+    return ToOpen._(tries.keys, tries);
   }
 
   /// Saves what the second look found, also for equal files. [notTried] were
@@ -886,7 +936,7 @@ final class ScanStore {
           );
           batch.update(
             'images',
-            {'safety': _safetyToJson(safety.after(look))},
+            {'safety': _safetyToJson(safety.after(look)), 'tries': 0},
             where: 'id = ?',
             whereArgs: [row['id']],
           );
@@ -952,6 +1002,7 @@ final class ScanStore {
           'images',
           {
             'finished': 1,
+            'tries': 0,
             // Decided anew, because a page in a screenshot is no paper, but
             // the same page from a chat is.
             if (safety != null)

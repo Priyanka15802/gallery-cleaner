@@ -23,8 +23,8 @@ first_done() { grep -E '^(copies|reading) ' "$out/hard.txt" | head -1 | cut -d' 
 last_done() { grep -E '^reading ' "$out/hard.txt" | tail -1 | cut -d' ' -f2; }
 is_open() { xcrun simctl spawn "$phone" launchctl list | grep "$id" | grep -qE '^[0-9]+'; }
 
-# Images that this scan will not open any more. An image keeps its tries once it
-# is read, and closing the app costs the open ones a try, so only these count.
+# Images that this scan will not open any more. Closing the app costs the open ones a
+# try, so only these count.
 given_up() {
   sqlite3 "$1/engine/scan.db" 'SELECT count(*) FROM images WHERE finished = 0 AND tries >= 3'
 }
