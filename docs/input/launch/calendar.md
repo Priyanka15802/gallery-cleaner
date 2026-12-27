@@ -58,7 +58,7 @@ Planned with: you upload the day after A; Google's review of the closed test tak
 
 **Three things this table assumes, each a choice of yours:**
 
-1. **The key is made on upload day, not on 4 January.** `first_upload.md` makes the release key the first time you sign, and the same key must sign every later bundle. If U falls before 4 January, that is when the key is made. If you would rather keep the key for 4 January as `tool/TEST_KEY.md` plans, then for an approval from 29 December to 2 January use the row of **A = Sun 3 Jan** (upload on Mon 4 Jan).
+1. **The key is made on upload day, not on 4 January.** `first_upload.md` makes the release key the first time you sign, and the same key must sign every later bundle. If U falls before 4 January, that is when the key is made. If you would rather keep the key for 4 January, then for an approval from 29 December to 2 January use the row of **A = Sun 3 Jan** (upload on Mon 4 Jan).
 2. **A bundle from before the freeze may start the test.** If U is before Sun 3 Jan, 9 pm, the testers start on the build of that day, and the frozen build follows on Tue 5 Jan (fixed days, below). Google counts testers, not builds: the 14 days do not start again with a new build of the same app.
 3. **The name is final.** The app id `app.tidymento.gallery` can never change after the first upload (`first_upload.md`, "Before you start"; `store/README.md`, "Check first").
 
