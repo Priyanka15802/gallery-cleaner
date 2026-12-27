@@ -242,6 +242,19 @@ class ScanController extends ChangeNotifier {
     }
   }
 
+  /// How large what this app moved to the bin is. Known once a search is over,
+  /// like [places], which leaves it out.
+  int _binBytes = 0;
+  int get binBytes => _binBytes;
+
+  Future<int> _binBytesNow() async {
+    try {
+      return (await _engine.binState()).bytes;
+    } on Exception {
+      return 0;
+    }
+  }
+
   /// The screenshots that are on no shelf. Null until a search has finished,
   /// when there are none, and with an engine that does not know them.
   Screenshots? _screenshots;
@@ -453,6 +466,7 @@ class ScanController extends ChangeNotifier {
     // Together with the shelves, so that nothing below moves later.
     final screenshots = await _readScreenshots();
     final places = isRunning ? null : await _placesNow();
+    final binBytes = places == null ? 0 : await _binBytesNow();
     // An older answer never replaces a newer one. A slow answer still counts,
     // or a slow phone would show no shelf until the end.
     if (_disposed || number < _shown) return;
@@ -460,7 +474,10 @@ class ScanController extends ChangeNotifier {
     _shelves = _inOrder(found);
     // A search may have begun in the meantime.
     _screenshots = isRunning ? null : screenshots;
-    if (!isRunning) _places = places;
+    if (!isRunning) {
+      _places = places;
+      _binBytes = binBytes;
+    }
     _chooseFirst();
     _notify();
     unawaited(_renewPictures());

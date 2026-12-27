@@ -44,6 +44,16 @@ class _OldIphone extends SpacePhone {
       };
 }
 
+class _NoBinSize extends SpacePhone {
+  @override
+  Future<BinState> binState() async => const BinState(
+    count: 20,
+    bytes: 0,
+    canRestoreInApp: false,
+    canEmptyInApp: false,
+  );
+}
+
 /// Copies as the test says: the group of each, the newest first.
 class _Copies extends FakeEngine {
   _Copies(this.groups, {this.best = const <int>{}});
@@ -225,10 +235,24 @@ void main() {
           .state<NavigatorState>(find.byType(Navigator))
           .popUntil((route) => route.settings.name == '/shelves');
       await tester.pumpAndSettle();
+      // Smaller, with the bin beside it, because that still takes up space.
       final after = await chats(phone);
       expect(after, isNot(before));
-      expect(find.descendant(of: row(), matching: line(after)), findsOneWidget);
+      final bin = await phone.binState();
+      final size = text.size(bin.bytes);
+      expect(
+        find.descendant(
+          of: row(),
+          matching: line('$after\n${text.binTitle}, $size'),
+        ),
+        findsOneWidget,
+      );
       await openAndBack(tester);
+
+      await phone.emptyBin();
+      await search(tester, phone);
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: row(), matching: line(after)), findsOneWidget);
     });
 
     testWidgets('for someone who has cleaned before, once the search is over '
@@ -314,6 +338,32 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('what is in the bin still takes up space, and has a line', (
+    tester,
+  ) async {
+    Finder shown(String words) =>
+        find.descendant(of: find.byType(ListView), matching: line(words));
+
+    final phone = SpacePhone();
+    await openSpace(tester, phone);
+    expect(shown(text.binTitle), findsNothing);
+    await tester.runAsync(() => phone.scan().drain<void>());
+    final found = await phone.findings(Shelf.goodMorning, limit: 20);
+    await phone.moveToBin(<String>[for (final f in found) f.item.id]);
+    final bin = await phone.binState();
+    await openSpace(tester, phone);
+    expect(shown(text.binTitle), findsOneWidget);
+    expect(
+      shown(text.binHolds(20, '20', text.size(bin.bytes))),
+      findsOneWidget,
+    );
+
+    // As an iPhone before iOS 27.
+    await openSpace(tester, _NoBinSize());
+    expect(shown(text.howBin), findsOneWidget);
+    expect(find.byType(FractionallySizedBox), findsNothing);
   });
 
   testWidgets('no videos, and no question, before videos are allowed', (

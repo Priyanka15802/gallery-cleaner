@@ -6,6 +6,8 @@
 # to run on a real phone. Needs an emulator image that allows root, and Pillow for drawing.
 # Usage: small_phone_on_emulator.sh <engine_lab.apk> open    with the app in front
 #        small_phone_on_emulator.sh <engine_lab.apk> behind  behind three other apps
+# TINY=1 adds images that are too small for the models. With two processors ML Kit needs 3 s to
+# read an image instead of 0.15 s, and larger ones would take a whole day.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 apk="${1:?apk missing}"
@@ -77,16 +79,17 @@ echo "The phone: Android $(adb shell getprop ro.build.version.release | tr -d '\
 
 drawn="$(($(wc -l <testdata/labels.csv) - 1))"
 more="/sdcard/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images"
-"${PYTHON:-python3}" - "$out/more.tar" $((count - drawn)) <<'PY'
+"${PYTHON:-python3}" - "$out/more.tar" $((count - drawn)) "${TINY:-0}" <<'PY'
 import io, random, sys, tarfile
 from PIL import Image
 draw = random.Random(7)
+side = (24, 18) if sys.argv[3] == "1" else (640, 480)
 with tarfile.open(sys.argv[1], "w") as tar:
     for i in range(int(sys.argv[2])):
-        # Soft colours without a word, small, but large enough for the models.
+        # Soft colours without a word.
         small = Image.frombytes("RGB", (8, 6), draw.randbytes(144))
         data = io.BytesIO()
-        small.resize((640, 480), Image.BICUBIC).save(data, "JPEG", quality=60)
+        small.resize(side, Image.BICUBIC).save(data, "JPEG", quality=60)
         file = tarfile.TarInfo(f"IMG-20200101-WA{i:05}.jpg")
         file.size, file.mode, file.uid, file.gid = data.tell(), 0o664, 1023, 1023
         data.seek(0)
@@ -136,7 +139,7 @@ if [ "$part" = behind ]; then
   echo "In front of it: ${others[*]}"
   next_app
 fi
-ended=0 most=0 most_pss=0 least=99999999 next=$SECONDS before="$(count_now)" moved=$SECONDS scrolled=0 told=0
+ended=0 by_hand=0 most=0 most_pss=0 least=99999999 next=$SECONDS before="$(count_now)" moved=$SECONDS scrolled=0 told=0
 while ! has_said '^ended '; do
   now="$(count_now)"
   if [ "$now" != "$before" ]; then moved=$SECONDS; fi
@@ -144,9 +147,16 @@ while ! has_said '^ended '; do
   before="$now"
   [ $((SECONDS - moved)) -lt 420 ] || fail "The search stands still at $now of $count."
   [ $((SECONDS - start)) -lt "${LIMIT:-8400}" ] || fail "The search did not end: $now of $count."
+  if [ "$by_hand" = 0 ] && [ "$now" -ge 400 ]; then
+    # As a phone without memory does it. The app hears nothing before.
+    adb shell kill -9 "$pid"
+    by_hand=1 ended=-1
+    echo "$((SECONDS - start)) s: this test ends the app at $now of $count"
+    sleep 3
+  fi
   if [ "$(pid_now)" != "$pid" ]; then
     ended=$((ended + 1))
-    echo "$((SECONDS - start)) s: THE PHONE HAS ENDED THE APP at $now of $count"
+    [ "$ended" = 0 ] || echo "$((SECONDS - start)) s: THE PHONE HAS ENDED THE APP at $now of $count"
     adb logcat -b all -d >"$out/ended-$ended.txt"
     ends "$out/ended-$ended.txt" | tail -8 | cut -c1-250
     adb shell dumpsys activity exit-info "$app" | grep -m3 -E "reason=|description=" || true
@@ -156,7 +166,10 @@ while ! has_said '^ended '; do
     [ "$ended" -lt 30 ] || fail "The phone ends the app again and again."
     # The person opens it again.
     open_app
-    [ "$(count_now)" -ge "$now" ] || fail "It did not go on from where it was."
+    again="$(count_now)"
+    [ "$again" -ge "$now" ] || fail "It did not go on from where it was."
+    echo "Opened again, it goes on at $again"
+    told=0
     if [ "$part" = behind ]; then next_app; fi
   fi
   if [ "$SECONDS" -ge "$next" ]; then

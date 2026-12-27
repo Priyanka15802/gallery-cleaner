@@ -89,18 +89,14 @@ class _BinPanelState extends State<BinPanel> {
       if (bin.count == 0) await scope.binLog.binIsEmpty();
       final ids = await scope.binLog.ids();
       final unconfirmed = await scope.binLog.unconfirmed();
-      final videos = await scope.binLog.videoIds();
+      final videos = await scope.binLog.videosIn(bin);
       if (!mounted) return;
       setState(() {
         _failed = false;
         _bin = bin;
         _ids = ids;
         _unconfirmed = unconfirmed;
-        // Those the phone did not confirm count only if they seem to be there.
-        _videos = <String>[
-          ...ids,
-          if (bin.count > ids.length) ...unconfirmed,
-        ].where(videos.contains).length;
+        _videos = videos;
         _picked.retainAll(<String>{...ids, ...unconfirmed});
       });
     } on Exception {
@@ -317,18 +313,6 @@ class _BinPanelState extends State<BinPanel> {
     );
   }
 
-  /// Images, videos, or both, as far as this app's own list knows. The count
-  /// and the size are always the phone's.
-  String _holds(AppText text, BinState bin) {
-    final count = bin.count;
-    final number = text.number(count);
-    final size = text.size(bin.bytes);
-    if (_videos == 0) return text.binHolds(count, number, size);
-    // With fewer videos than items, at least one of them is an image.
-    if (_videos >= count) return text.binHoldsVideos(count, number, size);
-    return text.binHoldsMixed(number, size);
-  }
-
   static bool _buttonsScroll(BuildContext context) =>
       KitType.isLarge(context) || MediaQuery.sizeOf(context).height < 500;
 
@@ -381,7 +365,7 @@ class _BinPanelState extends State<BinPanel> {
                         : text.binFreed(text.size(freed)),
                     style: KitType.body,
                   ),
-                if (full) Text(_holds(text, bin), style: KitType.body),
+                if (full) Text(text.inBin(bin, _videos), style: KitType.body),
                 // Said before anyone empties the bin: these can be images that
                 // the person believes are still in the gallery.
                 if (full && _unconfirmed.isNotEmpty && bin.count > _ids.length)
