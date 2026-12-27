@@ -67,9 +67,10 @@ final class ScanStore {
   ScanStore._(this._db, this._rules);
 
   /// Raise it when the tables change, or when the rules or readers become
-  /// better and every image should be looked at again. What the person kept and
+  /// better and every image should be looked at again. For better rules alone,
+  /// mark what was read with [_toJudge], as [_judgeScreenshots] does. What the person kept and
   /// what is in the bin are never forgotten by this.
-  static const int version = 8;
+  static const int version = 9;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -80,6 +81,9 @@ final class ScanStore {
   /// From here on that look finds small heads and people on panoramas, and a
   /// copy is not ticked when another copy shows people.
   static const int _looksCloser = 8;
+
+  /// From here on the table says which screenshots may be offered.
+  static const int _knowsScreenshots = 9;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -104,11 +108,14 @@ final class ScanStore {
           await _createBin(db);
           await _createResults(db);
         },
-        onUpgrade: (db, before, _) => switch (before) {
-          < _sameTables => _startAgain(db),
-          < _lookedTwice => _judgeAgain(db),
-          < _looksCloser => _lookAgain(db),
-          _ => _judgeWordsAgain(db),
+        onUpgrade: (db, before, _) async {
+          if (before < _sameTables) return _startAgain(db);
+          await switch (before) {
+            < _lookedTwice => _judgeAgain(db),
+            < _looksCloser => _lookAgain(db),
+            _ => Future<void>.value(),
+          };
+          if (before < _knowsScreenshots) await _judgeScreenshots(db);
         },
         onDowngrade: (db, _, _) => _startAgain(db),
         onOpen: (db) async {
@@ -150,11 +157,23 @@ final class ScanStore {
       safety = replace(safety, '"twice":true', '"twice":false')
     WHERE safety IS NOT NULL''');
 
-  /// The rules understand words better than before. What was read is judged
-  /// again before anything is shown, and no image is opened for it.
-  static Future<void> _judgeWordsAgain(Database db) => db.rawUpdate(
-    "UPDATE images SET second_look = $_toJudge WHERE words <> ''",
-  );
+  /// Nobody has asked yet whether a screenshot may be offered. What was read is
+  /// enough to say it, so no image is opened for it.
+  static Future<void> _judgeScreenshots(Database db) async {
+    await db.execute(
+      'ALTER TABLE images ADD COLUMN offered INTEGER NOT NULL DEFAULT 0',
+    );
+    await db.execute(_screenshotIndex);
+    await db.rawUpdate(
+      'UPDATE images SET second_look = $_toJudge '
+      "WHERE source = '${MediaSource.screenshot.name}' AND safety IS NOT NULL",
+    );
+  }
+
+  /// Holds every column that the questions about screenshots need.
+  static const String _screenshotIndex =
+      'CREATE INDEX screenshots ON images '
+      '(source, offered, added_at, id, bytes, shelf, finished)';
 
   static const String _secondLookIndex =
       'CREATE INDEX waiting ON images (second_look, added_at)';
@@ -311,9 +330,11 @@ final class ScanStore {
         guards TEXT,
         festival_key TEXT,
         ticked INTEGER NOT NULL DEFAULT 0,
-        second_look INTEGER NOT NULL DEFAULT 0
+        second_look INTEGER NOT NULL DEFAULT 0,
+        offered INTEGER NOT NULL DEFAULT 0
       )''');
     await db.execute(_secondLookIndex);
+    await db.execute(_screenshotIndex);
     // These hold every column their question needs, so that the words are not
     // read each time.
     await db.execute(
@@ -1409,6 +1430,44 @@ final class ScanStore {
     ];
   }
 
+  // Old screenshots.
+
+  static final String _isScreenshot =
+      "source = '${MediaSource.screenshot.name}' AND $_notInBin";
+
+  /// Those that were not opened yet, or that are on a shelf of their own, count
+  /// nowhere.
+  Future<ScreenshotSummary> screenshotSummary() async {
+    final row = (await _db.rawQuery('''
+      SELECT coalesce(sum(offered), 0) AS n,
+        coalesce(sum(offered * bytes), 0) AS size,
+        coalesce(sum(offered = 0 AND finished = 1 AND
+          (shelf IS NULL OR shelf = '${Shelf.protected.name}')), 0) AS safe
+      FROM images WHERE $_isScreenshot''')).single;
+    return ScreenshotSummary(
+      count: row['n']! as int,
+      bytes: row['size']! as int,
+      keptSafeCount: row['safe']! as int,
+    );
+  }
+
+  /// Oldest first.
+  Future<List<Finding>> screenshots({
+    required int offset,
+    required int limit,
+  }) async => <Finding>[
+    for (final row in await _db.query(
+      'images',
+      columns: _itemColumns,
+      where: 'offered = 1 AND $_isScreenshot',
+      orderBy: 'added_at, id',
+      offset: offset,
+      limit: limit,
+    ))
+      // On no shelf. This one is never ticked in advance.
+      Finding(item: _item(row), shelf: Shelf.notSure, confidence: 0),
+  ];
+
   // Deciding.
 
   /// What may be written down about an image that was read. We need to know
@@ -1586,6 +1645,7 @@ final class ScanStore {
       'guards': finding?.guards.map((g) => g.name).join(' '),
       'festival_key': finding?.festivalKey,
       'ticked': (finding?.tickedInAdvance ?? false) ? 1 : 0,
+      'offered': finding == null && _rules.isOldScreenshot(facts) ? 1 : 0,
       'second_look': switch (_rules.lookNeeded(facts)) {
         LookNeeded.own => _isWaiting,
         LookNeeded.ofBest => _waitsForBest,

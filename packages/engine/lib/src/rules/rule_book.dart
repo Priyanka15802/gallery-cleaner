@@ -86,7 +86,18 @@ enum Heading {
   helper,
 
   /// Whom a message is for: "beta", "sir". Cards say "friends".
-  addressee;
+  addressee,
+
+  /// What only an app, a game or a news page writes: "high score", "read more".
+  /// For screenshots only, like the next two.
+  screenshotApp,
+
+  /// Everyday words that such pages are full of: "video", "rain".
+  screenshotTopic,
+
+  /// One of these is enough for a screenshot not to be offered: "seat", "OTP",
+  /// "last seen", "near".
+  screenshotMatters;
 
   static Heading? _named(String csvName) {
     final wanted = csvName.replaceAll('_', '').toLowerCase();
@@ -185,6 +196,8 @@ final class RuleBook {
           ? book._safetyWords
           : _message.contains(heading)
           ? book._messageWords
+          : _screenshot.contains(heading)
+          ? book._screenshotWords
           : book._words;
       final meaning = list.meaningOf(row['phrase']!)..headings.add(heading);
       if (row['language'] == 'hinglish') meaning.isHinglish = true;
@@ -247,10 +260,19 @@ final class RuleBook {
     Heading.addressee,
   };
 
+  /// On their own as well, and never used to put a misread word right. So they
+  /// change nothing for any other image.
+  static const Set<Heading> _screenshot = <Heading>{
+    Heading.screenshotApp,
+    Heading.screenshotTopic,
+    Heading.screenshotMatters,
+  };
+
   final List<Festival> festivals = <Festival>[];
   final _PhraseList _words = _PhraseList();
   final _PhraseList _safetyWords = _PhraseList();
   final _PhraseList _messageWords = _PhraseList();
+  final _PhraseList _screenshotWords = _PhraseList();
   final Map<String, String> _repaired = <String, String>{};
 
   bool _isWish(String word) => _words
@@ -296,6 +318,10 @@ final class RuleBook {
 
   /// Words with which somebody tells or asks this person something.
   List<Match> findMessage(List<String> words) => _messageWords.find(words);
+
+  /// What a screenshot shows, in words as [wordsIn] gives them.
+  List<Match> findOnScreenshot(List<String> words) =>
+      _screenshotWords.find(words);
 
   bool _knows(String word) =>
       _words.knows(word) ||
