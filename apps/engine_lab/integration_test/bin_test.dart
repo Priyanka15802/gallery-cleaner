@@ -59,6 +59,7 @@ void main() {
     expect((await later.binState()).count, 0);
     expect(await later.thumbnail(ids.first), isNull);
     expect((await later.restoreFromBin(ids)).failedIds, hasLength(100));
+    await untilNobodyReadsTheScreen();
   }, timeout: const Timeout(Duration(minutes: 40)));
 }
 
