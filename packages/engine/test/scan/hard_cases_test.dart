@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'fake_phone.dart';
+import 'old_database.dart';
 
 const String morning = 'Good Morning\nHave a nice day';
 
@@ -64,6 +65,37 @@ void main() {
     expect((await engine.moveToBin([])).changedIds, isEmpty);
     expect((await engine.emptyBin()).changedIds, isEmpty);
     expect((await engine.binState()).count, 0);
+  });
+
+  group('a phone that lists nothing for a moment', () {
+    test('is asked again, and the images are found', () async {
+      final phone = greetings(3)..emptyAnswers = 2;
+      expect((await phone.engine().scan().last).foundCount, 3);
+      expect(phone.emptyAnswers, 0);
+    });
+
+    test('loses nothing that an earlier search has found', () async {
+      final phone = greetings(3);
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      phone
+        ..opened.clear()
+        // More than one reading of the list puts up with.
+        ..emptyAnswers = phone.emptyWaits.length + 2;
+      expect((await engine.scan().last).foundCount, 3);
+      expect(phone.emptyAnswers, 0);
+      expect(phone.opened, isEmpty);
+    });
+
+    test('is believed in the end, when the person has emptied it', () async {
+      final phone = greetings(3);
+      final engine = phone.engine();
+      await engine.scan().drain<void>();
+      phone.images.clear();
+      final last = await engine.scan().last;
+      expect((last.stage, last.total), (ScanStage.done, 0));
+      expect(await engine.shelves(), isEmpty);
+    });
   });
 
   group('an app that is closed while images are open', () {
@@ -133,6 +165,7 @@ void main() {
         '${phone.folder.path}/scan.db',
       );
       await db.execute('UPDATE images SET tries = 3');
+      await forgetArrivals(db);
       await db.execute('PRAGMA user_version = 11');
       await db.close();
       phone.beforeOpening = null;

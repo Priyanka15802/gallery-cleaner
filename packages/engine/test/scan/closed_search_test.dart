@@ -168,6 +168,42 @@ void main() {
       expect(phone.opened, hasLength(60));
     });
 
+    test('it does not wait for images that take too long', () async {
+      final phone = greetings(60);
+      final engine = phone.closedEngine();
+      final never = Completer<void>();
+      final slow = <int>{};
+      phone.beforeOpening = (id) async {
+        if (phone.opened.length < 20) return;
+        slow.add(id);
+        await never.future;
+      };
+      final clock = Stopwatch()..start();
+      final search = engine.finishSearch();
+      while (slow.isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      clock.reset();
+      await engine.cancelScan();
+      expect(await search, SearchState.unfinished);
+      expect(clock.elapsed, lessThan(const Duration(seconds: 4)));
+
+      // Nothing holds the database, and no image has lost a try.
+      final db = await databaseFactoryFfiNoIsolate.openDatabase(
+        '${phone.folder.path}/scan.db',
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      expect(await db.query('images', where: 'tries > 0'), isEmpty);
+      await db.close();
+
+      // An answer that comes after all does no harm.
+      phone.beforeOpening = null;
+      never.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(await phone.closedEngine().finishSearch(), SearchState.over);
+      expect(phone.opened.toSet(), hasLength(60));
+    });
+
     test('it has let go of the database when it ends', () async {
       final phone = greetings(10);
       await phone.closedEngine().finishSearch();

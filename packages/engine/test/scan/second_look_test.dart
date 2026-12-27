@@ -178,6 +178,7 @@ void main() {
       final db = await databaseFactoryFfiNoIsolate.openDatabase(
         '${phone.folder.path}/scan.db',
       );
+      await forgetArrivals(db);
       await db.execute('DROP INDEX waiting');
       await forgetScreenshots(db);
       await db.execute('ALTER TABLE images DROP COLUMN second_look');
@@ -265,6 +266,7 @@ void main() {
         "UPDATE images SET shelf = 'goodMorning', confidence = 95, ticked = 1 "
         "WHERE id = '2'",
       );
+      await forgetArrivals(db);
       await forgetScreenshots(db);
       await db.execute('PRAGMA user_version = 5');
       await db.close();
@@ -298,6 +300,7 @@ void main() {
         "UPDATE images SET shelf = 'goodMorning', confidence = 95, ticked = 1 "
         "WHERE id = '2'",
       );
+      await forgetArrivals(db);
       await db.execute('PRAGMA user_version = 9');
       await db.close();
       phone.opened.clear();

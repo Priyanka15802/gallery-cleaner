@@ -50,7 +50,11 @@ GalleryRow _row(int id) => GalleryRow(
 
 void main() {
   Future<List<int>> ids(_Phone phone, {int pageSize = 10}) async => [
-    await for (final page in GalleryReader(phone, pageSize: pageSize).pages())
+    await for (final page in GalleryReader(
+      phone,
+      pageSize: pageSize,
+      emptyWaits: const [Duration.zero, Duration.zero],
+    ).pages())
       for (final image in page) int.parse(image.item.id),
   ];
 
@@ -63,6 +67,21 @@ void main() {
   test('a last page that is exactly full, and an empty gallery', () async {
     expect(await ids(_Phone(20)), hasLength(20));
     expect(await ids(_Phone(0)), isEmpty);
+  });
+
+  test('an empty list is believed only when it stays empty', () async {
+    final late = _Phone(0);
+    late.beforePage = () {
+      if (late.asked.length == 2) late.rows.add(_row(1));
+    };
+    expect(await ids(late), [1]);
+    final empty = _Phone(0);
+    expect(await ids(empty), isEmpty);
+    expect(empty.asked, [null, null, null]);
+    // The end of a gallery is no doubt.
+    final full = _Phone(10);
+    expect(await ids(full), hasLength(10));
+    expect(full.asked, [null, 1]);
   });
 
   test('images that arrive or leave meanwhile hide no other image', () async {

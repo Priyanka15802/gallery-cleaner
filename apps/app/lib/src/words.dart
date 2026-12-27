@@ -42,6 +42,19 @@ extension Words on AppText {
     return '${(bytes / 1000).ceil()}\u00A0KB';
   }
 
+  /// What this app moved to the bin and is still there: images, videos, or
+  /// both, as far as its own list knows. The count and the size are always the
+  /// phone's.
+  String inBin(BinState bin, int videos) {
+    final count = bin.count;
+    final inWords = number(count);
+    final space = size(bin.bytes);
+    if (videos == 0) return binHolds(count, inWords, space);
+    // With fewer videos than items, at least one of them is an image.
+    if (videos >= count) return binHoldsVideos(count, inWords, space);
+    return binHoldsMixed(inWords, space);
+  }
+
   String shelf(Shelf shelf) => switch (shelf) {
     Shelf.goodMorning => shelfGoodMorning,
     Shelf.copies => shelfCopies,
