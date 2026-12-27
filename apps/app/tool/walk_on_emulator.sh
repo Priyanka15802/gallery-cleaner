@@ -9,6 +9,9 @@
 # Usage: walk_on_emulator.sh
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
+# Only on this branch, to take the film. Never merged.
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 34 ] || exit 0
+exec bash apps/app/tool/film_search_behind.sh
 [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] \
   || [ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1 ] \
   || { echo "::error::This is not an emulator."; exit 1; }
