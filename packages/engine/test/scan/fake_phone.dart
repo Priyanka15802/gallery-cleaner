@@ -105,6 +105,9 @@ class FakePhone extends PhoneApi {
   /// Runs before an image is opened.
   Future<void> Function(int id)? beforeOpening;
 
+  /// Runs before the words of an image are read.
+  Future<void> Function(int id)? beforeReading;
+
   /// Runs before an image gets its second look.
   Future<void> Function(int id)? beforeLooking;
 
@@ -252,6 +255,7 @@ class _Opener implements ImageSource {
 
   @override
   Future<String?> words(String id, {double top = 0, double bottom = 1}) async {
+    await phone.beforeReading?.call(int.parse(id));
     if (top == 0) phone.read.add(int.parse(id));
     phone.parts.add((int.parse(id), top, bottom));
     final words = phone.images[int.parse(id)]?.words;

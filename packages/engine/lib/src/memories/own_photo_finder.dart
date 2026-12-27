@@ -18,8 +18,7 @@ final class OwnPhotoFinder {
   /// The most photos to open for one answer.
   static const int most = 12;
 
-  /// How long photos are opened. After that, one that was opened is chosen, and
-  /// its words are read. That took up to 0.8 s on a slow emulator.
+  /// How long photos are opened. After that, one that was opened is chosen.
   static const Duration openFor = Duration(milliseconds: 900);
 
   /// As many as Android opens at the same time.
@@ -28,28 +27,46 @@ final class OwnPhotoFinder {
   /// Nobody waits for the answer any more.
   bool _isOver = false;
 
-  void stop() => _isOver = true;
+  /// Without people, and known to be no paper.
+  MediaItem? _ready;
 
-  /// The first of [photos] that shows people, or else the first one that shows
-  /// none. Null when each of them is gone, may be a paper, or has no camera's
-  /// details.
+  /// Ends the search, and gives what is ready until now.
+  MediaItem? stop() {
+    _isOver = true;
+    return _ready;
+  }
+
+  /// The first of [photos] that shows people, or else one that shows none.
+  /// Null when each of them is gone, may be a paper, or has no camera's details.
   Future<MediaItem?> find(List<CameraPhoto> photos) async {
     final withPeople = Completer<MediaItem?>();
     final checks = <Future<MediaItem?>>[];
-    final others = <int, ({OpenedImage opened, SafetyFacts safety})>{};
+    final others = <Future<void> Function()>[];
+    Future<void>? checkingOthers;
     var next = 0;
     var isOpening = true;
 
+    // Reading takes long on a slow phone, so it begins with the first photo.
+    Future<void> checkOthers() async {
+      while (!_isOver && _ready == null && others.isNotEmpty) {
+        await others.removeAt(0)();
+      }
+    }
+
     Future<void> lane() async {
       while (isOpening && !_isOver && next < photos.length) {
-        final at = next++;
-        final item = photos[at].item;
+        final item = photos[next++].item;
         final opened = await _images.open(item.id);
         if (opened == null) continue;
         final safety = SafetyFacts.fromPhone(opened.row, keptByPerson: false);
         if (!_isFromCamera(item, opened, safety)) continue;
         if (!safety.hasPeople) {
-          others[at] = (opened: opened, safety: safety);
+          others.add(() async {
+            if (await _isNoPaper(item, opened, safety)) _ready ??= item;
+          });
+          checkingOthers ??= checkOthers().whenComplete(
+            () => checkingOthers = null,
+          )..ignore();
           continue;
         }
         final check = _isNoPaper(item, opened, safety);
@@ -77,15 +94,9 @@ final class OwnPhotoFinder {
       if (await check case final item?) return item;
     }
 
-    // A copy, because an image that is still open can come in late.
-    final rest = Map.of(others);
-    for (final at in rest.keys.toList()..sort()) {
-      if (_isOver) return null;
-      final (:opened, :safety) = rest[at]!;
-      final item = photos[at].item;
-      if (await _isNoPaper(item, opened, safety)) return item;
-    }
-    return null;
+    await checkingOthers;
+    await checkOthers();
+    return _ready;
   }
 
   /// Chat apps take the camera's details out of what they send, so without them

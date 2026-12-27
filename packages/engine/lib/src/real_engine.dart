@@ -469,8 +469,7 @@ class RealEngine
       _ownPhotoWithin,
       onTimeout: () {
         isLate = true;
-        finder?.stop();
-        return null;
+        return finder?.stop();
       },
     );
   }

@@ -170,6 +170,17 @@ void main() {
     expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
   });
 
+  test('a face whose words take too long gives way to what is ready', () async {
+    final phone = phoneWith({
+      1: photo(taken: DateTime(2024, 12, 26)),
+      2: photo(hasPeople: true),
+    });
+    final engine = await searched(phone);
+    phone.beforeReading = (id) =>
+        id == 2 ? Completer<void>().future : Future.value();
+    expect(await ask(engine), '1');
+  });
+
   test('a phone that does not answer gives none after two seconds', () async {
     final phone = phoneWith({1: photo(), 2: photo()});
     final engine = await searched(phone);
