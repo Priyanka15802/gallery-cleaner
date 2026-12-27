@@ -99,6 +99,17 @@ class Walk: XCTestCase {
     return String(part)
   }
 
+  /// The app's own words, with any number or name in the gaps, and whatever
+  /// VoiceOver says after them.
+  func pattern(_ key: String) -> String {
+    guard let whole = words[key] as? String else {
+      XCTFail("No words for \(key)")
+      return key
+    }
+    return whole.replacingOccurrences(of: "\\{[^}]*\\}", with: "*", options: .regularExpression)
+      + "*"
+  }
+
   /// Flutter may join the lines of one thing into one label.
   func said(_ key: String) -> NSPredicate {
     let words = beginning(key)

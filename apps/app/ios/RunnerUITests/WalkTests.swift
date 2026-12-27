@@ -18,6 +18,10 @@ final class WalkTests: Walk {
 
     see(text("shelvesTitle"))
     picture("search-begins")
+    press("noticeOffer")
+    answer(["Allow"], picture: "notices-question")
+    see(text("noticeOn"))
+    picture("tell-me-when-done")
     // Offered while the search still runs, or at its end at the latest.
     see(button("firstSee"), within: 900, enabled: true)
     picture("first-card")
@@ -70,6 +74,34 @@ final class WalkTests: Walk {
     settle()
     picture("bin-further-down")
     swipeBack(to: "shelvesTitle")
+
+    // The second clean of the same day. Done has one of the person's own photos now, if
+    // the phone found it in time.
+    openShelf("shelfCopies")
+    picture("copies")
+    move()
+    answer(["Delete", "Allow"])
+    see(text("doneTitle"))
+    settle(3)
+    picture("done-again")
+    app.swipeUp()
+    settle()
+    picture("done-again-further-down")
+    press("backToShelves")
+    see(text("shelvesTitle"))
+  }
+
+  /// On a phone that has only its owner's own photos.
+  func testNoForwards() {
+    app.launch()
+    press("welcomeButton")
+    press("permissionButton")
+    answer(["Allow Full Access"])
+    see(text("nothingFound"), within: 600)
+    picture("nothing-found")
+    app.swipeUp()
+    settle()
+    picture("nothing-found-further-down")
   }
 
   /// Opened anew after testMoving, with everything found still there.
@@ -78,6 +110,27 @@ final class WalkTests: Walk {
     press("welcomeButton")
     see(text("scanNothingMoves"), within: 300)
     picture("opened-again")
+
+    openShelf("spaceTitle")
+    picture("space")
+    swipeBack(to: "shelvesTitle")
+    for (key, name) in [
+      ("screenshotsTitle", "screenshots"), ("yearTitle", "year"), ("yearTitleSoFar", "year"),
+    ] {
+      // Not every phone has them, and in spring a new year has too few forwards.
+      let row = app.buttons.matching(NSPredicate(format: "label LIKE %@", pattern(key))).firstMatch
+      guard row.waitForExistence(timeout: 2) else {
+        print("WALK there is no \(key)")
+        continue
+      }
+      tap(find(row))
+      settle()
+      picture(name)
+      app.swipeUp()
+      settle()
+      picture("\(name)-further-down")
+      swipeBack(to: "shelvesTitle")
+    }
 
     openShelf("shelfNotSure")
     settle()
