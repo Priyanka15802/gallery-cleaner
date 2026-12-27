@@ -143,6 +143,31 @@ The rows for Android 17 were looked at once a minute, so a short peak can be mis
 
 **Not measured:** these numbers on a real phone. The Pixel 10 had 406 MB on 26 December, counted in another way (its share of all memory, files included), and its limits are far higher. The speed run in Engine Lab now says Google's number, with the app open and behind other apps, and the limit of that phone. For the second one, open another app for some minutes during the run. No app can ask Android how much its pictures take, so that line comes only from the script on an emulator (`speed` workflow, `behind` = 1).
 
+## Phones with little memory (A45), 27 December 2026
+
+EMULATOR, NOT A REAL PHONE, in every number here. 10,000 images: the 826 drawn ones, and 9,174 without words. Release build with the search behind other apps (run 52161061956). In each run the test ended the app once by force after about 400 images, as a phone without memory does, and opened it again.
+
+| Emulator, not a real phone | First shelf | All read after | Most memory (as Google counts) | The phone had left, at least |
+| --- | --- | --- | --- | --- |
+| Android 11, 2 GB, 2 processors, app open | 18.2 s | 44 min | 242 MB | 811 MB |
+| Android 11, 2 GB, 2 processors, behind Chrome, YouTube and Maps | 17.7 s | 41 min | 238 MB | 682 MB |
+| Android 14, 3 GB, 2 processors, app open | 16.3 s | 50 min | 255 MB | 1,437 MB |
+| Android 14, 3 GB, 2 processors, behind the three | 15.5 s | 53 min | 254 MB | 1,326 MB |
+| Android 11, 2 GB, 4 processors, app open | 6.5 s | 30 min | 241 MB | 800 MB |
+| Android 11, 2 GB, 4 processors, behind the three | 7.2 s | 35 min | 236 MB | 567 MB |
+| Android 14, 3 GB, 4 processors, app open | 10.6 s | 38 min | 251 MB | 1,362 MB |
+| Android 14, 3 GB, 4 processors, behind the three | 8.0 s | 33 min | 247 MB | 1,262 MB |
+
+With 2 processors the 9,174 others were tiny (24 by 18 pixels), with 4 they had 640 by 480 pixels. So the two halves of the table cannot be compared in time.
+
+- **The phone never ended the app by itself**, in these eight runs and in four earlier ones of 140 minutes. So the search still opens two images at a time on such phones. One at a time saved about 6 MB and read 154 instead of 184 images a minute (4 processors, 2,000 images).
+- **After the app was ended by force** the search went on at exactly the image count where it was, and all 10,000 were read.
+- **Memory does not grow with the number of images.** It was level from the first 200 to the last.
+- **A shelf scrolls while it searches** (emulator, not a real phone; a grid of our own in Engine Lab, not the app's screen): 870 to 1,076 frames in 15 s. Half were ready within about 16 ms, 9 of 10 within 20 ms, and at most 2 in a run took over 100 ms, the slowest 290 ms. A small picture came within 10 ms for half of them; right after the start, one in ten took a quarter of a second.
+- **With two processors, reading words is about twenty times slower:** 3.1 s for an image instead of 0.15 s (emulator, not a real phone; one image at a time, the same images). That is inside Google's text reader (ML Kit); most likely its threads wait for each other. It has no setting for the number of threads. We know of no phone sold today with only two processors, but some phones may give an app in the background only a few. Then a search there would take many hours. Nobody has measured that.
+
+The `small` workflow repeats it, by hand only, because it takes about an hour and a half.
+
 ## Why images were not ticked, in the drawn gallery
 
 Not a phone: the scan in `test/scan/gallery_test.dart`, with the true words of the 826 drawn images, 26 December 2026. It prints this table again at each run. On a phone the words are read from the picture, so the numbers there will differ.
