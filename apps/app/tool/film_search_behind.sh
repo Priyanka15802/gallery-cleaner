@@ -4,7 +4,7 @@
 # film before a bundle with this may go to people. The steps are the ones in
 # store/words/forms/google_play_search_behind_other_apps.md.
 # It uses the drawn test gallery only, and puts the film into out/film_behind. Started by
-# hand on GitHub, it also prints the film into the log, in base64.
+# hand on GitHub, it also prints what the phone filmed into the log, in base64.
 # Draw the gallery first: testdata/make_gallery.py. Erases the app's data on the phone.
 # Usage: film_search_behind.sh
 set -euo pipefail
@@ -96,7 +96,15 @@ done
 echo "The other app is $other"
 adb shell am start -n "$other" >/dev/null
 sleep 8
+# A tip that the clock shows until somebody taps it.
+if find_words "Dismiss" || find_words "You can find the privacy policy here"; then tap "$spot"; fi
+sleep 1
 picture other-app
+
+# What an emulator says about itself, such as "Serial console enabled", would only distract.
+adb shell cmd notification list </dev/null | tr -d '\r' | { grep -F '|android|' || true; } | while read -r key; do
+  adb shell "cmd notification snooze --for 3600000 '$key'" </dev/null || true
+done
 
 # Once without the camera. Reading the screen takes seconds, so the film uses the places
 # that are found here.
@@ -142,16 +150,16 @@ film() {
   local camera=$!
   sleep 1
   began="$(date +%s.%N)"
-  at 0.5; open_app
-  at 4; tap "$start_at"
-  at 11; home
-  at 12.5; adb shell am start -n "$other" >/dev/null
-  at 16; pull_down
-  if [ -n "$expand_at" ]; then at 18; tap "$expand_at"; fi
+  open_app
+  at 3.5; tap "$start_at"
+  at 10; home
+  at 11; adb shell am start -n "$other" >/dev/null
+  at 14.5; pull_down
+  if [ -n "$expand_at" ]; then at 16.5; tap "$expand_at"; fi
   at 22.5; tap "$stop_at"
-  at 25; adb shell cmd statusbar collapse
-  at 26.5; open_app
-  at 32
+  at 24.5; adb shell cmd statusbar collapse
+  at 25.5; open_app
+  at 31
   # So that the phone finishes the file.
   adb shell pkill -INT screenrecord || true
   wait "$camera" || true
@@ -165,6 +173,13 @@ for take in 1 2 3; do
   if film "$take"; then failed=0; break; fi
   echo "Take $take did not end where it should."
 done
+
+# The phone writes a picture only when something moves, and players and YouTube like an even
+# pace. The last picture stays for three seconds, as it did on the phone.
+if [ "$failed" = 0 ] && command -v ffmpeg >/dev/null; then
+  ffmpeg -v error -y -i "$out/film-$take.mp4" -an -vf "fps=30,tpad=stop_mode=clone:stop_duration=3" \
+    -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -movflags +faststart "$out/search_behind.mp4"
+fi
 
 # For helpers that cannot open the files of a run.
 if [ "${GITHUB_EVENT_NAME:-}" = workflow_dispatch ]; then
