@@ -72,6 +72,9 @@ final class PaceKeeper {
   /// As the phone was when last asked.
   Pace get latest => _pace;
 
+  /// Completes with [stop].
+  Future<void> get stopped => _stopped.future;
+
   /// Ends a [pause] at once.
   void stop() {
     if (!_stopped.isCompleted) _stopped.complete();

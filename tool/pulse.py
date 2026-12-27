@@ -37,8 +37,9 @@ HELPERS = {
 FOLDERS = {
     "a": r"^(packages/engine/|apps/engine_lab/|testdata/|tool/|\.github/|docs/(TRACK|DECISIONS)_A\.md$)",
     "b": r"^(apps/app/|packages/ui_kit/|store/|brand/|docs/(TRACK|DECISIONS)_B\.md$)",
-    "c": r"^(docs/input/|docs/TRACK_C\.md$)",
 }
+# Every thread of a project writes into its pull request who asked for it.
+ASKED_BY = {"Priyanka": "a", "Nitin": "b"}
 IN_THE_BUILD = r"^(apps|packages|brand)/"
 BUILD_EVERY = 120
 OWNER_FILES = r"^(packages/contracts/|CLAUDE\.md$|docs/PRODUCT\.md$|docs/PROJECT_INSTRUCTIONS_[AB]\.md$)"
@@ -84,26 +85,51 @@ def plain(text):
     return re.sub(r"[|<>`\r\n]", " ", text).replace("@", "@\u200b").strip()[:90]
 
 
-def helper_of(files, branch=""):
+def helper_of(files, branch="", text=""):
+    """Whose work it is, by its branch, the words of its pull request and its files.
+
+    All three helpers change files in docs/input, so those say nothing."""
     if branch.startswith("claude/c-"):
         return "c"
-    for key in ("a", "b", "c"):
-        if any(re.search(FOLDERS[key], f) for f in files):
+    asked = re.search(r"Requested by \*\*(\w+)\*\*", text)
+    if asked and asked[1] in ASKED_BY:
+        return ASKED_BY[asked[1]]
+    for key, folders in FOLDERS.items():
+        if branch.startswith(f"claude/{key}-") or any(re.search(folders, f) for f in files):
             return key
     return None
+
+
+def pull_requests(since):
+    """Branch and text of every pull request that has changed since then, by number."""
+    found = {}
+    for page in range(1, 11):
+        items = api(f"repos/{REPO}/pulls?state=all&sort=updated&direction=desc&per_page=100&page={page}")
+        for item in items:
+            found[item["number"]] = (item["head"]["ref"], item["body"] or "")
+        if len(items) < 100 or when(items[-1]["updated_at"]) < since:
+            break
+    return found
 
 
 def look():
     """The signs of life of each helper: moment, text, and whether a test is running."""
     signs = {key: [] for key in HELPERS}
-    since = (NOW - timedelta(days=3)).isoformat()
+    since = NOW - timedelta(days=3)
+    changes = pull_requests(since)
+    texts = {}
+    # The newest one last, because a thread can use its branch again.
+    for number in sorted(changes):
+        branch, text = changes[number]
+        texts[branch] = text
 
-    log = run("git", "log", "origin/main", f"--since={since}", "--name-only", "--format=%x00%cI%x09%s")
+    log = run("git", "log", "origin/main", f"--since={since.isoformat()}", "--name-only", "--format=%x00%cI%x09%s")
     for entry in filter(None, log.split("\0")):
         head, _, names = entry.partition("\n")
         moment, _, subject = head.partition("\t")
-        # Claude Duet also finishes tasks from the other lists, in their folders.
-        key = "c" if "Track C" in subject else helper_of(names.split())
+        number = re.search(r"\(#(\d+)\)$", subject)
+        branch, text = changes.get(int(number[1]), ("", "")) if number else ("", "")
+        key = helper_of(names.split(), branch, text)
         if key and not subject.startswith(FROM_PLANNING):
             signs[key].append((when(moment), f"finished: {subject}"))
 
@@ -116,10 +142,10 @@ def look():
     refs = run("git", "for-each-ref", "refs/remotes/origin/claude", "--format=%(refname:lstrip=3)%09%(committerdate:iso-strict)%09%(subject)")
     for line in refs.splitlines():
         branch, moment, subject = line.split("\t", 2)
-        if when(moment) < NOW - timedelta(days=3):
+        if when(moment) < since:
             continue
         files = run("git", "diff", "--name-only", f"origin/main...origin/{branch}", check=False).split()
-        key = helper_of(files, branch)
+        key = helper_of(files, branch, texts.get(branch, ""))
         if not key or subject.startswith(FROM_PLANNING):
             continue
         signs[key].append((when(moment), subject))
