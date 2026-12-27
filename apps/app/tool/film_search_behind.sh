@@ -45,15 +45,48 @@ wait_for() {
     sleep 1
   done
 }
-# shellcheck disable=SC2086
-tap() { adb shell input tap $1; }
+# Only a touch that comes through the emulator's glass gets a dot in the film. What
+# `adb shell input` does stays unseen, so it is the way out when the glass does not work.
+glass=yes
+# touch_glass <across> <down> <1 or 0>: the finger is there, or has left. The glass has the size
+# that the emulator was made with, and the screen sits in the middle of it.
+touch_glass() {
+  local spots
+  spots="$(python3 -c '
+import sys
+x, y, wide, high, glass_wide, glass_high = map(int, sys.argv[1:])
+scale = min(glass_wide / wide, glass_high / high)
+print(round((glass_wide - wide * scale) / 2 + x * scale), round((glass_high - high * scale) / 2 + y * scale))
+' "$1" "$2" "$wide" "$high" "$glass_wide" "$glass_high")"
+  # shellcheck disable=SC2086
+  adb emu event mouse $spots 0 "$3" >/dev/null
+}
+# tap "<across> <down>"
+tap() {
+  local x y
+  read -r x y <<<"$1"
+  if [ "$glass" = yes ]; then
+    touch_glass "$x" "$y" 1
+    sleep 0.2
+    touch_glass "$x" "$y" 0
+  else
+    adb shell input tap "$x" "$y"
+  fi
+}
 home() { adb shell input keyevent KEYCODE_HOME; }
 open_app() {
   adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
     -n "$app/gallery.cleaner.app.MainActivity" >/dev/null
 }
 # With a finger, from the top edge.
-pull_down() { adb shell input swipe $((wide / 2)) 5 $((wide / 2)) $((high * 6 / 10)) 350; }
+pull_down() {
+  if [ "$glass" = yes ]; then
+    for part in 0 3 7 12 18 25 33 42 51 60; do touch_glass $((wide / 2)) $((high * part / 100 + 3)) 1; done
+    touch_glass $((wide / 2)) $((high * 60 / 100 + 3)) 0
+  else
+    adb shell input swipe $((wide / 2)) 5 $((wide / 2)) $((high * 6 / 10)) 350
+  fi
+}
 # As if newly installed, and already allowed to see the photos and to show notifications.
 prepare() {
   adb shell cmd statusbar collapse
@@ -80,6 +113,8 @@ adb shell setprop persist.adb.notify 0 || true
 adb shell wm size 720x1600
 adb shell wm density 320
 wide=720 high=1600
+IFS=x read -r glass_wide glass_high <<<"$(adb shell wm size | tr -d '\r' | sed -n 's/Physical size: //p')"
+echo "The glass has $glass_wide by $glass_high points"
 adb shell cmd notification set_dnd priority || true
 adb shell dumpsys battery unplug
 adb shell settings put system show_touches 1
@@ -113,7 +148,12 @@ open_app
 wait_for "$start" 60
 start_at="$spot"
 tap "$start_at"
-wait_for "$going_on" 60
+if ! wait_for "$going_on" 20; then
+  glass=no
+  tap "$start_at"
+  wait_for "$going_on" 60
+fi
+echo "The finger can be seen: $glass"
 picture searching
 home
 sleep 1
