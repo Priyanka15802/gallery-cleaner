@@ -379,6 +379,7 @@ void main() {
             row.title,
         ],
         <String>[
+          text.spaceTitle,
           text.videosTitle,
           text.screenshotsTitle,
           text.yearTitle('2026'),
