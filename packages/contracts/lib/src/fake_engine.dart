@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'behind_api.dart';
 import 'engine_api.dart';
 import 'memory_api.dart';
 import 'models.dart';
@@ -22,7 +23,8 @@ class FakeEngine
         VideoApi,
         ScreenshotApi,
         YearApi,
-        MemoryApi {
+        MemoryApi,
+        BehindApi {
   FakeEngine({
     int count = 1200,
     int videoCount = 60,
@@ -51,6 +53,12 @@ class FakeEngine
   /// Set this during a scan to act out a phone that is hot or nearly empty, and
   /// to null to let the scan go on.
   ScanRest? rest;
+
+  /// Whether this phone lets a search go on behind other apps.
+  bool behind = true;
+
+  /// The words that [nameSearchBehind] was given last.
+  ({String channelName, String title, String stop})? behindWords;
 
   /// Pause between progress updates. Use [Duration.zero] in tests.
   final Duration tick;
@@ -95,6 +103,18 @@ class FakeEngine
 
   @override
   Future<void> openSystemSettings() async {}
+
+  @override
+  Future<bool> goesOnBehind() async => behind;
+
+  @override
+  Future<void> nameSearchBehind({
+    required String channelName,
+    required String title,
+    required String stop,
+  }) async {
+    behindWords = (channelName: channelName, title: title, stop: stop);
+  }
 
   @override
   Stream<ScanProgress> scan({bool fresh = false}) async* {

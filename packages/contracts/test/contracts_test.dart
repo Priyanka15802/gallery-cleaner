@@ -258,6 +258,20 @@ void main() {
     expect(await reminders.status(), ReminderStatus.off);
   });
 
+  test('a search behind other apps keeps the words it was given', () async {
+    final e = engine();
+    expect(await e.goesOnBehind(), isTrue);
+    expect(e.behindWords, isNull);
+    await e.nameSearchBehind(
+      channelName: 'Search',
+      title: 'Looking',
+      stop: 'End',
+    );
+    expect(e.behindWords?.title, 'Looking');
+    e.behind = false;
+    expect(await e.goesOnBehind(), isFalse);
+  });
+
   group('videos', () {
     test('are listed largest first, and are on no shelf', () async {
       final e = engine();
