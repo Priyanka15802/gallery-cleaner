@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:contracts/contracts.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -118,20 +117,14 @@ class _FirstWinState extends State<FirstWin> {
     final places = widget.places ?? const <MediaSource, Place>{};
     final all = addUp(places.values).count;
     if (all < 2) return null;
-    final chats = addUp(<Place>[
-      for (final source in chatPlaces) ?places[source],
-    ]);
-    // An iPhone does not tell where most images came from, so the number from
-    // chats would be too small.
-    if (chats.count == 0 || defaultTargetPlatform == TargetPlatform.iOS) {
-      return text.firstInAll(text.number(all));
-    }
-    final (number, fromChats) = (text.number(all), text.number(chats.count));
+    final chats = fromChats(places);
+    if (chats == null) return text.firstInAll(text.number(all));
+    final (number, inChats) = (text.number(all), text.number(chats.count));
     return switch (chats.bytes) {
-      null => text.firstFromChats(number, fromChats),
+      null => text.firstFromChats(number, inChats),
       final int bytes => text.firstFromChatsSize(
         number,
-        fromChats,
+        inChats,
         text.wholeSize(bytes),
       ),
     };

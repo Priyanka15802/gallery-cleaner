@@ -7,6 +7,7 @@ import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:engine/src/iphone/iphone_messages.g.dart';
 import 'package:engine/src/iphone/iphone_video_messages.g.dart';
+import 'package:engine/src/reminders/reminder_messages.g.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,6 +87,8 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         await _bin();
       case 'closed':
         await _closed();
+      case 'notice':
+        await _notice();
       case 'fresh':
         await _engine.wipeAppData();
     }
@@ -301,6 +304,49 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _check(shelves.isNotEmpty, 'the app sees what was found');
     final again = await IphoneRunPage.lab.invokeMethod<bool>('finishSearch');
     _check(!(again ?? true), 'none starts while the app is open');
+  }
+
+  /// `LabTests.swift` allows notices, and leaves the app when it is told to.
+  Future<void> _notice() async {
+    final reminders = RealReminders();
+    Future<ReminderStatus> tell() async {
+      await reminders.searchBegins(fresh: true);
+      return reminders.tellWhenDone(
+        channelName: 'Not on an iPhone',
+        title: 'Your search is done',
+        body: 'Picked: {count}',
+        bodyWithNone: 'None picked',
+      );
+    }
+
+    Future<List<String>> shown() async =>
+        await IphoneRunPage.lab.invokeListMethod<String>('notices') ??
+        const <String>[];
+
+    _check(await tell() == ReminderStatus.on, 'notices are allowed');
+    await reminders.searchDone(() async => 2);
+    _check((await shown()).isEmpty, 'none while the app is open');
+    _check(await reminders.searchNotice() == ReminderStatus.off, 'off');
+
+    await tell();
+    _say('Leave the app now');
+    final phone = ReminderPhoneApi();
+    while (await phone.isAppOnScreen()) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    await reminders.searchDone(() async => 3);
+    while (!await phone.isAppOnScreen()) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    final words = await shown();
+    _check(
+      words.length == 1 && words.single == 'Your search is done: Picked: 3',
+      'one notice behind another app: $words',
+    );
+    await reminders.searchNotice();
+    // The phone takes it away in its own time.
+    await Future<void>.delayed(const Duration(seconds: 2));
+    _check((await shown()).isEmpty, 'it is gone when the app is open again');
   }
 
   Future<void> _save(String name, String text) async =>

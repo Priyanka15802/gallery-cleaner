@@ -1,3 +1,4 @@
+import UIKit
 import UserNotifications
 
 /// Plans notices for days that Dart picks. An iPhone gives no dependable time
@@ -8,17 +9,17 @@ class Reminders: ReminderPhoneApi {
 
   func checksWhileClosed() throws -> Bool { false }
 
-  func noticesAllowed() async throws -> Bool {
+  func noticesAllowed(kind: NoticeKind) async throws -> Bool {
     switch await center.notificationSettings().authorizationStatus {
     case .authorized, .provisional, .ephemeral: return true
     default: return false
     }
   }
 
-  func askToAllowNotices() async throws -> Bool {
+  func askToAllowNotices(kind: NoticeKind) async throws -> Bool {
     // After a refusal this answers without a question. No sound is asked for.
     _ = try await center.requestAuthorization(options: [.alert])
-    return try await noticesAllowed()
+    return try await noticesAllowed(kind: kind)
   }
 
   func planNotices(notices: [PlannedNotice]) async throws {
@@ -42,7 +43,33 @@ class Reminders: ReminderPhoneApi {
 
   func checkEveryDay(on: Bool) throws { throw androidOnly }
 
-  func showNotice(channelName: String, title: String, body: String) throws { throw androidOnly }
+  func showNotice(kind: NoticeKind, channelName: String, title: String, body: String)
+    async throws
+  {
+    let content = UNMutableNotificationContent()
+    content.title = title
+    content.body = body
+    // It waits in the list and does not light up the screen, as on Android.
+    content.interruptionLevel = .passive
+    try await center.add(
+      UNNotificationRequest(identifier: id(of: kind), content: content, trigger: nil))
+  }
+
+  func removeNotice(kind: NoticeKind) throws {
+    center.removeDeliveredNotifications(withIdentifiers: [id(of: kind)])
+  }
+
+  /// Not when the phone is locked, or while it finishes a search by itself.
+  func isAppOnScreen() throws -> Bool {
+    MainActor.assumeIsolated { UIApplication.shared.applicationState != .background }
+  }
+
+  private func id(of kind: NoticeKind) -> String {
+    switch kind {
+    case .festival: return "festival"
+    case .search: return "search-finished"
+    }
+  }
 
   private var androidOnly: PigeonError {
     PigeonError(

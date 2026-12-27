@@ -2,9 +2,11 @@ import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/screens/space_screen.dart';
+import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/state/places.dart';
 import 'package:app/src/state/review_controller.dart';
 import 'package:app/src/widgets/first_win.dart';
+import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -147,6 +149,145 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     }
     await tester.pumpAndSettle();
+  });
+
+  group('the line under the shelves', () {
+    Finder row() =>
+        find.widgetWithText(MoreRow, text.spaceTitle, skipOffstage: false);
+
+    Future<void> search(
+      WidgetTester tester,
+      EngineApi engine, {
+      PhoneNotes? notes,
+    }) async {
+      text = await AppText.delegate.load(const Locale('en'));
+      await tester.pumpWidget(
+        GalleryApp(
+          key: UniqueKey(),
+          engine: engine,
+          store: FakeStore(),
+          notes: notes ?? MemoryNotes(),
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final start = find.widgetWithText(KitButton, text.welcomeButton);
+      await tester.tap(start);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Future<String> chats(EngineApi engine) async {
+      final bytes = fromChats((await readPlaces(engine))!)!.bytes!;
+      return '${text.spaceChats}, ${text.wholeSize(bytes)}';
+    }
+
+    Future<void> openAndBack(WidgetTester tester) async {
+      await tester.ensureVisible(row());
+      await tester.pumpAndSettle();
+      await tester.tap(row());
+      await tester.pumpAndSettle();
+      expect(find.byType(SpaceScreen), findsOneWidget);
+      expect(line(text.spaceChats), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opens the page before and after the first clean, with the '
+        'size of now', (tester) async {
+      final phone = FakeEngine(
+        startAccess: PhotoAccess.full,
+        tick: Duration.zero,
+      );
+      await search(tester, phone);
+      await tester.pumpAndSettle();
+      final before = await chats(phone);
+      expect(
+        find.descendant(of: row(), matching: line(before)),
+        findsOneWidget,
+      );
+      // The first of the list.
+      expect(
+        tester
+            .widget<MoreRow>(find.byType(MoreRow, skipOffstage: false).first)
+            .title,
+        text.spaceTitle,
+      );
+      await openAndBack(tester);
+
+      final shelf = find.widgetWithText(ShelfTile, text.shelfGoodMorning);
+      await tester.ensureVisible(shelf);
+      await tester.pumpAndSettle();
+      await tester.tap(shelf);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.widgetWithText(KitButton, text.reviewMove).last);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(text.doneTitle), findsOneWidget);
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .popUntil((route) => route.settings.name == '/shelves');
+      await tester.pumpAndSettle();
+      final after = await chats(phone);
+      expect(after, isNot(before));
+      expect(find.descendant(of: row(), matching: line(after)), findsOneWidget);
+      await openAndBack(tester);
+    });
+
+    testWidgets('for someone who has cleaned before, once the search is over '
+        'or stopped', (tester) async {
+      for (final stops in <bool>[false, true]) {
+        final notes = MemoryNotes();
+        await notes.write('first_clean_done', 'yes');
+        final phone = FakeEngine(
+          count: 300,
+          startAccess: PhotoAccess.full,
+          tick: const Duration(milliseconds: 500),
+        );
+        await search(tester, phone, notes: notes);
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(FirstWin), findsNothing);
+        // It would move down with each new shelf.
+        expect(find.widgetWithText(KitButton, text.scanStop), findsOneWidget);
+        expect(row(), findsNothing);
+        if (stops) {
+          await tester.tap(find.widgetWithText(KitButton, text.scanStop));
+        }
+        for (var i = 0; i < 60; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        await tester.pumpAndSettle();
+        expect(row(), findsOneWidget, reason: 'stopped: $stops');
+        await openAndBack(tester);
+      }
+    });
+
+    testWidgets('is not there for some photos, or for none', (tester) async {
+      for (final phone in <EngineApi>[
+        FakeEngine(startAccess: PhotoAccess.selectedOnly, tick: Duration.zero),
+        QuietPhone(),
+        QuietPhone(broken: true),
+      ]) {
+        await search(tester, phone);
+        await tester.pumpAndSettle();
+        expect(row(), findsNothing);
+      }
+    });
+
+    testWidgets('leaves out a size that is not known', (tester) async {
+      await search(tester, _OldIphone());
+      await tester.pumpAndSettle();
+      expect(tester.widget<MoreRow>(row()).detail, isNull);
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        await search(tester, SpacePhone());
+        await tester.pumpAndSettle();
+        expect(tester.widget<MoreRow>(row()).detail, isNull);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
   });
 
   testWidgets('every place with its count and size, and nothing to tap', (

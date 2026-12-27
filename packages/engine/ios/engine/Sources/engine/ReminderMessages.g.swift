@@ -166,6 +166,13 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
+enum NoticeKind: Int, CaseIterable {
+  /// New images after a festival.
+  case festival = 0
+  /// A search has finished without the app.
+  case search = 1
+}
+
 /// A notice for a later day, at a quiet hour that Dart picks. iPhone only.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
@@ -232,6 +239,12 @@ private class ReminderMessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
     case 129:
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return NoticeKind(rawValue: enumResultAsInt)
+      }
+      return nil
+    case 130:
       return PlannedNotice.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -241,8 +254,11 @@ private class ReminderMessagesPigeonCodecReader: FlutterStandardReader {
 
 private class ReminderMessagesPigeonCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
-    if let value = value as? PlannedNotice {
+    if let value = value as? NoticeKind {
       super.writeByte(129)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? PlannedNotice {
+      super.writeByte(130)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -270,15 +286,21 @@ protocol ReminderPhoneApi {
   /// Whether the phone starts `festivalCheck` by itself while the app is
   /// closed. True on Android. If not, notices have to be planned ahead.
   func checksWhileClosed() throws -> Bool
-  func noticesAllowed() async throws -> Bool
+  /// Android lets the person switch off each kind on its own.
+  func noticesAllowed(kind: NoticeKind) async throws -> Bool
   /// Shows the system's question if it still can, then says whether notices
   /// are allowed.
-  func askToAllowNotices() async throws -> Bool
+  func askToAllowNotices(kind: NoticeKind) async throws -> Bool
   /// Starts or stops the daily check. Starting it twice changes nothing.
   /// Android only.
   func checkEveryDay(on: Bool) throws
-  /// Shows a notice now, without a sound. Android only.
-  func showNotice(channelName: String, title: String, body: String) throws
+  /// Shows a notice now, without a sound. It takes the place of the last one of
+  /// its kind. Only Android has a use for [channelName].
+  func showNotice(kind: NoticeKind, channelName: String, title: String, body: String) async throws
+  /// Takes a notice away that was shown and that the person has not touched.
+  func removeNotice(kind: NoticeKind) throws
+  /// Whether the person can see the app now.
+  func isAppOnScreen() throws -> Bool
   /// Takes the place of every notice that was planned before. iPhone only.
   func planNotices(notices: [PlannedNotice]) async throws
 }
@@ -304,12 +326,15 @@ class ReminderPhoneApiSetup {
     } else {
       checksWhileClosedChannel.setMessageHandler(nil)
     }
+    /// Android lets the person switch off each kind on its own.
     let noticesAllowedChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.ReminderPhoneApi.noticesAllowed\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
-      noticesAllowedChannel.setMessageHandler { _, reply in
+      noticesAllowedChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let kindArg = args[0] as! NoticeKind
         Task { @MainActor in
           do {
-            let result = try await api.noticesAllowed()
+            let result = try await api.noticesAllowed(kind: kindArg)
             reply(wrapResult(result))
           } catch {
             reply(wrapError(error))
@@ -323,10 +348,12 @@ class ReminderPhoneApiSetup {
     /// are allowed.
     let askToAllowNoticesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.ReminderPhoneApi.askToAllowNotices\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
-      askToAllowNoticesChannel.setMessageHandler { _, reply in
+      askToAllowNoticesChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let kindArg = args[0] as! NoticeKind
         Task { @MainActor in
           do {
-            let result = try await api.askToAllowNotices()
+            let result = try await api.askToAllowNotices(kind: kindArg)
             reply(wrapResult(result))
           } catch {
             reply(wrapError(error))
@@ -353,23 +380,57 @@ class ReminderPhoneApiSetup {
     } else {
       checkEveryDayChannel.setMessageHandler(nil)
     }
-    /// Shows a notice now, without a sound. Android only.
+    /// Shows a notice now, without a sound. It takes the place of the last one of
+    /// its kind. Only Android has a use for [channelName].
     let showNoticeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.ReminderPhoneApi.showNotice\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       showNoticeChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
-        let channelNameArg = args[0] as! String
-        let titleArg = args[1] as! String
-        let bodyArg = args[2] as! String
+        let kindArg = args[0] as! NoticeKind
+        let channelNameArg = args[1] as! String
+        let titleArg = args[2] as! String
+        let bodyArg = args[3] as! String
+        Task { @MainActor in
+          do {
+            try await api.showNotice(kind: kindArg, channelName: channelNameArg, title: titleArg, body: bodyArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showNoticeChannel.setMessageHandler(nil)
+    }
+    /// Takes a notice away that was shown and that the person has not touched.
+    let removeNoticeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.ReminderPhoneApi.removeNotice\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      removeNoticeChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let kindArg = args[0] as! NoticeKind
         do {
-          try api.showNotice(channelName: channelNameArg, title: titleArg, body: bodyArg)
+          try api.removeNotice(kind: kindArg)
           reply(wrapResult(nil))
         } catch {
           reply(wrapError(error))
         }
       }
     } else {
-      showNoticeChannel.setMessageHandler(nil)
+      removeNoticeChannel.setMessageHandler(nil)
+    }
+    /// Whether the person can see the app now.
+    let isAppOnScreenChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.ReminderPhoneApi.isAppOnScreen\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      isAppOnScreenChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.isAppOnScreen()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      isAppOnScreenChannel.setMessageHandler(nil)
     }
     /// Takes the place of every notice that was planned before. iPhone only.
     let planNoticesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.ReminderPhoneApi.planNotices\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

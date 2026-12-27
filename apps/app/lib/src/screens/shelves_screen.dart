@@ -232,13 +232,15 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                         key: const ValueKey<String>('more'),
                         width: shelfWidth,
                         child: MoreList(
+                          // Of only some photos, the numbers would say nothing
+                          // about the phone or a year.
+                          places: onlySome ? null : _scan.places,
                           screenshots: _scan.screenshots,
                           hasPro: hasPro,
-                          // Of only some photos, the numbers would say nothing
-                          // about a year.
                           withYear:
                               !onlySome &&
                               _scan.progress?.stage == ScanStage.done,
+                          onSpace: () => _open(Routes.space),
                           onVideos: () => _open(Routes.videos),
                           onScreenshots: () => _open(Routes.screenshots),
                           onYear: (year) => _open(Routes.year, year),

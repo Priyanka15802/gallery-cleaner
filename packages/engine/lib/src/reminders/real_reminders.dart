@@ -37,7 +37,9 @@ Future<void> festivalCheck() async {
 /// Quiet notices after a festival. Android counts first and stays silent when
 /// little has come in. An iPhone gives no dependable time for that, so there
 /// the notices are planned from the calendar.
-class RealReminders implements ReminderApi {
+///
+/// Also the one notice when a search has finished without the app.
+class RealReminders implements ReminderApi, SearchNoticeApi {
   RealReminders({
     PhoneApi? phone,
     @visibleForTesting ReminderPhoneApi? notices,
@@ -79,10 +81,13 @@ class RealReminders implements ReminderApi {
     if (choice == null) return ReminderStatus.off;
     // The phone forgets the daily check when the person force-stops the app.
     if (!_isArranged) await _arrange(choice);
-    return await _notices.noticesAllowed()
-        ? ReminderStatus.on
-        : ReminderStatus.blocked;
+    return _statusOf(NoticeKind.festival);
   }
+
+  Future<ReminderStatus> _statusOf(NoticeKind kind) async =>
+      await _notices.noticesAllowed(kind)
+      ? ReminderStatus.on
+      : ReminderStatus.blocked;
 
   @override
   Future<ReminderStatus> turnOn({
@@ -99,7 +104,7 @@ class RealReminders implements ReminderApi {
       bodyWithoutCount: bodyWithoutCount,
     );
     await _notes.saveChoice(choice);
-    final allowed = await _notices.askToAllowNotices();
+    final allowed = await _notices.askToAllowNotices(NoticeKind.festival);
     await _arrange(choice);
     return allowed ? ReminderStatus.on : ReminderStatus.blocked;
   }
@@ -119,25 +124,122 @@ class RealReminders implements ReminderApi {
   /// The person has just moved images to the bin. This never fails, because
   /// the images have moved whether or not we can note it, for example on a full
   /// phone.
-  Future<void> cleaned() async {
+  Future<void> cleaned() => _withoutFailing(
+    'while noting the last clean',
+    () => _notes.saveLastClean(_now()),
+  );
+
+  static Future<void> _withoutFailing(
+    String what,
+    Future<void> Function() step,
+  ) async {
     try {
-      await _notes.saveLastClean(_now());
+      await step();
     } catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
           exception: error,
           stack: stack,
           library: 'engine',
-          context: ErrorDescription('while noting the last clean'),
+          context: ErrorDescription(what),
         ),
       );
     }
   }
 
-  /// Turns reminders off and forgets everything about them.
+  /// Turns every notice off and forgets everything about them.
   Future<void> wipe() async {
     await turnOff();
     await _notes.eraseAll();
+    await _notices.removeNotice(NoticeKind.search);
+  }
+
+  @override
+  Future<ReminderStatus> searchNotice() async {
+    // Whoever looks at the app does not need to be told any more.
+    if (await _notices.isAppOnScreen()) {
+      await _notices.removeNotice(NoticeKind.search);
+    }
+    if (!await _notes.isSearchOpen() || await _notes.searchNotice() == null) {
+      return ReminderStatus.off;
+    }
+    return _statusOf(NoticeKind.search);
+  }
+
+  /// Without a search that is still open there is nothing to wait for, and the
+  /// answer is `off`.
+  @override
+  Future<ReminderStatus> tellWhenDone({
+    required String channelName,
+    required String title,
+    required String body,
+    required String bodyWithNone,
+  }) async {
+    await _notes.saveSearchNotice(
+      SearchNotice(
+        channelName: channelName,
+        title: title,
+        body: body,
+        bodyWithNone: bodyWithNone,
+      ),
+    );
+    // Looked up afterwards, because the search may end at this very moment.
+    if (!await _notes.isSearchOpen()) {
+      await _notes.forgetSearchNotice();
+      return ReminderStatus.off;
+    }
+    if (!await _notices.noticesAllowed(NoticeKind.search)) {
+      await _notices.askToAllowNotices(NoticeKind.search);
+    }
+    // The search may have ended while the phone asked.
+    return searchNotice();
+  }
+
+  @override
+  Future<void> dontTell() => _notes.forgetSearchNotice();
+
+  /// The app searches. A notice belongs to one search, so only a search that
+  /// goes on keeps it. None of these three ever fails, because a search matters
+  /// more than its notice.
+  Future<void> searchBegins({required bool fresh}) =>
+      _withoutFailing('while noting that a search begins', () async {
+        if (!fresh && await _notes.isSearchOpen()) return;
+        await _notes.forgetSearchNotice();
+        await _notes.saveSearchOpen();
+      });
+
+  /// The person has stopped the search.
+  Future<void> searchStopped() =>
+      _withoutFailing('while noting that a search was stopped', _forgetSearch);
+
+  /// Tells the person, if they asked for it and are not looking. [picked] counts
+  /// the images that are ticked.
+  Future<void> searchDone(Future<int> Function() picked) =>
+      _withoutFailing('while telling that a search is done', () async {
+        final notice = await _forgetSearch();
+        if (notice == null ||
+            await _notices.isAppOnScreen() ||
+            !await _notices.noticesAllowed(NoticeKind.search)) {
+          return;
+        }
+        final count = await picked();
+        await _notices.showNotice(
+          NoticeKind.search,
+          notice.channelName,
+          notice.title,
+          count == 0
+              ? notice.bodyWithNone
+              : notice.body.replaceAll('{count}', '$count'),
+        );
+      });
+
+  /// Forgotten before anything is shown: no notice is better than two. The
+  /// search goes first, see [tellWhenDone].
+  Future<SearchNotice?> _forgetSearch() async {
+    await _notes.forgetSearchOpen();
+    final notice = await _notes.searchNotice();
+    await _notes.forgetSearchNotice();
+    return notice;
   }
 
   /// Shows a notice if today is a day for one and enough has come in. Returns
@@ -148,7 +250,9 @@ class RealReminders implements ReminderApi {
     if (!await _notices.checksWhileClosed()) {
       return 'This phone plans its notices ahead.';
     }
-    if (!await _notices.noticesAllowed()) return 'Notices are not allowed.';
+    if (!await _notices.noticesAllowed(NoticeKind.festival)) {
+      return 'Notices are not allowed.';
+    }
 
     final calendar = NoticeCalendar((await _loadRules()).festivals);
     final shown = await _notes.notices();
@@ -174,6 +278,7 @@ class RealReminders implements ReminderApi {
       (festivalKey: key, at: _now()),
     ]);
     await _notices.showNotice(
+      NoticeKind.festival,
       choice.channelName,
       choice.title,
       choice.body.replaceAll('{count}', '$sinceClean'),

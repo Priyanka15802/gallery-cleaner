@@ -184,12 +184,17 @@ class ScanController extends ChangeNotifier {
     }
   }
 
-  /// Where the listed images came from. Null while the phone still lists them,
-  /// and with an engine that cannot say.
+  /// Where the listed images came from. Null until the phone has listed them
+  /// all, and with an engine that cannot say.
   Map<MediaSource, Place>? _places;
   Map<MediaSource, Place>? get places => _places;
   bool _askedPlaces = false;
 
+  /// The search has got past listing. The numbers of a list that was stopped
+  /// half way would be too small.
+  bool _isListed = false;
+
+  /// While a search runs, only for the first card.
   Future<void> _readPlaces() async {
     if (_askedPlaces || !beforeFirstClean) return;
     _askedPlaces = true;
@@ -201,6 +206,16 @@ class ScanController extends ChangeNotifier {
       _notify();
     } on Exception {
       // The card then does without.
+    }
+  }
+
+  /// As they are now, after a clean too.
+  Future<Map<MediaSource, Place>?> _placesNow() async {
+    if (!_isListed) return null;
+    try {
+      return await readPlaces(_engine);
+    } on Exception {
+      return null;
     }
   }
 
@@ -334,6 +349,7 @@ class ScanController extends ChangeNotifier {
     });
     // More photos may have been shared since the last one.
     _askedPlaces = false;
+    _isListed = false;
     if (_hasCleaned == null) unawaited(_readCleaned());
     _running = _engine.scan().listen(
       _onProgress,
@@ -397,6 +413,7 @@ class ScanController extends ChangeNotifier {
     _lessIsEnough = false;
     _places = null;
     _askedPlaces = false;
+    _isListed = false;
     _screenshots = null;
     _pictures.clear();
     _shelves = const <ShelfSummary>[];
@@ -409,6 +426,7 @@ class ScanController extends ChangeNotifier {
     final found = await _engine.shelves();
     // Together with the shelves, so that nothing below moves later.
     final screenshots = await _readScreenshots();
+    final places = isRunning ? null : await _placesNow();
     // An older answer never replaces a newer one. A slow answer still counts,
     // or a slow phone would show no shelf until the end.
     if (_disposed || number < _shown) return;
@@ -416,6 +434,7 @@ class ScanController extends ChangeNotifier {
     _shelves = _inOrder(found);
     // A search may have begun in the meantime.
     _screenshots = isRunning ? null : screenshots;
+    if (!isRunning) _places = places;
     _chooseFirst();
     _notify();
     unawaited(_renewPictures());
@@ -444,6 +463,11 @@ class ScanController extends ChangeNotifier {
   void _onProgress(ScanProgress value) {
     _progress = value;
     // Complete once every image is listed.
+    if (value.stage == ScanStage.copies ||
+        value.stage == ScanStage.reading ||
+        value.stage == ScanStage.done) {
+      _isListed = true;
+    }
     if (value.stage == ScanStage.copies || value.stage == ScanStage.reading) {
       unawaited(_readPlaces());
     }
