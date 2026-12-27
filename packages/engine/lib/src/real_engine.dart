@@ -349,6 +349,12 @@ class RealEngine
     );
   }
 
+  /// The app waits for the search without it, and the phone ends that one by
+  /// force when it takes too long (`LONGEST_WAIT` in `ClosedSearch.kt`). The
+  /// database must be closed before: a change to it that is under way at that
+  /// moment never ends, and the app would wait for it for good.
+  static const Duration _untilLetGo = Duration(seconds: 2);
+
   /// Goes on with a search that the person has started, while the app is
   /// closed. It never asks for anything. Closes the database at the end, so the
   /// engine is of no use afterwards. Not part of the contract.
@@ -359,21 +365,37 @@ class RealEngine
     if (!_canRead(await access())) return SearchState.over;
     // Our notes about the bin stay as they are: the phone's question about it
     // can still be open, although the app was closed.
-    late ScanProgress end;
-    await for (final now in scan.run(_store, fresh: false)) {
-      _tellBehind(end = now);
+    var isDone = false;
+    var isLate = false;
+    Future<void> search() async {
+      await for (final now in scan.run(_store, fresh: false)) {
+        isDone = now.stage == ScanStage.done;
+        _tellBehind(now);
+      }
     }
-    if (end.stage == ScanStage.done) await _reminders.searchDone(_pickedCount);
+
+    // A slow phone can need longer than that for the images that are open. The
+    // next search opens them again.
+    await Future.any(<Future<void>>[
+      search(),
+      scan.pace.stopped.then(
+        (_) => Future<void>.delayed(_untilLetGo, () => isLate = true),
+      ),
+    ]);
+    if (isDone) await _reminders.searchDone(_pickedCount);
     try {
-      await (await _opened)?.close();
+      final store = await _opened;
+      // Those images did nothing wrong.
+      if (isLate) await store?.giveBackTries();
+      await store?.close();
     } catch (_) {
       // It could not be opened, so there is nothing to close.
     }
     // The phone closes this engine right after the answer.
     await _stoppedForGood;
     // Stop came too late: there is nothing left to go on with.
-    if (end.stage == ScanStage.done) await _reminders.hearOfStop();
-    return end.stage == ScanStage.done || _stoppedForGood != null
+    if (isDone) await _reminders.hearOfStop();
+    return isDone || _stoppedForGood != null
         ? SearchState.over
         : SearchState.unfinished;
   }
