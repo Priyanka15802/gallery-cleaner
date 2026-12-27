@@ -11,7 +11,6 @@ Everything for the Google Play and App Store pages, in English, Hindi and Marath
 5. **The owner, before the closed test:** say which name to show as the maker. **Claude** then puts it into the app and the website, and a new build is needed.
 6. **The owner, before the closed test:** ask somebody who speaks Hindi at home to read the Hindi texts and pictures. Without that, upload English alone. Marathi waits for its own reader.
 7. **The owner:** collect 15 to 20 Gmail addresses. At least 12 people must stay in the closed test for 14 days before the app can be public.
-8. **Claude:** when "You kept this one" (A38) is in the engine, put its sentence from `words/waiting` into both notes for reviewers, and its words on the website.
 
 > **Nothing in Marathi goes to a store before a native speaker of Marathi has read every line**, the words on the pictures too. Claude wrote it. `docs/input/marathi_store.md` lists the words to decide. Both `marathi` folders in `ready/` say so in `READ_FIRST.txt`. Delete that file from `words/mr/google` and `words/mr/apple`, and from `ready/`, once it is done. English and Hindi do not wait for it.
 
@@ -30,7 +29,6 @@ It writes everything in `ready/` again, and copies the name and icon into the ap
 | `words/` | The texts to edit. `{name}` and similar marks are filled in from `brand/brand.json`. |
 | `ready/google_play`, `ready/app_store` | Copy and upload from here. Never edit by hand. |
 | `ready/forms` | Answers for the forms, and notes for the reviewers |
-| `words/waiting` | Sentences about parts that the real engine does not have yet. They go into both `words/forms/notes_for_…` once it has them. A test stops them from going in sooner. |
 
 The screenshots are the real screens of the app with pretend images, drawn by `apps/app/tool/store_pictures.dart`. No picture is of a real person or a real document.
 
@@ -71,7 +69,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 
 - [ ] Screenshots: on a real phone, the row under Videos shows no payment, ticket, paper or chat. The engine has it since A37, tried with invented screenshots only.
 - [ ] The notice when a search is done came once on a real phone (A35). The website's privacy page names it.
-- [ ] "You kept this one" exists in the app (A38), was seen on a phone, and the notes for both stores and the website's privacy page name it. The policy in the app shows its part by itself once the engine has it. The words for the notes are in `words/waiting`, those for the website on the branch `claude/project-thread-0yyvju` of `gallery-cleaner-site`.
+- [ ] "You kept this one" was seen on a real phone, with real photos (A38), and the website's privacy page names it. The notes for both stores and the policy in the app name it.
 - [ ] Every line of both descriptions was read once more beside the finished app.
 - [ ] Someone who speaks Hindi at home has read the lines in the film.
 - [ ] Someone who grew up speaking Marathi has read the Marathi texts and pictures, and the lines in the film. Until then, leave Marathi out of both stores.
