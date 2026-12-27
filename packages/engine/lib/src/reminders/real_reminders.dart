@@ -208,6 +208,25 @@ class RealReminders implements ReminderApi, SearchNoticeApi {
         await _notes.saveSearchOpen();
       });
 
+  /// The person has stopped a search that ran without the app.
+  Future<void> stoppedWithoutApp() => _withoutFailing(
+    'while noting that a search was stopped',
+    _notes.saveUnheardStop,
+  );
+
+  /// Whether the app has yet to hear of such a stop. Says so only once.
+  Future<bool> hearOfStop() async {
+    var isNews = false;
+    await _withoutFailing(
+      'while looking whether a search was stopped',
+      () async {
+        isNews = await _notes.isStopUnheard();
+        await _notes.forgetUnheardStop();
+      },
+    );
+    return isNews;
+  }
+
   /// The person has stopped the search.
   Future<void> searchStopped() =>
       _withoutFailing('while noting that a search was stopped', _forgetSearch);

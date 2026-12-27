@@ -6,6 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'describe.dart';
 
+/// For the notification of a search that goes on behind other apps.
+Future<void> nameSearch(BehindApi engine) => engine.nameSearchBehind(
+  channelName: 'Search',
+  title: 'Looking for forwards',
+  stop: 'Stop',
+);
+
 /// Scans as soon as the app opens, and once more for each tap on the screen. A
 /// long press stops the scan.
 /// `tool/hard_cases_on_emulator.sh` makes life hard for it meanwhile, and
@@ -27,6 +34,10 @@ class HardRunPage extends StatefulWidget {
   /// True when the script also wants a notice at the end of the search.
   static bool get _wantsNotice =>
       isWanted && _mark.readAsStringSync().contains('tell');
+
+  /// True when the search is to go on behind other apps.
+  static bool get _goesOnBehind =>
+      isWanted && _mark.readAsStringSync().contains('behind');
 
   @override
   State<HardRunPage> createState() => _HardRunPageState();
@@ -74,6 +85,10 @@ class _HardRunPageState extends State<HardRunPage> {
       // The number tells the script where this run begins in the log.
       final number = DateTime.now().millisecondsSinceEpoch;
       _say('start $number, access ${(await _engine.access()).name}');
+      if (HardRunPage._goesOnBehind) {
+        _say('behind ${await _engine.goesOnBehind()}');
+        await nameSearch(_engine);
+      }
       final sinceSaid = Stopwatch()..start();
       ScanProgress? last;
       Pace? pace;

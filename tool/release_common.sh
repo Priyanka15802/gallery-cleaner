@@ -55,6 +55,11 @@ sign_bundle() {
   [ "$signed" = "$key_print" ] || stop "The bundle is signed with another key."
 }
 
+# Whether a search goes on behind other apps in the bundle for Google Play (A43): yes or no.
+# Google wants a declaration and a video for it first: Play Console > App content >
+# Foreground service permissions. This line is the only switch.
+search_behind=no
+
 app_id="$(brand appId)"
 [ -n "$app_id" ] || { echo "brand/brand.json has no appId." >&2; exit 1; }
 key_dir="${RELEASE_KEY_DIR:-$HOME/release-keys/$app_id}"

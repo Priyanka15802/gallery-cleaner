@@ -19,6 +19,11 @@ class FinishSearchService : JobService() {
     private var isTimeUp = false
 
     override fun onStartJob(params: JobParameters): Boolean {
+        if (SearchBehind.isAlone) {
+            // The search goes on behind other apps already.
+            jobFinished(params, true)
+            return true
+        }
         // Left from a job that Android has stopped.
         ClosedSearch.current?.destroy()
         running = params

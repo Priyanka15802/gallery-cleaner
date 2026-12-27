@@ -4,15 +4,21 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
+import io.flutter.plugin.common.BinaryMessenger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
 /** Plans the rest of the app's search for when the phone charges. Used on the main thread only. */
 internal class LaterSearch(
     private val context: Context,
+    private val messenger: BinaryMessenger,
 ) : LaterSearchApi {
     override suspend fun takeTurn() {
         // First, so that no search starts while we wait for the other one to end.
         apps.add(this)
+        SearchBehind.appOpens()
         ClosedSearch.current?.let {
             it.stop()
             it.whenOver.await()
@@ -25,16 +31,19 @@ internal class LaterSearch(
                 searching = this
                 // Planned anew, because an old plan may wait for hours after a failed try.
                 if (FinishSearchService.current == null) plan(context)
+                SearchBehind.searchBegins(context)
             }
 
             SearchState.UNFINISHED -> {
                 searching = null
+                SearchBehind.searchEnds()
                 FinishSearchService.current?.end(FinishSearchService.Next.LATER)
             }
 
             SearchState.OVER -> {
                 searching = null
-                context.getSystemService(JobScheduler::class.java).cancel(JOB)
+                cancelPlan(context)
+                SearchBehind.searchEnds()
                 FinishSearchService.current?.end(FinishSearchService.Next.NEVER)
                 ClosedSearch.current?.stop()
             }
@@ -46,6 +55,7 @@ internal class LaterSearch(
         apps.remove(this)
         if (searching !== this) return
         searching = null
+        SearchBehind.appCloses(context)
         FinishSearchService.current?.end(FinishSearchService.Next.SOON)
     }
 
@@ -58,6 +68,18 @@ internal class LaterSearch(
 
         val isAppOpen get() = apps.isNotEmpty()
         val isAppSearching get() = searching != null
+
+        /** Ends the app's search, as Stop in the app does. */
+        fun stopTapped() {
+            val app = searching ?: return
+            CoroutineScope(Dispatchers.Main).launch {
+                // The app may be closing. Then nobody searches any more.
+                runCatching { StopButtonApi(app.messenger).stopTapped() }
+            }
+        }
+
+        fun cancelPlan(context: Context) =
+            context.getSystemService(JobScheduler::class.java).cancel(JOB)
 
         /** Takes the place of an earlier plan. */
         fun plan(context: Context) {

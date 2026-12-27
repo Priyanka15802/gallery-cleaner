@@ -47,6 +47,14 @@ android {
     }
 }
 
+// A search that goes on behind other apps needs permissions that Google Play wants declared
+// first. So they are only in builds made with `flutter build ... -P searchBehind=true`.
+if (providers.gradleProperty("searchBehind").orNull == "true") {
+    androidComponents {
+        onVariants { it.sources.manifests.addStaticManifestFile("src/behind/AndroidManifest.xml") }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

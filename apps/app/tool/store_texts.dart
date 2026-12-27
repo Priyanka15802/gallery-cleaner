@@ -30,6 +30,8 @@ const Map<String, int> _longest = <String, int>{
   'google/title.txt': 30,
   'google/short_description.txt': 80,
   'google/full_description.txt': 4000,
+  // Empty between an upload and the first change after it.
+  'google/release_notes.txt': 500,
   'google/pro_title.txt': 55,
   'google/pro_description.txt': 200,
   'apple/name.txt': 30,
