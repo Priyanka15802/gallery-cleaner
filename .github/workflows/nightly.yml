@@ -184,9 +184,14 @@ jobs:
         with:
           pattern: trial*
           path: files
+          merge-multiple: true # Else one artifact alone gets no folder, but two do.
       - run: |
-          if [ -e files/trial-refused ] || [ ! -f files/trial/iphone-trial.zip ]; then
-            echo "There is no new zip that works, so the last one stays."
+          if [ -e files/refused.txt ]; then
+            echo "::error::Xcode 27 could not use the new zip, so the last one stays."
+            exit 1
+          fi
+          if [ ! -f files/iphone-trial.zip ]; then
+            echo "There is no new zip, so the last one stays."
             exit 0
           fi
-          gh release upload nightly files/trial/iphone-trial.zip --clobber
+          gh release upload nightly files/iphone-trial.zip --clobber
