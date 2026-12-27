@@ -25,12 +25,17 @@ class _NoAnswer extends PretendGallery {
 void main() {
   setUpAll(loadFonts);
 
-  for (final code in languages.keys) {
-    testWidgets('the message after a move stays on a phone on its side: $code', (
-      tester,
-    ) async {
+  for (final (code, size) in <(String, Size)>[
+    for (final code in languages.keys) ...<(String, Size)>[
+      (code, const Size(740, 360)),
+      // The smallest phone, held upright.
+      (code, const Size(320, 568)),
+    ],
+  ]) {
+    testWidgets('the message after a move stays on the screen: $code, '
+        '${size.width.toInt()} by ${size.height.toInt()}', (tester) async {
       tester.view
-        ..physicalSize = const Size(740, 360)
+        ..physicalSize = size
         ..devicePixelRatio = 1;
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.view.reset);
@@ -75,7 +80,7 @@ void main() {
       expect(message, findsOneWidget);
       final box = tester.getRect(message);
       expect(box.top, greaterThanOrEqualTo(0));
-      expect(box.bottom, lessThanOrEqualTo(360));
+      expect(box.bottom, lessThanOrEqualTo(size.height));
     });
   }
 }
