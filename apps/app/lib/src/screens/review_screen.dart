@@ -180,8 +180,17 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   void _say(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          // Any larger, and a long message does not fit above the Move bar of
+          // a small phone.
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: 1.7),
+        ),
+      ),
+    );
   }
 
   /// What the person decides to keep there is kept once they leave it, so that

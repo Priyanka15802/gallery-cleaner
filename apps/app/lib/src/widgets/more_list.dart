@@ -12,11 +12,12 @@ import '../state/year_back.dart';
 import '../words.dart';
 
 /// What stands under the shelves once a search is over: where the space
-/// is, videos, screenshots and the year. One quiet list, because the shelves matter more. Nothing at
-/// all when there is nothing to list.
+/// is, videos, screenshots and the year. One quiet list, because the shelves
+/// matter more. Nothing at all when there is nothing to list.
 class MoreList extends StatefulWidget {
   const MoreList({
     required this.places,
+    required this.binBytes,
     required this.screenshots,
     required this.hasPro,
     required this.withYear,
@@ -30,6 +31,10 @@ class MoreList extends StatefulWidget {
   /// How many images came from each place. Null when not known, or when they
   /// say nothing about the phone.
   final Map<MediaSource, Place>? places;
+
+  /// How large what this app moved to the bin is. It is in none of [places],
+  /// but still on the phone.
+  final int binBytes;
 
   /// Null when there are none, or not known.
   final Screenshots? screenshots;
@@ -85,7 +90,11 @@ class _MoreListState extends State<MoreList> {
           title: text.spaceTitle,
           detail: chatBytes == null
               ? null
-              : '${text.spaceChats}, ${text.size(chatBytes)}',
+              : <String>[
+                  '${text.spaceChats}, ${text.size(chatBytes)}',
+                  if (widget.binBytes > 0)
+                    '${text.binTitle}, ${text.size(widget.binBytes)}',
+                ].join('\n'),
           onTap: widget.onSpace,
         ),
       // Opening it asks for the videos, never before.

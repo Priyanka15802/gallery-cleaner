@@ -12,8 +12,8 @@ import '../state/places.dart';
 import '../words.dart';
 
 /// Where the space is: how many images came from each place, and how large they
-/// are. Only to look at. Nothing here moves anything or says that space can be
-/// freed.
+/// are. What is in the bin has a line of its own, because it still takes up
+/// space. Only to look at. Nothing here moves anything.
 class SpaceScreen extends StatefulWidget {
   const SpaceScreen({super.key});
 
@@ -27,6 +27,11 @@ class _SpaceScreenState extends State<SpaceScreen> {
   Map<MediaSource, Place> _places = const <MediaSource, Place>{};
   bool _failed = false;
 
+  /// What this app moved to the bin, which is in none of [_places]. Null when
+  /// there is nothing.
+  BinState? _bin;
+  int _binVideos = 0;
+
   /// Videos have a line, which stays empty until they are counted.
   bool _withVideos = false;
   Place? _videos;
@@ -38,6 +43,7 @@ class _SpaceScreenState extends State<SpaceScreen> {
   }
 
   Future<void> _read() async {
+    final log = AppScope.of(context).binLog;
     if (_failed) setState(() => _failed = false);
     var places = const <MediaSource, Place>{};
     var withVideos = false;
@@ -47,11 +53,21 @@ class _SpaceScreenState extends State<SpaceScreen> {
     } on Exception {
       // The page can do without videos, but not without images.
     }
+    BinState? bin;
+    var binVideos = 0;
+    try {
+      bin = await _engine.binState();
+      binVideos = await log.videosIn(bin);
+    } on Exception {
+      // The Bin screen says so.
+    }
     if (!mounted) return;
     setState(() {
       _places = places;
       _failed = places.isEmpty;
       _withVideos = withVideos;
+      _bin = bin != null && bin.count > 0 ? bin : null;
+      _binVideos = binVideos;
     });
     if (_failed || !withVideos) return;
     Place? videos;
@@ -82,10 +98,26 @@ class _SpaceScreenState extends State<SpaceScreen> {
     final camera = take(const <MediaSource>{MediaSource.camera});
     final other = addUp(left.values);
     final videos = _withVideos ? _videos : null;
-    final all = <Place>[chats, ?videos, screenshots, downloads, camera, other];
+    final bin = _bin;
+    final Place? inBin = bin == null
+        ? null
+        // As in [readPlaces]: an iPhone may not know the size.
+        : (count: bin.count, bytes: bin.bytes == 0 ? null : bin.bytes);
+    final all = <Place>[
+      chats,
+      ?videos,
+      screenshots,
+      downloads,
+      camera,
+      other,
+      ?inBin,
+    ];
     final most = all.fold(1, (most, place) => math.max(most, place.bytes ?? 0));
     // Beside a place of unknown size, the longest bar may not be the largest.
     final compares = addUp(all).bytes != null;
+
+    double? share(int? bytes) =>
+        bytes == null || !compares ? null : bytes / most;
 
     _PlaceRow row(
       IconData icon,
@@ -104,7 +136,7 @@ class _SpaceScreenState extends State<SpaceScreen> {
                 count(place.count, text.number(place.count)),
                 if (bytes != null) text.size(bytes),
               ].join(', '),
-        share: bytes == null || !compares ? null : bytes / most,
+        share: share(bytes),
         note: note,
       );
     }
@@ -123,6 +155,16 @@ class _SpaceScreenState extends State<SpaceScreen> {
           text.spaceChatVideos,
           videos,
           text.spaceVideos,
+        ),
+      // Beside the chats, where most of it came from.
+      if (bin != null && inBin != null)
+        _PlaceRow(
+          icon: Icons.delete_outline,
+          title: text.binTitle,
+          detail: inBin.bytes == null
+              ? text.howBin
+              : text.inBin(bin, _binVideos),
+          share: share(inBin.bytes),
         ),
       if (screenshots.count > 0)
         row(
