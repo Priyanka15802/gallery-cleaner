@@ -349,8 +349,12 @@ final class StagedScan {
     bool isEnding() => _stopped || (isOver?.call() ?? false);
     final open = <Future<void>>{};
     final ready = <ImageReading>[];
-    // Unread when the list was made, but an equal file has been opened since.
+    // Still to come and unread when the list was made, but an equal file has been
+    // opened since.
     final known = <String>{};
+    final places = <String, int>{
+      for (final (place, id) in ids.indexed) id: place,
+    };
     var next = 0;
     var announced = 0;
     // Null before the first save. The first image is shown at once.
@@ -371,12 +375,12 @@ final class StagedScan {
       ready.clear();
       final notTried = isLast ? ids.sublist(next, announced) : <String>[];
       if (isLast) announced = next;
-      known.addAll(
-        await times.measure(
-          ScanPart.save,
-          () => store.saveReadings(readings, notTried: notTried),
-        ),
+      final equal = await times.measure(
+        ScanPart.save,
+        () => store.saveReadings(readings, notTried: notTried),
       );
+      // Those that were open at the same time are counted already.
+      known.addAll(equal.where((id) => (places[id] ?? -1) >= next));
     }
 
     try {

@@ -810,4 +810,20 @@ void main() {
       expect((await engine.scan().last).foundCount, 40);
     });
   });
+
+  test('it never counts more images than there are', () async {
+    // Equal files, some of which are open at the same time.
+    final phone = FakePhone({
+      for (var id = 1; id <= 60; id++)
+        id: FakeImage(
+          words: 'Good Morning\nHave a nice day',
+          content: 'file ${id ~/ 3}',
+          bytes: 1000 + id ~/ 3,
+        ),
+    });
+    addTearDown(phone.throwAway);
+    await for (final now in phone.engine().scan()) {
+      expect(now.done, lessThanOrEqualTo(now.total));
+    }
+  });
 }
