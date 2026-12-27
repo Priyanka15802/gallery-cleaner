@@ -26,6 +26,7 @@ fail() {
   adb logcat -d >"$out/logcat.txt" || true
   adb exec-out screencap -p >"$out/screen.png" || true
   adb shell dumpsys jobscheduler >"$out/jobs.txt" || true
+  adb shell cat /sdcard/screen.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | head -40 || true
   adb shell dumpsys battery || true
   adb shell dumpsys thermalservice | head -5 || true
   grep -aE "HARD_RUN|FATAL|F DEBUG|AndroidRuntime|ANR in| E flutter|FinishSearch|Start proc.*engine_lab|Killing.*engine_lab" "$out/logcat.txt" | tail -60 | cut -c1-300 || true
@@ -337,9 +338,13 @@ has_no_notice || fail "It told the person before the end."
 wait_for "the end of the app's own search" 300 has_said '^ended done'
 wait_for "the notice" 30 has_notice
 has_right_notice behind
-adb shell cmd statusbar expand-notifications
-sleep 2
-wait_for "a tap on the notice" 30 press "Your search is done"
+# The list closed a moment ago, and a slow machine can miss that it should open again.
+tap_notice() {
+  adb shell cmd statusbar expand-notifications
+  sleep 3
+  press "Your search is done"
+}
+wait_for "a tap on the notice" 90 tap_notice
 is_open() { adb shell dumpsys activity activities | grep -iE "ResumedActivity.*$app" >/dev/null; }
 wait_for "the tap to open the app" 30 is_open
 wait_for "the notice to be gone" 30 has_no_notice
