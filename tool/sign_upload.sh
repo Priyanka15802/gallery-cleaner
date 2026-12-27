@@ -31,7 +31,7 @@ java_version="$("$java" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' 
 find_java jarsigner >/dev/null 2>&1 || stop "This Java cannot sign. Install the JDK, not the JRE."
 
 echo "1 of 3: Looking at the file that GitHub has built ..."
-"$java" tool/CheckUpload.java "$bundle" "$app_id" Priyanka15802/gallery-cleaner ${rehearsal:+"$rehearsal"} \
+"$java" tool/CheckUpload.java "$bundle" "$app_id" Priyanka15802/gallery-cleaner "$search_behind" ${rehearsal:+"$rehearsal"} \
   || stop "This file must not be signed. The reason is in the line above."
 
 echo

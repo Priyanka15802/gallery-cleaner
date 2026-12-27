@@ -25,7 +25,8 @@ import java.util.zip.ZipFile;
  * symbols and memory pages, is check_bundle.py, which GitHub runs before it hands the file out.
  * This one is in Java because the Mac has nothing else.
  *
- * <p>Usage: java CheckUpload.java file.aab app-id owner/repository [--rehearsal]
+ * <p>Usage: java CheckUpload.java file.aab app-id owner/repository yes|no [--rehearsal]
+ * Yes or no: whether a search goes on behind other apps in it. release_common.sh says so.
  */
 public class CheckUpload {
   static final Set<String> FORBIDDEN = Set.of(
@@ -40,6 +41,12 @@ public class CheckUpload {
       "android.permission.READ_EXTERNAL_STORAGE",
       "android.permission.READ_MEDIA_VIDEO");
 
+  static final Set<String> BEHIND = Set.of(
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+      "android.permission.WAKE_LOCK");
+  static final Pattern ABOUT_BEHIND = Pattern.compile("android\\.permission\\.(FOREGROUND_SERVICE.*|WAKE_LOCK)");
+
   static class Problem extends Exception {
     Problem(String text) {
       super(text);
@@ -48,10 +55,12 @@ public class CheckUpload {
 
   public static void main(String[] args) throws Exception {
     try {
-      boolean rehearsal = args.length == 4 && args[3].equals("--rehearsal");
-      if (args.length != 3 && !rehearsal) throw new Problem("Usage: file.aab app-id owner/repository [--rehearsal]");
+      boolean rehearsal = args.length == 5 && args[4].equals("--rehearsal");
+      if ((args.length != 4 && !rehearsal) || !Set.of("yes", "no").contains(args[3])) {
+        throw new Problem("Usage: file.aab app-id owner/repository yes|no [--rehearsal]");
+      }
       Path file = Path.of(args[0]);
-      look(file, args[1]);
+      look(file, args[1], args[3].equals("yes") ? BEHIND : Set.of());
       origin(sha256(file), args[2], rehearsal);
     } catch (Problem problem) {
       System.err.println("Problem: " + problem.getMessage());
@@ -61,7 +70,7 @@ public class CheckUpload {
 
   // What is in the file.
 
-  static void look(Path file, String appId) throws IOException, Problem {
+  static void look(Path file, String appId, Set<String> behind) throws IOException, Problem {
     Map<String, String> root = new TreeMap<>();
     Set<String> permissions = new TreeSet<>();
     try (ZipFile zip = new ZipFile(file.toFile())) {
@@ -92,7 +101,11 @@ public class CheckUpload {
       if (ABOUT_PHOTOS.matcher(permission).matches() && !PHOTOS.contains(permission)) {
         throw new Problem("The app asks for " + permission + ", which does not belong here.");
       }
+      if (ABOUT_BEHIND.matcher(permission).matches() && !behind.contains(permission)) {
+        throw new Problem("The app asks for " + permission + ", which Google Play does not know of yet.");
+      }
     }
+    if (!permissions.containsAll(behind)) throw new Problem("The app cannot search behind other apps, although it should.");
     System.out.println("  App id:      " + appId);
     System.out.println("  Version:     " + version + " (" + number + ")");
     System.out.println("  Permissions: no internet, no advertising ID. It asks for:");

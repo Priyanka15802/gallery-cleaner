@@ -7,6 +7,7 @@ import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/messages.g.dart';
 import 'package:engine/src/real_engine.dart';
 import 'package:engine/src/reminders/real_reminders.dart';
+import 'package:engine/src/scan/behind_messages.g.dart';
 import 'package:engine/src/scan/closed_search.dart';
 import 'package:engine/src/scan/condition_messages.g.dart';
 import 'package:engine/src/scan/later_search_messages.g.dart';
@@ -82,8 +83,13 @@ class FakePhone extends PhoneApi {
   final FakeNotices notices = FakeNotices();
   late final FakeBin bin = FakeBin(images);
   late final FakeVideos videos = FakeVideos(this);
+  late final RealReminders reminders = RealReminders(
+    phone: this,
+    notices: notices,
+  );
   final FakeLater later = FakeLater();
   final FakeCondition condition = FakeCondition();
+  final FakeBehind behind = FakeBehind();
   bool granted = true;
 
   /// Ids in the order in which they were opened and hashed.
@@ -123,8 +129,9 @@ class FakePhone extends PhoneApi {
     bin: AndroidBin(bin),
     videos: AndroidVideos(videos, 2),
     databases: databaseFactoryFfiNoIsolate,
-    reminders: RealReminders(phone: this, notices: notices),
+    reminders: reminders,
     condition: condition,
+    behind: behind,
     askEvery: const Duration(milliseconds: 5),
     loadRules: () async => readRuleBook(),
   );
@@ -184,6 +191,32 @@ class FakeLater extends LaterSearchApi {
 
   @override
   Future<void> searchIs(SearchState state) async => states.add(state);
+}
+
+/// What the phone would show in the notification behind other apps.
+class FakeBehind extends BehindPhoneApi {
+  bool isPossible = true;
+
+  /// Stands for a phone that does not answer.
+  bool isSilent = false;
+  final List<String> words = <String>[];
+  final List<({int done, int total, bool isResting})> shown = [];
+
+  @override
+  Future<bool> goesOnBehind() async => isPossible;
+
+  @override
+  Future<void> nameSearchBehind(
+    String channelName,
+    String title,
+    String stop,
+  ) async => words.addAll([channelName, title, stop]);
+
+  @override
+  Future<void> searchIsAt(int done, int total, bool isResting) async {
+    if (isSilent) throw PlatformException(code: 'channel-error');
+    shown.add((done: done, total: total, isResting: isResting));
+  }
 }
 
 /// Cool and full, until a test says otherwise.

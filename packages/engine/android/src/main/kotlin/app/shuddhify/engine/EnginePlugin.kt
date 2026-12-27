@@ -43,8 +43,9 @@ class EnginePlugin :
         reminders = Reminders(context)
         ReminderPhoneApi.setUp(binding.binaryMessenger, reminders)
         BinApi.setUp(binding.binaryMessenger, bin)
-        laterSearch = LaterSearch(context)
+        laterSearch = LaterSearch(context, binding.binaryMessenger)
         LaterSearchApi.setUp(binding.binaryMessenger, laterSearch)
+        BehindPhoneApi.setUp(binding.binaryMessenger, SearchBehindBridge(context))
         ConditionApi.setUp(binding.binaryMessenger, Condition(context))
         VideoPhoneApi.setUp(
             binding.binaryMessenger,
@@ -61,6 +62,7 @@ class EnginePlugin :
         BinApi.setUp(binding.binaryMessenger, null)
         VideoPhoneApi.setUp(binding.binaryMessenger, null)
         LaterSearchApi.setUp(binding.binaryMessenger, null)
+        BehindPhoneApi.setUp(binding.binaryMessenger, null)
         ConditionApi.setUp(binding.binaryMessenger, null)
         laterSearch.close()
         safetyReader.close()

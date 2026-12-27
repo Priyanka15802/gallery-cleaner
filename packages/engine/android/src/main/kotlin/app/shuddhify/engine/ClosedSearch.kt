@@ -41,11 +41,17 @@ internal class ClosedSearch(
     }
 
     /** Lets it save the images that are open. It ends soon after. */
-    fun stop() {
+    fun stop() = stop { ClosedSearchStopApi(engine.dartExecutor.binaryMessenger).stop() }
+
+    /** The same, when it is the person who stops it. */
+    fun stopForGood() =
+        stop { StopButtonApi(engine.dartExecutor.binaryMessenger).stopTapped() }
+
+    private fun stop(tell: suspend () -> Unit) {
         if (whenOver.isCompleted) return
         CoroutineScope(Dispatchers.Main).launch {
             // When it cannot answer, the clock below ends it.
-            runCatching { ClosedSearchStopApi(engine.dartExecutor.binaryMessenger).stop() }
+            runCatching { tell() }
         }
         main.postDelayed(::destroy, LONGEST_WAIT)
     }

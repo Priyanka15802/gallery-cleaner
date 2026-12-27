@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 
 import 'bin/bin.dart';
@@ -24,6 +25,7 @@ import 'reminders/real_reminders.dart';
 import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
+import 'scan/behind_messages.g.dart';
 import 'scan/condition_messages.g.dart';
 import 'scan/later_search_messages.g.dart';
 import 'scan/pace.dart';
@@ -39,6 +41,7 @@ import 'videos/video_scan.dart';
 /// The engine that works on the phone's own gallery.
 class RealEngine
     implements
+        BehindApi,
         EngineApi,
         MemoryApi,
         OverviewApi,
@@ -58,6 +61,7 @@ class RealEngine
     @visibleForTesting sqflite.DatabaseFactory? databases,
     @visibleForTesting RealReminders? reminders,
     @visibleForTesting ConditionApi? condition,
+    @visibleForTesting BehindPhoneApi? behind,
     @visibleForTesting Duration askEvery = const Duration(seconds: 3),
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
   }) : this._(
@@ -71,6 +75,7 @@ class RealEngine
          loadRules,
          later ?? LaterSearchApi(),
          condition ?? ConditionApi(),
+         behind ?? BehindPhoneApi(),
          askEvery,
        );
 
@@ -85,6 +90,7 @@ class RealEngine
     this._loadRules,
     this._later,
     this._condition,
+    this._behind,
     this._askEvery,
   ) : _gallery =
           gallery ??
@@ -114,6 +120,7 @@ class RealEngine
   final Future<RuleBook> Function() _loadRules;
   final LaterSearchApi _later;
   final ConditionApi _condition;
+  final BehindPhoneApi _behind;
   final Duration _askEvery;
   late final Bin _bin = Bin(
     phone: _phoneBin,
@@ -128,6 +135,12 @@ class RealEngine
 
   /// This engine finishes a search without the app.
   bool _isAlone = false;
+
+  /// The person has tapped Stop while this engine was alone.
+  bool _isStoppedForGood = false;
+
+  /// The notification of a search behind other apps has its words.
+  bool _isNamed = false;
   ScanTimes _times = ScanTimes();
   VideoScan? _videoScan;
 
@@ -294,6 +307,7 @@ class RealEngine
           // Before the listener hears of it, and asks whether a notice waits.
           await _reminders.searchDone(_pickedCount);
         }
+        _tellBehind(now);
         yield now;
       }
     } finally {
@@ -328,14 +342,17 @@ class RealEngine
     if (!_canRead(await access())) return SearchState.over;
     // Our notes about the bin stay as they are: the phone's question about it
     // can still be open, although the app was closed.
-    final end = await scan.run(_store, fresh: false).last;
+    late ScanProgress end;
+    await for (final now in scan.run(_store, fresh: false)) {
+      _tellBehind(end = now);
+    }
     if (end.stage == ScanStage.done) await _reminders.searchDone(_pickedCount);
     try {
       await (await _opened)?.close();
     } catch (_) {
       // It could not be opened, so there is nothing to close.
     }
-    return end.stage == ScanStage.done
+    return end.stage == ScanStage.done || _isStoppedForGood
         ? SearchState.over
         : SearchState.unfinished;
   }
@@ -354,8 +371,52 @@ class RealEngine
     _scan?.stop();
     _scan = null;
     await _later.searchIs(SearchState.over);
-    // Without the app it is the phone that stops the search, not the person.
-    if (!_isAlone) await _reminders.searchStopped();
+    // Without the app it is mostly the phone that stops it, not the person.
+    if (!_isAlone || _isStoppedForGood) await _reminders.searchStopped();
+  }
+
+  /// Only Android can do that so far. For the iPhone see A43 in the log of
+  /// `docs/TRACK_A.md`.
+  @override
+  Future<bool> goesOnBehind() async =>
+      !_isIphone && await _behind.goesOnBehind();
+
+  @override
+  Future<void> nameSearchBehind({
+    required String channelName,
+    required String title,
+    required String stop,
+  }) async {
+    if (_isIphone) return;
+    listenToStopButton();
+    await _behind.nameSearchBehind(channelName, title, stop);
+    _isNamed = true;
+  }
+
+  /// For the search without the app, which gets no words of its own. Not part
+  /// of the contract.
+  void listenToStopButton() => StopButtonApi.setUp(_StopButton(this));
+
+  /// Stop in the notification. Unlike [cancelScan] it leaves a look at the
+  /// videos alone, because the notification is not about them.
+  Future<void> _stopTapped() {
+    if (_isAlone) _isStoppedForGood = true;
+    return _stopScan();
+  }
+
+  /// Nobody waits for this, and the search goes on when it does not work.
+  void _tellBehind(ScanProgress now) {
+    if (_isIphone || !_isNamed && !_isAlone || now.isFinished) return;
+    final isKnown = now.stage == ScanStage.reading;
+    unawaited(
+      _behind
+          .searchIsAt(
+            isKnown ? now.done : 0,
+            isKnown ? now.total : 0,
+            now.rest != null,
+          )
+          .onError<PlatformException>((_, _) {}),
+    );
   }
 
   @override
@@ -575,6 +636,15 @@ class RealEngine
       },
     );
   }
+}
+
+final class _StopButton implements StopButtonApi {
+  _StopButton(this._engine);
+
+  final RealEngine _engine;
+
+  @override
+  void stopTapped() => _engine._stopTapped();
 }
 
 /// Opens images on an Android phone.
