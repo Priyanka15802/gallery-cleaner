@@ -163,6 +163,76 @@ Count: 5 of 11 changed (`firstReady`, `firstSee`, `firstInAll`, `firstFromChats`
 
 **Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.
 
+## C30, 27 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Bengali, and every change below should be read by one before it ships.
+
+I read the 59 lines that B40 to B48 added or changed in `app_en.arb` since 7508672 (`videosDetail` went away, so there is nothing to read there), the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the year page's title at 1.7×, as the code clamps it), in the room I estimated for each line from the code: 280 points for a line across the screen, 248 inside a card, 224 in a row with an icon, 220 beside a switch, 240 for a button with an icon, 200 for the button beside a year, and 184 for the sentence on the year page, beside its drawing. The notice's own lines (`noticeChannel`, `noticeTitle`, `noticeBody`, `noticeBodyNone`) are drawn by the phone, so their width is not ours; `reviewTimes` and the lines on the shared picture shrink to fit by design. Placeholders are unchanged. There is no Bengali privacy policy (`apps/app/assets/privacy/` has only en, hi and mr), so there is nothing to read there.
+
+Nothing is wider than its space; `screenshotsTickYear` takes two lines on its button at double size, which its row has room for. The worst problem is the year's title, which keeps English word order. Next, "অ্যাপ এগুলোয় কখনও হাত দেয় না" under the camera's photos is untrue since the app shows one of them after a clean (finding 6 in `safety3.md`).
+
+1. **`scanStill`**: fine.
+2. **`scanCharging`**: fine.
+3. **`noticeOffer`**: fine.
+4. **`noticeOn`**: fine.
+5. **`noticeTakeBack`**: fine.
+6. **`noticeBlocked`**: fine.
+7. **`noticeAllow`**: fine.
+8. **`noticeChannel`**: fine.
+9. **`noticeTitle`**: fine.
+10. **`noticeBody`**: fine.
+11. **`noticeBodyNone`**: fine.
+12. **`howNotice`**: fine.
+13. **`yearTitle`**: "ফরওয়ার্ডে আপনার {year}" → "{year} সালে আপনার কাছে আসা ফরওয়ার্ড". Why: "ফরওয়ার্ডে আপনার 2026" is English word order and sounds translated; the new title says what is counted. Widest word 198 of 280 at 1.7×; the "so far" title takes 5 lines at double size where it took 4. **Native speaker to decide.**
+14. **`yearTitleSoFar`**: "ফরওয়ার্ডে আপনার {year}, এখন পর্যন্ত" → "{year} সালে এখন পর্যন্ত আপনার কাছে আসা ফরওয়ার্ড". The same.
+15. **`yearMine`**: "ফরওয়ার্ডে আমার {year}" → "{year} সালে আমার কাছে আসা ফরওয়ার্ড". On the shared picture. "My forwards" would sound like forwards I sent, and many of our people send them themselves; "came to me" says what is counted.
+16. **`yearMineSoFar`**: "ফরওয়ার্ডে আমার {year}, এখন পর্যন্ত" → "{year} সালে এখন পর্যন্ত আমার কাছে আসা ফরওয়ার্ড". The same.
+17. **`yearMornings`**: fine.
+18. **`yearMorningsMine`**: fine.
+19. **`yearAll`**: fine.
+20. **`yearAllMine`**: fine.
+21. **`yearMorningCards`**: fine.
+22. **`yearFestivals`**: fine.
+23. **`yearBirthdays`**: fine.
+24. **`yearQuotes`**: fine.
+25. **`yearBusiestDay`**: fine.
+26. **`yearTopFestival`**: fine.
+27. **`yearCounted`**: fine.
+28. **`yearShareWhat`**: fine.
+29. **`proScreenshots`**: fine.
+30. **`screenshotsTitle`**: fine.
+31. **`screenshotsFound`**: fine.
+32. **`screenshotsNote`**: fine.
+33. **`screenshotsTickYear`**: fine.
+34. **`whyScreenshot`**: fine.
+35. **`firstFromChatsSize`**: fine.
+36. **`spaceTitle`**: fine.
+37. **`spaceIntro`**: fine.
+38. **`spaceChats`**: fine.
+39. **`spaceChatVideos`**: fine.
+40. **`spaceScreenshots`**: fine.
+41. **`spaceDownloads`**: fine.
+42. **`spaceCamera`**: fine.
+43. **`spaceCameraNote`**: "অ্যাপ এগুলোয় কখনও হাত দেয় না।" → "অ্যাপ এগুলোয় কখনও টিক দেয় না, সরায়ও না।". Why: since B44 the app looks at a few camera photos and shows one on Done (finding 6 in `docs/input/safety3.md`), so "never touches" is untrue; what stays true is that it never ticks or moves them. "হাত দেয় না" is vague as well.
+44. **`spaceOther`**: fine.
+45. **`spaceImages`**: fine.
+46. **`spacePhotos`**: fine.
+47. **`spaceVideos`**: fine.
+48. **`reviewTimes`**: fine.
+49. **`keptTitle`**: "এই ফটোটা আপনি রেখেছেন" → "এই ফটোটা আপনি যত্নে রেখেছেন". Why: "এই ফটোটা আপনি রেখেছেন" reads as a plain fact; "যত্নে" (with care) carries the warmth of "You kept this one". **Native speaker to decide.**
+50. **`keptWeek`**: fine.
+51. **`keptNotThis`**: fine.
+52. **`keptOff`**: fine.
+53. **`keptNoMore`**: fine.
+54. **`keptOffNow`**: fine.
+55. **`settingsKept`**: fine.
+56. **`settingsKeptDetail`**: fine.
+57. **`ratingAsk`**: fine.
+58. **`ratingYes`**: fine.
+59. **`ratingNo`**: fine.
+
+Count: 6 of 59 app lines changed.
+
 ## C30 part 2, 27 December 2026
 
 This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Bengali, and every change below should be read by one before it ships.

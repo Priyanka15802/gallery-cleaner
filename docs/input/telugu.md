@@ -156,6 +156,76 @@ Count: 4 of 11 changed (`firstReady`, `firstSee`, `firstInAll`, `firstFromChats`
 
 **Track B, 26 December 2026:** every change above is in the app. When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`.
 
+## C30, 27 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Telugu, and every change below should be read by one before it ships.
+
+I read the 59 lines that B40 to B48 added or changed in `app_en.arb` since 7508672 (`videosDetail` went away, so there is nothing to read there), the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the year page's title at 1.7×, as the code clamps it), in the room I estimated for each line from the code: 280 points for a line across the screen, 248 inside a card, 224 in a row with an icon, 220 beside a switch, 240 for a button with an icon, 200 for the button beside a year, and 184 for the sentence on the year page, beside its drawing. The notice's own lines (`noticeChannel`, `noticeTitle`, `noticeBody`, `noticeBodyNone`) are drawn by the phone, so their width is not ours; `reviewTimes` and the lines on the shared picture shrink to fit by design. Placeholders are unchanged. There is no Telugu privacy policy (`apps/app/assets/privacy/` has only en, hi and mr), so there is nothing to read there.
+
+Three lines have a word wider than its space at double size: `screenshotsNote`, `ratingAsk` (both with a better line below) and `yearAll` on the year page (no shorter word). Next, the year's title, which keeps English word order, and "యాప్ వీటిని ఎప్పుడూ ముట్టుకోదు" under the camera's photos, untrue since the app shows one of them after a clean (finding 6 in `safety3.md`).
+
+1. **`scanStill`**: fine.
+2. **`scanCharging`**: fine.
+3. **`noticeOffer`**: fine.
+4. **`noticeOn`**: fine.
+5. **`noticeTakeBack`**: fine.
+6. **`noticeBlocked`**: fine.
+7. **`noticeAllow`**: fine.
+8. **`noticeChannel`**: fine.
+9. **`noticeTitle`**: fine.
+10. **`noticeBody`**: fine.
+11. **`noticeBodyNone`**: fine.
+12. **`howNotice`**: fine.
+13. **`yearTitle`**: "ఫార్వర్డ్‌లలో మీ {year}" → "{year}లో మీకు వచ్చిన ఫార్వర్డ్‌లు". Why: "ఫార్వర్డ్‌లలో మీ 2026" is English word order and sounds translated; the new title says what is counted. Widest word 196 of 280 at 1.7× (251 for the "so far" title). **Native speaker to decide.**
+14. **`yearTitleSoFar`**: "ఫార్వర్డ్‌లలో మీ {year}, ఇప్పటివరకు" → "{year}లో ఇప్పటివరకు మీకు వచ్చిన ఫార్వర్డ్‌లు". The same.
+15. **`yearMine`**: "ఫార్వర్డ్‌లలో నా {year}" → "{year}లో నాకు వచ్చిన ఫార్వర్డ్‌లు". On the shared picture. "My forwards" would sound like forwards I sent, and many of our people send them themselves; "came to me" says what is counted.
+16. **`yearMineSoFar`**: "ఫార్వర్డ్‌లలో నా {year}, ఇప్పటివరకు" → "{year}లో ఇప్పటివరకు నాకు వచ్చిన ఫార్వర్డ్‌లు". The same.
+17. **`yearMornings`**: fine.
+18. **`yearMorningsMine`**: fine.
+19. **`yearAll`**: fine as words. "శుభాకాంక్షలు," is 209 of 184 on the year page, beside the drawing. It is the standard word and there is no shorter one but "విషెస్"; on the shared picture the sentence shrinks to fit, and Track B could let it shrink on the page too.
+20. **`yearAllMine`**: fine.
+21. **`yearMorningCards`**: fine.
+22. **`yearFestivals`**: fine.
+23. **`yearBirthdays`**: fine.
+24. **`yearQuotes`**: fine.
+25. **`yearBusiestDay`**: fine.
+26. **`yearTopFestival`**: fine.
+27. **`yearCounted`**: fine.
+28. **`yearShareWhat`**: fine.
+29. **`proScreenshots`**: fine.
+30. **`screenshotsTitle`**: fine.
+31. **`screenshotsFound`**: fine.
+32. **`screenshotsNote`**: "పేమెంట్లు, టికెట్లు, పత్రాలను మేము భద్రంగా ఉంచుతాము, అవి ఇక్కడ లేవు. మేము ఏదైనా గమనించకపోవచ్చు, అందుకే ఎంచుకునే ముందు చూడండి." → "పేమెంట్లు, టికెట్లు, పత్రాలను మేము భద్రంగా ఉంచుతాము, అవి ఇక్కడ లేవు. మా నుంచి ఏదైనా తప్పిపోవచ్చు, అందుకే ఎంచుకునే ముందు చూడండి.". Why: "గమనించకపోవచ్చు," (288 of 280) breaks mid-word; "తప్పిపోవచ్చు" (one may slip past us) fits (widest word 199).
+33. **`screenshotsTickYear`**: fine.
+34. **`whyScreenshot`**: fine.
+35. **`firstFromChatsSize`**: fine.
+36. **`spaceTitle`**: fine.
+37. **`spaceIntro`**: fine.
+38. **`spaceChats`**: fine.
+39. **`spaceChatVideos`**: fine.
+40. **`spaceScreenshots`**: fine.
+41. **`spaceDownloads`**: fine.
+42. **`spaceCamera`**: fine.
+43. **`spaceCameraNote`**: "యాప్ వీటిని ఎప్పుడూ ముట్టుకోదు." → "యాప్ వీటిని ఎప్పుడూ ఎంచుకోదు, కదిలించదు.". Why: since B44 the app looks at a few camera photos and shows one on Done (finding 6 in `docs/input/safety3.md`), so "never touches" is untrue; what stays true is that it never ticks or moves them.
+44. **`spaceOther`**: fine.
+45. **`spaceImages`**: fine.
+46. **`spacePhotos`**: fine.
+47. **`spaceVideos`**: fine.
+48. **`reviewTimes`**: fine.
+49. **`keptTitle`**: "మీరు ఉంచుకున్న ఫోటో" → "మీరు దాచుకున్న ఫోటో". Why: "ఉంచుకున్న" is plain "kept"; "దాచుకున్న" is kept safe, treasured, the warmth of "You kept this one". **Native speaker to decide.**
+50. **`keptWeek`**: fine.
+51. **`keptNotThis`**: fine.
+52. **`keptOff`**: fine.
+53. **`keptNoMore`**: fine.
+54. **`keptOffNow`**: fine.
+55. **`settingsKept`**: "క్లీన్ చేసిన తర్వాత నా ఫోటో ఒకటి చూపించు" → "క్లీన్ చేసిన తర్వాత నా ఫోటో ఒకటి చూపించండి". Why: "చూపించు" is the plain imperative, which sounds curt to an elder; the other lines say "చూపండి"/"చూపించండి".
+56. **`settingsKeptDetail`**: fine.
+57. **`ratingAsk`**: "మీ రేటింగ్ ఇతర కుటుంబాలు {app} యాప్‌ను కనుగొనడానికి సహాయపడుతుంది." → "మీ రేటింగ్ వల్ల ఇతర కుటుంబాలకు {app} సులభంగా దొరుకుతుంది.". Why: "సహాయపడుతుంది." (277 of 248) breaks mid-word in the card; the new line ("thanks to your rating, other families find {app} easily") fits (206) and says the same.
+58. **`ratingYes`**: fine.
+59. **`ratingNo`**: fine.
+
+Count: 9 of 59 app lines changed.
+
 ## C30 part 2, 27 December 2026
 
 This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Telugu, and every change below should be read by one before it ships.
