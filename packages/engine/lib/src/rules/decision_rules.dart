@@ -863,8 +863,12 @@ final class _Reading {
   );
 
   /// A greeting around a message of its own, such as "Good morning all, yoga
-  /// at the park". For English only: our Hindi lists are shorter.
+  /// at the park". For English and Marathi only: our Hindi lists are shorter.
   late final bool isMostlyUnfamiliar = () {
+    if (_isMarathi) {
+      final unknown = _known.where((known) => !known).length;
+      return unknown >= 3 && unknown * 10 >= words.length * 3;
+    }
     final hindiInLatin = _matches.where((m) => m.meaning.isHinglish).length;
     var latin = 0;
     var unknown = 0;
@@ -876,6 +880,8 @@ final class _Reading {
     return hindiInLatin < 2 && unknown >= 3 && unknown * 10 >= latin * 3;
   }();
 
+  late final bool _isMarathi = _matches.any((m) => m.meaning.isMarathi);
+
   late final List<bool> _known = () {
     final known = List<bool>.filled(words.length, false);
     for (final match in _matches) {
@@ -886,8 +892,31 @@ final class _Reading {
 
   /// "Happy Birthday Rohan", "रोहन को जन्मदिन की बधाई". A card with a name was
   /// made for one person, who may be family.
-  bool get namesSomeoneAtBirthday =>
-      _known.contains(false) || has(Heading.name) || has(Heading.family);
+  late final bool namesSomeoneAtBirthday = () {
+    if (has(Heading.name) || has(Heading.family) || _ali.hasMatch(_raw)) {
+      return true;
+    }
+    final isNoName = List<bool>.of(_known);
+    // A name can be one letter away from another word: "Pranav" would be read
+    // as "pranam". Only the greeting itself may be misread.
+    final written = wordsIn(_raw);
+    for (final Match(:start, :end, :meaning) in _matches) {
+      if (meaning.headings.contains(Heading.birthday) ||
+          meaning.headings.contains(Heading.wish)) {
+        continue;
+      }
+      for (var i = start; i < end; i++) {
+        if (written[i] != words[i]) isNoName[i] = false;
+      }
+    }
+    for (final Match(:start, :end) in _book.findNoNames(written)) {
+      isNoName.fillRange(start, end, true);
+    }
+    return isNoName.contains(false);
+  }();
+
+  /// Read like "all", because l and i look the same.
+  static final RegExp _ali = RegExp(r'\bali\b', caseSensitive: false);
 
   // Digits can be written in Devanagari, and recognition drops or adds spaces.
   static const String _d = '[0-9०-९]';
@@ -903,8 +932,9 @@ final class _Reading {
     RegExp(r'P<[A-Z]{3}'),
   ];
 
+  /// The sign alone is enough: its figures are often misread, or hidden.
   static final RegExp _money = RegExp(
-    '(?:₹|\\brs\\.?|\\binr|रु\\.?|रुपये) *$_d|$_d *(?:/-|रुपये|rupees)',
+    '₹|(?:\\brs\\.?|\\binr|रु\\.?|रुपये) *$_d|$_d *(?:/-|रुपये|rupees)',
     caseSensitive: false,
   );
   static final RegExp _percent = RegExp('$_d *%');
