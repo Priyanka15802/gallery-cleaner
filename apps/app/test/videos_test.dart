@@ -240,7 +240,7 @@ void main() {
     expect(find.text(text.reviewProNote), findsOneWidget);
     await press(tester, text.reviewMove);
     expect(find.byType(ProScreen), findsOneWidget);
-    expect(find.text(text.proVideos), findsOneWidget);
+    expect(find.text(text.videosTitle), findsOneWidget);
     expect(find.text(text.cancel), findsNothing);
     expect((await phone.binState()).count, 0);
   });

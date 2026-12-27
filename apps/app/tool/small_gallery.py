@@ -4,8 +4,9 @@
 Takes some of every shelf, and copies always with all of their group. Then enough of
 one year for "Your 2026 in forwards", screenshots, and photos from the camera, two of
 them taken in this week a year ago, for "You kept this one".
-Usage: small_gallery.py <testdata folder> <new folder> [photos]
-With "photos" only the photos from the camera, for a phone without any forward.
+Usage: small_gallery.py <testdata folder> <new folder> [forwards | photos]
+With "forwards" only the first 150. With "photos" only the photos from the camera, for
+a phone without any forward.
 """
 import collections
 import csv
@@ -17,9 +18,11 @@ import sys
 
 WANTED = 150
 # The app tells about a year from 50 forwards on. The phone may miss a few.
-OF_THE_YEAR = 64
+OF_THE_YEAR = 60
 YEAR = "2026"
-YEAR_KINDS = ("goodMorning", "festivals", "birthdays", "quotes")
+# Not festivals: on a phone that got all its images today, those may be on Take a look.
+YEAR_KINDS = ("goodMorning", "birthdays")
+SCREENSHOTS = 14
 PHOTOS = 12
 A_YEAR_AGO = 2
 
@@ -41,7 +44,7 @@ def last_year(photo, days):
 
 def main():
     testdata, new = map(pathlib.Path, sys.argv[1:3])
-    only_photos = sys.argv[3:] == ["photos"]
+    only = sys.argv[3] if len(sys.argv) > 3 else None
     with open(testdata / "labels.csv", encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
     # Images that belong together move together.
@@ -54,7 +57,7 @@ def main():
 
     chosen = []
     turn = 0
-    while len(chosen) < WANTED and not only_photos:
+    while len(chosen) < WANTED and only != "photos":
         for shelf in sorted(shelves):
             # The walk clears the good-morning shelf, so it gets three times as many.
             share = 3 if shelf == "goodMorning" else 1
@@ -65,13 +68,21 @@ def main():
     taken = {row["path"] for row in chosen}
     rest = [row for row in rows if row["path"] not in taken and not row["copy_group"]]
     photos = [r for r in rest if r["source"] == "camera" and r["kind"] == "photo"][:PHOTOS]
+    if only == "forwards":
+        photos = []
     chosen += photos
-    if not only_photos:
-        chosen += [r for r in rest if r["source"] == "screenshot" and r["kind"] == "screenshot"]
-        of_year = [r["shelf"] in YEAR_KINDS and r["date"].startswith(YEAR) for r in chosen]
-        chosen += [
-            r for r in rest if r["shelf"] in YEAR_KINDS and r["date"].startswith(YEAR)
-        ][: max(0, OF_THE_YEAR - sum(of_year))]
+    if only is None:
+
+        def counts(row):
+            return (
+                row["shelf"] in YEAR_KINDS
+                and row["date"].startswith(YEAR)
+                and not row["copy_group"]
+            )
+
+        chosen += [r for r in rest if r["kind"] == "screenshot"][:SCREENSHOTS]
+        missing = OF_THE_YEAR - sum(counts(r) for r in chosen)
+        chosen += [r for r in rest if counts(r)][: max(0, missing)]
 
     shutil.rmtree(new, ignore_errors=True)
     for row in chosen:

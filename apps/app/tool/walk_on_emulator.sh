@@ -119,7 +119,7 @@ fi
 IFS=x read -r wide high <<<"$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*: //')"
 
 gallery="$PWD/out/walk-gallery"
-# fill_phone [photos]: puts the drawn gallery on the phone, or only its photos.
+# fill_phone [forwards | photos]: puts the drawn gallery on the phone, or a part of it.
 fill_phone() {
   python3 apps/app/tool/small_gallery.py testdata "$gallery" "$@"
 
@@ -141,15 +141,9 @@ fill_phone() {
   echo "$listed images on the phone"
 }
 
-# About 225 images of every kind. All 826 take an emulator up to half an hour.
-fill_phone
-# One forwarded video, and the same one again.
-videos="/sdcard/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video"
-adb shell mkdir -p "'$videos'"
-for name in VID-20260912-WA0004 VID-20261018-WA0011; do
-  adb push testdata/video.mp4 "$videos/$name.mp4" >/dev/null
-done
-adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+# 163 images of every kind are enough for the release build. All 826 take an emulator
+# up to half an hour.
+fill_phone forwards
 
 # What people install: no --dart-define, so this also proves that a release
 # build uses the real engine.
@@ -169,6 +163,16 @@ fi
 adb exec-out screencap -p >"$out/release.png"
 adb uninstall "$app" >/dev/null
 
+# Now with photos and screenshots too, and enough greetings for a look at the year.
+fill_phone
+# One forwarded video, and the same one again.
+videos="/sdcard/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video"
+adb shell mkdir -p "'$videos'"
+for name in VID-20260912-WA0004 VID-20261018-WA0011; do
+  adb push testdata/video.mp4 "$videos/$name.mp4" >/dev/null
+done
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+
 press_buttons &
 presser=$!
 (cd apps/app && flutter test integration_test/walk_test.dart -d emulator-5554 --dart-define=ENGINE=real) || failed=1
@@ -176,7 +180,7 @@ presser=$!
 # And once a phone whose owner never got a forward.
 adb uninstall "$app" >/dev/null || true
 adb shell rm -rf /sdcard/Android/media/com.whatsapp /sdcard/Android/media/com.whatsapp.w4b \
-  /sdcard/WhatsApp /sdcard/Pictures /sdcard/Download /sdcard/DCIM
+  /sdcard/WhatsApp /sdcard/Pictures /sdcard/Download /sdcard/DCIM || true
 fill_phone photos
 (cd apps/app && flutter test integration_test/walk_test.dart -d emulator-5554 \
   --dart-define=ENGINE=real --dart-define=NO_FORWARDS=true) || failed=1

@@ -162,6 +162,12 @@ void _wholeWay() {
     // Done has one of the person's own photos now, if the phone found it in time.
     final kept = find.byType(KeptPhotoCard).evaluate().isNotEmpty;
     _say('an own photo on the second Done: ${kept ? 'yes' : 'no'}');
+    final asked = Stopwatch()..start();
+    final own = await engine.ownPhoto(DateTime.now());
+    _say(
+      'asked for an own photo again: ${own == null ? 'none' : 'one'} '
+      'after ${asked.elapsedMilliseconds} ms',
+    );
     await walk.picture('done-again');
     await walk.scrollDown();
     await walk.picture('done-again-further-down');
