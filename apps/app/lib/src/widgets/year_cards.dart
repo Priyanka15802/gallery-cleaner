@@ -66,6 +66,7 @@ final class YearFact {
 
   /// The busiest day and the festival with the most, where they are known.
   static List<YearFact> names(AppText text, YearBack year) {
+    if (!year.daysAreKnown) return const <YearFact>[];
     final numbers = year.numbers;
     final day = numbers.busiestDay;
     final festival = text.festivalOfYear(numbers.topFestivalKey);

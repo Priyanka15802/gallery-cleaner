@@ -5,6 +5,7 @@ import 'package:app/src/app.dart';
 import 'package:app/src/screens/year_screen.dart';
 import 'package:app/src/state/year_back.dart';
 import 'package:app/src/widgets/more_list.dart';
+import 'package:app/src/widgets/year_cards.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/services.dart';
@@ -22,10 +23,14 @@ YearInForwards _with(
   int busiestDayCount = 0,
   String? topFestivalKey,
   int topFestivalCount = 0,
+  int? withDay,
 }) => YearInForwards(
   year: year,
   counts: counts,
-  byMonth: List<int>.filled(12, 0),
+  byMonth: <int>[
+    withDay ?? counts.values.fold(0, (sum, n) => sum + n),
+    for (var i = 1; i < 12; i++) 0,
+  ],
   busiestDay: busiestDay,
   busiestDayCount: busiestDayCount,
   topFestivalKey: topFestivalKey,
@@ -224,6 +229,25 @@ void main() {
     expect(find.text('60'), findsOneWidget);
     expect(find.textContaining('4 March', skipOffstage: false), findsNothing);
     expect(find.textContaining('festival', skipOffstage: false), findsNothing);
+  });
+
+  test('no busiest day and no festival when too few days are known', () async {
+    final text = await AppText.delegate.load(const Locale('en'));
+    int names(int withDay) => YearFact.names(
+      text,
+      YearBack(
+        _with(
+          {Shelf.goodMorning: 100},
+          withDay: withDay,
+          busiestDay: DateTime(2026, 11, 8),
+          busiestDayCount: 9,
+          topFestivalKey: 'diwali-2026',
+          topFestivalCount: 9,
+        ),
+      ),
+    ).length;
+    expect(names(75), 2);
+    expect(names(74), 0);
   });
 
   testWidgets('Share shows the picture first, then opens the share sheet', (
