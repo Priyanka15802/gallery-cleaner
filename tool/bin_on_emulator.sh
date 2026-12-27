@@ -17,6 +17,9 @@ press_buttons() {
   while true; do
     sleep 1
     [ ! -e "$out/hold" ] || continue
+    # Only when something else than the app is in front. Reading the screen turns
+    # Android's accessibility on, and a test that ends just then fails for it.
+    if adb shell dumpsys window | grep mCurrentFocus | grep "$app/" >/dev/null; then continue; fi
     adb shell uiautomator dump /sdcard/screen.xml >/dev/null 2>&1 || continue
     screen="$(adb shell cat /sdcard/screen.xml 2>/dev/null)" || continue
     want="$(adb shell run-as app.shuddhify.engine_lab cat code_cache/answer 2>/dev/null | grep -xE 'yes|no')" || want=yes

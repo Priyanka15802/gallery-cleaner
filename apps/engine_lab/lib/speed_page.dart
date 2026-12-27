@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_memory.dart';
 import 'describe.dart';
 import 'memory_split.dart';
 import 'speed_report.dart';
@@ -89,9 +90,20 @@ class _SpeedPageState extends State<SpeedPage> {
       }
     }
 
-    final listener = AppLifecycleListener(onHide: () => report.timesLeft++);
+    report.allowed = readAllowedByGoogle();
+    var isBehind = false;
+    final listener = AppLifecycleListener(
+      onHide: () {
+        report.timesLeft++;
+        isBehind = true;
+      },
+      onShow: () => isBehind = false,
+    );
     var splitAt = 0;
     final memory = Timer.periodic(const Duration(seconds: 3), (_) async {
+      if (readCountedByGoogle() case final counted?) {
+        (isBehind ? report.countedBehind : report.countedOpen).add(counted);
+      }
       final bytes = await _memoryInUse();
       if (bytes == null) return;
       // Adding up each kind takes longer, so only when it has grown clearly.
@@ -127,6 +139,8 @@ class _SpeedPageState extends State<SpeedPage> {
       memory.cancel();
       listener.dispose();
     }
+    // The script then brings the app back: Android would soon let it sleep.
+    if (widget.startNow) _print('searched');
     report
       ..space = await widget.engine.spaceBySource()
       ..chatVideos = await widget.engine.chatVideos()

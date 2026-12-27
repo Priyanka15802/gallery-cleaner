@@ -7,6 +7,7 @@ With your permission, the app looks at the images in your gallery. It uses:
 It looks for people, by their faces and by their whole figure, so that it can protect photos of them. It can still miss someone, for example from behind or far away. It does not work out who anyone is.
 If you share only some photos, the app sees only those. You can change or remove the permission at any time in your phone's settings.
 If you start a search and close the app before it is done, the app can finish that search by itself while your phone charges. It only looks and sorts, on your phone. It never moves or deletes anything by itself, and after you tap Stop it does not go on.
+behind: While you use other apps or the screen is dark, a search that you started can also go on without a charger. Your phone may then show its progress in a quiet notice. This notice comes only for a search that you started, and “Stop” on it stops the search. All of this stays on your phone.
 # If you open your videos
 android: The app looks at your videos only when you open Videos or “Where the space is”. On “Where the space is”, it counts the videos from chats and adds up their sizes, if it may already see your videos.
 iphone: The app looks at your videos only when you open Videos.
@@ -27,7 +28,7 @@ notice: # If you tap “Tell me when it's done”
 notice: Your phone may then ask whether the app may show notices. The app never asks unless you tap this or turn on reminders.
 notice: If the search finishes while the app is not open, your phone can show one quiet notice, with the number of images picked for you. That can also be while you use another app or your phone is locked. It comes once for that search, and not while the app is open. You can take it back while the search is running. All of this stays on your phone.
 photo: # One of your own photos after a clean
-photo: After a move, the app may show you one photo that your phone's camera took in the same week of an earlier year. It comes once a day at most, and only on your screen. To choose it, the app looks at a few of your camera photos from that week. It prefers one with people in it, but does not work out who they are.
+photo: After a move, the app may show you one camera photo from your own gallery, taken in the same week of an earlier year. It comes once a day at most, and only on your screen. To choose it, the app looks at up to twelve camera photos from that week at a time, and only when you are about to move something to the bin or ask for another photo. It prefers one with people in it, but does not work out who they are. It also reads the words on them, to leave out photos of papers. It can still miss one. It notes nothing of what it sees or reads for this.
 photo: “Not this one” never shows that photo again. “Don't show my photos here”, or the switch in Settings, turns this off. The app notes which photos it showed in the last weeks and which ones you did not want. All of this stays on your phone.
 # If you share a card
 After a move, the app can make a card with the number of images. It can also make one about your year: how many greetings and quotes came, the busiest day, and the festival with the most. A card has none of your photos and nobody's name on it. It goes only where you send it from your phone's share menu.
