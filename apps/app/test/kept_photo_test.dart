@@ -245,6 +245,15 @@ void main() {
     expect(find.text('This week in 2024'), findsOneWidget);
   });
 
+  testWidgets('one that the camera did not take is passed over', (
+    tester,
+  ) async {
+    final phone = MemoryPhone(fromChat: const <String>{'fake-own-1'});
+    await cleaned(tester, phone);
+    expect(find.text('This week in 2024'), findsOneWidget);
+    expect(phone.asked.last, contains('fake-own-1'));
+  });
+
   testWidgets('one that comes late does not push anything away', (
     tester,
   ) async {
