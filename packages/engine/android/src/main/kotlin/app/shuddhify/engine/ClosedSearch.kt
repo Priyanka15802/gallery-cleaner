@@ -19,6 +19,8 @@ internal class ClosedSearch(
     private val main = Handler(Looper.getMainLooper())
     private val engine: FlutterEngine
 
+    private var isEnded = false
+
     /** From then on it writes nothing. */
     val whenOver = CompletableDeferred<Unit>()
 
@@ -48,7 +50,7 @@ internal class ClosedSearch(
         stop { StopButtonApi(engine.dartExecutor.binaryMessenger).stopTapped() }
 
     private fun stop(tell: suspend () -> Unit) {
-        if (whenOver.isCompleted) return
+        if (isEnded) return
         CoroutineScope(Dispatchers.Main).launch {
             // When it cannot answer, the clock below ends it.
             runCatching { tell() }
@@ -56,22 +58,34 @@ internal class ClosedSearch(
         main.postDelayed(::destroy, LONGEST_WAIT)
     }
 
-    fun destroy() = finish(SearchState.UNFINISHED)
+    /** By force. Better [stop], because the search may be writing at this moment. */
+    fun destroy() = finish(SearchState.UNFINISHED) { main.postDelayed(it, LAST_CHANGE) }
 
-    private fun finish(state: SearchState) {
-        if (whenOver.isCompleted) return
+    private fun finish(
+        state: SearchState,
+        whenSaved: (Runnable) -> Unit = Runnable::run,
+    ) {
+        if (isEnded) return
+        isEnded = true
         main.removeCallbacksAndMessages(null)
         if (current === this) current = null
         engine.destroy()
-        whenOver.complete(Unit)
+        // The app may open the database now.
+        whenSaved { whenOver.complete(Unit) }
         onEnded(state)
     }
 
     companion object {
         private const val LIBRARY = "package:engine/src/scan/closed_search.dart"
 
-        // The app waits for this when it opens.
-        private const val LONGEST_WAIT = 5000L
+        // The app waits for this when it opens. The search lets go by itself after two
+        // seconds (`_untilLetGo` in `real_engine.dart`).
+        private const val LONGEST_WAIT = 10_000L
+
+        // A change that has just been handed to the database still begins after its engine is
+        // gone. An app that opens the database before that does not notice, and then waits
+        // for the end of that change for good.
+        private const val LAST_CHANGE = 1000L
 
         var current: ClosedSearch? = null
             private set
