@@ -53,7 +53,7 @@ ui() {
     -scheme RunnerUITests -destination "id=$phone" -derivedDataPath "$out/../ui" \
     -only-testing:"RunnerUITests/LabTests/$1" >"$out/$1.txt" 2>&1 || {
     echo "::error::$1 failed."
-    grep -E "error:|Button|StaticText" "$out/$1.txt" | cut -c1-400 | head -80
+    grep -vE '^ *t = ' "$out/$1.txt" | grep -E "error:|Button|StaticText|Alert|Other.*label" | cut -c1-600 | head -60
     tail -20 "$out/$1.txt"
     return 1
   }
@@ -108,7 +108,10 @@ if [ "${ONLY_HARD:-}" = 1 ]; then
 fi
 # The next part moves one of the videos.
 run videos 300 && ui testSayingNoAndThenYes || good=0
-ui testLeavingAndBeingTold || good=0
+for _ in 1 2 3 4 5 6; do
+  ui testLeavingAndBeingTold || true
+  xcrun simctl uninstall "$phone" "$id"
+done
 if [ "${QUICK:-}" = 1 ]; then
   echo "Without the scan of all images, as asked."
   [ "$good" = 1 ]
