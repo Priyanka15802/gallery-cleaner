@@ -172,11 +172,8 @@ final class StagedScan {
         yield now;
       }
       final unread = _stopped
-          ? const <String>[]
-          : <String>[
-              for (final id in await store.unread())
-                if (!_failed.contains(id)) id,
-            ];
+          ? ToOpen.nothing
+          : (await store.unread()).where((id) => !_failed.contains(id));
       await for (final left in _read(store, unread)) {
         // Images that could not be opened count as done for this run.
         final now = await store.progress(ScanStage.reading);
@@ -186,7 +183,7 @@ final class StagedScan {
       }
       // Copies that were resized or compressed again show only now that every
       // image has been opened.
-      if (!_stopped && (unread.isNotEmpty || _hasReadEarly)) {
+      if (!_stopped && (!unread.isEmpty || _hasReadEarly)) {
         await _findCopies(store);
       }
       await for (final now in _lookAgain(store)) {
@@ -267,10 +264,9 @@ final class StagedScan {
     var isRead = false;
     try {
       if (uncompared.isNotEmpty) {
-        final others = <String>[
-          for (final id in await store.unread())
-            if (!uncompared.contains(id)) id,
-        ];
+        final others = (await store.unread()).where(
+          (id) => !uncompared.contains(id),
+        );
         await for (final _ in _read(store, others, isOver: () => isCompared)) {
           _hasReadEarly = true;
           final now = await store.progress(ScanStage.reading);
@@ -341,15 +337,17 @@ final class StagedScan {
   }
 
   /// Opens these images in this order, [_lanes] at once or fewer when [pace]
-  /// says so, and saves the results as they come. After each save, and from time
+  /// says so, the doubtful ones alone, and saves the results as they come. After each save, and from time
   /// to time while it rests, it says how many are left. When [isOver] says so,
   /// it ends early, as after [stop].
   Stream<int> _read(
     ScanStore store,
-    List<String> ids, {
+    ToOpen images, {
     bool Function()? isOver,
   }) async* {
-    if (ids.isEmpty) return;
+    if (images.isEmpty) return;
+    final sure = images.sure.length;
+    final ids = <String>[...images.sure, ...images.doubtful];
     bool isEnding() => _stopped || (isOver?.call() ?? false);
     final open = <Future<void>>{};
     final ready = <ImageReading>[];
@@ -388,8 +386,11 @@ final class StagedScan {
         final now = await pace.now();
         final lanes = now.lanes(_lanes);
         while (open.length < lanes && next < ids.length && !isEnding()) {
+          final isAlone = next >= sure;
+          // Whatever happens to it must not cost the others their work.
+          if (isAlone && (open.isNotEmpty || ready.isNotEmpty)) break;
           if (next == announced) {
-            final end = min(ids.length, next + batchSize);
+            final end = isAlone ? next + 1 : min(sure, next + batchSize);
             await store.startReading(ids.sublist(next, end));
             announced = end;
           } else if (known.remove(ids[next])) {
@@ -402,7 +403,7 @@ final class StagedScan {
         if (open.isNotEmpty) await Future.any(open);
         if (now == Pace.gentle) await pace.pause(work.elapsed);
         // Closing the app would also lose the images that are open now.
-        final isFull = ready.length + open.length >= batchSize;
+        final isFull = next >= sure || ready.length + open.length >= batchSize;
         final isLate = sinceSave == null || sinceSave.elapsed > _longestWait;
         if (open.isNotEmpty && !isFull && !(isLate && ready.isNotEmpty)) {
           continue;
@@ -441,25 +442,24 @@ final class StagedScan {
   Stream<ScanProgress> _lookAgain(ScanStore store) async* {
     final tried = <String>{};
     while (!_stopped) {
-      final ids = <String>[
-        for (final id in await store.waiting())
-          if (tried.add(id)) id,
-      ];
-      if (ids.isEmpty) return;
+      final images = (await store.waiting()).where(tried.add);
+      if (images.isEmpty) return;
       // A changed copy without people may still need a look at the copy that
       // stays, so ask again afterwards.
-      yield* _lookAt(store, ids);
+      yield* _lookAt(store, images);
     }
   }
 
-  Stream<ScanProgress> _lookAt(ScanStore store, List<String> ids) async* {
+  Stream<ScanProgress> _lookAt(ScanStore store, ToOpen images) async* {
     final settled = <String>{};
-    for (var from = 0; from < ids.length && !_stopped; from += batchSize) {
-      final part = ids
-          .skip(from)
-          .take(batchSize)
-          .where((id) => !settled.contains(id))
-          .toList();
+    final parts = <Iterable<String>>[
+      for (var from = 0; from < images.sure.length; from += batchSize)
+        images.sure.skip(from).take(batchSize),
+      for (final id in images.doubtful) <String>[id],
+    ];
+    for (final ids in parts) {
+      if (_stopped) break;
+      final part = ids.where((id) => !settled.contains(id)).toList();
       if (part.isEmpty) continue;
       var now = await pace.now();
       while (now.isRest && !_stopped) {
