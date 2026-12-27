@@ -12,7 +12,10 @@ class PretendGallery extends FakeEngine {
     super.startAccess,
     super.answer,
     super.tick = const Duration(milliseconds: 100),
-  }) : super(behavesLikeIPhone: defaultTargetPlatform == TargetPlatform.iOS);
+  }) : super(behavesLikeIPhone: defaultTargetPlatform == TargetPlatform.iOS) {
+    // As in the first version in the stores. A43 changes it in the real engine.
+    behind = false;
+  }
 
   @override
   Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
