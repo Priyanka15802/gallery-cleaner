@@ -411,9 +411,16 @@ class _Drawn implements ImageSource {
       OpenedImage(row: await cards[int.parse(id) - 1].open());
 
   @override
-  Future<String?> words(String id, {double top = 0, double bottom = 1}) async {
+  Future<ReadWords?> words(
+    String id, {
+    double top = 0,
+    double bottom = 1,
+  }) async {
     read.add(int.parse(id));
-    return part(cards[int.parse(id) - 1].words, '\n', top, bottom);
+    return (
+      text: part(cards[int.parse(id) - 1].words, '\n', top, bottom),
+      seesUnread: false,
+    );
   }
 
   @override

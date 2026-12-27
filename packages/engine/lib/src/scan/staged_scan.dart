@@ -30,15 +30,19 @@ abstract interface class ImageSource {
   /// All the words on the image, empty when there are none. The scan asks only
   /// when [open] did not say them and they can change something. Only the part
   /// from [top] to [bottom] is read, from 0 to 1 down the image.
-  Future<String?> words(String id, {double top = 0, double bottom = 1});
+  Future<ReadWords?> words(String id, {double top = 0, double bottom = 1});
 
   /// A slower, more careful search for people than the one in [open]. The scan
-  /// asks only about images that are about to be ticked.
+  /// asks only about images that are about to be ticked, or offered as an old
+  /// screenshot.
   Future<CloserLook?> lookCloser(String id);
 
   /// JPEG or PNG.
   Future<Uint8List?> thumbnail(String id, int size);
 }
+
+/// The words on an image, and whether writing was seen that could not be read.
+typedef ReadWords = ({String text, bool seesUnread});
 
 /// One image after the phone has looked at it.
 final class OpenedImage {
@@ -501,7 +505,7 @@ final class StagedScan {
 
   /// Papers first from [cut] up. Mostly that is enough to know what they are.
   /// Null when the image could not be read.
-  Future<String?> _words(
+  Future<ReadWords?> _words(
     ScanStore store,
     String id,
     SafetyFacts safety,
@@ -514,19 +518,26 @@ final class StagedScan {
       ScanPart.paper,
       () => images.words(id, bottom: cut),
     );
-    if (above == null || await store.isPaper(id, above, safety)) return above;
+    if (above == null || await store.isPaper(id, above.text, safety)) {
+      return above;
+    }
     final below = await times.measure(
       ScanPart.words,
       () => images.words(id, top: cut),
     );
-    return below == null ? null : '$above\n$below';
+    return below == null
+        ? null
+        : (
+            text: '${above.text}\n${below.text}',
+            seesUnread: above.seesUnread || below.seesUnread,
+          );
   }
 
   Future<ImageReading?> _open(ScanStore store, String id) async {
     try {
       final opened = await times.measure(ScanPart.look, () => images.open(id));
       if (opened == null) return null;
-      final (:safety, :fingerprint, :preview, :cut) = await times.measure(
+      var (:safety, :fingerprint, :preview, :cut) = await times.measure(
         ScanPart.measure,
         () => _measureInBackground(opened),
       );
@@ -543,8 +554,14 @@ final class StagedScan {
           times.count(ScanPart.again);
           isKnown = true;
         }
-        text = known ?? await _words(store, id, safety, cut);
-        if (text == null) return null;
+        if (known != null) {
+          text = known;
+        } else {
+          final words = await _words(store, id, safety, cut);
+          if (words == null) return null;
+          text = words.text;
+          if (words.seesUnread) safety = safety.withUnreadWriting();
+        }
       }
       final reading = ImageReading(
         id: id,
@@ -595,6 +612,7 @@ Future<_Measured> _measureInBackground(OpenedImage opened) => Isolate.run(() {
     safety: SafetyFacts(
       hasCameraDetails: opened.fileWasRead ? facts.hasCameraDetails : null,
       hasUnreadWords: opened.hasUnreadWords,
+      seesUnreadWriting: opened.seesUnreadWriting,
       faces: facts.faces,
       look: facts.look,
     ),

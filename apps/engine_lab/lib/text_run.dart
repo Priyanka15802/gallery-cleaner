@@ -54,10 +54,31 @@ class _TextRunPageState extends State<TextRunPage> {
     _say('started, ${files.length} images');
     final clock = Stopwatch()..start();
     bool isOver() => widget.time > Duration.zero && clock.elapsed > widget.time;
+    if (widget.time == Duration.zero) await _readOtherScripts();
     do {
       await _readAll(files, isOver);
     } while (widget.time > Duration.zero && !isOver());
     _say('finished');
+  }
+
+  /// Whether the reader notices writing that it does not know.
+  Future<void> _readOtherScripts() async {
+    final folder = Directory('${TextRunPage.folder}/other');
+    if (!folder.existsSync()) return;
+    final read = <String>[];
+    for (final file in folder.listSync().whereType<File>()) {
+      final address = '${Uri.file(file.path)}';
+      read.add(
+        jsonEncode(<String, Object?>{
+          'name': file.uri.pathSegments.last,
+          'text': await _engine.readText(address),
+          'unread': await _engine.seesUnreadWriting(address),
+        }),
+      );
+    }
+    File('${TextRunPage.folder}/other.jsonl')
+        .writeAsStringSync(read.join('\n'));
+    _say('read ${read.length} in other scripts');
   }
 
   Future<void> _readAll(List<String> files, bool Function() isOver) async {

@@ -180,6 +180,10 @@ class RealEngine
   Future<String?> readText(String address) async =>
       (await _text.read(address))?.text;
 
+  /// Whether writing is on it that the reader does not know. As [readText].
+  Future<bool> seesUnreadWriting(String address) async =>
+      (await _text.read(address))?.seesUnread ?? false;
+
   /// What the latest scan spent its time on, for the lab app and
   /// `docs/BENCH.md`. Not part of the contract.
   Map<String, ({int count, Duration time})> get scanTimes => _times.byLabel;
@@ -607,9 +611,15 @@ final class _PhoneImages implements ImageSource {
   }
 
   @override
-  Future<String?> words(String id, {double top = 0, double bottom = 1}) async {
+  Future<ReadWords?> words(
+    String id, {
+    double top = 0,
+    double bottom = 1,
+  }) async {
     final found = await _text.read(_address(id), top: top, bottom: bottom);
-    return found?.text;
+    return found == null
+        ? null
+        : (text: found.text, seesUnread: found.seesUnread);
   }
 
   @override

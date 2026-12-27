@@ -118,8 +118,11 @@ final class OwnPhotoFinder {
     if (opened.seesUnreadWriting || !_rules.looksLikeNoPaper(safety.look)) {
       return false;
     }
-    final text = opened.text ?? await _images.words(item.id);
-    // It could not be read, so nobody knows.
-    return text != null && _rules.saysNoPaper(item, text);
+    if (opened.text case final text?) return _rules.saysNoPaper(item, text);
+    final words = await _images.words(item.id);
+    // It could not be read, or not all of it, so nobody knows.
+    return words != null &&
+        !words.seesUnread &&
+        _rules.saysNoPaper(item, words.text);
   }
 }

@@ -189,7 +189,9 @@ data class TextLine (
   val left: Double,
   val top: Double,
   val right: Double,
-  val bottom: Double
+  val bottom: Double,
+  /** From 0 to 1, how sure the reader is. */
+  val confidence: Double
 )
  {
   companion object {
@@ -199,7 +201,8 @@ data class TextLine (
       val top = pigeonVar_list[2] as Double
       val right = pigeonVar_list[3] as Double
       val bottom = pigeonVar_list[4] as Double
-      return TextLine(text, left, top, right, bottom)
+      val confidence = pigeonVar_list[5] as Double
+      return TextLine(text, left, top, right, bottom, confidence)
     }
   }
   fun toList(): List<Any?> {
@@ -209,6 +212,7 @@ data class TextLine (
       top,
       right,
       bottom,
+      confidence,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -219,7 +223,7 @@ data class TextLine (
       return true
     }
     val other = other as TextLine
-    return TextMessagesPigeonUtils.deepEquals(this.text, other.text) && TextMessagesPigeonUtils.deepEquals(this.left, other.left) && TextMessagesPigeonUtils.deepEquals(this.top, other.top) && TextMessagesPigeonUtils.deepEquals(this.right, other.right) && TextMessagesPigeonUtils.deepEquals(this.bottom, other.bottom)
+    return TextMessagesPigeonUtils.deepEquals(this.text, other.text) && TextMessagesPigeonUtils.deepEquals(this.left, other.left) && TextMessagesPigeonUtils.deepEquals(this.top, other.top) && TextMessagesPigeonUtils.deepEquals(this.right, other.right) && TextMessagesPigeonUtils.deepEquals(this.bottom, other.bottom) && TextMessagesPigeonUtils.deepEquals(this.confidence, other.confidence)
   }
 
   override fun hashCode(): Int {
@@ -229,10 +233,11 @@ data class TextLine (
     result = 31 * result + TextMessagesPigeonUtils.deepHash(this.top)
     result = 31 * result + TextMessagesPigeonUtils.deepHash(this.right)
     result = 31 * result + TextMessagesPigeonUtils.deepHash(this.bottom)
+    result = 31 * result + TextMessagesPigeonUtils.deepHash(this.confidence)
     return result
   }
   override fun toString(): String {
-    return "TextLine(text=$text, left=$left, top=$top, right=$right, bottom=$bottom)"
+    return "TextLine(text=$text, left=$left, top=$top, right=$right, bottom=$bottom, confidence=$confidence)"
   }
 }
 private open class TextMessagesPigeonCodec : StandardMessageCodec() {

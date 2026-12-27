@@ -68,12 +68,14 @@ adb logcat -G 16M
 owner="$(adb shell stat -c %u "/data/user/0/$app")"
 adb shell mkdir -p "$home"
 adb push testdata/gallery "$home/" | tail -1
+adb push out/other "$home/" | tail -1
 
 echo "In aeroplane mode, straight after installing"
 adb shell cmd connectivity airplane-mode enable
 start 0
 wait_for_end 1500
 adb pull "$home/read.jsonl" "$out/read.jsonl"
+adb pull "$home/other.jsonl" "$out/other.jsonl"
 
 echo "With a network, for $minutes minutes"
 adb shell cmd connectivity airplane-mode disable
