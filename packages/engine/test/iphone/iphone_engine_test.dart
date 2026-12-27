@@ -244,6 +244,63 @@ void main() {
     expect((await engine.binState()).count, 1);
   });
 
+  group('an own photo', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+    final today = DateTime(2026, 12, 27);
+    final taken = DateTime(2025, 12, 26, 10).millisecondsSinceEpoch ~/ 1000;
+    PhotoFile fromCamera(int content) => PhotoFile(
+      bytes: 9000,
+      contentKey: Uint8List.fromList([content]),
+      cameraMake: 'Apple',
+      cameraModel: null,
+      hasExposure: true,
+    );
+
+    test('is found by what the search has seen, never in a chat', () async {
+      final photos = FakePhotos(
+        [
+          photo('still', taken: taken),
+          photo('live', taken: taken, hasCameraExtras: true),
+          photo('saved', taken: taken),
+          photo('chat', taken: taken, hasCameraExtras: true),
+          photo('shot', taken: taken, isScreenshot: true),
+        ],
+        albumsByTitle: {
+          'WhatsApp': ['chat'],
+        },
+      );
+      for (final (i, id) in ['still', 'live', 'chat', 'shot'].indexed) {
+        photos.readings[id] = reading(
+          '',
+          file: fromCamera(i),
+          lines: [],
+          textAreas: [],
+        );
+      }
+      photos.readings['saved'] = reading('', file: file(9000, 9), lines: []);
+      final engine = engineOn(photos);
+      await engine.scan().drain<void>();
+      final first = await engine.ownPhoto(today);
+      final second = await engine.ownPhoto(today, without: {first!.id});
+      expect({first.id, second?.id}, {'still', 'live'});
+      expect(first.source, MediaSource.camera);
+      expect(second?.source, MediaSource.camera);
+      expect(await engine.ownPhoto(today, without: {'still', 'live'}), isNull);
+    });
+
+    test('is not one with writing that nobody could read', () async {
+      final photos = FakePhotos([
+        photo('a', taken: taken, hasCameraExtras: true),
+      ]);
+      // Apple sees writing there, and neither reader finds a word.
+      photos.readings['a'] = reading('', file: fromCamera(1), lines: []);
+      final engine = engineOn(photos);
+      await engine.scan().drain<void>();
+      expect(await engine.ownPhoto(today), isNull);
+    });
+  });
+
   test('an image that may not be deleted has failed', () async {
     final photos = FakePhotos([photo('a'), photo('b')])..locked.add('b');
     final engine = engineOn(photos);

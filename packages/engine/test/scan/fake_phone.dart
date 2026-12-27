@@ -35,6 +35,8 @@ class FakeImage {
     this.width = 1000,
     this.isVideo = false,
     this.isPage = false,
+    this.faces = const <FaceBox>[],
+    this.changedAt = 1,
     DateTime? addedAt,
   }) : addedAt = addedAt ?? DateTime(2026, 6, 10, 8);
 
@@ -57,10 +59,15 @@ class FakeImage {
   /// Looks like a sheet with small print, whatever its words say.
   final bool isPage;
 
+  /// What the first look finds.
+  final List<FaceBox> faces;
+
   /// What the second look finds. Null when it does not work.
   CloserLook? closer = const CloserLook();
   final DateTime addedAt;
-  int changedAt = 1;
+
+  /// In seconds.
+  int changedAt;
   bool isFavourite = false;
 }
 
@@ -97,6 +104,9 @@ class FakePhone extends PhoneApi {
 
   /// Runs before an image is opened.
   Future<void> Function(int id)? beforeOpening;
+
+  /// Runs before the words of an image are read.
+  Future<void> Function(int id)? beforeReading;
 
   /// Runs before an image gets its second look.
   Future<void> Function(int id)? beforeLooking;
@@ -223,7 +233,7 @@ class _Opener implements ImageSource {
         cameraMake: image.camera,
         cameraModel: null,
         hasExposure: false,
-        faces: <FaceBox>[],
+        faces: image.faces,
         previewWidth: 64,
         previewHeight: 64,
         previewRgba: image.isPage
@@ -245,6 +255,7 @@ class _Opener implements ImageSource {
 
   @override
   Future<String?> words(String id, {double top = 0, double bottom = 1}) async {
+    await phone.beforeReading?.call(int.parse(id));
     if (top == 0) phone.read.add(int.parse(id));
     phone.parts.add((int.parse(id), top, bottom));
     final words = phone.images[int.parse(id)]?.words;

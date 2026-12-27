@@ -18,13 +18,14 @@ fail() {
   exit 1
 }
 
+# Those of the camera are for "one own photo".
 expected="$(find out/people -name '*.jpg' | wc -l)"
 adb install -r "$apk"
 bash tool/adb_root.sh
 adb logcat -G 16M
 # Shortly after starting, the phone's storage still refuses new files.
 for try in $(seq 12); do
-  adb push out/people/Android /sdcard/ >out/people/push.txt 2>&1 && break
+  adb push out/people/Android out/people/DCIM /sdcard/ >out/people/push.txt 2>&1 && break
   [ "$try" -lt 12 ] || fail "The images could not be copied."
   sleep 5
 done

@@ -10,6 +10,7 @@ The real `EngineApi` from `packages/contracts`. Decisions live in Dart, with tes
 | `lib/src/scan/` | The scan: its stages, and the database that remembers them. |
 | `lib/src/iphone/` | The iPhone's own gallery, image reader and bin, behind the same interfaces. |
 | `lib/src/videos/` | Listing videos and finding exact copies. |
+| `lib/src/memories/` | One of the person's own photos from the same week of an earlier year. |
 | `lib/src/reminders/` | The notices after a festival and after a search. |
 | `assets/rules/` | Words, festivals and festival dates, as data. `tool/make_festival_dates.py` writes the dates and checks each one against a second source. |
 | `pigeon/messages.dart` | What Dart may ask of the phone. |
@@ -62,7 +63,7 @@ The look for faces in `read` is quick and misses some. So `ImageSource.lookClose
 - `PaceKeeper` asks the phone how warm it is and how full its battery. A warm phone gets one image at a time, with a break as long after each. On a hot one, or below 15% without a cable, the search rests and goes on by itself. What is open is finished and saved first. `RealEngine.pace` says how it stands, for the lab app.
 - `scanTimes` says what the latest scan spent its time on. `ScanTimes` collects it.
 - An image that cannot be opened is tried in three scans and then left alone until a fresh one.
-- A photo from the camera folder is never opened. It is always kept safe.
+- The scan never opens a photo from the camera folder. It is always kept safe. Only `ownPhoto()` opens a few.
 
 - Any failure ends the scan with `ScanStage.failed`, never with an error in the stream. What was saved stays on the shelves, and the next scan goes on from there.
 - A full phone or a lost permission does not count as a failed try of the images that were open.
@@ -76,6 +77,17 @@ An iPhone can keep its graphics chip from an app that is not on the screen, and 
 `test/scan/gallery_test.dart` runs all of it on the drawn test gallery.
 
 `tool/iphone_on_simulator.sh` runs the scan and the bin on the same gallery in an iPhone simulator. The `iphone-engine` workflow does this on GitHub every night. It is too slow for every pull request, so start it by hand on a branch that changes the iPhone side.
+
+## One own photo
+
+`ownPhoto()` finds a photo that the camera took within three days of a date in an earlier year. It starts from the list that the search has saved, opens at most twelve photos spread over the years and days (`photosToOpen`), and answers within two seconds, also with null. It writes nothing down.
+
+- **Whose photo:** on Android it is in the camera's folder and the camera's details are in the file. An iPhone does not say which photos its camera took. Live Photos, HDR, portraits and panoramas are its own, and of the others those in which the search has seen a camera's details. A photo that somebody else took and sent with those details can pass there.
+- **Which day:** `dayTaken`. After a move to a new phone the date in the name counts. Without one, the photo is left out when the file is older than its place in the list, or when many arrived in the same minute.
+- **People first:** the quick look for faces in `ImageSource.open`. The careful one takes too long for twelve photos, and this only decides which photo comes first.
+- **Never a paper:** also not one with a face, such as an identity card. `DecisionRules.saysNoPaper` reads the words of a photo before it is given out, and leaves it out when in doubt.
+
+`tool/people_on_emulator.sh` tries it with real photos and two papers.
 
 ## The iPhone
 
