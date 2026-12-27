@@ -118,11 +118,11 @@ final class DecisionRules {
       return finding;
     }
     // The person chose to keep this picture, so do not ask about it again. Only
-    // a second file with the same bytes may go, as a copy, because the best one
-    // stays. Never one that would not be ticked for its own sake.
+    // its other copies may go, also resized ones, because the best one stays.
+    // Never one that would not be ticked for its own sake.
     final repeat = facts.repeat;
-    final isExtraFile = repeat != null && repeat.sameBytes && !repeat.isBest;
-    if (isExtraFile &&
+    final isExtraCopy = repeat != null && !repeat.isBest;
+    if (isExtraCopy &&
         finding.shelf != Shelf.devotional &&
         finding.shelf != Shelf.notSure) {
       return _repeat(facts);

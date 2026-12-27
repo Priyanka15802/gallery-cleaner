@@ -582,21 +582,53 @@ void main() {
         expect(finding.tickedInAdvance, isFalse);
       }
 
-      test('a copy that is already there is not suggested again', () async {
-        final phone = phoneWith({
-          1: card(),
-          2: card(width: 500),
-          3: card(pattern: 8),
-        });
+      void expectCopy(Finding? finding) {
+        expect(finding!.shelf, Shelf.copies);
+        expect(finding.isBestCopy, isFalse);
+        expect(finding.tickedInAdvance, isTrue);
+      }
+
+      test('only the image itself and the best copy are spared', () async {
+        for (final kept in ['1', '3']) {
+          final phone = phoneWith({
+            1: card(content: 'a'),
+            2: card(content: 'a'),
+            3: card(width: 500),
+            4: card(width: 400),
+            5: card(pattern: 8),
+          });
+          final engine = phone.engine();
+          await engine.scan().drain<void>();
+          expect((await found(engine))['1']!.isBestCopy, isTrue);
+
+          await engine.keep([kept]);
+          Future<void> check() async {
+            final now = await found(engine);
+            for (final id in ['1', '2', '3', '4']) {
+              id == '1' || id == kept
+                  ? expectSafe(now[id])
+                  : expectCopy(now[id]);
+            }
+            expect(now['5']!.tickedInAdvance, isTrue, reason: 'another one');
+          }
+
+          await check();
+          await engine.scan().drain<void>();
+          await check();
+          await engine.scan(fresh: true).drain<void>();
+          await check();
+        }
+      });
+
+      test('the last copy is safe once the best one has left', () async {
+        final phone = phoneWith({1: card(), 2: card(width: 500)});
         final engine = phone.engine();
         await engine.scan().drain<void>();
-        expect((await found(engine))['2']!.tickedInAdvance, isTrue);
-
         await engine.keep(['1']);
-        final now = await found(engine);
-        expectSafe(now['1']);
-        expectSafe(now['2']);
-        expect(now['3']!.tickedInAdvance, isTrue, reason: 'another picture');
+        expectCopy((await found(engine))['2']);
+        phone.images.remove(1);
+        await engine.scan().drain<void>();
+        expectSafe((await found(engine))['2']);
       });
 
       test('keeping the smaller copy protects the larger one', () async {
@@ -631,10 +663,10 @@ void main() {
         final phone = phoneWith({1: card(), 2: card(width: 500)});
         final engine = phone.engine();
         phone.beforeOpening = (id) async {
-          if (id == 2) await engine.keep(['1']);
+          if (id == 2) await engine.keep(['2']);
         };
         await engine.scan().drain<void>();
-        expectSafe((await found(engine))['2']);
+        expectSafe((await found(engine))['1']);
       });
 
       test('an extra file with the same bytes is still a copy', () async {

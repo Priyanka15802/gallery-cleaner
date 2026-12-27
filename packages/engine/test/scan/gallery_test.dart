@@ -93,8 +93,8 @@ void main() {
       expect(nearFound / near, greaterThan(0.7));
       final size = File('${phone.folder.path}/scan.db').lengthSync();
 
-      // Keep the original of every copy. Its near copies are then left alone,
-      // but no other picture is.
+      // Keep the original of every copy. It and the best copy are then safe, and
+      // the other copies can still go. No other picture is touched.
       final originals = <int>[
         for (final (i, image) in images.indexed)
           if (image['copy_kind'] == 'original') i,
@@ -108,21 +108,28 @@ void main() {
             int.parse(finding.item.id): finding,
       };
       final keptGroups = {for (final i in originals) images[i]['copy_group']};
-      var nearSafe = 0;
+      var nearSafe = 0, nearCopies = 0;
       final others = <int>[];
       for (final MapEntry(key: i, value: f) in after.entries) {
+        final kind = images[i]['copy_kind'];
+        final isNear = kind == 'resized' || kind == 'recompressed';
         if (originals.contains(i) || !f.guards.contains(Guard.keptByUser)) {
+          if (isNear && f.shelf == Shelf.copies) nearCopies++;
           continue;
         }
-        final kind = images[i]['copy_kind'];
-        if (kind == 'resized' || kind == 'recompressed') nearSafe++;
+        if (isNear) nearSafe++;
         if (!keptGroups.contains(images[i]['copy_group'])) others.add(i);
       }
       expect(others.map(describe), isEmpty);
-      expect(nearSafe, greaterThanOrEqualTo(nearFound));
+      expect(
+        originals.map((i) => after[i]?.tickedInAdvance ?? false),
+        everyElement(isFalse),
+      );
+      expect(nearSafe + nearCopies, greaterThanOrEqualTo(nearFound));
       // ignore: avoid_print
       print(
-        'after Keep: $nearSafe of $near near copies left alone, in '
+        'after Keep: $nearSafe of $near near copies are safe and $nearCopies '
+        'can go as copies, in '
         '${keeping.elapsedMilliseconds} ms',
       );
       // ignore: avoid_print
