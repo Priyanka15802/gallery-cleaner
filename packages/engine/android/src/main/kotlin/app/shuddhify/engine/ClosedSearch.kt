@@ -80,7 +80,7 @@ internal class ClosedSearch(
 
         // The app waits for this when it opens. The search lets go by itself after two
         // seconds (`_untilLetGo` in `real_engine.dart`).
-        private const val LONGEST_WAIT = 10_000L
+        private const val LONGEST_WAIT = 300L
 
         // A change that has just been handed to the database still begins after its engine is
         // gone. An app that opens the database before that does not notice, and then waits
