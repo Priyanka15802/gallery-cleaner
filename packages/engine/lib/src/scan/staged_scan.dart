@@ -110,7 +110,7 @@ final class StagedScan {
   static const Duration _longestWait = Duration(seconds: 2);
 
   /// Images that are open at the same time, while the phone is cool.
-  static const int _lanes = 2;
+  static const int _lanes = 1;
 
   /// As many as the phone's side of the bridge works on.
   static const int _filesAtOnce = 4;

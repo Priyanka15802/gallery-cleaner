@@ -174,7 +174,7 @@ while ! has_said '^ended '; do
     told="$(grep -acE '^(shelf|times)' "$log" || true)"
     if [ "$part" = open ]; then
       # Some while words are read, some later.
-      if [ "$scrolled" -lt 4 ]; then adb shell input tap 300 60 && scrolled=$((scrolled + 1)); fi
+      if true; then adb shell input tap 300 60 && scrolled=$((scrolled + 1)); fi
     fi
   fi
   if [ "$part" = behind ]; then next_app; fi
