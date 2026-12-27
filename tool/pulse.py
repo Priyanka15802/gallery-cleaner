@@ -182,11 +182,15 @@ def tasks(key):
 
 def fresh_build():
     """Starts a test build when the app has changed and the last one is two hours
-    old. The builds have a timer too, but GitHub starts timers late or not at all."""
+    old, but never while one is running or waiting. Builds have no timer of their
+    own: GitHub started that hours late, and it cut off the build of this one."""
     build = f"repos/{REPO}/actions/workflows/nightly.yml"
-    last = next(iter(api(f"{build}/runs?per_page=1")["workflow_runs"]), None)
-    if last:
-        if last["status"] != "completed" or minutes(when(last["created_at"])) < BUILD_EVERY:
+    runs = api(f"{build}/runs?per_page=20")["workflow_runs"]
+    if any(r["status"] != "completed" for r in runs):
+        return
+    if runs:
+        last = runs[0]
+        if minutes(when(last["created_at"])) < BUILD_EVERY:
             return
         since = run("git", "diff", "--name-only", last["head_sha"], "origin/main", check=False).split()
         if not any(re.search(IN_THE_BUILD, f) for f in since):

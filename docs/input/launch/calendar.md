@@ -141,7 +141,7 @@ The fixed-day steps go to testers only once they have the app. In every row of t
 On 4 January the code becomes private. Four things change.
 
 1. **GitHub's test builds stop being free.** "GitHub Actions usage is free for standard GitHub-hosted runners in public repositories." For a private repository, a free personal account gets **$12 of compute a month** and 500 MB of storage. At GitHub's prices, $0.006 a minute on Linux and **$0.062 a minute on a Mac**, that is about 2,000 Linux minutes or about 190 Mac minutes a month (our arithmetic), and "GitHub rounds the minutes and partial minutes each job uses up to the nearest whole minute". **Without a payment method, "usage is blocked once you consume the included compute usage"**, until the next billing cycle.
-2. **Our own workflows would use the month up within days.** `pulse` starts four times an hour and after every `ci` run: about 96 jobs a day, at least a minute each, so by itself about 2,900 Linux minutes a month. `nightly` starts three times a day (about 9:15 am, 5:15 pm and 7:45 pm India time) and runs several Mac jobs, each with a limit of 30 to 130 minutes, so one run can cost more than the month's $12. The bundle for Google Play (`first-upload`) and the iPhone trial (`iphone-trial.zip`) come only from these runs.
+2. **Our own workflows would use the month up within days.** `pulse` starts four times an hour and after every `ci` run: about 96 jobs a day, at least a minute each, so by itself about 2,900 Linux minutes a month. `nightly` is started by `pulse` whenever the app has changed and the last build is two hours old, and it runs several Mac jobs, each with a limit of 30 to 130 minutes, so one run can cost more than the month's $12. The bundle for Google Play (`first-upload`) and the iPhone trial (`iphone-trial.zip`) come only from these runs.
 3. **Downloads need you signed in.** The links in `first_upload.md` and `iphone_trial.md` point at this repository's Releases, which only you can open once it is private.
 4. **The signing script asks for a token.** Before it signs, `first_upload.md` asks GitHub which run built the bundle. Once the code is private, GitHub answers only you, so the script shows a link and three steps for a token that can only look and ends after a day. You paste it into the Terminal window, and it is saved nowhere. **A bundle that you sign before you switch needs none**, and GitHub knows a bundle for 90 days only.
 
@@ -149,9 +149,9 @@ The website lives in its own repository. Keep that one public: GitHub Pages is "
 
 **Before you switch (Mon 4 Jan, about 20 minutes):**
 
-1. **The last free builds come from the frozen code.** The 7:45 pm build of 3 January starts before the 9 pm freeze. So either, after 9 pm on 3 January, open **Actions > nightly > Run workflow** on `main`, or wait for the 9:15 am build of 4 January to finish. Its page should name the last commit before the freeze.
+1. **The last free builds come from the frozen code.** After 9 pm on 3 January, open **Actions > nightly > Run workflow** on `main`. If a build is still running, yours waits until that one has ended. Its page should name the last commit before the freeze.
 2. **Download, sign and keep:** download `first-upload.zip` (Releases, "For Google Play") and `iphone-trial.zip` (Releases, `nightly`). **Sign the frozen bundle now** with `first_upload.md` Parts 2 to 4, whether U has come or not; the key is made then if it does not exist yet. Keep the signed `.aab`, the `finished` folder and `iphone-trial.zip` on the Mac, and a second copy on a drive.
-3. **Stop the timers:** **Actions**, click `pulse` in the left list, click the three-dot button "Show workflow options", **Disable workflow**. Do the same for `nightly`. You can switch them on again in the same place.
+3. **Stop the timer:** **Actions**, click `pulse` in the left list, click the three-dot button "Show workflow options", **Disable workflow**. `nightly` has no timer of its own any more: only `pulse` and you start it. You can switch `pulse` on again in the same place.
 4. **Then make the code private.** Do not touch the website's repository.
 
 After 4 January, a new bundle or a new iPhone build needs either a Mac with Flutter (`tool/RELEASE.md`) or a paid GitHub month, and signing a bundle from GitHub with `first_upload.md` needs a token (point 4 above). Plan so that the frozen files are the ones you upload. The iPhone build for the App Store (table C, I + 3) is not made by GitHub today; if it is to be, Track A has to add that before 3 January.
@@ -564,12 +564,12 @@ In the Hindi family text of §2, replace "आपके टैप के बि�
 
 ### Sun 3 Jan, after 9 pm — The last free build
 
-**Step (5 min):** Open **Actions > nightly > Run workflow** on `main`, so the last free test build is made from the frozen code. (Or wait for the 9:15 am build of 4 January.)
+**Step (5 min):** Open **Actions > nightly > Run workflow** on `main`, so the last free test build is made from the frozen code.
 **To:** nobody.
 
 ### Mon 4 Jan — Before the code becomes private
 
-**Step (20–30 min):** The four steps under "What changes on 4 January": the build from the frozen code, both files downloaded, the bundle signed and everything kept twice, `pulse` and `nightly` disabled, then the switch. Leave the website's repository public.
+**Step (20–30 min):** The four steps under "What changes on 4 January": the build from the frozen code, both files downloaded, the bundle signed and everything kept twice, `pulse` disabled, then the switch. Leave the website's repository public.
 **To:** nobody.
 
 ### Tue 5 Jan — The frozen build to the closed test (only if U was before the freeze)
@@ -678,4 +678,4 @@ Read on 27 December 2026 (India time) unless another date is given.
 - GitHub, [Disabling and enabling a workflow](https://docs.github.com/actions/managing-workflow-runs/disabling-and-enabling-a-workflow): Actions, the workflow in the left sidebar, the options button, **Disable workflow**.
 - GitHub, [What is GitHub Pages?](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) (read 25 December): Pages is "available in public repositories with GitHub Free", and in private ones only on paid plans.
 - Festival dates: `packages/engine/assets/rules/festival_dates.csv` (Lohri 14 Jan, Makar Sankranti 15 Jan, Pongal 15–17 Jan, Republic Day 26 Jan 2027) and `docs/input/festivals.csv` (Makar Sankranti 14 Jan on the central government's 2027 list and timeanddate). Lohri 2027: [astrosage](https://panchang.astrosage.com/festival/lohri?date=2027) gives Thursday 14 January; [officeholidays, Chandigarh](https://www.officeholidays.com/holidays/india/chandigarh/pongal) gives Wednesday 13 January. Drik Panchang and timeanddate could not be opened on 27 December.
-- In the repository: `.github/workflows/nightly.yml` (three timers, its Mac jobs and the `first-upload` and `nightly` pages), `pulse.yml` (four timers an hour), `upload.yml` and `trial.yml`; `docs/TRACK_A.md` (A10, A22, A40, A41); `tool/TEST_KEY.md`; `store/README.md` ("Check first"); `docs/input/launch/` (all files), `docs/input/claims.md` (F3), `docs/input/hindi.md`; `store/ready/forms/notes_for_apple.txt`; `apps/app/lib/l10n/app_en.arb` and `app_hi.arb` for button names.
+- In the repository: `.github/workflows/nightly.yml` (its Mac jobs and the `first-upload` and `nightly` pages), `pulse.yml` (four timers an hour), `upload.yml` and `trial.yml`; `docs/TRACK_A.md` (A10, A22, A40, A41); `tool/TEST_KEY.md`; `store/README.md` ("Check first"); `docs/input/launch/` (all files), `docs/input/claims.md` (F3), `docs/input/hindi.md`; `store/ready/forms/notes_for_apple.txt`; `apps/app/lib/l10n/app_en.arb` and `app_hi.arb` for button names.

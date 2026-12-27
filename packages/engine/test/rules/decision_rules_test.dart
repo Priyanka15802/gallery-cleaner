@@ -55,16 +55,20 @@ void main() {
 
   group('an image that looks like a kept one', () {
     test('is not suggested, whatever it says', () {
-      for (final repeat in <RepeatFacts?>[null, best]) {
-        for (final text in <String>[
-          'Good Morning',
-          'Jai Shri Ram',
-          'Hello there',
-        ]) {
-          final found = decide(text, repeat: repeat, looksKept: true)!;
-          expect(found.shelf, Shelf.protected, reason: text);
-          expect(found.guards, <Guard>[Guard.keptByUser]);
-        }
+      for (final text in <String>['Good Morning', 'Jai Shri Ram']) {
+        final found = decide(text, looksKept: true)!;
+        expect(found.shelf, Shelf.protected, reason: text);
+        expect(found.guards, <Guard>[Guard.keptByUser]);
+      }
+    });
+
+    test('stands beside its copies, unticked, when it is the best one', () {
+      for (final text in <String>['Good Morning', 'Hello there']) {
+        final found = decide(text, repeat: best, looksKept: true)!;
+        expect(found.shelf, Shelf.copies, reason: text);
+        expect(found.isBestCopy, isTrue);
+        expect(found.guards, isEmpty);
+        expect(found.tickedInAdvance, isFalse);
       }
     });
 
@@ -96,7 +100,7 @@ void main() {
     });
 
     test('is never offered as a copy when it is devotional', () {
-      for (final repeat in <RepeatFacts>[extra, near]) {
+      for (final repeat in <RepeatFacts>[best, extra, near]) {
         final found = decide('Jai Shri Ram', repeat: repeat, looksKept: true)!;
         expect(found.shelf, Shelf.protected);
       }

@@ -588,6 +588,13 @@ void main() {
         expect(finding.tickedInAdvance, isTrue);
       }
 
+      void expectStays(Finding? finding) {
+        expect(finding!.shelf, Shelf.copies);
+        expect(finding.isBestCopy, isTrue);
+        expect(finding.guards, isEmpty, reason: 'nobody chose to keep it');
+        expect(finding.tickedInAdvance, isFalse);
+      }
+
       test('only the image itself and the best copy are spared', () async {
         for (final kept in ['1', '3']) {
           final phone = phoneWith({
@@ -605,9 +612,13 @@ void main() {
           Future<void> check() async {
             final now = await found(engine);
             for (final id in ['1', '2', '3', '4']) {
-              id == '1' || id == kept
-                  ? expectSafe(now[id])
-                  : expectCopy(now[id]);
+              if (id == kept) {
+                expectSafe(now[id]);
+              } else if (id == '1') {
+                expectStays(now[id]);
+              } else {
+                expectCopy(now[id]);
+              }
             }
             expect(now['5']!.tickedInAdvance, isTrue, reason: 'another one');
           }
@@ -631,12 +642,14 @@ void main() {
         expectSafe((await found(engine))['2']);
       });
 
-      test('keeping the smaller copy protects the larger one', () async {
+      test('keeping the smaller copy leaves the larger one, unticked', () async {
         final phone = phoneWith({1: card(), 2: card(width: 500)});
         final engine = phone.engine();
         await engine.scan().drain<void>();
         await engine.keep(['2']);
-        expectSafe((await found(engine))['1']);
+        final now = await found(engine);
+        expectSafe(now['2']);
+        expectStays(now['1']);
       });
 
       test('a copy that arrives later is recognised, also when the kept one '
@@ -666,7 +679,7 @@ void main() {
           if (id == 2) await engine.keep(['2']);
         };
         await engine.scan().drain<void>();
-        expectSafe((await found(engine))['1']);
+        expectStays((await found(engine))['1']);
       });
 
       test('an extra file with the same bytes is still a copy', () async {
