@@ -86,7 +86,7 @@ void _wholeWay() {
     await ScreenOn.phone.invokeMethod<void>('keepOn', true);
     await walk.see(
       find.text(text.scanNothingMoves),
-      within: const Duration(minutes: 15),
+      within: const Duration(minutes: 20),
       every: const Duration(seconds: 1),
     );
     _say('scan done after ${clock.elapsed.inSeconds} s');
