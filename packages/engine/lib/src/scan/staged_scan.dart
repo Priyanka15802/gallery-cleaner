@@ -46,6 +46,7 @@ final class OpenedImage {
     required this.row,
     this.text,
     this.hasUnreadWords = false,
+    this.seesUnreadWriting = false,
     this.fileWasRead = true,
     this.bytes,
     this.contentKey,
@@ -59,6 +60,10 @@ final class OpenedImage {
 
   /// There may be writing that could not be read, such as Hindi on an iPhone.
   final bool hasUnreadWords;
+
+  /// Writing was seen and could not be read. Unlike [hasUnreadWords], this is
+  /// false for an image on which nobody saw any writing.
+  final bool seesUnreadWriting;
 
   /// False when only a smaller copy is on the phone. Whether a camera took it
   /// is then not known.

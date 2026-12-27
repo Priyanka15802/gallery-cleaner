@@ -9,6 +9,7 @@ import '../gallery/gallery_reader.dart';
 import '../guards/image_look.dart';
 import '../guards/safety_facts.dart';
 import '../guards/safety_messages.g.dart';
+import '../memories/own_photos.dart';
 import '../repeats/image_fingerprint.dart';
 import '../rules/decision_rules.dart';
 import '../rules/why_not.dart';
@@ -366,6 +367,7 @@ final class ScanStore {
 
   final Database _db;
   final DecisionRules _rules;
+  DecisionRules get rules => _rules;
 
   /// Everything in `kept_looks`. Null until it is needed.
   List<ImageFingerprint>? _keptLooks;
@@ -1157,6 +1159,92 @@ final class ScanStore {
       }
     }
   });
+
+  // Own photos.
+
+  /// The person's own photos from the camera that were taken within a few days
+  /// of [day] in an earlier year. `addedAt` of each is the day it was taken.
+  ///
+  /// With [listKnowsDay], as on an iPhone, the list says when a photo was
+  /// taken. It cannot tell every photo from the camera there, but the search
+  /// has opened the others and seen the camera's details.
+  Future<List<CameraPhoto>> ownPhotos(
+    DateTime day, {
+    required bool listKnowsDay,
+  }) => _db.readTransaction((txn) async {
+    // Two more days, because these are days in London.
+    final near = <String>[
+      for (var i = -daysAround - 1; i <= daysAround + 1; i++)
+        _monthAndDay(DateTime.utc(day.year, day.month, day.day + i)),
+      // In a leap year there is one more day between two dates in March.
+      '0229',
+    ];
+    final isNear = '''
+      strftime('%m%d', added_at / 1000, 'unixepoch') IN (${_marks(near)})''';
+    final names = <String>[
+      if (!listKnowsDay)
+        for (final date in near) ...[
+          '*20[0-9][0-9]$date*',
+          '*20[0-9][0-9][-_]${date.substring(0, 2)}[-_]${date.substring(2)}*',
+        ],
+    ];
+    final fromCamera = listKnowsDay
+        ? """
+          folder = '' AND (source = '${MediaSource.camera.name}' OR
+            source = '${MediaSource.other.name}' AND
+            guards LIKE '%${Guard.takenWithCamera.name}%')"""
+        : "source = '${MediaSource.camera.name}'";
+    final rows = await txn.rawQuery(
+      '''
+      SELECT ${_itemColumns.join(', ')}, name, changed_at FROM images
+      WHERE $fromCamera AND $_notInBin AND ($isNear
+        ${names.map((_) => 'OR name GLOB ?').join(' ')})''',
+      [...near, ...names],
+    );
+    final crowded = <int>{
+      if (!listKnowsDay)
+        for (final row in await txn.rawQuery(
+          '''
+          SELECT minute FROM crowded_minutes UNION
+          SELECT added_at / ${Duration.millisecondsPerMinute} AS minute
+          FROM images WHERE $isNear GROUP BY minute HAVING count(*) >= ?''',
+          [...near, ReadingOrder.crowd],
+        ))
+          row['minute']! as int,
+    };
+    final photos = <CameraPhoto>[];
+    for (final row in rows) {
+      final item = _item(row);
+      final name = row['name']! as String;
+      final taken = listKnowsDay
+          ? item.addedAt
+          : dayTaken(
+              name: name,
+              addedAt: item.addedAt,
+              changedAt: DateTime.fromMillisecondsSinceEpoch(
+                row['changed_at']! as int,
+              ),
+              isCrowded: crowded.contains(ReadingOrder.minuteOf(item.addedAt)),
+            );
+      if (taken == null || !isThisWeekInAnEarlierYear(taken, day)) continue;
+      photos.add((
+        name: name,
+        item: MediaItem(
+          id: item.id,
+          // An iPhone's list does not say it for each of them.
+          source: MediaSource.camera,
+          bytes: item.bytes,
+          width: item.width,
+          height: item.height,
+          addedAt: taken,
+        ),
+      ));
+    }
+    return photos;
+  });
+
+  static String _monthAndDay(DateTime day) =>
+      '${day.month}'.padLeft(2, '0') + '${day.day}'.padLeft(2, '0');
 
   // A year in numbers.
 
