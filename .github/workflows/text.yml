@@ -10,6 +10,7 @@ on:
       - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/Text*"
       - "packages/engine/lib/src/text/**"
       - "tool/*text*"
+      - "testdata/other_scripts.py"
       - ".github/workflows/text.yml"
   workflow_dispatch:
     inputs:
@@ -47,6 +48,11 @@ jobs:
           python3 -m venv /tmp/pillow
           /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
           /tmp/pillow/bin/python testdata/make_gallery.py
+      - name: Draw writing that the reader does not know
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq fonts-noto-core
+          /tmp/pillow/bin/python testdata/other_scripts.py out/other
       - name: Build the release app for the emulator
         run: |
           cd apps/engine_lab

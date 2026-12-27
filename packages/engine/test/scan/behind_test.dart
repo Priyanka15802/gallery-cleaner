@@ -53,6 +53,15 @@ void main() {
     expect(phone.behind.shown.last, (done: 40, total: 40, isResting: false));
   });
 
+  test('the words count from the call on', () async {
+    final phone = greetings(10);
+    final engine = phone.engine();
+    final named = name(engine);
+    await engine.scan().drain<void>();
+    await named;
+    expect(phone.behind.shown, isNotEmpty);
+  });
+
   test('without words the phone hears nothing', () async {
     final phone = greetings(10);
     await phone.engine().scan().drain<void>();
@@ -109,6 +118,14 @@ void main() {
     expect(phone.opened.length, lessThan(20));
     expect(phone.behind.shown, isNotEmpty);
     expect(await phone.reminders.searchNotice(), ReminderStatus.off);
+
+    // The app hears of it once, and then goes on when the person wants to.
+    phone.beforeOpening = null;
+    phone.opened.clear();
+    final app = phone.engine();
+    expect((await app.scan().toList()).single.stage, ScanStage.cancelled);
+    expect(phone.opened, isEmpty);
+    expect((await app.scan().last).stage, ScanStage.done);
   });
 
   test('an iPhone says no and shows nothing', () async {

@@ -142,6 +142,7 @@ class _GalleryAppState extends State<GalleryApp> {
           child: ReminderWords(
             reminders: _reminders,
             notice: _notice,
+            scan: _scan,
             child: _ShortMessages(child: child!),
           ),
         ),

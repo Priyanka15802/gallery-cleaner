@@ -137,7 +137,7 @@ class RealEngine
   bool _isAlone = false;
 
   /// The person has tapped Stop while this engine was alone.
-  bool _isStoppedForGood = false;
+  Future<void>? _stoppedForGood;
 
   /// The notification of a search behind other apps has its words.
   bool _isNamed = false;
@@ -192,6 +192,10 @@ class RealEngine
   /// app. Null when it cannot be opened. Android only. Not part of the contract.
   Future<String?> readText(String address) async =>
       (await _text.read(address))?.text;
+
+  /// Whether writing is on it that the reader does not know. As [readText].
+  Future<bool> seesUnreadWriting(String address) async =>
+      (await _text.read(address))?.seesUnread ?? false;
 
   /// What the latest scan spent its time on, for the lab app and
   /// `docs/BENCH.md`. Not part of the contract.
@@ -291,6 +295,19 @@ class RealEngine
       );
       return;
     }
+    // Stop in the notification, when the app was closed. The app takes this for
+    // the person's Stop, and searches when they tap to go on.
+    if (await _reminders.hearOfStop() && !fresh) {
+      if (identical(_scan, scan)) _scan = null;
+      yield const ScanProgress(
+        stage: ScanStage.cancelled,
+        done: 0,
+        total: 0,
+        foundCount: 0,
+        foundBytes: 0,
+      );
+      return;
+    }
     // Whoever stopped this scan, or started another, has told the phone.
     if (identical(_scan, scan)) await _later.searchIs(SearchState.running);
     if (identical(_scan, scan)) await _reminders.searchBegins(fresh: fresh);
@@ -352,7 +369,11 @@ class RealEngine
     } catch (_) {
       // It could not be opened, so there is nothing to close.
     }
-    return end.stage == ScanStage.done || _isStoppedForGood
+    // The phone closes this engine right after the answer.
+    await _stoppedForGood;
+    // Stop came too late: there is nothing left to go on with.
+    if (end.stage == ScanStage.done) await _reminders.hearOfStop();
+    return end.stage == ScanStage.done || _stoppedForGood != null
         ? SearchState.over
         : SearchState.unfinished;
   }
@@ -371,8 +392,8 @@ class RealEngine
     _scan?.stop();
     _scan = null;
     await _later.searchIs(SearchState.over);
-    // Without the app it is mostly the phone that stops it, not the person.
-    if (!_isAlone || _isStoppedForGood) await _reminders.searchStopped();
+    // Without the app it is the phone that stops the search, not the person.
+    if (!_isAlone) await _reminders.searchStopped();
   }
 
   /// Only Android can do that so far. For the iPhone see A43 in the log of
@@ -389,8 +410,9 @@ class RealEngine
   }) async {
     if (_isIphone) return;
     listenToStopButton();
-    await _behind.nameSearchBehind(channelName, title, stop);
+    // Before the first wait, because a search may follow at once.
     _isNamed = true;
+    await _behind.nameSearchBehind(channelName, title, stop);
   }
 
   /// For the search without the app, which gets no words of its own. Not part
@@ -400,8 +422,12 @@ class RealEngine
   /// Stop in the notification. Unlike [cancelScan] it leaves a look at the
   /// videos alone, because the notification is not about them.
   Future<void> _stopTapped() {
-    if (_isAlone) _isStoppedForGood = true;
-    return _stopScan();
+    if (!_isAlone) return _stopScan();
+    return _stoppedForGood ??= () async {
+      _scan?.stop();
+      await _reminders.stoppedWithoutApp();
+      await _reminders.searchStopped();
+    }();
   }
 
   /// Nobody waits for this, and the search goes on when it does not work.
@@ -677,9 +703,15 @@ final class _PhoneImages implements ImageSource {
   }
 
   @override
-  Future<String?> words(String id, {double top = 0, double bottom = 1}) async {
+  Future<ReadWords?> words(
+    String id, {
+    double top = 0,
+    double bottom = 1,
+  }) async {
     final found = await _text.read(_address(id), top: top, bottom: bottom);
-    return found?.text;
+    return found == null
+        ? null
+        : (text: found.text, seesUnread: found.seesUnread);
   }
 
   @override

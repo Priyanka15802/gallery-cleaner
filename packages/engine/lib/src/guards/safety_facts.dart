@@ -22,6 +22,7 @@ final class SafetyFacts {
     this.faces = const <FaceBox>[],
     this.look = ImageLook.unknown,
     this.hasUnreadWords = false,
+    this.seesUnreadWriting = false,
     this.showsPerson = false,
     this.lookedTwice = false,
   });
@@ -62,6 +63,11 @@ final class SafetyFacts {
   /// a name, a prayer, an amount.
   final bool hasUnreadWords;
 
+  /// Writing was seen on it that the phone could not read, such as Tamil. On
+  /// Android only this is known, and it is no reason against a tick, because the
+  /// reader also stumbles over fancy letters. Old screenshots need it.
+  final bool seesUnreadWriting;
+
   /// Somebody is on it, but no face was found: from behind, or far away.
   final bool showsPerson;
 
@@ -81,6 +87,7 @@ final class SafetyFacts {
     faces: look.faces.isEmpty ? faces : look.faces,
     look: this.look,
     hasUnreadWords: hasUnreadWords,
+    seesUnreadWriting: seesUnreadWriting,
     showsPerson: showsPerson || look.showsPerson,
     lookedTwice: true,
   );
@@ -92,7 +99,20 @@ final class SafetyFacts {
     faces: faces,
     look: look,
     hasUnreadWords: hasUnreadWords,
+    seesUnreadWriting: seesUnreadWriting,
     showsPerson: true,
+    lookedTwice: lookedTwice,
+  );
+
+  /// The same facts when words were found that could not be read.
+  SafetyFacts withUnreadWriting() => SafetyFacts(
+    guards: guards,
+    hasCameraDetails: hasCameraDetails,
+    faces: faces,
+    look: look,
+    hasUnreadWords: hasUnreadWords,
+    seesUnreadWriting: true,
+    showsPerson: showsPerson,
     lookedTwice: lookedTwice,
   );
 

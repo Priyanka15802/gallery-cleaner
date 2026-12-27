@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/app_text.dart';
 import '../words.dart';
 import 'phone_notes.dart';
 import 'places.dart';
+import 'search_behind.dart';
 
 /// How many screenshots are on no shelf, how large they are, and from when the
 /// oldest is.
@@ -13,7 +15,10 @@ typedef Screenshots = ({int count, int bytes, DateTime oldest});
 
 /// Runs the scan and keeps the shelves up to date while it works.
 class ScanController extends ChangeNotifier {
-  ScanController(this._engine, this._notes);
+  ScanController(this._engine, this._notes) {
+    // Before the first search, so that the screens know it from the start.
+    unawaited(_behind.ask().whenComplete(_notify));
+  }
 
   /// Often enough to see shelves grow, seldom enough to stay smooth.
   static const Duration refreshEvery = Duration(milliseconds: 300);
@@ -34,6 +39,14 @@ class ScanController extends ChangeNotifier {
 
   final EngineApi _engine;
   final PhoneNotes _notes;
+  late final SearchBehind _behind = SearchBehind(_engine);
+
+  /// Whether a search goes on while the person uses other apps.
+  bool get goesOnBehind => _behind.isPossible;
+
+  /// The words for the phone's own notification of a search.
+  void speak(AppText text) => unawaited(_behind.speak(text));
+
   StreamSubscription<ScanProgress>? _running;
   Completer<void>? _ended;
   Timer? _untilRefresh;
@@ -351,6 +364,8 @@ class ScanController extends ChangeNotifier {
     _askedPlaces = false;
     _isListed = false;
     if (_hasCleaned == null) unawaited(_readCleaned());
+    // Not waited for: a phone that does not answer is searched all the same.
+    unawaited(_behind.prepare().whenComplete(_notify));
     _running = _engine.scan().listen(
       _onProgress,
       onError: (Object _) => _onProgress(
@@ -488,6 +503,13 @@ class ScanController extends ChangeNotifier {
   void _onDone() {
     _running = null;
     _untilLess?.cancel();
+    // Stopped, but not in the app: the person tapped Stop on the phone's
+    // notification, which means the same.
+    if (!_isStopping && _progress?.stage == ScanStage.cancelled) {
+      _isStopped = true;
+      _again = false;
+      unawaited(_writeStopped(stopped: true));
+    }
     _isStopping = false;
     // Stop came too late: there is nothing left to continue.
     if (_isStopped && _progress?.stage == ScanStage.done) {

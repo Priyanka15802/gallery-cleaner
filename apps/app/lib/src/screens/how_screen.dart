@@ -16,9 +16,11 @@ class HowScreen extends StatelessWidget {
       (
         Icons.search,
         text.howLookTitle,
-        AppScope.of(context).notice.exist
-            ? '${text.howLook} ${text.howNotice}'
-            : text.howLook,
+        <String>[
+          text.howLook,
+          if (AppScope.of(context).scan.goesOnBehind) text.howBehind,
+          if (AppScope.of(context).notice.exist) text.howNotice,
+        ].join(' '),
       ),
       (Icons.photo_library_outlined, text.howShelvesTitle, text.howShelves),
       (Icons.lock_outline, text.howSafeTitle, text.howSafe),

@@ -97,7 +97,8 @@ final class RepeatFacts {
   );
 }
 
-/// Which careful look for people an image needs before it can be ticked.
+/// Which careful look for people an image needs before it can be ticked, or
+/// offered as an old screenshot.
 enum LookNeeded { none, own, ofBest }
 
 /// Decides the shelf, the confidence and the reasons for one image.
@@ -142,7 +143,8 @@ final class DecisionRules {
       )?.tickedInAdvance ??
       false;
 
-  /// The look that keeps [facts] from being ticked, when nothing else does. Its
+  /// The look that keeps [facts] from being ticked, or from being offered as an
+  /// old screenshot, when nothing else does. Its
   /// own comes first: if that shows people, the other is not needed.
   LookNeeded lookNeeded(ImageFacts facts) {
     final safety = facts.safety;
@@ -150,6 +152,9 @@ final class DecisionRules {
     final needsBest = facts.repeat?.needsLookAtBest ?? false;
     if (safety.lookedTwice && !needsBest) return LookNeeded.none;
     final now = decide(facts);
+    if (now == null && !safety.lookedTwice && _isIdleScreenshot(facts)) {
+      return LookNeeded.own;
+    }
     if (now == null || now.confidence < _justNoTick) return LookNeeded.none;
     final then = decide(facts.afterLooks());
     if (!then!.tickedInAdvance) return LookNeeded.none;
@@ -157,15 +162,19 @@ final class DecisionRules {
   }
 
   /// Whether this may be offered as an old screenshot: it is on no shelf, nobody
-  /// is on it, and it shows nothing that may matter later. In doubt it is not
-  /// offered. It is never ticked either way.
-  bool isOldScreenshot(ImageFacts facts) {
+  /// is on it, also after the careful look, and it shows nothing that may matter
+  /// later. In doubt it is not offered. It is never ticked either way.
+  bool isOldScreenshot(ImageFacts facts) =>
+      (facts.safety?.lookedTwice ?? false) && _isIdleScreenshot(facts);
+
+  bool _isIdleScreenshot(ImageFacts facts) {
     final text = facts.text;
     final safety = facts.safety;
     if (facts.item.source != MediaSource.screenshot ||
         text == null ||
         safety == null ||
         safety.hasUnreadWords ||
+        safety.seesUnreadWriting ||
         safety.hasPeople ||
         facts.looksKept ||
         decide(facts) != null) {

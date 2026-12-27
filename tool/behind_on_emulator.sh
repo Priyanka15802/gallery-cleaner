@@ -236,6 +236,11 @@ stands_still "after Stop without the app" 20
 
 echo "== The app is opened again"
 open_app
+wait_for "the app to hear of the Stop" 30 has_said '^ended cancelled'
+stands_still "until the person goes on" 10
+adb shell input tap 300 600
+wait_for "the search to begin again" 30 is_new_run
+last_run="$(head -1 "$log")"
 goes_on "the app is open again"
 wait_for "the service" 30 is_behind
 swipe_away

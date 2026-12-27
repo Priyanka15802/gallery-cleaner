@@ -125,6 +125,18 @@ void main() {
     expect(await ask(engine), isNull);
   });
 
+  test('no paper in a script that the phone does not know', () async {
+    final engine = await searched(
+      phoneWith({
+        1: photo(hasPeople: true)..hasStrangeWriting = true,
+        2: photo()..hasStrangeWriting = true,
+        3: photo(taken: DateTime(2023, 12, 26)),
+      }),
+    );
+    expect(await ask(engine), '3');
+    expect(await ask(engine, without: {'3'}), isNull);
+  });
+
   test('after a move to a new phone the name says the day', () async {
     final moved = DateTime(2026, 11, 3, 12);
     final engine = await searched(

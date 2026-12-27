@@ -60,6 +60,9 @@ class FakeImage {
   /// Looks like a sheet with small print, whatever its words say.
   final bool isPage;
 
+  /// Writing that the phone's reader does not know.
+  bool hasStrangeWriting = false;
+
   /// What the first look finds.
   final List<FaceBox> faces;
 
@@ -287,12 +290,21 @@ class _Opener implements ImageSource {
   Future<Uint8List?> thumbnail(String id, int size) async => null;
 
   @override
-  Future<String?> words(String id, {double top = 0, double bottom = 1}) async {
+  Future<ReadWords?> words(
+    String id, {
+    double top = 0,
+    double bottom = 1,
+  }) async {
     await phone.beforeReading?.call(int.parse(id));
     if (top == 0) phone.read.add(int.parse(id));
     phone.parts.add((int.parse(id), top, bottom));
-    final words = phone.images[int.parse(id)]?.words;
-    return words == null ? null : part(words, '\n', top, bottom);
+    final image = phone.images[int.parse(id)];
+    final words = image?.words;
+    if (words == null) return null;
+    return (
+      text: part(words, '\n', top, bottom),
+      seesUnread: image!.hasStrangeWriting,
+    );
   }
 }
 

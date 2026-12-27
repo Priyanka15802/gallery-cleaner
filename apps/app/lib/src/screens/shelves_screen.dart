@@ -251,7 +251,8 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
               },
             ),
             // Below the shelves, which matter more.
-            if (_scan.isRunning)
+            // Not needed where a search goes on behind other apps.
+            if (_scan.isRunning && !_scan.goesOnBehind)
               Container(
                 width: math.min(width, column),
                 padding: EdgeInsets.only(
@@ -459,6 +460,7 @@ class _SearchingState extends State<_Searching> {
     final done = scan.progress?.done ?? 0;
     final rest = scan.progress?.rest;
     final notice = _notice.state;
+    final still = scan.goesOnBehind ? text.scanBehind : text.scanStill;
     // The numbers have room of their own, empty until they are known, and
     // enough for the longest. Otherwise the shelves would move with them.
     final most = text.number(total > 88888 ? 888888 : 88888);
@@ -488,12 +490,12 @@ class _SearchingState extends State<_Searching> {
               rest != null || notice != ReminderStatus.off && notice != _known,
           child: KitRoom(
             switch (rest) {
-              null => noticeLine(text, notice) ?? text.scanStill,
+              null => noticeLine(text, notice) ?? still,
               ScanRest.phoneIsHot => text.scanPhoneWarm,
               ScanRest.batteryIsLow => text.scanBatteryLow,
             },
             room: <String>[
-              text.scanStill,
+              still,
               text.scanPhoneWarm,
               text.scanBatteryLow,
               if (_notice.exist) ...<String>[text.noticeOn, text.noticeBlocked],
