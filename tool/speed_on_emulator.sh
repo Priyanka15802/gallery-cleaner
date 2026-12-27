@@ -4,6 +4,7 @@
 # a phone's numbers. Needs an emulator image that allows root.
 # Usage: speed_on_emulator.sh <engine_lab.apk> <how often to load the gallery> [<earlier.apk>]
 # With an earlier build, that one runs first, on the same emulator and images.
+# BEHIND=1 runs once more with another app in front, for the memory.
 # SHAPES=1 gives every image a shape of its own, as in a real gallery.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -73,13 +74,26 @@ done
 [ "$listed" -ge "$expected" ] || fail "The phone lists only $listed of $expected images."
 
 rm -f "$out/numbers.txt" "$out"/ticks*.txt
+# How much memory the app's pictures take, in KB, as Google counts them.
+pictures() {
+  adb shell dumpsys meminfo "$app" | tr -d '\r' \
+    | awk '/Bitmap \((non)?malloced\):/ { sum += $NF } END { print sum + 0 }'
+}
+
+# measure <name> <apk> [behind]
 measure() {
+  local behind="${3:-}" most=0 now
   adb install -r -d "$2"
   adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES
   owner="$(adb shell stat -c %u "/data/user/0/$app")"
   adb shell "mkdir -p $files; touch $files/speed-run; chown -R $owner:$owner $files; restorecon -R $files"
   adb logcat -c
   adb shell am start -W -n "$app/.MainActivity" >/dev/null
+  if [ -n "$behind" ]; then
+    # The first shelf is there by then, and the models are loaded.
+    sleep 40
+    adb shell input keyevent KEYCODE_HOME
+  fi
   sleep 2
   pid="$(adb shell pidof "$app" || true)"
   end=$((SECONDS + 60 + expected * 2))
@@ -88,7 +102,17 @@ measure() {
     ! grep -aq "SPEED_RUN failed" "$log" || fail "The run failed."
     [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
     [ "$(adb shell pidof "$app" || true)" = "$pid" ] || fail "The app stopped or restarted."
+    if [ "$behind" = behind ]; then
+      if grep -aq "SPEED_RUN searched" "$log"; then
+        adb shell am start -W -n "$app/.MainActivity" >/dev/null
+        behind=over
+      else
+        now="$(pictures)"
+        [ "${now:-0}" -le "$most" ] || most="$now"
+      fi
+    fi
     if [ "$SECONDS" -ge "$next" ]; then
+      [ -z "$behind" ] || adb shell dumpsys activity oom | grep "$app" | head -2 || true
       adb shell dumpsys meminfo "$app" | grep -E "(Java Heap|Native Heap|Code|Private Other|TOTAL PSS):" || true
       next=$((SECONDS + 60))
     fi
@@ -102,6 +126,7 @@ measure() {
     echo "$1"
     echo "EMULATOR, not a phone. $(nproc) processors of $(lscpu | sed -n 's/^Model name: *//p')"
     sed -n 's/.*SPEED_RUN //p' "$log"
+    [ -z "$behind" ] || echo "Pictures behind other apps: at most $((most / 1024)) MiB (limit 200 MB)"
     python3 tool/score_speed.py "$out/ticks.txt" "$out/ticks-before.txt"
     # What the second look for people did.
     adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT 'Ticked: ' || sum(ticked)
@@ -117,4 +142,5 @@ measure() {
 }
 [ -z "$earlier" ] || measure "Before" "$earlier"
 measure "Now" "$apk"
+[ "${BEHIND:-0}" != 1 ] || measure "Now, behind another app" "$apk" behind
 [ -z "${GITHUB_STEP_SUMMARY:-}" ] || { echo '```'; cat "$out/numbers.txt"; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
