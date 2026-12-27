@@ -8,7 +8,8 @@ It looks for people, by their faces and by their whole figure, so that it can pr
 If you share only some photos, the app sees only those. You can change or remove the permission at any time in your phone's settings.
 If you start a search and close the app before it is done, the app can finish that search by itself while your phone charges. It only looks and sorts, on your phone. It never moves or deletes anything by itself, and after you tap Stop it does not go on.
 # If you open your videos
-The app looks at your videos only when you open Videos.
+android: The app looks at your videos only when you open Videos or “Where the space is”. On “Where the space is”, it counts the videos from chats and adds up their sizes, if it may already see your videos.
+iphone: The app looks at your videos only when you open Videos.
 It then looks at the details your phone keeps about each video, such as its size, date, folder and file name, and whether it is a favourite, and compares videos with each other to find exact copies. It does not look at what a video shows: it reads no words and looks for no people in it.
 android: Android 13 and later ask about videos apart from photos, and you can say no. On Android 11 and 12, your answer for photos also covers videos.
 iphone: On iPhone, your answer for photos also covers videos.
@@ -24,7 +25,7 @@ android: The app then counts, once a day while your phone is charging, how many 
 iphone: The app counts no new images for reminders. It plans its notices from a calendar of festivals. All of this stays on your phone.
 notice: # If you tap “Tell me when it's done”
 notice: Your phone may then ask whether the app may show notices. The app never asks unless you tap this or turn on reminders.
-notice: If the search finishes while the app is not open, your phone shows one quiet notice, with the number of images picked for you. That can also be while you use another app or your phone is locked. It comes once for that search, and not while the app is open. You can take it back while the search is running. All of this stays on your phone.
+notice: If the search finishes while the app is not open, your phone can show one quiet notice, with the number of images picked for you. That can also be while you use another app or your phone is locked. It comes once for that search, and not while the app is open. You can take it back while the search is running. All of this stays on your phone.
 photo: # One of your own photos after a clean
 photo: After a move, the app may show you one camera photo from your own gallery, taken in the same week of an earlier year. It comes once a day at most, and only on your screen. To choose it, the app looks at up to twelve camera photos from that week at a time, and only when you are about to move something to the bin or ask for another photo. It prefers one with people in it, but does not work out who they are. It also reads the words on them, to leave out photos of papers. It can still miss one. It notes nothing of what it sees or reads for this.
 photo: “Not this one” never shows that photo again. “Don't show my photos here”, or the switch in Settings, turns this off. The app notes which photos it showed in the last weeks and which ones you did not want. All of this stays on your phone.
