@@ -172,11 +172,22 @@ final class DecisionRules {
     if (facts.item.source != MediaSource.screenshot ||
         text == null ||
         safety == null ||
-        safety.hasUnreadWords ||
-        safety.seesUnreadWriting ||
         safety.hasPeople ||
-        facts.looksKept ||
-        decide(facts) != null) {
+        facts.looksKept) {
+      return false;
+    }
+    return _saysNothingThatMatters(facts) && decide(facts) == null;
+  }
+
+  /// What only apps, games and news pages write, and no more. False when
+  /// something could not be read.
+  bool _saysNothingThatMatters(ImageFacts facts) {
+    final text = facts.text;
+    final safety = facts.safety;
+    if (text == null ||
+        safety == null ||
+        safety.hasUnreadWords ||
+        safety.seesUnreadWriting) {
       return false;
     }
     final day = facts.item.addedAt;
@@ -267,14 +278,20 @@ final class DecisionRules {
     return null;
   }
 
-  static Set<Guard> _guards(ImageFacts facts, _Reading read, _Topic? topic) {
+  Set<Guard> _guards(ImageFacts facts, _Reading read, _Topic? topic) {
     final safety = facts.safety;
+    // The weather and a cricket score are full of figures, but they are no
+    // paper.
+    final isOnlyFigures =
+        facts.item.source == MediaSource.screenshot &&
+        !read.namesAPaper &&
+        _saysNothingThatMatters(facts);
     return <Guard>{
       ...?safety?.guards,
       if (facts.item.source == MediaSource.camera ||
           (safety?.hasCameraDetails ?? false))
         Guard.takenWithCamera,
-      ...read.guards,
+      if (!isOnlyFigures) ...read.guards,
       if (safety != null &&
           safety.faces.isNotEmpty &&
           !_facesAreOnCard(facts, safety, read, topic))
@@ -704,6 +721,9 @@ final class _Reading {
   late final List<Guard> guards = _paperByWords.isEmpty
       ? <Guard>[?_paperByFigures()]
       : _paperByWords;
+
+  /// It says that it is a paper. Without that, only its figures do.
+  bool get namesAPaper => _paperByWords.isNotEmpty;
 
   late final List<Guard> _paperByWords = <Guard>[
     if (_isPaper(Heading.document, Heading.documentMaybe) ||
