@@ -11,7 +11,7 @@ The real `EngineApi` from `packages/contracts`. Decisions live in Dart, with tes
 | `lib/src/iphone/` | The iPhone's own gallery, image reader and bin, behind the same interfaces. |
 | `lib/src/videos/` | Listing videos and finding exact copies. |
 | `lib/src/memories/` | One of the person's own photos from the same week of an earlier year. |
-| `lib/src/reminders/` | The notice after a festival. |
+| `lib/src/reminders/` | The notices after a festival and after a search. |
 | `assets/rules/` | Words, festivals and festival dates, as data. `tool/make_festival_dates.py` writes the dates and checks each one against a second source. |
 | `pigeon/messages.dart` | What Dart may ask of the phone. |
 | `android/`, `ios/` | The phone's side of the bridge. |
@@ -124,6 +124,17 @@ An iPhone can keep its graphics chip from an app that is not on the screen, and 
 - The check shares only small files with the app (`ReminderNotes`), never `scan.db`, because the app may be scanning at the same moment.
 
 `tool/reminders_on_emulator.sh` tries the whole path on an emulator.
+
+## The notice after a search
+
+`RealReminders` is the contract's `SearchNoticeApi` too. After "Tell me when it's done" it shows one quiet notice when that search has finished and the app is not on the screen: closed, behind another app, or on a locked phone.
+
+- `search.json` says that a search has begun and is neither done nor stopped. `search_notice.json` holds the words, and is there only while a notice waits. `RealEngine` writes the first and deletes both at the end, before it says `done` and before it shows anything. So the notice comes at most once, and `searchNotice()` answers `off` as soon as the search is over.
+- A search that the app or the phone goes on with keeps the notice. Stop, a fresh search and `wipeAppData()` end it.
+- `searchNotice()` also takes a shown notice away when the app is on the screen.
+- `tellWhenDone()` asks the phone's question only when notices are not allowed yet.
+
+`tool/closed_search_on_emulator.sh` tries it on an emulator, and the `notice` part of `apps/engine_lab/lib/iphone_run.dart` in an iPhone simulator.
 
 ## The bin
 

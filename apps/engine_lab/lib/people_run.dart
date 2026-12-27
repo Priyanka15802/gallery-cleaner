@@ -84,11 +84,11 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
     _say('finished');
   }
 
-  /// Asks for one own photo until there is none twice, and says how long each took.
+  /// Asks for one own photo until there is none three times, and says how long each took.
   Future<void> _ownPhotos() async {
     final without = <String>{};
     // The first answer can be late, because the models are loaded for it.
-    for (var none = 0; none < 2;) {
+    for (var none = 0; none < 3;) {
       final clock = Stopwatch()..start();
       final found = await _engine.ownPhoto(
         DateTime(2026, 12, 25),
