@@ -52,6 +52,11 @@ enum Heading {
   /// "Didi". On a birthday card they name someone.
   name,
 
+  /// Ordinary words that nobody is called, such as "candles" or "storm". They
+  /// count on birthday cards only, where any other word may be a name. They are
+  /// not [common], because personal messages are full of them too.
+  noName,
+
   /// "Dadi", "our first", "married": the card is about someone in the family.
   family,
 
@@ -167,6 +172,9 @@ final class Meaning {
 
   /// Hindi in English letters.
   bool isHinglish = false;
+
+  /// Marathi, and not a word that Hindi has too.
+  bool isMarathi = false;
 }
 
 final class Match {
@@ -198,9 +206,12 @@ final class RuleBook {
           ? book._messageWords
           : _screenshot.contains(heading)
           ? book._screenshotWords
+          : heading == Heading.noName
+          ? book._noNames
           : book._words;
       final meaning = list.meaningOf(row['phrase']!)..headings.add(heading);
       if (row['language'] == 'hinglish') meaning.isHinglish = true;
+      if (row['language'] == 'mr') meaning.isMarathi = true;
     }
     final dates = <String, List<({DateTime start, DateTime end})>>{};
     for (final row in _rows(festivalDates)) {
@@ -273,6 +284,7 @@ final class RuleBook {
   final _PhraseList _safetyWords = _PhraseList();
   final _PhraseList _messageWords = _PhraseList();
   final _PhraseList _screenshotWords = _PhraseList();
+  final _PhraseList _noNames = _PhraseList();
   final Map<String, String> _repaired = <String, String>{};
 
   bool _isWish(String word) => _words
@@ -318,6 +330,9 @@ final class RuleBook {
 
   /// Words with which somebody tells or asks this person something.
   List<Match> findMessage(List<String> words) => _messageWords.find(words);
+
+  /// Ordinary words that are no names.
+  List<Match> findNoNames(List<String> words) => _noNames.find(words);
 
   /// What a screenshot shows, in words as [wordsIn] gives them.
   List<Match> findOnScreenshot(List<String> words) =>
