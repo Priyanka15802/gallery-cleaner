@@ -137,6 +137,30 @@ no_crash() {
   fi
 }
 
+# An adb call that never comes back says where, and what the app and its threads do.
+adb() {
+  local code=0
+  timeout -k 5 "${ADB_LIMIT:-90}" adb "$@" || code=$?
+  if [ "$code" = 124 ] || [ "$code" = 137 ]; then
+    echo "HANG $(date -u +%T): adb $*" | cut -c1-200 >&2
+    if [ -z "${TELLING:-}" ]; then TELLING=1 ADB_LIMIT=20 tell_all >&2 || true; fi
+  fi
+  return "$code"
+}
+tell_all() {
+  local p; p="$(adb shell pidof "$app" | tr -d '\r' || true)"
+  adb logcat -d >/tmp/all.txt || true
+  echo "---- log of $p"
+  awk -v p="$p" '$3 == p' /tmp/all.txt | tail -40 | cut -c1-220
+  echo "---- system"
+  grep -aE "ANR|not responding|lowmem|lmkd|Watchdog|ActivityTaskManager|WindowManager|SurfaceFlinger|gralloc|goldfish|EGL|Vulkan" /tmp/all.txt | tail -25 | cut -c1-220 || true
+  echo "---- traces"
+  adb shell "for t in /proc/$p/task/*; do echo \"\$(cat \$t/comm) \$(cat \$t/wchan) \$(grep State \$t/status)\"; done" | sort | uniq -c || true
+  adb shell "debuggerd -b $p" >/tmp/trace.txt 2>&1 || true
+  grep -aE -A16 '^"(.*engine_lab|app.shuddhify.*|Sqflite|1.ui|1.raster|.*raster|.*\.ui|DartWorker)' /tmp/trace.txt | cut -c1-170 | head -170 || true
+  echo "---- end"
+}
+
 adb install -r "$apk" >/dev/null
 bash tool/adb_root.sh
 adb logcat -G 16M
@@ -175,16 +199,6 @@ adb shell "cd '${more/\/sdcard//data/media/0}' && tar -xf /data/local/tmp/more.t
 list_images
 wait_for "the phone to list them" 300 listed
 
-# A copy of the main thread's log, whole, from the last start on.
-tell_all() {
-  adb shell "kill -3 $(pid)"; sleep 5
-  adb logcat -d >/tmp/all.txt
-  local p; p="$(pid)"
-  echo "---- log of $p"
-  awk -v p="$p" '$3 == p' /tmp/all.txt | grep -avE 'EGL|Compat|GraphicsEnv|tflite|native  :' | tail -120 | cut -c1-260
-  echo "---- traces"
-  adb shell 'cat $(ls -t /data/anr/trace* | head -1)' | grep -aE -A14 '^"(main|Sqflite|1.ui|DartWorker|[0-9]+\.(ui|io|raster))' | head -160
-}
 prepare
 allow_notices
 begin
@@ -194,9 +208,9 @@ for turn in $(seq "${TURNS:-30}"); do
   goes_on "alone $turn"
   # Not always at the same moment of an image.
   sleep "0.$((RANDOM % 10))"
-  adb logcat -c
+  adb logcat -c || true
   start=$(date +%s%N)
-  adb shell am start -W -n "$app/.MainActivity" >/dev/null
+  adb shell am start -W -n "$app/.MainActivity" >/dev/null || true
   until has_said '^(listing|copies|reading) '; do
     if [ $(( ($(date +%s%N) - start) / 1000000000 )) -gt 40 ]; then
       echo "TURN $turn: STUCK"; bad=$((bad + 1)); tell_all
