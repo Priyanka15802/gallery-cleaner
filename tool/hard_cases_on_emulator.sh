@@ -191,13 +191,27 @@ is_call() { adb shell dumpsys telephony.registry | grep -q "mCallState=$1"; }
 wait_for "the phone to ring" 30 is_call 1
 sleep 2
 # A busy emulator can lose the key while the call screen is still opening, so
-# press it again for as long as the phone rings.
+# press it again for as long as the phone rings. Some emulators never hear it. The
+# call is what matters here, so then the emulator's own modem takes it.
+rings=0
 answered() {
   is_call 2 && return
-  if is_call 1; then adb shell input keyevent KEYCODE_CALL; fi
+  if is_call 1; then
+    rings=$((rings + 1))
+    if [ "$rings" -le 8 ]; then
+      adb shell input keyevent KEYCODE_CALL
+    else
+      if [ "$rings" = 9 ]; then
+        echo "The key does not answer the call, so the modem does. What the phone says:"
+        adb shell dumpsys telecom | grep -aE "RINGING|SET_|INPUT_KEY|isRinging|mForegroundCall" | tail -20 | cut -c1-200 || true
+        adb shell dumpsys window | grep -aE "mCurrentFocus|mFocusedApp|mAwake" | cut -c1-200 || true
+      fi
+      adb emu gsm accept 5550100 >/dev/null
+    fi
+  fi
   return 1
 }
-wait_for "the call to start" 30 answered
+wait_for "the call to start" 45 answered
 before="$(done_now)"
 sleep 8
 echo "During the call it went from $before to $(done_now)"

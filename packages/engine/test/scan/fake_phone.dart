@@ -125,6 +125,9 @@ class FakePhone extends PhoneApi {
   /// Runs before an image gets its second look.
   Future<void> Function(int id)? beforeLooking;
 
+  /// How long the engine may look for one own photo.
+  Duration ownPhotoWithin = const Duration(seconds: 10);
+
   RealEngine engine() => _engine(later);
 
   /// The one that the phone starts while the app is closed.
@@ -142,6 +145,7 @@ class FakePhone extends PhoneApi {
     condition: condition,
     behind: behind,
     askEvery: const Duration(milliseconds: 5),
+    ownPhotoWithin: ownPhotoWithin,
     loadRules: () async => readRuleBook(),
   );
 

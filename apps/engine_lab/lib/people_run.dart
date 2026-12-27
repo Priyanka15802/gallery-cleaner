@@ -1,5 +1,6 @@
 // The lab looks behind the engine's public face on purpose.
 // ignore_for_file: implementation_imports
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,6 +12,7 @@ import 'package:engine/src/messages.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'iphone_run.dart';
+import 'own_photo_cost.dart';
 
 /// Scans real photos of people with greetings on them, and says about each one
 /// where it went and what both looks for people see.
@@ -33,6 +35,9 @@ class PeopleRunPage extends StatefulWidget {
 class _PeopleRunPageState extends State<PeopleRunPage> {
   final RealEngine _engine = RealEngine();
   String _status = 'Starting';
+  Widget? _cost;
+
+  static final DateTime _ownDay = DateTime(2026, 12, 25);
 
   @override
   void initState() {
@@ -81,6 +86,7 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
       );
     }
     await _ownPhotos();
+    if (Platform.isAndroid) await _ownPhotoCost();
     _say('finished');
   }
 
@@ -90,16 +96,34 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
     // The first answer can be late, because the models are loaded for it.
     for (var none = 0; none < 3;) {
       final clock = Stopwatch()..start();
-      final found = await _engine.ownPhoto(
-        DateTime(2026, 12, 25),
-        without: without,
-      );
+      final found = await _engine.ownPhoto(_ownDay, without: without);
       final took = clock.elapsedMilliseconds;
       _say(
         'own ${jsonEncode({'name': found == null ? null : await _nameOf(found.id), 'taken': '${found?.addedAt}', 'ms': took})}',
       );
       found == null ? none++ : without.add(found.id);
     }
+  }
+
+  Future<void> _ownPhotoCost() async {
+    final names = await _listed();
+    final over = Completer<void>();
+    setState(
+      () => _cost = OwnPhotoCost(
+        engine: _engine,
+        day: _ownDay,
+        // The same ones again, so that there is enough to scroll.
+        shelf: [for (var i = 0; i < 4; i++) ...names.keys],
+        withPeople: {
+          for (final MapEntry(key: id, value: name) in names.entries)
+            if (name.contains('_people')) id,
+        },
+        say: _say,
+        onEnd: ([error, stack]) =>
+            error == null ? over.complete() : over.completeError(error, stack),
+      ),
+    );
+    await over.future;
   }
 
   static Future<String> _nameOf(String id) async => Platform.isIOS
@@ -168,5 +192,5 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
 
   @override
   Widget build(BuildContext context) =>
-      Scaffold(body: Center(child: Text(_status)));
+      Scaffold(body: _cost ?? Center(child: Text(_status)));
 }
