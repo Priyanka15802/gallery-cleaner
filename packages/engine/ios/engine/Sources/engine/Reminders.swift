@@ -51,11 +51,18 @@ class Reminders: ReminderPhoneApi {
     content.body = body
     // It waits in the list and does not light up the screen, as on Android.
     content.interruptionLevel = .passive
+    // A notice that comes in the moment the person leaves was lost in 4 of 6 tries,
+    // without an error. Most likely the phone still takes the app for the one in front.
+    // The phone keeps the time, so the app may stop meanwhile.
     try await center.add(
-      UNNotificationRequest(identifier: id(of: kind), content: content, trigger: nil))
+      UNNotificationRequest(
+        identifier: id(of: kind), content: content,
+        trigger: UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)))
   }
 
   func removeNotice(kind: NoticeKind) throws {
+    // The person may be back before it was due.
+    center.removePendingNotificationRequests(withIdentifiers: [id(of: kind)])
     center.removeDeliveredNotifications(withIdentifiers: [id(of: kind)])
   }
 

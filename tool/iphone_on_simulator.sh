@@ -53,7 +53,8 @@ ui() {
     -scheme RunnerUITests -destination "id=$phone" -derivedDataPath "$out/../ui" \
     -only-testing:"RunnerUITests/LabTests/$1" >"$out/$1.txt" 2>&1 || {
     echo "::error::$1 failed."
-    grep -E "error:|Button|StaticText" "$out/$1.txt" | cut -c1-400 | head -80
+    # Not each of the test's own looks at the screen.
+    grep -vE '^ *t = ' "$out/$1.txt" | grep -E "error:|Button|StaticText" | cut -c1-400 | head -80
     tail -20 "$out/$1.txt"
     return 1
   }

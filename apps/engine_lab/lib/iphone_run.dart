@@ -8,6 +8,7 @@ import 'package:engine/engine.dart';
 import 'package:engine/src/iphone/iphone_messages.g.dart';
 import 'package:engine/src/iphone/iphone_video_messages.g.dart';
 import 'package:engine/src/reminders/reminder_messages.g.dart';
+import 'package:engine/src/scan/later_search_messages.g.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -328,13 +329,18 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _check((await shown()).isEmpty, 'none while the app is open');
     _check(await reminders.searchNotice() == ReminderStatus.off, 'off');
 
+    // As the engine does it. The phone then leaves the search some seconds.
+    final search = LaterSearchApi();
+    await search.searchIs(SearchState.running);
     await tell();
     _say('Leave the app now');
     final phone = ReminderPhoneApi();
     while (await phone.isAppOnScreen()) {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }
+    // At once, because this is when a phone can lose the notice.
     await reminders.searchDone(() async => 3);
+    await search.searchIs(SearchState.over);
     while (!await phone.isAppOnScreen()) {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }
