@@ -53,7 +53,8 @@ class _KitPictureRowState extends State<KitPictureRow> {
 
   @override
   Widget build(BuildContext context) {
-    final empty = KitColors.of(context).surfaceMuted;
+    final colors = KitColors.of(context);
+    final empty = colors.surfaceMuted;
     final toRight = Directionality.of(context) == TextDirection.ltr;
     final shown = _shown(widget);
     return ExcludeSemantics(
@@ -83,7 +84,11 @@ class _KitPictureRowState extends State<KitPictureRow> {
                   dimension: side,
                   child: ClipRRect(
                     borderRadius: KitShape.picture,
-                    child: ColoredBox(color: empty, child: picture),
+                    child: DecoratedBox(
+                      decoration: KitShape.pictureEdge(colors),
+                      position: DecorationPosition.foreground,
+                      child: ColoredBox(color: empty, child: picture),
+                    ),
                   ),
                 ),
               );

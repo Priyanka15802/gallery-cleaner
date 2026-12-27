@@ -32,17 +32,15 @@ extension Words on AppText {
   String number(int value) =>
       NumberFormat.decimalPattern('en_IN').format(value);
 
-  /// Uses 1 MB = 1,000,000 bytes, as phones do.
+  /// Uses 1 MB = 1,000,000 bytes, as phones do. A line never ends between the
+  /// number and its unit.
   String size(int bytes) {
     if (bytes >= 1000000000) {
-      return '${(bytes / 1000000000).toStringAsFixed(1)} GB';
+      return '${(bytes / 1000000000).toStringAsFixed(1)}\u00A0GB';
     }
-    if (bytes >= 1000000) return '${number((bytes / 1000000).round())} MB';
-    return '${(bytes / 1000).ceil()} KB';
+    if (bytes >= 1000000) return '${number((bytes / 1000000).round())}\u00A0MB';
+    return '${(bytes / 1000).ceil()}\u00A0KB';
   }
-
-  /// For the middle of a sentence, where a line must not end inside it.
-  String wholeSize(int bytes) => size(bytes).replaceAll(' ', '\u00A0');
 
   String shelf(Shelf shelf) => switch (shelf) {
     Shelf.goodMorning => shelfGoodMorning,

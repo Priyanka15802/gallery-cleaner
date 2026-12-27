@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import 'colors.dart';
+
+
 /// Distances.
 abstract final class KitSpace {
   static const double hair = 2;
@@ -38,6 +41,13 @@ abstract final class KitShape {
   static const card = BorderRadius.all(Radius.circular(20));
   static const button = BorderRadius.all(Radius.circular(16));
   static const sheet = BorderRadius.vertical(top: Radius.circular(28));
+
+  /// A thin line on the edge of a picture. Without it, a photo of a paper has no
+  /// edge at all on a white card. Seen through, so it is quiet on any picture.
+  static BoxDecoration pictureEdge(KitColors colors) => BoxDecoration(
+    borderRadius: picture,
+    border: Border.all(color: colors.text.withValues(alpha: 0.14)),
+  );
 }
 
 /// Time and movement.

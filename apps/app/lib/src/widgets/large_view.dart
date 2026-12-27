@@ -22,6 +22,16 @@ class LargeView extends StatelessWidget {
   /// True once the person wants to keep it. Whoever opened this view saves it.
   final ValueNotifier<bool> keep;
 
+  /// On a small phone, or with large words, a large image would push the
+  /// reasons below it out of sight.
+  static double _roomForImage(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    final isTight =
+        !KitSpace.isSideways(context) &&
+        (height < 700 || KitType.isLarge(context));
+    return height * (isTight ? 0.33 : 0.45);
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
@@ -44,9 +54,7 @@ class LargeView extends StatelessWidget {
             ),
             children: KitPageWidth.each(<Widget>[
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.45,
-                ),
+                constraints: BoxConstraints(maxHeight: _roomForImage(context)),
                 child: Center(
                   heightFactor: 1,
                   child: AspectRatio(

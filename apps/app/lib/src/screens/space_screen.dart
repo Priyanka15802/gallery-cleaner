@@ -102,7 +102,7 @@ class _SpaceScreenState extends State<SpaceScreen> {
             ? ''
             : <String>[
                 count(place.count, text.number(place.count)),
-                if (bytes != null) text.wholeSize(bytes),
+                if (bytes != null) text.size(bytes),
               ].join(', '),
         share: bytes == null || !compares ? null : bytes / most,
         note: note,

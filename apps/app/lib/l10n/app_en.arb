@@ -368,7 +368,7 @@
     }
   },
   "proTitle": "Pro",
-  "proWhat": "Clear these shelves too:",
+  "proWhat": "Clear these too:",
   "proOnce": "One payment. No subscription, no adverts.",
   "proBuy": "Get Pro for {price}",
   "@proBuy": {
@@ -766,14 +766,6 @@
   "whyVideoNotSure": "The app does not look at what a video shows, so please decide yourself.",
   "@whyVideoNotSure": {
     "description": "Why a video that is not a copy is not ticked: the app does not look at what a video shows."
-  },
-  "proVideos": "You can clear your videos too.",
-  "@proVideos": {
-    "description": "On the Pro screen, under the list of Pro shelves."
-  },
-  "proScreenshots": "You can clear screenshots too.",
-  "@proScreenshots": {
-    "description": "On the Pro screen, under proVideos."
   },
   "screenshotsTitle": "Screenshots",
   "@screenshotsTitle": {
