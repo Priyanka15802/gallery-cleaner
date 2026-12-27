@@ -184,6 +184,7 @@ final class StagedScan {
         yield now;
       }
 
+      if (!_stopped) await store.noteFinished();
       final end = await store.progress(
         _stopped ? ScanStage.cancelled : ScanStage.done,
       );
