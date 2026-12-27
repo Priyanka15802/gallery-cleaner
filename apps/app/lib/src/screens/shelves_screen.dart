@@ -505,7 +505,6 @@ class _SearchingState extends State<_Searching> {
             ),
           ),
         ),
-        const SizedBox(height: KitSpace.xs),
         // Large words need the whole width.
         if (KitType.isLarge(context)) ...<Widget>[
           progress,
