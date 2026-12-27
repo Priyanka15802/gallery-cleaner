@@ -286,8 +286,13 @@ is_planned || fail "The rest of the search is not planned any more."
 run_job
 start=$SECONDS
 finished() { [ "$(db 'SELECT count(*) FROM images WHERE finished = 0')" = 0 ] && is_not_planned; }
+last="" moved=$SECONDS
 while ! finished; do
-  [ $((SECONDS - start)) -lt 1800 ] || fail "The search did not end: $(count) of $total."
+  now="$(count)"
+  if [ -n "$now" ] && [ "$now" != "$last" ]; then last="$now" moved=$SECONDS; fi
+  # Android waits 10 minutes before it tries a stopped job again.
+  [ $((SECONDS - moved)) -lt 240 ] || fail "The search stands still at $last of $total."
+  [ $((SECONDS - start)) -lt 1800 ] || fail "The search did not end: $last of $total."
   sleep 10
 done
 echo "All $(count) of $total are read, after $((SECONDS - start)) s"
