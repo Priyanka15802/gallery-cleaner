@@ -121,3 +121,88 @@ The worst problem is the count under the heading. The heading says "तुमच
 Count: 5 of 12 changed (`scanStill`, `firstReady`, `firstInAll`, `firstFromChats`, the privacy sentence).
 
 **Track B, 26 December 2026:** every change above is in the app. Except two, so that the first shelf stays in sight on a small phone (B31): `scanStill` keeps its first half and drops "तुम्हाला", and `firstFromChats` is "फोनमध्ये {number} इमेज, {chats} चॅटमधून." When a person shares only some photos, the first card says no number, so "in the phone" is never too much. New and waiting for a native speaker: `reviewKeep`, and two sentences of the privacy policy (the small copy of each image, and reminders on iPhone).
+
+## C30, 27 December 2026: the new lines
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Marathi, and every change below should be read by one before it ships.
+
+I read the 59 lines that B40 to B48 added or changed in `app_en.arb` since 7508672 (`videosDetail` went away, so there is nothing to read there), and the new sentences of `apps/app/assets/privacy/mr.txt`, the way a 55-year-old would hear them read aloud, against `app_en.arb` and the screen each one stands on. Widths were measured with the test fonts on a 320-wide phone at double text size (the year page's title at 1.7×, as the code clamps it), in the room I estimated for each line from the code: 280 points for a line across the screen, 248 inside a card, 224 in a row with an icon, 220 beside a switch, 240 for a button with an icon, 200 for the button beside a year, and 184 for the sentence on the year page, beside its drawing. The notice's own lines (`noticeChannel`, `noticeTitle`, `noticeBody`, `noticeBodyNone`) are drawn by the phone, so their width is not ours; `reviewTimes` and the lines on the shared picture shrink to fit by design. Placeholders are unchanged.
+
+Nothing is wider than its space ("साफसफाईनंतर" in `settingsKept` comes closest, 211 of 220). The worst problem is the year's title, "फॉरवर्डमधले तुमचे 2026", which keeps English word order and is the reason the code has to shrink it. Next, `yearBirthdays` leaves out anniversaries, which the count includes, and "ॲप यांना कधीही हात लावत नाही" under the camera's photos is untrue since the app shows one of them after a clean (finding 6 in `safety3.md`).
+
+1. **`scanStill`**: fine.
+2. **`scanCharging`**: fine.
+3. **`noticeOffer`**: fine.
+4. **`noticeOn`**: fine.
+5. **`noticeTakeBack`**: fine.
+6. **`noticeBlocked`**: fine.
+7. **`noticeAllow`**: fine.
+8. **`noticeChannel`**: fine.
+9. **`noticeTitle`**: fine.
+10. **`noticeBody`**: fine.
+11. **`noticeBodyNone`**: fine.
+12. **`howNotice`**: fine.
+13. **`yearTitle`**: "फॉरवर्डमधले तुमचे {year}" → "{year} मध्ये तुम्हाला आलेले फॉरवर्ड". Why: "फॉरवर्डमधले तुमचे 2026" is English word order, and "फॉरवर्डमधले" is the word the code has to shrink the title for (`year_screen.dart`). The new widest word, "आतापर्यंत", is 198 of 280 at 1.7×. The "so far" title takes 5 lines at double size where it took 3. **Native speaker to decide.**
+14. **`yearTitleSoFar`**: "फॉरवर्डमधले तुमचे {year}, आतापर्यंत" → "{year} मध्ये आतापर्यंत तुम्हाला आलेले फॉरवर्ड". The same.
+15. **`yearMine`**: "फॉरवर्डमधले माझे {year}" → "{year} मध्ये मला आलेले फॉरवर्ड". On the shared picture. "My forwards" would sound like forwards I sent, and many of our people send them themselves; "came to me" says what is counted.
+16. **`yearMineSoFar`**: "फॉरवर्डमधले माझे {year}, आतापर्यंत" → "{year} मध्ये आतापर्यंत मला आलेले फॉरवर्ड". The same.
+17. **`yearMornings`**: fine.
+18. **`yearMorningsMine`**: fine.
+19. **`yearAll`**: fine.
+20. **`yearAllMine`**: fine.
+21. **`yearMorningCards`**: fine.
+22. **`yearFestivals`**: fine.
+23. **`yearBirthdays`**: "{count, plural, =1{वाढदिवसाची शुभेच्छा} other{वाढदिवसांच्या शुभेच्छा}}" → "{count, plural, =1{वाढदिवसाची किंवा लग्नाच्या वाढदिवसाची शुभेच्छा} other{वाढदिवस आणि लग्नाच्या वाढदिवसांच्या शुभेच्छा}}". Why: the line drops anniversaries, but the count has them and the shelf is called "वाढदिवस आणि लग्नाचे वाढदिवस". Widest word 163 of 248, 4 lines at double size in its card. **Native speaker to decide.**
+24. **`yearQuotes`**: fine.
+25. **`yearBusiestDay`**: fine.
+26. **`yearTopFestival`**: fine.
+27. **`yearCounted`**: fine.
+28. **`yearShareWhat`**: fine.
+29. **`proScreenshots`**: fine.
+30. **`screenshotsTitle`**: fine.
+31. **`screenshotsFound`**: fine.
+32. **`screenshotsNote`**: fine.
+33. **`screenshotsTickYear`**: fine.
+34. **`whyScreenshot`**: "हा स्क्रीनशॉट आहे. हे आम्ही कधीही आपोआप निवडत नाही, कारण कोणता अजून लागणार आहे हे तुम्हालाच माहीत असते." → "हा स्क्रीनशॉट आहे. स्क्रीनशॉट आम्ही कधीही आपोआप निवडत नाही, कारण कोणता अजून लागणार आहे हे तुम्हालाच माहीत असते.". Why: "हे" right after "हा स्क्रीनशॉट" is heard as "this one", as if only this screenshot is never picked; the rule is for all of them.
+35. **`firstFromChatsSize`**: fine.
+36. **`spaceTitle`**: fine.
+37. **`spaceIntro`**: fine.
+38. **`spaceChats`**: fine.
+39. **`spaceChatVideos`**: fine.
+40. **`spaceScreenshots`**: fine.
+41. **`spaceDownloads`**: fine.
+42. **`spaceCamera`**: fine.
+43. **`spaceCameraNote`**: "ॲप यांना कधीही हात लावत नाही." → "ॲप हे कधीही निवडत नाही आणि हलवत नाही.". Why: since B44 the app looks at a few camera photos and shows one on Done (finding 6 in `docs/input/safety3.md`), so "never touches" is untrue; what stays true is that it never ticks or moves them.
+44. **`spaceOther`**: fine.
+45. **`spaceImages`**: fine.
+46. **`spacePhotos`**: fine.
+47. **`spaceVideos`**: fine.
+48. **`reviewTimes`**: fine.
+49. **`keptTitle`**: "हा फोटो तुम्ही ठेवला" → "हा फोटो तुम्ही जपून ठेवला". Why: "हा फोटो तुम्ही ठेवला" reads as a plain fact; "जपून" (with care) carries the warmth of "You kept this one". Two lines at double size, as now. **Native speaker to decide.**
+50. **`keptWeek`**: fine.
+51. **`keptNotThis`**: fine.
+52. **`keptOff`**: fine.
+53. **`keptNoMore`**: fine.
+54. **`keptOffNow`**: fine.
+55. **`settingsKept`**: fine.
+56. **`settingsKeptDetail`**: fine.
+57. **`ratingAsk`**: fine.
+58. **`ratingYes`**: fine.
+59. **`ratingNo`**: fine.
+
+Privacy, `apps/app/assets/privacy/mr.txt`, lines 17 and 24 to 35:
+
+1. **what stays, the new part "किती वेळा इमेज बिनमध्ये टाकल्या, ॲपने रेटिंगसाठी कधी विचारले"**: fine.
+2. **heading “पूर्ण झाल्यावर मला सांगा”**: fine.
+3. **notice, first paragraph**: fine.
+4. **notice, second paragraph**: fine.
+5. **heading "साफसफाईनंतर तुमचा एक फोटो"**: fine.
+6. **own photo, first paragraph**: fine.
+7. **own photo, second paragraph**: fine.
+8. **card, the new sentence about the year card**: fine.
+9. **heading "तुम्ही ॲपला रेटिंग दिले तर"**: fine.
+10. **rating, Android**: fine.
+11. **rating, iPhone**: fine.
+12. **rating, the review goes to the store**: fine.
+
+Count: 8 of 59 app lines changed, and 0 of 12 sentences of the privacy policy.
