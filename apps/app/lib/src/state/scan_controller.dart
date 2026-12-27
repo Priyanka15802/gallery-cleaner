@@ -477,6 +477,14 @@ class ScanController extends ChangeNotifier {
 
   void _onProgress(ScanProgress value) {
     _progress = value;
+    // Stop was tapped on the phone's notification after the app was closed, so
+    // the phone's list has not been read again.
+    if (value.stage == ScanStage.cancelled &&
+        !_isStopping &&
+        !_isListed &&
+        _shelves.isEmpty) {
+      _isOutOfDate = true;
+    }
     // Complete once every image is listed.
     if (value.stage == ScanStage.copies ||
         value.stage == ScanStage.reading ||
