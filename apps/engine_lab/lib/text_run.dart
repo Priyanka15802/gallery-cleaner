@@ -66,11 +66,14 @@ class _TextRunPageState extends State<TextRunPage> {
     final folder = Directory('${TextRunPage.folder}/other');
     if (!folder.existsSync()) return;
     final read = <String>[];
-    for (final file in folder.listSync().whereType<File>()) {
+    for (final file in [
+      ...folder.listSync(),
+      ...Directory('${TextRunPage.folder}/gallery').listSync(recursive: true),
+    ].whereType<File>()) {
       final lines = await _engine.readLines('${Uri.file(file.path)}');
       read.add(
         jsonEncode(<String, Object>{
-          'name': file.uri.pathSegments.last,
+          'name': file.path,
           'lines': lines ?? const <Object>[],
         }),
       );

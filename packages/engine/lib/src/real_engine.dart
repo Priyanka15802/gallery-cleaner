@@ -31,6 +31,7 @@ import 'scan/reading_order.dart';
 import 'scan/scan_store.dart';
 import 'scan/scan_times.dart';
 import 'scan/staged_scan.dart';
+import 'text/text_messages.g.dart';
 import 'text/text_reader.dart';
 import 'videos/phone_videos.dart';
 import 'videos/video_findings.dart';
@@ -181,16 +182,17 @@ class RealEngine
       (await _text.read(address))?.text;
 
   /// The same, line by line, with how sure the reader is of each.
-  Future<List<Map<String, Object>>?> readLines(String address) async =>
-      <Map<String, Object>>[
-        for (final line in (await _text.read(address))?.lines ?? const [])
-          {
-            'text': line.text,
-            'sure': line.confidence,
-            'lang': line.language,
-            'box': [line.left, line.top, line.right, line.bottom],
-          },
-      ];
+  Future<List<Map<String, Object>>?> readLines(
+    String address,
+  ) async => <Map<String, Object>>[
+    for (final line in (await _text.read(address))?.lines ?? const <TextLine>[])
+      {
+        'text': line.text,
+        'sure': line.confidence,
+        'lang': line.language,
+        'box': [line.left, line.top, line.right, line.bottom],
+      },
+  ];
 
   /// What the latest scan spent its time on, for the lab app and
   /// `docs/BENCH.md`. Not part of the contract.
