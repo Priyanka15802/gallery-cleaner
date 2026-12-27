@@ -5,6 +5,7 @@ import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'describe.dart';
+import 'shelf_scroll.dart';
 
 /// For the notification of a search that goes on behind other apps.
 Future<void> nameSearch(BehindApi engine) => engine.nameSearchBehind(
@@ -39,6 +40,10 @@ class HardRunPage extends StatefulWidget {
   static bool get _goesOnBehind =>
       isWanted && _mark.readAsStringSync().contains('behind');
 
+  /// True when a tap during the search is to scroll a shelf.
+  static bool get _scrollsShelf =>
+      isWanted && _mark.readAsStringSync().contains('shelf');
+
   @override
   State<HardRunPage> createState() => _HardRunPageState();
 }
@@ -47,6 +52,9 @@ class _HardRunPageState extends State<HardRunPage> {
   final RealEngine _engine = RealEngine();
   String _status = 'Starting';
   bool _isRunning = false;
+  final bool _hasShelf = HardRunPage._scrollsShelf;
+  final GlobalKey<ShelfScrollState> _shelf = GlobalKey<ShelfScrollState>();
+  bool _isScrolling = false;
 
   /// Changes only when the app was closed and opened again.
   final int _openSince = DateTime.now().millisecondsSinceEpoch;
@@ -89,6 +97,8 @@ class _HardRunPageState extends State<HardRunPage> {
         _say('behind ${await _engine.goesOnBehind()}');
         await nameSearch(_engine);
       }
+      final clock = Stopwatch()..start();
+      var hasFound = false;
       final sinceSaid = Stopwatch()..start();
       ScanProgress? last;
       Pace? pace;
@@ -101,6 +111,14 @@ class _HardRunPageState extends State<HardRunPage> {
           await _saySpace('while searching');
         }
         if (last == null) await _askForNotice();
+        if (!hasFound && now.stage == ScanStage.reading) {
+          hasFound = (await _engine.shelves()).any(
+            (shelf) => shelf.shelf != Shelf.protected,
+          );
+          if (hasFound) {
+            _say('first shelf after ${describeLong(clock.elapsed)}');
+          }
+        }
         final isNews = now.stage != last?.stage || now.isFinished;
         last = now;
         if (!isNews && sinceSaid.elapsedMilliseconds < 500) continue;
@@ -112,6 +130,7 @@ class _HardRunPageState extends State<HardRunPage> {
       // Whatever happened to the scan, the person can still look and clean.
       final shelves = await _engine.shelves();
       final shown = shelves.fold(0, (sum, shelf) => sum + shelf.count);
+      if (_hasShelf) await _scroll('without a search');
       final inBin = (await _engine.binState()).count;
       _say(
         'ended ${last?.stage.name}, $shown on the shelves, $inBin in the bin',
@@ -120,6 +139,19 @@ class _HardRunPageState extends State<HardRunPage> {
       _say('error: $error');
     } finally {
       _isRunning = false;
+    }
+  }
+
+  Future<void> _tapped() =>
+      _hasShelf && _isRunning ? _scroll('while searching') : _run();
+
+  Future<void> _scroll(String when) async {
+    if (_isScrolling) return;
+    _isScrolling = true;
+    try {
+      _say('shelf $when: ${await _shelf.currentState?.scroll()}');
+    } finally {
+      _isScrolling = false;
     }
   }
 
@@ -151,12 +183,19 @@ class _HardRunPageState extends State<HardRunPage> {
   Widget build(BuildContext context) => Scaffold(
     body: GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: _run,
+      onTap: _tapped,
       onLongPress: _engine.cancelScan,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: <Widget>[Text('Open since $_openSince'), Text(_status)],
+          children: <Widget>[
+            Text('Open since $_openSince'),
+            Text(_status),
+            if (_hasShelf)
+              Expanded(
+                child: ShelfScroll(key: _shelf, engine: _engine),
+              ),
+          ],
         ),
       ),
     ),
