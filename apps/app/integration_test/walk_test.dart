@@ -125,6 +125,10 @@ void _wholeWay() {
     await walk.move();
     await walk.see(find.text(first.inBin));
     await walk.picture('done');
+    // One of the person's own photos, if the phone found it while the shelf was
+    // open. Nobody can buy Pro here, so its card does not take the place.
+    final kept = find.byType(KeptPhotoCard).evaluate().isNotEmpty;
+    _say('an own photo on Done: ${kept ? 'yes' : 'no'}');
     await walk.scrollDown();
     await walk.picture('done-further-down');
     expect(find.text(text.binFreed(first.size)), findsNothing);
@@ -157,14 +161,10 @@ void _wholeWay() {
     // The person's own tap still ticks one, and this time the bin is emptied.
     final second = others.and(await walk.tick(first));
     await walk.see(find.text(second.picked));
-    // Nobody goes through a shelf in two seconds. The app looks for one of the
-    // person's own photos meanwhile.
-    await walk.lookFor(const Duration(seconds: 12));
     await walk.move();
     await walk.see(find.text(second.inBin));
-    // Done has one of the person's own photos now, if the phone found it in time.
-    final kept = find.byType(KeptPhotoCard).evaluate().isNotEmpty;
-    _say('an own photo on the second Done: ${kept ? 'yes' : 'no'}');
+    // Once a day at most.
+    if (kept) expect(find.byType(KeptPhotoCard), findsNothing);
     final asked = Stopwatch()..start();
     final own = await engine.ownPhoto(DateTime.now());
     _say(
@@ -260,14 +260,6 @@ class _Walk {
   Future<void> rest() async {
     for (var i = 0; i < 15; i++) {
       await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
-
-  /// As long as a person looks at what is there.
-  Future<void> lookFor(Duration time) async {
-    final clock = Stopwatch()..start();
-    while (clock.elapsed < time) {
-      await tester.pump(const Duration(milliseconds: 200));
     }
   }
 
