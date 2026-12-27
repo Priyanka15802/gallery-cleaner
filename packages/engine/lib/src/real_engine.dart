@@ -516,7 +516,7 @@ class RealEngine
   Future<YearInForwards?> year(int year) async => (await _store()).year(year);
 
   /// Nobody waits longer than this for one of their own photos.
-  static const Duration _ownPhotoWithin = Duration(seconds: 2);
+  static const Duration _ownPhotoWithin = Duration(seconds: 10);
 
   /// Opens a few photos, and only when it is asked. Null as well when there was
   /// not enough time. `addedAt` of the photo is the day it was taken.

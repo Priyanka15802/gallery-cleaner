@@ -19,7 +19,7 @@ final class OwnPhotoFinder {
   static const int most = 12;
 
   /// How long photos are opened. After that, one that was opened is chosen.
-  static const Duration openFor = Duration(milliseconds: 900);
+  static const Duration openFor = Duration(seconds: 7);
 
   /// As many as Android opens at the same time.
   static const int _lanes = 2;
