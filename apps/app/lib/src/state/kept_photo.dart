@@ -83,7 +83,9 @@ class KeptPhotoController extends ChangeNotifier {
     final mine = _fetch;
     _looking = true;
     await _ready;
-    final found = _on && !_shownToday ? await _find() : null;
+    final found = _on && !_shownToday
+        ? await _find(() => mine == _fetch)
+        : null;
     if (mine != _fetch) return;
     _looking = false;
     _next = found;
@@ -119,7 +121,8 @@ class KeptPhotoController extends ChangeNotifier {
     await _ready;
     _unwanted.add(photo.id);
     await _write(_unwantedKey, _unwanted.join('\n'));
-    final found = await _find();
+    final mine = _fetch;
+    final found = await _find(() => mine == _fetch);
     return _on ? found : null;
   }
 
@@ -147,7 +150,9 @@ class KeptPhotoController extends ChangeNotifier {
 
   bool get _shownToday => _shown.containsValue(_today);
 
-  Future<KeptPhoto?> _find() async {
+  /// The engine looks for one at a time, and a new call ends the one before. So
+  /// a look that is not [wanted] any more never asks again.
+  Future<KeptPhoto?> _find(bool Function() wanted) async {
     final today = _today;
     _shown.removeWhere(
       (_, day) => today.difference(day).inDays.abs() > _rememberDays,
@@ -155,7 +160,7 @@ class KeptPhotoController extends ChangeNotifier {
     final without = <String>{..._unwanted, ..._shown.keys};
     final now = _now();
     try {
-      for (var i = 0; i < _tries; i++) {
+      for (var i = 0; i < _tries && wanted(); i++) {
         final item = await _memory!.ownPhoto(now, without: without);
         // "This week in" this very year would make no sense.
         if (item == null || item.addedAt.year >= now.year) return null;
