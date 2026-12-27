@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:engine/src/bin/phone_bin.dart';
+import 'package:engine/src/gallery/gallery_reader.dart';
 import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/messages.g.dart';
@@ -95,6 +96,10 @@ class FakePhone extends PhoneApi {
   final FakeBehind behind = FakeBehind();
   bool granted = true;
 
+  /// So many times the phone lists nothing, although it has images.
+  int emptyAnswers = 0;
+  final List<Duration> emptyWaits = List<Duration>.filled(3, Duration.zero);
+
   /// Ids in the order in which they were opened and hashed.
   final List<int> opened = <int>[];
   final List<int> hashed = <int>[];
@@ -128,6 +133,7 @@ class FakePhone extends PhoneApi {
   RealEngine _engine(LaterSearchApi later) => RealEngine(
     later: later,
     phone: this,
+    gallery: GalleryReader(this, emptyWaits: emptyWaits),
     images: _Opener(this),
     bin: AndroidBin(bin),
     videos: AndroidVideos(videos, 2),
@@ -155,6 +161,10 @@ class FakePhone extends PhoneApi {
 
   @override
   Future<List<GalleryRow>> listImages(int? beforeId, int limit) async {
+    if (emptyAnswers > 0) {
+      emptyAnswers--;
+      return <GalleryRow>[];
+    }
     final ids =
         images.keys
             .where((id) => beforeId == null || id < beforeId)

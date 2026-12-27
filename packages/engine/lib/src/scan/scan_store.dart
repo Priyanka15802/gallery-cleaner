@@ -103,7 +103,7 @@ final class ScanStore {
   /// better and every image should be looked at again. For better rules alone,
   /// call [_judgeWordsAgain]. What the person kept and what is in the bin are never
   /// forgotten by this.
-  static const int version = 12;
+  static const int version = 13;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -129,6 +129,10 @@ final class ScanStore {
   /// From here on an image that was read has no tries, and those that were only
   /// open together with others when the app was closed are not left out.
   static const int _countsTries = 12;
+
+  /// From here on the table says when an image came, also after a move to a new
+  /// phone, and the rules go by that day.
+  static const int _knowsArrival = 13;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -160,7 +164,12 @@ final class ScanStore {
             < _looksCloser => _lookAgain(db),
             _ => Future<void>.value(),
           };
+          if (before < _knowsArrival) await _addArrival(db);
           if (before < _knowsScreenshots) await _addOffered(db);
+          if (before < _knowsArrival) {
+            await db.execute('DROP INDEX IF EXISTS screenshots');
+            await db.execute(_screenshotIndex);
+          }
           if (before < _knowsMarathi) await _judgeWordsAgain(db);
           if (before < _readsScreenshots) {
             await _readScreenshotsAgain(
@@ -218,7 +227,48 @@ final class ScanStore {
     await db.execute(
       'ALTER TABLE images ADD COLUMN offered INTEGER NOT NULL DEFAULT 0',
     );
-    await db.execute(_screenshotIndex);
+  }
+
+  /// Only images whose name says another day than the phone are judged again,
+  /// from what was read and seen. None is opened.
+  static Future<void> _addArrival(Database db) async {
+    await db.execute(
+      'ALTER TABLE images ADD COLUMN arrived_at INTEGER NOT NULL DEFAULT 0',
+    );
+    await db.execute('UPDATE images SET arrived_at = added_at');
+    await db.execute('DROP INDEX IF EXISTS on_shelf');
+    await db.execute(_shelfIndex);
+    var after = 0;
+    while (true) {
+      // In parts, because an Android cursor holds only two megabytes.
+      final rows = await db.query(
+        'images',
+        columns: ['rowid AS place', 'name', 'added_at'],
+        where: "rowid > ? AND name GLOB '*20[0-9][0-9]*'",
+        whereArgs: [after],
+        orderBy: 'rowid',
+        limit: 2000,
+      );
+      if (rows.isEmpty) return;
+      final batch = db.batch();
+      for (final row in rows) {
+        final addedAt = row['added_at']! as int;
+        final arrivedAt = cameAt(
+          name: row['name']! as String,
+          addedAt: DateTime.fromMillisecondsSinceEpoch(addedAt),
+        ).millisecondsSinceEpoch;
+        if (arrivedAt == addedAt) continue;
+        batch.rawUpdate(
+          '''
+          UPDATE images SET arrived_at = ?, second_look =
+            CASE WHEN safety IS NULL THEN second_look ELSE $_toJudge END
+          WHERE rowid = ?''',
+          [arrivedAt, row['place']],
+        );
+      }
+      await batch.commit(noResult: true);
+      after = rows.last['place']! as int;
+    }
   }
 
   /// Nobody has written down whether something on a screenshot could not be read.
@@ -242,7 +292,11 @@ final class ScanStore {
   /// Holds every column that the questions about screenshots need.
   static const String _screenshotIndex =
       'CREATE INDEX screenshots ON images '
-      '(source, offered, added_at, id, bytes, shelf, finished)';
+      '(source, offered, arrived_at, id, bytes, shelf, finished)';
+
+  /// The same for the questions about a shelf.
+  static const String _shelfIndex =
+      'CREATE INDEX on_shelf ON images (shelf, arrived_at, id, bytes, ticked)';
 
   static const String _secondLookIndex =
       'CREATE INDEX waiting ON images (second_look, added_at)';
@@ -381,6 +435,7 @@ final class ScanStore {
         width INTEGER NOT NULL,
         height INTEGER NOT NULL,
         added_at INTEGER NOT NULL,
+        arrived_at INTEGER NOT NULL,
         changed_at INTEGER NOT NULL,
         favourite INTEGER NOT NULL,
         own_album INTEGER NOT NULL,
@@ -409,9 +464,7 @@ final class ScanStore {
     await db.execute(
       'CREATE INDEX progress ON images (finished, tries, ticked, bytes)',
     );
-    await db.execute(
-      'CREATE INDEX on_shelf ON images (shelf, added_at, id, bytes, ticked)',
-    );
+    await db.execute(_shelfIndex);
     await db.execute('CREATE INDEX in_group ON images (copy_group)');
     await db.execute('''
       CREATE TABLE prints (
@@ -503,6 +556,10 @@ final class ScanStore {
               'width': item.width,
               'height': item.height,
               'added_at': item.addedAt.millisecondsSinceEpoch,
+              'arrived_at': cameAt(
+                name: image.name,
+                addedAt: item.addedAt,
+              ).millisecondsSinceEpoch,
               'changed_at': changedAt,
               'favourite': favourite,
               'own_album': ownAlbum,
@@ -520,6 +577,11 @@ final class ScanStore {
         await batch.commit(noResult: true);
         await _decide(txn, toDecide);
       });
+
+  /// Whether an earlier listing had any that should still be in the gallery.
+  Future<bool> hasImages() async =>
+      (await _db.rawQuery('SELECT 1 FROM images WHERE $_notInBin LIMIT 1'))
+          .isNotEmpty;
 
   /// Forgets images that were not in this listing: they left the gallery.
   Future<void> removeUnlisted(int listing) => _db.transaction((txn) async {
@@ -1264,7 +1326,8 @@ final class ScanStore {
         : "source = '${MediaSource.camera.name}'";
     final rows = await txn.rawQuery(
       '''
-      SELECT ${_itemColumns.join(', ')}, name, changed_at FROM images
+      SELECT ${_itemColumns.join(', ')}, name, added_at, changed_at
+      FROM images
       WHERE $fromCamera AND $_notInBin AND ($isNear
         ${names.map((_) => 'OR name GLOB ?').join(' ')})''',
       [...near, ...names],
@@ -1284,15 +1347,18 @@ final class ScanStore {
     for (final row in rows) {
       final item = _item(row);
       final name = row['name']! as String;
+      final addedAt = DateTime.fromMillisecondsSinceEpoch(
+        row['added_at']! as int,
+      );
       final taken = listKnowsDay
-          ? item.addedAt
+          ? addedAt
           : dayTaken(
               name: name,
-              addedAt: item.addedAt,
+              addedAt: addedAt,
               changedAt: DateTime.fromMillisecondsSinceEpoch(
                 row['changed_at']! as int,
               ),
-              isCrowded: crowded.contains(ReadingOrder.minuteOf(item.addedAt)),
+              isCrowded: crowded.contains(ReadingOrder.minuteOf(addedAt)),
             );
       if (taken == null || !isThisWeekInAnEarlierYear(taken, day)) continue;
       photos.add((
@@ -1496,7 +1562,7 @@ final class ScanStore {
               columns: ['id'],
               where: 'shelf = ? AND $_notInBin',
               whereArgs: [row['shelf']],
-              orderBy: 'added_at DESC, id DESC',
+              orderBy: 'arrived_at DESC, id DESC',
               limit: 4,
             ))
               cover['id']! as String,
@@ -1578,7 +1644,7 @@ final class ScanStore {
           ? 'shelf = ? AND $_notInBin'
           : 'shelf = ? AND festival_key = ? AND $_notInBin',
       whereArgs: [shelf.name, ?festivalKey],
-      orderBy: 'added_at DESC, id DESC',
+      orderBy: 'arrived_at DESC, id DESC',
       offset: offset,
       limit: limit,
     );
@@ -1627,7 +1693,7 @@ final class ScanStore {
       'images',
       columns: _itemColumns,
       where: 'offered = 1 AND $_isScreenshot',
-      orderBy: 'added_at, id',
+      orderBy: 'arrived_at, id',
       offset: offset,
       limit: limit,
     ))
@@ -1837,7 +1903,7 @@ final class ScanStore {
     'bytes',
     'width',
     'height',
-    'added_at',
+    'arrived_at',
   ];
 
   static MediaItem _item(Map<String, Object?> row) => MediaItem(
@@ -1846,7 +1912,7 @@ final class ScanStore {
     bytes: row['bytes']! as int,
     width: row['width']! as int,
     height: row['height']! as int,
-    addedAt: DateTime.fromMillisecondsSinceEpoch(row['added_at']! as int),
+    addedAt: DateTime.fromMillisecondsSinceEpoch(row['arrived_at']! as int),
   );
 
   static const List<String> _printColumns = <String>[
