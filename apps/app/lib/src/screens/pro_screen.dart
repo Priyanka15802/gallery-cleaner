@@ -72,6 +72,7 @@ class _ProScreenState extends State<ProScreen> {
   Widget _buildOffer(BuildContext context, AsyncSnapshot<ProOffer?> offer) {
     final text = AppText.of(context);
     final colours = KitColors.of(context);
+    final scope = AppScope.of(context);
     final waiting = offer.connectionState != ConnectionState.done;
     final price = waiting ? null : offer.data?.priceText;
     final note =
@@ -108,7 +109,11 @@ class _ProScreenState extends State<ProScreen> {
             style: KitType.heading.copyWith(color: colours.text),
           ),
         ),
-        for (final shelf in proShelves)
+        for (final what in <String>[
+          for (final shelf in proShelves) text.shelf(shelf),
+          if (scope.engine is VideoApi) text.videosTitle,
+          if (scope.engine is ScreenshotApi) text.screenshotsTitle,
+        ])
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: KitSpace.m,
@@ -120,23 +125,13 @@ class _ProScreenState extends State<ProScreen> {
               ),
               Expanded(
                 child: Text(
-                  text.shelf(shelf),
+                  what,
                   style: KitType.body.copyWith(color: colours.text),
                 ),
               ),
             ],
           ),
-        if (AppScope.of(context).engine is VideoApi)
-          Text(
-            text.proVideos,
-            style: KitType.body.copyWith(color: colours.text),
-          ),
-        if (AppScope.of(context).engine is ScreenshotApi)
-          Text(
-            text.proScreenshots,
-            style: KitType.body.copyWith(color: colours.text),
-          ),
-        if (AppScope.of(context).reminders.exist)
+        if (scope.reminders.exist)
           Text(
             text.proReminders,
             style: KitType.body.copyWith(color: colours.text),

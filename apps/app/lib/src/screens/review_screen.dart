@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:contracts/contracts.dart';
 import 'package:flutter/semantics.dart';
@@ -270,7 +271,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
         ),
       ),
       bottomNavigationBar: _review.canPick
-          ? _MoveBar(_review, moving: _moving, onMove: _move)
+          ? ListenableBuilder(
+              listenable: _review,
+              // An empty shelf has nothing to tick or move.
+              builder: (context, _) => _review.isEmpty && !_review.isLoading
+                  ? const SizedBox.shrink()
+                  : _MoveBar(_review, moving: _moving, onMove: _move),
+            )
           : null,
     );
   }
@@ -616,7 +623,12 @@ class _ReviewTile extends StatelessWidget {
               PositionedDirectional(
                 top: KitSpace.xs,
                 start: KitSpace.xs,
-                child: _Sign(sign),
+                // Never under the tick, also in large letters.
+                end: ImageTile.tickRoom,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: FittedBox(fit: BoxFit.scaleDown, child: _Sign(sign)),
+                ),
               ),
             ],
           );
@@ -686,6 +698,35 @@ class _MoveBar extends StatelessWidget {
       ? text.videosPicked
       : text.reviewPicked)(count, text.number(count));
 
+  /// Up to this much smaller, the count looks no different.
+  static const double _least = 0.9;
+
+  /// Whether the button fits beside the count, whatever is ticked.
+  bool _fits(BuildContext context, double room) {
+    final text = AppText.of(context);
+    double width(String words) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: words,
+          style: DefaultTextStyle.of(context).style.merge(KitType.label),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    final count = math.max(
+      width(_picked(text, 0)),
+      width(_picked(text, review.itemCount).replaceAll(_digit, '8')),
+    );
+    final button = width(text.reviewMove) + 2 * KitSpace.l;
+    return count * _least + KitSpace.m + button <= room;
+  }
+
   Widget _count(BuildContext context, String picked, String? size) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
@@ -717,55 +758,75 @@ class _MoveBar extends StatelessWidget {
           ),
           child: ListenableBuilder(
             listenable: Listenable.merge(<Listenable>[review, review.ticks]),
-            builder: (context, _) {
-              final count = review.tickedCount;
-              return OverflowBar(
-                alignment: MainAxisAlignment.spaceBetween,
-                spacing: KitSpace.m,
-                overflowSpacing: KitSpace.s,
-                children: <Widget>[
-                  // As large as with nothing and with everything ticked, so
-                  // that a tap never changes the height of the bar and with
-                  // it the place of the images.
-                  IndexedStack(
-                    index: 2,
-                    alignment: AlignmentDirectional.centerStart,
-                    children: <Widget>[
-                      for (final most in <int>[0, review.itemCount])
-                        _count(
-                          context,
-                          // The widest digit stands for every digit.
-                          _picked(text, most).replaceAll(_digit, '8'),
-                          '',
-                        ),
-                      // Read out as one sentence each time it changes, as
-                      // nobody can hear the bar change otherwise.
-                      MergeSemantics(
-                        child: Semantics(
-                          liveRegion: true,
-                          child: _count(
+            builder: (context, _) => LayoutBuilder(
+              builder: (context, room) {
+                final count = review.tickedCount;
+                // On a phone on its side the button stands beside the count, or
+                // the bar leaves no room for a message above it.
+                final below =
+                    !KitSpace.isSideways(context) &&
+                    MediaQuery.sizeOf(context).width < 600 &&
+                    (KitType.isLarge(context) ||
+                        !_fits(context, room.maxWidth));
+                final counted =
+                    // As large as with nothing and with everything ticked, so
+                    // that a tap never changes the height of the bar and with
+                    // it the place of the images.
+                    IndexedStack(
+                      index: 2,
+                      alignment: AlignmentDirectional.centerStart,
+                      children: <Widget>[
+                        for (final most in <int>[0, review.itemCount])
+                          _count(
                             context,
-                            _picked(text, count),
-                            count > 0 ? text.size(review.tickedBytes) : null,
+                            // The widest digit stands for every digit.
+                            _picked(text, most).replaceAll(_digit, '8'),
+                            '',
+                          ),
+                        // Read out as one sentence each time it changes, as
+                        // nobody can hear the bar change otherwise.
+                        MergeSemantics(
+                          child: Semantics(
+                            liveRegion: true,
+                            child: _count(
+                              context,
+                              _picked(text, count),
+                              count > 0 ? text.size(review.tickedBytes) : null,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  KitButton(
-                    label: text.reviewMove,
-                    // On a phone on its side the button stands beside the
-                    // count, or the bar leaves no room for a message above it.
-                    wide:
-                        KitType.isLarge(context) &&
-                        !KitSpace.isSideways(context) &&
-                        MediaQuery.sizeOf(context).width < 600,
-                    busy: moving,
-                    onPressed: review.isLoading || count == 0 ? null : onMove,
-                  ),
-                ],
-              );
-            },
+                      ],
+                    );
+                final button = KitButton(
+                  label: text.reviewMove,
+                  wide: below,
+                  busy: moving,
+                  onPressed: review.isLoading || count == 0 ? null : onMove,
+                );
+                return below
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: KitSpace.s,
+                        children: <Widget>[counted, button],
+                      )
+                    : Row(
+                        spacing: KitSpace.m,
+                        children: <Widget>[
+                          Expanded(
+                            // On the narrowest phones a little smaller, so that
+                            // the button stays beside it.
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: counted,
+                            ),
+                          ),
+                          button,
+                        ],
+                      );
+              },
+            ),
           ),
         ),
       ),

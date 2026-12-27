@@ -125,7 +125,7 @@ class _FirstWinState extends State<FirstWin> {
       final int bytes => text.firstFromChatsSize(
         number,
         inChats,
-        text.wholeSize(bytes),
+        text.size(bytes),
       ),
     };
   }
@@ -213,7 +213,7 @@ class _FirstWinState extends State<FirstWin> {
                   text.firstFromChatsSize(
                     text.number(88888),
                     text.number(88888),
-                    text.wholeSize(88800000000),
+                    text.size(88800000000),
                   ),
                   opens: true,
                 ),

@@ -43,6 +43,9 @@ class ImageTile extends StatelessWidget {
   /// A small sign in the lower corner, such as a lock or a play sign.
   final IconData? badge;
 
+  /// What the tick's disc takes of the upper edge, with some air beside it.
+  static const double tickRoom = KitSpace.s + _Disc.size + KitSpace.xs;
+
   static VoidCallback? _felt(VoidCallback? act, VoidCallback touch) =>
       act == null
       ? null
@@ -91,6 +94,8 @@ class ImageTile extends StatelessWidget {
                   borderRadius: KitShape.picture,
                 ),
                 padding: EdgeInsets.all(ticked ? 5 : 0),
+                // A photo of a paper is as white as the page around it.
+                foregroundDecoration: ticked ? null : KitShape.pictureEdge(c),
                 child: ClipRRect(borderRadius: KitShape.picture, child: image),
               ),
               if (onTap != null)
@@ -182,6 +187,8 @@ class _Disc extends StatelessWidget {
     this.child,
   });
 
+  static const double size = 26;
+
   final Color fill;
   final Color edge;
   final Duration time;
@@ -195,8 +202,8 @@ class _Disc extends StatelessWidget {
       shape: BoxShape.circle,
       border: Border.all(color: edge, width: 1.5),
     ),
-    width: 26,
-    height: 26,
+    width: size,
+    height: size,
     alignment: Alignment.center,
     child: child,
   );

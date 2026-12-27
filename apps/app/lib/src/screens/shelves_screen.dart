@@ -393,7 +393,7 @@ class _Header extends StatelessWidget {
           CalmNote(
             icon: Icons.photo_library_outlined,
             title: onlySome ? text.nothingFoundSelected : text.nothingFound,
-            message: onlySome ? null : text.calmGalleryClean,
+            message: onlySome || scan.sawNothing ? null : text.calmGalleryClean,
             // With only some photos shared, the note below has the next step.
             action: onlySome
                 ? null

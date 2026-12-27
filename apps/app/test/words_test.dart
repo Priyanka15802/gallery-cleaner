@@ -164,9 +164,9 @@ void main() {
   test('numbers and sizes', () {
     final en = AppTextEn();
     expect(en.number(123456), '1,23,456');
-    expect(en.size(900), '1 KB');
-    expect(en.size(61600000), '62 MB');
-    expect(en.size(1540000000), '1.5 GB');
+    expect(en.size(900), '1\u00A0KB');
+    expect(en.size(61600000), '62\u00A0MB');
+    expect(en.size(1540000000), '1.5\u00A0GB');
     expect(en.confirmTitle(1, '1'), 'Move 1 image to the bin?');
   });
 }
