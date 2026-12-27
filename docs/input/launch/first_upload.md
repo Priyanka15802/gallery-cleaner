@@ -42,6 +42,7 @@ Java is the free tool that signs the file. This one comes from Eclipse Adoptium.
 
 3. If the Mac asks whether Terminal may access files in your Downloads folder, click **Allow** (or **OK**).
 4. The script first looks at the file: its id, its version, its permissions, and whether GitHub built exactly this file from `main`. It needs the internet for the last one. The file is not sent anywhere.
+   - Once the code is private, GitHub answers only you, so the script asks for a token. That is a password that can only look, and only for one day. The window shows the link and three steps. On the page, change nothing but **Repository access**: choose **Only select repositories** and then `gallery-cleaner`. Paste the token into the Terminal window only. You need not save it.
 5. The first time, it makes your key and asks for a new password, at least 12 characters. Let your password manager make one and save it there now, under a name such as "Google Play upload key".
    - Paste it with **Command V** and press **Return**. **The window shows nothing while you do that, not even dots.** That is right.
    - It asks for the same password again. Paste it again and press **Return**.
@@ -96,10 +97,11 @@ Java and the key are there already. Do only parts 2, 3 and 5. It asks for the pa
 | `GitHub could not be reached` | The Mac is not online. |
 | `GitHub has been asked too often` | Wait an hour. |
 | `GitHub does not know this file` | Download the zip again. A file older than 90 days is not known any more. |
+| `The token does not fit` or `That is not a token` | Paste the line again and make a new token. Under **Repository access**, `gallery-cleaner` must be chosen, and under **Permissions**, **Actions** must say **Read-only**. |
 | `Is the password right?` | It is the password of the key, not that of your Mac. Paste the line and try again. |
 | `The two are different` or `shorter than 12 characters` | No key was made. Paste the line and try again. |
 | Google says that the version code was used already | You have uploaded this file before. Click **Add from library** and choose it there. For a newer version, see "The next version". |
 | Google says that the file is signed with the wrong key | You have used another key for the first upload. Stop, and ask Track A before you make a new one. |
-| Anything else | Copy the text of the window into the project conversation. Your password is not in it. |
+| Anything else | Copy the text of the window into the project conversation. Your password and the token are not in it. |
 
 **Checked.** Each time GitHub builds this file, it signs it with this script and a key that it throws away, and Google's own `bundletool` has to accept the result before the file goes on the page. It also does parts 1 to 3 on a Mac of its own, whenever one is free. Nobody has walked part 5: that needs your account. The internal test is described in [Set up an open, closed, or internal test](https://support.google.com/googleplay/android-developer/answer/9845334). The names of its buttons are from [Prepare and roll out a release](https://support.google.com/googleplay/android-developer/answer/9859348), and those of the installer from [Adoptium's guide](https://adoptium.net/installation/macOS/) (both read on 27 December 2026).
