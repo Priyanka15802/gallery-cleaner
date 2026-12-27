@@ -467,6 +467,18 @@ Future<void> visitScreens(
   await start(SpacePhone());
   await go('/space');
   await onScreen('space');
+  final spaced = SpacePhone();
+  await start(spaced);
+  await tapOn(button(text.welcomeButton));
+  final moved = await spaced.findings(Shelf.goodMorning, limit: 20);
+  await spaced.moveToBin(<String>[for (final f in moved) f.item.id]);
+  final spaceLine = find.widgetWithText(MoreRow, text.spaceTitle);
+  await tapOn(spaceLine);
+  await onScreen('space_bin');
+  await back();
+  await tester.ensureVisible(spaceLine);
+  await tester.pumpAndSettle();
+  await onScreen('space_line_bin');
 
   // The most repeated first.
   await start(gallery());
