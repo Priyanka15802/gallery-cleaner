@@ -97,6 +97,13 @@ int _deepHash(Object? value) {
 }
 
 
+enum NoticeKind {
+  /// New images after a festival.
+  festival,
+  /// A search has finished without the app.
+  search;
+}
+
 /// A notice for a later day, at a quiet hour that Dart picks. iPhone only.
 class PlannedNotice {
   PlannedNotice({
@@ -176,8 +183,11 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is PlannedNotice) {
+    }    else if (value is NoticeKind) {
       buffer.putUint8(129);
+      writeValue(buffer, value.index);
+    }    else if (value is PlannedNotice) {
+      buffer.putUint8(130);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -188,6 +198,9 @@ class _PigeonCodec extends StandardMessageCodec {
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
       case 129:
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NoticeKind.values[value];
+      case 130:
         return PlannedNotice.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -232,14 +245,15 @@ class ReminderPhoneApi {
     return pigeonVar_replyValue! as bool;
   }
 
-  Future<bool> noticesAllowed() async {
+  /// Android lets the person switch off each kind on its own.
+  Future<bool> noticesAllowed(NoticeKind kind) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.engine.ReminderPhoneApi.noticesAllowed$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[kind]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
         pigeonVar_replyList,
@@ -252,14 +266,14 @@ class ReminderPhoneApi {
 
   /// Shows the system's question if it still can, then says whether notices
   /// are allowed.
-  Future<bool> askToAllowNotices() async {
+  Future<bool> askToAllowNotices(NoticeKind kind) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.engine.ReminderPhoneApi.askToAllowNotices$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[kind]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
         pigeonVar_replyList,
@@ -289,15 +303,16 @@ class ReminderPhoneApi {
     ;
   }
 
-  /// Shows a notice now, without a sound. Android only.
-  Future<void> showNotice(String channelName, String title, String body) async {
+  /// Shows a notice now, without a sound. It takes the place of the last one of
+  /// its kind. Only Android has a use for [channelName].
+  Future<void> showNotice(NoticeKind kind, String channelName, String title, String body) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.engine.ReminderPhoneApi.showNotice$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[channelName, title, body]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[kind, channelName, title, body]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
         pigeonVar_replyList,
@@ -305,6 +320,43 @@ class ReminderPhoneApi {
         isNullValid: true,
     )
     ;
+  }
+
+  /// Takes a notice away that was shown and that the person has not touched.
+  Future<void> removeNotice(NoticeKind kind) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.ReminderPhoneApi.removeNotice$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[kind]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Whether the person can see the app now.
+  Future<bool> isAppOnScreen() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.engine.ReminderPhoneApi.isAppOnScreen$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as bool;
   }
 
   /// Takes the place of every notice that was planned before. iPhone only.

@@ -9,6 +9,7 @@ on:
       - "packages/engine/android/src/main/kotlin/app/shuddhify/engine/FestivalCheckService.kt"
       - "packages/engine/lib/src/reminders/**"
       - "tool/reminders_on_emulator.sh"
+      - "tool/press.sh"
       - ".github/workflows/reminders.yml"
   workflow_dispatch:
 
