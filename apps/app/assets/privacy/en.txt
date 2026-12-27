@@ -7,7 +7,7 @@ With your permission, the app looks at the images in your gallery. It uses:
 It looks for people, by their faces and by their whole figure, so that it can protect photos of them. It can still miss someone, for example from behind or far away. It does not work out who anyone is.
 If you share only some photos, the app sees only those. You can change or remove the permission at any time in your phone's settings.
 If you start a search and close the app before it is done, the app can finish that search by itself while your phone charges. It only looks and sorts, on your phone. It never moves or deletes anything by itself, and after you tap Stop it does not go on.
-behind: While you use other apps or the screen is dark, a search that you started can also go on without a charger. Your phone may then show its progress in a quiet notice. This notice comes only for a search that you started, and “Stop” on it stops the search. All of this stays on your phone.
+behind: While you use other apps, while the screen is dark or after you close the app, a search that you started can also go on without a charger. Your phone may then show its progress in a quiet notice. This notice comes only for a search that you started, and “Stop” on it stops the search. All of this stays on your phone.
 # If you open your videos
 android: The app looks at your videos only when you open Videos or “Where the space is”. On “Where the space is”, it counts the videos from chats and adds up their sizes, if it may already see your videos.
 iphone: The app looks at your videos only when you open Videos.
