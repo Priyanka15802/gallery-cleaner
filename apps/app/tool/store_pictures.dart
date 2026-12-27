@@ -2,7 +2,6 @@
 // store/ready. store/make.sh runs it:
 //   flutter test tool/store_pictures.dart
 import 'dart:io';
-import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -13,12 +12,12 @@ import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'store_cards.dart';
+import 'store_drawing.dart';
 import 'store_texts.dart';
 
 /// One set of screenshots that a store asks for.
@@ -60,7 +59,7 @@ void main() {
   final cards = <String, StoreCards>{};
 
   setUpAll(() async {
-    await _loadFonts();
+    await loadStoreFonts();
     for (final code in storeLanguages.keys) {
       cards[code] = await StoreCards.draw(code);
     }
@@ -98,16 +97,6 @@ void main() {
     final bytes = await small.toByteData(format: ui.ImageByteFormat.png);
     _save('google_play/icon_512.png', bytes!.buffer.asUint8List());
   });
-}
-
-Future<void> _loadFonts() async {
-  final anek = FontLoader('packages/ui_kit/Anek')
-    ..addFont(
-      rootBundle.load('packages/ui_kit/fonts/Anek-Devanagari-Latin.ttf'),
-    );
-  final icons = FontLoader('MaterialIcons')
-    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
-  await Future.wait(<Future<void>>[anek.load(), icons.load()]);
 }
 
 /// Walks through the real app and takes a picture of each screen in
@@ -222,7 +211,7 @@ void _frame(Canvas canvas, _Phone phone, ui.Image shot, String caption) {
   final width = phone.size.width;
   final place = phone.screen;
   canvas.drawRect(Offset.zero & phone.size, Paint()..color = _colors.primary);
-  _write(
+  writeInBox(
     canvas,
     caption,
     Rect.fromLTRB(
@@ -274,7 +263,7 @@ Future<void> _featureGraphic(String code) async {
     card(cards[2], const Offset(622, 345), 0.08, const Size(150, 150));
     card(StoreCards.photo, const Offset(766, 280), -0.04, const Size(200, 240));
 
-    _write(
+    writeInBox(
       canvas,
       code == 'en' ? Brand.name : Brand.nameHindi,
       const Rect.fromLTRB(70, 130, 540, 240),
@@ -282,7 +271,7 @@ Future<void> _featureGraphic(String code) async {
       color: _colors.onPrimary,
       align: TextAlign.left,
     );
-    _write(
+    writeInBox(
       canvas,
       pictureWords(code)['feature']!.caption.replaceFirst('. ', '.\n'),
       const Rect.fromLTRB(70, 250, 540, 370),
@@ -296,55 +285,6 @@ Future<void> _featureGraphic(String code) async {
     await _withoutAlpha(image),
   );
 }
-
-/// Words in the middle of [box], smaller when they would not fit, so that a
-/// longer name needs no change here.
-void _write(
-  Canvas canvas,
-  String words,
-  Rect box, {
-  required double largest,
-  required Color color,
-  TextAlign align = TextAlign.center,
-}) {
-  for (var size = largest; size > 8; size *= 0.95) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: words,
-        style: KitType.title.copyWith(fontSize: size, color: color),
-      ),
-      textAlign: align,
-      textDirection: TextDirection.ltr,
-    )..layout(minWidth: box.width, maxWidth: box.width);
-    final widest = words
-        .split(RegExp(r'\s'))
-        .map((word) => _widthOf(word, size))
-        .reduce(max);
-    if (painter.height > box.height || widest > box.width) continue;
-    // As narrow as it goes without another line, so that no word is left
-    // alone on the last one.
-    final height = painter.height;
-    var width = box.width;
-    while (width * 0.97 > widest) {
-      painter.layout(maxWidth: width * 0.97);
-      if (painter.height > height) break;
-      width *= 0.97;
-    }
-    painter.layout(minWidth: width, maxWidth: width);
-    final left = align == TextAlign.left ? box.left : box.center.dx - width / 2;
-    painter.paint(canvas, Offset(left, box.center.dy - painter.height / 2));
-    return;
-  }
-  throw StateError('"$words" does not fit');
-}
-
-double _widthOf(String word, double size) => (TextPainter(
-  text: TextSpan(
-    text: word,
-    style: KitType.title.copyWith(fontSize: size),
-  ),
-  textDirection: TextDirection.ltr,
-)..layout()).width;
 
 void _save(String path, Uint8List bytes) => File('$storeFolder/ready/$path')
   ..createSync(recursive: true)
