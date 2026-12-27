@@ -10,7 +10,7 @@ import 'own_photos.dart';
 /// Opens a few of the person's own photos and picks one to show. It writes
 /// nothing down.
 final class OwnPhotoFinder {
-  OwnPhotoFinder(this._images, this._rules);
+  OwnPhotoFinder(this._images, this._rules, {required this.openFor});
 
   final ImageSource _images;
   final DecisionRules _rules;
@@ -19,10 +19,7 @@ final class OwnPhotoFinder {
   static const int most = 12;
 
   /// How long photos are opened. After that, one that was opened is chosen.
-  static const Duration openFor = Duration(milliseconds: 900);
-
-  /// As many as Android opens at the same time.
-  static const int _lanes = 2;
+  final Duration openFor;
 
   /// Nobody waits for the answer any more.
   bool _isOver = false;
@@ -53,10 +50,17 @@ final class OwnPhotoFinder {
       }
     }
 
-    Future<void> lane() async {
-      while (isOpening && !_isOver && next < photos.length) {
+    Future<void> open() async {
+      var took = Duration.zero;
+      while (next < photos.length) {
+        // The person is looking through a shelf, and a search may be running.
+        // Both get the phone for as long as the photo before has taken.
+        await Future<void>.delayed(took);
+        if (!isOpening || _isOver) return;
         final item = photos[next++].item;
+        final work = Stopwatch()..start();
         final opened = await _images.open(item.id);
+        took = work.elapsed;
         if (opened == null) continue;
         final safety = SafetyFacts.fromPhone(opened.row, keptByPerson: false);
         if (!_isFromCamera(item, opened, safety)) continue;
@@ -69,23 +73,23 @@ final class OwnPhotoFinder {
           )..ignore();
           continue;
         }
-        final check = _isNoPaper(item, opened, safety);
-        // `ignore` stays silent about an error here, and `await` still sees it.
-        checks.add(check.then((isNone) => isNone ? item : null)..ignore());
-        if (await check) {
+        // The next one is opened meanwhile, or words that take too long would
+        // hold up all the others.
+        final check = _isNoPaper(item, opened, safety).then((isNone) {
+          if (!isNone) return null;
           isOpening = false;
           if (!withPeople.isCompleted) withPeople.complete(item);
-        }
+          return item;
+        });
+        // `ignore` stays silent about an error here, and `await` still sees it.
+        checks.add(check..ignore());
       }
     }
 
-    final lanes = Future.wait(<Future<void>>[
-      for (var i = 0; i < _lanes; i++) lane(),
-    ]);
     // One with people is the answer at once. Otherwise all are opened first.
     final found = await Future.any(<Future<MediaItem?>>[
       withPeople.future,
-      lanes.then((_) => null),
+      open().then((_) => null),
     ]).timeout(openFor, onTimeout: () => null);
     isOpening = false;
     if (found != null) return found;

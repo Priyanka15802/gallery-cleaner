@@ -63,6 +63,7 @@ class RealEngine
     @visibleForTesting ConditionApi? condition,
     @visibleForTesting BehindPhoneApi? behind,
     @visibleForTesting Duration askEvery = const Duration(seconds: 3),
+    @visibleForTesting Duration ownPhotoWithin = const Duration(seconds: 10),
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
   }) : this._(
          phone ?? PhoneApi(),
@@ -77,6 +78,7 @@ class RealEngine
          condition ?? ConditionApi(),
          behind ?? BehindPhoneApi(),
          askEvery,
+         ownPhotoWithin,
        );
 
   RealEngine._(
@@ -92,6 +94,7 @@ class RealEngine
     this._condition,
     this._behind,
     this._askEvery,
+    this._ownPhotoWithin,
   ) : _gallery =
           gallery ??
           (_isIphone
@@ -515,25 +518,37 @@ class RealEngine
   @override
   Future<YearInForwards?> year(int year) async => (await _store()).year(year);
 
-  /// Nobody waits longer than this for one of their own photos.
-  static const Duration _ownPhotoWithin = Duration(seconds: 2);
+  /// The app asks when a shelf is opened, so nobody waits for the answer. After
+  /// this time the person has mostly looked through the shelf.
+  final Duration _ownPhotoWithin;
+
+  /// Ends the look for an own photo that is going on. It answers at once with
+  /// what it has.
+  void Function()? _endOwnPhoto;
 
   /// Opens a few photos, and only when it is asked. Null as well when there was
   /// not enough time. `addedAt` of the photo is the day it was taken.
+  ///
+  /// Only one at a time: the next call ends the one before, and so does a move
+  /// to the bin.
   @override
   Future<MediaItem?> ownPhoto(
     DateTime day, {
     Set<String> without = const <String>{},
-  }) {
+  }) async {
     OwnPhotoFinder? finder;
-    var isLate = false;
+    final over = Completer<MediaItem?>();
+    void end() {
+      if (!over.isCompleted) over.complete(finder?.stop());
+    }
+
     Future<MediaItem?> find() async {
       final store = await _store();
       final photos = photosToOpen(<CameraPhoto>[
         for (final photo in await store.ownPhotos(day, listKnowsDay: _isIphone))
           if (!without.contains(photo.item.id)) photo,
       ], OwnPhotoFinder.most);
-      if (photos.isEmpty || isLate) return null;
+      if (photos.isEmpty || over.isCompleted) return null;
       // One may have left the gallery since the search, or gone to the bin in
       // another app. And a phone can number its images anew.
       final now = <String, FileInBin>{
@@ -542,8 +557,14 @@ class RealEngine
         ]))
           file.id: file,
       };
-      if (isLate) return null;
-      return (finder = OwnPhotoFinder(_images, store.rules)).find(<CameraPhoto>[
+      if (over.isCompleted) return null;
+      finder = OwnPhotoFinder(
+        _images,
+        store.rules,
+        // The rest is for the words on the last ones.
+        openFor: _ownPhotoWithin * 0.7,
+      );
+      return finder!.find(<CameraPhoto>[
         for (final photo in photos)
           if (now[photo.item.id]
               case (:final name, :final inBin, id: _, bytes: _)
@@ -552,13 +573,15 @@ class RealEngine
       ]);
     }
 
-    return find().timeout(
-      _ownPhotoWithin,
-      onTimeout: () {
-        isLate = true;
-        return finder?.stop();
-      },
-    );
+    _endOwnPhoto?.call();
+    _endOwnPhoto = end;
+    final timer = Timer(_ownPhotoWithin, end);
+    try {
+      return await Future.any(<Future<MediaItem?>>[find(), over.future]);
+    } finally {
+      timer.cancel();
+      if (_endOwnPhoto == end) _endOwnPhoto = null;
+    }
   }
 
   @override
@@ -619,6 +642,8 @@ class RealEngine
 
   @override
   Future<BinResult> moveToBin(List<String> ids) async {
+    // The phone has something better to do now.
+    _endOwnPhoto?.call();
     final result = await _bin.moveIn(ids);
     if (result.changedIds.isNotEmpty) await _reminders.cleaned();
     return result;

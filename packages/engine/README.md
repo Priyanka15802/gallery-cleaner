@@ -80,7 +80,9 @@ An iPhone can keep its graphics chip from an app that is not on the screen, and 
 
 ## One own photo
 
-`ownPhoto()` finds a photo that the camera took within three days of a date in an earlier year. It starts from the list that the search has saved, opens at most twelve photos spread over the years and days (`photosToOpen`), and answers within two seconds, also with null. It writes nothing down.
+`ownPhoto()` finds a photo that the camera took within three days of a date in an earlier year. It starts from the list that the search has saved, opens at most twelve photos spread over the years and days (`photosToOpen`), and answers within ten seconds, also with null. It writes nothing down.
+
+The app asks when a shelf is opened. So the engine opens one photo at a time and rests after each for as long as it took, which leaves the phone to the shelf and to a search. A move to the bin ends it at once, and so does the next question: it then gives the photo that is ready, if there is one.
 
 - **Whose photo:** on Android it is in the camera's folder and the camera's details are in the file. An iPhone does not say which photos its camera took. Live Photos, HDR, portraits and panoramas are its own, and of the others those in which the search has seen a camera's details. A photo that somebody else took and sent with those details can pass there.
 - **Which day:** `dayTaken`. After a move to a new phone the date in the name counts. Without one, the photo is left out when the file is older than its place in the list, or when many arrived in the same minute.
