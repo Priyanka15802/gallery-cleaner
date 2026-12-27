@@ -80,8 +80,31 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
         }),
       );
     }
+    await _ownPhotos();
     _say('finished');
   }
+
+  /// Asks for one own photo until there is none twice, and says how long each took.
+  Future<void> _ownPhotos() async {
+    final without = <String>{};
+    // The first answer can be late, because the models are loaded for it.
+    for (var none = 0; none < 2;) {
+      final clock = Stopwatch()..start();
+      final found = await _engine.ownPhoto(
+        DateTime(2026, 12, 25),
+        without: without,
+      );
+      final took = clock.elapsedMilliseconds;
+      _say(
+        'own ${jsonEncode({'name': found == null ? null : await _nameOf(found.id), 'taken': '${found?.addedAt}', 'ms': took})}',
+      );
+      found == null ? none++ : without.add(found.id);
+    }
+  }
+
+  static Future<String> _nameOf(String id) async => Platform.isIOS
+      ? (await IphoneApi().images([id])).single.name ?? ''
+      : (await _listed())[id]!;
 
   static Future<Map<String, String>> _listed() async => {
     for (final row in await PhoneApi().listImages(null, 5000))

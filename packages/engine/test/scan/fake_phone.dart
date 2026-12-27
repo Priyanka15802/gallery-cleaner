@@ -35,6 +35,8 @@ class FakeImage {
     this.width = 1000,
     this.isVideo = false,
     this.isPage = false,
+    this.faces = const <FaceBox>[],
+    this.changedAt = 1,
     DateTime? addedAt,
   }) : addedAt = addedAt ?? DateTime(2026, 6, 10, 8);
 
@@ -57,10 +59,15 @@ class FakeImage {
   /// Looks like a sheet with small print, whatever its words say.
   final bool isPage;
 
+  /// What the first look finds.
+  final List<FaceBox> faces;
+
   /// What the second look finds. Null when it does not work.
   CloserLook? closer = const CloserLook();
   final DateTime addedAt;
-  int changedAt = 1;
+
+  /// In seconds.
+  int changedAt;
   bool isFavourite = false;
 }
 
@@ -223,7 +230,7 @@ class _Opener implements ImageSource {
         cameraMake: image.camera,
         cameraModel: null,
         hasExposure: false,
-        faces: <FaceBox>[],
+        faces: image.faces,
         previewWidth: 64,
         previewHeight: 64,
         previewRgba: image.isPage

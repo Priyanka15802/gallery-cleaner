@@ -30,7 +30,7 @@ class FakeBin extends BinApi {
       if (images[id] case final image?)
         BinRow(
           id: id,
-          name: 'image-$id.jpg',
+          name: image.name ?? 'image-$id.jpg',
           bytes: image.bytes,
           inBin: inside.contains(id),
         ),

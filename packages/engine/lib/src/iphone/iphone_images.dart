@@ -63,6 +63,7 @@ OpenedImage openedImageFrom(PhotoReading reading) {
   return OpenedImage(
     text: words.text,
     hasUnreadWords: words.hasUnread,
+    seesUnreadWriting: words.seesUnread,
     fileWasRead: file != null,
     bytes: file?.bytes,
     contentKey: file == null ? null : base64Encode(file.contentKey),

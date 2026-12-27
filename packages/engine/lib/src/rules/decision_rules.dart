@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:contracts/contracts.dart';
 
+import '../guards/image_look.dart';
 import '../guards/safety_facts.dart';
 import 'normalise.dart';
 import 'rule_book.dart';
@@ -175,6 +176,36 @@ final class DecisionRules {
     final rest = restOfIdleScreenshot(book, text, safety.look);
     return rest != null && !_Reading(book, rest, day).mayBeNeeded;
   }
+
+  /// The look of a photo from the camera does not say that it is a paper. A
+  /// plain light one may be a paper in writing that the phone does not know.
+  bool looksLikeNoPaper(ImageLook look) =>
+      !look.isPage && !look.isPlainAndLight;
+
+  /// The words on a photo from the camera leave no doubt that it is no paper,
+  /// notice or message. Many words are always in doubt, and so is a single word
+  /// that is on bills. The date that some cameras print on a photo is not.
+  bool saysNoPaper(MediaItem item, String text) {
+    final said = text.replaceAll(_printedDate, ' ');
+    if (wordsIn(said).length > _wordsOnAPhoto) return false;
+    final read = _Reading(book, said, item.addedAt);
+    return read.guards.isEmpty &&
+        !read.isPersonal &&
+        !read.mayBeNeeded &&
+        !_longNumber.hasMatch(said);
+  }
+
+  static const int _wordsOnAPhoto = 8;
+
+  /// "2025/12/24 18:30", "24-12-2025".
+  static final RegExp _printedDate = RegExp(
+    r'(?<!\d)(?:20\d{2}([-/.: ])\d{1,2}\1\d{1,2}|\d{1,2}([-/.])\d{1,2}\2(?:20)?\d{2})'
+    r'(?!\d)(?:[ ,]+\d{1,2}:\d{2}(?::\d{2})?(?: *[ap]m)?)?',
+    caseSensitive: false,
+  );
+
+  /// Part of a number on a card, a bill or a car.
+  static final RegExp _longNumber = RegExp('[0-9०-९]{4}');
 
   Finding? _decide(ImageFacts facts) {
     final text = facts.text ?? '';
