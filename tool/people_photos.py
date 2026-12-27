@@ -85,7 +85,44 @@ def fetch(folder):
             photo = join(photo, row["kind"], others)
         save(greet(photo, GREETINGS[at % len(GREETINGS)]), row["id"], row["kind"])
     pathlib.Path(folder, "notes.json").write_text(json.dumps(notes))
+    own_photos(folder, rows, download)
     print(f"{len(notes)} images from {len(rows)} photos")
+
+
+def own_photos(folder, rows, download):
+    """The same week a year earlier in the camera's folder, as large as a phone takes
+    them: two photos of people, eight without any, and two papers."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    target = pathlib.Path(folder, "DCIM/Camera")
+    target.mkdir(parents=True)
+    font = ImageFont.truetype(ROOT / "testdata/fonts/NotoSans-Bold.ttf", 90)
+
+    def of(kind, count):
+        return [download(row["id"]) for row in rows if row["kind"] == kind][:count]
+
+    def paper(portrait, lines):
+        # Lying on a table, so that it is no plain page.
+        table = Image.new("RGB", (4000, 3000), (92, 60, 38))
+        table.paste((236, 238, 232), (700, 700, 3300, 2300))
+        portrait.thumbnail((800, 1000))
+        table.paste(portrait, (800, 900))
+        for at, line in enumerate(lines):
+            ImageDraw.Draw(table).text((1750, 900 + at * 200), line, font=font, fill=(20, 20, 20))
+        return table
+
+    one = of("one", 2)
+    photos = [("nobody", p) for p in of("nobody", 8)] + [("people", p) for p in of("two", 2)] + [
+        ("paper", paper(one[0], ["Government of India", "Priya Example", "DOB: 01/01/1990", "1234 5678 9012"])),
+        ("paper", paper(one[1], ["Example Hospital", "Patient: A. Example", "Tab. Crocin 1-0-1", "Total Rs 450"]))]
+    for at, (kind, photo) in enumerate(photos):
+        side = 4000 / max(photo.size)
+        photo = photo.resize((round(photo.width * side), round(photo.height * side)))
+        taken = f"2025:12:{23 + at % 3} 10:11:{at:02}"
+        exif = Image.Exif()
+        exif[0x010F], exif[0x0110], exif[0x0132] = "Testphone", "Testphone One", taken
+        exif.get_ifd(0x8769).update({0x9003: taken, 0x829A: 1 / 120, 0x8827: 100})
+        photo.save(target / f"IMG_{taken[:10].replace(':', '')}_1011{at:02}_{kind}.jpg", quality=90, exif=exif)
 
 
 def score(folder, found):
@@ -95,6 +132,16 @@ def score(folder, found):
         if line.startswith("{"):
             row = json.loads(line)
             said[row["name"]] = row
+    own = [json.loads(line[4:]) for line in pathlib.Path(found).read_text(encoding="utf-8").splitlines()
+           if line.startswith("own {")]
+    for answer in own:
+        print("One own photo:", answer)
+    if any("_paper" in (answer["name"] or "") for answer in own):
+        sys.exit("::error::A paper was shown as an own photo.")
+    # The first one takes longer, because the models are loaded for it. The iPhone simulator,
+    # on a Mac, reads far slower than an iPhone.
+    if sys.platform != "darwin" and not any("_people" in (answer["name"] or "") for answer in own):
+        sys.exit("::error::No own photo of people was found.")
     missing = notes.keys() - said.keys()
     if missing:
         sys.exit(f"::error::The app said nothing about {len(missing)} images, such as {min(missing)}.")

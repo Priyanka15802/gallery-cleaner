@@ -34,19 +34,27 @@ final class IphoneWords {
     ];
     final sure = own.where((l) => isSureHindi(l) || isSureLatin(l)).toList();
     final guesses = reading.lines.where((l) => l.confidence < surelyLatin);
+    final seesUnread =
+        writing.any((box) => !_isCovered(box, lines)) ||
+        guesses.any((guess) => !_isCovered(guess.box, sure));
     return IphoneWords._(
       text,
-      hasUnread:
-          // An image without a word may have been overlooked by both.
-          text.trim().isEmpty ||
-          writing.any((box) => !_isCovered(box, lines)) ||
-          guesses.any((guess) => !_isCovered(guess.box, sure)),
+      seesUnread: seesUnread,
+      // An image without a word may have been overlooked by both.
+      hasUnread: seesUnread || text.trim().isEmpty,
     );
   }
 
-  const IphoneWords._(this.text, {required this.hasUnread});
+  const IphoneWords._(
+    this.text, {
+    required this.seesUnread,
+    required this.hasUnread,
+  });
 
   final String text;
+
+  /// Writing was seen that neither of the two could read for sure.
+  final bool seesUnread;
 
   /// There is, or may be, writing that neither of the two could read, such as
   /// Tamil.

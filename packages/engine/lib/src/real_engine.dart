@@ -17,6 +17,8 @@ import 'iphone/iphone_images.dart';
 import 'iphone/iphone_messages.g.dart';
 import 'iphone/iphone_video_messages.g.dart';
 import 'iphone/iphone_videos.dart';
+import 'memories/own_photo_finder.dart';
+import 'memories/own_photos.dart';
 import 'messages.g.dart';
 import 'reminders/real_reminders.dart';
 import 'rules/decision_rules.dart';
@@ -38,6 +40,7 @@ import 'videos/video_scan.dart';
 class RealEngine
     implements
         EngineApi,
+        MemoryApi,
         OverviewApi,
         ScreenshotApi,
         SpaceApi,
@@ -424,6 +427,52 @@ class RealEngine
 
   @override
   Future<YearInForwards?> year(int year) async => (await _store()).year(year);
+
+  /// Nobody waits longer than this for one of their own photos.
+  static const Duration _ownPhotoWithin = Duration(seconds: 2);
+
+  /// Opens a few photos, and only when it is asked. Null as well when there was
+  /// not enough time. `addedAt` of the photo is the day it was taken.
+  @override
+  Future<MediaItem?> ownPhoto(
+    DateTime day, {
+    Set<String> without = const <String>{},
+  }) {
+    OwnPhotoFinder? finder;
+    var isLate = false;
+    Future<MediaItem?> find() async {
+      final store = await _store();
+      final photos = photosToOpen(<CameraPhoto>[
+        for (final photo in await store.ownPhotos(day, listKnowsDay: _isIphone))
+          if (!without.contains(photo.item.id)) photo,
+      ], OwnPhotoFinder.most);
+      if (photos.isEmpty || isLate) return null;
+      // One may have left the gallery since the search, or gone to the bin in
+      // another app. And a phone can number its images anew.
+      final now = <String, FileInBin>{
+        for (final file in await _phoneBin.look(<String>[
+          for (final photo in photos) photo.item.id,
+        ]))
+          file.id: file,
+      };
+      if (isLate) return null;
+      return (finder = OwnPhotoFinder(_images, store.rules)).find(<CameraPhoto>[
+        for (final photo in photos)
+          if (now[photo.item.id]
+              case (:final name, :final inBin, id: _, bytes: _)
+              when !inBin && name == photo.name)
+            photo,
+      ]);
+    }
+
+    return find().timeout(
+      _ownPhotoWithin,
+      onTimeout: () {
+        isLate = true;
+        return finder?.stop();
+      },
+    );
+  }
 
   @override
   Future<ScreenshotSummary> screenshotSummary() async =>
