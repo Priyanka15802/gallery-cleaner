@@ -244,9 +244,7 @@ Start today, 27 December. None of these needs Google's approval. Stop when A com
 
 **Step (20–30 min):** Sign the bundle with `first_upload.md` (Part 2 and 3; the first time it also makes your key, so have your password manager open). If U is on or after 4 January, skip the signing: use the `.aab` you signed on 4 January. Then in Play Console, open the closed test, add the Gmail addresses you received to the email list (Part 1, steps 68–74), upload the `.aab`, paste the release notes, check that there are no errors, and send the changes for review (steps 76–86).
 **To:** Google (Play Console).
-**Words (release notes, from step 80 of the guide, as is):**
-- EN: First test version. Please tell us if anything you wanted to keep was ticked.
-- HI: पहला टेस्ट वर्ज़न। अगर कोई ऐसी तस्वीर चुनी गई जिसे आप रखना चाहते थे, तो हमें ज़रूर बताएँ।
+**Words (release notes):** the text in `store/ready/google_play/english/release_notes.txt` and `hindi/release_notes.txt` (step 80 of the guide).
 
 **Check today:** "Publishing overview" shows the changes as sent. Open https://tidymento.app/privacy.html and https://tidymento.app/hi/privacy.html on a phone. Also check https://tidymento.app/samples.html, which the notes for Apple's reviewers use.
 
@@ -576,7 +574,7 @@ In the Hindi family text of §2, replace "आपके टैप के बि�
 
 ### Tue 5 Jan — The frozen build to the closed test (only if U was before the freeze)
 
-**Step (15 min):** Take the frozen `.aab` that you signed on 4 January with the same key as on day U. In Play Console, open the closed test, create a new release with it, paste the same release notes as on day U, and send it for review. The testers' 14 days go on; they only get an update.
+**Step (15 min):** Take the frozen `.aab` that you signed on 4 January with the same key as on day U. In Play Console, open the closed test, create a new release with it, paste the release notes as they are now in `release_notes.txt` (step 80), and send it for review. The testers' 14 days go on; they only get an update.
 **To:** Google (Play Console).
 
 ### Thu 14 Jan — Lohri, and Sankranti on the central government's list
