@@ -466,25 +466,40 @@ void main() {
     expect(tile().ticked, isFalse);
   });
 
-  testWidgets('"Always keep" is not offered among copies', (tester) async {
-    // The engine would keep the smaller copies too, and they could never be
-    // cleared again.
-    await start(tester, Phone());
+  testWidgets('"Always keep" spares one copy and leaves the others ticked', (
+    tester,
+  ) async {
+    final phone = Phone();
+    await start(tester, phone);
     await openShelf(tester, Shelf.copies);
-    final tiles = tester.widgetList<ImageTile>(find.byType(ImageTile)).toList();
-    final stays = tiles.indexWhere((tile) => !tile.ticked);
-    final extra = tiles.indexWhere((tile) => tile.ticked);
-    for (final (i, tick) in <(int, String)>[
-      (stays, text.reviewTickOne),
-      (extra, text.reviewUntickOne),
-    ]) {
-      await tester.longPress(find.byType(ImageTile).at(i));
-      await tester.pumpAndSettle();
-      expect(find.text(tick), findsOneWidget);
-      expect(find.text(text.reviewKeep), findsNothing);
-      await tester.tap(find.byType(CloseButton));
-      await tester.pumpAndSettle();
-    }
+    List<ImageTile> tiles() =>
+        tester.widgetList<ImageTile>(find.byType(ImageTile)).toList();
+    final before = <bool>[for (final tile in tiles()) tile.ticked];
+    final extra = before.indexOf(true);
+    final stays = before.indexOf(false);
+
+    // The one that stays has the button too.
+    await tester.longPress(find.byType(ImageTile).at(stays));
+    await tester.pumpAndSettle();
+    expect(find.text(text.reviewKeep), findsOneWidget);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(ImageTile).at(extra));
+    await tester.pumpAndSettle();
+    await press(tester, text.reviewKeep);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(
+      <bool>[for (final tile in tiles()) tile.ticked],
+      <bool>[for (final (i, ticked) in before.indexed) ticked && i != extra],
+    );
+    final kept = <Finding>[
+      for (final f in await phone.findings(Shelf.copies, limit: 500))
+        if (f.guards.contains(Guard.keptByUser)) f,
+    ];
+    expect(kept, hasLength(1));
+    expect(kept.single.isBestCopy, isFalse);
   });
 
   test('"Why is this here?" always has an answer', () async {
