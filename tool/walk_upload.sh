@@ -50,6 +50,24 @@ if [ -n "$rehearsal" ]; then
 fi
 refuse "The two are different" "$rehearsal" "$password" something-else-1
 
+# Asked without a name, GitHub may refuse this machine for the many others that share its
+# address. So the walk always gives the token, and asks for a repository that is not there:
+# a private one looks the same to somebody who may not see it.
+if [ -n "${GH_TOKEN:-}" ]; then
+  echo "--- Once the code is private, GitHub wants a token"
+  script="$work/Downloads/first-upload/tool/sign_upload.sh"
+  cp "$script" "$work/script"
+  sed 's|^repository=.*|repository=Priyanka15802/not-there|' "$work/script" >"$script"
+  refuse "That is not a token" "$rehearsal" ""
+  refuse "The token does not fit" "$rehearsal" "$GH_TOKEN"
+  # Now the token that is typed may see the code. The passwords come after it.
+  sed 's|^repository=.*|repository=Priyanka15802/not-there|
+    s|^  GH_TOKEN="$token" check|  repository=Priyanka15802/gallery-cleaner; GH_TOKEN="$token" check|' "$work/script" >"$script"
+  refuse "The two are different" "$rehearsal" "$GH_TOKEN" "$password" something-else-1
+  ! grep -rqF "$GH_TOKEN" "$work" || fail "The token was printed or written down."
+  cp "$work/script" "$script"
+fi
+
 echo "--- The first time: a key is made, and the bundle is signed"
 sign "$rehearsal" "$password" "$password" "$password" || fail "The first upload could not be signed."
 signed="$(find "$work/Downloads/first-upload/finished" -name '*.aab')"
