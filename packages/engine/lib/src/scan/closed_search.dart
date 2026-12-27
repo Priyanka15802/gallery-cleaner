@@ -1,12 +1,14 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../real_engine.dart';
 import 'later_search_messages.g.dart';
 
-/// The phone starts this while it charges, without the app's screens, to finish
-/// a search that the person has started. `ClosedSearch.kt` and
+/// The phone starts this without the app's screens to finish a search that the
+/// person has started: while it charges, or when the app was closed while the
+/// search went on behind other apps. `ClosedSearch.kt` and
 /// `ClosedSearch.swift` know it by its name and by this file's.
 @pragma('vm:entry-point')
 Future<void> finishSearch() async {
@@ -18,6 +20,9 @@ Future<void> finishSearch() async {
     // Before the first wait, so that a stop is never missed.
     final search = engine.finishSearch();
     ClosedSearchStopApi.setUp(_Stop(engine));
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      engine.listenToStopButton();
+    }
     state = await search;
   } catch (error, stack) {
     FlutterError.reportError(

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Checks a Play bundle (.aab) before it goes to Google Play.
 
-Usage: check_bundle.py <file.aab> <app id> <version name> <version code> <gallery>
+Usage: check_bundle.py <file.aab> <app id> <version name> <version code> <gallery> <behind>
 <gallery> says which photo permissions belong in it: none for the pretend
 gallery, images, or videos for images and videos.
+<behind> says whether a search goes on behind other apps: yes or no.
 Fails if the bundle can use the internet, asks for the advertising ID, has
-another id or version, asks for other photo permissions, is made for an older
+another id or version, asks for other photo permissions or for work behind other apps
+that does not belong in it, is made for an older
 Android than Google Play accepts, does not fit phones with 16 KB memory pages,
 or lacks the symbols that make crash reports in Play Console readable.
 """
@@ -40,6 +42,15 @@ GALLERIES = {
     "videos": {**IMAGES, "android.permission.READ_MEDIA_VIDEO": None},
 }
 ABOUT_PHOTOS = re.compile(r".*\.(READ_MEDIA_\w+|\w+_EXTERNAL_STORAGE|ACCESS_MEDIA_LOCATION|MANAGE_MEDIA)")
+
+# packages/engine/android/src/behind/AndroidManifest.xml. Google Play wants these declared.
+BEHIND = {
+    "android.permission.FOREGROUND_SERVICE": None,
+    "android.permission.FOREGROUND_SERVICE_DATA_SYNC": None,
+    "android.permission.WAKE_LOCK": None,
+}
+BEHINDS = {"yes": BEHIND, "no": {}}
+ABOUT_BEHIND = re.compile(r"android\.permission\.(FOREGROUND_SERVICE\w*|WAKE_LOCK)")
 
 # developer.android.com/guide/practices/page-sizes: only 64-bit phones have such pages.
 PAGE = 16 * 1024
@@ -133,13 +144,13 @@ def page_problems(archive):
     return found
 
 
-def permission_problems(asked, wanted):
+def permission_problems(asked, wanted, about):
     """asked has (name, last Android version or None) for each permission."""
     found = []
-    about_photos = {(name, last) for name, last in asked if ABOUT_PHOTOS.fullmatch(name)}
-    for name, last in sorted(about_photos - set(wanted.items()), key=str):
+    these = {(name, last) for name, last in asked if about.fullmatch(name)}
+    for name, last in sorted(these - set(wanted.items()), key=str):
         found.append(f"The app asks for {name}{f' up to API {last}' if last else ''}, which does not belong here.")
-    for name, last in sorted(set(wanted.items()) - about_photos, key=str):
+    for name, last in sorted(set(wanted.items()) - these, key=str):
         found.append(f"The app does not ask for {name}{f' up to API {last}' if last else ''}.")
     return found
 
@@ -150,7 +161,7 @@ def zip_alignment(config):
     return dict(_fields(libraries)).get(2, 0)
 
 
-def problems(path, app_id, version_name, version_code, gallery):
+def problems(path, app_id, version_name, version_code, gallery, behind):
     found = []
     asked = set()
     with zipfile.ZipFile(path) as bundle:
@@ -184,7 +195,8 @@ def problems(path, app_id, version_name, version_code, gallery):
                     found.append(f"The target is API {target or 'unknown'}. Google Play asks for {LOWEST_TARGET} or later.")
                 if application.get("debuggable") == "true":
                     found.append("This is a debug build.")
-        found += permission_problems(asked, GALLERIES[gallery])
+        found += permission_problems(asked, GALLERIES[gallery], ABOUT_PHOTOS)
+        found += permission_problems(asked, BEHINDS[behind], ABOUT_BEHIND)
         found += page_problems(bundle)
         if zip_alignment(bundle.read("BundleConfig.pb")) < 2:
             found.append("Google would pack the libraries for 4 KB memory pages, not 16 KB.")
@@ -198,7 +210,7 @@ def problems(path, app_id, version_name, version_code, gallery):
 
 
 def main():
-    if len(sys.argv) != 6 or sys.argv[5] not in GALLERIES:
+    if len(sys.argv) != 7 or sys.argv[5] not in GALLERIES or sys.argv[6] not in BEHINDS:
         sys.exit(__doc__)
     found = problems(*sys.argv[1:])
     for problem in found:
@@ -206,7 +218,7 @@ def main():
     if found:
         sys.exit(1)
     print("Good: the bundle cannot use the internet or the advertising ID, and its id, version,")
-    print("target, photo permissions, memory pages and symbols are right.")
+    print("target, permissions, memory pages and symbols are right.")
 
 
 if __name__ == "__main__":

@@ -56,6 +56,7 @@ final class ReminderNotes {
   static const String _lastClean = 'last_clean.json';
   static const String _search = 'search.json';
   static const String _searchNotice = 'search_notice.json';
+  static const String _stopped = 'search_stopped.json';
 
   Future<ReminderChoice?> choice() async {
     if (await _read(_choice) case {
@@ -116,6 +117,14 @@ final class ReminderNotes {
 
   Future<void> forgetSearchOpen() => _delete(_search);
 
+  /// Whether the person has stopped a search that ran without the app, which the
+  /// app has not heard of yet.
+  Future<bool> isStopUnheard() async => await _read(_stopped) == true;
+
+  Future<void> saveUnheardStop() => _write(_stopped, true);
+
+  Future<void> forgetUnheardStop() => _delete(_stopped);
+
   Future<SearchNotice?> searchNotice() async {
     if (await _read(_searchNotice) case {
       'channelName': final String channelName,
@@ -149,6 +158,7 @@ final class ReminderNotes {
       _lastClean,
       _search,
       _searchNotice,
+      _stopped,
     ]) {
       await _delete(name);
     }

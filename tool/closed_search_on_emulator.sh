@@ -227,7 +227,7 @@ total="$(($(wc -l <testdata/labels.csv) - 1))"
 copy() { adb push testdata/gallery/. /sdcard/ >"$out/push.txt" 2>&1; }
 listed() { [ "$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)" -ge "$total" ]; }
 wait_for "copying the images" 120 copy
-adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+list_images
 wait_for "the phone to list them" 180 listed
 
 echo "== Before the first search"

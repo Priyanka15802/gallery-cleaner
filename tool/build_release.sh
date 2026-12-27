@@ -80,12 +80,14 @@ android() {
     open_key
   fi
 
-  (cd apps/app && flutter pub get && flutter build appbundle "${build[@]}")
+  local behind=false
+  [ "$search_behind" != yes ] || behind=true
+  (cd apps/app && flutter pub get && flutter build appbundle "${build[@]}" -P searchBehind="$behind")
   cp apps/app/build/app/outputs/bundle/release/app-release.aab "$aab"
   # Gradle signed it with the public test key. Take that signature out.
   zip -qd "$aab" 'META-INF/MANIFEST.MF' 'META-INF/*.SF' 'META-INF/*.RSA'
   [ -n "$unsigned" ] || sign_bundle "$aab"
-  python3 tool/check_bundle.py "$aab" "$app_id" "$version" "$number" "$gallery"
+  python3 tool/check_bundle.py "$aab" "$app_id" "$version" "$number" "$gallery" "$search_behind"
   if [ -n "$unsigned" ]; then pack; else echo "Signed with the key $key_print"; fi
 }
 

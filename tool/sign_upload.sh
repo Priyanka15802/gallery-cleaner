@@ -32,7 +32,7 @@ find_java jarsigner >/dev/null 2>&1 || stop "This Java cannot sign. Install the 
 
 echo "1 of 3: Looking at the file that GitHub has built ..."
 repository=Priyanka15802/gallery-cleaner
-check() { "$java" tool/CheckUpload.java "$bundle" "$app_id" "$repository" ${rehearsal:+"$rehearsal"}; }
+check() { "$java" tool/CheckUpload.java "$bundle" "$app_id" "$repository" "$search_behind" ${rehearsal:+"$rehearsal"}; }
 result=0
 check || result=$?
 if [ "$result" -eq 3 ]; then

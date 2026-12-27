@@ -99,6 +99,11 @@ jobs:
       contents: read
     uses: ./.github/workflows/closed.yml
 
+  behind:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/behind.yml
+
   # The bundle for Google Play, unsigned, on a page of its own.
   upload:
     permissions:

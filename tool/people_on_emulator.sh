@@ -29,7 +29,9 @@ for try in $(seq 12); do
   [ "$try" -lt 12 ] || fail "The images could not be copied."
   sleep 5
 done
-adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+# shellcheck source=tool/press.sh
+source tool/press.sh
+list_images || fail "The phone does not list its images."
 for _ in $(seq 60); do
   listed="$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)"
   [ "$listed" -ge "$expected" ] && break

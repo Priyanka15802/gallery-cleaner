@@ -20,13 +20,17 @@ Future<void> main() async {
   } else if (PeopleRunPage.isWanted) {
     run = const PeopleRunPage();
   } else if (SpeedPage.isWanted) {
-    run = SpeedPage(engine: RealEngine(), startNow: true);
+    final engine = RealEngine();
+    await nameSearch(engine);
+    run = SpeedPage(engine: engine, startNow: true);
   } else {
     run = await IphoneRunPage.ifWanted();
   }
+  final real = RealEngine();
+  if (run == null) await nameSearch(real);
   runApp(
     run == null
-        ? LabApp(real: RealEngine(), pretend: FakeEngine())
+        ? LabApp(real: real, pretend: FakeEngine())
         : MaterialApp(home: run),
   );
 }

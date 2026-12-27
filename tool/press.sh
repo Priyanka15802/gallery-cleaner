@@ -17,3 +17,16 @@ for node in re.findall(r"<node [^>]*>", sys.stdin.read()):
   # shellcheck disable=SC2086
   adb shell input tap $spot
 }
+
+# Has the phone list the images that were copied to it. Right after a start its list can be
+# locked, and then this has to be asked again.
+list_images() {
+  local said
+  for _ in $(seq 10); do
+    said="$(adb shell content call --uri content://media --method scan_volume --arg external_primary 2>&1)" || true
+    [[ "$said" == *Exception* ]] || return 0
+    sleep 5
+  done
+  echo "$said"
+  return 1
+}

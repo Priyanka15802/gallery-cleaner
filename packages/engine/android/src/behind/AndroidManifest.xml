@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- A search that goes on behind other apps. Google Play wants a declaration and a video
+         for it, so it is only in builds with the switch searchBehind=true, see build.gradle.kts. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Keeps the phone awake with a dark screen, only while images are read. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <application>
+        <!-- "Local file processing" belongs to this type:
+             https://developer.android.com/develop/background-work/services/fgs/service-types -->
+        <service
+            android:name="app.shuddhify.engine.SearchBehindService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+    </application>
+</manifest>
