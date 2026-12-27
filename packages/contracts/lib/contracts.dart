@@ -1,6 +1,7 @@
 /// Everything Track A and Track B share. Nothing else may be shared.
 library;
 
+export 'src/behind_api.dart';
 export 'src/engine_api.dart';
 export 'src/fake_engine.dart';
 export 'src/fake_reminders.dart';

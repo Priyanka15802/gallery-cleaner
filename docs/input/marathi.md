@@ -206,3 +206,15 @@ Privacy, `apps/app/assets/privacy/mr.txt`, lines 17 and 24 to 35:
 12. **rating, the review goes to the store**: fine.
 
 Count: 8 of 59 app lines changed, and 0 of 12 sentences of the privacy policy.
+
+## C30 part 2, 27 December 2026
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Marathi, and every change below should be read by one before it ships.
+
+New since 638f528 in this language: `screenshotsNote` at the top of the Screenshots page (#188), and two changes in `apps/app/assets/privacy/mr.txt` under the notes the app keeps: a sentence about screenshots and a paragraph about the year's notes (A36, #183). Read aloud against `app_en.arb` and `privacy/en.txt`. Widths were not measured: the note wraps freely, and the policy is running text. No placeholders.
+
+1. **`screenshotsNote`**: "ज्यांबद्दल आम्हाला खात्री नाही" → "ज्यांच्याबद्दल आम्हाला खात्री नाही". Why: "ज्यांच्याबद्दल" is the usual written and spoken form. "एखादा सुटू शकतो" is right: the large view already says "हा स्क्रीनशॉट".
+2. **Privacy, the sentence about screenshots**: "प्रत्येक स्क्रीनशॉट “स्क्रीनशॉट” मध्ये दाखवायचा की नाही, हेही ते नोंदवून ठेवते." → "प्रत्येक स्क्रीनशॉट “स्क्रीनशॉट” या भागात दाखवायचा की नाही, हेही ते नोंदवून ठेवते." Why: "मध्ये" standing apart after a quoted name reads oddly aloud; "या भागात" says that it is a place in the app.
+3. **Privacy, the year's notes**: "… उदाहरणार्थ 8 नोव्हेंबरला आलेली दिवाळीची शुभेच्छा. बिन रिकामे केल्यावरही ही नोंद राहते, म्हणजे वर्षाची मोजणी बरोबर राहते. तिच्यात इमेज, तिच्यावरचे शब्द किंवा कोणाचे नाव राहत नाही." → "… उदाहरणार्थ 8 नोव्हेंबरला आलेल्या दिवाळीच्या शुभेच्छा. बिन रिकामे केल्यावरही ही नोंद राहते, जेणेकरून वर्षाची मोजणी बरोबर राहील. या नोंदीत इमेज, इमेजवरचे शब्द किंवा कोणाचे नाव राहत नाही." Why: "दिवाळीच्या शुभेच्छा" is how a Diwali greeting is said; "म्हणजे" here sounds like "that is", where the English means "so that"; and "तिच्यात … तिच्यावरचे" points twice to the same word, so "the words on it" can be heard as words on the note instead of on the image. **Native speaker to decide:** "आलेल्या दिवाळीच्या शुभेच्छा" or "आलेले दिवाळीचे शुभेच्छापत्र".
+
+Count: 3 of 3 changed.

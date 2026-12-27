@@ -1,6 +1,6 @@
 # The two stores, step by step (Track C, task C15)
 
-Written on 25 December 2026 for the owner, who has never published an app. Part 1 goes from opening a personal Google Play developer account to day 1 of the closed test. Part 2 goes from joining the Apple Developer Program to the first TestFlight testers. Each numbered line is one click or one action.
+Written on 25 December 2026 for the owner, who has never published an app, and followed once more from the first line to the last on 27 December (Track B, B52). Part 1 goes from opening a personal Google Play developer account to day 1 of the closed test. Part 2 goes from joining the Apple Developer Program to the first TestFlight testers. Each numbered line is one click or one action.
 
 ## How to read this
 
@@ -12,9 +12,19 @@ Written on 25 December 2026 for the owner, who has never published an app. Part 
 
 **Sources.** Each part names the help pages it comes from. They were read on 24 and 25 December 2026, India time. None of them showed a "last updated" date, so the date given with each link is the day it was read. Two pages could not be used: `play.google.com/console/about` now sends visitors to another site, and `developer.apple.com/programs/enroll/` did not load. Both count as tried. Menus in the consoles change often. If a button has another name on the day, look for the nearest match, and do not guess an answer to a question that is not here: answer it from what the app does.
 
+## The shortest way to a first upload
+
+Not all 100 steps come before the first upload. In this order, each part can start as soon as the one before it is done:
+
+1. **The account and the app:** steps 1 to 17 and 27 to 36. Google's check of who you are can take days, so start here.
+2. **The upload, for yourself only:** step 63, then [`first_upload.md`](first_upload.md), then part 6b. No store page, no forms and no review are needed for it.
+3. **Getting paid and Pro:** steps 18 to 26 and 87 to 94, to try buying on your own phone.
+4. **The store page and the forms:** steps 37 to 62, once your name is on the website.
+5. **The closed test with 12 people or more:** steps 67 to 86 and 95 to 100.
+
 ## Before you start
 
-Have these ready. Without them, you will stop halfway.
+Have these ready. Without them, you will stop halfway. The top of [`store/README.md`](../../../store/README.md) says which of them are still missing.
 
 | What | For | Where it is tracked |
 | --- | --- | --- |
@@ -22,7 +32,7 @@ Have these ready. Without them, you will stop halfway.
 | A support email address that receives mail. **Ready since 26 December:** `support@tidymento.app` | Both stores | [`brand/brand.json`](../../../brand/brand.json) (`supportEmail`) |
 | Your full legal name, spelled the same in both accounts, put into `ownerName` | Both stores, copyright line, website | [`brand/brand.json`](../../../brand/brand.json) |
 | The website live, with `privacy.html`, `hi/privacy.html`, `support.html` and `hi/support.html` showing your name and the support email | Both stores | "Check first" in [`store/README.md`](../../../store/README.md) |
-| The private Android upload key and its password | Google Play | [`tool/RELEASE.md`](../../../tool/RELEASE.md) and [`tool/TEST_KEY.md`](../../../tool/TEST_KEY.md) (planned for 4 January) |
+| The private Android upload key and its password. It is made on your Mac during the first upload, not before. | Google Play | Part 3 of [`first_upload.md`](first_upload.md) |
 | A Mac with Xcode 26 or later | The iPhone build | [`tool/RELEASE.md`](../../../tool/RELEASE.md) |
 | An Android phone with Android 10 or later that is not rooted | Google's device check | Below, step 15 |
 | A credit or debit card in your own name. Not a prepaid card. | Google's fee | Below, step 9 |
@@ -61,7 +71,7 @@ What Google shows to everyone for a personal account: your legal name, your coun
 16. In the Play Console app, sign in as the account owner, select your developer account, tap **Verify** and follow the screens. **[Owner only]** Google says it "should take less than a minute".
 17. Back on the computer, open **Manage account > Account details** and check that your identity shows as verified.
 
-Package names: since 30 September 2026, "all Play packages must be registered to meet Android developer verification requirements". Google "will attempt to auto-register both existing and new Play apps". After the first upload (step 78), look at the notice above the app list on the Home page. If it says that registration failed, follow its guidance and tell Track A, because the manual way needs a small signed APK.
+Package names: since 30 September 2026, "all Play packages must be registered to meet Android developer verification requirements". Google "will attempt to auto-register both existing and new Play apps". After the first upload (part 6b), look at the notice above the app list on the Home page. If it says that registration failed, follow its guidance and tell Track A, because the manual way needs a small signed APK.
 
 ## 2. Set up getting paid
 
@@ -109,7 +119,7 @@ Sources: [Create and set up your app](https://support.google.com/googleplay/andr
 45. Phone screenshots: upload `1_shelves.png`, `2_review.png`, `3_why.png`, `4_safe.png`, `5_confirm.png` and `6_private.png` from `store/ready/google_play/english/`, in that order.
 46. For each screenshot, paste its alt text: the line under its file name in `store/ready/google_play/english/picture_descriptions.txt`.
 47. Click **Save**.
-48. Add Hindi (hi-IN) as a store listing language. Google's page says "You can also add localized graphic assets for your store listing pages" but does not name the button; look on the store listing page for the option to manage translations and add your own.
+48. Only after somebody who speaks Hindi at home has read it (otherwise skip steps 48 to 51, and the Hindi parts of steps 80 and 91): add Hindi (hi-IN) as a store listing language. Google's page says "You can also add localized graphic assets for your store listing pages" but does not name the button; look on the store listing page for the option to manage translations and add your own.
 49. In Hindi, paste `store/ready/google_play/hindi/title.txt`, `short_description.txt` and `full_description.txt`.
 50. In Hindi, upload `store/ready/google_play/hindi/feature_graphic.png` and the six screenshots from the same folder, in number order, with the alt texts from `store/ready/google_play/hindi/picture_descriptions.txt`.
 51. Click **Save**.
@@ -120,7 +130,7 @@ Source for the path: [Prepare your app for review](https://support.google.com/go
 
 52. **Privacy policy**: click **Start declaration**, enter `https://tidymento.app/privacy.html`, click **Save**. **[Not ready: the website and its privacy page naming the owner, "Check first" in [`store/README.md`](../../../store/README.md)]** Google: it must be a public web page, "not a PDF".
 53. **Ads**: click **Start declaration**, choose **No**, click **Save**.
-54. **Sign-in details (app access)**: Google asks for details only "if access is restricted". Say that the whole app works without signing in. If there is a box for other instructions, paste `store/ready/forms/notes_for_google.txt`. Click **Save**.
+54. **Sign-in details (app access)**: Google asks for details only "if access is restricted". Say that the whole app works without signing in. If there is a box for other instructions, paste `store/ready/forms/notes_for_google.txt`, or, if it is too long for the box, the short notes in `google_play_forms.md`. Click **Save**.
 55. **Content rating**: click **Start**, enter `[your email]` for the rating body (IARC), choose the category for all other app types, answer as in the "Content rating" table of `google_play_forms.md`, check the summary, then submit. Source: [Content ratings](https://support.google.com/googleplay/android-developer/answer/9859655) (read 25 Dec 2026). Google's pages do not list the questions, so the table comes from general knowledge: read each question.
 56. **Target audience and content**: click **Start**, choose **18 and over** only, answer the questions, click **Save**. On the same screen there is an optional box to stop users Google believes are minors from downloading or buying. That is your choice; the forms do not ask for it. Source: [Target audience](https://support.google.com/googleplay/android-developer/answer/9867159) (read 25 Dec 2026). Google reviews this answer, "up to 7 days".
 57. **News and magazine apps**, if it is in the list: answer that it is not a news app. Source: [News and magazine apps](https://support.google.com/googleplay/android-developer/answer/16189314) (read 25 Dec 2026).
@@ -138,12 +148,29 @@ The photo and video permissions form comes later (step 83), because Google check
 
 Steps 64 to 66 are the way for a Mac that has Flutter, from [`tool/RELEASE.md`](../../../tool/RELEASE.md). Neither way uploads anything.
 
-63. Check that every box under "Check first" in [`store/README.md`](../../../store/README.md) is ticked. **[Not ready: several boxes are still open on 25 December]**
-64. Once only: run `bash tool/make_release_key.sh`, choose a password of at least 12 characters, save it in your password manager, and copy the key from `release-keys` in your home folder to a second safe place. **[Owner only]** **[Not ready: planned for 4 January, [`tool/TEST_KEY.md`](../../../tool/TEST_KEY.md)]**
+63. Check that every box under "Before the first upload" in "Check first" of [`store/README.md`](../../../store/README.md) is ticked. The other boxes there come later. **[Not ready: the name decision]**
+64. Once only: run `bash tool/make_release_key.sh`, choose a password of at least 12 characters, save it in your password manager, and copy the key from `release-keys` in your home folder to a second safe place. **[Owner only]**
 65. Get the newest `main` and run `bash tool/build_release.sh android`. It asks for the key's password and stops if anything is wrong (the pretend gallery, internet permission, other photo permissions than the forms name, a target below Android 16, the public test key).
 66. Find the `.aab` in `out/release/android-<version>-<number>/`, and keep that whole folder.
 
 Google's side of signing: a new app is enrolled in Play App Signing with Google-generated keys. Your key is only the upload key. If you lose it, Google can reset it ("Request upload key reset" on the Play app signing page). Source: [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756) (read 25 Dec 2026).
+
+## 6b. The internal test, for yourself first
+
+Sources: [Set up an open, closed, or internal test](https://support.google.com/googleplay/android-developer/answer/9845334), [App testing requirements for new personal developer accounts](https://support.google.com/googleplay/android-developer/answer/14151465), [Test in-app billing with application licensing](https://support.google.com/googleplay/android-developer/answer/6062777), [Prepare and roll out a release](https://support.google.com/googleplay/android-developer/answer/9859348) (all read 27 Dec 2026, from copies stored between 8 and 25 December).
+
+An internal test takes up to 100 people whom you name. A new personal account may start one at once, before the store page and the forms are filled in, and Google may skip its review. These days do not count towards the 14 days of the closed test. The steps have letters, because other files name the numbers of this one.
+
+- **a.** Open **Test and release > Testing > Internal testing** and click **Create new release**.
+- **b.** Upload the `.aab`: part 5 of [`first_upload.md`](first_upload.md).
+- **c.** Release name and notes: as in steps 79 and 80.
+- **d.** Click **Next**, mend every error, and start the rollout. If Google asks for the form about photos and videos already here, do step 83 now.
+- **e.** Open the **Testers** tab, click **Create email list**, name it `Owner`, enter the Gmail address of the Play Store on your own phone, click **Save changes**, then **Create**. Tick the list.
+- **f.** Feedback: `support@tidymento.app`. Click **Save changes**.
+- **g.** Copy the link on that page, open it on your phone with that Google account, become a tester, and install the app from there. The first link can take some hours to work. The app may have a name that Google made up until its first review.
+- **h.** For buying: open **Manage account > Play apps settings > Monetization settings > License testing**, choose your list and click **Save changes**. Your own publishing account is always a licence tester. A licence tester pays nothing.
+- **i.** Create Pro now, steps 87 to 93, and try it: buy it, close the payment page once without paying, and tap "Restore purchase" in Settings. Tell Track B what happened (task B6b).
+- **j.** When you move on to the closed test, leave the internal test with the same link. As long as you are in it, your phone does not get the version from the closed test. Do not put the 12 testers on the internal list.
 
 ## 7. The closed test
 
@@ -162,7 +189,7 @@ Limits from Google: 2,000 testers per email list, 50 lists per track. A CSV uplo
 75. Choose the countries for the track. Include India and the countries of every tester. Google's page points to a separate article for this; the suggested list is in `google_play_forms.md`.
 76. Open the **Releases** side of the track and click **Create new release**.
 77. Follow the on-screen steps for Play App Signing and keep Google's key.
-78. Click **Upload** and choose the `.aab` from step 66 or from [`first_upload.md`](first_upload.md).
+78. Click **Add from library** and choose the version from the internal test (part 6b). If there is a newer one, or you skipped the internal test, click **Upload** and choose the `.aab` from step 66 or from [`first_upload.md`](first_upload.md).
 79. Release name: the version and number from the folder name, for example `0.1.0 (123)`. Only you see it.
 80. Release notes, each language at most 500 characters:
 
@@ -184,16 +211,16 @@ Limits from Google: 2,000 testers per email list, 50 lists per track. A CSV uplo
 
 ## 8. The Pro product
 
-Source: [Create an in-app product](https://support.google.com/googleplay/android-developer/answer/1153481) (read 25 Dec 2026). The app must declare the billing permission. The app's payment library adds it, and Play Console usually needs an uploaded bundle that has it, so do this after step 78. Limits: title up to 55 characters, description up to 200. "You can't change or reuse a product ID after the product has been created."
+Source: [Create an in-app product](https://support.google.com/googleplay/android-developer/answer/1153481) (read 25 Dec 2026). The app must declare the billing permission. The app's payment library adds it, and Play Console usually needs an uploaded bundle that has it, so do this after the first upload (part 6b). Google's page [Getting ready](https://developer.android.com/google/play/billing/getting-ready) says the same: an app on any track, the internal test included, comes first (read 27 Dec 2026). Limits: title up to 55 characters, description up to 200. "You can't change or reuse a product ID after the product has been created."
 
-87. Open **Monetize with Play > Products > One-time products** and click **Create product**. (`google_play_forms.md` still says "Monetise > Products"; the menu is now called "Monetize with Play".)
+87. Open **Monetize with Play > Products > One-time products** and click **Create product**.
 88. Product ID: `pro_lifetime`.
 89. Title: paste `store/ready/google_play/english/pro_title.txt` (Pro).
 90. Description: paste `store/ready/google_play/english/pro_description.txt`.
 91. Add Hindi and paste `store/ready/google_play/hindi/pro_title.txt` and `pro_description.txt`.
 92. Price: enter ₹199 for India and check the prices Google works out for the other countries.
 93. Click **Save**, then **Activate**. **[Owner only: this puts a price on sale]**
-94. Trying the purchase in Google's test shop is Track B's task B6b, and needs a licence tester on your account ([`docs/TRACK_B.md`](../../TRACK_B.md)). That setting is not covered by the pages read here.
+94. Trying the purchase in Google's test shop is Track B's task B6b, and needs a licence tester on your account ([`docs/TRACK_B.md`](../../TRACK_B.md)). Steps h and i of part 6b are the way.
 
 ## 9. Day 1 of the closed test
 
@@ -201,14 +228,14 @@ Sources: [App testing requirements for new personal developer accounts](https://
 
 The rule: "Developers with personal accounts created after November 13, 2023, must run a closed test for their app" with at least 12 testers who stay opted in for 14 days in a row. Until then, Production is closed.
 
-95. On **Closed testing > Manage track > Testers**, copy the opt-in link. It appears only when the track is **Published**.
+95. On **Closed testing > Manage track > Testers**, copy the opt-in link. It appears only when the track is **Published**. Give it to Claude too: it goes into https://tidymento.app/testers.html, which has the steps for your testers (`store/README.md`, "Fill in").
 96. Send it to each tester with the message in [`invite_whatsapp.md`](invite_whatsapp.md), with `[opt-in link]` filled in. **[Owner only: you send the messages]**
 97. Each tester opens the link on their phone with the same Google Account that you listed, taps to become a tester, and installs the app from Play.
 98. Write down, privately, the date on which the 12th tester opted in. The 14 days count from that day. A tester who leaves and comes back starts again.
 99. On day 7, send the reminder in `invite_whatsapp.md`, and collect answers with [`tester_questions.md`](tester_questions.md).
 100. After 14 full days with 12 or more testers, open **Dashboard** and click **Apply for production**. Fill in the three parts: "About your closed test", "About your app/game" and "About your production readiness". The questions and draft answers are in [`production_questions.md`](production_questions.md). Unsaved answers are lost if you leave the page. **[Owner only]**
 
-What to expect: Google says the review "usually takes seven days or less, but can occasionally take longer". If the 12th tester opts in on 4 January, the earliest application is 18 January and Production about 25 January. Google may also ask for more testing if engagement was low.
+What to expect: Google says the review "usually takes seven days or less, but can occasionally take longer". The earliest day to apply is 14 days after the 12th tester has opted in: 18 January if that is 4 January, and Production about a week later. Google may also ask for more testing if engagement was low.
 
 ---
 
@@ -339,7 +366,7 @@ Limits from Apple: up to 100 internal testers, who must be App Store Connect use
 70. Beta App Description (required): paste `store/ready/app_store/english/promotional_text.txt`.
 71. Feedback Email: `support@tidymento.app`. It is also the reply-to address of the invitations.
 72. Fill in the review contact: name, phone in international format (+91 …) and email. **[Owner only]**
-73. Sign-in required: **No**. Review notes: paste `store/ready/forms/notes_for_apple.txt` (2,268 characters; the limit is 4,000).
+73. Sign-in required: **No**. Review notes: paste `store/ready/forms/notes_for_apple.txt` (the limit is 4,000 characters, and `make.sh` checks it).
 74. Click **Save**.
 75. In the sidebar, click **+** next to **Internal Testing**, name the group `Owner`, and click **Create**. Apple needs an internal group before an external one.
 76. Click **Invite Testers**, tick yourself, and click **Add**.
@@ -359,11 +386,11 @@ What to expect: Apple gives no time for the first review. Testing starts as soon
 
 ## Counting
 
-- Google Play: 100 steps, from the account to the request for Production.
+- Google Play: 100 steps, from the account to the request for Production, and the ten steps a to j of the internal test.
 - Apple: 85 steps, from enrolment to the first external testers.
 
 ## Where these steps could stop
 
-1. **Google's closed test clock.** Nothing can shorten the 12 testers × 14 days, and it starts only when the 12th tester opts in on a Published track. That needs the name decision, the release key and the website first. Production on Google Play is late January at the earliest.
+1. **Google's closed test clock.** Nothing can shorten the 12 testers × 14 days, and it starts only when the 12th tester opts in on a Published track. That needs the name decision, the signed app and your name on the website first. Production on Google Play is the second half of January at the earliest.
 2. **Identity and payment checks for a personal account in India.** Google needs a proof of address from the last 90 days whose name and address match the payments profile exactly, and refuses prepaid cards. Apple enrols Indians only through the Apple Developer app on one device. A mismatch in either delays everything after it, and only the owner can fix it.
-3. **Things that do not exist yet.** The owner name in `brand/brand.json`, the private Android key, the iPhone engine tried on the owner's iPhone (A10), and the Pro-page picture for Apple. Each one blocks a step above.
+3. **Things that do not exist yet.** The owner name in `brand/brand.json`, the iPhone engine tried on the owner's iPhone (A10), and the Pro-page picture for Apple. Each one blocks a step above.

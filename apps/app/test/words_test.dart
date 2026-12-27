@@ -64,7 +64,8 @@ void main() {
     // The kind of each line: for which phone, heading, item or sentence.
     List<String?> kinds(String language) => <String?>[
       for (final line in File('assets/privacy/$language.txt').readAsLinesSync())
-        RegExp('^(android: |iphone: )?(# |- )?').stringMatch(line),
+        RegExp('^(android: |iphone: |notice: |photo: )?(# |- )?')
+            .stringMatch(line),
     ];
     expect(kinds('hi'), kinds('en'));
     expect(kinds('mr'), kinds('en'));
@@ -83,6 +84,27 @@ void main() {
         privacyLines(policy, iPhone: false).join(),
         isNot(matches(RegExp('Apple|iPhone|आईफ़ोन|आयफोन|android:|iphone:'))),
       );
+    }
+  });
+
+  test('the privacy policy names only what this build has', () {
+    for (final (language, notice, photo) in const <(String, String, String)>[
+      ('en', 'Tell me when', 'own photos after'),
+      ('hi', 'पूरी होने पर मुझे बताएँ', 'सफ़ाई के बाद आपकी एक फ़ोटो'),
+      ('mr', 'पूर्ण झाल्यावर मला सांगा', 'साफसफाईनंतर तुमचा एक फोटो'),
+    ]) {
+      final policy = File('assets/privacy/$language.txt').readAsStringSync();
+      for (final has in const <bool>[true, false]) {
+        final lines = privacyLines(
+          policy,
+          iPhone: false,
+          notice: has,
+          ownPhoto: !has,
+        ).join('\n');
+        expect(lines.contains(notice), has, reason: language);
+        expect(lines.contains(photo), !has, reason: language);
+        expect(lines, isNot(matches(RegExp('notice: |photo: '))));
+      }
     }
   });
 
