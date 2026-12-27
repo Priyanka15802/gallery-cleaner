@@ -4,10 +4,12 @@ For the owner, on the Mac, without Flutter, Xcode or Android Studio. You have ne
 
 GitHub has already built the app from `main` and checked it. What is missing is your signature, and that can only be made with a key that stays on your Mac. You need about half an hour the first time.
 
+**Where it goes.** The first upload goes to the **internal test**: only the people you name can install it, up to 100, Google does not review it first, and the store page and the forms can still be empty. There you try the app and buy Pro on your own phone. The same file then goes to the closed test, without a second upload.
+
 **Before you start**
 
 - Your developer account and the app exist in Play Console: steps 1 to 36 in [`stores_step_by_step.md`](stores_step_by_step.md).
-- You have decided to go ahead under this name. The app id `app.tidymento.gallery` can never change after the first upload. "Check first" in [`store/README.md`](../../../store/README.md) lists what else should be true.
+- You have decided to go ahead under this name. The app id `app.tidymento.gallery` can never change after the first upload. "Check first" in [`store/README.md`](../../../store/README.md) lists what else should be true before this upload.
 - Your password manager is open. You will make one new password.
 
 ## 1. Install Java (once)
@@ -64,14 +66,16 @@ If you ever lose the key or the password, Google can accept a new one, but that 
 ## 5. Give the file to Google
 
 1. In your browser, open [Play Console](https://play.google.com/console) and click the app.
-2. On the left, open **Test and release > Testing > Closed testing** and click **Manage track**. If the testers' list is not there yet, do steps 68 to 75 in [`stores_step_by_step.md`](stores_step_by_step.md) first.
-3. Near the top right, click **Create new release**. If that button is grey, the Dashboard of the app shows which tasks are still open.
+2. On the left, open **Test and release > Testing > Internal testing**.
+3. Near the top right, click **Create new release**.
 4. If it asks about Play App Signing, keep the key that Google makes. Yours is only the upload key.
 5. Click **Upload**. In the window that opens, go to **Downloads > first-upload > finished**, open the folder in it, choose the file ending in `.aab`, and click **Open**. Or drag the file from the Finder window onto the upload area.
 6. Wait until the version appears in the list. This can take some minutes.
-7. Go on with step 79 in [`stores_step_by_step.md`](stores_step_by_step.md): the name of the release, the notes, the form about photos, and sending it for review.
+7. Go on with step c in part 6b of [`stores_step_by_step.md`](stores_step_by_step.md): the name of the release, yourself as the tester, and Pro.
 
 Then move the folder inside `finished` to a place where you keep it, such as Documents. It makes crash reports from this version readable.
+
+**Later, for the closed test,** do not upload this file again, because Google takes each number only once. Click **Add from library** in the closed test's release and choose the version (step 78).
 
 ## The next version
 
@@ -89,8 +93,8 @@ Java and the key are there already. Do only parts 2, 3 and 5. It asks for the pa
 | `GitHub does not know this file` | Download the zip again. A file older than 90 days is not known any more. |
 | `Is the password right?` | It is the password of the key, not that of your Mac. Paste the line and try again. |
 | `The two are different` or `shorter than 12 characters` | No key was made. Paste the line and try again. |
-| Google says that the version code was used already | Download a newer file (see "The next version"). |
+| Google says that the version code was used already | You have uploaded this file before. Click **Add from library** and choose it there. For a newer version, see "The next version". |
 | Google says that the file is signed with the wrong key | You have used another key for the first upload. Stop, and ask Track A before you make a new one. |
 | Anything else | Copy the text of the window into the project conversation. Your password is not in it. |
 
-**Checked.** Each time GitHub builds this file, it signs it with this script and a key that it throws away, and Google's own `bundletool` has to accept the result before the file goes on the page. It also does parts 1 to 3 on a Mac of its own, whenever one is free. Nobody has walked part 5: that needs your account. The names of its buttons are from [Prepare and roll out a release](https://support.google.com/googleplay/android-developer/answer/9859348), and those of the installer from [Adoptium's guide](https://adoptium.net/installation/macOS/) (both read on 27 December 2026).
+**Checked.** Each time GitHub builds this file, it signs it with this script and a key that it throws away, and Google's own `bundletool` has to accept the result before the file goes on the page. It also does parts 1 to 3 on a Mac of its own, whenever one is free. Nobody has walked part 5: that needs your account. The internal test is described in [Set up an open, closed, or internal test](https://support.google.com/googleplay/android-developer/answer/9845334). The names of its buttons are from [Prepare and roll out a release](https://support.google.com/googleplay/android-developer/answer/9859348), and those of the installer from [Adoptium's guide](https://adoptium.net/installation/macOS/) (both read on 27 December 2026).

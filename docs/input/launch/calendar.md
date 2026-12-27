@@ -12,11 +12,13 @@ Hindi follows the word list in `docs/input/hindi.md` ("Use these the same way ev
 
 ---
 
+> **If you upload sooner (27 December):** the first upload can be an internal test for yourself, as early as 29 December, and needs none of the dates below (part 6b of [`stores_step_by_step.md`](stores_step_by_step.md)). If the closed test then also starts before 5 January, move every Android date below forward by the same number of days. D, the day on which the 12th tester opts in, still decides.
+
 ## The three dates that decide everything
 
 | Date | What must be true | If it slips |
 | --- | --- | --- |
-| **Tue 5 Jan** | The signed Android bundle is uploaded to the closed test and sent to Google for review. This needs the Play account verified, the app and its forms filled in, the release key from 4 January, and the website's privacy page naming the owner and a support address. | Every Android date below moves by the same number of days. While Android waits, do the iPhone steps of the coming days first. |
+| **Tue 5 Jan** | The signed Android bundle is uploaded to the closed test and sent to Google for review. This needs the Play account verified, the app and its forms filled in, the key made during the first upload, and the website's privacy page naming the owner and a support address. | Every Android date below moves by the same number of days. While Android waits, do the iPhone steps of the coming days first. |
 | **Fri 8 Jan** | The **12th Android tester has opted in**. Call this day **D**. Google needs at least 12 testers who stay opted in for at least 14 days in a row, so the earliest day to apply for production is **D + 14 = Fri 22 Jan**. | Each day later moves the application by one day (table below). If D falls after Sun 17 Jan, the application falls in February: switch to plan B on 17 Jan. |
 | **Wed 13 Jan** | The **iPhone version is sent to App Review**, with Pro, after TestFlight testers have used it on real iPhones and nobody reported a photo they wanted to keep being ticked. | The App Store day moves with it. If the iPhone is not out by Fri 22 Jan, drop the posts of 19 and 27 January and launch both phones together on the Play day. |
 
@@ -35,7 +37,7 @@ Each tester has their own 14 days. If one of the first 12 leaves on day 10, the 
 ### Before 5 January (from `stores_step_by_step.md`, not daily steps)
 
 - Play: account verified (Part 1, steps 1–17), payments profile (18–26), app created (27–36), listing (37–51), App content (52–62). Identity checks give no time limit and can take days, so start them now.
-- Release key made on 4 January and the `.aab` built after the freeze (Part 1, steps 63–66).
+- The internal test for yourself (Part 1, 6b), with the key made on the way, and the last `.aab` after the freeze (steps 63–66, or `first_upload.md`).
 - Apple: membership active (Part 2, steps 1–15), Paid Apps agreement, tax and bank (16–24), app record, Pro product with the Pro-page picture from a real iPhone (25–61), the iPhone build uploaded (62–68).
 - `ownerName` filled in (`docs/input/claims.md`, F3). Without it the privacy page names no one. The support address is there since 26 December.
 - The price, ₹199, set in both stores.

@@ -2,7 +2,7 @@
 
 Written on 25 December 2026 from what the app does and from Google's help pages. A form may ask a little differently on the day. If a question is not here, answer it from what the app does, not from memory.
 
-**Before you send anything:** the lines under "Check first" in `store/README.md` must all be true.
+**Before you send anything:** the lines for that step under "Check first" in `store/README.md` must be true.
 
 ## Create the app
 
@@ -10,7 +10,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | --- | --- |
 | App name | `google_play/english/title.txt` |
 | Default language | English (India), en-IN |
-| Second language | Hindi, hi-IN |
+| Second language | Hindi, hi-IN, after somebody who speaks it at home has read it |
 | Third language | Marathi, mr-IN, only after a native speaker has read every line of it. Google does not translate into it, so add the texts by hand. |
 | App or game | App |
 | Free or paid | Free. Pro is sold inside the app. A free app can never be made a paid one. |
@@ -34,13 +34,17 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 | --- | --- |
 | Privacy policy | {siteUrl}privacy.html. The same text is in the app, under Settings > Privacy policy. |
 | Ads | No, the app has no ads. |
-| Sign-in details | Nothing needs a sign-in. If there is a box for notes, paste `forms/notes_for_google.txt`. |
+| Sign-in details | Nothing needs a sign-in. If there is a box for notes, paste `forms/notes_for_google.txt`. If the box is too small for it, paste the short notes below this table. |
 | Target audience | 18 and over. The app is made for adults, and this keeps it out of the rules for children's apps. |
 | News app | No |
 | Government app | No |
 | Financial features | None |
 | Health features | None. The app only notices that an image looks like a medical paper, so that it can leave it alone. |
 | Advertising id | No, the app does not use it. |
+
+The short notes:
+
+> No account is needed, and the whole app works offline. To try it, open https://tidymento.app/samples.html on the phone and save at least five of the made-up cards, and the last two, which are the same. Open the app, tap Start, then Continue, and allow all photos. Open a shelf, tap "Move to bin" and confirm. The bin at the top of the list brings images back. Pro is one permanent purchase, pro_lifetime. Every shelf can be opened without it.
 
 ## Data safety
 
@@ -90,7 +94,7 @@ The app shows images that are already on the person's phone. It brings none of i
 
 ## The one product
 
-Monetise > Products > One-time products.
+Monetize with Play > Products > One-time products.
 
 | Field | Answer |
 | --- | --- |
