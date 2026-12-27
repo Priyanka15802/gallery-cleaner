@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
+import '../app_scope.dart';
 import '../brand.g.dart';
 import '../state/app_settings.dart';
 
@@ -48,6 +49,8 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             final lines = privacyLines(
               policy.data!,
               iPhone: defaultTargetPlatform == TargetPlatform.iOS,
+              notice: AppScope.of(context).notice.exist,
+              ownPhoto: AppScope.of(context).keptPhoto.exist,
             );
             return SelectionArea(
               child: ListView(
@@ -92,15 +95,29 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   }
 }
 
-/// The lines for this phone. A line may be for one kind of phone only, and
-/// then starts with `android: ` or `iphone: `.
-List<String> privacyLines(String policy, {required bool iPhone}) {
-  final mine = iPhone ? 'iphone: ' : 'android: ';
-  final others = iPhone ? 'android: ' : 'iphone: ';
+/// The lines for this phone and this build. A line may be for one kind of
+/// phone only, and then starts with `android: ` or `iphone: `. One about a
+/// part that not every engine has starts with `notice: ` ("Tell me when it's
+/// done") or `photo: ` ("You kept this one").
+List<String> privacyLines(
+  String policy, {
+  required bool iPhone,
+  bool notice = true,
+  bool ownPhoto = true,
+}) {
+  final shown = <String, bool>{
+    'android: ': !iPhone,
+    'iphone: ': iPhone,
+    'notice: ': notice,
+    'photo: ': ownPhoto,
+  };
   return <String>[
     for (final line in policy.trim().split('\n'))
-      if (!line.startsWith(others))
-        line.startsWith(mine) ? line.substring(mine.length) : line,
+      if (shown.keys.where(line.startsWith).firstOrNull
+          case final String mark) ...<String>[
+        if (shown[mark]!) line.substring(mark.length),
+      ] else
+        line,
   ];
 }
 

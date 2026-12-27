@@ -93,7 +93,7 @@ Draft, true today:
 
 > Forwarded greetings fill people's galleries and are slow to remove by hand, and they sit among photos that matter. Tidymento finds them, puts them on shelves, and says in words why each one was picked. Nothing moves until the person taps, and the system bin keeps images for 30 days, so they can be brought back. The app is built to keep photos taken with the camera, favourites, photos of people, documents, bills, tickets and medical papers safe and leave them unticked, and it never ticks devotional images in advance. Everything happens on the phone: the app has no internet permission, no account, no ads and no analytics, and collects no data. Good-morning cards and copies can be cleared for free; Pro is one payment, with no subscription.
 
-No gap. "Built to keep … safe" is chosen on purpose: `docs/input/a29_outside.md` (C26) found ways in which a photo of people can still be ticked, so do not write "never" about those until Track A has closed them. Before you send, check the price decision of 28 December if you add a price, and leave out any number the app has not measured.
+No gap. "Built to keep … safe" is chosen on purpose: `docs/input/a29_outside.md` (C26) found ways in which a photo of people can still be ticked, so do not write "never" about those until Track A has closed them. The price is ₹199, if you add one. Leave out any number the app has not measured.
 
 **Q6. "Select an estimated install range for your app or game during its first year."**
 
@@ -153,7 +153,7 @@ The eight questions of C8 (25 December) gave most of these facts, but not all, a
 | — | T6. On how many days did you open it? | Q2 asks whether usage matched what we expect; nothing asked this before. |
 | 5. "Why is this here?" easy, 1 to 5; 7. Which language, any hard sentence? | T7. Anything hard to understand, or anything you would change? | Q3 and Q7 need what was hard, in their words. "Why is this here?" is now a feature in T4; the language goes in the optional line. |
 | 4. How many forwards found, 1 to 5 | Dropped | Google does not ask it, and a guess on a scale says little. A missed forward still comes up in T7. |
-| 8. Pay ₹199 once? | Dropped | Google does not ask it, and the price is decided on 28 December, before any tester answers. |
+| 8. Pay ₹199 once? | Dropped | Google does not ask it, and the price was decided on 26 December, before any tester answers. |
 
 Seven questions now, down from eight. T6 asked early gives the days so far; to give Google the whole 14 days, ask T6 once more with the thank-you on day 14.
 

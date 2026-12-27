@@ -2,9 +2,20 @@
 
 Everything for the Google Play and App Store pages, in English, Hindi and Marathi.
 
+## Still missing before the upload to Google (27 December 2026)
+
+1. **The owner:** decide to go ahead under the name Tidymento, with or without a trademark lawyer's view. The app id can never change after the first upload.
+2. **The owner:** open the Google Play account and create the app: steps 1 to 36 in [`stores_step_by_step.md`](../docs/input/launch/stores_step_by_step.md). Google checks who you are, and names no time for it.
+3. **The owner:** sign the app and upload it as an internal test, for yourself: [`first_upload.md`](../docs/input/launch/first_upload.md). That needs only 1 and 2, and no review. Do it before the code becomes private on 4 January, because the signing check needs the public repository.
+4. **The owner:** try that version on a real phone, and create Pro and buy it as a licence tester (part 6b of the steps).
+5. **The owner, before the closed test:** say which name to show as the maker. **Claude** then puts it into the app and the website, and a new build is needed.
+6. **The owner, before the closed test:** ask somebody who speaks Hindi at home to read the Hindi texts and pictures. Without that, upload English alone. Marathi waits for its own reader.
+7. **The owner:** collect 15 to 20 Gmail addresses. At least 12 people must stay in the closed test for 14 days before the app can be public.
+8. **Claude:** when "You kept this one" (A38) is in the engine, put its sentence from `words/waiting` into both notes for reviewers, and its words on the website.
+
 > **Nothing in Marathi goes to a store before a native speaker of Marathi has read every line**, the words on the pictures too. Claude wrote it. `docs/input/marathi_store.md` lists the words to decide. Both `marathi` folders in `ready/` say so in `READ_FIRST.txt`. Delete that file from `words/mr/google` and `words/mr/apple`, and from `ready/`, once it is done. English and Hindi do not wait for it.
 
-> **Nothing goes to a store yet.** The owner chose the name Tidymento on 25 December 2026. No trademark register has been searched for it, so a trademark lawyer should look at it before the first release. The icon is final: the wooden camera that washes. The app id can never change after the first upload, so do not upload a build until the name and the id are settled.
+> **The name and the icon.** The owner chose the name Tidymento on 25 December 2026, searched the Indian trademark register that day and found nothing that blocks it. A trademark lawyer has not looked at it yet. The icon is final: the wooden camera that washes.
 
 ## After a new name, a new icon or a changed screen
 
@@ -19,6 +30,7 @@ It writes everything in `ready/` again, and copies the name and icon into the ap
 | `words/` | The texts to edit. `{name}` and similar marks are filled in from `brand/brand.json`. |
 | `ready/google_play`, `ready/app_store` | Copy and upload from here. Never edit by hand. |
 | `ready/forms` | Answers for the forms, and notes for the reviewers |
+| `words/waiting` | Sentences about parts that the real engine does not have yet. They go into both `words/forms/notes_for_…` once it has them. A test stops them from going in sooner. |
 
 The screenshots are the real screens of the app with pretend images, drawn by `apps/app/tool/store_pictures.dart`. No picture is of a real person or a real document.
 
@@ -42,26 +54,37 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 
 ## Check first
 
-The pack describes the finished app. These have to be true before anything is sent:
+**Before the first upload, the internal test:**
 
-- [ ] A trademark lawyer has looked at the name, and the owner has decided to go ahead with it.
+- [ ] The owner has decided to go ahead with the name, after a trademark lawyer's view or without one.
 - [x] The new icon is in `brand/icons`, and `make.sh` was run after that.
-- [ ] The real engine works on a phone. It is in every release build since B8, and was tried on emulators only.
-- [ ] Buying, waiting payments and restoring were tried in both stores' test shops (B6b). On the iPhone it works in Apple's local test shop, in a simulator. Apple's Sandbox and Google's test shop still need the owner's accounts.
-- [ ] iPhone: the app works on a real iPhone, with photos and videos. The engine exists (A10, A14) and has run in simulators only.
+- [x] The pack was read beside the app of 27 December, and names nothing that is not in it (B52).
+
+**Before the closed test, the first time Google and other people see it:**
+
+- [ ] The app from Google Play works on a real Android phone.
+- [ ] Buying, waiting payments and restoring were tried in Google's test shop, with a version from the internal test (B6b).
+- [ ] The website is live at the address in `brand.json`, its privacy page matches the app, and it names the owner. It is live and matches. The name is missing.
+- [ ] Someone who speaks Hindi at home has read the Hindi texts and the words on the pictures. Until then, leave Hindi out.
+
+**Before the app is public:**
+
 - [ ] Screenshots: on a real phone, the row under Videos shows no payment, ticket, paper or chat. The engine has it since A37, tried with invented screenshots only.
-- [ ] The website is live at the address in `brand.json`, and its privacy page matches the app.
-- [ ] The notice when a search is done exists in the app (A35), came once on a phone, and the website's privacy page names it. The policy in the app, How it works and the forms name it since B41. The website's words wait on the branch `claude/project-thread-kq2uyp` of `gallery-cleaner-site`.
-- [ ] "You kept this one" exists in the app (A38), was seen on a phone, and the website's privacy page names it. The policy in the app and the notes for both stores name it since B44. The website's words wait on the branch `claude/project-thread-0yyvju` of `gallery-cleaner-site`.
-- [ ] Every line of both descriptions was read once more beside the finished app. Videos are in since the engine finds them on both phones. Festival reminders are in since B34, which read every line beside the app of 26 December.
-- [ ] Someone who speaks Hindi at home has read the Hindi texts, the lines in the film too.
+- [ ] The notice when a search is done came once on a real phone (A35). The website's privacy page names it.
+- [ ] "You kept this one" exists in the app (A38), was seen on a phone, and the notes for both stores and the website's privacy page name it. The policy in the app shows its part by itself once the engine has it. The words for the notes are in `words/waiting`, those for the website on the branch `claude/project-thread-0yyvju` of `gallery-cleaner-site`.
+- [ ] Every line of both descriptions was read once more beside the finished app.
+- [ ] Someone who speaks Hindi at home has read the lines in the film.
 - [ ] Someone who grew up speaking Marathi has read the Marathi texts and pictures, and the lines in the film. Until then, leave Marathi out of both stores.
+
+**Before the iPhone version goes to Apple:**
+
+- [ ] The app works on a real iPhone, with photos and videos. The engine exists (A10, A14) and has run in simulators only.
+- [ ] Buying was tried in Apple's Sandbox. It works in Apple's local test shop, in a simulator.
 
 ## Only the owner can do these
 
 **Decide**
-- Whether to release under this name, after the lawyer's answer. If the name changes again, the app id and the web address change with it.
-- The icon.
+- Whether to release under this name. If the name changes again, the app id and the web address change with it.
 - A personal or a company account at Google. A personal account that sells something shows the owner's full address to everyone, and a new one needs a closed test with 12 people for 14 days before it can publish.
 - The countries. The texts speak to Indian and desi families everywhere, and `ready/forms/google_play_forms.md` suggests where to start.
 - The age group on Google Play. 18 and over is suggested.
