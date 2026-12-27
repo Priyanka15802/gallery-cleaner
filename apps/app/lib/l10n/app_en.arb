@@ -411,7 +411,7 @@
     }
   },
   "noticeBodyNone": "Nothing is ticked for you. Would you like to have a look?",
-  "howNotice": "If you tap “Tell me when it's done”, your phone shows one notice when that search finishes while the app is closed.",
+  "howNotice": "If you tap “Tell me when it's done”, your phone shows one notice when that search finishes while the app is not open.",
   "remindersTitle": "Festival reminders",
   "remindersDetail": "One quiet notice after a festival, two a month at most.",
   "remindersPro": "Part of Pro.",
