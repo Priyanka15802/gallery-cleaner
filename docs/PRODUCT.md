@@ -85,7 +85,7 @@ Images in the bin still take up space until the bin is emptied. Never say space 
 
 ## Notices
 
-Two kinds, and no others: festival reminders, for people who have Pro, and one notice when a search has finished, for everyone who tapped "Tell me when it's done". The phone is asked for permission only after such a tap.
+Three kinds, and no others: festival reminders, for people who have Pro; one notice when a search has finished, for everyone who tapped "Tell me when it's done"; and on Android a quiet one that shows the progress of a search the person started, while it goes on behind other apps. The third has a Stop button and goes away with the search. It is not in the first upload to Google Play, because Google wants to see it first. The phone is asked for permission only after a tap on one of the first two.
 
 ## Free and Pro
 
