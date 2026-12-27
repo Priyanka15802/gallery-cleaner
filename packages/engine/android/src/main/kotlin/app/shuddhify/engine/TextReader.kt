@@ -93,7 +93,6 @@ internal class TextReader(
                     right = box.right.toDouble() / bitmap.width,
                     bottom = (from + box.bottom.toDouble()) / bitmap.height,
                     confidence = line.confidence.toDouble(),
-                    language = line.recognizedLanguage,
                 )
             }
         } finally {

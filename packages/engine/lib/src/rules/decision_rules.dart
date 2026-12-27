@@ -174,6 +174,7 @@ final class DecisionRules {
         text == null ||
         safety == null ||
         safety.hasUnreadWords ||
+        safety.seesUnreadWriting ||
         safety.hasPeople ||
         facts.looksKept ||
         decide(facts) != null) {

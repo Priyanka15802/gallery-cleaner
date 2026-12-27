@@ -127,22 +127,49 @@ void main() {
     expect(await offered(engine), ['3', '1']);
   });
 
-  test('after an update they are there without another search', () async {
+  test('one with writing that the phone does not know is left out', () async {
     final phone = phoneWith(some());
-    await (await searched(phone)).finishSearch();
+    phone.images[3]!.hasStrangeWriting = true;
+    final engine = await searched(phone);
+    expect(await offered(engine), ['2', '1']);
+    expect(await summary(engine), (2, 3, 4));
+    expect(phone.closer, unorderedEquals([1, 2]));
+    // Also when it is decided again.
+    await engine.keep(['2']);
+    expect(await offered(phone.engine()), ['1']);
+  });
+
+  Future<void> goBackTo(int version, FakePhone phone) async {
     final db = await databaseFactoryFfiNoIsolate.openDatabase(
       '${phone.folder.path}/scan.db',
     );
-    await forgetScreenshots(db);
-    await db.execute('PRAGMA user_version = 8');
+    if (version < 9) await forgetScreenshots(db);
+    await db.execute('PRAGMA user_version = $version');
     await db.close();
     phone.opened.clear();
+    phone.closer.clear();
+  }
 
-    final engine = phone.engine();
-    expect(await offered(engine), ['2', '3', '1']);
-    expect(await summary(engine), (3, 7, 3));
-    final morning = await engine.findings(Shelf.notSure);
-    expect(morning.map((f) => f.item.id), contains('7'));
-    expect(phone.opened, isEmpty);
-  });
+  for (final (version, again) in [
+    (8, [1, 2, 3, 5, 6]),
+    (10, [1, 2, 3]),
+  ]) {
+    test('after an update from $version the next search reads them '
+        'again', () async {
+      final phone = phoneWith(some());
+      await (await searched(phone)).finishSearch();
+      phone.images[3]!.hasStrangeWriting = true;
+      await goBackTo(version, phone);
+
+      final engine = phone.engine();
+      expect(await offered(engine), isEmpty);
+      final others = await engine.findings(Shelf.notSure);
+      expect(others.map((f) => f.item.id), contains('7'));
+      expect(phone.opened, isEmpty);
+      await engine.scan().drain<void>();
+      expect(await offered(engine), ['2', '1']);
+      expect(phone.opened, unorderedEquals(again));
+      expect(phone.closer, unorderedEquals([1, 2]));
+    });
+  }
 }

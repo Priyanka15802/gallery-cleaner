@@ -76,7 +76,6 @@ start 0
 wait_for_end 1500
 adb pull "$home/read.jsonl" "$out/read.jsonl"
 adb pull "$home/other.jsonl" "$out/other.jsonl"
-python3 tool/text_lines_for_now.py
 
 echo "With a network, for $minutes minutes"
 adb shell cmd connectivity airplane-mode disable

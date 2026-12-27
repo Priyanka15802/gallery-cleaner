@@ -107,7 +107,6 @@ class TextLine {
     required this.right,
     required this.bottom,
     required this.confidence,
-    required this.language,
   });
 
   String text;
@@ -123,10 +122,8 @@ class TextLine {
   /// From 0 to 1, how sure the reader is.
   double confidence;
 
-  String language;
-
   List<Object?> _toList() {
-    return <Object?>[text, left, top, right, bottom, confidence, language];
+    return <Object?>[text, left, top, right, bottom, confidence];
   }
 
   Object encode() {
@@ -142,7 +139,6 @@ class TextLine {
       right: result[3]! as double,
       bottom: result[4]! as double,
       confidence: result[5]! as double,
-      language: result[6]! as String,
     );
   }
 
@@ -160,8 +156,7 @@ class TextLine {
         _deepEquals(top, other.top) &&
         _deepEquals(right, other.right) &&
         _deepEquals(bottom, other.bottom) &&
-        _deepEquals(confidence, other.confidence) &&
-        _deepEquals(language, other.language);
+        _deepEquals(confidence, other.confidence);
   }
 
   @override
@@ -170,7 +165,7 @@ class TextLine {
 
   @override
   String toString() {
-    return 'TextLine(text: $text, left: $left, top: $top, right: $right, bottom: $bottom, confidence: $confidence, language: $language)';
+    return 'TextLine(text: $text, left: $left, top: $top, right: $right, bottom: $bottom, confidence: $confidence)';
   }
 }
 

@@ -227,8 +227,14 @@ class _Files implements ImageSource {
   Future<CloserLook?> lookCloser(String id) async => const CloserLook();
 
   @override
-  Future<String?> words(String id, {double top = 0, double bottom = 1}) async =>
-      part(images[int.parse(id)]['text']!, ' | ', top, bottom);
+  Future<ReadWords?> words(
+    String id, {
+    double top = 0,
+    double bottom = 1,
+  }) async => (
+    text: part(images[int.parse(id)]['text']!, ' | ', top, bottom),
+    seesUnread: false,
+  );
 
   @override
   Future<Uint8List?> thumbnail(String id, int size) async => null;

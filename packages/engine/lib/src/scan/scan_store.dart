@@ -71,7 +71,7 @@ final class ScanStore {
   /// better and every image should be looked at again. For better rules alone,
   /// call [_judgeWordsAgain]. What the person kept and what is in the bin are never
   /// forgotten by this.
-  static const int version = 10;
+  static const int version = 11;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -89,6 +89,10 @@ final class ScanStore {
   /// From here on the rules know Marathi messages, notices and papers, offers
   /// and more words of faith.
   static const int _knowsMarathi = 10;
+
+  /// From here on a screenshot is offered only after the careful look for people,
+  /// and when no writing was seen on it that the phone could not read.
+  static const int _readsScreenshots = 11;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -120,8 +124,15 @@ final class ScanStore {
             < _looksCloser => _lookAgain(db),
             _ => Future<void>.value(),
           };
-          if (before < _knowsScreenshots) await _judgeScreenshots(db);
+          if (before < _knowsScreenshots) await _addOffered(db);
           if (before < _knowsMarathi) await _judgeWordsAgain(db);
+          if (before < _readsScreenshots) {
+            await _readScreenshotsAgain(
+              db,
+              // Before that nobody had asked which ones may be offered.
+              onlyOffered: before >= _knowsScreenshots,
+            );
+          }
         },
         onDowngrade: (db, _, _) => _startAgain(db),
         onOpen: (db) async {
@@ -163,18 +174,24 @@ final class ScanStore {
       safety = replace(safety, '"twice":true', '"twice":false')
     WHERE safety IS NOT NULL''');
 
-  /// Nobody has asked yet whether a screenshot may be offered. What was read is
-  /// enough to say it, so no image is opened for it.
-  static Future<void> _judgeScreenshots(Database db) async {
+  static Future<void> _addOffered(Database db) async {
     await db.execute(
       'ALTER TABLE images ADD COLUMN offered INTEGER NOT NULL DEFAULT 0',
     );
     await db.execute(_screenshotIndex);
-    await db.rawUpdate(
-      'UPDATE images SET second_look = $_toJudge '
-      "WHERE source = '${MediaSource.screenshot.name}' AND safety IS NOT NULL",
-    );
   }
+
+  /// Nobody has written down whether something on a screenshot could not be read.
+  /// So the next search opens those again that would be offered, or that are on no
+  /// shelf when that is not known. Until then none of them is offered.
+  static Future<void> _readScreenshotsAgain(
+    Database db, {
+    required bool onlyOffered,
+  }) => db.rawUpdate('''
+    UPDATE images SET finished = 0, tries = 0, words = NULL, safety = NULL,
+      offered = 0, second_look = 0
+    WHERE source = '${MediaSource.screenshot.name}' AND safety IS NOT NULL
+      AND ${onlyOffered ? 'offered = 1' : 'shelf IS NULL'}''');
 
   /// Only the rules are better. What was read and seen still counts, so no image
   /// is opened, and a tick that they no longer give goes at once.
@@ -1813,6 +1830,7 @@ final class ScanStore {
     'guards': [for (final guard in safety.guards) guard.name],
     'camera': safety.hasCameraDetails,
     'unread': safety.hasUnreadWords,
+    'strange': safety.seesUnreadWriting,
     'person': safety.showsPerson,
     'twice': safety.lookedTwice,
     'faces': [
@@ -1834,6 +1852,7 @@ final class ScanStore {
       ],
       hasCameraDetails: map['camera'] as bool?,
       hasUnreadWords: map['unread'] as bool? ?? false,
+      seesUnreadWriting: map['strange'] as bool? ?? false,
       showsPerson: map['person'] as bool? ?? false,
       lookedTwice: map['twice'] as bool? ?? false,
       faces: <FaceBox>[

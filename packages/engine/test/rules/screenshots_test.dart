@@ -112,6 +112,10 @@ void main() {
         rules.isOldScreenshot(_facts(settings, hasUnreadWords: true)),
         isFalse,
       );
+      expect(
+        rules.isOldScreenshot(_facts(settings, seesUnreadWriting: true)),
+        isFalse,
+      );
     });
 
     test('one that looks like an image the person kept', () {
@@ -140,6 +144,7 @@ ImageFacts _facts(
   List<FaceBox> faces = const <FaceBox>[],
   bool showsPerson = false,
   bool hasUnreadWords = false,
+  bool seesUnreadWriting = false,
   bool looksKept = false,
   bool lookedTwice = true,
 }) => ImageFacts(
@@ -159,6 +164,7 @@ ImageFacts _facts(
     faces: faces,
     showsPerson: showsPerson,
     hasUnreadWords: hasUnreadWords,
+    seesUnreadWriting: seesUnreadWriting,
     lookedTwice: lookedTwice,
   ),
 );

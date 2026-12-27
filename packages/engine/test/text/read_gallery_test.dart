@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:contracts/contracts.dart';
+import 'package:engine/src/guards/image_look.dart';
 import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/rules/decision_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,4 +69,51 @@ void main() {
     expect(lost.length, lessThanOrEqualTo(5));
     expect(ticked.length / may.length, greaterThan(0.7));
   }, skip: file.existsSync() ? null : 'Nothing has been read on Android');
+
+  // What `testdata/other_scripts.py` draws, as Android read it.
+  final others = File('../../out/text/other.jsonl');
+
+  test('writing that Android cannot read is noticed', () {
+    final rules = DecisionRules(readRuleBook());
+    final unnoticed = <String>[], offered = <String>[], wrong = <String>[];
+    var pictures = 0;
+    for (final line in others.readAsLinesSync()) {
+      final row = jsonDecode(line) as Map<String, Object?>;
+      final name = row['name']! as String;
+      final [kind, script, _] = name.split('-');
+      final seesUnread = row['unread']! as bool;
+      if (script == 'none') {
+        pictures++;
+        if (seesUnread) wrong.add(name);
+        continue;
+      }
+      // Urdu is not seen at all, and white words on a photo not always.
+      if (!seesUnread && kind != 'payment' && script != 'urdu') {
+        unnoticed.add(name);
+      }
+      if (kind == 'paper') continue;
+      final facts = ImageFacts(
+        item: MediaItem(
+          id: name,
+          source: MediaSource.screenshot,
+          bytes: 1,
+          width: 1080,
+          height: 2400,
+          addedAt: DateTime(2026, 6, 9),
+        ),
+        text: row['text']! as String,
+        safety: SafetyFacts(
+          hasCameraDetails: false,
+          look: const ImageLook(flatShare: 0.2),
+          seesUnreadWriting: seesUnread,
+          lookedTwice: true,
+        ),
+      );
+      if (rules.isOldScreenshot(facts)) offered.add(name);
+    }
+    expect(offered, isEmpty);
+    expect(unnoticed, isEmpty);
+    expect(pictures, 32);
+    expect(wrong.length, lessThanOrEqualTo(3));
+  }, skip: others.existsSync() ? null : 'Nothing has been read on Android');
 }

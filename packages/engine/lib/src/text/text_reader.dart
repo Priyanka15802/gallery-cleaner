@@ -9,6 +9,29 @@ final class ImageText {
 
   /// Empty when there are no words.
   String get text => lines.map((line) => line.text).join('\n');
+
+  /// Writing was seen that the model does not know. It answers Tamil, Telugu,
+  /// Kannada, Malayalam, Gujarati and Punjabi with letters that mean nothing,
+  /// and is unsure of them. Bengali it can read, but our rules cannot. Urdu it
+  /// does not see at all.
+  bool get seesUnread => lines.any((line) {
+    final letters = _letter
+        .allMatches(line.text.toLowerCase())
+        .map((match) => match[0])
+        .toList();
+    // Leaves and windows come out as "।", "॥" or "EEE".
+    if (letters.length < 3 || letters.toSet().length < 2) return false;
+    return line.confidence < _surelyRead ||
+        _bengaliLetter.allMatches(line.text).length >= 3;
+  });
+
+  /// On an emulator every line in a script that the model does not know was
+  /// below this on some line of the image, and nearly all drawn words above it.
+  static const double _surelyRead = 0.5;
+
+  static final RegExp _letter = RegExp(
+    '[A-Za-z\u0900-\u0963\u0966-\u097f\u0980-\u09ff]',
+  );
 }
 
 /// Reads the words on an image with the model in the app. Android only: the

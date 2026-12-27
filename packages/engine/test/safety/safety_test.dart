@@ -267,8 +267,14 @@ class _Opener implements ImageSource {
   Future<CloserLook?> lookCloser(String id) async => const CloserLook();
 
   @override
-  Future<String?> words(String id, {double top = 0, double bottom = 1}) async =>
-      phone.images[int.parse(id)]?.words;
+  Future<ReadWords?> words(
+    String id, {
+    double top = 0,
+    double bottom = 1,
+  }) async {
+    final words = phone.images[int.parse(id)]?.words;
+    return words == null ? null : (text: words, seesUnread: false);
+  }
 }
 
 Uint8List _drawing(int seed) {

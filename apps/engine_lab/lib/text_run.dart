@@ -54,27 +54,25 @@ class _TextRunPageState extends State<TextRunPage> {
     _say('started, ${files.length} images');
     final clock = Stopwatch()..start();
     bool isOver() => widget.time > Duration.zero && clock.elapsed > widget.time;
-    if (widget.time == Duration.zero) await _readLines();
+    if (widget.time == Duration.zero) await _readOtherScripts();
     do {
       await _readAll(files, isOver);
     } while (widget.time > Duration.zero && !isOver());
     _say('finished');
   }
 
-  /// What the reader makes of writing that it does not know, and how sure it is.
-  Future<void> _readLines() async {
+  /// Whether the reader notices writing that it does not know.
+  Future<void> _readOtherScripts() async {
     final folder = Directory('${TextRunPage.folder}/other');
     if (!folder.existsSync()) return;
     final read = <String>[];
-    for (final file in [
-      ...folder.listSync(),
-      ...Directory('${TextRunPage.folder}/gallery').listSync(recursive: true),
-    ].whereType<File>()) {
-      final lines = await _engine.readLines('${Uri.file(file.path)}');
+    for (final file in folder.listSync().whereType<File>()) {
+      final address = '${Uri.file(file.path)}';
       read.add(
-        jsonEncode(<String, Object>{
-          'name': file.path,
-          'lines': lines ?? const <Object>[],
+        jsonEncode(<String, Object?>{
+          'name': file.uri.pathSegments.last,
+          'text': await _engine.readText(address),
+          'unread': await _engine.seesUnreadWriting(address),
         }),
       );
     }
