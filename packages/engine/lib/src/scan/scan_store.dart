@@ -1231,7 +1231,8 @@ final class ScanStore {
         name: name,
         item: MediaItem(
           id: item.id,
-          source: item.source,
+          // An iPhone's list does not say it for each of them.
+          source: MediaSource.camera,
           bytes: item.bytes,
           width: item.width,
           height: item.height,

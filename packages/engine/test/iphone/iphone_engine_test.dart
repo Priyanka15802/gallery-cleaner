@@ -284,6 +284,8 @@ void main() {
       final first = await engine.ownPhoto(today);
       final second = await engine.ownPhoto(today, without: {first!.id});
       expect({first.id, second?.id}, {'still', 'live'});
+      expect(first.source, MediaSource.camera);
+      expect(second?.source, MediaSource.camera);
       expect(await engine.ownPhoto(today, without: {'still', 'live'}), isNull);
     });
 
