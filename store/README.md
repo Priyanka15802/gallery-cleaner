@@ -83,7 +83,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 
 **Before a version in which the search goes on behind other apps (A43 with its switch on):**
 
-- [ ] `ready/forms/google_play_search_behind_other_apps.md` was compared with that version, its texts are in Play Console, and its video of 30 seconds is filmed and uploaded. The steps are there. Not for the first upload.
+- [ ] `ready/forms/google_play_search_behind_other_apps.md` was compared with that version, its film still looks like the app, the film is on YouTube, and the texts and its address are in Play Console. The steps are there. Not for the first upload.
 - [x] The website's privacy page names it, in both languages. It says that not every version of the app can do it, and that How it works in the app says whether yours can.
 - [ ] The owner has added this notification to "Notices" in `docs/PRODUCT.md`, which allows two kinds. This is a third.
 
@@ -114,4 +114,4 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 - Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from Claude's message or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
 - Put the wide films on YouTube, if Google Play should show one. Nobody else may publish them.
 - Take the picture of the Pro page for Apple, on a real iPhone.
-- Record the short video, if Google asks for one. For the search that goes on behind other apps it will: see "Check first".
+- Put the film for Google's form on YouTube as "unlisted", before a version in which the search goes on behind other apps. It is filmed (B57): see "Check first".
