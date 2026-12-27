@@ -45,12 +45,7 @@ internal class Reminders(
 
     override fun checksWhileClosed() = true
 
-    // The search without the app has a bridge of its own, so this asks for all of them. A
-    // window is no longer visible behind another app, or when the phone is locked.
-    override fun isAppOnScreen() =
-        withScreen.any {
-            it.binding?.activity?.window?.decorView?.windowVisibility == View.VISIBLE
-        }
+    override fun isAppOnScreen() = isAppOnScreen
 
     override suspend fun noticesAllowed(kind: NoticeKind): Boolean {
         val channel = notices.getNotificationChannel(channelOf(kind))
@@ -120,10 +115,6 @@ internal class Reminders(
         notices.createNotificationChannel(
             NotificationChannel(channelOf(kind), channelName, NotificationManager.IMPORTANCE_LOW),
         )
-        val open =
-            context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-                PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
-            }
         notices.notify(
             idOf(kind),
             Notification
@@ -132,7 +123,7 @@ internal class Reminders(
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(Notification.BigTextStyle().bigText(body))
-                .setContentIntent(open)
+                .setContentIntent(openApp(context))
                 .setAutoCancel(true)
                 .build(),
         )
@@ -155,11 +146,24 @@ internal class Reminders(
     override suspend fun planNotices(notices: List<PlannedNotice>): Unit =
         throw UnsupportedOperationException("Android checks every day instead.")
 
-    private companion object {
-        const val JOB = 0x5348
-        const val REQUEST_CODE = 0x5349
+    internal companion object {
+        private const val JOB = 0x5348
+        private const val REQUEST_CODE = 0x5349
 
         /** Those that belong to a screen of the app. */
-        val withScreen = mutableSetOf<Reminders>()
+        private val withScreen = mutableSetOf<Reminders>()
+
+        // The search without the app has a bridge of its own, so this asks for all of them. A
+        // window is no longer visible behind another app, or when the phone is locked.
+        val isAppOnScreen get() =
+            withScreen.any {
+                it.binding?.activity?.window?.decorView?.windowVisibility == View.VISIBLE
+            }
+
+        /** For a tap on a notice. */
+        fun openApp(context: Context): PendingIntent? =
+            context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+                PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
+            }
     }
 }

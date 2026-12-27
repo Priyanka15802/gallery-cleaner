@@ -34,6 +34,13 @@ The screenshots are the real screens of the app with pretend images, drawn by `a
 
 If the new name does not fit the store's 30 letters, the script says so. The Hindi title is in `words/hi/google/title.txt` and `words/hi/apple/name.txt`, the Marathi one in the same places under `words/mr`.
 
+## What's new, for each upload
+
+Google Play shows testers up to 500 characters about each version. They are in `words/en/google/release_notes.txt` and `words/hi/google/release_notes.txt`, and the owner pastes them from `ready/` ([`first_upload.md`](../docs/input/launch/first_upload.md), part 5).
+
+- Whoever changes something that a tester sees adds one plain line to both files in the same pull request, and runs `make.sh`. It stops when a text is too long. The first upload has its text already, so lines begin after it.
+- When the owner says that a version was uploaded, empty both files and run `make.sh`. The closed test gets the same file as the internal test before it, and the same text: empty the files only when that is done too.
+
 ## The film
 
 ```
