@@ -205,3 +205,13 @@ Nothing is wider than its space. The worst problem is the year's title, which ke
 59. **`ratingNo`**: fine.
 
 Count: 7 of 59 app lines changed.
+
+## C30 part 2, 27 December 2026
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Gujarati, and every change below should be read by one before it ships.
+
+New since 638f528 in this language: one line, `screenshotsNote`, at the top of the Screenshots page (B43, changed in #188 so that it says what the engine leaves out). Read aloud against `app_en.arb` ("We leave out payments, tickets, papers, chats and anything we are not sure about. We can still miss one, so please look before you choose."). Widths were not measured this time: the line wraps freely on its page and has no word longer than those already there. No placeholders.
+
+1. **`screenshotsNote`**: "છતાં અમારાથી કોઈ રહી જાય, એટલે પસંદ કરતાં પહેલાં જોઈ લો." → "છતાં અમારાથી કોઈ રહી જઈ શકે, એટલે પસંદ કરતાં પહેલાં જોઈ લો." Why: without "શકે" the half sentence sounds like an unfinished "if one is left", not "one may still be missed". The first sentence is fine.
+
+Count: 1 of 1 changed.

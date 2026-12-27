@@ -202,3 +202,15 @@ Privacy, `apps/app/assets/privacy/hi.txt`, lines 17 and 24 to 35:
 12. **rating, the review goes to the store**: fine.
 
 Count: 7 of 59 app lines changed, and 1 of 12 sentences of the privacy policy.
+
+## C30 part 2, 27 December 2026
+
+This reading does not replace a native speaker. It was done by Claude, not by someone who grew up speaking Hindi, and every change below should be read by one before it ships.
+
+New since 638f528 in this language: `screenshotsNote` at the top of the Screenshots page (#188), and two changes in `apps/app/assets/privacy/hi.txt` under the notes the app keeps: a sentence about screenshots and a paragraph about the year's notes (A36, #183). Read aloud against `app_en.arb` and `privacy/en.txt`. Widths were not measured: the note wraps freely, and the policy is running text. No placeholders.
+
+1. **`screenshotsNote`**: fine. "जिनके बारे में हमें पक्का नहीं पता" is everyday speech, and "हमसे कोई छूट सकता है" says plainly that one may be missed.
+2. **Privacy, the sentence about screenshots** ("हर स्क्रीनशॉट के लिए वह यह भी लिख लेता है कि उसे “स्क्रीनशॉट” में दिखाना है या नहीं।"): fine. "वह" is the app, as in the sentence before, and the quoted name is the page's own title.
+3. **Privacy, the year's notes**: "साल की गिनती के लिए ऐप यह भी लिखकर रखता है कि बिन में डाली गई हर शुभकामना या सुविचार किस तरह का था …" → "फ़ॉरवर्ड में आपके साल के लिए ऐप यह भी लिखकर रखता है कि उसने जो भी शुभकामना या सुविचार बिन में डाला, वह किस तरह का था और किस दिन आया था, जैसे 8 नवंबर को आई दिवाली की शुभकामना।" Why: the screen is called "फ़ॉरवर्ड में आपका {year}", so the policy should name it the same way; and "बिन में डाली गई" does not say who moved it, while the English says the app keeps this only for what it moved itself. The rest of the paragraph is fine. **Native speaker to decide:** "उसने जो भी … डाला" or "ऐप ने बिन में जो … डाला".
+
+Count: 1 of 3 changed (the year's notes).
