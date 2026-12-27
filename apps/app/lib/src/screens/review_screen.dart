@@ -71,13 +71,21 @@ class _ReviewScreenState extends State<ReviewScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_review.load());
+    unawaited(_open());
   }
 
   @override
   void dispose() {
     _review.dispose();
     super.dispose();
+  }
+
+  Future<void> _open() async {
+    final photo = AppScope.of(context).keptPhoto;
+    await _review.load();
+    // Done has one of the person's own photos. It is looked for now, so that
+    // the phone has as long as the person looks through the shelf.
+    if (mounted && _review.canPick && !_review.isEmpty) await photo.prepare();
   }
 
   Future<void> _move() async {
@@ -103,7 +111,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final ids = _review.tickedIds;
     final videos = _review.isVideos;
     final notMoved = videos ? text.videosNotMoved : text.someFailed;
-    unawaited(scope.keptPhoto.prepare(ids));
     final yes = await showKitSheet<bool>(
       context,
       title: (videos ? text.videosConfirmTitle : text.confirmTitle)(
@@ -148,6 +155,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           ? ids.where((id) => !open.contains(id))
           : const <String>[],
     );
+    if (result.changedIds.isNotEmpty) scope.keptPhoto.moved(result.changedIds);
     if (!mounted) return;
     if (result.changedIds.isEmpty) {
       final failed = result.failedIds.length;

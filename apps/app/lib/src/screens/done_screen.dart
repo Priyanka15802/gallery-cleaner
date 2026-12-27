@@ -85,7 +85,7 @@ class _DoneScreenState extends State<DoneScreen> {
     );
     if (!mounted || pro) return;
     if (!due) {
-      final photo = keptPhoto.take(moved: changedIds);
+      final photo = keptPhoto.take();
       if (photo != null) setState(() => _kept = photo);
       return;
     }

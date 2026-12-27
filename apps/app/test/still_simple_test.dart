@@ -114,8 +114,8 @@ void main() {
     };
     for (final only in <String?>['pro', 'rating', 'photo', null]) {
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-      // As the question before a move does it.
-      await AppScope.of(navigator.context).keptPhoto.prepare(<String>['moved']);
+      // As an open shelf does it.
+      await AppScope.of(navigator.context).keptPhoto.prepare();
       navigator
           .pushNamed(
             '/done',

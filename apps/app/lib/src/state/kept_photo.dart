@@ -17,9 +17,9 @@ final class KeptPhoto {
 /// "You kept this one": one of the person's own photos on Done, once a day at
 /// most.
 ///
-/// The photo is fetched while the person confirms a move, so that it is there
-/// when Done opens. One that comes later is not shown, or it would push away
-/// what the person is about to tap.
+/// The photo is looked for while the person goes through a shelf, so that it is
+/// there when Done opens. One that comes later is not shown, or it would push
+/// away what the person is about to tap.
 class KeptPhotoController extends ChangeNotifier {
   KeptPhotoController(EngineApi engine, this._notes, this._now)
     : _engine = engine,
@@ -54,6 +54,9 @@ class KeptPhotoController extends ChangeNotifier {
   /// Which fetch counts. An older one that answers late is forgotten.
   int _fetch = 0;
 
+  /// The fetch that counts has not answered yet.
+  bool _looking = false;
+
   /// This engine knows own photos.
   bool get exist => _memory != null;
 
@@ -69,24 +72,34 @@ class KeptPhotoController extends ChangeNotifier {
     await _write(_offKey, on ? null : 'yes');
   }
 
-  /// Looks for a photo to show on Done, unless one was shown today already or
-  /// the person wants none. [moving] are about to go to the bin.
-  Future<void> prepare(Iterable<String> moving) async {
+  /// A shelf was opened. Looks for a photo to show on Done, unless one was
+  /// shown today already or the person wants none.
+  ///
+  /// Whoever goes from shelf to shelf starts one search, not one for each. A
+  /// photo that was ready is looked for anew: it may have left the gallery.
+  Future<void> prepare() async {
+    if (!exist || _looking) return;
     _drop();
     final mine = _fetch;
-    if (!exist) return;
+    _looking = true;
     await _ready;
-    if (!_on || _shownToday) return;
-    final found = await _find(moving.toSet());
-    if (mine == _fetch) _next = found;
+    final found = _on && !_shownToday ? await _find() : null;
+    if (mine != _fetch) return;
+    _looking = false;
+    _next = found;
+  }
+
+  /// [ids] went to the bin, so Done opens now. A search that has not answered
+  /// is too late, and could still find one of them.
+  void moved(Iterable<String> ids) {
+    if (_looking || ids.contains(_next?.id)) _drop();
   }
 
   /// The photo that is ready now, if there is one. It is handed out once.
-  KeptPhoto? take({required Iterable<String> moved}) {
+  KeptPhoto? take() {
     final photo = _next;
     _drop();
-    if (photo == null || !_on || moved.contains(photo.id)) return null;
-    return photo;
+    return _on ? photo : null;
   }
 
   /// The person sees [photo] now.
@@ -106,7 +119,7 @@ class KeptPhotoController extends ChangeNotifier {
     await _ready;
     _unwanted.add(photo.id);
     await _write(_unwantedKey, _unwanted.join('\n'));
-    final found = await _find(const <String>{});
+    final found = await _find();
     return _on ? found : null;
   }
 
@@ -122,6 +135,7 @@ class KeptPhotoController extends ChangeNotifier {
 
   void _drop() {
     _fetch++;
+    _looking = false;
     _next = null;
   }
 
@@ -133,12 +147,12 @@ class KeptPhotoController extends ChangeNotifier {
 
   bool get _shownToday => _shown.containsValue(_today);
 
-  Future<KeptPhoto?> _find(Set<String> moving) async {
+  Future<KeptPhoto?> _find() async {
     final today = _today;
     _shown.removeWhere(
       (_, day) => today.difference(day).inDays.abs() > _rememberDays,
     );
-    final without = <String>{..._unwanted, ..._shown.keys, ...moving};
+    final without = <String>{..._unwanted, ..._shown.keys};
     final now = _now();
     try {
       for (var i = 0; i < _tries; i++) {

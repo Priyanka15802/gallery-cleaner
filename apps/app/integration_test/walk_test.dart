@@ -157,6 +157,9 @@ void _wholeWay() {
     // The person's own tap still ticks one, and this time the bin is emptied.
     final second = others.and(await walk.tick(first));
     await walk.see(find.text(second.picked));
+    // Nobody goes through a shelf in two seconds. The app looks for one of the
+    // person's own photos meanwhile.
+    await walk.lookFor(const Duration(seconds: 12));
     await walk.move();
     await walk.see(find.text(second.inBin));
     // Done has one of the person's own photos now, if the phone found it in time.
@@ -257,6 +260,14 @@ class _Walk {
   Future<void> rest() async {
     for (var i = 0; i < 15; i++) {
       await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// As long as a person looks at what is there.
+  Future<void> lookFor(Duration time) async {
+    final clock = Stopwatch()..start();
+    while (clock.elapsed < time) {
+      await tester.pump(const Duration(milliseconds: 200));
     }
   }
 
