@@ -6,23 +6,30 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
+import '../state/places.dart';
 import '../state/scan_controller.dart';
 import '../state/year_back.dart';
 import '../words.dart';
 
-/// What stands under the shelves once a search is over: videos, screenshots
-/// and the year. One quiet list, because the shelves matter more. Nothing at
+/// What stands under the shelves once a search is over: where the space
+/// is, videos, screenshots and the year. One quiet list, because the shelves matter more. Nothing at
 /// all when there is nothing to list.
 class MoreList extends StatefulWidget {
   const MoreList({
+    required this.places,
     required this.screenshots,
     required this.hasPro,
     required this.withYear,
+    required this.onSpace,
     required this.onVideos,
     required this.onScreenshots,
     required this.onYear,
     super.key,
   });
+
+  /// How many images came from each place. Null when not known, or when they
+  /// say nothing about the phone.
+  final Map<MediaSource, Place>? places;
 
   /// Null when there are none, or not known.
   final Screenshots? screenshots;
@@ -30,6 +37,7 @@ class MoreList extends StatefulWidget {
 
   /// The search has seen everything, so that the year's numbers are right.
   final bool withYear;
+  final VoidCallback onSpace;
   final VoidCallback onVideos;
   final VoidCallback onScreenshots;
   final ValueChanged<YearBack> onYear;
@@ -69,7 +77,17 @@ class _MoreListState extends State<MoreList> {
     final colors = KitColors.of(context);
     final pro = widget.hasPro ? null : text.proBadge;
     final year = widget.withYear ? _year : null;
+    final places = widget.places ?? const <MediaSource, Place>{};
+    final chatBytes = fromChats(places)?.bytes;
     final rows = <Widget>[
+      if (addUp(places.values).count > 0)
+        MoreRow(
+          title: text.spaceTitle,
+          detail: chatBytes == null
+              ? null
+              : '${text.spaceChats}, ${text.wholeSize(chatBytes)}',
+          onTap: widget.onSpace,
+        ),
       // Opening it asks for the videos, never before.
       if (AppScope.of(context).engine is VideoApi)
         MoreRow(title: text.videosTitle, mark: pro, onTap: widget.onVideos),

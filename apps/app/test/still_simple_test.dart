@@ -15,6 +15,9 @@ import 'support/visit.dart';
 /// How many words each state of Your forwards and of Done had in English on 26
 /// December, before the six new parts of B40 to B45. When one needs more, say
 /// why in docs/DECISIONS_B.md.
+///
+/// "Where the space is" leads the list under the shelves (B51). With the size
+/// of the images from chats it has 9 words.
 const Map<String, int> _words = <String, int>{
   // The size of the images from chats, on the first card (B40).
   'scan_start': 133,
@@ -23,8 +26,8 @@ const Map<String, int> _words = <String, int>{
   'scan_battery': 133,
   'scan_notice': 132,
   'scan_notice_blocked': 132,
-  'scan_stopped': 128,
-  'scan_over': 129,
+  'scan_stopped': 133,
+  'scan_over': 137,
   'scan_after_first': 121,
   'scan_few': 110,
   'scan_failed': 25,
@@ -35,9 +38,9 @@ const Map<String, int> _words = <String, int>{
   // The row Screenshots: 2 more.
   'nothing_found': 20,
   'nothing_in_some': 33,
-  // The rows Screenshots and the year: 6 more.
-  'shelves': 124,
-  'year_line': 124,
+  // The rows Screenshots, the year and where the space is: 15 more.
+  'shelves': 133,
+  'year_line': 133,
   // Without the card about Pro there were 36: The photo and both ways out.
   'done_kept': 53,
   // The question and its two answers.
