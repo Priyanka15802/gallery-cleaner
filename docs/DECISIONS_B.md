@@ -233,3 +233,5 @@ One line each: date, what was chosen, why, how to undo it.
 - 27 Dec, B58: on the day of the launch the testers' page says thank you, with the badge, and drops joining, installing and the 14 days, which would be untrue by then. Undo: `testers` in `design/launch.py` of the website repository.
 - 27 Dec, B58: the command also changes the pages that the task does not name (Questions, Support, Privacy, Terms and the press page), because each says that the app is not out. Undo: the same table.
 - 27 Dec, B58: the marks for search engines name two prices, 0 for the app and ₹199 for Pro, and no stars, because there are no ratings yet. Undo: `app_marks` in the same file.
+- 27 Dec, B57: the film shows the phone's clock as the other app, because the simulated phone has no calculator, and it is 32 seconds long, not 30, so that the last screen can be read. Google names no length. Undo: the times in `film_search_behind.sh`.
+- 27 Dec, B57: the workflow does not film by itself. To film on GitHub, let `walk_on_emulator.sh` start `film_search_behind.sh` on a branch that is not merged, and start the walk there by hand. Undo: a workflow of its own, which Track A would own.
