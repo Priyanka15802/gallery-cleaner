@@ -96,10 +96,11 @@ final class PhotoLibrary: IphoneApi {
     }
   }
 
-  func findPeople(id: String, side: Int64) async throws -> FoundPeople? {
+  func findPeople(id: String, side: Int64, part: Double) async throws -> FoundPeople? {
     guard let asset = await inBackground({ PHAsset.find(id) }) else { return nil }
     return try await withoutChipIfAway { onProcessor in
-      try await self.reader.findPeople(asset, side: Int(side), onProcessor: onProcessor)
+      try await self.reader.findPeople(
+        asset, side: Int(side), part: part, onProcessor: onProcessor)
     }
   }
 

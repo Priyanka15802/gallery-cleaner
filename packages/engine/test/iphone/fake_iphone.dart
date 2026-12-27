@@ -115,7 +115,7 @@ class FakePhotos extends IphoneApi {
   final Map<String, FoundPeople> people = <String, FoundPeople>{};
 
   @override
-  Future<FoundPeople?> findPeople(String id, int side) async =>
+  Future<FoundPeople?> findPeople(String id, int side, double part) async =>
       people[id] ?? FoundPeople(faces: <FoundBox>[], bodies: <FoundBox>[]);
 
   @override
