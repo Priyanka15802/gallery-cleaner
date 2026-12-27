@@ -71,15 +71,20 @@ If you ever lose the key or the password, Google can accept a new one, but that 
 4. If it asks about Play App Signing, keep the key that Google makes. Yours is only the upload key.
 5. Click **Upload**. In the window that opens, go to **Downloads > first-upload > finished**, open the folder in it, choose the file ending in `.aab`, and click **Open**. Or drag the file from the Finder window onto the upload area.
 6. Wait until the version appears in the list. This can take some minutes.
-7. Go on with step c in part 6b of [`stores_step_by_step.md`](stores_step_by_step.md): the name of the release, yourself as the tester, and Pro.
+7. Under **Release name**, type the version and number from the folder name, for example `0.1.0 (123)`. Only you see it.
+8. Under **Release notes**, tell the testers what is new. The box has a pair of marks such as `<en-IN>` and `</en-IN>` for each language of your store page.
+   - Open [`release_notes.txt` in English](../../../store/ready/google_play/english/release_notes.txt), copy all of it, and paste it between the two English marks. Leave the marks as they are.
+   - [`release_notes.txt` in Hindi](../../../store/ready/google_play/hindi/release_notes.txt) goes between `<hi-IN>` and `</hi-IN>`, once Hindi is one of the languages and somebody who speaks it at home has read the text. Until then, English alone.
+   - Is the file empty? Then nothing that a tester sees has changed. Leave the box as it is.
+9. Go on with step d in part 6b of [`stores_step_by_step.md`](stores_step_by_step.md): starting the test, yourself as the tester, and Pro.
 
 Then move the folder inside `finished` to a place where you keep it, such as Documents. It makes crash reports from this version readable.
 
-**Later, for the closed test,** do not upload this file again, because Google takes each number only once. Click **Add from library** in the closed test's release and choose the version (step 78).
+**Later, for the closed test,** do not upload this file again, because Google takes each number only once. Click **Add from library** in the closed test's release and choose the version (step 78). Paste the same release notes as in part 5.
 
 ## The next version
 
-Java and the key are there already. Do only parts 2, 3 and 5. It asks for the password once. GitHub builds a new file several times a day, and [its page](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows the version and number. Google takes each number only once, so a second upload needs a file with a higher number.
+Java and the key are there already. Do only parts 2, 3 and 5. It asks for the password once. After each upload, tell Claude the version and number, so that `release_notes.txt` starts empty for the next one. GitHub builds a new file several times a day, and [its page](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows the version and number. Google takes each number only once, so a second upload needs a file with a higher number.
 
 ## If something goes wrong
 

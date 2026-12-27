@@ -163,7 +163,7 @@ An internal test takes up to 100 people whom you name. A new personal account ma
 
 - **a.** Open **Test and release > Testing > Internal testing** and click **Create new release**.
 - **b.** Upload the `.aab`: part 5 of [`first_upload.md`](first_upload.md).
-- **c.** Release name and notes: as in steps 79 and 80.
+- **c.** Release name and notes: also in part 5 of `first_upload.md`.
 - **d.** Click **Next**, mend every error, and start the rollout. If Google asks for the form about photos and videos already here, do step 83 now.
 - **e.** Open the **Testers** tab, click **Create email list**, name it `Owner`, enter the Gmail address of the Play Store on your own phone, click **Save changes**, then **Create**. Tick the list.
 - **f.** Feedback: `support@tidymento.app`. Click **Save changes**.
@@ -191,16 +191,7 @@ Limits from Google: 2,000 testers per email list, 50 lists per track. A CSV uplo
 77. Follow the on-screen steps for Play App Signing and keep Google's key.
 78. Click **Add from library** and choose the version from the internal test (part 6b). If there is a newer one, or you skipped the internal test, click **Upload** and choose the `.aab` from step 66 or from [`first_upload.md`](first_upload.md).
 79. Release name: the version and number from the folder name, for example `0.1.0 (123)`. Only you see it.
-80. Release notes, each language at most 500 characters:
-
-    ```
-    <en-IN>
-    First test version. Please tell us if anything you wanted to keep was ticked.
-    </en-IN>
-    <hi-IN>
-    पहला टेस्ट वर्ज़न। अगर कोई ऐसी तस्वीर चुनी गई जिसे आप रखना चाहते थे, तो हमें ज़रूर बताएँ।
-    </hi-IN>
-    ```
+80. Release notes: paste the text of `store/ready/google_play/english/release_notes.txt` between `<en-IN>` and `</en-IN>`, and that of `hindi/release_notes.txt` between `<hi-IN>` and `</hi-IN>`, if Hindi goes along. Google takes at most 500 characters in each language, and `store/make.sh` checks that.
 
 81. Click **Save as draft**, then **Next**.
 82. Under "Errors summary", click **Show more** and fix every error. Warnings can wait.

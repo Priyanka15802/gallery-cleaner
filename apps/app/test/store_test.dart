@@ -20,6 +20,13 @@ void main() {
     expect(storeProblems(), isEmpty);
   });
 
+  test('what is new is told in English and in Hindi, or in neither', () {
+    final texts = storeTexts();
+    String notes(String folder) =>
+        texts['$storeFolder/ready/google_play/$folder/release_notes.txt']!;
+    expect(notes('hindi').trim().isEmpty, notes('english').trim().isEmpty);
+  });
+
   test('every picture is there and has the size its store asks for', () {
     final expected = <String, (int, int)>{
       for (final folder in storeLanguages.values) ...<String, (int, int)>{
