@@ -215,9 +215,11 @@ class ReviewController extends ChangeNotifier {
     _ticks.value++;
   }
 
-  /// What one tap on a year ticks: all but the ones that are kept safe.
-  Iterable<Finding> _ofYear(ReviewGroup group) =>
-      group.items.where((f) => canTick(f) && f.guards.isEmpty);
+  /// What one tap on a year ticks: all but the ones that are kept safe, and
+  /// the ones that the person once brought back. Those need their own tap.
+  Iterable<Finding> _ofYear(ReviewGroup group) => group.items.where(
+    (f) => canTick(f) && f.guards.isEmpty && !_broughtBack.contains(f.item.id),
+  );
 
   bool canTickYear(ReviewGroup group) =>
       group.year != null &&

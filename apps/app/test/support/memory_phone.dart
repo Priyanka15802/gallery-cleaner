@@ -5,14 +5,20 @@ import 'package:contracts/contracts.dart';
 
 /// A pretend phone that writes down which own photos the app asked for.
 class MemoryPhone extends PretendGallery {
-  MemoryPhone({this.own = 3, this.unreadable = const <String>{}})
-    : super(count: 300, startAccess: PhotoAccess.full, tick: Duration.zero);
+  MemoryPhone({
+    this.own = 3,
+    this.unreadable = const <String>{},
+    this.fromChat = const <String>{},
+  }) : super(count: 300, startAccess: PhotoAccess.full, tick: Duration.zero);
 
   /// How many own photos there are, up to three.
   final int own;
 
   /// The phone cannot open these.
   final Set<String> unreadable;
+
+  /// The engine hands these over by mistake: they came from a chat.
+  final Set<String> fromChat;
 
   /// What was left out, each time the app asked.
   final List<Set<String>> asked = <Set<String>>[];
@@ -32,7 +38,16 @@ class MemoryPhone extends PretendGallery {
     if (broken) throw Exception('no');
     final photo = await super.ownPhoto(day, without: without);
     if (photo == null) return null;
-    return int.parse(photo.id.split('-').last) > own ? null : photo;
+    if (int.parse(photo.id.split('-').last) > own) return null;
+    if (!fromChat.contains(photo.id)) return photo;
+    return MediaItem(
+      id: photo.id,
+      source: MediaSource.whatsapp,
+      bytes: photo.bytes,
+      width: photo.width,
+      height: photo.height,
+      addedAt: photo.addedAt,
+    );
   }
 
   @override
