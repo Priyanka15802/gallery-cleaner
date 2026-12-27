@@ -68,9 +68,9 @@ final class ScanStore {
 
   /// Raise it when the tables change, or when the rules or readers become
   /// better and every image should be looked at again. For better rules alone,
-  /// mark what was read with [_toJudge], as [_judgeScreenshots] does. What the person kept and
-  /// what is in the bin are never forgotten by this.
-  static const int version = 9;
+  /// call [_judgeWordsAgain]. What the person kept and what is in the bin are never
+  /// forgotten by this.
+  static const int version = 10;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -84,6 +84,10 @@ final class ScanStore {
 
   /// From here on the table says which screenshots may be offered.
   static const int _knowsScreenshots = 9;
+
+  /// From here on the rules know Marathi messages, notices and papers, offers
+  /// and more words of faith.
+  static const int _knowsMarathi = 10;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -116,6 +120,7 @@ final class ScanStore {
             _ => Future<void>.value(),
           };
           if (before < _knowsScreenshots) await _judgeScreenshots(db);
+          if (before < _knowsMarathi) await _judgeWordsAgain(db);
         },
         onDowngrade: (db, _, _) => _startAgain(db),
         onOpen: (db) async {
@@ -169,6 +174,12 @@ final class ScanStore {
       "WHERE source = '${MediaSource.screenshot.name}' AND safety IS NOT NULL",
     );
   }
+
+  /// Only the rules are better. What was read and seen still counts, so no image
+  /// is opened, and a tick that they no longer give goes at once.
+  static Future<void> _judgeWordsAgain(Database db) => db.execute(
+    'UPDATE images SET second_look = $_toJudge WHERE safety IS NOT NULL',
+  );
 
   /// Holds every column that the questions about screenshots need.
   static const String _screenshotIndex =
