@@ -40,10 +40,20 @@ class _HardRunPageState extends State<HardRunPage> {
   /// Changes only when the app was closed and opened again.
   final int _openSince = DateTime.now().millisecondsSinceEpoch;
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    // As the app does it. A notice of a search that is over then goes away.
+    _lifecycle = AppLifecycleListener(onResume: RealReminders().searchNotice);
     _run();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   void _say(String text) {
