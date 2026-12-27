@@ -12,8 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'read_rule_book.dart';
 
-/// Track C's two exams: 400 invented images from a whole year and 300 from
-/// January, described in words, with the answer a careful person would give.
+/// Track C's three exams: 400 invented images from a whole year, 300 from
+/// January and 240 with a whole wish or message after the greeting. They are
+/// described in words, with the answer a careful person would give.
 /// `docs/input/exam_README.md` explains them.
 ///
 /// They show what the rules miss. Never write a rule or a word from their rows.
@@ -32,6 +33,7 @@ void main() {
     },
   );
   _exam(rules, 'exam2.csv', atLeast: 110);
+  _exam(rules, 'exam_long.csv', atLeast: 65);
 }
 
 void _exam(
