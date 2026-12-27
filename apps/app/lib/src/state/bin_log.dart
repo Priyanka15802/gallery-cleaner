@@ -1,3 +1,5 @@
+import 'package:contracts/contracts.dart';
+
 import 'phone_notes.dart';
 
 /// What this app knows about images and the bin. The engine can restore ids
@@ -38,6 +40,16 @@ class BinLog {
   Future<Set<String>> videoIds() async {
     await _ready;
     return Set<String>.unmodifiable(_videos);
+  }
+
+  /// How many of those in [bin] are videos.
+  Future<int> videosIn(BinState bin) async {
+    await _ready;
+    return <String>[
+      ..._moved,
+      // Those the phone did not confirm count only if they seem to be there.
+      if (bin.count > _moved.length) ..._unconfirmed,
+    ].where(_videos.contains).length;
   }
 
   /// The person wanted these out of the bin again, so the app does not tick
