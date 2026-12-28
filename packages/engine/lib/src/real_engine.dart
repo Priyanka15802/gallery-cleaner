@@ -403,8 +403,17 @@ class RealEngine
       times: _times = ScanTimes(),
       pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
       patience: Patience(step: _patienceStep),
+      onOpening: _opening.add,
     );
   }
+
+  final StreamController<String> _opening = StreamController.broadcast();
+
+  /// The id of each image at the moment when a search opens it, so that the app
+  /// can let it pass by. It says nothing about the image, and can come many
+  /// times a second. Never a photo that is known to be from the camera. Not part
+  /// of the contract yet (B65).
+  Stream<String> get lookingAt => _opening.stream;
 
   /// The app waits for the search without it, and the phone ends that one by
   /// force when it takes too long (`LONGEST_WAIT` in `ClosedSearch.kt`). The

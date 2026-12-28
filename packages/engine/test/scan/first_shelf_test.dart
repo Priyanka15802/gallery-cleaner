@@ -207,4 +207,21 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(phone.warmedUp, 0);
   });
+
+  test(
+    'it says which image is being opened, never one from the camera',
+    () async {
+      final phone = phoneWith({
+        1: FakeImage(words: morning, bytes: 7, content: 'a'),
+        2: FakeImage(words: morning, bytes: 7, content: 'b'),
+        3: FakeImage(words: morning, bytes: 8),
+        4: FakeImage(folder: 'DCIM/Camera/', bytes: 7),
+      });
+      final engine = phone.engine();
+      final seen = <String>{};
+      engine.lookingAt.listen(seen.add);
+      await engine.scan().drain<void>();
+      expect(seen, {'1', '2', '3'});
+    },
+  );
 }

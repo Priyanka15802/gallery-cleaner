@@ -98,6 +98,7 @@ final class StagedScan {
     required this.times,
     required this.pace,
     required this.patience,
+    this.onOpening,
   });
 
   final Gallery gallery;
@@ -113,6 +114,9 @@ final class StagedScan {
 
   /// Keeps one image from holding up all the others.
   final Patience patience;
+
+  /// Hears of every image at the moment when its file is opened.
+  final void Function(String id)? onOpening;
 
   /// Saved together. Closing the app loses at most this many images' work.
   static const int batchSize = 8;
@@ -536,6 +540,7 @@ final class StagedScan {
   /// Null when the file could not be read. It then counts as no copy, and the
   /// next scan asks again.
   Future<String?> _contentKey(String id, int bytes) async {
+    onOpening?.call(id);
     try {
       return await times.measure(
         ScanPart.files,
@@ -844,6 +849,7 @@ final class StagedScan {
     String id, {
     required bool looksLater,
   }) async {
+    onOpening?.call(id);
     try {
       final opened = await times.measure(
         ScanPart.look,
