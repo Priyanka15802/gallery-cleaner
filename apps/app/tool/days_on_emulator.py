@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""Lives with the real app for two weeks and a bit on a connected emulator.
+
+The phone's clock starts on 8 January 2027 and moves on day by day. Every day brings new
+images (days_gallery.py), on most days somebody opens the app, on some they clear a shelf,
+and at night the phone does what phones do while they charge: the daily look for a
+reminder, and emptying the bin of what has been there for 30 days. Every screen is a
+picture in the given folder, and all its words go to the log.
+
+It ends with 1 when a rule is broken: two cards at once on Done, one's own photo twice in a
+day, the question for a rating too early or again, a reminder on a wrong day, or bin and
+numbers that do not agree. The other questions of task B59 need eyes.
+
+Install the app from days_app.dart first, and draw the test gallery and the days. Changes
+the clock and deletes images, so never run it on a real phone.
+Usage: days_on_emulator.py <first gallery> <days> <new folder for pictures> [--pro]
+"""
+import datetime
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+APP = json.loads((ROOT / "brand/brand.json").read_text())["appId"]
+WORDS = json.loads((ROOT / "apps/app/lib/l10n/app_en.arb").read_text())
+REMINDER_JOB = 21320  # JOB in Reminders.kt
+
+first, days, out = map(pathlib.Path, sys.argv[1:4])
+pro = "--pro" in sys.argv[4:]
+wrong = []
+
+
+def adb(*words, check=False, raw=False):
+    done = subprocess.run(["adb", *words], capture_output=True, timeout=600)
+    if check and done.returncode:
+        sys.exit(f"adb {words}: {done.stderr.decode()}")
+    return done.stdout if raw else done.stdout.decode(errors="replace").replace("\r", "")
+
+
+def shell(command, **more):
+    return adb("shell", command, **more)
+
+
+def say(words):
+    print(f"DAYS {words}", flush=True)
+
+
+def broken(words):
+    wrong.append(words)
+    print(f"::error::{words}", flush=True)
+
+
+# --- The screen -----------------------------------------------------------------
+
+
+class Node:
+    def __init__(self, node):
+        self.words = node.get("content-desc") or node.get("text") or ""
+        self.left, self.top, self.right, self.bottom = map(
+            int, re.findall(r"-?\d+", node.get("bounds"))
+        )
+        self.package = node.get("package", "")
+        self.can_tap = node.get("clickable") == "true"
+        self.is_on = node.get("checked") == "true"
+
+
+def look():
+    """What can be read on the screen now."""
+    for _ in range(20):
+        said = shell("uiautomator dump /sdcard/screen.xml && cat /sdcard/screen.xml")
+        if "<hierarchy" in said:
+            try:
+                root = ET.fromstring(said[said.index("<hierarchy") : said.rindex(">") + 1])
+                return [Node(n) for n in root.iter("node")]
+            except ET.ParseError:
+                pass
+        time.sleep(0.5)
+    return []
+
+
+def pattern(name):
+    """A name in app_en.arb, or the words themselves, as something to look for."""
+    words = WORDS.get(name, name)
+    plural = re.fullmatch(r"\{count, plural, (.*)\}", words)
+    kinds = re.findall(r"=?\w+\{((?:[^{}]|\{\w+\})*)\}", plural.group(1)) if plural else [words]
+    return re.compile(
+        "|".join(".+?".join(map(re.escape, re.split(r"\{\w+\}", k))) for k in kinds)
+    )
+
+
+def find(nodes, name):
+    looks_like = pattern(name)
+    found = [n for n in nodes if any(looks_like.fullmatch(x) for x in n.words.split("\n"))]
+    # Android reads some sentences out as one.
+    found = found or [n for n in nodes if looks_like.search(n.words)]
+    # A heading can say the same as a button.
+    return sorted(found, key=lambda n: not n.can_tap)
+
+
+def tap(node):
+    shell(f"input tap {(node.left + node.right) // 2} {(node.top + node.bottom) // 2}")
+    time.sleep(1.2)
+
+
+def swipe(start, end):
+    shell(f"input swipe 360 {start} 360 {end} 400")
+    time.sleep(0.8)
+
+
+def answer(nodes):
+    """Says yes when the phone itself asks. True when it did."""
+    if any(n.package == APP for n in nodes):
+        return False
+    for words in ("allow all", "allow", "move to trash", "move to bin", "restore", "delete"):
+        for n in nodes:
+            if n.can_tap and n.words.strip().lower() == words:
+                tap(n)
+                return True
+    return False
+
+
+def wait(*names, seconds=60, scroll=False):
+    """Until one of these is on the screen. Returns its name and where it is."""
+    end = time.time() + seconds
+    turn = 0
+    while True:
+        nodes = look()
+        for name in names:
+            found = find(nodes, name)
+            if found:
+                return name, found[0]
+        if time.time() > end:
+            picture("not-found")
+            read(nodes)
+            raise SystemExit(f"None of {names} appeared on {today}.")
+        if not answer(nodes) and scroll:
+            turn += 1
+            if turn % 8 < 5:
+                swipe(1150, 650)
+            else:
+                swipe(500, 1400)
+        time.sleep(0.4)
+
+
+def press(name, **more):
+    node = wait(name, **more)[1]
+    # At the very edge of the screen a tap would go to the phone's own buttons.
+    if node.bottom > 1560 and more.get("scroll"):
+        swipe(1000, 700)
+        node = wait(name, **more)[1]
+    tap(node)
+
+
+count = 0
+
+
+def picture(name):
+    global count
+    count += 1
+    file = out / f"{'pro' if pro else 'free'}-{count:03}-{today:%m%d}-{name}.png"
+    file.write_bytes(adb("exec-out", "screencap", "-p", raw=True))
+    say(f"picture {file.stem}")
+
+
+def read(nodes=None):
+    nodes = look() if nodes is None else nodes
+    lines = [" / ".join(n.words.split("\n")) for n in nodes if n.words]
+    for line in lines:
+        print("     ", line)
+    return lines
+
+
+def show(name):
+    picture(name)
+    nodes = look()
+    read(nodes)
+    return nodes
+
+
+# --- The phone ------------------------------------------------------------------
+
+today = datetime.date(2027, 1, 8)
+
+
+def clock(day, hour, minute=0):
+    global today
+    today = datetime.date.fromisoformat(day)
+    shell(f"date {today:%m%d}{hour:02}{minute:02}{today:%Y}.00", check=True)
+    now = shell("date +%Y-%m-%dT%H:%M").strip()
+    if not now.startswith(day):
+        raise SystemExit(f"The phone says {now} instead of {day}.")
+    shell("am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1")
+
+
+def images():
+    return shell(
+        "content query --uri content://media/external/images/media --projection _id"
+    ).count("Row:")
+
+
+def arrive(folder):
+    """New images come in, as if from the chat app and the camera."""
+    if not folder.exists():
+        return
+    before = images()
+    more = sum(1 for f in folder.rglob("*") if f.is_file())
+    for _ in range(12):
+        done = subprocess.run(["adb", "push", f"{folder}/.", "/sdcard/"], capture_output=True)
+        if done.returncode == 0:
+            break
+        time.sleep(5)
+    for _ in range(30):
+        shell("content call --uri content://media --method scan_volume --arg external_primary")
+        if images() >= before + more:
+            break
+        time.sleep(2)
+    say(f"{today}: {more} images arrived, the phone has {images()}")
+
+
+def notices():
+    said = shell("dumpsys notification --noredact")
+    found = []
+    for block in said.split("NotificationRecord(")[1:]:
+        if f"pkg={APP}" in block.split("\n")[0]:
+            text = re.search(r"android\.text=\w+ \((.*)\)", block)
+            found.append(text.group(1) if text else "?")
+    return sorted(set(found))
+
+
+told = []
+
+
+def night(day):
+    """At two in the night before this day, on the charger."""
+    clock(day, 2)
+    shell("cmd deviceidle unforce; content call --uri content://media --method run_idle_maintenance")
+    jobs = shell(f"dumpsys jobscheduler {APP}")
+    if "FestivalCheckService" in jobs:
+        shell(f"cmd jobscheduler run -f {APP} {REMINDER_JOB}")
+        time.sleep(12)
+        tell(notices())
+
+
+def tell(found):
+    """Notes a notice that was not there the night before."""
+    if not found or told and told[-1][1] == found:
+        return
+    told.append((today, found))
+    say(f"{today}: the phone says {found}")
+    shell("cmd statusbar expand-notifications")
+    time.sleep(2)
+    picture("notice")
+    shell("cmd statusbar collapse")
+
+
+# --- The person -----------------------------------------------------------------
+
+DONE_SCAN = ("scanNothingMoves", "scanNothingPicked", "nothingFound")
+cleans = 0
+asked = 0
+own_photo_on = set()
+in_bin = 0
+
+
+def open_app(day, hour, afresh=True, why=""):
+    """Opens it from the home screen. Afresh, unless Android still has it from last time."""
+    clock(day, hour)
+    say(f"--- {day}, {hour}:00, opens the app {'afresh' if afresh else 'which was still there'} {why}")
+    if afresh:
+        for _ in range(10):
+            shell(f"am kill {APP}")
+            if not shell(f"pidof {APP}").strip():
+                break
+            time.sleep(1)
+        else:
+            say("Android did not close the app")
+    shell(f"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {APP}/gallery.cleaner.app.MainActivity")
+    time.sleep(1.5)
+    picture("first-moment")
+
+
+def see_shelves(name="shelves"):
+    began = time.time()
+    wait(*DONE_SCAN, seconds=1200)
+    say(f"search over after about {time.time() - began:.0f} s")
+    time.sleep(1)
+    show(name)
+    swipe(1300, 400)
+    swipe(1300, 400)
+    show(f"{name}-further-down")
+    top()
+
+
+def top():
+    for _ in range(4):
+        swipe(400, 1400)
+
+
+def leave():
+    shell("input keyevent KEYCODE_HOME")
+    time.sleep(1)
+
+
+def back():
+    shell("input keyevent KEYCODE_BACK")
+    time.sleep(1.2)
+
+
+def clear(shelf):
+    """Moves what is ticked on this shelf to the bin, and goes back to the shelves."""
+    global cleans, asked, in_bin
+    top()
+    press(shelf, scroll=True)
+    time.sleep(1.5)
+    nodes = show(shelf)
+    ticked = find(nodes, "reviewPicked")
+    say(f"{shelf}: {ticked[0].words if ticked else 'no count'}")
+    move = find(nodes, "reviewMove")
+    if not move or (ticked and "Nothing" in ticked[0].words):
+        say("nothing to move")
+        back()
+        return
+    # A person looks at them for a while. The own photo is looked for meanwhile.
+    time.sleep(12)
+    tap(move[0])
+    wait("cancel")
+    if cleans == 0:
+        picture("question")
+    tap(find(look(), "reviewMove")[0])
+    wait("doneTitle", seconds=120)
+    time.sleep(1.5)
+    cleans += 1
+    nodes = show("done")
+    swipe(1100, 500)
+    more = show("done-further-down")
+    seen = [
+        card
+        for card in ("doneProTitle", "ratingYes", "keptTitle")
+        if find(nodes + more, card)
+    ]
+    say(f"clean {cleans} on {today}: {seen or 'no card'}")
+    if len(seen) > 1:
+        broken(f"{today}: two cards at once on Done: {seen}")
+    if "ratingYes" in seen:
+        asked += 1
+        if cleans < 3 or asked > 1:
+            broken(f"{today}: asked for a rating after clean {cleans}, for time {asked}")
+    if "keptTitle" in seen:
+        if today in own_photo_on:
+            broken(f"{today}: an own photo twice on one day")
+        own_photo_on.add(today)
+    if "doneProTitle" in seen and (pro or cleans > 1):
+        broken(f"{today}: the card for Pro after clean {cleans}")
+    press("backToShelves", scroll=True)
+    time.sleep(1.5)
+    show("shelves-after")
+
+
+def bin_page():
+    top()
+    press("binTitle")
+    time.sleep(1.5)
+    nodes = show("bin")
+    back()
+    text = find(nodes, "binHolds")
+    number = int(re.match(r"[\d,]+", text[0].words).group().replace(",", "")) if text else 0
+    trashed = int(shell("find /data/media/0/ -name '.trashed-*' | wc -l").strip() or 0)
+    say(f"the bin page says {number}, the phone has {trashed} in its bin")
+    if number != trashed:
+        broken(f"{today}: the bin page says {number}, the phone has {trashed}")
+    return number
+
+
+def remind_me():
+    top()
+    press("settingsTitle")
+    time.sleep(1)
+    press("remindersTitle", scroll=True)
+    time.sleep(2)
+    # From Android 13 on, the phone asks.
+    for _ in range(3):
+        answer(look())
+    show("settings")
+    back()
+
+
+def live():
+    arrive(first)
+    arrive(days / "before")
+    say(f"--- With{'' if pro else 'out'} Pro")
+    open_app("2027-01-08", 19, why="for the first time")
+    press("welcomeButton")
+    press("permissionButton")
+    see_shelves()
+    clear("shelfGoodMorning")
+    if pro:
+        clear("shelfFestivals")
+        remind_me()
+    leave()
+
+    def day(date, *does, hour=19):
+        night(date)
+        clock(date, 8)
+        arrive(days / date)
+        for step in does:
+            step(date, hour)
+
+    def only_look(date, hour):
+        open_app(date, hour)
+        see_shelves()
+        leave()
+
+    def look_warm(date, hour):
+        open_app(date, hour, afresh=False)
+        time.sleep(4)
+        show("shelves-at-once")
+        time.sleep(20)
+        see_shelves()
+        leave()
+
+    def clean(*shelves, afresh=True):
+        def run(date, hour):
+            open_app(date, hour, afresh=afresh)
+            if not afresh:
+                time.sleep(20)
+            see_shelves()
+            for shelf in shelves:
+                clear(shelf)
+            leave()
+
+        return run
+
+    day("2027-01-09", only_look)
+    day("2027-01-10", clean("shelfGoodMorning"))
+    day("2027-01-11", look_warm)
+    day("2027-01-12", clean("shelfGoodMorning", *(["shelfQuotes"] if pro else ["shelfCopies"])))
+    day("2027-01-13")
+    day("2027-01-14", only_look)
+    day("2027-01-15", clean("shelfGoodMorning", *(["shelfFestivals"] if pro else [])))
+    # Four days away.
+    for date in ("2027-01-16", "2027-01-17", "2027-01-18", "2027-01-19"):
+        day(date)
+    day("2027-01-20", clean("shelfGoodMorning"))
+    day("2027-01-21", only_look)
+    # Once more on the same evening, when nothing is new.
+    only_look("2027-01-21", 21)
+    day("2027-01-25")
+    day("2027-01-26", only_look)
+    for date in ("2027-01-27", "2027-01-28", "2027-01-29"):
+        day(date)
+    clean(*(["shelfGoodMorning", "shelfFestivals"] if pro else ["shelfGoodMorning"]))(
+        "2027-01-29", 19
+    )
+
+    # The first images have been in the bin for 30 days on 7 February.
+    def bin_day(date, hour):
+        open_app(date, hour)
+        see_shelves()
+        held.append(bin_page())
+        leave()
+
+    held = []
+    day("2027-02-06", bin_day)
+    for date in ("2027-02-07", "2027-02-08"):
+        day(date)
+    day("2027-02-09", bin_day)
+    say(f"in the bin before and after 30 days: {held}")
+    if held[1] >= held[0]:
+        broken("The phone did not empty its bin after 30 days, so day 31 was not seen.")
+
+    say(f"cleans: {cleans}, asked for a rating: {asked}, own photo on: {sorted(map(str, own_photo_on))}")
+    say(f"reminders: {[(str(d), t) for d, t in told]}")
+    if asked != 1:
+        broken(f"The question for a rating came {asked} times")
+    if not pro and told:
+        broken("A reminder without Pro")
+    if pro and [str(d) for d, _ in told] != ["2027-01-18", "2027-01-27"]:
+        broken("The reminders did not come on 18 and 27 January")
+
+
+def main():
+    if "1" not in (
+        shell("getprop ro.kernel.qemu").strip(),
+        shell("getprop ro.boot.qemu").strip(),
+    ):
+        sys.exit("This is not an emulator.")
+    out.mkdir(parents=True, exist_ok=True)
+    shell("settings put global auto_time 0")
+    shell("settings put global auto_time_zone 0")
+    shell("setprop persist.sys.timezone Asia/Kolkata")
+    shell("settings put system screen_off_timeout 1800000")
+    shell("wm size 720x1600")
+    shell("wm density 320")
+    shell("logcat -G 16M")
+    clock("2027-01-08", 10)
+    try:
+        live()
+    finally:
+        (out / "logcat.txt").write_text(adb("logcat", "-d"))
+    crash = re.findall(r"FATAL EXCEPTION.*\n.*", (out / "logcat.txt").read_text())
+    for line in crash:
+        if APP in line:
+            broken(line)
+    say("Broken rules: " + ("; ".join(wrong) or "none"))
+    sys.exit(1 if wrong else 0)
+
+
+if __name__ == "__main__":
+    main()
