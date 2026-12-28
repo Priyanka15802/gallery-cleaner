@@ -12,7 +12,7 @@ import 'read_rule_book.dart';
 /// `c38_sayings.csv` (C38): invented sayings without a heading such as
 /// "Suvichar", and texts that sound like them but are adverts, messages,
 /// notices or captions. The rules for a plain saying were written with the set
-/// "first". The set "fresh" was written before that and scored once at the
+/// "first", and mended with "second" (part 3). The set "fresh" was written before that and scored once at the
 /// end; `docs/input/c38_more_forwards.md` says what it showed. Do not write a
 /// rule from it.
 void main() {
@@ -61,7 +61,12 @@ void main() {
     expect(ticked, greaterThanOrEqualTo(_firstAtLeast));
   });
 
-  for (final set in <String>['first', 'fresh']) {
+  test('second: sayings with "today" or friends in them are ticked', () {
+    final ticked = texts['second quote']!.where(ticks).length;
+    expect(ticked, greaterThanOrEqualTo(3));
+  });
+
+  for (final set in <String>['first', 'second', 'fresh']) {
     test('$set: no advert, message, notice or caption is ticked', () {
       final ticked = texts['$set other']!.where(ticks);
       expect(ticked, isEmpty);
