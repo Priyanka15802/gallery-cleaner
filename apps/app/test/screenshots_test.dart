@@ -71,22 +71,13 @@ Finder yearButton(int year, String label) => find.byWidgetPredicate(
 );
 
 void main() {
-  testWidgets('the row says how many and how large', (tester) async {
+  testWidgets('the row says how large they are', (tester) async {
     final phone = usual();
     await start(tester, phone);
     final summary = await phone.screenshotSummary();
     Finder inRow(String words) =>
         find.descendant(of: row, matching: find.text(words));
-    expect(
-      inRow(
-        text.screenshotsFound(
-          summary.count,
-          text.number(summary.count),
-          text.size(summary.bytes),
-        ),
-      ),
-      findsOneWidget,
-    );
+    expect(inRow(text.size(summary.bytes)), findsOneWidget);
     expect(inRow(text.proBadge), findsOneWidget);
     // Under the shelves and Videos.
     final videos = find.widgetWithText(MoreRow, text.videosTitle);
@@ -174,7 +165,7 @@ void main() {
     expect((await phone.binState()).count, 0);
   });
 
-  testWidgets('with Pro they move, and the row counts what is left', (
+  testWidgets('with Pro they move, and the row says what is left', (
     tester,
   ) async {
     final phone = usual();
@@ -190,16 +181,7 @@ void main() {
     await press(tester, text.backToShelves);
     final left = await phone.screenshotSummary();
     expect(left.count, before - 1);
-    expect(
-      find.text(
-        text.screenshotsFound(
-          left.count,
-          text.number(left.count),
-          text.size(left.bytes),
-        ),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(text.size(left.bytes)), findsOneWidget);
   });
 
   test('nothing is ticked in advance, whatever the engine says', () async {

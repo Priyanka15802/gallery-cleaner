@@ -24,24 +24,13 @@
   "@behindChannel": {
     "description": "What Android calls the notification of a search that goes on behind other apps, in its settings."
   },
-  "scanPhoneWarm": "Your phone is warm. The search goes on when it has cooled down.",
-  "scanBatteryLow": "The battery is low. The search goes on when your phone charges.",
+  "scanPhoneWarm": "The search goes on once your phone is cool.",
+  "scanBatteryLow": "The search goes on when your phone charges.",
   "firstWaiting": "What the app finds shows up here.",
   "firstInAll": "{number} photos in all.",
   "@firstInAll": {
     "placeholders": {
       "number": {
-        "type": "String"
-      }
-    }
-  },
-  "firstFromChats": "{number} photos, {chats} from chats.",
-  "@firstFromChats": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      },
-      "chats": {
         "type": "String"
       }
     }
@@ -67,7 +56,6 @@
   },
   "firstSee": "See them",
   "scanCharging": "If you leave, the search can go on while charging, or when you return.",
-  "scanOpenShelf": "Tap a shelf to see its images.",
   "scanProgress": "{done} of {total}",
   "@scanProgress": {
     "placeholders": {
@@ -80,7 +68,7 @@
     }
   },
   "scanStop": "Stop",
-  "scanStopped": "You stopped the search. It can continue from where it stopped.",
+  "scanStopped": "You stopped the search.",
   "scanFailed": "The app could not look through your photos.",
   "scanContinue": "Continue",
   "scanFound": "{count, plural, =1{1 image} other{{number} images}}, {size}",
@@ -125,7 +113,7 @@
     }
   },
   "scanNothingMoves": "Nothing moves until you say so.",
-  "scanNothingPicked": "Nothing is ticked for you. Have a look at the shelves below.",
+  "scanNothingPicked": "Nothing is ticked for you.",
   "scanSelectedNote": "You shared only some photos, so the app looks only through those.",
   "nothingFound": "No forwards here.",
   "calmGalleryClean": "Your gallery is clean.",
@@ -282,16 +270,7 @@
     }
   },
   "doneTitle": "Done",
-  "doneGoesOn": "The app is still looking. What it finds next will be on your shelves.",
   "doneProTitle": "More shelves with Pro",
-  "doneProBody": "Pro also clears these shelves: {shelves}. One payment, no subscription.",
-  "@doneProBody": {
-    "placeholders": {
-      "shelves": {
-        "type": "String"
-      }
-    }
-  },
   "doneProButton": "See Pro",
   "binHolds": "{count, plural, =1{1 image is in the bin. Empty it to free {size}.} other{{number} images are in the bin. Empty it to free {size}.}}",
   "@binHolds": {
@@ -419,7 +398,7 @@
   "noticeOffer": "Tell me when it's done",
   "noticeOn": "Still looking. You may get a notice afterwards.",
   "noticeTakeBack": "Don't tell me",
-  "noticeBlocked": "Your phone does not show notices from this app.",
+  "noticeBlocked": "Your phone shows no notices from this app.",
   "noticeAllow": "Allow notices",
   "noticeChannel": "Search finished",
   "noticeTitle": "Your search is done",
@@ -815,15 +794,6 @@
   "@whyScreenshot": {
     "description": "In the large view of a screenshot: why it is here and not ticked."
   },
-  "doneProBodyVideos": "Pro also clears your videos and these shelves: {shelves}. One payment, no subscription.",
-  "@doneProBodyVideos": {
-    "description": "The quiet Pro card on Done, in an app that has videos. Same as doneProBody, with videos.",
-    "placeholders": {
-      "shelves": {
-        "type": "String"
-      }
-    }
-  },
   "binHoldsVideos": "{count, plural, =1{1 video is in the bin. Empty it to free {size}.} other{{number} videos are in the bin. Empty it to free {size}.}}",
   "@binHoldsVideos": {
     "description": "Like binHolds, when everything this app put in the bin is a video. Space is free only after emptying.",
@@ -854,21 +824,6 @@
   "binEmptyNoteVideos": "Emptying the bin deletes these for good. They cannot be brought back.",
   "@binEmptyNoteVideos": {
     "description": "Like binEmptyNote, when the bin holds videos too."
-  },
-  "firstFromChatsSize": "{number} photos, {chats} from chats ({size}).",
-  "@firstFromChatsSize": {
-    "description": "Like firstFromChats. The size is that of the images from chats.",
-    "placeholders": {
-      "number": {
-        "type": "String"
-      },
-      "chats": {
-        "type": "String"
-      },
-      "size": {
-        "type": "String"
-      }
-    }
   },
   "spaceTitle": "Where the space is",
   "spaceIntro": "How much is on your phone, and where it came from. Nothing moves from here.",

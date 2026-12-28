@@ -123,15 +123,18 @@ void main() {
         await search(tester, ToldPhone(can: can), locale: locale);
         await wait(tester, 10);
         expect(find.text(text.scanBehind), can ? findsOneWidget : findsNothing);
-        for (final line in <String>[text.scanStill, text.scanCharging]) {
-          expect(find.text(line), can ? findsNothing : findsOneWidget);
-        }
+        expect(find.text(text.scanStill), can ? findsNothing : findsOneWidget);
         final navigator = tester.state<NavigatorState>(find.byType(Navigator))
           ..pushNamed('/how').ignore();
         await tester.pumpAndSettle();
         expect(
           find.textContaining(text.howBehind),
           can ? findsOneWidget : findsNothing,
+        );
+        // The shelves leave this to How it works.
+        expect(
+          find.textContaining(text.scanCharging),
+          can ? findsNothing : findsOneWidget,
         );
         navigator.pop();
         await tester.pumpAndSettle();

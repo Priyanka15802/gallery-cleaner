@@ -209,23 +209,19 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('is on Done too while the search goes on, and says the same', (
+  testWidgets('the choice still stands after a clean, and Done does not ask', (
     tester,
   ) async {
     await search(tester, ToldNotices());
     await wait(tester, 30);
+    await tap(tester, text.noticeOffer);
     await tap(tester, text.firstSee);
     await tap(tester, text.reviewMove);
     await tester.tap(button(text.reviewMove).last);
     await tester.pumpAndSettle();
     expect(find.text(text.doneTitle), findsOneWidget);
-    await tester.ensureVisible(button(text.noticeOffer));
-    await tester.pumpAndSettle();
-    final at = tester.getTopLeft(button(text.noticeOffer));
-    await tester.tap(button(text.noticeOffer));
-    await tester.pumpAndSettle();
-    expect(find.textContaining(text.noticeOn), findsOneWidget);
-    expect(tester.getTopLeft(button(text.noticeTakeBack)), at);
+    expect(button(text.noticeOffer), findsNothing);
+    expect(button(text.noticeTakeBack), findsNothing);
     await tap(tester, text.backToShelves);
     expect(find.text(text.noticeOn), findsOneWidget);
     expect(button(text.noticeTakeBack), findsOneWidget);

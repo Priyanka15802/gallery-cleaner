@@ -12,41 +12,33 @@ import 'package:ui_kit/ui_kit.dart';
 import 'support/memory_phone.dart';
 import 'support/visit.dart';
 
-/// How many words each state of Your forwards and of Done had in English on 26
-/// December, before the six new parts of B40 to B45. When one needs more, say
-/// why in docs/DECISIONS_B.md.
-///
-/// "Where the space is" leads the list under the shelves (B51). With the size
-/// of the images from chats it has 9 words.
+/// How many words each state of Your forwards and of Done has in English since
+/// B60 took away what nobody needs there. When one needs more, take others
+/// away, or say why in docs/DECISIONS_B.md.
 const Map<String, int> _words = <String, int>{
-  // The size of the images from chats, on the first card (B40).
-  'scan_start': 133,
-  'scan': 132,
-  // One line instead of two (B53).
-  'scan_behind': 119,
-  'scan_warm': 134,
-  'scan_battery': 133,
-  'scan_notice': 132,
-  'scan_notice_blocked': 132,
-  'scan_stopped': 133,
-  'scan_over': 137,
-  'scan_after_first': 121,
-  'scan_few': 110,
-  'scan_failed': 25,
-  'done': 63,
-  'done_early': 93,
-  'done_notice': 93,
+  'scan_start': 117,
+  'scan': 117,
+  'scan_behind': 118,
+  'scan_warm': 119,
+  'scan_battery': 118,
+  'scan_notice': 116,
+  'scan_notice_blocked': 116,
+  'scan_stopped': 121,
+  'scan_over': 130,
+  'scan_after_first': 106,
+  'scan_few': 95,
+  'scan_failed': 21,
+  'done': 46,
+  'done_early': 46,
   'videos_done': 33,
-  // The row Screenshots: 2 more.
-  'nothing_found': 20,
-  'nothing_in_some': 33,
-  // The rows Screenshots, the year and where the space is: 15 more.
-  'shelves': 133,
-  'year_line': 133,
-  // Without the card about Pro there were 36: The photo and both ways out.
+  'nothing_found': 14,
+  'nothing_in_some': 19,
+  'shelves': 119,
+  'year_line': 119,
   'done_kept': 53,
-  // The question and its two answers.
-  'done_rating': 47,
+  'done_rating': 44,
+  // Back a day later, with what is new.
+  'shelves_news': 130,
 };
 
 /// Everything that can be read on the screen, also below its edge.
@@ -74,7 +66,7 @@ int _count(WidgetTester tester) {
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('no state has more words than on 26 December', (tester) async {
+  testWidgets('no state has more words than it needs', (tester) async {
     final seen = <String>{};
     const look = Look(locale: Locale('en'));
     await visitScreens(tester, look, (name) async {
@@ -135,10 +127,14 @@ void main() {
           reason: '$name, when it is the turn of $only',
         );
       }
-      final share = tester.widget<KitButton>(
-        find.widgetWithText(KitButton, text.shareOffer),
-      );
-      expect((share.kind, share.wide), (KitButtonKind.quiet, false));
+      // It stands back for a card that asks for something.
+      final share = find.widgetWithText(KitButton, text.shareOffer);
+      if (only == 'pro' || only == 'rating') {
+        expect(share, findsNothing);
+      } else {
+        final KitButton(:kind, :wide) = tester.widget(share);
+        expect((kind, wide), (KitButtonKind.quiet, false));
+      }
       navigator.popUntil((route) => route.isFirst);
       await tester.pumpAndSettle();
     }
