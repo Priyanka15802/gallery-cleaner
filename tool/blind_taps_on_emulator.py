@@ -193,7 +193,7 @@ def in_front():
 
 
 def open_app():
-    sh(f"am start -W -n {START}")
+    sh(f"am start -W {START}")
 
 
 def first_screen():
