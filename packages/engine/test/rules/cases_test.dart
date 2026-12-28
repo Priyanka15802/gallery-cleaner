@@ -12,7 +12,7 @@ import 'read_rule_book.dart';
 ///
 /// `answer` is a shelf, or `none` for an image that is left alone. After a
 /// colon comes the festival key or the guard. A bar separates answers that are
-/// equally right.
+/// equally right. `birthdays:unticked` is a card for somebody with a name.
 void main() {
   final rules = DecisionRules(readRuleBook());
   final lines = File('test/rules/cases.csv').readAsLinesSync().skip(1).toList();
@@ -71,6 +71,7 @@ bool _agrees(Finding? finding, String answer) {
     if (finding.tickedInAdvance) return false;
   }
   if (detail.isEmpty) return true;
+  if (detail.single == 'unticked') return !finding.tickedInAdvance;
   return finding.festivalKey == detail.single ||
       finding.guards.any((g) => g.name == detail.single);
 }
