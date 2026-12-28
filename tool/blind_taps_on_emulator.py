@@ -612,13 +612,25 @@ class Run:
             return screen.find("scanNothingMoves", "scanNothingPicked", "nothingFound")
 
         wait_for("the end of the search", 1500, is_over, 3)
-        names = {f"{r.split('|')[0].strip('/')}/{r.split('|')[1]}" for r in db(
-            "SELECT folder, name FROM images WHERE finished = 1 AND id NOT IN (SELECT id FROM bin WHERE moved = 1);"
-        )}
-        there = listed()
+
+        def known():
+            return {f"{r.split('|')[0].strip('/')}/{r.split('|')[1]}" for r in db(
+                "SELECT folder, name FROM images WHERE finished = 1 AND id NOT IN (SELECT id FROM bin WHERE moved = 1);"
+            )}
+
+        names, there = known(), listed()
         if names != there:
             self.fault(f"The app does not know {len(there - names)} images, such as {sorted(there - names)[:3]}, "
                        f"and knows {len(names - there)} that are not there, such as {sorted(names - there)[:3]}")
+            for name in (path.rsplit("/", 1)[1] for path in sorted(there ^ names)[:3]):
+                print(f"  {name}. In the app: {db(f"SELECT * FROM images WHERE name = '{name}';")}, "
+                      f"{db(f"SELECT * FROM bin WHERE name = '{name}';")}")
+                print("  On the phone:", sh("content query --uri content://media/external/images/media --where "
+                      f"\"_display_name='{name}'\""))
+            first_screen()
+            to_the_shelves()
+            time.sleep(60)
+            print("  After opening it again, it knows them all:", known() == listed(), flush=True)
 
         print("  == Everything back out of the bin")
         mine = look_at_images().trashed - self.forgotten
