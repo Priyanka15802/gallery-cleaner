@@ -309,4 +309,21 @@ has_said "^done $total of $total" || fail "The scan did not finish."
 left="$(db 'SELECT count(*) FROM images WHERE finished = 0')"
 [ "$left" = 0 ] || fail "$left images were left out."
 no_crash end
+
+echo "== A while after the search"
+# The models are given back when nobody has used them for a minute (WhenIdle in Models.kt).
+in_use() { adb shell dumpsys meminfo "$app" | grep -oE 'TOTAL PSS: +[0-9]+' | grep -oE '[0-9]+'; }
+right_after="$(in_use)"
+sleep 90
+later="$(in_use)"
+echo "Memory: $((right_after / 1024)) MB right after the search, $((later / 1024)) MB 90 s later"
+[ "$later" -lt "$right_after" ] || fail "The models are still in memory."
+# And they are opened again when somebody needs them.
+db "UPDATE images SET finished = 0, tries = 0 WHERE id IN (SELECT id FROM images ORDER BY id LIMIT 40)"
+tap
+wait_for "another search to end" 300 has_said '^ended done'
+same_app "after the models were given back"
+left="$(db 'SELECT count(*) FROM images WHERE finished = 0')"
+[ "$left" = 0 ] || fail "$left images could not be opened again."
+no_crash idle
 echo "Good: every hard case, and all $total images were read."

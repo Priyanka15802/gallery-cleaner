@@ -34,5 +34,7 @@ public class Bitmap {
 
     public void recycle() {}
 
+    public void copyPixelsToBuffer(java.nio.Buffer into) {}
+
     public void getPixels(int[] into, int offset, int stride, int x, int y, int w, int h) {}
 }

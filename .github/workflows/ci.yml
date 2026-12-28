@@ -66,6 +66,14 @@ jobs:
         with:
           channel: stable
           cache: true
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/pretend_phone
+          key: pretend-phone-${{ hashFiles('packages/engine/android/pretend_phone/run.sh') }}
+      - name: Test the engine's Kotlin on a pretend phone
+        run: |
+          flutter precache --android
+          bash packages/engine/android/pretend_phone/run.sh
       - name: Build the test APKs and prove they cannot use the internet
         run: bash tool/build_android.sh
       # Only main saves, because every pull request can read what main saved.

@@ -12,3 +12,7 @@ PhotoAccess photoAccessFrom(PermissionFacts facts) {
   if (facts.asked || facts.refused) return PhotoAccess.denied;
   return PhotoAccess.notAsked;
 }
+
+/// Whether the phone shows us anything with this answer.
+bool canReadWith(PhotoAccess access) =>
+    access == PhotoAccess.full || access == PhotoAccess.selectedOnly;

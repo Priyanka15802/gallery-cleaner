@@ -17,12 +17,16 @@ internal class PeopleModel(
 ) {
     private var model: Interpreter? = null
 
+    @Volatile private var isClosed = false
+
     /** From 0 to 1, for one part of the image. */
     @Synchronized
     fun look(
         image: Bitmap,
         part: Rect,
     ): Double {
+        // Whoever closes it waits for this part of the image, and not for the others.
+        check(!isClosed) { "The app is closed." }
         val interpreter = model ?: open().also { model = it }
         // Two answers, the places and the scores, in an order that the file decides.
         val outputs = (0 until interpreter.outputTensorCount).map { interpreter.getOutputTensor(it) }
@@ -42,8 +46,15 @@ internal class PeopleModel(
         return best.toDouble()
     }
 
-    @Synchronized
+    /** For good. Waits while a part is being looked at, so not for the main thread. */
     fun close() {
+        isClosed = true
+        letGo()
+    }
+
+    /** Gives its memory back. The next look opens it again. */
+    @Synchronized
+    fun letGo() {
         model?.close()
         model = null
     }

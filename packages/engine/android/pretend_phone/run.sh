@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
-# B61: runs B61Test.kt with the engine's own Kotlin on a pretend phone, on any computer
+# Runs PretendPhoneTest.kt with the engine's own Kotlin on a pretend phone, on any computer
 # with Java 17 or later and Flutter. No Android SDK, no emulator, about a minute.
 # The libraries come from Maven Central and stay in a folder outside the repository.
 #
-#   bash docs/input/b61_tests/android/run.sh
+#   bash packages/engine/android/pretend_phone/run.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-root="$(cd "$here/../../../.." && pwd)"
-engine="$root/packages/engine/android/src/main/kotlin/app/shuddhify/engine"
-jars="${B61_JARS:-$HOME/.cache/b61}"
+engine="$here/../src/main/kotlin/app/shuddhify/engine"
+jars="${PRETEND_PHONE_JARS:-$HOME/.cache/pretend_phone}"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 mkdir -p "$jars"
@@ -17,7 +16,8 @@ mkdir -p "$jars"
 get() {
   local file="$jars/$(basename "$1")"
   [ -s "$file" ] && return
-  curl -sfL --retry 3 -o "$file.part" "https://repo1.maven.org/maven2/$1"
+  # Maven Central sometimes refuses for a while a machine that asks for many files.
+  curl -sfL --retry 6 --retry-delay 10 -o "$file.part" "https://repo1.maven.org/maven2/$1"
   mv "$file.part" "$file"
 }
 kotlin=2.2.0
@@ -44,15 +44,15 @@ flutter="$(find "$sdk/bin/cache/artifacts/engine" -name flutter.jar | head -1)"
 libraries="$flutter:$(printf '%s:' "$jars"/*.jar)"
 find "$here/pretend" -name '*.java' -print0 |
   xargs -0 javac -nowarn -d "$out/pretend" -cp "$libraries"
-# The part of the engine that needs neither ML Kit nor a screen.
-files=(PeopleModel ImageOpener ClosedSearch LaterSearch FinishSearchService SearchBehind
+# The part of the engine that needs no screen.
+files=(PeopleModel ImageOpener Models TextReader SafetyReader TextMessages.g SafetyMessages.g ClosedSearch LaterSearch FinishSearchService SearchBehind
   SearchBehindService Reminders FestivalCheckService Messages.g LaterSearchMessages.g ReminderMessages.g BehindMessages.g)
 sources=("${files[@]/%/.kt}")
 sources=("${sources[@]/#/$engine/}")
 java -cp "$(printf '%s:' "$jars"/*.jar)" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
   -Xnullability-annotations=@android.annotation:ignore \
   -nowarn -no-stdlib -no-reflect -jvm-target 17 -d "$out/engine" \
-  -cp "$out/pretend:$libraries" "${sources[@]}" "$here/B61Test.kt" 2>"$out/errors" ||
+  -cp "$out/pretend:$libraries" "${sources[@]}" "$here/PretendPhoneTest.kt" 2>"$out/errors" ||
   { cat "$out/errors" >&2; exit 1; }
 java -cp "$out/engine:$out/pretend:$libraries" org.junit.runner.JUnitCore \
-  app.shuddhify.engine.B61Test | grep -v '^	at '
+  app.shuddhify.engine.PretendPhoneTest | grep -v '^	at '

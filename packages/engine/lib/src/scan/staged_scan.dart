@@ -15,6 +15,7 @@ import '../repeats/image_fingerprint.dart';
 import '../repeats/seen_greetings.dart';
 import '../text/reading_parts.dart';
 import 'pace.dart';
+import 'patience.dart';
 import 'scan_store.dart';
 import 'scan_times.dart';
 import 'without_values.dart';
@@ -90,6 +91,7 @@ final class StagedScan {
     required this.canRead,
     required this.times,
     required this.pace,
+    required this.patience,
   });
 
   final Gallery gallery;
@@ -102,6 +104,9 @@ final class StagedScan {
 
   /// Spares a phone that is warm or nearly empty.
   final PaceKeeper pace;
+
+  /// Keeps one image from holding up all the others.
+  final Patience patience;
 
   /// Saved together. Closing the app loses at most this many images' work.
   static const int batchSize = 8;
@@ -124,11 +129,17 @@ final class StagedScan {
   /// Could not be opened, and not tried again in this run.
   final Set<String> _failed = <String>{};
 
+  /// Still open some seconds after [stop]. That is not their fault, so the next
+  /// run opens them as if nothing had happened.
+  final Set<String> _letGo = <String>{};
+
   final SeenGreetings _seen = SeenGreetings();
 
-  /// Ends the run as soon as the images that are open now are done.
+  /// Ends the run as soon as the images that are open now are done, or after a
+  /// few seconds.
   void stop() {
     _stopped = true;
+    patience.stop();
     pace.stop();
   }
 
@@ -251,6 +262,21 @@ final class StagedScan {
         rest: rest,
       );
 
+  /// What the phone says about one image. Null when it does not answer.
+  Future<T?> _ask<T>(String id, Future<T?> question, int steps) async {
+    try {
+      return await patience.wait(question, steps);
+    } on NoAnswer {
+      if (_stopped) _letGo.add(id);
+      return null;
+    }
+  }
+
+  /// One bad image must not end the scan. Losing the permission, or nobody
+  /// answering at the other end, must.
+  Future<bool> _endsScan(PlatformException error) async =>
+      error.code == 'channel-error' || !await canRead();
+
   bool _hasReadEarly = false;
 
   /// Comparing files of equal size takes seconds on a large gallery. Meanwhile
@@ -305,16 +331,14 @@ final class StagedScan {
   Future<void> _findCopies(ScanStore store) async {
     final known = await store.comparable();
     final missing = _uncompared(known);
+    final sizes = <String, int>{for (final i in known.keys) i.id: i.bytes};
     final found = <String, String>{};
     final unsaved = <String, String>{};
     var next = 0;
     Future<void> lane() async {
       while (next < missing.length && !_stopped && !_leftAlone) {
         final id = missing[next++];
-        final key = await times.measure(
-          ScanPart.files,
-          () => images.contentKey(id),
-        );
+        final key = await _contentKey(id, sizes[id]!);
         if (key == null) continue;
         found[id] = unsaved[id] = key;
         if (unsaved.length < 50) continue;
@@ -343,6 +367,20 @@ final class StagedScan {
     });
   }
 
+  /// Null when the file could not be read. It then counts as no copy, and the
+  /// next scan asks again.
+  Future<String?> _contentKey(String id, int bytes) async {
+    try {
+      return await times.measure(
+        ScanPart.files,
+        () => _ask(id, images.contentKey(id), Patience.toCompare(bytes)),
+      );
+    } on PlatformException catch (error) {
+      if (await _endsScan(error)) rethrow;
+      return null;
+    }
+  }
+
   /// Opens these images in this order, [_lanes] at once or fewer when [pace]
   /// says so, the doubtful ones alone, and saves the results as they come. After each save, and from time
   /// to time while it rests, it says how many are left. When [isOver] says so,
@@ -358,6 +396,7 @@ final class StagedScan {
     bool isEnding() => _stopped || (isOver?.call() ?? false);
     final open = <Future<void>>{};
     final ready = <ImageReading>[];
+    final spared = <String>[];
     // Still to come and unread when the list was made, but an equal file has been
     // opened since.
     final known = <String>{};
@@ -373,7 +412,13 @@ final class StagedScan {
       late final Future<void> one;
       one = _open(store, id)
           .then<void>((reading) {
-            reading == null ? _failed.add(id) : ready.add(reading);
+            if (reading != null) {
+              ready.add(reading);
+            } else if (_letGo.contains(id)) {
+              spared.add(id);
+            } else {
+              _failed.add(id);
+            }
           })
           .whenComplete(() => open.remove(one));
       open.add(one);
@@ -382,7 +427,11 @@ final class StagedScan {
     Future<void> save({required bool isLast}) async {
       final readings = List.of(ready);
       ready.clear();
-      final notTried = isLast ? ids.sublist(next, announced) : <String>[];
+      final notTried = <String>[
+        ...spared,
+        if (isLast) ...ids.sublist(next, announced),
+      ];
+      spared.clear();
       if (isLast) announced = next;
       final equal = await times.measure(
         ScanPart.save,
@@ -436,7 +485,10 @@ final class StagedScan {
     } finally {
       // The listener has left, or an image has ended the scan. Keep what the
       // others have given.
-      if (open.isNotEmpty || ready.isNotEmpty || announced > next) {
+      if (open.isNotEmpty ||
+          ready.isNotEmpty ||
+          announced > next ||
+          spared.isNotEmpty) {
         try {
           await Future.wait(open.map((one) => one.catchError((_) {})));
           await save(isLast: true);
@@ -497,7 +549,13 @@ final class StagedScan {
         for (var i = 0; i < now.lanes(_lanes); i++) lane(),
       ]);
       settled.addAll(
-        await store.saveLooks(looks, notTried: part.sublist(next)),
+        await store.saveLooks(
+          looks,
+          notTried: <String>[
+            ...part.take(next).where(_letGo.contains),
+            ...part.skip(next),
+          ],
+        ),
       );
       yield await store.progress(ScanStage.reading);
     }
@@ -507,9 +565,12 @@ final class StagedScan {
   /// next scan tries again.
   Future<CloserLook?> _lookCloser(String id) async {
     try {
-      return await times.measure(ScanPart.closer, () => images.lookCloser(id));
+      return await times.measure(
+        ScanPart.closer,
+        () => _ask(id, images.lookCloser(id), Patience.toLookCloser),
+      );
     } on PlatformException catch (error) {
-      if (error.code == 'channel-error' || !await canRead()) rethrow;
+      if (await _endsScan(error)) rethrow;
       return null;
     }
   }
@@ -523,18 +584,21 @@ final class StagedScan {
     double? cut,
   ) async {
     if (cut == null || !safety.look.isPlainAndLight) {
-      return times.measure(ScanPart.words, () => images.words(id));
+      return times.measure(
+        ScanPart.words,
+        () => _ask(id, images.words(id), Patience.toOpen),
+      );
     }
     final above = await times.measure(
       ScanPart.paper,
-      () => images.words(id, bottom: cut),
+      () => _ask(id, images.words(id, bottom: cut), Patience.toOpen),
     );
     if (above == null || await store.isPaper(id, above.text, safety)) {
       return above;
     }
     final below = await times.measure(
       ScanPart.words,
-      () => images.words(id, top: cut),
+      () => _ask(id, images.words(id, top: cut), Patience.toOpen),
     );
     return below == null
         ? null
@@ -546,7 +610,10 @@ final class StagedScan {
 
   Future<ImageReading?> _open(ScanStore store, String id) async {
     try {
-      final opened = await times.measure(ScanPart.look, () => images.open(id));
+      final opened = await times.measure(
+        ScanPart.look,
+        () => _ask(id, images.open(id), Patience.toOpen),
+      );
       if (opened == null) return null;
       var (:safety, :fingerprint, :preview, :cut) = await times.measure(
         ScanPart.measure,
@@ -596,9 +663,7 @@ final class StagedScan {
       }
       return whole;
     } on PlatformException catch (error) {
-      // One bad image must not end the scan. Losing the permission, or nobody
-      // answering at the other end, must.
-      if (error.code == 'channel-error' || !await canRead()) rethrow;
+      if (await _endsScan(error)) rethrow;
       return null;
     }
   }

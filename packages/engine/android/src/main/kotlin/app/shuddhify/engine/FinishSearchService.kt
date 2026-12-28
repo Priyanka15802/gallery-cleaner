@@ -25,19 +25,23 @@ class FinishSearchService : JobService() {
             return true
         }
         // Left from a job that Android has stopped.
-        ClosedSearch.current?.destroy()
+        val wait = ClosedSearch.makeWay()
         running = params
         current = this
         isTimeUp = false
+        clock.postDelayed(::timeIsUp, SLICE)
+        // The end of this job also ends the wait.
+        if (wait > 0) clock.postDelayed(::begin, wait) else begin()
+        return true
+    }
+
+    private fun begin() {
         if (!LaterSearch.isAppOpen) {
             ClosedSearch(applicationContext, ::searchEnded)
         } else if (!LaterSearch.isAppSearching) {
             // The search has failed, and the app may still write something else.
             end(Next.LATER)
-            return true
         }
-        clock.postDelayed(::timeIsUp, SLICE)
-        return true
     }
 
     /** Ends a little before Android would, which counts that as a fault. */
