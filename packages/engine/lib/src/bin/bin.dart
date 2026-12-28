@@ -36,7 +36,7 @@ final class Bin {
   /// about an image that is in the gallery stays for this time.
   static const Duration mayStillMove = Duration(minutes: 10);
 
-  /// How long the phone has to begin with it, when it says no.
+  /// How long the phone has to go on with it after its answer.
   static const Duration _aMoment = Duration(milliseconds: 250);
   static const int _moments = 4;
 
@@ -78,17 +78,15 @@ final class Bin {
         break;
       }
       final answer = await _ask(phone.moveIn, ready);
-      final seen = answer == BinAnswer.no && phone.isOpenToApps
-          ? await _lookUntilStill(ready)
-          : await _look(ready);
-      final done = <SavedFile>[
-        for (final file in ready)
-          if (seen[file.id]?.inBin ?? answer == BinAnswer.yes) file,
-      ];
+      final done = await _lookUntilStill(
+        ready,
+        answer,
+        (found) => found?.inBin ?? answer == BinAnswer.yes,
+      );
       await _note(() => store.markMoved(_ids(done)));
-      // After any other answer the phone may still move some, so the notes stay.
+      // Android may still move some, whatever the answer was, so the notes stay.
       // [_settle] drops them later.
-      if (answer == BinAnswer.yes || !phone.isOpenToApps) {
+      if (!phone.isOpenToApps) {
         await _note(() => store.leaveBin(_without(_ids(ready), done)));
       }
       if (!outcome.add(ready, done, answer)) break;
@@ -107,11 +105,11 @@ final class Bin {
     outcome.failed.addAll(_without(wanted, ready));
     for (final batch in _batches(ready)) {
       final answer = await _ask(phone.bringBack, batch);
-      final seen = await _look(batch);
-      final done = <SavedFile>[
-        for (final file in batch)
-          if (!(seen[file.id]?.inBin ?? answer != BinAnswer.yes)) file,
-      ];
+      final done = await _lookUntilStill(
+        batch,
+        answer,
+        (found) => !(found?.inBin ?? answer != BinAnswer.yes),
+      );
       await _note(() => store.leaveBin(_ids(done)));
       if (!outcome.add(batch, done, answer)) break;
     }
@@ -142,11 +140,11 @@ final class Bin {
       }
       isFirst = false;
       final answer = await _ask(phone.deleteForGood, batch);
-      final left = await _look(batch);
-      final done = <SavedFile>[
-        for (final file in batch)
-          if (!left.containsKey(file.id)) file,
-      ];
+      final done = await _lookUntilStill(
+        batch,
+        answer,
+        (found) => found == null,
+      );
       await _note(() => store.forget(_ids(done)));
       if (!outcome.add(batch, done, answer)) break;
     }
@@ -208,18 +206,32 @@ final class Bin {
     return (seen: seen, unseen: unseen);
   }
 
+  /// The [files] with which the phone has done what it was asked, as [isDone]
+  /// tells from what it says about each.
+  ///
   /// Android also says no when somebody goes back, or opens the app anew, after
-  /// they allowed it: the question ends, and the phone goes on moving. So this
-  /// waits until nothing has moved for a moment.
-  Future<Map<String, FileInBin>> _lookUntilStill(List<SavedFile> files) async {
-    var inside = 0;
+  /// they allowed it: the question ends, and the phone goes on moving. A maker's
+  /// own question may say yes before anything has moved. So this waits until
+  /// nothing has changed for a moment, unless all is done at once.
+  Future<List<SavedFile>> _lookUntilStill(
+    List<SavedFile> files,
+    BinAnswer answer,
+    bool Function(FileInBin? found) isDone,
+  ) async {
+    final mayGoOn = answer != BinAnswer.noAnswer && phone.isOpenToApps;
+    var before = 0;
     var still = 0;
     while (true) {
       final seen = await _look(files);
-      final now = seen.values.where((file) => file.inBin).length;
-      still = now == inside ? still + 1 : 0;
-      inside = now;
-      if (still > _moments || now == files.length) return seen;
+      final done = <SavedFile>[
+        for (final file in files)
+          if (isDone(seen[file.id])) file,
+      ];
+      still = done.length == before ? still + 1 : 0;
+      before = done.length;
+      if (!mayGoOn || still > _moments || done.length == files.length) {
+        return done;
+      }
       await Future<void>.delayed(_aMoment);
     }
   }
