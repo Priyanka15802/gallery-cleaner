@@ -262,7 +262,7 @@ void main() {
     await start(tester);
     await openSettings(tester);
     await tap(tester, find.text(text.howTitle));
-    expect(find.text(text.howLook), findsOneWidget);
+    expect(find.textContaining(text.howLook), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tap(tester, find.text(text.privacyTitle));

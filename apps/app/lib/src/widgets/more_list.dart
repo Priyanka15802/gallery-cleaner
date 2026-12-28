@@ -17,7 +17,6 @@ import '../words.dart';
 class MoreList extends StatefulWidget {
   const MoreList({
     required this.places,
-    required this.binBytes,
     required this.screenshots,
     required this.hasPro,
     required this.withYear,
@@ -31,10 +30,6 @@ class MoreList extends StatefulWidget {
   /// How many images came from each place. Null when not known, or when they
   /// say nothing about the phone.
   final Map<MediaSource, Place>? places;
-
-  /// How large what this app moved to the bin is. It is in none of [places],
-  /// but still on the phone.
-  final int binBytes;
 
   /// Null when there are none, or not known.
   final Screenshots? screenshots;
@@ -83,31 +78,16 @@ class _MoreListState extends State<MoreList> {
     final pro = widget.hasPro ? null : text.proBadge;
     final year = widget.withYear ? _year : null;
     final places = widget.places ?? const <MediaSource, Place>{};
-    final chatBytes = fromChats(places)?.bytes;
     final rows = <Widget>[
       if (addUp(places.values).count > 0)
-        MoreRow(
-          title: text.spaceTitle,
-          detail: chatBytes == null
-              ? null
-              : <String>[
-                  '${text.spaceChats}, ${text.size(chatBytes)}',
-                  if (widget.binBytes > 0)
-                    '${text.binTitle}, ${text.size(widget.binBytes)}',
-                ].join('\n'),
-          onTap: widget.onSpace,
-        ),
+        MoreRow(title: text.spaceTitle, onTap: widget.onSpace),
       // Opening it asks for the videos, never before.
       if (AppScope.of(context).engine is VideoApi)
         MoreRow(title: text.videosTitle, mark: pro, onTap: widget.onVideos),
       if (widget.screenshots case final Screenshots found)
         MoreRow(
           title: text.screenshotsTitle,
-          detail: text.screenshotsFound(
-            found.count,
-            text.number(found.count),
-            text.size(found.bytes),
-          ),
+          detail: text.size(found.bytes),
           mark: pro,
           onTap: widget.onScreenshots,
         ),

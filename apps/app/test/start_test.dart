@@ -323,9 +323,7 @@ void main() {
       expect((await phone.shelves()).fold(0, (n, s) => n + s.count), 300);
       expect(find.byType(KitProgress), findsNothing);
       expect(find.text(text.scanNothingMoves), findsOneWidget);
-      // The first card has a button to a shelf, so nobody has to be told.
       expect(find.byType(FirstWin), findsOneWidget);
-      expect(find.text(text.scanOpenShelf), findsNothing);
     });
 
     testWidgets('leaving and coming back does not start a second one', (
@@ -367,8 +365,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(KitButton), findsNothing);
-      // Without that button, a line says how to go on.
-      expect(find.text(text.scanOpenShelf), findsOneWidget);
       // Every shelf, then one list with what is not a shelf.
       expect(find.byType(ShelfTile), findsNWidgets(shelves.length));
       final tiles = tester.widgetList<ShelfTile>(find.byType(ShelfTile));

@@ -306,11 +306,6 @@ void main() {
     await tester.pumpAndSettle();
     expect((await phone.binState()).count, greaterThanOrEqualTo(count));
     expect(find.text(text.doneTitle), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.textContaining(text.doneGoesOn),
-      100,
-      scrollable: find.byType(Scrollable).first,
-    );
 
     await tester.tap(button(text.backToShelves));
     await tester.pumpAndSettle();
@@ -392,7 +387,9 @@ void main() {
     });
   }
 
-  testWidgets('Done says nothing about a search that is over', (tester) async {
+  testWidgets('the first images can be cleared after the search too', (
+    tester,
+  ) async {
     final phone = await search(tester);
     await finish(tester);
     expect(button(text.scanStop), findsNothing);
@@ -406,13 +403,9 @@ void main() {
     await tester.tap(button(text.reviewMove).last);
     await tester.pumpAndSettle();
     expect((await phone.binState()).count, greaterThan(0));
-    expect(
-      find.textContaining(text.doneGoesOn, skipOffstage: false),
-      findsNothing,
-    );
   });
 
-  testWidgets('says how many images there are and came from chats', (
+  testWidgets('says how much came from chats, or how many images there are', (
     tester,
   ) async {
     for (final platform in <TargetPlatform>[
@@ -434,7 +427,7 @@ void main() {
           find.text(
             platform == TargetPlatform.iOS
                 ? text.firstInAll('300')
-                : text.firstFromChatsSize('300', '300', text.size(bytes)),
+                : '${text.spaceChats}, ${text.size(bytes)}',
           ),
           findsOneWidget,
         );

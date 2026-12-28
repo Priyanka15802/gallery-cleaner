@@ -119,15 +119,11 @@ class _FirstWinState extends State<FirstWin> {
     if (all < 2) return null;
     final chats = fromChats(places);
     if (chats == null) return text.firstInAll(text.number(all));
-    final (number, inChats) = (text.number(all), text.number(chats.count));
-    return switch (chats.bytes) {
-      null => text.firstFromChats(number, inChats),
-      final int bytes => text.firstFromChatsSize(
-        number,
-        inChats,
-        text.size(bytes),
-      ),
+    final much = switch (chats.bytes) {
+      null => text.number(chats.count),
+      final int bytes => text.size(bytes),
     };
+    return '${text.spaceChats}, $much';
   }
 
   /// What says that a line opens something, and its room beside the line.
@@ -210,11 +206,7 @@ class _FirstWinState extends State<FirstWin> {
                   context,
                   width,
                   text.scanLooking,
-                  text.firstFromChatsSize(
-                    text.number(88888),
-                    text.number(88888),
-                    text.size(88800000000),
-                  ),
+                  '${text.spaceChats}, ${text.size(88800000000)}',
                   opens: true,
                 ),
                 for (final shelf in const <Shelf>[
