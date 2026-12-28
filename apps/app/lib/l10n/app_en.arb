@@ -96,6 +96,14 @@
       }
     }
   },
+  "shelfNews": "{number} new",
+  "@shelfNews": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "scanPicked": "{count, plural, =1{image picked for you to check, {size}} other{images picked for you to check, {size}}}",
   "@scanPicked": {
     "placeholders": {

@@ -36,6 +36,7 @@
   "scanFailed": "యాప్‌కు మీ ఫోటోలు చూడటం కుదరలేదు.",
   "scanContinue": "కొనసాగించండి",
   "scanFound": "{count, plural, =1{1 చిత్రం} other{{number} చిత్రాలు}}, {size}",
+  "shelfNews": "{number} కొత్తవి",
   "scanPicked": "{count, plural, =1{మీరు చూడాలని మేము ఎంచుకున్న చిత్రం, {size}} other{మీరు చూడాలని మేము ఎంచుకున్న చిత్రాలు, {size}}}",
   "scanNothingMoves": "మీరు చెప్పనిదే ఏదీ తీసేయం.",
   "scanNothingPicked": "మేము సొంతంగా ఏదీ ఎంచుకోలేదు. కింది షెల్ఫ్‌లు ఒకసారి చూడండి.",

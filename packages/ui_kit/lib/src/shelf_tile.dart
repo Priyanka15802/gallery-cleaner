@@ -17,6 +17,7 @@ class ShelfTile extends StatelessWidget {
     this.pictures = const [],
     this.note,
     this.mark,
+    this.news,
   });
 
   final String title;
@@ -37,11 +38,18 @@ class ShelfTile extends StatelessWidget {
   /// A short word beside the title, such as the name of the paid version.
   final String? mark;
 
+  /// How many are new since the last time, in a few words.
+  final String? news;
+
   @override
   Widget build(BuildContext context) {
     final c = KitColors.of(context);
     final note = this.note;
     final mark = this.mark;
+    final news = this.news == null
+        ? null
+        : Text(this.news!, style: KitType.label.copyWith(color: c.primary));
+    final large = KitType.isLarge(context);
     final name = Text(
       title,
       style: KitType.heading.copyWith(color: c.text),
@@ -67,7 +75,7 @@ class ShelfTile extends StatelessWidget {
                 children: [
                   if (mark == null)
                     name
-                  else if (KitType.isLarge(context))
+                  else if (large)
                     // Beside the mark, large words would break in the middle.
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,6 +92,7 @@ class ShelfTile extends StatelessWidget {
                       ],
                     ),
                   Row(
+                    spacing: KitSpace.xs,
                     children: [
                       Expanded(
                         child: KitRoom(
@@ -92,11 +101,14 @@ class ShelfTile extends StatelessWidget {
                           style: KitType.body.copyWith(color: c.textMuted),
                         ),
                       ),
+                      if (!large) ?news,
                       // Says that the shelf opens.
                       if (onTap != null)
                         Icon(Icons.chevron_right_rounded, color: c.primary),
                     ],
                   ),
+                  // Beside the line above, large words would break it.
+                  if (large) ?news,
                   if (note != null)
                     Text(
                       note,

@@ -37,6 +37,7 @@ const Set<String> _pictured = <String>{
   'nothing_in_some',
   'permission_some',
   'shelves',
+  'shelves_news',
   'review_festivals',
   'review',
   'large_view',
