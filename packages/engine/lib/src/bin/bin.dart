@@ -31,6 +31,15 @@ final class Bin {
   /// Both phones empty their bin by themselves after this time.
   static const Duration keptFor = Duration(days: 30);
 
+  /// The phone may still carry out a yes when its question has long gone from the
+  /// screen, or the question is still open although the app was closed. So a note
+  /// about an image that is in the gallery stays for this time.
+  static const Duration mayStillMove = Duration(minutes: 10);
+
+  /// How long the phone has to begin with it, when it says no.
+  static const Duration _aMoment = Duration(milliseconds: 250);
+  static const int _moments = 4;
+
   Future<void> _last = Future<void>.value();
 
   /// One after the other. Otherwise the bin could be read while the phone is
@@ -69,14 +78,17 @@ final class Bin {
         break;
       }
       final answer = await _ask(phone.moveIn, ready);
-      final seen = await _look(ready);
+      final seen = answer == BinAnswer.no && phone.isOpenToApps
+          ? await _lookUntilStill(ready)
+          : await _look(ready);
       final done = <SavedFile>[
         for (final file in ready)
           if (seen[file.id]?.inBin ?? answer == BinAnswer.yes) file,
       ];
       await _note(() => store.markMoved(_ids(done)));
-      // Without an answer the question may still be open, so the notes stay.
-      if (answer != BinAnswer.noAnswer) {
+      // After any other answer the phone may still move some, so the notes stay.
+      // [_settle] drops them later.
+      if (answer == BinAnswer.yes || !phone.isOpenToApps) {
         await _note(() => store.leaveBin(_without(_ids(ready), done)));
       }
       if (!outcome.add(ready, done, answer)) break;
@@ -168,7 +180,7 @@ final class Bin {
     final moved = <String>[];
     final back = <String>[];
     final gone = <String>[];
-    for (final (:file, :at) in notes) {
+    for (final (:file, :at, moved: isMoved) in notes) {
       final found = files[file.id];
       if (found == null) {
         final isGone = phone.isOpenToApps
@@ -181,7 +193,7 @@ final class Bin {
           moved.add(file.id);
         }
       } else if (!found.inBin) {
-        back.add(file.id);
+        if (isMoved || now().difference(at) > mayStillMove) back.add(file.id);
       } else if (_same(file, found)) {
         seen.add(file);
         moved.add(file.id);
@@ -194,6 +206,22 @@ final class Bin {
     await _note(() => store.leaveBin(back));
     await _note(() => store.forget(gone));
     return (seen: seen, unseen: unseen);
+  }
+
+  /// Android also says no when somebody goes back, or opens the app anew, after
+  /// they allowed it: the question ends, and the phone goes on moving. So this
+  /// waits until nothing has moved for a moment.
+  Future<Map<String, FileInBin>> _lookUntilStill(List<SavedFile> files) async {
+    var inside = 0;
+    var still = 0;
+    while (true) {
+      final seen = await _look(files);
+      final now = seen.values.where((file) => file.inBin).length;
+      still = now == inside ? still + 1 : 0;
+      inside = now;
+      if (still > _moments || now == files.length) return seen;
+      await Future<void>.delayed(_aMoment);
+    }
   }
 
   Future<Map<String, FileInBin>> _look(List<SavedFile> files) async =>
