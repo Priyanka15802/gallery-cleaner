@@ -90,6 +90,8 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         await _closed();
       case 'notice':
         await _notice();
+      case 'fill':
+        await _fill();
       case 'fresh':
         await _engine.wipeAppData();
     }
@@ -133,6 +135,25 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     if (error != null) throw StateError(error);
     await _save('paths.json', jsonEncode(pathOf));
     _check(pathOf.length > 800, '${pathOf.length} drawn images are there');
+  }
+
+  /// Puts the images of `tool/many_images.py` into the library, which is much
+  /// quicker than the simulator's own command.
+  Future<void> _fill() async {
+    final paths = [
+      for (final file in Directory('${widget.out}/many').listSync()) file.path,
+    ]..sort();
+    const atOnce = 500;
+    for (var at = 0; at < paths.length; at += atOnce) {
+      final part = paths.skip(at).take(atOnce).toList();
+      final error = await IphoneRunPage.lab.invokeMethod<String>('add', part);
+      if (error != null) throw StateError(error);
+      if (at % 5000 == 0) _say('$at are in, ${_clock.elapsed.inSeconds} s');
+    }
+    _clock.reset();
+    final ids = await _photos.imageIds(null);
+    _say('${ids.length} are listed in ${_clock.elapsedMilliseconds} ms');
+    _check(ids.length >= paths.length, 'all are in the library');
   }
 
   /// `tool/iphone_on_simulator.sh` has added five videos. Two are the same file,

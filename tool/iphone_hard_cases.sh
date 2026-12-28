@@ -142,3 +142,85 @@ hard_cases() {
   if grep -q '^error' "$out/hard.txt"; then hard_fail "The engine threw an error."; fi
   echo "Good: every hard case in the simulator."
 }
+
+# What an iPhone counts against an app, now and at most, in megabytes.
+memory() {
+  local pid
+  pid="$(xcrun simctl spawn "$phone" launchctl list | grep "$id" | cut -f1)"
+  sudo footprint -p "$pid" 2>/dev/null | grep -E 'phys_footprint' | tr -s ' \n' ' ' ||
+    echo "$(($(ps -o rss= -p "$pid") / 1024)) MB resident"
+}
+
+# until_said <seconds> <pattern>: says once a minute how far it is.
+until_said() {
+  local start=$SECONDS next=$SECONDS
+  until grep -qE "$2" "$out/hard.txt"; do
+    [ $((SECONDS - start)) -lt "$1" ] || hard_fail "Waited in vain for: $2"
+    is_open || hard_fail "The app stopped."
+    if [ "$SECONDS" -ge "$next" ]; then
+      echo "$((SECONDS - start)) s: $(tail -1 "$out/hard.txt"), $(memory)"
+      next=$((SECONDS + 60))
+    fi
+    sleep 1
+  done
+  echo "$((SECONDS - start)) s: $(grep -E "$2" "$out/hard.txt" | head -1), $(memory)"
+}
+
+# Listing them, reading for some minutes, going on after closing, and the end of a
+# search. Reading them all would take a simulator more than a day, so the script
+# writes into the app's database that nearly all have been read.
+many_images() {
+  set -e
+  local count=50000 data db before
+  mkdir -p "$out/many"
+  python3 tool/many_images.py "$out/../many.tar" "$count"
+  tar -xf "$out/../many.tar" -C "$out/many"
+  run fill 3600
+  rm -r "$out/many"
+  xcrun simctl terminate "$phone" "$id" || true
+
+  echo "== The first search of $count images"
+  open_hard
+  until_said 3000 '^copies '
+  until_said 900 '^reading '
+  before="$(first_done)"
+  sleep 240
+  is_open || hard_fail "The app stopped while reading."
+  echo "It read from $before to $(last_done) in 240 s, $(memory)"
+  [ "$(last_done)" -gt "$before" ] || hard_fail "The search does not go on."
+  grep -E '^(space|first shelf) ' "$out/hard.txt" || true
+  close_hard
+
+  echo "== Opened again"
+  before="$(last_done)"
+  open_hard
+  until_said 3000 '^copies '
+  goes_on "$before"
+  close_hard
+
+  echo "== The end of the search"
+  data="$(xcrun simctl get_app_container "$phone" "$id" data)"
+  db="$data/Library/Application Support/engine/scan.db"
+  python3 - "$db" <<'PY'
+import random, sqlite3, sys, zlib
+draw = random.Random(3)
+db = sqlite3.connect(sys.argv[1])
+left = "SELECT id FROM images WHERE finished = 0 ORDER BY added_at DESC LIMIT 40"
+rows = [row[0] for row in db.execute(f"SELECT id FROM images WHERE finished = 0 AND id NOT IN ({left})")]
+colours = len(zlib.decompress(db.execute("SELECT colours FROM prints LIMIT 1").fetchone()[0]))
+db.executemany(
+    "INSERT OR REPLACE INTO prints (id, hash, colours, aspect_ratio) VALUES (?, ?, ?, 1)",
+    ((id, draw.getrandbits(64) - 2**63, zlib.compress(draw.randbytes(colours))) for id in rows))
+db.execute(f"UPDATE images SET finished = 1, content_key = id WHERE finished = 0 AND id NOT IN ({left})")
+db.commit()
+print(len(rows), "are now counted as read")
+PY
+  open_hard
+  until_said 3600 '^ended '
+  grep -E '^(times|space|ended|error)' "$out/hard.txt" || true
+  grep -q '^ended done' "$out/hard.txt" || hard_fail "The search did not end."
+  grep -qE "^done ([0-9]+) of \1$" "$out/hard.txt" || hard_fail "Not every image was counted."
+  is_open || hard_fail "The app stopped at the end."
+  close_hard
+  echo "Good: $count images in the simulator."
+}
