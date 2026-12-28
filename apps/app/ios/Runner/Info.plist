@@ -40,6 +40,8 @@
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>To find forwards, this app has to see your photos. Nothing leaves your phone.</string>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>processing</string>
