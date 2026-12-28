@@ -30,6 +30,7 @@ import 'scan/behind_messages.g.dart';
 import 'scan/condition_messages.g.dart';
 import 'scan/later_search_messages.g.dart';
 import 'scan/pace.dart';
+import 'scan/patience.dart';
 import 'scan/reading_order.dart';
 import 'scan/scan_store.dart';
 import 'scan/scan_times.dart';
@@ -65,6 +66,7 @@ class RealEngine
     @visibleForTesting BehindPhoneApi? behind,
     @visibleForTesting Duration askEvery = const Duration(seconds: 3),
     @visibleForTesting Duration ownPhotoWithin = const Duration(seconds: 10),
+    @visibleForTesting Duration patienceStep = const Duration(seconds: 1),
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
   }) : this._(
          phone ?? PhoneApi(),
@@ -80,6 +82,7 @@ class RealEngine
          behind ?? BehindPhoneApi(),
          askEvery,
          ownPhotoWithin,
+         patienceStep,
        );
 
   RealEngine._(
@@ -96,6 +99,7 @@ class RealEngine
     this._behind,
     this._askEvery,
     this._ownPhotoWithin,
+    this._patienceStep,
   ) : _gallery =
           gallery ??
           (_isIphone
@@ -126,6 +130,9 @@ class RealEngine
   final ConditionApi _condition;
   final BehindPhoneApi _behind;
   final Duration _askEvery;
+
+  /// How [Patience] counts.
+  final Duration _patienceStep;
   late final Bin _bin = Bin(
     phone: _phoneBin,
     store: _store,
@@ -334,7 +341,7 @@ class RealEngine
   @override
   Stream<ScanProgress> scan({bool fresh = false}) async* {
     final scan = _newScan();
-    if (!_canRead(await access())) {
+    if (!canReadWith(await access())) {
       yield const ScanProgress(
         stage: ScanStage.failed,
         done: 0,
@@ -392,9 +399,10 @@ class RealEngine
     return _scan = StagedScan(
       gallery: _gallery,
       images: _images,
-      canRead: () async => _canRead(await access()),
+      canRead: () async => canReadWith(await access()),
       times: _times = ScanTimes(),
       pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
+      patience: Patience(step: _patienceStep),
     );
   }
 
@@ -411,7 +419,7 @@ class RealEngine
     _isAlone = true;
     final scan = _newScan();
     // The app's next search plans this again, once we may see the photos.
-    if (!_canRead(await access())) return SearchState.over;
+    if (!canReadWith(await access())) return SearchState.over;
     // Our notes about the bin stay as they are: the phone's question about it
     // can still be open, although the app was closed.
     var isDone = false;
@@ -448,9 +456,6 @@ class RealEngine
         ? SearchState.over
         : SearchState.unfinished;
   }
-
-  static bool _canRead(PhotoAccess access) =>
-      access == PhotoAccess.full || access == PhotoAccess.selectedOnly;
 
   @override
   Future<void> cancelScan() async {
@@ -526,8 +531,8 @@ class RealEngine
   Stream<ScanProgress> scanVideos() async* {
     // Only one at a time. The earlier one says that it was cancelled.
     _videoScan?.stop();
-    final scan = _videoScan = VideoScan(_videos);
-    if (!_canRead(await videoAccess())) {
+    final scan = _videoScan = VideoScan(_videos, Patience(step: _patienceStep));
+    if (!canReadWith(await videoAccess())) {
       yield const ScanProgress(
         stage: ScanStage.failed,
         done: 0,

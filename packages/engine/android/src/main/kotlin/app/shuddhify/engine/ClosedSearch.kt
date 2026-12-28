@@ -10,6 +10,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Runs `finishSearch` in `closed_search.dart` without a screen. Used on the main thread only. */
 internal class ClosedSearch(
@@ -26,6 +27,7 @@ internal class ClosedSearch(
 
     init {
         current = this
+        latest = this
         val flutter = FlutterInjector.instance().flutterLoader()
         flutter.startInitialization(context)
         flutter.ensureInitializationComplete(context, null)
@@ -52,8 +54,9 @@ internal class ClosedSearch(
     private fun stop(tell: suspend () -> Unit) {
         if (isEnded) return
         CoroutineScope(Dispatchers.Main).launch {
-            // When it cannot answer, the clock below ends it.
-            runCatching { tell() }
+            // When it cannot answer, the clock below ends it. Destroyed before that, it never
+            // will.
+            runCatching { withTimeoutOrNull(LONGEST_WAIT) { tell() } }
         }
         main.postDelayed(::destroy, LONGEST_WAIT)
     }
@@ -71,7 +74,10 @@ internal class ClosedSearch(
         if (current === this) current = null
         engine.destroy()
         // The app may open the database now.
-        whenSaved { whenOver.complete(Unit) }
+        whenSaved {
+            if (latest === this) latest = null
+            whenOver.complete(Unit)
+        }
         onEnded(state)
     }
 
@@ -89,5 +95,18 @@ internal class ClosedSearch(
 
         var current: ClosedSearch? = null
             private set
+
+        /** The same, but until it writes nothing any more. */
+        var latest: ClosedSearch? = null
+            private set
+
+        /**
+         * Ends the one that is left, by force. The next one may begin after so many
+         * milliseconds.
+         */
+        fun makeWay(): Long {
+            current?.destroy()
+            return if (latest == null) 0 else LAST_CHANGE
+        }
     }
 }

@@ -128,6 +128,9 @@ class FakePhone extends PhoneApi {
   /// How long the engine may look for one own photo.
   Duration ownPhotoWithin = const Duration(seconds: 10);
 
+  /// How the engine counts while it waits for an answer.
+  Duration patienceStep = const Duration(seconds: 1);
+
   RealEngine engine() => _engine(later);
 
   /// The one that the phone starts while the app is closed.
@@ -146,6 +149,7 @@ class FakePhone extends PhoneApi {
     behind: behind,
     askEvery: const Duration(milliseconds: 5),
     ownPhotoWithin: ownPhotoWithin,
+    patienceStep: patienceStep,
     loadRules: () async => readRuleBook(),
   );
 
