@@ -96,6 +96,26 @@ class BinLog {
     await _write();
   }
 
+  /// The phone deletes by itself what has been in its bin for 30 days, the
+  /// oldest first, and tells nobody. [count] is how many of ours it still has.
+  /// Forgets the others when [isThere] says that it was exactly the oldest that
+  /// went. Otherwise the list stays as it is.
+  Future<void> dropOldest(
+    int count,
+    Future<bool> Function(String id) isThere,
+  ) async {
+    await _ready;
+    final gone = _moved.length - count;
+    // The phone may have moved unconfirmed ones or not, so nothing is sure.
+    if (count == 0 || gone <= 0 || _unconfirmed.isNotEmpty) return;
+    final oldest = _moved.take(gone).toList();
+    if (!await isThere(_moved.elementAt(gone))) return;
+    for (final id in oldest) {
+      if (await isThere(id)) return;
+    }
+    await deleted(oldest);
+  }
+
   /// The bin holds nothing of ours. The phone may still be asking about the
   /// unconfirmed ones, so those stay.
   Future<void> binIsEmpty() async {

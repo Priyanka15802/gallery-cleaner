@@ -76,7 +76,8 @@ class ScanController extends ChangeNotifier {
   List<ShelfSummary> _shelves = const <ShelfSummary>[];
 
   /// While the scan runs, a shelf keeps its place and new ones come after it,
-  /// so nothing moves away under a finger. Afterwards the largest is first.
+  /// so nothing moves away under a finger. Afterwards those with new images are
+  /// first, and then the largest.
   /// What is kept safe is then last. While the scan runs it keeps its place
   /// too, and waits for a first shelf of forwards, so that it never leads.
   List<ShelfSummary> get shelves => _shelves;
@@ -127,6 +128,9 @@ class ScanController extends ChangeNotifier {
   /// phone was never searched before, and among what is kept safe, where the
   /// person's own photos are.
   int news(Shelf shelf) => isRunning ? 0 : _news[shelf] ?? 0;
+
+  /// The same for all shelves together.
+  int get allNews => isRunning ? 0 : _news.values.fold(0, (sum, n) => sum + n);
 
   bool _isSameVisit(DateTime last) => now().difference(last).abs() < sameVisit;
 
@@ -570,7 +574,7 @@ class ScanController extends ChangeNotifier {
     // or a slow phone would show no shelf until the end.
     if (_disposed || number < _shown) return;
     _shown = number;
-    _shelves = _inOrder(found);
+    _shelves = _inOrder(found, news);
     // A search may have begun in the meantime.
     _screenshots = isRunning ? null : screenshots;
     if (!isRunning) {
@@ -583,7 +587,7 @@ class ScanController extends ChangeNotifier {
     unawaited(_renewPictures());
   }
 
-  List<ShelfSummary> _inOrder(List<ShelfSummary> found) {
+  List<ShelfSummary> _inOrder(List<ShelfSummary> found, Map<Shelf, int> news) {
     final before = <Shelf>[
       if (isRunning)
         for (final s in _shelves) s.shelf,
@@ -595,12 +599,29 @@ class ScanController extends ChangeNotifier {
       return before.length + found.indexOf(s);
     }
 
+    // What came in leads for someone who comes back: first what is ticked and
+    // free to clear, then the rest, those with the most new ones first.
+    int rank(ShelfSummary s) => (news[s.shelf] ?? 0) == 0
+        ? 2
+        : s.tickedCount > 0 && !proShelves.contains(s.shelf)
+        ? 0
+        : 1;
+    int compare(ShelfSummary a, ShelfSummary b) {
+      if (!isRunning) {
+        final ranks = rank(a).compareTo(rank(b));
+        if (ranks != 0) return ranks;
+        final fresh = (news[b.shelf] ?? 0).compareTo(news[a.shelf] ?? 0);
+        if (fresh != 0) return fresh;
+      }
+      return place(a).compareTo(place(b));
+    }
+
     final waits =
         isRunning &&
         !before.contains(Shelf.protected) &&
         found.every((s) => s.shelf == Shelf.protected);
     if (waits) return const <ShelfSummary>[];
-    return found.toList()..sort((a, b) => place(a).compareTo(place(b)));
+    return found.toList()..sort(compare);
   }
 
   void _onProgress(ScanProgress value) {

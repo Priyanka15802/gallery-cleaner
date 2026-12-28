@@ -381,8 +381,10 @@ class _Header extends StatelessWidget {
             onOpen: onOpen,
             onSpace: onSpace,
           ),
+        if (first == null && scan.allNews > 0)
+          _Large(scan.allNews, text.newSince(scan.allNews)),
         if (!running && scan.pickedCount > 0)
-          _Picked(scan, large: first == null),
+          _Picked(scan, large: first == null && scan.allNews == 0),
         if (running)
           _Searching(scan)
         else if (failed && scan.shelves.isEmpty)
@@ -560,7 +562,7 @@ class _Picked extends StatelessWidget {
 
   final ScanController scan;
 
-  /// Not beside the first images to clear, which matter more.
+  /// Not beside the first images to clear or what is new, which matter more.
   final bool large;
 
   @override
@@ -571,21 +573,30 @@ class _Picked extends StatelessWidget {
     if (!large) {
       return Text('${text.number(count)} $picked', style: KitType.label);
     }
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            text.number(count),
-            style: KitType.number.copyWith(
-              color: KitColors.of(context).primary,
-            ),
-          ),
-          Text(picked, style: KitType.label),
-        ],
-      ),
-    );
+    return _Large(count, picked);
   }
+}
+
+/// One number that matters most, and what it counts.
+class _Large extends StatelessWidget {
+  const _Large(this.count, this.words);
+
+  final int count;
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          AppText.of(context).number(count),
+          style: KitType.number.copyWith(color: KitColors.of(context).primary),
+        ),
+        Text(words, style: KitType.label),
+      ],
+    ),
+  );
 }
 
 class _OnlySomeNote extends StatelessWidget {

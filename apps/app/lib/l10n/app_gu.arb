@@ -37,6 +37,7 @@
   "scanFailed": "એપ આપના ફોટા જોઈ શકી નહીં.",
   "scanContinue": "ચાલુ રાખો",
   "scanFound": "{count, plural, =1{1 તસવીર} other{{number} તસવીરો}}, {size}",
+  "newSince": "{count, plural, =1{નવી તસવીર, ગઈ વખત પછી} other{નવી તસવીરો, ગઈ વખત પછી}}",
   "shelfNews": "{number} નવી",
   "scanPicked": "{count, plural, =1{તસવીર આપના જોવા માટે પસંદ કરી છે, {size}} other{તસવીરો આપના જોવા માટે પસંદ કરી છે, {size}}}",
   "scanNothingMoves": "આપના કહ્યા વગર કંઈ જ હટશે નહીં.",

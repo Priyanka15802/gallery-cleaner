@@ -86,7 +86,7 @@ void main() {
 
     await start(tester, notes: notes, locale: null);
     text = await AppText.delegate.load(const Locale('hi'));
-    expect(find.text(text.welcomeLine), findsOneWidget);
+    expect(find.text(text.welcomeBack), findsOneWidget);
     expect(sizeOf(tester), 15);
 
     await openSettings(tester);

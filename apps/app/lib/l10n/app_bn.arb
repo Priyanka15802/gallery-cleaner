@@ -37,6 +37,7 @@
   "scanFailed": "অ্যাপ আপনার ফটোর মধ্যে খুঁজতে পারেনি।",
   "scanContinue": "চালিয়ে যান",
   "scanFound": "{count, plural, =1{1টি ছবি} other{{number}টি ছবি}}, {size}",
+  "newSince": "{count, plural, =1{নতুন ছবি, গতবারের পর} other{নতুন ছবি, গতবারের পর}}",
   "shelfNews": "{number}টি নতুন",
   "scanPicked": "{count, plural, =1{ছবি আপনার দেখার জন্য বেছে রাখা হয়েছে, {size}} other{ছবি আপনার দেখার জন্য বেছে রাখা হয়েছে, {size}}}",
   "scanNothingMoves": "আপনি না বললে কিছুই সরবে না।",

@@ -1,6 +1,8 @@
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
+import 'package:app/src/state/bin_log.dart';
 import 'package:app/src/state/phone_notes.dart';
+import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,7 +59,7 @@ class _Phone extends FakeEngine {
           shelf: shelf,
           count: items.where((f) => f.shelf == shelf).length,
           bytes: 100000,
-          tickedCount: 0,
+          tickedCount: shelf == Shelf.goodMorning ? 1 : 0,
           tickedBytes: 0,
           coverIds: const <String>[],
         ),
@@ -138,7 +140,9 @@ void main() {
     now = DateTime(2027, 1, 9, 19);
     await open(tester);
     expect(find.text(text.shelfNews('130')), findsOneWidget);
-    expect(find.textContaining(' new'), findsOneWidget);
+    // Once at the top for all, once on the shelf. Not on Kept safe.
+    expect(find.text(text.newSince(130)), findsOneWidget);
+    expect(find.textContaining('new'), findsNWidgets(2));
 
     // Closed and opened again a moment later, it is the same visit.
     now = now.add(const Duration(minutes: 5));
@@ -149,6 +153,44 @@ void main() {
     now = now.add(const Duration(hours: 2));
     await open(tester);
     expect(find.textContaining(' new'), findsNothing);
+  });
+
+  testWidgets('what is new, ticked and free leads the shelves', (tester) async {
+    phone.arrive(300, shelf: Shelf.notSure);
+    await open(tester);
+    now = DateTime(2027, 1, 9, 9);
+    phone
+      ..arrive(20, shelf: Shelf.festivals)
+      ..arrive(9, shelf: Shelf.notSure)
+      ..arrive(4);
+    now = DateTime(2027, 1, 9, 19);
+    await open(tester);
+    expect(
+      <String>[
+        for (final tile in tester.widgetList<ShelfTile>(find.byType(ShelfTile)))
+          tile.title,
+      ],
+      <String>[
+        for (final shelf in const <Shelf>[
+          Shelf.goodMorning,
+          Shelf.festivals,
+          Shelf.notSure,
+        ])
+          text.shelf(shelf),
+      ],
+    );
+  });
+
+  test('the bin list drops exactly what the phone deleted by itself', () async {
+    final log = BinLog(MemoryNotes());
+    await log.answered(moved: <String>['a', 'b', 'c', 'd'], notMoved: []);
+    Future<void> phoneHas(Set<String> ids) =>
+        log.dropOldest(ids.length, (id) async => ids.contains(id));
+    // Not the oldest: somebody else took it out, so nothing is sure.
+    await phoneHas(<String>{'a', 'b', 'd'});
+    expect(await log.ids(), hasLength(4));
+    await phoneHas(<String>{'c', 'd'});
+    expect(await log.ids(), <String>['c', 'd']);
   });
 
   testWidgets('says welcome back only to someone who was here', (tester) async {

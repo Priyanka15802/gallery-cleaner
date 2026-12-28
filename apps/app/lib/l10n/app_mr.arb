@@ -37,6 +37,7 @@
   "scanFailed": "ॲपला तुमचे फोटो पाहता आले नाहीत.",
   "scanContinue": "पुढे सुरू ठेवा",
   "scanFound": "{count, plural, =1{1 इमेज} other{{number} इमेज}}, {size}",
+  "newSince": "{count, plural, =1{नवीन इमेज, मागच्या वेळेनंतर} other{नवीन इमेज, मागच्या वेळेनंतर}}",
   "shelfNews": "{number} नवीन",
   "scanPicked": "{count, plural, =1{इमेज तुम्ही एकदा पाहावी म्हणून निवडली आहे, {size}} other{इमेज तुम्ही एकदा पाहाव्यात म्हणून निवडल्या आहेत, {size}}}",
   "scanNothingMoves": "तुम्ही सांगितल्याशिवाय एकही इमेज बिनमध्ये जाणार नाही.",
