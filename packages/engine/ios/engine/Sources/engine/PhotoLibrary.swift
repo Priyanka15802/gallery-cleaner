@@ -89,8 +89,8 @@ final class PhotoLibrary: IphoneApi {
   func contentKey(id: String) async throws -> FlutterStandardTypedData? {
     guard let resource = await inBackground({ PHAsset.find(id)?.currentFile }) else { return nil }
     var hash = SHA256()
-    let isComplete = await resource.readOnPhone { hash.update(data: $0) }
-    return isComplete ? FlutterStandardTypedData(bytes: Data(hash.finalize())) : nil
+    let end = await resource.readOnPhone { hash.update(data: $0) }
+    return end == .whole ? FlutterStandardTypedData(bytes: Data(hash.finalize())) : nil
   }
 
   func read(id: String, side: Int64, previewSide: Int64) async throws -> PhotoReading? {
@@ -185,23 +185,29 @@ extension PHAsset {
   /// The best copy that is on the phone, with a longer side of about [side].
   /// When the original is only in iCloud, that is a smaller one.
   func imageOnPhone(side: Int) async -> UIImage? {
-    if let image = await request(side: side, mode: .highQualityFormat) { return image }
-    return await request(side: side, mode: .fastFormat)
+    switch await request(side: side, mode: .highQualityFormat) {
+    case .some(.some(let image)): return image
+    case .some(.none): return await request(side: side, mode: .fastFormat) ?? nil
+    // The phone does not answer. Asking again would only double the wait.
+    case .none: return nil
+    }
   }
 
-  /// These two modes answer exactly once.
-  private func request(side: Int, mode: PHImageRequestOptionsDeliveryMode) async -> UIImage? {
+  /// These two modes answer once, with nil inside when there is no such image. Nil outside
+  /// means that no answer came.
+  private func request(side: Int, mode: PHImageRequestOptionsDeliveryMode) async -> UIImage?? {
     let options = PHImageRequestOptions()
     options.isNetworkAccessAllowed = false
     options.deliveryMode = mode
     options.resizeMode = .exact
-    return await withCheckedContinuation { done in
-      PHImageManager.default().requestImage(
+    return await answer(orElse: nil) { answer in
+      let number = PHImageManager.default().requestImage(
         for: self,
         targetSize: CGSize(width: side, height: side),
         contentMode: .aspectFit,
         options: options
-      ) { image, _ in done.resume(returning: image) }
+      ) { image, _ in answer.give(.some(image)) }
+      return { PHImageManager.default().cancelImageRequest(number) }
     }
   }
 }
@@ -223,15 +229,25 @@ extension PHAssetResource {
     return (value(forKey: "dataSize") as? NSNumber)?.int64Value
   }
 
-  /// Hands over the file piece by piece. False when it is not on the phone or
-  /// cannot be read to the end.
-  func readOnPhone(_ piece: @escaping (Data) -> Void) async -> Bool {
+  enum ReadEnd {
+    case whole
+    /// It is not on the phone, or cannot be read to the end.
+    case failed
+    /// The phone has gone quiet.
+    case noAnswer
+  }
+
+  /// Hands over the file piece by piece. A long video may take its time, as long as the
+  /// pieces keep coming.
+  func readOnPhone(_ piece: @escaping (Data) -> Void) async -> ReadEnd {
     let options = PHAssetResourceRequestOptions()
     options.isNetworkAccessAllowed = false
-    return await withCheckedContinuation { done in
-      PHAssetResourceManager.default().requestData(
-        for: self, options: options, dataReceivedHandler: piece
-      ) { error in done.resume(returning: error == nil) }
+    return await answer(orElse: .noAnswer) { answer in
+      let number = PHAssetResourceManager.default().requestData(
+        for: self, options: options,
+        dataReceivedHandler: { data in answer.goesOn { piece(data) } }
+      ) { error in answer.give(error == nil ? .whole : .failed) }
+      return { PHAssetResourceManager.default().cancelDataRequest(number) }
     }
   }
 }

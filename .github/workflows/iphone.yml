@@ -9,6 +9,7 @@ on:
       - ".github/workflows/iphone.yml"
       - "tool/build_ios.sh"
       - "tool/hindi_on_mac*"
+      - "tool/answers_on_mac*"
       - "tool/pack_readings.py"
       - "tool/build_release.sh"
       - "tool/release_common.sh"
@@ -31,6 +32,7 @@ jobs:
         with:
           channel: stable
           cache: true
+      - run: bash tool/answers_on_mac.sh
       - run: bash tool/build_ios.sh
 
   # The archive for the App Store, without an Apple account. Its files are not kept.

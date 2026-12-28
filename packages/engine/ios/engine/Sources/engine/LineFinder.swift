@@ -38,6 +38,8 @@ final class LineFinder {
     model = LocalModel("TextFinder", on: units)
   }
 
+  func letGo() { model.letGo() }
+
   func find(_ picture: CGImage) throws -> [WritingPlace] {
     let side = Self.side
     let scale = Double(side) / Double(max(picture.width, picture.height))
