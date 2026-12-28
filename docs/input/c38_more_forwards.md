@@ -90,8 +90,10 @@ Only word lists changed (`words.csv`, `festivals.csv`), no code.
 | `exam.csv` | 123 of 198 (62%) | 138 of 198 (70%) | 2, the same two |
 | `exam2.csv` | 113 of 174 (65%) | 122 of 174 (70%) | 0 |
 | `exam_long.csv` | 68 of 154 (44%) | 74 of 154 (48%) | 0 |
-| C37's pictures | not there yet | | |
+| C37's 1,500 pictures, on their true words | 711 of 950 (75%) | 726 of 950 (76%) | 0 of 550 must-not, before and after |
 
 On their shelf: 314 to 318 of 400, 227 to 231 of 300, 150 to 153 of 240. Kept safe: unchanged (123 of 128, 64 of 66, 26 of 27).
+
+C37's pictures are from its branch `claude/c-c37-cards` (not merged yet), scored with its `cards_test.dart` on the words that are really on each picture. What Android's and the iPhone's readers make of them needs C37's workflow, so the counts after reading follow when it has run. On the true words the cards that stay unticked are almost all in Gujarati, Bengali, Punjabi, Tamil and Telugu (none read by the phones), 10 of 36 English quotes, and birthday cards in Hindi written in Latin letters (6 of 18 ticked). Quotes in Hindi written in Latin letters went from 17 to 28 of 29.
 
 **Not there yet:** 75 of 100 means 149 and 131. What is left in `exam2.csv` is mostly greetings from shops, schools and agents with a phone number, an offer or a sign-off ("Scan for 20% off", "call 98…", "- Team …"), which stand with the messages on purpose, and festival cards in scripts that the phone does not read. In `exam.csv` it is mostly short sayings in Hindi and a few with a word that notices use ("parents", "fresh", "free", "today").
