@@ -107,10 +107,14 @@ internal object SearchBehind {
         isStoppedForGood = false
         clock.postDelayed({
             // Left from a job that has ended.
-            ClosedSearch.current?.destroy()
-            alone = Alone.YES
-            ClosedSearch(context) { aloneEnded(context, it) }
+            val wait = ClosedSearch.makeWay()
+            if (wait > 0) clock.postDelayed({ goOnAlone(context) }, wait) else goOnAlone(context)
         }, UNTIL_ALONE)
+    }
+
+    private fun goOnAlone(context: Context) {
+        alone = Alone.YES
+        ClosedSearch(context) { aloneEnded(context, it) }
     }
 
     /** The app takes over. A search without it is ended by [LaterSearch.takeTurn]. */
@@ -151,8 +155,11 @@ internal object SearchBehind {
             }
 
             Alone.YES -> {
+                // The service stays until the search has noted this and ended. A phone may end
+                // the app as soon as it is gone, and the search would begin again.
+                if (!isStoppedForGood) ClosedSearch.current?.stopForGood()
                 isStoppedForGood = true
-                ClosedSearch.current?.stopForGood()
+                return
             }
         }
         service?.leave()

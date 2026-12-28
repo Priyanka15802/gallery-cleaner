@@ -8,6 +8,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.TimeUnit
 
 /** Plans the rest of the app's search for when the phone charges. Used on the main thread only. */
@@ -19,10 +20,9 @@ internal class LaterSearch(
         // First, so that no search starts while we wait for the other one to end.
         apps.add(this)
         SearchBehind.appOpens()
-        ClosedSearch.current?.let {
-            it.stop()
-            it.whenOver.await()
-        }
+        ClosedSearch.current?.stop()
+        // Also one that was ended by force a moment ago.
+        ClosedSearch.latest?.whenOver?.await()
     }
 
     override fun searchIs(state: SearchState) {
@@ -62,6 +62,9 @@ internal class LaterSearch(
     companion object {
         const val JOB = 0x534B
 
+        // An app that is gone never answers.
+        private const val LONGEST_ANSWER = 10_000L
+
         /** Those that may write to the database, until their app is closed. */
         private val apps = mutableSetOf<LaterSearch>()
         private var searching: LaterSearch? = null
@@ -74,7 +77,9 @@ internal class LaterSearch(
             val app = searching ?: return
             CoroutineScope(Dispatchers.Main).launch {
                 // The app may be closing. Then nobody searches any more.
-                runCatching { StopButtonApi(app.messenger).stopTapped() }
+                runCatching {
+                    withTimeoutOrNull(LONGEST_ANSWER) { StopButtonApi(app.messenger).stopTapped() }
+                }
             }
         }
 

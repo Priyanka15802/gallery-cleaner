@@ -1,12 +1,15 @@
 package app.shuddhify.engine
 
 import android.app.job.JobParameters
+import android.content.ContentResolver
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Handler
+import com.google.mlkit.vision.face.FaceDetector
+import com.google.mlkit.vision.text.TextRecognizer
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import kotlinx.coroutines.CoroutineScope
@@ -22,16 +25,19 @@ import org.junit.Test
 import org.tensorflow.lite.Interpreter
 import sun.misc.Unsafe
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
 
-/** B61, see `run.sh`. The engine's own Kotlin on a pretend phone. */
+/** The engine's own Kotlin on a pretend phone, see `run.sh`. */
 @OptIn(ExperimentalCoroutinesApi::class)
-class B61Test {
+class PretendPhoneTest {
     private val context: Context =
         object : ContextWrapper(null) {
             override fun getApplicationContext(): Context = this
 
             override fun getAssets(): AssetManager = AssetManager()
+
+            override fun getContentResolver(): ContentResolver = ContentResolver()
         }
 
     @Before
@@ -40,6 +46,9 @@ class B61Test {
         Handler.startAnew()
         FlutterEngine.all.clear()
         Interpreter.open.set(0)
+        FaceDetector.open.set(0)
+        TextRecognizer.all.clear()
+        TextRecognizer.firstIsStuck = false
     }
 
     /** What `lookCloser` in SafetyReader.kt does with the model for one image. */
@@ -111,6 +120,69 @@ class B61Test {
         val (old, new) = FlutterEngine.all
         val between = new.startedAt - old.destroyedAt!!
         assertTrue("the next search began after $between ms", between >= 1_000)
+    }
+
+    /** Lets the main thread work until [call] has its answer. The clock stands still. */
+    private fun <T> answerTo(call: ((Result<T>) -> Unit) -> Unit): Result<T> {
+        var answer: Result<T>? = null
+        call { answer = it }
+        while (answer == null) {
+            Handler.goTo(Handler.now)
+            Thread.sleep(5)
+        }
+        return answer!!
+    }
+
+    private fun SafetyReader.lookCloser(callback: (Result<PeopleRow?>) -> Unit) =
+        findPeople("content://media/7", 1600, 0.1, 0.5, 0.6, callback)
+
+    @Test
+    fun `an image for which the reader never answers does not hold up the next one`() {
+        TextRecognizer.firstIsStuck = true
+        val reader = TextReader(context)
+        val stuck = answerTo { reader.readText("content://media/7", 800_000, 0, 0.0, 1.0, it) }
+        assertTrue("$stuck", stuck.exceptionOrNull() is TimeoutException)
+        val next = answerTo { reader.readText("content://media/6", 800_000, 0, 0.0, 1.0, it) }
+        assertEquals(emptyList<TextLine>(), next.getOrThrow())
+        assertEquals(listOf(true, false), TextRecognizer.all.map { it.isClosed })
+        reader.close()
+    }
+
+    @Test
+    fun `the models are given back a minute after the last image, and opened again`() {
+        val safety = SafetyReader(context)
+        val text = TextReader(context)
+        answerTo { safety.lookCloser(it) }.getOrThrow()
+        answerTo { text.readText("content://media/7", 800_000, 0, 0.0, 1.0, it) }.getOrThrow()
+        Handler.goTo(Handler.now + 50_000)
+        assertEquals(1, Interpreter.open.get())
+        answerTo { safety.lookCloser(it) }.getOrThrow()
+        // A minute after the first image, but not after the second.
+        Handler.goTo(Handler.now + 50_000)
+        assertEquals(1, Interpreter.open.get())
+        assertEquals(1, FaceDetector.open.get())
+        Handler.goTo(Handler.now + 10_000)
+        assertEquals(0, Interpreter.open.get())
+        assertEquals(0, FaceDetector.open.get())
+        assertTrue(TextRecognizer.all.all { it.isClosed })
+        assertEquals(0.0, answerTo { safety.lookCloser(it) }.getOrThrow()!!.person, 0.0)
+        safety.close()
+        text.close()
+    }
+
+    @Test
+    fun `closing the reader never holds up the main thread, and leaves nothing open`() {
+        val safety = SafetyReader(context)
+        safety.lookCloser {}
+        repeat(5000) { if (Interpreter.open.get() == 0) Thread.sleep(1) }
+        assertEquals(1, Interpreter.open.get())
+        val begin = System.nanoTime()
+        safety.close()
+        val waited = (System.nanoTime() - begin) / 1_000_000
+        assertTrue("the main thread stood still for $waited ms", waited < Interpreter.ONE_LOOK / 2)
+        Thread.sleep(Interpreter.ONE_LOOK * 5)
+        assertEquals(0, Interpreter.open.get())
+        assertEquals(0, FaceDetector.open.get())
     }
 
     private fun service() =
