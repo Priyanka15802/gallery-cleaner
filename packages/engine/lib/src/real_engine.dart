@@ -218,6 +218,11 @@ class RealEngine
   /// `docs/BENCH.md`. Not part of the contract.
   Map<String, ({int count, Duration time})> get scanTimes => _times.byLabel;
 
+  /// When each of these was done first and last, for the lab app. Not part of
+  /// the contract.
+  Map<String, ({Duration first, Duration last})> get scanMoments =>
+      _times.endsByLabel;
+
   /// Why images were not ticked, as a table for the lab app and
   /// `docs/BENCH.md`. Numbers only, no word or name of any image. Not part of
   /// the contract.

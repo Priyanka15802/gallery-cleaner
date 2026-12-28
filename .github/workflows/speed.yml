@@ -19,6 +19,12 @@ on:
       behind:
         description: 1 measures a second time with another app in front, for the memory
         default: "0"
+      cores:
+        description: How many processors the emulator has
+        default: "4"
+      first:
+        description: Measure only how a search begins, and stop after so many seconds
+        default: ""
 
 concurrency:
   group: speed-${{ github.ref }}
@@ -35,6 +41,7 @@ jobs:
       TIMES: ${{ inputs.times || '1' }}
       SHAPES: ${{ inputs.shapes || '0' }}
       BEHIND: ${{ inputs.behind || '0' }}
+      FIRST: ${{ inputs.first || '' }}
       PYTHON: /tmp/pillow/bin/python
     steps:
       - uses: actions/checkout@v7
@@ -83,7 +90,7 @@ jobs:
           api-level: ${{ inputs.api || '35' }}
           target: google_apis
           arch: x86_64
-          cores: 4
+          cores: ${{ inputs.cores || '4' }}
           ram-size: 4096M
           disk-size: 8G
           script: bash tool/speed_on_emulator.sh /tmp/now.apk "$TIMES" ${{ inputs.before != '' && '/tmp/before.apk' || '' }}

@@ -27,9 +27,21 @@ class SpeedPage extends StatefulWidget {
   final bool startNow;
 
   /// The script leaves this file when it wants a run.
-  static bool get isWanted =>
-      File('/data/user/0/app.shuddhify.engine_lab/files/speed-run')
-          .existsSync();
+  static final File _wish = File(
+    '/data/user/0/app.shuddhify.engine_lab/files/speed-run',
+  );
+  static bool get isWanted => _wish.existsSync();
+
+  /// The script wants to know only how the search begins. The file then says
+  /// after how many seconds to stop.
+  static Duration? get _onlyFirst {
+    final seconds = isWanted ? int.tryParse(_wish.readAsStringSync()) : null;
+    return seconds == null ? null : Duration(seconds: seconds);
+  }
+
+  /// About as long as a person needs to read the question about photos and to
+  /// answer it.
+  static const Duration _reading = Duration(seconds: 5);
 
   @override
   State<SpeedPage> createState() => _SpeedPageState();
@@ -57,8 +69,11 @@ class _SpeedPageState extends State<SpeedPage> {
       _isRunning = true;
       _problem = null;
     });
+    final onlyFirst = widget.startNow ? SpeedPage._onlyFirst : null;
     try {
-      final access = await widget.engine.requestAccess();
+      final asked = widget.engine.requestAccess();
+      if (onlyFirst != null) await Future<void>.delayed(SpeedPage._reading);
+      final access = await asked;
       if (access != PhotoAccess.full && access != PhotoAccess.selectedOnly) {
         throw StateError('It may not see the photos: ${access.name}');
       }
@@ -67,7 +82,7 @@ class _SpeedPageState extends State<SpeedPage> {
         ..build = await _describeBuild();
       if (!mounted) return;
       setState(() => _report = report);
-      await _measure(report);
+      await _measure(report, onlyFirst);
       if (widget.startNow) _print('$report\nfinished');
     } catch (error) {
       if (widget.startNow) _print('failed: $error');
@@ -78,7 +93,7 @@ class _SpeedPageState extends State<SpeedPage> {
     }
   }
 
-  Future<void> _measure(SpeedReport report) async {
+  Future<void> _measure(SpeedReport report, Duration? onlyFirst) async {
     final view = View.of(context);
     final budget = Duration(
       microseconds: (1000000 / view.display.refreshRate).round(),
@@ -126,11 +141,18 @@ class _SpeedPageState extends State<SpeedPage> {
           await widget.engine.spaceBySource();
           report.spaceTook = clock.elapsed - at;
         }
-        if (report.firstShelf == null && progress.total > 0) {
+        if ((report.firstShelf == null || report.firstCopies == null) &&
+            progress.total > 0) {
           final shelves = await widget.engine.shelves();
-          if (shelves.any((s) => s.shelf != Shelf.protected)) {
-            report.firstShelf = clock.elapsed;
+          if (shelves.any((s) => s.shelf == Shelf.copies)) {
+            report.firstCopies ??= clock.elapsed;
           }
+          if (shelves.any((s) => s.shelf != Shelf.protected)) {
+            report.firstShelf ??= clock.elapsed;
+          }
+        }
+        if (onlyFirst != null && clock.elapsed > onlyFirst) {
+          await widget.engine.cancelScan();
         }
         if (mounted) setState(() {});
       }
@@ -142,9 +164,12 @@ class _SpeedPageState extends State<SpeedPage> {
     // The script then brings the app back: Android would soon let it sleep.
     if (widget.startNow) _print('searched');
     report
+      ..parts = widget.engine.scanTimes
+      ..moments = widget.engine.scanMoments;
+    if (onlyFirst != null) return;
+    report
       ..space = await widget.engine.spaceBySource()
       ..chatVideos = await widget.engine.chatVideos()
-      ..parts = widget.engine.scanTimes
       ..ticks = await widget.engine.explainTicks();
     if (defaultTargetPlatform == TargetPlatform.android) {
       report.readers = await widget.engine.compareReaders();

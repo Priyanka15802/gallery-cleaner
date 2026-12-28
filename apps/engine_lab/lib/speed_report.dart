@@ -27,9 +27,16 @@ final class SpeedReport {
   /// When a shelf other than Kept safe had something on it.
   Duration? firstShelf;
 
+  /// When the shelf Exact copies had something on it.
+  Duration? firstCopies;
+
   /// The time that each part of the scan took, by its name.
   Map<String, ({int count, Duration time})> parts =
       const <String, ({int count, Duration time})>{};
+
+  /// When each part was done first and last, by its name.
+  Map<String, ({Duration first, Duration last})> moments =
+      const <String, ({Duration first, Duration last})>{};
 
   /// Why images were not ticked, in numbers.
   String ticks = '';
@@ -178,6 +185,7 @@ final class SpeedReport {
         ],
         _listLine,
         'First shelf: ${_orNever(firstShelf)} (target 10 s)',
+        'First exact copies: ${_orNever(firstCopies)}',
         'First ticked image: ${_orNever(_tickedAt(1))}',
         'First $firstTicks ticked images: ${_orNever(_tickedAt(firstTicks))}',
         _chatLine,
@@ -206,6 +214,11 @@ final class SpeedReport {
         for (final MapEntry(key: count, value: time) in readers.entries)
           'Reading words with $count at once: ${time.toStringAsFixed(0)} ms '
               'per image',
+        if (moments.isNotEmpty) ...[
+          'Done first and last, after the start:',
+          for (final MapEntry(key: name, :value) in moments.entries)
+            '  $name: ${describeLong(value.first)}, ${describeLong(value.last)}',
+        ],
         'Time spent, several images at once:',
         for (final MapEntry(key: name, value: part) in parts.entries)
           '  $name: ${part.count} times, '

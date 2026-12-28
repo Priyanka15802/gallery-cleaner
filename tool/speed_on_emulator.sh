@@ -6,6 +6,8 @@
 # With an earlier build, that one runs first, on the same emulator and images.
 # BEHIND=1 runs once more with another app in front, for the memory.
 # SHAPES=1 gives every image a shape of its own, as in a real gallery.
+# FIRST=<seconds> measures only how a search begins: each build twice, by turns, and stopped after
+# so many seconds. Nothing the phone has read before is in its memory then.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 apk="${1:?apk missing}"
@@ -86,8 +88,9 @@ measure() {
   adb install -r -d "$2"
   adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES
   owner="$(adb shell stat -c %u "/data/user/0/$app")"
-  adb shell "mkdir -p $files; touch $files/speed-run; chown -R $owner:$owner $files; restorecon -R $files"
+  adb shell "mkdir -p $files; printf '%s' '${FIRST:-}' > $files/speed-run; chown -R $owner:$owner $files; restorecon -R $files"
   adb logcat -c
+  [ -z "${FIRST:-}" ] || adb shell "sync; echo 3 > /proc/sys/vm/drop_caches"
   adb shell am start -W -n "$app/.MainActivity" >/dev/null
   if [ -n "$behind" ]; then
     # The first shelf is there by then, and the models are loaded.
@@ -118,6 +121,11 @@ measure() {
     fi
     sleep 5
   done
+  if [ -n "${FIRST:-}" ]; then
+    { echo "$1"; sed -n 's/.*SPEED_RUN //p' "$log"; echo; } | tee -a "$out/numbers.txt"
+    adb uninstall "$app" >/dev/null
+    return
+  fi
   [ ! -f "$out/ticks.txt" ] || mv "$out/ticks.txt" "$out/ticks-before.txt"
   # Which shelf each image is on, and whether it is ticked.
   adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT folder || name || '|' || coalesce(shelf, '')
@@ -140,7 +148,13 @@ measure() {
   } | tee -a "$out/numbers.txt"
   adb uninstall "$app" >/dev/null
 }
+[ -z "${FIRST:-}" ] || echo "EMULATOR, not a phone. $(adb shell nproc | tr -d '\r') of $(nproc) processors" \
+  | tee -a "$out/numbers.txt"
 [ -z "$earlier" ] || measure "Before" "$earlier"
 measure "Now" "$apk"
+if [ -n "${FIRST:-}" ]; then
+  [ -z "$earlier" ] || measure "Before, again" "$earlier"
+  measure "Now, again" "$apk"
+fi
 [ "${BEHIND:-0}" != 1 ] || measure "Now, behind another app" "$apk" behind
 [ -z "${GITHUB_STEP_SUMMARY:-}" ] || { echo '```'; cat "$out/numbers.txt"; echo '```'; } >>"$GITHUB_STEP_SUMMARY"

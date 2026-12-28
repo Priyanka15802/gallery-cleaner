@@ -140,7 +140,8 @@ final class StagedScan {
   }) async* {
     ScanStore? opened;
     try {
-      final store = opened = await open();
+      final store = await times.measure(ScanPart.ready, open);
+      opened = store;
       if (fresh && !_stopped) await store.forgetResults();
       yield await store.progress(ScanStage.listing);
 
@@ -151,14 +152,19 @@ final class StagedScan {
         var isEmpty = true;
         for (var turn = 0; turn < 2 && isEmpty && !_stopped; turn++) {
           if (turn > 0 && !await store.hasImages()) break;
-          await for (final page in gallery.pages(known: store.known)) {
-            if (_stopped) break;
-            isEmpty = false;
-            await times.measure(
-              ScanPart.list,
-              () => store.addListed(page, listing),
-            );
-            yield await store.progress(ScanStage.listing);
+          final pages = StreamIterator(gallery.pages(known: store.known));
+          try {
+            while (await times.measure(ScanPart.ask, pages.moveNext)) {
+              if (_stopped) break;
+              isEmpty = false;
+              await times.measure(
+                ScanPart.list,
+                () => store.addListed(pages.current, listing),
+              );
+              yield await store.progress(ScanStage.listing);
+            }
+          } finally {
+            await pages.cancel();
           }
         }
       }
