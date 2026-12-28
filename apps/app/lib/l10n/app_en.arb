@@ -248,6 +248,10 @@
       }
     }
   },
+  "confirmShared": "If you share your photo library with family, this happens for everyone in it.",
+  "@confirmShared": {
+    "description": "On an iPhone only, under confirmBody. An iCloud Shared Photo Library loses the images for everyone in it, and the app cannot tell which images are in one."
+  },
   "confirmSize": "Size: {size}",
   "@confirmSize": {
     "placeholders": {
