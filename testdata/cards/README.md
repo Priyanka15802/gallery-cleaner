@@ -1,0 +1,57 @@
+# A thousand cards as pictures (C37)
+
+1,000 invented forward cards and 500 images that must not be picked, drawn by code, and `cards.csv`, which says for each what a careful person would decide. The exams in `docs/input` are lists of words. These are pictures, so they also test the readers.
+
+```
+pip install -r testdata/requirements.txt          # once
+python3 testdata/cards/draw_cards.py              # draws out/cards/gallery, about 110 MB, in about 90 seconds
+python3 testdata/cards/draw_cards.py --plan       # writes cards.csv again after a change to the plan or the words
+```
+
+The run on the phones is `.github/workflows/cards.yml`. Start it by hand on any branch ("Run workflow"). It takes about an hour and a half and writes `cards_result.md` into the summary of the run and into the artifact `cards-result`.
+
+1. `draw_cards.py` draws the gallery.
+2. `phone_files.py` lays it out for both phones.
+3. `on_emulator.sh` reads every image with Android's reader in the release build of `engine_lab` (its folder `other`: `readText` and `seesUnreadWriting`), in aeroplane mode.
+4. `on_simulator.sh` reads every image with the iPhone's readers in `engine_lab`'s parts `prepare` and `read`, as `tool/iphone_on_simulator.sh` does.
+5. `packages/engine/test/rules/cards_test.dart` lets the rules decide three times: on the true words, on what Android read and on what the iPhone read.
+6. `score_cards.py` counts, for each style, language and kind, how many were found, and for the lost ones whether they were lost in the reading or in the deciding.
+
+Nothing here is copied from a real card, page, app or store. Every word is in `card_words.py`. Names, shops, schools, societies and numbers are invented, and numbers that could identify something are masked with X. No image has a face or a person.
+
+## What is drawn
+
+| Group | Count | What |
+| --- | --- | --- |
+| Cards | 950 | Good morning and night (390), festivals (280), birthdays and anniversaries (110), quotes and shayari (170) |
+| Cards | 50 | Words of faith, with or without a greeting. Never ticked |
+| Must not | 500 | Bills (60), tickets (50), papers (40), timetables (50), price lists (50), chats (70), notices of a school or society (90), personal messages on a pretty card (90) |
+
+Languages of the cards: English 250, Hindi 250, Hindi in Latin letters 180, Marathi 140, Gujarati 40, Bengali 35, Tamil 35, Telugu 35, Punjabi 35. About 80 have a second script.
+
+Each card has one of twelve styles, about 83 of each: `plain_bold`, `ornate_script`, `gold_glitter`, `curved`, `on_flowers`, `two_scripts`, `page_mark` (the small mark of an invented page that made it), `reforwarded` (made smaller and saved as JPEG 4 to 9 times), `outline_glow`, `tilted`, `small_text` and `low_contrast`. Every other card is saved once more as JPEG, as WhatsApp does.
+
+## The columns of `cards.csv`
+
+The columns that matter to the rules have the meaning they have in `docs/input/exam.csv` (`text_on_image`, `folder`, `file_name`, `date`, `other_clues`, `answer`, `festival_key`). Lines on one image are separated by ` | `. The others:
+
+| Column | Meaning |
+| --- | --- |
+| `id` | K0001 to K1000 for cards, N0001 to N0500 for what must not be picked |
+| `group`, `kind` | `card` or `must_not`, and what was drawn |
+| `style` | One of the twelve above. Papers are `paper`, `paper_pressed` or `paper_tinted`, chats `screenshot` |
+| `language` | As in `testdata/labels.csv`, and `gu`, `bn`, `ta`, `te`, `pa`, `mr`. `hi+en` has a second script |
+| `page_mark` | The invented page's mark in a corner, when the style is `page_mark` |
+| `may_tick` | `yes` if ticking it in advance is right |
+| `why` | One line on the answer |
+| `seed` | Every random choice for this image comes from it |
+
+## What it cannot tell you
+
+- The rules decide on the words, as in the exams. On a phone the engine also looks at the pixels and for faces, so the phones can do a little better or worse.
+- Drawn cards are still cleaner than real forwards: no photos behind the words, no stickers, and no emoji, because no colour emoji font is used.
+- Never write a rule or a word from these rows. They measure; C38 works from them.
+
+## Fonts
+
+`testdata/fonts/LICENCES.txt` names each font and its licence. All are under the SIL Open Font License. The ones added for C37 come from the Google Fonts repository: Noto Sans for Gujarati, Bengali, Tamil, Telugu and Gurmukhi, Baloo 2 in six scripts, and Great Vibes, Dancing Script, Pacifico, Cinzel Decorative, Kalam, Yatra One, Rozha One and Amita for ornate letters.
