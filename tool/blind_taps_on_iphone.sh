@@ -68,6 +68,27 @@ done
 sleep 15
 xcrun simctl terminate "$phone" "$id" || true
 
+# What the app is doing when nothing has been tapped for half a minute.
+watch_for_a_standstill() {
+  while sleep 5; do
+    [ -f "$out/testTapping.txt" ] || continue
+    [ $(($(date +%s) - $(stat -f %m "$out/testTapping.txt"))) -gt 30 ] || continue
+    app="$(pgrep -f 'Runner.app/Runner$' | head -1)"
+    {
+      date
+      if [ -n "$app" ]; then
+        ps -o pid,stat,%cpu,etime -p "$app"
+        sample "$app" 3 -mayDie 2>&1 | sed -n '/Call graph/,/Total number/p' | grep -A45 "main-thread"
+      else
+        echo "The app is not running."
+      fi
+      xcrun simctl spawn "$phone" log show --last 90s --style compact \
+        --predicate 'process == "SpringBoard" AND eventMessage CONTAINS "tidymento"' | cut -c1-260 | tail -40
+    } >"$out/standstill.txt" 2>&1
+    return
+  done
+}
+
 # run <test>
 run() {
   echo "== $1"
@@ -80,7 +101,14 @@ run() {
     grep -E "error:|^WALK" "$out/$1.txt" | cut -c1-300 | tail -20 || true
     echo "The screen says:"
     sed -n '/ON-THE-SCREEN/,/Path to element/p' "$out/$1.txt" | grep label: | cut -c1-250 | head -60 || true
-    echo "Reports of a crash or a standstill:"
+    # Small enough for this log, where it can be seen without a download.
+    for picture in "$out/$1"-*-failed*; do
+      sips -Z 500 -s format jpeg -s formatOptions 40 "$picture" --out "$out/small.jpg" >/dev/null 2>&1 &&
+        echo "PICTURE $(base64 -i "$out/small.jpg" | tr -d '\n')"
+    done
+    echo "While nothing was tapped:"
+    cut -c1-220 "$out/standstill.txt" 2>/dev/null | head -110 || true
+    echo "Reports of a crash:"
     find ~/Library/Logs/DiagnosticReports -newer "$out/camera.txt" -name 'Runner*' -print -exec head -c 3000 {} \; || true
     return 1
   }
@@ -89,7 +117,10 @@ run() {
 start="${1:-1000}"
 seconds="${2:-600}"
 good=1
+watch_for_a_standstill &
+watcher=$!
 run testTapping || good=0
+kill "$watcher" 2>/dev/null || true
 run testWalkingAfterwards || good=0
 xcrun simctl terminate "$phone" "$id" || true
 

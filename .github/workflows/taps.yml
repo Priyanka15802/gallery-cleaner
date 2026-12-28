@@ -14,12 +14,18 @@ on:
         description: "Taps for each language and text size, on each Android"
         type: number
         default: 5000
+      phones:
+        description: "Which phones"
+        type: choice
+        options: [all, android, iphone]
+        default: all
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: inputs.phones != 'iphone'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -104,6 +110,7 @@ jobs:
 
   # The fonts are set by a library that Macs do not have.
   gallery:
+    if: inputs.phones != 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
