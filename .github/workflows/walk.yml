@@ -64,8 +64,8 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: walk-gradle-${{ hashFiles('apps/app/pubspec.lock', 'apps/app/android/**/*.kts', 'packages/engine/android/*.kts') }}
-          restore-keys: walk-gradle-
+          key: walk-both-gradle-${{ hashFiles('apps/app/pubspec.lock', 'apps/app/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: walk-both-gradle-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -79,11 +79,14 @@ jobs:
         run: |
           cd apps/app
           # Maven Central sometimes answers "too many requests" for a minute.
-          for wait in 60 120 0; do
-            flutter build apk --debug --target-platform android-x64 && exit 0
-            sleep "$wait"
+          # The script builds both kinds, and each needs files of its own.
+          for kind in debug release; do
+            for wait in 60 120 0; do
+              flutter build apk "--$kind" --target-platform android-x64 && continue 2
+              sleep "$wait"
+            done
+            exit 1
           done
-          exit 1
       # Saved here, so that a failing walk does not lose the downloads.
       - uses: actions/cache/save@v5
         if: steps.gradle.outputs.cache-hit != 'true'

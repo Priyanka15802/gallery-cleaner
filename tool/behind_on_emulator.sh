@@ -241,8 +241,23 @@ adb exec-out screencap -p >"$out/notification.png"
 notices >"$out/notification.txt"
 # A slow machine can miss that the list should open, and Android may show only the first line.
 tap_stop() { shown && { press "Stop" || { press "Expand" && sleep 1 && press "Stop"; }; }; }
-wait_for "a tap on Stop" 90 tap_stop
-adb shell cmd statusbar collapse
+# The list can move between the look and the tap. Then the tap lands beside the button, and a
+# person would tap again. A Stop that arrives ends the service at once.
+stop_works() {
+  # The last tap may only have been slow.
+  [ "$taps" = 0 ] || ! is_not_behind || return 0
+  tap_stop || return 1
+  taps=$((taps + 1))
+  sleep 5
+  is_not_behind
+}
+stop_in_notice() {
+  taps=0
+  wait_for "Stop in the notification to end the service" 120 stop_works
+  [ "$taps" = 1 ] || echo "::notice::Stop needed $taps taps."
+  adb shell cmd statusbar collapse
+}
+stop_in_notice
 [ -z "$real" ] || start_app
 wait_for "the search to stop" 60 hears_of_stop
 wait_for "the service to end" 30 is_not_behind
@@ -274,9 +289,7 @@ is_behind || fail "The service has ended with the app's screen."
 goes_on "the app was swiped away"
 is_closed || fail "A screen of the app is open."
 has_notice || fail "The notification is gone."
-wait_for "a tap on Stop" 90 tap_stop
-adb shell cmd statusbar collapse
-wait_for "the service to end" 30 is_not_behind
+stop_in_notice
 if is_planned; then fail "The search is still planned after Stop."; fi
 stands_still "after Stop without the app" 20
 
