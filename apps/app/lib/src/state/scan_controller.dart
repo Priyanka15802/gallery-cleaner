@@ -45,6 +45,9 @@ class ScanController extends ChangeNotifier {
   /// is still the same visit.
   static const Duration sameVisit = Duration(minutes: 30);
 
+  /// After so long the shelves on the screen are those of an earlier visit.
+  static const Duration longAgo = Duration(hours: 4);
+
   final EngineApi _engine;
   final PhoneNotes _notes;
   final DateTime Function() now;
@@ -127,14 +130,23 @@ class ScanController extends ChangeNotifier {
 
   bool _isSameVisit(DateTime last) => now().difference(last).abs() < sameVisit;
 
+  /// A search was over once, on this visit or an earlier one.
+  bool get wasHere => _last != null;
+
+  /// Reads when the person was here last.
+  Future<void> load() async {
+    try {
+      final saved = (await _notes.read(_visits))?.split(' ');
+      _before = DateTime.tryParse(saved?.first ?? '');
+      _last = DateTime.tryParse(saved?.last ?? '');
+    } on Exception {
+      // As if this was the first visit.
+    }
+  }
+
   /// A search has just seen everything that is on the phone.
   Future<void> _noteVisit() async {
     try {
-      if (_last == null) {
-        final saved = (await _notes.read(_visits))?.split(' ');
-        _before = DateTime.tryParse(saved?.first ?? '');
-        _last = DateTime.tryParse(saved?.last ?? '');
-      }
       if (_last case final DateTime last when !_isSameVisit(last)) {
         _before = last;
       }
@@ -178,14 +190,14 @@ class ScanController extends ChangeNotifier {
     return news;
   }
 
-  /// The person is back on the shelves, perhaps a day later, because a phone can
-  /// keep the app open for that long. Looks for what has come in meanwhile.
-  void lookForNew() {
+  /// The person is back after hours, and what is on the shelves may be out of
+  /// date: a phone can keep the app open for days.
+  bool get isLongAgo {
     final last = _last;
-    if (last == null || _isStopped || _progress?.stage != ScanStage.done) {
-      return;
-    }
-    if (!_isSameVisit(last)) start();
+    return last != null &&
+        !isRunning &&
+        !_isStopped &&
+        now().difference(last).abs() >= longAgo;
   }
 
   int get pickedCount => _shelves.fold(0, (sum, s) => sum + s.tickedCount);

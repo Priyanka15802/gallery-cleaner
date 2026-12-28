@@ -20,6 +20,7 @@ import 'support/visit.dart';
 ///     flutter test --update-goldens test/pictures_test.dart
 const Set<String> _pictured = <String>{
   'welcome',
+  'welcome_back',
   'permission',
   'scan_start',
   'scan',

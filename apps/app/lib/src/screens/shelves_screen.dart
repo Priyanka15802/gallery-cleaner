@@ -54,10 +54,14 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     super.dispose();
   }
 
+  /// After hours the shelves are out of date. Then the person starts again, as
+  /// when the phone had closed the app meanwhile.
   Future<void> _comeBack() async {
-    if (!await _checkAccess() || !mounted) return;
+    if (!await _checkAccess() || !mounted || !_scan.isLongAgo) return;
     // On another screen it waits until the person returns, see [_open].
-    if (ModalRoute.of(context)?.isCurrent ?? false) _scan.lookForNew();
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      unawaited(Navigator.of(context).pushReplacementNamed(Routes.welcome));
+    }
   }
 
   /// True when the app can still see photos. Otherwise goes back to asking.

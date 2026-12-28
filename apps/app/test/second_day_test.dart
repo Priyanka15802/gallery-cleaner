@@ -92,7 +92,7 @@ void main() {
   });
 
   /// The app is started afresh.
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {bool start = true}) async {
     tester.view
       ..physicalSize = const Size(360, 740)
       ..devicePixelRatio = 1;
@@ -108,10 +108,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    if (find.text(text.welcomeButton).evaluate().isNotEmpty) {
-      await tester.tap(find.text(text.welcomeButton));
-      await tester.pumpAndSettle();
-    }
+    if (!start) return;
+    await tester.tap(find.text(text.welcomeButton));
+    await tester.pumpAndSettle();
   }
 
   Future<void> comeBack(WidgetTester tester) async {
@@ -152,22 +151,35 @@ void main() {
     expect(find.textContaining(' new'), findsNothing);
   });
 
-  testWidgets('looks again when it was open since yesterday', (tester) async {
+  testWidgets('says welcome back only to someone who was here', (tester) async {
+    await open(tester, start: false);
+    expect(find.text(text.welcomeLine), findsOneWidget);
+    await open(tester);
+    await open(tester, start: false);
+    expect(find.text(text.welcomeBack), findsOneWidget);
+    expect(find.text(text.welcomeLine), findsNothing);
+  });
+
+  testWidgets('starts anew when it was open since yesterday', (tester) async {
     await open(tester);
     expect(phone.searches, 1);
-    now = now.add(const Duration(minutes: 5));
+    now = now.add(const Duration(hours: 1));
     await comeBack(tester);
-    expect(phone.searches, 1);
+    expect(find.byType(ShelfTile), findsOneWidget);
 
     now = DateTime(2027, 1, 9, 9);
     phone.arrive(14);
     now = DateTime(2027, 1, 9, 19);
     await comeBack(tester);
+    expect(find.text(text.welcomeBack), findsOneWidget);
+    expect(phone.searches, 1);
+    await tester.tap(find.text(text.welcomeButton));
+    await tester.pumpAndSettle();
     expect(phone.searches, 2);
     expect(find.text(text.shelfNews('14')), findsOneWidget);
   });
 
-  testWidgets('looks again only once the person is back on the shelves', (
+  testWidgets('does so only once the person is back on the shelves', (
     tester,
   ) async {
     await open(tester);
@@ -175,9 +187,9 @@ void main() {
     await tester.pumpAndSettle();
     now = DateTime(2027, 1, 9, 19);
     await comeBack(tester);
-    expect(phone.searches, 1);
+    expect(find.byType(ImageTile), findsWidgets);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(phone.searches, 2);
+    expect(find.text(text.welcomeBack), findsOneWidget);
   });
 }
