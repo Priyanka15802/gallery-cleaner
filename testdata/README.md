@@ -20,6 +20,7 @@ Everything is drawn by code. There are no images from the web and no people. Nam
 | `fonts/` | Open fonts, all under the SIL Open Font License (`fonts/LICENCES.txt`) |
 | `other_scripts.py` | Draws chats, payments and photographed papers in eight scripts that Android's reader does not know, into a folder of their own. Needs the package `fonts-noto-core` |
 | `video.mp4` | A two-second test pattern, for the video test on an emulator |
+| `cards/` | C37: 1,000 drawn forward cards and 500 images that must not be picked, for the real readers on both phones. `cards/README.md` says how |
 
 To load it on an Android phone or emulator, push the contents of `testdata/gallery` to `/sdcard/`, then let the phone index them.
 
