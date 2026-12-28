@@ -1,4 +1,4 @@
-// C35, finding 1 in docs/input/review_native.md. Copy to
+// C35, finding 1 in docs/input/review_phone_code.md. Copy to
 // packages/engine/test/bin/late_yes_test.dart and run with
 // `flutter test test/bin/late_yes_test.dart` in packages/engine.
 //
