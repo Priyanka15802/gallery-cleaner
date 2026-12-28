@@ -480,6 +480,14 @@ Future<void> visitScreens(
   await tester.pumpAndSettle();
   await onScreen('space_line_bin');
 
+  // Back a day later: how many are new on each shelf.
+  final before = MemoryNotes();
+  await before.write('visits', '2026-12-22T19:00:00');
+  await start(gallery(), notes: before);
+  await onScreen('welcome_back');
+  await tapOn(button(text.welcomeButton));
+  await onScreen('shelves_news');
+
   // The most repeated first.
   await start(gallery());
   await tapOn(button(text.welcomeButton));

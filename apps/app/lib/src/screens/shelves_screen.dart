@@ -39,7 +39,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
   void initState() {
     super.initState();
     // The person may have changed the access in the phone's settings.
-    _lifecycle = AppLifecycleListener(onResume: _checkAccess);
+    _lifecycle = AppLifecycleListener(onResume: _comeBack);
     // Not during the first build, because starting tells listeners at once.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -52,6 +52,16 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// After hours the shelves are out of date. Then the person starts again, as
+  /// when the phone had closed the app meanwhile.
+  Future<void> _comeBack() async {
+    if (!await _checkAccess() || !mounted || !_scan.isLongAgo) return;
+    // On another screen it waits until the person returns, see [_open].
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      unawaited(Navigator.of(context).pushReplacementNamed(Routes.welcome));
+    }
   }
 
   /// True when the app can still see photos. Otherwise goes back to asking.
@@ -81,7 +91,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     if (!mounted) return;
     // Items may have been moved or brought back in the meantime.
     unawaited(_scan.comeBack());
-    unawaited(_checkAccess());
+    unawaited(_comeBack());
   }
 
   /// The space between two shelves.
@@ -295,6 +305,10 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
           text.scanFound(88888, text.number(88888), text.size(88800000000)),
       ],
       note: text.shelfNote(shelf.shelf),
+      news: switch (_scan.news(shelf.shelf)) {
+        0 => null,
+        final int news => text.shelfNews(text.number(news)),
+      },
       mark: !hasPro && proShelves.contains(shelf.shelf) ? text.proBadge : null,
       pictures: <Widget>[
         for (final id in _pictures(context, _scan, shelf))

@@ -98,7 +98,13 @@ class WelcomeScreen extends StatelessWidget {
           ),
           KitHeading(
             ofScreen: true,
-            child: Text(text.welcomeLine, style: KitType.title),
+            child: Text(
+              // The gallery of someone who comes back need not be full.
+              AppScope.of(context).scan.wasHere
+                  ? text.welcomeBack
+                  : text.welcomeLine,
+              style: KitType.title,
+            ),
           ),
         ],
       ),

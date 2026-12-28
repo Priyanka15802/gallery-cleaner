@@ -285,6 +285,8 @@ def open_app(day, hour, afresh=True, why=""):
 
 def see_shelves(name="shelves"):
     began = time.time()
+    if wait("welcomeButton", *DONE_SCAN, "scanStop")[0] == "welcomeButton":
+        press("welcomeButton")
     wait(*DONE_SCAN, seconds=1200)
     say(f"search over after about {time.time() - began:.0f} s")
     time.sleep(1)
@@ -395,6 +397,7 @@ def live():
     open_app("2027-01-08", 19, why="for the first time")
     press("welcomeButton")
     press("permissionButton")
+    wait("shelvesTitle")
     see_shelves()
     clear("shelfGoodMorning")
     if pro:
@@ -407,7 +410,13 @@ def live():
         clock(date, 8)
         arrive(days / date)
         for step in does:
-            step(date, hour)
+            try:
+                step(date, hour)
+            except SystemExit as lost:
+                # The other days are worth seeing too.
+                broken(str(lost))
+                shell(f"am kill {APP}")
+                leave()
 
     def only_look(date, hour):
         open_app(date, hour)
@@ -416,17 +425,12 @@ def live():
 
     def look_warm(date, hour):
         open_app(date, hour, afresh=False)
-        time.sleep(4)
-        show("shelves-at-once")
-        time.sleep(20)
         see_shelves()
         leave()
 
-    def clean(*shelves, afresh=True):
+    def clean(*shelves):
         def run(date, hour):
-            open_app(date, hour, afresh=afresh)
-            if not afresh:
-                time.sleep(20)
+            open_app(date, hour)
             see_shelves()
             for shelf in shelves:
                 clear(shelf)
@@ -469,7 +473,7 @@ def live():
         day(date)
     day("2027-02-09", bin_day)
     say(f"in the bin before and after 30 days: {held}")
-    if held[1] >= held[0]:
+    if len(held) < 2 or held[1] >= held[0]:
         broken("The phone did not empty its bin after 30 days, so day 31 was not seen.")
 
     say(f"cleans: {cleans}, asked for a rating: {asked}, own photo on: {sorted(map(str, own_photo_on))}")
@@ -491,6 +495,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     shell("settings put global auto_time 0")
     shell("settings put global auto_time_zone 0")
+    # Tells every app too, also the clock at the top of the screen.
+    shell("cmd alarm set-timezone Asia/Kolkata")
     shell("setprop persist.sys.timezone Asia/Kolkata")
     shell("settings put system screen_off_timeout 1800000")
     shell("wm size 720x1600")

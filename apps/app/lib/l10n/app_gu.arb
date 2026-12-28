@@ -1,6 +1,7 @@
 {
   "@@locale": "gu",
   "welcomeLine": "આપની ગેલેરી ફોરવર્ડથી ભરેલી છે. ચાલો, સાફ કરી દઈએ.",
+  "welcomeBack": "ફરી સ્વાગત છે. ચાલો, જોઈએ શું નવું આવ્યું છે.",
   "welcomeButton": "શરૂ કરો",
   "permissionTitle": "એપને આપના ફોટા જોવા દો",
   "permissionWhy": "ફોરવર્ડ શોધવા માટે આ એપને આપના ફોટા જોવા પડશે. આપના ફોનમાંથી કંઈ પણ બહાર જતું નથી.",
@@ -36,6 +37,7 @@
   "scanFailed": "એપ આપના ફોટા જોઈ શકી નહીં.",
   "scanContinue": "ચાલુ રાખો",
   "scanFound": "{count, plural, =1{1 તસવીર} other{{number} તસવીરો}}, {size}",
+  "shelfNews": "{number} નવી",
   "scanPicked": "{count, plural, =1{તસવીર આપના જોવા માટે પસંદ કરી છે, {size}} other{તસવીરો આપના જોવા માટે પસંદ કરી છે, {size}}}",
   "scanNothingMoves": "આપના કહ્યા વગર કંઈ જ હટશે નહીં.",
   "scanNothingPicked": "અમે જાતે કંઈ પસંદ કર્યું નથી. નીચેનાં ખાનાં જોઈ લો.",
