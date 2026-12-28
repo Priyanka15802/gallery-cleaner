@@ -228,7 +228,7 @@ Start today, 27 December. None of these needs Google's approval. Stop when A com
 
 - Play: account sent and verified (Part 1, steps 1–17) and payments profile (18–26). Identity checks give no time limit and can take days; A is the day they end.
 - The boxes under "Check first" in `store/README.md`: the first one (the name) must be ticked before U.
-- 15–20 Android testers and 3–5 iPhone testers in mind, all people who already know you.
+- 15–20 Android testers and 3–5 iPhone testers in mind, all people who already know you. For Android, nobody whose Play Store is set to the United Kingdom or the European Economic Area: the account is "Non-trader" (`stores_step_by_step.md`, step 75).
 
 ---
 
