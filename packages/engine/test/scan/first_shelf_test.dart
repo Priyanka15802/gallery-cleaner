@@ -250,4 +250,27 @@ void main() {
     await engine.cancelScan();
     await scan.cancel();
   });
+
+  test('files are compared while an image is still open', () async {
+    final phone = phoneWith({
+      for (var id = 1; id <= 4; id++)
+        id: FakeImage(words: morning, bytes: 7, content: 'a'),
+      for (var id = 5; id <= 600; id++)
+        id: FakeImage(words: morning, bytes: 1000 + id, pattern: id),
+    });
+    final engine = phone.engine();
+    final slow = Completer<void>();
+    phone.beforeReading = (_) => slow.future;
+    final scan = engine.scan().listen((_) {});
+    await until(() => phone.hashed.isNotEmpty);
+    expect(phone.read, isEmpty);
+
+    // A listener that leaves now ends both.
+    slow.complete();
+    await scan.cancel();
+    final (opened, hashed) = (phone.opened.length, phone.hashed.length);
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect((phone.opened.length, phone.hashed.length), (opened, hashed));
+    expect((await engine.scan().last).done, 600);
+  });
 }

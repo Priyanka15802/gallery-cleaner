@@ -195,9 +195,10 @@ final class StagedScan {
           yield now;
         }
       }
-      if (!_stopped) await store.removeUnlisted(listing);
-
-      if (!_stopped) {
+      // Files of equal size are being compared since the list was complete.
+      if (_stopped) {
+        await _comparing?.done;
+      } else {
         yield await store.progress(ScanStage.copies);
         // Not `yield*`: it would hand an error to the listener, past the
         // `catch` below.
@@ -224,7 +225,7 @@ final class StagedScan {
       // Copies that were resized or compressed again show only now that every
       // image has been opened.
       if (!_stopped && (!unread.isEmpty || _hasReadEarly)) {
-        await _findCopies(store);
+        await _findCopies(store, await store.comparable());
       }
       await for (final now in _lookAgain(store)) {
         yield now;
@@ -344,12 +345,12 @@ final class StagedScan {
                 if (!_news.isCompleted) _news.complete();
               },
             )
-            .then<void>(
-              (_) {},
-              onError: (Object e, StackTrace s) {
-                problem = (e, s);
-              },
-            )
+            .then<void>((_) async {
+              if (!_isOver) await store.removeUnlisted(listing);
+              // At once, and not only when the images that are open now are done.
+              if (!_isOver) _comparing = await _startComparing(store);
+            })
+            .onError<Object>((e, s) => problem = (e, s))
             .whenComplete(() {
               isListed = true;
               // So that the first tick need not wait for the images that are
@@ -386,44 +387,50 @@ final class StagedScan {
     } finally {
       _leftAlone = !isRead;
       await list;
+      if (_isOver) {
+        _hasBegun();
+        await _comparing?.done;
+      }
     }
     if (problem case (final error, final stack)?) {
       Error.throwWithStackTrace(error, stack);
     }
   }
 
+  _Comparing? _comparing;
+
+  Future<_Comparing> _startComparing(ScanStore store) async {
+    final known = await store.comparable();
+    return _Comparing(_uncompared(known).toSet(), _findCopies(store, known));
+  }
+
   /// Comparing files of equal size takes seconds on a large gallery. Meanwhile
   /// this opens images that have no such file, so that the first ones are on
   /// their shelves soon.
   Stream<ScanProgress> _readWhileComparing(ScanStore store) async* {
-    final uncompared = _uncompared(await store.comparable()).toSet();
+    final comparing = _comparing ??= await _startComparing(store);
+    final uncompared = comparing.uncompared;
     // Whether one of these may be ticked is known only with its copies.
     _toLook.removeWhere(uncompared.contains);
-    var isCompared = false;
-    (Object, StackTrace)? problem;
-    final comparing = _findCopies(store)
-        .then<void>(
-          (_) {},
-          onError: (Object e, StackTrace s) {
-            problem = (e, s);
-          },
-        )
-        .whenComplete(() => isCompared = true);
     var isRead = false;
     try {
       if (uncompared.isNotEmpty) {
         final others = (await store.unread()).where(
           (id) => !uncompared.contains(id),
         );
-        await for (final _ in _read(store, others, isOver: () => isCompared)) {
+        await for (final _ in _read(
+          store,
+          others,
+          isOver: () => comparing.isOver,
+        )) {
           _hasReadEarly = true;
           final now = await store.progress(ScanStage.reading);
           yield _withDone(now, now.done, rest: pace.latest.rest);
         }
       }
       _hasBegun();
-      while (!isCompared) {
-        await Future.any(<Future<void>>[comparing, _news.future]);
+      while (!comparing.isOver) {
+        await Future.any(<Future<void>>[comparing.done, _news.future]);
         if (!_news.isCompleted) continue;
         _news = Completer<void>();
         yield await store.progress(ScanStage.copies);
@@ -432,9 +439,9 @@ final class StagedScan {
     } finally {
       _leftAlone = !isRead;
       _hasBegun();
-      await comparing;
+      await comparing.done;
     }
-    if (problem case (final error, final stack)?) {
+    if (comparing.problem case (final error, final stack)?) {
       Error.throwWithStackTrace(error, stack);
     }
   }
@@ -457,8 +464,10 @@ final class StagedScan {
     return bySize.values.where((same) => same.length > 1).toList();
   }
 
-  Future<void> _findCopies(ScanStore store) async {
-    final known = await store.comparable();
+  Future<void> _findCopies(
+    ScanStore store,
+    Map<MediaItem, String?> known,
+  ) async {
     final bySize = _bySize(known);
     final missing = <MediaItem>[
       for (final sameSize in bySize)
@@ -937,6 +946,23 @@ final class StagedScan {
       return null;
     }
   }
+}
+
+/// A comparison that runs beside the reading.
+final class _Comparing {
+  _Comparing(this.uncompared, Future<void> work) {
+    done = work
+        .onError<Object>((e, s) => problem = (e, s))
+        .whenComplete(() => isOver = true);
+  }
+
+  /// Files that shared their size with another one when it began.
+  final Set<String> uncompared;
+
+  /// Never ends with an error. That is in [problem].
+  late final Future<void> done;
+  bool isOver = false;
+  (Object, StackTrace)? problem;
 }
 
 // These run away from the screen's own thread, so that it stays smooth. They
