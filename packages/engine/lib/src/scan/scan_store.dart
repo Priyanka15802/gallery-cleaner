@@ -696,9 +696,11 @@ final class ScanStore {
     }
   }
 
-  /// Puts every image in its group, and those not in [places] in none.
+  /// Puts every image in its group, and those not in [places] in none. Unless
+  /// these are only the first ones: then the others stay as they are.
   Future<void> saveCopies(
     Map<String, CopyPlace> places, {
+    bool areAll = true,
     required bool Function() isStopped,
   }) async {
     final rows = await _db.query(
@@ -713,7 +715,7 @@ final class ScanStore {
     final told = await _tellNewCopies(places);
     final toDecide = <String>[
       for (final id in before.keys)
-        if (!places.containsKey(id)) id,
+        if (areAll && !places.containsKey(id)) id,
       for (final MapEntry(key: id, value: place) in places.entries)
         // A near copy also depends on the words of the best one, which may
         // have been read since.

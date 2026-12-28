@@ -128,6 +128,17 @@ final class StagedScan {
 
   bool _stopped = false;
 
+  /// The first image is on its shelf, or there is none to wait for. What only a
+  /// later step needs takes its share of a slow phone from here on.
+  final Completer<void> _begun = Completer<void>();
+
+  void _hasBegun() {
+    if (!_begun.isCompleted) _begun.complete();
+  }
+
+  /// Copies have come to their shelf while images are being opened.
+  Completer<void> _news = Completer<void>();
+
   /// The reading has ended with an error or without a listener, so nobody needs
   /// the comparison that runs beside it.
   bool _leftAlone = false;
@@ -145,6 +156,7 @@ final class StagedScan {
   /// few seconds.
   void stop() {
     _stopped = true;
+    _hasBegun();
     patience.stop();
     pace.stop();
   }
@@ -318,9 +330,17 @@ final class StagedScan {
           yield _withDone(now, now.done, rest: pace.latest.rest);
         }
       }
+      _hasBegun();
+      while (!isCompared) {
+        await Future.any(<Future<void>>[comparing, _news.future]);
+        if (!_news.isCompleted) continue;
+        _news = Completer<void>();
+        yield await store.progress(ScanStage.copies);
+      }
       isRead = true;
     } finally {
       _leftAlone = !isRead;
+      _hasBegun();
       await comparing;
     }
     if (problem case (final error, final stack)?) {
@@ -329,41 +349,97 @@ final class StagedScan {
   }
 
   /// Files that share their size with another one and have no content key yet.
-  static List<String> _uncompared(Map<MediaItem, String?> known) {
-    final sizes = <int, int>{};
-    for (final MediaItem(:bytes) in known.keys) {
-      sizes[bytes] = (sizes[bytes] ?? 0) + 1;
+  static List<String> _uncompared(Map<MediaItem, String?> known) => <String>[
+    for (final sameSize in _bySize(known))
+      for (final item in sameSize)
+        if (known[item] == null) item.id,
+  ];
+
+  /// Those that share their size with another one, the newest first.
+  static List<List<MediaItem>> _bySize(Map<MediaItem, String?> known) {
+    final items = known.keys.where((item) => item.bytes > 0).toList()
+      ..sort((a, b) => b.addedAt.compareTo(a.addedAt));
+    final bySize = <int, List<MediaItem>>{};
+    for (final item in items) {
+      (bySize[item.bytes] ??= <MediaItem>[]).add(item);
     }
-    return <String>[
-      for (final MapEntry(key: item, value: key) in known.entries)
-        if (key == null && item.bytes > 0 && sizes[item.bytes]! > 1) item.id,
-    ];
+    return bySize.values.where((same) => same.length > 1).toList();
   }
 
   Future<void> _findCopies(ScanStore store) async {
     final known = await store.comparable();
-    final missing = _uncompared(known);
-    final sizes = <String, int>{for (final i in known.keys) i.id: i.bytes};
+    final bySize = _bySize(known);
+    final missing = <MediaItem>[
+      for (final sameSize in bySize)
+        for (final item in sameSize)
+          if (known[item] == null) item,
+    ];
+    // Nothing has been opened yet, so nothing can be ticked before all copies
+    // are known.
+    final isFirst = missing.isNotEmpty && (await store.hashes()).isEmpty;
     final found = <String, String>{};
     final unsaved = <String, String>{};
+    Future<void> saveKeys() async {
+      if (unsaved.isEmpty) return;
+      final keys = Map.of(unsaved);
+      unsaved.clear();
+      await store.saveContentKeys(keys);
+    }
+
+    final left = <int, int>{for (final item in missing) item.bytes: 0};
+    for (final item in missing) {
+      left[item.bytes] = left[item.bytes]! + 1;
+    }
+    final mates = <int, List<MediaItem>>{
+      for (final sameSize in bySize) sameSize.first.bytes: sameSize,
+    };
+    final certain = <RepeatGroup>[];
+    var isShowing = false;
+    // Null before the first copies are shown.
+    Stopwatch? sinceShown;
+    Future<void> show(int bytes) async {
+      certain.addAll(
+        (await groupExactCopies(
+          mates[bytes]!,
+          contentKey: (item) async => known[item] ?? found[item.id],
+        )).where((group) => group.exactCopies.isNotEmpty),
+      );
+      final isDue = sinceShown == null || sinceShown!.elapsed > _longestWait;
+      if (certain.isEmpty || isShowing || !isDue) return;
+      isShowing = true;
+      try {
+        final places = _placesOf(certain);
+        certain.clear();
+        await saveKeys();
+        await store.saveCopies(
+          places,
+          areAll: false,
+          isStopped: () => _stopped,
+        );
+        sinceShown = Stopwatch()..start();
+        if (!_news.isCompleted) _news.complete();
+      } finally {
+        isShowing = false;
+      }
+    }
+
     var next = 0;
-    Future<void> lane() async {
+    Future<void> lane({required bool isExtra}) async {
+      if (isExtra) await _begun.future;
       while (next < missing.length && !_stopped && !_leftAlone) {
-        final id = missing[next++];
-        final key = await _contentKey(id, sizes[id]!);
-        if (key == null) continue;
-        found[id] = unsaved[id] = key;
-        if (unsaved.length < 50) continue;
-        final keys = Map.of(unsaved);
-        unsaved.clear();
-        await store.saveContentKeys(keys);
+        final MediaItem(:id, :bytes) = missing[next++];
+        final key = await _contentKey(id, bytes);
+        if (key != null) found[id] = unsaved[id] = key;
+        if (unsaved.length >= 50) await saveKeys();
+        left[bytes] = left[bytes]! - 1;
+        if (isFirst && left[bytes] == 0) await show(bytes);
       }
     }
 
     await Future.wait(<Future<void>>[
-      for (var i = 0; i < _filesAtOnce; i++) lane(),
+      for (var i = 0; i < _filesAtOnce; i++) lane(isExtra: i > 0),
     ]);
-    if (unsaved.isNotEmpty) await store.saveContentKeys(unsaved);
+    await saveKeys();
     if (_stopped || _leftAlone) return;
     final exact = await groupExactCopies(
       known.keys,
@@ -409,6 +485,9 @@ final class StagedScan {
     final open = <Future<void>>{};
     final ready = <ImageReading>[];
     final spared = <String>[];
+    // Saved without their second look, so that the first shelf need not wait for
+    // it. They get it next, and until then they have no tick.
+    final toLook = <String>[];
     // Still to come and unread when the list was made, but an equal file has been
     // opened since.
     final known = <String>{};
@@ -422,7 +501,7 @@ final class StagedScan {
 
     void start(String id) {
       late final Future<void> one;
-      one = _open(store, id)
+      one = _open(store, id, looksLater: !_begun.isCompleted)
           .then<void>((reading) {
             if (reading != null) {
               ready.add(reading);
@@ -433,6 +512,12 @@ final class StagedScan {
             }
           })
           .whenComplete(() => open.remove(one));
+      open.add(one);
+    }
+
+    void look(String id) {
+      late final Future<void> one;
+      one = _lookNow(store, id).whenComplete(() => open.remove(one));
       open.add(one);
     }
 
@@ -451,12 +536,19 @@ final class StagedScan {
       );
       // Those that were open at the same time are counted already.
       known.addAll(equal.where((id) => (places[id] ?? -1) >= next));
+      if (readings.isNotEmpty || isLast) _hasBegun();
+      for (final reading in readings) {
+        if (_owedLooks.remove(reading.id)) toLook.add(reading.id);
+      }
     }
 
     try {
       while (true) {
         final now = await pace.now();
         final lanes = now.lanes(_lanes);
+        while (open.length < lanes && toLook.isNotEmpty && !isEnding()) {
+          look(toLook.removeAt(0));
+        }
         while (open.length < lanes && next < ids.length && !isEnding()) {
           final isAlone = next >= sure;
           // Whatever happens to it must not cost the others their work.
@@ -472,7 +564,13 @@ final class StagedScan {
           }
         }
         final work = Stopwatch()..start();
-        if (open.isNotEmpty) await Future.any(open);
+        if (open.isNotEmpty) {
+          await Future.any(<Future<void>>[...open, _news.future]);
+        }
+        if (_news.isCompleted) {
+          _news = Completer<void>();
+          yield ids.length - next + open.length + ready.length - known.length;
+        }
         if (now == Pace.gentle) await pace.pause(work.elapsed);
         // Closing the app would also lose the images that are open now.
         final isFull = next >= sure || ready.length + open.length >= batchSize;
@@ -573,6 +671,19 @@ final class StagedScan {
     }
   }
 
+  /// Opened and saved, but not looked at a second time yet.
+  final Set<String> _owedLooks = <String>{};
+
+  /// The second look of an image that is on its shelf already. When it does not
+  /// work, [_lookAgain] tries once more.
+  Future<void> _lookNow(ScanStore store, String id) async {
+    await store.startReading(<String>[id]);
+    final look = await _lookCloser(id);
+    await store.saveLooks(<String, CloserLook>{
+      id: ?look,
+    }, notTried: _letGo.contains(id) ? <String>[id] : const <String>[]);
+  }
+
   /// Null when it did not work. The image then stays without a tick, and the
   /// next scan tries again.
   Future<CloserLook?> _lookCloser(String id) async {
@@ -620,7 +731,11 @@ final class StagedScan {
           );
   }
 
-  Future<ImageReading?> _open(ScanStore store, String id) async {
+  Future<ImageReading?> _open(
+    ScanStore store,
+    String id, {
+    required bool looksLater,
+  }) async {
     try {
       final opened = await times.measure(
         ScanPart.look,
@@ -663,6 +778,10 @@ final class StagedScan {
         contentKey: opened.contentKey,
       );
       if (!await store.needsSecondLook(reading)) return reading;
+      if (looksLater) {
+        _owedLooks.add(id);
+        return reading;
+      }
       final look = await _lookCloser(id);
       if (look == null) return reading;
       final whole = reading.after(look);
@@ -737,18 +856,21 @@ Future<Map<String, CopyPlace>> _joinInBackground(
         ...group.exactCopies,
       ].map((item) => prints[item.id]).nonNulls.firstOrNull,
   };
-  return <String, CopyPlace>{
-    for (final group in joinNearCopies(exact, ofBest))
-      if (group.exactCopies.isNotEmpty || group.nearCopies.isNotEmpty) ...{
-        group.best.id: (
-          group: group.id,
-          isBest: true,
-          sameBytes: group.exactCopies.isNotEmpty,
-        ),
-        for (final item in group.exactCopies)
-          item.id: (group: group.id, isBest: false, sameBytes: true),
-        for (final item in group.nearCopies)
-          item.id: (group: group.id, isBest: false, sameBytes: false),
-      },
-  };
+  return _placesOf(joinNearCopies(exact, ofBest));
 });
+
+Map<String, CopyPlace> _placesOf(List<RepeatGroup> groups) =>
+    <String, CopyPlace>{
+      for (final group in groups)
+        if (group.exactCopies.isNotEmpty || group.nearCopies.isNotEmpty) ...{
+          group.best.id: (
+            group: group.id,
+            isBest: true,
+            sameBytes: group.exactCopies.isNotEmpty,
+          ),
+          for (final item in group.exactCopies)
+            item.id: (group: group.id, isBest: false, sameBytes: true),
+          for (final item in group.nearCopies)
+            item.id: (group: group.id, isBest: false, sameBytes: false),
+        },
+    };
