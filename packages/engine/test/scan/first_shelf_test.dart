@@ -224,4 +224,30 @@ void main() {
       expect(seen, {'1', '2', '3'});
     },
   );
+
+  test('the first tick comes once the list is complete, also while others are '
+      'still open', () async {
+    final phone = phoneWith({
+      for (var id = 1; id <= 600; id++)
+        id: FakeImage(words: morning, bytes: 1000 + id, pattern: id),
+    });
+    final engine = phone.engine();
+    final secondPage = Completer<void>();
+    final slow = Completer<void>();
+    phone.beforeListing = (beforeId) async {
+      if (beforeId != null) await secondPage.future;
+    };
+    phone.beforeReading = (_) async {
+      if (phone.read.length >= 3) await slow.future;
+    };
+    var told = 0;
+    final scan = engine.scan().listen((now) => told = now.foundCount);
+    await until(() => phone.opened.length > 4);
+    expect(await ticked(engine), 0);
+    secondPage.complete();
+    await until(() => told == 1);
+    slow.complete();
+    await engine.cancelScan();
+    await scan.cancel();
+  });
 }

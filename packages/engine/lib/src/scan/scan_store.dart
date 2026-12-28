@@ -613,6 +613,15 @@ final class ScanStore {
       (await _db.rawQuery('SELECT 1 FROM images WHERE $_notInBin LIMIT 1'))
           .isNotEmpty;
 
+  /// Whether no other image has as many bytes, so that none can be an equal file.
+  Future<bool> isOnlyOneOfItsSize(String id) async => (await _db.rawQuery(
+    '''
+        SELECT 1 FROM images i JOIN images same
+          ON same.bytes = i.bytes AND same.id <> i.id
+        WHERE i.id = ? LIMIT 1''',
+    [id],
+  )).isEmpty;
+
   /// Whether a search has opened an image already.
   Future<bool> hasOpened() async =>
       (await _db.rawQuery('SELECT 1 FROM prints LIMIT 1')).isNotEmpty;

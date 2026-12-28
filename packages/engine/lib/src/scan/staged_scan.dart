@@ -350,7 +350,12 @@ final class StagedScan {
                 problem = (e, s);
               },
             )
-            .whenComplete(() => isListed = true);
+            .whenComplete(() {
+              isListed = true;
+              // So that the first tick need not wait for the images that are
+              // open now.
+              if (!_news.isCompleted) _news.complete();
+            });
     var isRead = false;
     try {
       var hasBegun = false;
@@ -376,6 +381,7 @@ final class StagedScan {
           yield await store.progress(ScanStage.listing);
         }
       }
+      if (_news.isCompleted) _news = Completer<void>();
       isRead = true;
     } finally {
       _leftAlone = !isRead;
@@ -600,6 +606,7 @@ final class StagedScan {
     // opening images.
     var isLooking = false;
     void look(String id) {
+      _hasLookedOnce = true;
       isLooking = true;
       late final Future<void> one;
       one = _lookNow(store, id).whenComplete(() {
@@ -641,6 +648,16 @@ final class StagedScan {
             _toLook.isNotEmpty &&
             !isEnding()) {
           look(_toLook.removeAt(0));
+        }
+        // The list is complete. The first tick then need not wait for the images
+        // that are still open, if this one has no copy that may have to stay.
+        if (!mayLook && !_hasLookedOnce && lanes > 0 && _isOverFor(isOver)) {
+          for (final id in _toLook) {
+            if (!await store.isOnlyOneOfItsSize(id)) continue;
+            _toLook.remove(id);
+            look(id);
+            break;
+          }
         }
         while (open.length < lanes && next < ids.length && !isEnding()) {
           final isAlone = next >= sure;
@@ -780,6 +797,11 @@ final class StagedScan {
 
   /// Those of them that are saved.
   final List<String> _toLook = <String>[];
+
+  bool _hasLookedOnce = false;
+
+  bool _isOverFor(bool Function()? isOver) =>
+      !_stopped && (isOver?.call() ?? false);
 
   /// One of them may just have got its tick.
   bool _hasLooked = false;

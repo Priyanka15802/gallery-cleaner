@@ -52,7 +52,7 @@ The look for faces in `read` is quick and misses some. So `ImageSource.lookClose
 What the first shelf waits for (B65), and what not:
 
 - `access()` before the first answer and `requestAccess()` open the database, read the rules and load the models, with `assets/warm_up.png` and no image of the person's. iPhone: without the models.
-- The first images are opened while the phone is still listing. Until the list is complete and its copies are known, none gets its second look, so none is ticked.
+- The first images are opened while the phone is still listing. Until the list is complete and its copies are known, none gets its second look, so none is ticked. The first of them that has a size of its own gets that look as soon as the list is complete, also while others are still open.
 - The first image of a search is shown before its second look, without a tick, and looked at next.
 - Files of equal size are compared one at a time until that first image is there, then four. In a gallery that was never searched, copies go to their shelf as soon as some are certain, without a tick.
 - `scanMoments` says when each part was done first and last. The `speed` workflow measures only the beginning with its input `first`.
