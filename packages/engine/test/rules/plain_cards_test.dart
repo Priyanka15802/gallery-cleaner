@@ -52,12 +52,32 @@ void main() {
     ),
   );
 
-  test('nothing here is ticked', () {
-    final ticked = texts.values
-        .expand((all) => all)
+  test('nothing here is ticked but plain sayings', () {
+    final ticked = texts.entries
+        .where((e) => !e.key.endsWith('quote'))
+        .expand((e) => e.value)
         .where((text) => decide(text)?.tickedInAdvance ?? false);
     expect(ticked, isEmpty);
   });
+
+  // Since C38 a plain saying on a card from a chat is ticked. Raise a number
+  // when the rules get better, never lower it.
+  const tickedQuotes = <String, int>{
+    'first quote': _first,
+    'second quote': _second,
+    'third quote': _third,
+    'fresh quote': _fresh,
+  };
+  for (final MapEntry(key: kind, value: atLeast) in tickedQuotes.entries) {
+    test('$kind: plain sayings are ticked', () {
+      final ticked = texts[kind]!.where(
+        (t) => decide(t)?.tickedInAdvance ?? false,
+      );
+      // ignore: avoid_print
+      print('$kind ticked: ${ticked.length} of ${texts[kind]!.length}');
+      expect(ticked.length, greaterThanOrEqualTo(atLeast));
+    });
+  }
 
   // Raise a number when the rules get better, never lower it.
   const onItsShelf = <String, int>{
@@ -153,6 +173,11 @@ void main() {
     });
   });
 }
+
+const int _first = 19;
+const int _second = 22;
+const int _third = 20;
+const int _fresh = 8;
 
 const ImageLook _card = ImageLook(flatShare: 0.8);
 const ImageLook _page = ImageLook(

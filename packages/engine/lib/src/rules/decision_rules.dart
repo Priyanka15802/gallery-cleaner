@@ -230,7 +230,7 @@ final class DecisionRules {
     final text = facts.text ?? '';
     final read = _Reading(book, text, facts.item.addedAt);
 
-    final topic = _topic(read);
+    final topic = _topic(read, isPlainCard: _isPlainCardFromChat(facts));
 
     final safety = facts.safety;
     final guards = _guards(facts, read, topic);
@@ -400,7 +400,13 @@ final class DecisionRules {
       !_isPhoto(facts) &&
       !safety.isSafeWithoutWords;
 
-  _Topic? _topic(_Reading read) {
+  /// A card from a chat on which all writing was read.
+  static bool _isPlainCardFromChat(ImageFacts facts) =>
+      _looksForwarded(facts) &&
+      !(facts.safety?.seesUnreadWriting ?? true) &&
+      !(facts.safety?.hasUnreadWords ?? true);
+
+  _Topic? _topic(_Reading read, {required bool isPlainCard}) {
     if (read.has(Heading.devotional) || read.namesTheHoly) {
       return const _Topic(Shelf.devotional, Reason.devotionalText);
     }
@@ -438,6 +444,11 @@ final class DecisionRules {
       );
     }
     if (read.has(Heading.quote) || read.quotesSomeone) {
+      return const _Topic(Shelf.quotes, Reason.quoteText);
+    }
+    // Anywhere else the same words may be somebody's caption or a shop's
+    // sign, so they are judged as before.
+    if (isPlainCard && read.isPlainSaying) {
       return const _Topic(Shelf.quotes, Reason.quoteText);
     }
     // No festival is named, but the day says which one "Jai Hind" is for.
@@ -501,7 +512,7 @@ final class DecisionRules {
   Explanation explain(ImageFacts facts) {
     final finding = decide(facts);
     final read = _Reading(book, facts.text ?? '', facts.item.addedAt);
-    final topic = _topic(read);
+    final topic = _topic(read, isPlainCard: _isPlainCardFromChat(facts));
     final kinds = <WordKind>{
       if (read.has(Heading.goodMorning) || read.has(Heading.goodNight))
         WordKind.greeting,
@@ -961,6 +972,95 @@ final class _Reading {
   /// slogan and a letter from a parent can be too, so it is never ticked.
   bool get isUnlabelledQuote =>
       !_isGreeting && !has(Heading.quote) && quoteWords >= 3;
+
+  /// A saying and nothing else, as cards from chats carry them: "Kind words
+  /// cost little", "Mehnat karte raho". Words that quotes use carry it, every
+  /// word is one we know and none is a name, and nothing in it is about
+  /// somebody, for sale, to be done, at a time or in a place. An advert or a
+  /// friend's own words have at least one such word, so the lists of
+  /// [Heading.noSaying], messages and notices decide (C38).
+  late final bool isPlainSaying = () {
+    if (words.length < 2 ||
+        words.length > _longSaying ||
+        _isGreeting ||
+        hintedFestival != null ||
+        has(Heading.quote) ||
+        has(Heading.wish) ||
+        has(Heading.blessing) ||
+        has(Heading.god) ||
+        has(Heading.devotional) ||
+        has(Heading.faithTitle) ||
+        has(Heading.otherDay) ||
+        has(Heading.family) ||
+        has(Heading.ownStory) ||
+        (has(Heading.name) && words.length < _sentence) ||
+        isJoke ||
+        isPersonal ||
+        _tellsSomething ||
+        guards.isNotEmpty ||
+        _safety.isNotEmpty ||
+        _paperWords.isNotEmpty ||
+        everydayPaperWords > 0 ||
+        hasFigures) {
+      return false;
+    }
+    if (_trailsOff.hasMatch(_raw) || words.any(_spokenTo.contains)) {
+      return false;
+    }
+    for (final Match(:start, :end, :meaning) in _book.findMessage(words)) {
+      final headings = meaning.headings;
+      final said = words.sublist(start, end).join(' ');
+      if (headings.contains(Heading.message) ||
+          headings.contains(Heading.addressee) ||
+          (headings.contains(Heading.messageMaybe) &&
+              !_someone.contains(said))) {
+        return false;
+      }
+    }
+    final known = List<bool>.of(_known);
+    var turns = 0;
+    final hints = <String>{};
+    for (final Match(:start, :end, :meaning) in _book.findSaying(words)) {
+      if (meaning.headings.contains(Heading.noSaying)) return false;
+      if (meaning.headings.contains(Heading.saying)) turns++;
+      if (meaning.headings.contains(Heading.sayingHint)) {
+        hints.add(words.sublist(start, end).join(' '));
+      }
+      known.fillRange(start, end, true);
+    }
+    for (final Match(:start, :end) in _book.findNoNames(words)) {
+      known.fillRange(start, end, true);
+    }
+    // Only English spelling shows a name: "quarrels", but not "Gupta Sweets".
+    // A word we do not know in Devanagari may be a name.
+    var unknown = 0;
+    for (final (i, word) in words.indexed) {
+      if (known[i]) continue;
+      if (!_inSmallLetters.contains(word)) return false;
+      unknown++;
+    }
+    if (unknown * 6 > words.length) return false;
+    hints.removeAll(_quoteWords);
+    final points = 3 * turns + 2 * quoteWords + hints.length;
+    return points >= _sayingPoints;
+  }();
+
+  static const int _sayingPoints = 3;
+
+  /// "Dosti wo nahi jo...": the rest was cut off or is still to come, so what
+  /// it says is not known.
+  static final RegExp _trailsOff = RegExp(r'\.\.|…');
+
+  /// "Laugh more friends", "Smile ji": said to people the sender knows.
+  static final Set<String> _spokenTo = wordsIn(
+    'friends dosto doston mitro mitron ji jee dear '
+    'दोस्तों मित्रों साथियों मित्रांनो जी',
+  ).toSet();
+
+  /// "Kind words cost little but they are worth a lot": in a saying these
+  /// are anybody.
+  static final Set<String> _someone = wordsIn('he she they him her them')
+      .toSet();
 
   /// Nothing says "quote", but it is put like one, and nothing on it is about
   /// somebody, for sale or to be done. An advert or a friend's own words can
