@@ -350,7 +350,7 @@ class Run:
     def monkey(self, seed):
         """Android's own, with this start number."""
         self.notes = notes = []
-        command = ["monkey", "-s", seed, "--throttle", PAUSE, "-v", "-v", "-p", APP]
+        command = ["monkey", "-s", seed, "--throttle", PAUSE, "-v", "-v", "-v", "-p", APP]
         for name in QUESTIONS:
             command += ["-p", name]
         for kind, share in MIX.items():
