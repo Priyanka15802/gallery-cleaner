@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Signs the bundle that GitHub has built, on the owner's Mac. It needs Java and nothing
-# else, and uploads nothing. It comes in first-upload.zip, next to the bundle.
-# docs/input/launch/first_upload.md has every step.
+# else, and uploads nothing. It comes in first-upload.zip and
+# second-upload.zip, next to the bundle. docs/input/launch/first_upload.md has every step.
 # Usage: bash sign_upload.sh [--rehearsal]
 # A rehearsal also takes a bundle that GitHub did not build from main.
 set -euo pipefail
@@ -11,7 +11,7 @@ stop() {
   printf '\nSTOPPED: %s\nNothing was signed.\n' "$1" >&2
   exit 1
 }
-[ -d bundle ] || stop "This script works only inside the unpacked first-upload folder."
+[ -d bundle ] || stop "This script works only inside the unpacked folder that it came in."
 . tool/release_common.sh
 case "${1:-}" in
   "") rehearsal='' ;;
