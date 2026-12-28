@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:contracts/contracts.dart';
 import 'package:engine/src/bin/bin.dart';
 import 'package:engine/src/bin/bin_messages.g.dart';
@@ -219,6 +221,62 @@ void main() {
       expect(await shown(after), isNot(contains('1')));
     };
     await phone.engine().moveToBin(['1', '2']);
+  });
+
+  // Both found by blind taps (A49), on Android 16: 35 images were in the phone's
+  // bin, and the app did not know them.
+  test('a no that comes while the phone is already moving', () async {
+    final phone = greetings(4);
+    final engine = phone.engine();
+    phone.bin.answers.add(BinAnswer.no);
+    phone.bin.whileAsking = () async {
+      unawaited(() async {
+        for (final id in [1, 2, 3]) {
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+          phone.bin.inside.add(id);
+        }
+      }());
+    };
+    final result = await engine.moveToBin(['1', '2', '3']);
+    expect(result.changedIds, ['1', '2', '3']);
+    expect((await engine.binState()).count, 3);
+  });
+
+  test('the person allows it after the app was closed and opened', () async {
+    final phone = greetings(3);
+    final counts = <int>[];
+    phone.bin.whileAsking = () async {
+      phone.bin.whileAsking = null;
+      final after = phone.engine();
+      counts.add((await after.binState()).count);
+      phone.bin.inside.addAll([1, 2]);
+      counts.add((await after.binState()).count);
+    };
+    await phone.engine().moveToBin(['1', '2']);
+    expect(counts, [0, 2]);
+  });
+
+  test('later, what another app moves is not ours', () async {
+    final phone = greetings(3);
+    final store = await ScanStore.open(
+      databaseFactoryFfiNoIsolate,
+      '${phone.folder.path}/later.db',
+      DecisionRules(readRuleBook()),
+    );
+    addTearDown(store.close);
+    var time = DateTime(2026, 12, 28);
+    final bin = Bin(
+      phone: AndroidBin(phone.bin),
+      store: () async => store,
+      seesEverything: () async => true,
+      now: () => time,
+    );
+    phone.bin.answers.add(BinAnswer.no);
+    await bin.moveIn(['1']);
+    time = time.add(Bin.mayStillMove * 2);
+    expect((await bin.state()).count, 0);
+    phone.bin.inside.add(1);
+    expect((await bin.state()).count, 0);
   });
 
   test('the bin waits while the phone is still asking', () async {

@@ -460,7 +460,8 @@ class Run:
 
         found = tap_notes.taps(self.notes)
         if not found:
-            print("\n".join(line[:300] for _, line in self.notes[:60]))
+            print("\n".join(line[:300] for _, line in self.notes if "arg" not in line)[:12000])
+            sys.exit("::error::This monkey writes its taps in another way. See above.")
         self.taps += sum(t.in_app for t in found)
         moves = tap_notes.asked(self.notes, "create_trash_request")
         deletions = tap_notes.asked(self.notes, "create_delete_request")
