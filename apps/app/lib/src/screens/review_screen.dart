@@ -10,6 +10,7 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../state/review_controller.dart';
+import '../state/scan_controller.dart';
 import '../state/swipe_session.dart';
 import '../widgets/large_view.dart';
 import '../widgets/thumbnail.dart';
@@ -68,14 +69,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
   /// The phone is at work.
   bool _moving = false;
 
+  late final ScanController _scan = AppScope.of(context).scan;
+
+  /// How far the search was when the ticks were last compared with it.
+  ScanStage? _stage;
+
   @override
   void initState() {
     super.initState();
+    _stage = _scan.progress?.stage;
+    _scan.addListener(_onSearch);
     unawaited(_open());
   }
 
   @override
   void dispose() {
+    _scan.removeListener(_onSearch);
     _review.dispose();
     super.dispose();
   }
@@ -83,9 +92,29 @@ class _ReviewScreenState extends State<ReviewScreen> {
   Future<void> _open() async {
     final photo = AppScope.of(context).keptPhoto;
     await _review.load();
+    // The search may have moved on while the shelf was read.
+    if (mounted) _onSearch();
     // Done has one of the person's own photos. It is looked for now, so that
     // the phone has as long as the person looks through the shelf.
     if (mounted && _review.canPick && !_review.isEmpty) await photo.prepare();
+  }
+
+  /// The search has moved on and may have taken some ticks back.
+  void _onSearch() {
+    final stage = _scan.progress?.stage;
+    if (stage == _stage || _review.isLoading) return;
+    _stage = stage;
+    unawaited(_checkTicks());
+  }
+
+  /// False when the engine could not say which ticks still hold.
+  Future<bool> _checkTicks() async {
+    try {
+      await _review.checkTicks();
+      return true;
+    } on Exception {
+      return false;
+    }
   }
 
   Future<void> _move() async {
@@ -108,16 +137,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
       return;
     }
     if (!mounted) return;
-    final ids = _review.tickedIds;
+    // The person is asked only about ticks that still hold.
+    final isSure = await _checkTicks();
+    if (!mounted) return;
+    final asked = _review.tickedIds;
+    if (!isSure || asked.isEmpty) {
+      _say(text.moveCancelled);
+      return;
+    }
     final videos = _review.isVideos;
     final notMoved = videos ? text.videosNotMoved : text.someFailed;
     final yes = await showKitSheet<bool>(
       context,
       title: (videos ? text.videosConfirmTitle : text.confirmTitle)(
-        ids.length,
-        text.number(ids.length),
+        asked.length,
+        text.number(asked.length),
       ),
-      message: text.confirmBody(ids.length),
+      message: text.confirmBody(asked.length),
       child: Text(
         text.confirmSize(text.size(_review.tickedBytes)),
         style: KitType.label,
@@ -136,6 +172,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
     if (yes != true || !mounted) return;
     setState(() => _moving = true);
+    // The search may have gone on while the question was open.
+    final isStillSure = await _checkTicks();
+    if (!mounted) return;
+    final ids = asked.where(_review.isTicked).toList();
+    if (!isStillSure || ids.isEmpty) {
+      _say(text.moveCancelled);
+      return;
+    }
     await scope.binLog.asking(ids, videos: videos);
     final BinResult result;
     try {
@@ -180,17 +224,20 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   void _say(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          // Any larger, and a long message does not fit above the Move bar of
-          // a small phone.
-          textScaler: MediaQuery.textScalerOf(context)
-              .clamp(maxScaleFactor: 1.7),
+    // Pressing Move again shows the message anew, not a second one after it.
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            // Any larger, and a long message does not fit above the Move bar of
+            // a small phone.
+            textScaler: MediaQuery.textScalerOf(context)
+                .clamp(maxScaleFactor: 1.7),
+          ),
         ),
-      ),
-    );
+      );
   }
 
   /// What the person decides to keep there is kept once they leave it, so that
