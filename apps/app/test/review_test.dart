@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
@@ -9,6 +7,7 @@ import 'package:app/src/state/review_controller.dart';
 import 'package:app/src/widgets/thumbnail.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -377,6 +376,19 @@ void main() {
     await press(tester, text.cancel);
     expect((await phone.binState()).count, 0);
   });
+
+  testWidgets('only an iPhone speaks of shared libraries before a move', (
+    tester,
+  ) async {
+    await start(tester, Phone());
+    await openShelf(tester, Shelf.goodMorning);
+    await press(tester, text.reviewMove);
+    final isIphone = defaultTargetPlatform == TargetPlatform.iOS;
+    expect(
+      find.textContaining(text.confirmShared),
+      isIphone ? findsOneWidget : findsNothing,
+    );
+  }, variant: bothPhones);
 
   testWidgets('holding shows the image large, the reasons and its tick', (
     tester,
