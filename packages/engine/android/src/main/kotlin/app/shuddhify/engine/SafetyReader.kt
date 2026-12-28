@@ -12,7 +12,6 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
-import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetector
@@ -20,6 +19,8 @@ import com.google.mlkit.vision.face.FaceDetectorOptions
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeoutException
+import kotlin.concurrent.thread
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -29,8 +30,8 @@ import kotlin.math.sqrt
 internal class SafetyReader(
     private val context: Context,
 ) : SafetyApi {
-    // Two threads, so that one image can be opened while another is being looked at.
-    private val workers = Executors.newFixedThreadPool(2)
+    // As many as Dart asks for at once, so that an image that never opens holds up no other.
+    private val workers = Executors.newCachedThreadPool()
 
     // The second look takes far more memory than the first, so only one image at a time.
     private val closer = Executors.newSingleThreadExecutor()
@@ -39,11 +40,36 @@ internal class SafetyReader(
 
     // ML Kit's accurate mode keeps memory for every shape of picture it has seen, over 200 MB in
     // all. So it always gets this one square.
-    private val square by lazy { Bitmap.createBitmap(SQUARE, SQUARE, Bitmap.Config.ARGB_8888) }
+    private var square: Bitmap? = null
 
     // The same for the quick look. One for each worker, by its side.
     private val quickSquares = ThreadLocal.withInitial { mutableMapOf<Int, Bitmap>() }
-    private val detectors = mutableMapOf<Pair<Int, Float>, FaceDetector>()
+    private val detectors = mutableMapOf<Pair<Int, Float>, Detector>()
+    private val idle = WhenIdle(main, ::letGo)
+
+    @Volatile private var isClosed = false
+
+    private class Detector(
+        mode: Int,
+        smallestFace: Float,
+    ) {
+        // As in TextReader: with a thread of its own it is not the one that got stuck.
+        private val thread = Executors.newSingleThreadExecutor()
+        val client: FaceDetector =
+            FaceDetection.getClient(
+                FaceDetectorOptions
+                    .Builder()
+                    .setPerformanceMode(mode)
+                    .setMinFaceSize(smallestFace)
+                    .setExecutor(thread)
+                    .build(),
+            )
+
+        fun close() {
+            client.close()
+            thread.shutdown()
+        }
+    }
 
     override fun inspect(
         uri: String,
@@ -52,12 +78,16 @@ internal class SafetyReader(
         previewSide: Long,
         callback: (Result<SafetyRow?>) -> Unit,
     ) {
+        idle.begins()
         workers.execute {
             val result =
                 runCatching {
                     look(Uri.parse(uri), faceSide.toInt(), smallestFace.toFloat(), previewSide.toInt())
                 }
-            main.post { callback(result) }
+            main.post {
+                idle.ends()
+                callback(result)
+            }
         }
     }
 
@@ -69,6 +99,7 @@ internal class SafetyReader(
         personPart: Double,
         callback: (Result<PeopleRow?>) -> Unit,
     ) {
+        idle.begins()
         closer.execute {
             val result =
                 runCatching {
@@ -82,7 +113,10 @@ internal class SafetyReader(
                         bitmap?.recycle()
                     }
                 }
-            main.post { callback(result) }
+            main.post {
+                idle.ends()
+                callback(result)
+            }
         }
     }
 
@@ -121,14 +155,28 @@ internal class SafetyReader(
     }
 
     fun close() {
+        isClosed = true
         workers.shutdownNow()
         closer.shutdownNow()
-        people.close()
+        // Not on the main thread: the model for people may be at work, for seconds on a slow
+        // phone, and another app of ours may just be opening.
+        thread {
+            letGoOfDetectors()
+            people.close()
+        }
+    }
+
+    /** Nobody is looking at an image now. */
+    private fun letGo() {
+        letGoOfDetectors()
+        people.letGo()
+    }
+
+    private fun letGoOfDetectors() =
         synchronized(detectors) {
             detectors.values.forEach { it.close() }
             detectors.clear()
         }
-    }
 
     private fun look(
         uri: Uri,
@@ -156,14 +204,14 @@ internal class SafetyReader(
             // About four megabytes. A phone with little memory needs them back at once.
             bitmap.recycle()
         }
-        val exif = cameraDetails(uri)
+        val details = cameraDetails(uri)
+        val exif = details.getOrNull()
         return SafetyRow(
             isFavourite = favourite,
             cameraMake = exif?.getAttribute(ExifInterface.TAG_MAKE),
             cameraModel = exif?.getAttribute(ExifInterface.TAG_MODEL),
-            hasExposure =
-                exif?.getAttribute(ExifInterface.TAG_EXPOSURE_TIME) != null ||
-                    exif?.getAttribute(ExifInterface.TAG_F_NUMBER) != null,
+            // Nobody knows, so it counts as a camera's photo, and those are never ticked.
+            hasExposure = details.isFailure || hasExposure(exif),
             faces = faces,
             previewWidth = previewWidth.toLong(),
             previewHeight = previewHeight.toLong(),
@@ -181,13 +229,23 @@ internal class SafetyReader(
         return cursor.use { if (it.moveToFirst()) it.getInt(0) == 1 else null }
     }
 
-    private fun cameraDetails(uri: Uri): ExifInterface? =
+    /** Null when there are none, and a failure when nobody knows. */
+    private fun cameraDetails(uri: Uri): Result<ExifInterface?> =
         try {
-            context.contentResolver.openInputStream(uri)?.use { ExifInterface(it) }
+            Result.success(context.contentResolver.openInputStream(uri)?.use { ExifInterface(it) })
         } catch (_: IOException) {
             // Not a kind of file that carries them.
-            null
+            Result.success(null)
+        } catch (error: SecurityException) {
+            throw error
+        } catch (error: RuntimeException) {
+            // Android's own reader stumbles over some HEIC files. The photo itself has opened.
+            Result.failure(error)
         }
+
+    private fun hasExposure(exif: ExifInterface?): Boolean =
+        exif?.getAttribute(ExifInterface.TAG_EXPOSURE_TIME) != null ||
+            exif?.getAttribute(ExifInterface.TAG_F_NUMBER) != null
 
     private fun faces(
         bitmap: Bitmap,
@@ -196,7 +254,14 @@ internal class SafetyReader(
     ): List<FaceBox> {
         // ML Kit refuses anything smaller.
         if (bitmap.width < SMALLEST_SIDE || bitmap.height < SMALLEST_SIDE) return emptyList()
-        val found = Tasks.await(detector(mode, smallestFace).process(InputImage.fromBitmap(bitmap, 0)))
+        val detector = detector(mode, smallestFace)
+        val found =
+            try {
+                detector.client.process(InputImage.fromBitmap(bitmap, 0)).answer()
+            } catch (error: TimeoutException) {
+                giveUp(detector)
+                throw error
+            }
         return found.map {
             val box = it.boundingBox
             FaceBox(
@@ -216,15 +281,24 @@ internal class SafetyReader(
     ): List<FaceBox> {
         // No face can be told in so few pixels, and the search takes as long as for a large image.
         if (image.width < SMALLEST_SIDE || image.height < SMALLEST_SIDE) return emptyList()
+        val squares = quickSquares.get()!!
         val square =
-            quickSquares.get()!!.getOrPut(side) {
+            squares.getOrPut(side) {
                 Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
             }
         Canvas(square).apply {
             drawColor(Color.GRAY)
             drawBitmap(image, 0f, 0f, null)
         }
-        return faces(square, FaceDetectorOptions.PERFORMANCE_MODE_FAST, smallestFace).map {
+        val found =
+            try {
+                faces(square, FaceDetectorOptions.PERFORMANCE_MODE_FAST, smallestFace)
+            } catch (error: TimeoutException) {
+                // The model may still look at this one.
+                squares.clear()
+                throw error
+            }
+        return found.map {
             FaceBox(
                 left = it.left * side / image.width,
                 top = it.top * side / image.height,
@@ -272,11 +346,21 @@ internal class SafetyReader(
     ): List<FaceBox> {
         val scale = SQUARE.toDouble() / max(part.width(), part.height())
         val place = Rect(0, 0, (part.width() * scale).roundToInt(), (part.height() * scale).roundToInt())
+        val square =
+            this.square
+                ?: Bitmap.createBitmap(SQUARE, SQUARE, Bitmap.Config.ARGB_8888).also { this.square = it }
         Canvas(square).apply {
             drawColor(Color.GRAY)
             drawBitmap(image, part, place, Paint(Paint.FILTER_BITMAP_FLAG))
         }
-        return faces(square, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, smallestFace).map {
+        val found =
+            try {
+                faces(square, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, smallestFace)
+            } catch (error: TimeoutException) {
+                this.square = null
+                throw error
+            }
+        return found.map {
             FaceBox(
                 left = (part.left + it.left * SQUARE / scale) / image.width,
                 top = (part.top + it.top * SQUARE / scale) / image.height,
@@ -289,17 +373,16 @@ internal class SafetyReader(
     private fun detector(
         mode: Int,
         smallestFace: Float,
-    ): FaceDetector =
+    ): Detector =
         synchronized(detectors) {
-            detectors.getOrPut(mode to smallestFace) {
-                FaceDetection.getClient(
-                    FaceDetectorOptions
-                        .Builder()
-                        .setPerformanceMode(mode)
-                        .setMinFaceSize(smallestFace)
-                        .build(),
-                )
-            }
+            check(!isClosed) { "The app is closed." }
+            detectors.getOrPut(mode to smallestFace) { Detector(mode, smallestFace) }
+        }
+
+    /** One that does not answer would hold up every image after this one. */
+    private fun giveUp(stuck: Detector) =
+        synchronized(detectors) {
+            if (detectors.values.remove(stuck)) stuck.close()
         }
 
     /** Halves first, so that thin lines of text fade instead of breaking up. */

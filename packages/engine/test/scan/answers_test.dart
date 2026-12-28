@@ -1,12 +1,10 @@
-// B61 (28 December 2026). Copy to packages/engine/test/scan/b61_answers_test.dart
-// and run `flutter test test/scan/b61_answers_test.dart` in packages/engine.
-// All four fail on main at 6747098.
-//
-// Findings 1 and 2 of B61 in docs/input/for_track_a.md: an answer that never
-// comes from the phone, and a file whose comparison ends in an unusual error.
+// Answers that never come from the phone, and files whose comparison ends in an
+// unusual error (findings 1 and 2 of B61 in docs/input/for_track_a.md).
 import 'dart:async';
+import 'dart:io';
 
 import 'package:contracts/contracts.dart';
+import 'package:engine/src/scan/patience.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,9 +14,8 @@ import 'fake_phone.dart';
 
 const String morning = 'Good Morning\nHave a nice day';
 
-/// How long one image may hold up a search here. If you choose a longer time
-/// for the phone's answer, raise this too.
-const Duration patience = Duration(seconds: 40);
+/// Far longer than the engine waits here, where it counts faster.
+const Duration patience = Duration(seconds: 20);
 
 void main() {
   setUpAll(sqfliteFfiInit);
@@ -41,7 +38,7 @@ void main() {
           bytes: 1000 + (twice ? id ~/ 2 : id),
           addedAt: DateTime(2026, 6, 10, 8, id),
         ),
-    });
+    })..patienceStep = const Duration(milliseconds: 20);
     addTearDown(phone.throwAway);
     return phone;
   }
@@ -82,6 +79,47 @@ void main() {
       expect(isOver, isTrue, reason: 'the app hears nothing after Stop');
       expect(last!.stage, ScanStage.cancelled);
     });
+
+    test('is opened again after Stop, however often that happens', () async {
+      final phone = greetings(12);
+      for (var turn = 0; turn < 4; turn++) {
+        final isStuck = Completer<void>();
+        phone.beforeOpening = (id) async {
+          if (id != 7) return;
+          isStuck.complete();
+          await Completer<void>().future;
+        };
+        final engine = phone.engine();
+        final over = engine.scan().last;
+        await isStuck.future;
+        await engine.cancelScan();
+        expect((await over).stage, ScanStage.cancelled);
+      }
+      phone.beforeOpening = null;
+      expect((await phone.engine().scan().last).foundCount, 12);
+    });
+
+    test('does not keep the search from its end in the later steps', () async {
+      final phone = greetings(12, twice: true);
+      Future<void> never(int id) =>
+          id == 7 ? Completer<void>().future : Future<void>.value();
+      phone
+        ..beforeHashing = never
+        ..beforeReading = never
+        ..beforeLooking = (id) =>
+            id == 9 ? Completer<void>().future : Future<void>.value();
+      final last = await phone.engine().scan().last;
+      expect(last.stage, ScanStage.done);
+      expect(last.done, 12);
+      expect(last.foundCount, 10);
+    });
+
+    test('does not keep a search for videos from its end', () async {
+      final phone = greetings(12, isVideo: true, twice: true);
+      phone.videos.beforeComparing = (id) =>
+          id == 7 ? Completer<void>().future : Future<void>.value();
+      expect((await phone.engine().scanVideos().last).stage, ScanStage.done);
+    });
   });
 
   // `Gallery.contentKey` in Gallery.kt catches IOException and
@@ -114,5 +152,28 @@ void main() {
         expect(last.stage, ScanStage.done, reason: 'search ${turn + 1}');
       }
     });
+  });
+
+  test('losing the permission while comparing still ends the search', () async {
+    silenceReports();
+    final phone = greetings(12, twice: true);
+    phone.beforeHashing = (id) async {
+      phone.granted = false;
+      throw PlatformException(code: 'IllegalStateException');
+    };
+    expect((await phone.engine().scan().last).stage, ScanStage.failed);
+  });
+
+  test('time in which the phone has frozen the app does not count', () async {
+    final patience = Patience(step: const Duration(milliseconds: 20));
+    final answer = Completer<String>();
+    final waiting = patience.wait(answer.future, 5);
+    sleep(const Duration(milliseconds: 500));
+    Timer(const Duration(milliseconds: 40), () => answer.complete('there'));
+    expect(await waiting, 'there');
+    expect(
+      patience.wait(Completer<void>().future, 5),
+      throwsA(isA<NoAnswer>()),
+    );
   });
 }
