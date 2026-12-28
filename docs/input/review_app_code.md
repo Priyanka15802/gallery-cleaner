@@ -2,7 +2,7 @@
 
 29 December 2026, Track C, on `main` at c7f4788. This file is new. The app's code was read once before, by C36 on 28 December at 49a03ff, together with the engine (`docs/input/review_engine_code.md`). Its one finding in the app, ticks taken back by the search, is mended since (#263). Since 49a03ff only `review_controller.dart`, `review_screen.dart` and `large_view.dart` changed in `apps/app/lib`, and they were read again. Nothing below repeats C36, C35 or an open line in `for_track_a.md` or `for_track_b.md`. No finding of A51 stands anywhere yet.
 
-**The tests below were written but not run.** Flutter is not installed on Track C's computer tonight, so each one is built on the pattern of a test that runs today (`c36_ticks_checked_before_move_test.dart`, `leave_the_bin_test.dart`, `settings_test.dart`). Please run each one once before you rely on it failing. Nothing was tried on a phone.
+Each test below was copied into `apps/app/test`, run with Flutter 3.50.3, seen to fail at its last check, and taken out again. For finding 1 the smallest fix was also tried: with it the test passes. Nothing was tried on a phone.
 
 ## What was read
 
@@ -21,7 +21,7 @@ Also read where a call leads: `packages/engine/lib/src/bin/bin.dart` (`moveIn`, 
 
 **What a person would see.** Asha opens Good morning. While it is open, a WhatsApp group clears its media, and one of the ticked cards leaves her phone. She presses Move and confirms; the others go to the bin, and Done says that one could not be moved. Thirty days later Android deletes the oldest of them from its bin, as it always does. From then on Tidymento's Bin screen shows only "N images in the bin" and "Bring all back", and no pictures. She wants back just one image that she moved by mistake, and cannot pick it: she has to bring back all of them. It stays so until the bin is empty. On Samsung, Xiaomi, vivo, Oppo and realme the gallery's own bin may not show what this app moved (C31), so there is no other place to pick it.
 
-**Steps.** `docs/input/c40_tests/apps_app_test_c40_bin_pictures_after_a_month_test.dart` (for `apps/app/test/c40_bin_pictures_after_a_month_test.dart`): the pretend engine, one ticked image deleted in another app before Move, then the two oldest images deleted by the phone itself, then the Bin. It expects pictures on the Bin screen. **On `main` it should fail: no picture** (not run, see above).
+**Steps.** `docs/input/c40_tests/apps_app_test_c40_bin_pictures_after_a_month_test.dart` (for `apps/app/test/c40_bin_pictures_after_a_month_test.dart`): the pretend engine, one ticked image deleted in another app before Move, then the two oldest images deleted by the phone itself, then the Bin. It expects pictures on the Bin screen. **It fails on `main`:** the bin holds 92 of our images, and the Bin screen shows none. With the early return in `dropOldest` left out, it passes.
 
 **Cause.** `apps/app/lib/src/screens/review_screen.dart:183-201`: every image is written into `asked_to_move` before the phone asks (`BinLog.asking`), and after the answer only the moved ones, and after a "no" the ones that surely stayed, are taken out (`BinLog.answered`). An image that the engine reports as failed without a "no" stays in `asked_to_move`, on purpose, because the phone may still move it. The engine reports as failed, without asking the phone, every image that is no longer there or has been numbered anew (`packages/engine/lib/src/bin/bin.dart:58-72`, `outcome.failed`). Such an image never moves, is never brought back and is never deleted, so nothing ever takes it out of the list (`bin_log.dart`: only `answered`, `restored`, `deleted` and `clear` do). And `BinLog.dropOldest` returns at once while that list is not empty (`bin_log.dart:110`), so the images the phone deleted itself stay in `moved_to_bin`. `BinPanel` shows pictures only when one of its lists has exactly as many images as the bin (`bin_panel.dart:195-200`), which is never true again.
 
@@ -33,7 +33,7 @@ Also read where a call leads: `packages/engine/lib/src/bin/bin.dart` (`moveIn`, 
 
 **What a person would see.** On the day the phone cannot read one of the app's notes once, as a phone with a full or failing memory sometimes cannot, nothing shows. After the next move the Bin screen knows only the new images: "Bring all back" brings back those, and the ones moved before stay in the phone's bin, where the app no longer offers them and where, on many Android phones, the gallery does not show them (C31). After 30 days the phone deletes them.
 
-**Steps.** `docs/input/c40_tests/apps_app_test_c40_bin_list_kept_after_failed_read_test.dart` (for `apps/app/test/c40_bin_list_kept_after_failed_read_test.dart`): three images in the bin, then a `BinLog` whose first read of `moved_to_bin` fails, then one more move. It expects all four in the list. **On `main` it should fail: only the new one is there** (not run).
+**Steps.** `docs/input/c40_tests/apps_app_test_c40_bin_list_kept_after_failed_read_test.dart` (for `apps/app/test/c40_bin_list_kept_after_failed_read_test.dart`): three images in the bin, then a `BinLog` whose first read of `moved_to_bin` fails, then one more move. It expects all four in the list. **It fails on `main`:** only the new one is there.
 
 **Cause.** `apps/app/lib/src/state/bin_log.dart:148-157`: `_read` reads the four lists one by one and leaves a list empty when its read throws, "the images are still safe in the phone's own bin". `_write` (`:159-167`) then writes all four, so the empty list replaces the saved one. The engine cannot list what it moved, so the app's list is the only way back to those images.
 
@@ -45,7 +45,7 @@ Also read where a call leads: `packages/engine/lib/src/bin/bin.dart` (`moveIn`, 
 
 **What a person would see.** Settings, "Erase this app's data", tapped twice because nothing happened at once. The question comes up twice, one over the other. After "Erase now" in the first, the same question still stands. A second "Erase now" starts the erasing again while the first one runs.
 
-**Steps.** `docs/input/c40_tests/apps_app_test_c40_erase_asked_once_test.dart` (for `apps/app/test/c40_erase_asked_once_test.dart`): a bin that answers only after both taps. It expects one question. **On `main` it should fail: two** (not run).
+**Steps.** `docs/input/c40_tests/apps_app_test_c40_erase_asked_once_test.dart` (for `apps/app/test/c40_erase_asked_once_test.dart`): a bin that answers only after both taps. It expects one question. **It fails on `main`:** the question stands twice.
 
 **Cause.** `apps/app/lib/src/screens/settings_screen.dart:65-110`: `_askToErase` first waits for `binState()`, which waits its turn behind any move, bringing back or emptying (`bin.dart:46-51`, `_inTurn`), and only then shows the question. Nothing stops a second tap meanwhile. `_erasing` and `AbsorbPointer` (`:205-209`) cover only the Settings page, not a question that is still open above it.
 
