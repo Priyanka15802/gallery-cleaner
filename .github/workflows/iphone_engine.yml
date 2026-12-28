@@ -74,6 +74,7 @@ jobs:
         with:
           channel: stable
           cache: true
+      - run: bash tool/answers_on_mac.sh
       - run: cd apps/engine_lab && flutter build ios --simulator --debug
       - name: The lab checklist
         env:
