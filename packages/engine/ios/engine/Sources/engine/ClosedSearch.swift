@@ -31,8 +31,12 @@ final class ClosedSearch: ClosedSearchApi {
   /// Lets it save the images that are open. It ends soon after.
   func stop() {
     if isOver { return }
-    let messenger = engine.binaryMessenger
-    Task { try? await ClosedSearchStopApi(binaryMessenger: messenger).stop() }
+    // As `ClosedSearchStopApi.stop()` does, but without waiting for an answer: from an
+    // engine that is gone it would never come.
+    FlutterBasicMessageChannel(
+      name: "dev.flutter.pigeon.engine.ClosedSearchStopApi.stop",
+      binaryMessenger: engine.binaryMessenger, codec: LaterSearchMessagesPigeonCodec.shared
+    ).sendMessage(nil)
     Task {
       try? await Task.sleep(nanoseconds: Self.longestWait)
       finish(.unfinished)

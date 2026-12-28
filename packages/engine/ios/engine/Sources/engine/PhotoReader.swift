@@ -125,7 +125,11 @@ final class PhotoReader {
     var data = Data()
     var isOnPhone = false
     if let resource = asset.currentFile {
-      isOnPhone = await resource.readOnPhone { data.append($0) }
+      switch await resource.readOnPhone({ data.append($0) }) {
+      case .whole: isOnPhone = true
+      case .failed: break
+      case .noAnswer: return nil
+      }
     }
     // Damaged when the file is here and cannot be opened.
     let small = isOnPhone ? nil : await asset.imageOnPhone(side: side)
@@ -225,8 +229,7 @@ final class PhotoReader {
   /// Nil when the models cannot run. Then the rest of the reading still counts.
   private static func hindi(_ picture: CGImage, onProcessor: Bool) -> [ReadLine]? {
     do {
-      let reader = onProcessor ? HindiReader.onProcessor : HindiReader.shared
-      return try reader.read(picture).map { line in
+      return try HindiReader.read(picture, onProcessor: onProcessor).map { line in
         ReadLine(
           text: line.text, confidence: line.confidence,
           box: FoundBox(

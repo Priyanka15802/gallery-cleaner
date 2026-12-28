@@ -68,5 +68,22 @@ while let path = readLine() {
     out.write(try JSONSerialization.data(withJSONObject: found) + Data("\n".utf8))
   }
 }
+/// What the phone counts against an app, in MB.
+func memory() -> Int {
+  var facts = task_vm_info_data_t()
+  var size = mach_msg_type_number_t(
+    MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+  let answer = withUnsafeMutablePointer(to: &facts) { facts in
+    facts.withMemoryRebound(to: integer_t.self, capacity: Int(size)) {
+      task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &size)
+    }
+  }
+  return answer == KERN_SUCCESS ? Int(facts.phys_footprint / 1_000_000) : -1
+}
+let before = memory()
+reader.letGo()
+Thread.sleep(forTimeInterval: 5)
+FileHandle.standardError.write(
+  Data("Memory: \(before) MB with the Hindi models, \(memory()) MB without them\n".utf8))
 let note = "\(images) images, \(Int(seconds * 1000) / max(1, images)) ms of Hindi each\n"
 FileHandle.standardError.write(Data(note.utf8))
