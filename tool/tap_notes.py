@@ -11,8 +11,9 @@ _POINTER = re.compile(r":Sending (?:Touch|Pointer) \(ACTION_(\w+)\): .*?0:\(([-\
 _KEY = re.compile(r":Sending Key \(ACTION_DOWN\): \d+\s+// KEYCODE_(\w+)")
 _LOG = re.compile(r"^\s*(\d+\.\d+)\s+(\d+)\s+\d+\s+([VDIWEF])\s+(.*?)\s*: (.*)$")
 _TRASHED = re.compile(r"\.trashed-\d+-")
-# The engine of Flutter says these at every start.
-_HARMLESS = re.compile(r"\[(IMPORTANT|INFO|WARNING):")
+# The engine of Flutter says the first at every start. The second comes from the emulator's
+# graphics when the app leaves the screen: an error whose name is "Success".
+_HARMLESS = re.compile(r"\[(IMPORTANT|INFO|WARNING):|EGL Error: Success \(12288\)")
 
 
 def taps(notes):

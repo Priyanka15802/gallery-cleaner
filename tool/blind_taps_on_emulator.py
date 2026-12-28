@@ -194,6 +194,24 @@ def open_app():
     sh(f"am start -W -n {START}")
 
 
+def first_screen():
+    """Opens the app anew. A question of the phone stays open when the app is closed."""
+    sh(f"am force-stop {APP}")
+    open_app()
+
+    def there():
+        screen = Screen()
+        if screen.find("welcomeButton"):
+            return screen
+        if screen.nodes and not screen.is_app and not screen.answer("no"):
+            sh("input keyevent KEYCODE_BACK")
+            time.sleep(1)
+            open_app()
+        return None
+
+    return wait_for("the first screen", 90, there)
+
+
 def allow():
     for name in ("READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_EXTERNAL_STORAGE"):
         sh(f"pm grant {APP} android.permission.{name} 2>/dev/null")
@@ -265,13 +283,20 @@ def fill(gallery, missing):
         (part / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(gallery / name, part / name)
 
+    said = [""]
+
     def copied():
         # Shortly after starting, the phone's storage still refuses new files.
-        return subprocess.run(["adb", "push", f"{part}/.", "/sdcard/"], capture_output=True).returncode == 0
+        done = subprocess.run(["adb", "push", f"{part}/.", "/sdcard/"], capture_output=True, text=True)
+        said[0] = (done.stdout + done.stderr)[-600:]
+        return done.returncode == 0
 
     images = {name for name in missing if not name.endswith(".mp4")}
     if missing:
-        wait_for("copying the images", 180, copied, 5)
+        try:
+            wait_for("copying the images", 180, copied, 5)
+        except Wrong as wrong:
+            raise Wrong(f"{wrong} The phone says: {said[0]}") from None
         shutil.rmtree(part)
 
     def all_listed():
@@ -306,6 +331,8 @@ class Run:
 
     def fault(self, what, at=None):
         """Notes it, with all that is needed to try it again, and goes on."""
+        if f"{self.where}: {what}" in self.faults:
+            return
         self.faults.append(f"{self.where}: {what}")
         print(f"::error::{self.where}: {what}", flush=True)
         before = [t for t in tap_notes.taps(self.notes) if at is None or t.at <= at + 0.5][-20:]
@@ -319,6 +346,7 @@ class Run:
     # --- The taps
 
     def monkey(self, seed):
+        """Android's own, with this start number."""
         self.notes = notes = []
         command = ["monkey", "-s", seed, "--throttle", PAUSE, "-v", "-v", "-p", APP]
         for name in QUESTIONS:
@@ -344,13 +372,71 @@ class Run:
             print("\n".join(line for _, line in notes[-15:]))
             raise Wrong("The monkey did not come to its end")
 
-    def some_taps(self, seed):
-        sh(f"am force-stop {APP}")
-        open_app()
-        # The first screen offers the other languages. A tap may have changed it.
-        wait_for("the first screen", 60, lambda: Screen().find("welcomeButton"))
-        if other := Screen().says(LANGUAGES[self.language]):
+    @staticmethod
+    def all_in_sight():
+        """So small that nothing has to be scrolled into sight, for the buttons that are pressed
+        by their names."""
+        sh("settings put system font_scale 1.0; wm size 480x1280; wm density 120")
+        time.sleep(2)
+
+    def real_size(self):
+        if sh("getprop ro.build.version.sdk").strip() == "30":
+            # The oldest Android keeps the emulator's own small screen.
+            sh("wm size reset; wm density reset")
+        else:
+            sh("wm size 720x1600; wm density 320")
+        sh(f"settings put system font_scale {self.scale}")
+        time.sleep(2)
+
+    @staticmethod
+    def open_a_shelf():
+        """One that is free and has images, the good mornings if possible."""
+        for shelf, key in (("goodMorning", "shelfGoodMorning"), ("copies", "shelfCopies"),
+                           ("notSure", "shelfNotSure")):
+            if number(f"SELECT count(*) FROM images WHERE shelf = '{shelf}';"):
+                press(key)
+                wait_for("the images", 60, lambda: Screen().tiles())
+                return
+        raise Wrong("No shelf that is free has an image")
+
+    @staticmethod
+    def ask_to_move():
+        """Up to the phone's own question."""
+        press("reviewMove")
+        wait_for("the app's own question", 30, lambda: Screen().find("cancel"))
+        press("reviewMove")
+        wait_for("the phone's question", 60, lambda: not in_front())
+
+    def begin(self, place):
+        """Blind taps seldom find the way to the bin, so some begin beside it."""
+        if place == "the first screen":
+            return
+        self.all_in_sight()
+        to_the_shelves()
+        if place != "the shelves":
+            # The search may only have begun.
+            wait_for("something on a shelf", 300, lambda: number(
+                "SELECT count(*) FROM images WHERE shelf = 'goodMorning' AND ticked = 1;"
+            ) >= 3 or number("SELECT count(*) FROM images WHERE finished = 0;") == 0, 3)
+            self.open_a_shelf()
+            if not Screen().count("reviewPicked"):
+                tap(Screen().tiles()[0])
+            self.ask_to_move()
+            if place == "a full bin":
+                before = look_at_images().trashed
+                wait_for("images in the bin", 120, lambda: self.after_yes(
+                    lambda: look_at_images().trashed > before))
+                wait_for("the app to come back", 60, in_front)
+                to_the_shelves()
+                press("binTitle")
+        self.real_size()
+
+    def some_taps(self, seed, place):
+        # It offers the other languages. A tap may have changed the app's.
+        if other := first_screen().says(LANGUAGES[self.language]):
             tap(other)
+        print(f"  From {place}", flush=True)
+        self.begin(place)
         sh(f"rm -f {SAME}; [ ! -s {DB} ] || ln {DB} {SAME}")
         had_db = bool(sh(f"ls {SAME} 2>/dev/null"))
         before = look_at_images()
@@ -359,6 +445,8 @@ class Run:
         self.monkey(seed)
 
         found = tap_notes.taps(self.notes)
+        if not found:
+            print("\n".join(line[:300] for _, line in self.notes[:60]))
         self.taps += sum(t.in_app for t in found)
         moves = tap_notes.asked(self.notes, "create_trash_request")
         deletions = tap_notes.asked(self.notes, "create_delete_request")
@@ -413,11 +501,11 @@ class Run:
     def walk(self):
         """The app still works, with the same data. All that fits on one screen."""
         self.notes = []
-        sh("settings put system font_scale 1.0; wm size 480x1280; wm density 120")
+        self.all_in_sight()
         # Whatever is missing by now, so that there is something to look at.
         now = look_at_images()
         fill(self.gallery, self.known - now.plain - now.trashed)
-        sh(f"am force-stop {APP}")
+        first_screen()
         to_the_shelves()
 
         def is_over():
@@ -453,21 +541,13 @@ class Run:
         to_the_shelves()
 
         print("  == One image to the bin, and deleted for good")
-        shelf = next((key for shelf, key in (
-            ("goodMorning", "shelfGoodMorning"), ("copies", "shelfCopies"), ("notSure", "shelfNotSure"),
-        ) if number(f"SELECT count(*) FROM images WHERE shelf = '{shelf}';")), None)
-        if not shelf:
-            raise Wrong("No shelf that is free has an image")
-        press(shelf)
-        wait_for("the images", 60, lambda: Screen().tiles())
+        self.open_a_shelf()
         if button := Screen().find("reviewUntickAll"):
             tap(button)
         before = look_at_images()
         tap(Screen().tiles()[0])
         wait_for("one tick", 30, lambda: Screen().count("reviewPicked") == 1)
-        press("reviewMove")
-        wait_for("the app's own question", 30, lambda: Screen().find("cancel"))
-        press("reviewMove")
+        self.ask_to_move()
         moved = lambda: look_at_images().trashed - self.forgotten
         wait_for("one image in the bin", 120, lambda: self.after_yes(lambda: len(moved()) == 1))
         one = moved()
@@ -490,13 +570,12 @@ class Run:
 
     def text_size(self, scale, seed, wanted):
         print(f"== {LANGUAGES[self.language]}, text size {scale}", flush=True)
+        self.where = f"{self.language}, text {scale}, before the taps"
+        self.scale = scale
         sh(f"am force-stop {APP}; pm clear {APP}")
-        sh("cd /data/media/0 && rm -rf Android/media/com.whatsapp* WhatsApp Pictures/* Download/* DCIM/*")
-        sh("wm size 720x1600; wm density 320")
-        if sh("getprop ro.build.version.sdk").strip() == "30":
-            # The oldest Android keeps the emulator's own small screen.
-            sh("wm size reset; wm density reset")
-        sh(f"settings put system font_scale {scale}")
+        # Not behind the back of the phone's storage, or it refuses new files afterwards.
+        sh("cd /sdcard && rm -rf Android/media/com.whatsapp* WhatsApp Pictures Download DCIM")
+        self.real_size()
         self.forgotten = set()
         fill(self.gallery, self.known)
         extra = look_at_images().plain - self.known
@@ -510,7 +589,8 @@ class Run:
             if len(now.plain) < len(self.known) // 2:
                 fill(self.gallery, self.known - now.plain - now.trashed)
             self.where = f"{self.language}, text {scale}, start number {seed + turn}"
-            self.some_taps(seed + turn)
+            places = ("the first screen", "the phone's question", "a full bin", "the shelves")
+            self.some_taps(seed + turn, places[turn % len(places)])
         if self.taps < goal:
             raise Wrong(f"Only {self.taps - begun} taps in the app")
         self.where = f"{self.language}, text {scale}, walk after {self.taps - begun} taps"

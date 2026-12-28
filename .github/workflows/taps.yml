@@ -17,10 +17,6 @@ on:
         type: number
         default: 5000
 
-concurrency:
-  group: taps-${{ github.ref }}-${{ inputs.start_number }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 

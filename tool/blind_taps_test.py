@@ -64,7 +64,8 @@ class Faults(unittest.TestCase):
 
     def test_what_flutter_says_at_every_start(self):
         line = log(1, "I", "flutter", "[IMPORTANT:flutter/shell/x.cc(1)] Using the Impeller backend.")
-        self.assertEqual(tap_notes.log_faults([line], APP), [])
+        leaving = log(1, "E", "flutter", "[ERROR:flutter/egl.cc(56)] EGL Error: Success (12288) in x.cc:161")
+        self.assertEqual(tap_notes.log_faults([line, leaving], APP), [])
 
     def test_what_the_monkey_noticed(self):
         notes = [(1, f"// NOT RESPONDING: {APP} (pid 7)"), (2, "// CRASH: com.other (pid 8)")]
