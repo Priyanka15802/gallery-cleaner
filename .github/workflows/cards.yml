@@ -3,7 +3,8 @@ name: cards
 # (testdata/cards), reads them with the real readers on an Android emulator and
 # in an iPhone simulator, lets the rules decide on what was read, and writes
 # cards_result.md. It takes about an hour and a half, so no pull request waits
-# for it: start it by hand on a branch, for example after a change to the rules.
+# for it: start it by hand on a branch, for example after a change to the rules,
+# or push to a branch named claude/c-...-run...
 on:
   workflow_dispatch:
     inputs:
@@ -17,9 +18,10 @@ on:
         type: choice
         options: [both, android, iphone]
         default: both
-  # Track C's own branches for C37, while the run is being built.
+  # A branch only for runs, such as claude/c-c37-run. A pull request's branch
+  # does not match, so no pull request waits for this.
   push:
-    branches: ["claude/c-c37*"]
+    branches: ["claude/c-*-run*"]
     paths:
       - "testdata/cards/**"
       - ".github/workflows/cards.yml"
@@ -167,8 +169,14 @@ jobs:
           RUN: Run ${{ github.run_id }} of ${{ github.sha }}, Android ${{ needs.android.result }}, iPhone ${{ needs.iphone.result }}
         run: |
           python3 testdata/cards/score_cards.py out/cards/decided.jsonl out/cards/cards_result.md "$RUN"
-          head -40 out/cards/cards_result.md
           cat out/cards/cards_result.md >> "$GITHUB_STEP_SUMMARY"
+          # The log can be read where the artifacts cannot: the answers, packed.
+          echo "CARDS-RESULT-BEGIN"
+          cat out/cards/cards_result.md
+          echo "CARDS-RESULT-END"
+          echo "CARDS-DECIDED-BEGIN"
+          python3 -c 'import base64, lzma, sys; data = base64.b64encode(lzma.compress(open(sys.argv[1], "rb").read())).decode(); print("\n".join(data[i:i + 4000] for i in range(0, len(data), 4000)))' out/cards/decided.jsonl
+          echo "CARDS-DECIDED-END"
       - uses: actions/upload-artifact@v7
         with:
           name: cards-result

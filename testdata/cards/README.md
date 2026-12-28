@@ -8,7 +8,7 @@ python3 testdata/cards/draw_cards.py              # draws out/cards/gallery, abo
 python3 testdata/cards/draw_cards.py --plan       # writes cards.csv again after a change to the plan or the words
 ```
 
-The run on the phones is `.github/workflows/cards.yml`. Start it by hand on any branch ("Run workflow"). It takes about an hour and a half and writes `cards_result.md` into the summary of the run and into the artifact `cards-result`.
+The run on the phones is `.github/workflows/cards.yml`. Start it by hand on any branch ("Run workflow"). A push to a branch named like `claude/c-c38-run` starts it too. It takes about an hour and a half and writes `cards_result.md` into the summary of the run and into the artifact `cards-result`.
 
 1. `draw_cards.py` draws the gallery.
 2. `phone_files.py` lays it out for both phones.
