@@ -152,8 +152,8 @@ void main() {
   }
 
   for (final (version, again) in [
-    (8, [1, 2, 3, 5, 6]),
-    (10, [1, 2, 3]),
+    (8, [1, 2, 3, 4, 5, 6]),
+    (10, [1, 2, 3, 4]),
   ]) {
     test('after an update from $version the next search reads them '
         'again', () async {
@@ -173,4 +173,36 @@ void main() {
       expect(phone.closer, unorderedEquals([1, 2]));
     });
   }
+
+  test(
+    'after an update from 13 those on Kept safe are read to the end',
+    () async {
+      const weather = 'Pune\n31°\nPartly cloudy\nH:34° L:22°\nFeels like 33°';
+      final phone = phoneWith({
+        ...some(),
+        9: shot(weather, 256, day: 1),
+        10: shot('$weather\nMeera\nkal aana', 512, day: 2),
+      });
+      await (await searched(phone)).finishSearch();
+      // Version 13 took both for papers and stopped at the first words.
+      final db = await databaseFactoryFfiNoIsolate.openDatabase(
+        '${phone.folder.path}/scan.db',
+      );
+      await db.rawUpdate(
+        "UPDATE images SET words = ?, shelf = 'protected', offered = 0, "
+        'second_look = 0 WHERE id IN (9, 10)',
+        [weather],
+      );
+      await db.execute('PRAGMA user_version = 13');
+      await db.close();
+      phone.opened.clear();
+
+      final engine = phone.engine();
+      expect(await offered(engine), ['2', '3', '1']);
+      expect(phone.opened, isEmpty);
+      await engine.scan().drain<void>();
+      expect(await offered(engine), ['9', '2', '3', '1']);
+      expect(phone.opened, unorderedEquals([4, 9, 10]));
+    },
+  );
 }

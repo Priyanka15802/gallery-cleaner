@@ -32,25 +32,29 @@ void main() {
         ),
   ];
 
-  bool isOffered(_Row row) =>
-      rules.isOldScreenshot(_facts(row.text, look: _looks[row.look]!));
+  bool isOfferedAs(_Row row, ImageLook look) =>
+      rules.isOldScreenshot(_facts(row.text, look: look));
+  bool isOffered(_Row row) => isOfferedAs(row, _looks[row.look]!);
 
   // Raise a number when the rules get better, never lower it. The first one was
   // 28 until a picture without a word that we know was left out.
   for (final (set, matter, harmless, atLeast) in <(String, int, int, int)>[
-    ('first', 49, 41, 26),
-    ('second', 38, 22, 13),
+    ('first', 49, 41, 29),
+    ('second', 38, 22, 14),
     ('third', 20, 0, 0),
-    ('fourth', 18, 10, 8),
+    ('fourth', 18, 10, 9),
     ('fifth', 20, 10, 9),
     ('sixth', 20, 0, 0),
+    ('seventh', 45, 22, 17),
+    ('eighth', 40, 8, 8),
+    ('ninth', 20, 0, 0),
   ]) {
     test('the $set set: nothing that matters is offered', () {
       final needed = rows.where((r) => r.set == set && r.answer != 'harmless');
       expect(needed, hasLength(matter));
       expect(<String>[
         for (final row in needed)
-          if (isOffered(row)) row.text,
+          if (_looks.values.any((look) => isOfferedAs(row, look))) row.text,
       ], isEmpty);
     });
 
@@ -76,6 +80,22 @@ void main() {
     test('an image from elsewhere', () {
       final facts = _facts(settings, source: MediaSource.whatsapp);
       expect(rules.isOldScreenshot(facts), isFalse);
+    });
+
+    test('the weather and a cricket score are no papers', () {
+      for (final text in [
+        'Pune\n31°\nPartly cloudy\nH:34° L:22°\nFeels like 33°',
+        'IND 276/8 (50)\nENG 270/10 (49.3)\nIndia won by 6 runs\nScorecard',
+      ]) {
+        final facts = _facts(text);
+        expect(rules.decide(facts), isNull, reason: text);
+        expect(rules.isOldScreenshot(facts), isTrue, reason: text);
+        // Not when a part of it could not be read, and not from a chat.
+        final partly = _facts(text, hasUnreadWords: true);
+        expect(rules.decide(partly)?.shelf, Shelf.protected, reason: text);
+        final sent = _facts(text, source: MediaSource.whatsapp);
+        expect(rules.decide(sent)?.shelf, Shelf.protected, reason: text);
+      }
     });
 
     test('one with people, by a face or from behind', () {
