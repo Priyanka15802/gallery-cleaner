@@ -10,7 +10,7 @@ Everything for the Google Play and App Store pages, in English, Hindi and Marath
 4. **The owner:** try that version on a real phone, and create Pro and buy it as a licence tester (part 6b of the steps).
 5. **The owner, before the closed test:** say which name to show as the maker. **Claude** then puts it into the app and the website, and a new build is needed.
 6. **The owner, before the closed test:** ask somebody who speaks Hindi at home to read the Hindi texts and pictures. Without that, upload English alone. Marathi waits for its own reader.
-7. **The owner:** collect 15 to 20 Gmail addresses. At least 12 people must stay in the closed test for 14 days before the app can be public.
+7. **The owner:** collect 15 to 20 Gmail addresses, none from the United Kingdom or the European Economic Area. At least 12 people must stay in the closed test for 14 days before the app can be public.
 
 > **Nothing in Marathi goes to a store before a native speaker of Marathi has read every line**, the words on the pictures too. Claude wrote it. `docs/input/marathi_store.md` lists the words to decide. Both `marathi` folders in `ready/` say so in `READ_FIRST.txt`. Delete that file from `words/mr/google` and `words/mr/apple`, and from `ready/`, once it is done. English and Hindi do not wait for it.
 
@@ -97,7 +97,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 **Decide**
 - Whether to release under this name. If the name changes again, the app id and the web address change with it.
 - A personal or a company account at Google. A personal account that sells something shows the owner's full address to everyone, and a new one needs a closed test with 12 people for 14 days before it can publish.
-- The countries. The texts speak to Indian and desi families everywhere, and `ready/forms/google_play_forms.md` suggests where to start.
+- The countries. The texts speak to Indian and desi families everywhere, and `ready/forms/google_play_forms.md` suggests where to start. Not the United Kingdom or the European Economic Area while the Play account is "Non-trader".
 - The age group on Google Play. 18 and over is suggested.
 
 **Fill in**
