@@ -374,6 +374,8 @@ def bin_page():
     say(f"the bin page says {number}, the phone has {trashed} in its bin")
     if number != trashed:
         broken(f"{today}: the bin page says {number}, the phone has {trashed}")
+    if number and not find(nodes, "binHintPick"):
+        broken(f"{today}: the bin page does not show its images")
     return number
 
 

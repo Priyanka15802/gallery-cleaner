@@ -87,6 +87,10 @@ class _BinPanelState extends State<BinPanel> {
     try {
       final bin = await scope.engine.binState();
       if (bin.count == 0) await scope.binLog.binIsEmpty();
+      await scope.binLog.dropOldest(
+        bin.count,
+        (id) async => await scope.engine.thumbnail(id, size: 64) != null,
+      );
       final ids = await scope.binLog.ids();
       final unconfirmed = await scope.binLog.unconfirmed();
       final videos = await scope.binLog.videosIn(bin);

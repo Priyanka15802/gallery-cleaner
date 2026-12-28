@@ -97,6 +97,14 @@
       }
     }
   },
+  "newSince": "{count, plural, =1{new image since last time} other{new images since last time}}",
+  "@newSince": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shelfNews": "{number} new",
   "@shelfNews": {
     "placeholders": {
