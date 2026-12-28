@@ -2,6 +2,8 @@
 
 28 December 2026, Track C, on `main` at 49a03ff. Written without a phone: Kotlin and Swift cannot run where Track C works, so every finding comes from reading, and one of them also from a Dart test through the bridge.
 
+Written before C35 was given to Track B (B61) on 28 December, and kept as input for it.
+
 ## What was read
 
 Every line of the hand-written native code, 3,489 lines:

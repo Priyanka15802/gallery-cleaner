@@ -93,6 +93,35 @@ void main() {
     expect(phone.closer, isEmpty);
   });
 
+  test(
+    'after an update sayings and names are on their shelves at once',
+    () async {
+      final phone = FakePhone({
+        1: FakeImage(words: 'The tree that bends survives the storm', bytes: 1),
+        2: FakeImage(words: 'Happy Birthday Tanvi', bytes: 2),
+      });
+      addTearDown(phone.throwAway);
+      final before = phone.engine();
+      await before.scan().drain<void>();
+      await before.finishSearch();
+      final db = await databaseFactoryFfiNoIsolate.openDatabase(
+        '${phone.folder.path}/scan.db',
+      );
+      await db.execute("UPDATE images SET shelf = 'notSure'");
+      await db.execute('PRAGMA user_version = 14');
+      await db.close();
+      phone.opened.clear();
+
+      final engine = phone.engine();
+      for (final (id, shelf) in [('1', Shelf.quotes), ('2', Shelf.birthdays)]) {
+        final found = (await engine.findings(shelf)).single;
+        expect(found.item.id, id);
+        expect(found.tickedInAdvance, isFalse);
+      }
+      expect(phone.opened, isEmpty);
+    },
+  );
+
   test('the time stays as it is when the name says the same day', () {
     final at = DateTime(2026, 3, 5, 23, 10);
     DateTime came(String name) => cameAt(name: name, addedAt: at);

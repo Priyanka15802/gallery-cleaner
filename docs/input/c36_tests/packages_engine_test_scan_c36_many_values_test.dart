@@ -1,4 +1,4 @@
-// C36, finding 3 in docs/input/review_app_code.md. Copy to
+// C36, finding 3 in docs/input/review_engine_code.md. Copy to
 // packages/engine/test/scan/c36_many_values_test.dart and run with
 // `flutter test test/scan/c36_many_values_test.dart` in packages/engine.
 //

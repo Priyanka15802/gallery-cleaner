@@ -1,4 +1,4 @@
-// C36, finding 2 in docs/input/review_app_code.md. Copy to
+// C36, finding 2 in docs/input/review_engine_code.md. Copy to
 // packages/engine/test/reminders/c36_clock_ahead_test.dart and run with
 // `flutter test test/reminders/c36_clock_ahead_test.dart` in packages/engine.
 //

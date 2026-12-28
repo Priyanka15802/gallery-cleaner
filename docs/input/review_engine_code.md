@@ -1,6 +1,8 @@
-# The code behind the screens, read with fresh eyes (C36)
+# The engine's decisions, and the code behind the screens, read with fresh eyes (C36)
 
 28 December 2026, Track C, on `main` at 49a03ff. Every line of hand-written Dart in `apps/app/lib` and `packages/engine/lib` was read, the bin first. Each test below was copied into place, run, seen to fail, and taken out again. Nothing was tried on a phone.
+
+This read covers `packages/engine/lib` as C36 asks (findings 2 and 3, for Track A), and also `apps/app/lib`, which it began with before the plan of 28 December gave the app's code to Track A (A51). Finding 1 is in the app and stands in `for_track_b.md`.
 
 ## What was read
 
