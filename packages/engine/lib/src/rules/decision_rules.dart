@@ -259,7 +259,7 @@ final class DecisionRules {
       return _finding(
         facts,
         topic.shelf,
-        sure,
+        _looksLikePage(facts) ? _justNoTick : sure,
         reasons: reasons,
         festivalKey: topic.festivalKey,
       );
@@ -268,6 +268,23 @@ final class DecisionRules {
     if (repeat != null) return repeat;
     if (read.isUnlabelledQuote && _looksForwarded(facts)) {
       return _finding(facts, Shelf.quotes, sure, reasons: reasons);
+    }
+    if (_isSayingOnCard(facts, read)) {
+      return _finding(
+        facts,
+        Shelf.quotes,
+        sure.clamp(_worthALook, _justNoTick),
+        reasons: const <Reason>[Reason.quoteText],
+      );
+    }
+    // A card for somebody with a name, or with many other words. It belongs
+    // with the others, but the person may know them, so it is not ticked. One
+    // for the family is theirs to look at.
+    if (topic != null &&
+        topic.shelf == Shelf.birthdays &&
+        !read.isAboutOwnPeople &&
+        _looksForwarded(facts)) {
+      return _finding(facts, topic.shelf, sure, reasons: reasons);
     }
     if (sure >= _worthALook) {
       return _finding(facts, Shelf.notSure, sure, reasons: reasons);
@@ -299,12 +316,49 @@ final class DecisionRules {
       // The words say better what kind of paper it is. A screenshot looks like
       // a page whatever it shows.
       if (safety != null &&
-          safety.look.isPage &&
+          _looksLikePage(facts) &&
           read.guards.isEmpty &&
-          facts.item.source != MediaSource.screenshot)
+          !_isPlainlyCard(facts, read, topic))
         Guard.document,
     };
   }
+
+  /// A screenshot looks like a page whatever it shows.
+  static bool _looksLikePage(ImageFacts facts) =>
+      facts.item.source != MediaSource.screenshot &&
+      (facts.safety?.look.isPage ?? false);
+
+  /// A pale card with small drawings looks like a page with lines of print. The
+  /// few words on it say that it is none, when they are a greeting or a saying
+  /// and nothing else. It is never ticked, because there may be writing on it
+  /// that the phone did not see.
+  static bool _isPlainlyCard(ImageFacts facts, _Reading read, _Topic? topic) {
+    final safety = facts.safety!;
+    if (!_looksForwarded(facts) ||
+        safety.hasUnreadWords ||
+        safety.seesUnreadWriting ||
+        safety.hasPeople ||
+        read.words.length > _fewWords ||
+        read.isPersonal ||
+        read.hasPaperWords ||
+        read.hasFigures) {
+      return false;
+    }
+    return _isSayingOnCard(facts, read) ||
+        topic != null &&
+            topic.clear &&
+            topic.shelf != Shelf.devotional &&
+            read.knowsNearlyEveryWord;
+  }
+
+  static const int _fewWords = 16;
+
+  /// A saying without a heading such as "Suvichar", and nothing beside it.
+  static bool _isSayingOnCard(ImageFacts facts, _Reading read) =>
+      _looksForwarded(facts) &&
+      read.isSaying &&
+      !(facts.safety?.hasPeople ?? false) &&
+      !(facts.safety?.hasUnreadWords ?? false);
 
   static const int _worthALook = 40;
 
@@ -480,7 +534,7 @@ final class DecisionRules {
     final reasons = <WhyNot>{
       if ((safety?.hasPeople ?? false) || guards.contains(Guard.faceInPhoto))
         WhyNot.face,
-      if (guards.any(papers.contains)) WhyNot.paper,
+      if (guards.any(papers.contains) || _looksLikePage(facts)) WhyNot.paper,
       if (guards.contains(Guard.takenWithCamera)) WhyNot.camera,
       if (guards.contains(Guard.favourite) ||
           guards.contains(Guard.keptByUser) ||
@@ -530,6 +584,7 @@ final class DecisionRules {
     final certain =
         text != null &&
         !unread &&
+        !_looksLikePage(facts) &&
         !(facts.safety?.hasUnreadWords ?? false) &&
         (repeat.sameBytes || (bestText != null && saysTheSame(text, bestText)));
     return _finding(facts, Shelf.copies, repeat.isBest || certain ? 95 : 70);
@@ -907,11 +962,70 @@ final class _Reading {
   bool get isUnlabelledQuote =>
       !_isGreeting && !has(Heading.quote) && quoteWords >= 3;
 
-  late final int quoteWords = <String>{
+  /// Nothing says "quote", but it is put like one, and nothing on it is about
+  /// somebody, for sale or to be done. An advert or a friend's own words can
+  /// still sound like this, so it is never ticked.
+  late final bool isSaying = () {
+    if (_isGreeting ||
+        words.length < 4 ||
+        words.length > _longSaying ||
+        has(Heading.wish) ||
+        has(Heading.god) ||
+        has(Heading.devotional) ||
+        has(Heading.otherDay) ||
+        has(Heading.family) ||
+        festival != null ||
+        isJoke ||
+        isPersonal ||
+        _tellsSomething ||
+        guards.isNotEmpty ||
+        hasPaperWords ||
+        _count(Heading.noticeMaybe) > 0 ||
+        hasFigures) {
+      return false;
+    }
+    final turns = <String>{};
+    final hints = <String>{};
+    for (final Match(:start, :end, :meaning) in _book.findSaying(words)) {
+      final said = words.sublist(start, end).join(' ');
+      if (meaning.headings.contains(Heading.noSaying)) return false;
+      if (meaning.headings.contains(Heading.saying)) {
+        // A whole proverb, and little else.
+        if (end - start >= 4 && (end - start) * 2 >= words.length) return true;
+        turns.add(said);
+      }
+      if (meaning.headings.contains(Heading.sayingHint)) hints.add(said);
+    }
+    hints.removeAll(_quoteWords);
+    final points = 3 * turns.length + 2 * quoteWords + hints.length;
+    return points >= 4 && points * 4 >= words.length;
+  }();
+
+  static const int _longSaying = 40;
+
+  bool get hasFigures => words.any(_figure.hasMatch);
+
+  /// One of them can be in a proverb or a wish: "policy", "a new page".
+  bool get hasPaperWords => everydayPaperWords + _paperWords.length > 1;
+
+  /// "My little prince", "to our daughter".
+  bool get isAboutOwnPeople =>
+      has(Heading.family) || has(Heading.ownStory) || words.any(_our.contains);
+
+  static const Set<String> _our = <String>{
+    'my', 'our', 'meri', 'mera', 'mere', 'hamari', 'hamara', 'hamare', //
+    'मेरी', 'मेरा', 'मेरे', 'हमारी', 'हमारा', 'हमारे',
+  };
+
+  bool get knowsNearlyEveryWord =>
+      _known.where((known) => !known).length * 6 <= words.length;
+
+  late final Set<String> _quoteWords = <String>{
     for (final match in _matches)
       if (match.meaning.headings.contains(Heading.quoteWord))
         words.sublist(match.start, match.end).join(' '),
-  }.length;
+  };
+  int get quoteWords => _quoteWords.length;
 
   /// "Jai", "Lord" or "Devi" and then a word we do not know.
   late final bool namesTheHoly = _matches.any(
