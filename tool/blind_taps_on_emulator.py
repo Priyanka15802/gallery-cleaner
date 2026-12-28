@@ -440,27 +440,22 @@ class Run:
 
     @staticmethod
     def open_a_shelf():
-        """One that is free and has images, the good mornings if possible."""
-        for shelf, key in (("goodMorning", "shelfGoodMorning"), ("copies", "shelfCopies"),
-                           ("notSure", "shelfNotSure")):
-            if number(f"SELECT count(*) FROM images WHERE shelf = '{shelf}'"
-                      " AND id NOT IN (SELECT id FROM bin WHERE moved = 1);"):
+        """One that is free and has images, the good mornings if possible. The largest shelves
+        stand first, so one with little left can be further down than the screen shows."""
+
+        def there():
+            nodes = [n for n in Screen().nodes if n.get("clickable") == "true"]
+            for key in ("shelfGoodMorning", "shelfCopies", "shelfNotSure"):
                 names = {words[key] for words in WORDS.values()}
-
-                def there():
+                for node in nodes:
                     # The first one that is ready has a card of its own, "See them. ...".
-                    for node in Screen().nodes:
-                        if node.get("clickable") == "true" and any(
-                            name in line for name in names for line in Screen.lines(node)
-                        ):
-                            tap(node)
-                            return True
-                    return False
+                    if any(name in line for name in names for line in Screen.lines(node)):
+                        tap(node)
+                        return True
+            return False
 
-                wait_for(f'"{WORDS["en"][key]}" on the screen', 60, there)
-                wait_for("the images", 60, lambda: Screen().tiles())
-                return
-        raise Wrong("No shelf that is free has an image")
+        wait_for("a shelf that is free and has images", 60, there)
+        wait_for("the images", 60, lambda: Screen().tiles())
 
     @staticmethod
     def ask_to_move():
