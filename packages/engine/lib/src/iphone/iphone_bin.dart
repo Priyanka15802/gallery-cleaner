@@ -19,7 +19,7 @@ final class IphoneBin implements PhoneBin {
 
   @override
   Future<List<FileInBin>> look(List<String> ids) async => <FileInBin>[
-    for (final row in await _photos.images(ids))
+    for (final row in await _photos.images(ids, const {}))
       (id: row.id, name: row.name ?? '', bytes: row.bytes ?? 0, inBin: false),
   ];
 

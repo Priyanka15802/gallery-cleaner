@@ -90,6 +90,8 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         await _closed();
       case 'notice':
         await _notice();
+      case 'fill':
+        await _fill();
       case 'fresh':
         await _engine.wipeAppData();
     }
@@ -135,12 +137,31 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     _check(pathOf.length > 800, '${pathOf.length} drawn images are there');
   }
 
+  /// Puts the images of `tool/many_images.py` into the library, which is much
+  /// quicker than the simulator's own command.
+  Future<void> _fill() async {
+    final paths = [
+      for (final file in Directory('${widget.out}/many').listSync()) file.path,
+    ]..sort();
+    const atOnce = 500;
+    for (var at = 0; at < paths.length; at += atOnce) {
+      final part = paths.skip(at).take(atOnce).toList();
+      final error = await IphoneRunPage.lab.invokeMethod<String>('add', part);
+      if (error != null) throw StateError(error);
+      if (at % 5000 == 0) _say('$at are in, ${_clock.elapsed.inSeconds} s');
+    }
+    _clock.reset();
+    final ids = await _photos.imageIds(null);
+    _say('${ids.length} are listed in ${_clock.elapsedMilliseconds} ms');
+    _check(ids.length >= paths.length, 'all are in the library');
+  }
+
   /// `tool/iphone_on_simulator.sh` has added five videos. Two are the same file,
   /// a third has their size, and the smallest is a MOV as the camera writes it.
   Future<void> _videos() async {
     final ids = await IphoneVideoApi().videoIds(null);
     _check(ids.length == 5, '${ids.length} of 5 videos are listed');
-    for (final row in await _photos.images(ids)) {
+    for (final row in await _photos.images(ids, const {})) {
       _say('${row.name}, the list says ${row.bytes} bytes');
     }
     _clock.reset();
@@ -172,7 +193,9 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
   Future<void> _read() async {
     final ids = await _photos.imageIds(null);
     _clock.reset();
-    final rows = {for (final row in await _photos.images(ids)) row.id: row};
+    final rows = {
+      for (final row in await _photos.images(ids, const {})) row.id: row,
+    };
     _say('described ${rows.length} in ${_clock.elapsedMilliseconds} ms');
     final out = <String>[];
     var next = 0;
@@ -278,14 +301,20 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
 
     final refused = await _engine.moveToBin(ids);
     _check(refused.cancelledByPerson, 'a no is a no');
-    _check((await _photos.images(ids)).length == 6, 'nothing has moved');
+    _check(
+      (await _photos.images(ids, const {})).length == 6,
+      'nothing has moved',
+    );
     _say('The person said no');
     // Long enough for the test to see it.
     await Future<void>.delayed(const Duration(seconds: 5));
 
     final moved = await _engine.moveToBin(ids);
     _check(moved.changedIds.length == 6, '5 images and a video have moved');
-    _check((await _photos.images(ids)).isEmpty, 'they left the library');
+    _check(
+      (await _photos.images(ids, const {})).isEmpty,
+      'they left the library',
+    );
     final after = await _engine.binState();
     _check(after.count == before.count + 6, 'they are counted');
     _check((await _engine.videos()).length == 4, 'the video is off the list');

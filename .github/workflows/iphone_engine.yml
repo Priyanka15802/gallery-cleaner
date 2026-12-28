@@ -14,6 +14,10 @@ on:
         description: Only the hard cases, about 20 minutes
         type: boolean
         default: false
+      only_many:
+        description: Only a library of 50,000 small images. No other run tries that
+        type: boolean
+        default: false
       only_people:
         description: Only the real photos of people, about 20 minutes, or an hour on an Intel Mac
         type: boolean
@@ -74,6 +78,7 @@ jobs:
       - name: The lab checklist
         env:
           READINGS: ${{ inputs.readings && '1' || '' }}
+          ONLY_MANY: ${{ inputs.only_many && '1' || '' }}
           ONLY_HARD: ${{ inputs.only_hard && '1' || '' }}
           QUICK: ${{ inputs.quick && '1' || '' }}
         run: bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
@@ -86,6 +91,7 @@ jobs:
 
   # Real photos of people with a greeting on them. None may be ticked.
   people:
+    if: ${{ !inputs.only_many }}
     runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 130
     steps:

@@ -47,23 +47,27 @@ final class PhotoLibrary: IphoneApi {
     return ids
   }
 
-  func images(ids: [String]) async throws -> [PhotoRow] {
+  func images(ids: [String], known: [String: Int64]) async throws -> [PhotoRow] {
     await inBackground {
       var rows: [PhotoRow] = []
       PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
         .enumerateObjects { asset, _, _ in
-          autoreleasepool { rows.append(Self.row(asset)) }
+          autoreleasepool {
+            rows.append(Self.row(asset, knownChange: known[asset.localIdentifier]))
+          }
         }
       return rows
     }
   }
 
-  private static func row(_ asset: PHAsset) -> PhotoRow {
-    let resource = asset.currentFile
+  private static func row(_ asset: PHAsset, knownChange: Int64?) -> PhotoRow {
     // An image without a date has always been there, as far as we know.
     let taken = Int64(asset.creationDate?.timeIntervalSince1970 ?? 0)
     // `modificationDate` alone also moves when an image becomes a favourite.
     let edited = asset.hasAdjustments ? asset.modificationDate : nil
+    let changed = edited.map { Int64($0.timeIntervalSince1970) } ?? taken
+    let isUnchanged = changed == knownChange
+    let resource = isUnchanged ? nil : asset.currentFile
     return PhotoRow(
       id: asset.localIdentifier,
       name: resource?.name,
@@ -71,13 +75,14 @@ final class PhotoLibrary: IphoneApi {
       width: Int64(asset.pixelWidth),
       height: Int64(asset.pixelHeight),
       takenAtSeconds: taken,
-      changedAtSeconds: edited.map { Int64($0.timeIntervalSince1970) } ?? taken,
+      changedAtSeconds: changed,
       isFavourite: asset.isFavorite,
       isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot),
       hasCameraExtras: !asset.mediaSubtypes.isDisjoint(with: [
         .photoLive, .photoPanorama, .photoHDR, .photoDepthEffect,
         .videoHighFrameRate, .videoTimelapse, .videoCinematic,
-      ]) || asset.burstIdentifier != nil
+      ]) || asset.burstIdentifier != nil,
+      isUnchanged: isUnchanged
     )
   }
 

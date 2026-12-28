@@ -508,6 +508,25 @@ final class ScanStore {
   Future<int> nextListing() async =>
       1 + _int(await _db.rawQuery('SELECT max(listing) AS n FROM images'), 'n');
 
+  /// See [KnownImages].
+  Future<Map<String, ({String name, DateTime changedAt})>> known(
+    List<String> ids,
+  ) async => {
+    for (final part in _parts(ids))
+      for (final row in await _db.query(
+        'images',
+        columns: ['id', 'name', 'changed_at'],
+        where: 'id IN (${_marks(part)})',
+        whereArgs: part,
+      ))
+        row['id']! as String: (
+          name: row['name']! as String,
+          changedAt: DateTime.fromMillisecondsSinceEpoch(
+            row['changed_at']! as int,
+          ),
+        ),
+  };
+
   /// Adds new images and forgets what was known about changed ones.
   Future<void> addListed(List<GalleryImage> page, int listing) =>
       _db.transaction((txn) async {

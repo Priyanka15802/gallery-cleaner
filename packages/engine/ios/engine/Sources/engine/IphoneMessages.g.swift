@@ -227,6 +227,8 @@ struct PhotoRow: Hashable, CustomStringConvertible {
   /// A live photo, a panorama, a portrait with depth or the like. Only a
   /// camera makes these, and they are lost when an image is forwarded.
   var hasCameraExtras: Bool
+  /// We had it with this time of change, so its name and size were not asked for.
+  var isUnchanged: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -241,6 +243,7 @@ struct PhotoRow: Hashable, CustomStringConvertible {
     let isFavourite = pigeonVar_list[7] as! Bool
     let isScreenshot = pigeonVar_list[8] as! Bool
     let hasCameraExtras = pigeonVar_list[9] as! Bool
+    let isUnchanged = pigeonVar_list[10] as! Bool
 
     return PhotoRow(
       id: id,
@@ -252,7 +255,8 @@ struct PhotoRow: Hashable, CustomStringConvertible {
       changedAtSeconds: changedAtSeconds,
       isFavourite: isFavourite,
       isScreenshot: isScreenshot,
-      hasCameraExtras: hasCameraExtras
+      hasCameraExtras: hasCameraExtras,
+      isUnchanged: isUnchanged
     )
   }
   func toList() -> [Any?] {
@@ -267,13 +271,14 @@ struct PhotoRow: Hashable, CustomStringConvertible {
       isFavourite,
       isScreenshot,
       hasCameraExtras,
+      isUnchanged,
     ]
   }
   static func == (lhs: PhotoRow, rhs: PhotoRow) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return IphoneMessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && IphoneMessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && IphoneMessagesPigeonInternal.deepEquals(lhs.bytes, rhs.bytes) && IphoneMessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && IphoneMessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && IphoneMessagesPigeonInternal.deepEquals(lhs.takenAtSeconds, rhs.takenAtSeconds) && IphoneMessagesPigeonInternal.deepEquals(lhs.changedAtSeconds, rhs.changedAtSeconds) && IphoneMessagesPigeonInternal.deepEquals(lhs.isFavourite, rhs.isFavourite) && IphoneMessagesPigeonInternal.deepEquals(lhs.isScreenshot, rhs.isScreenshot) && IphoneMessagesPigeonInternal.deepEquals(lhs.hasCameraExtras, rhs.hasCameraExtras)
+    return IphoneMessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && IphoneMessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && IphoneMessagesPigeonInternal.deepEquals(lhs.bytes, rhs.bytes) && IphoneMessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && IphoneMessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && IphoneMessagesPigeonInternal.deepEquals(lhs.takenAtSeconds, rhs.takenAtSeconds) && IphoneMessagesPigeonInternal.deepEquals(lhs.changedAtSeconds, rhs.changedAtSeconds) && IphoneMessagesPigeonInternal.deepEquals(lhs.isFavourite, rhs.isFavourite) && IphoneMessagesPigeonInternal.deepEquals(lhs.isScreenshot, rhs.isScreenshot) && IphoneMessagesPigeonInternal.deepEquals(lhs.hasCameraExtras, rhs.hasCameraExtras) && IphoneMessagesPigeonInternal.deepEquals(lhs.isUnchanged, rhs.isUnchanged)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -288,10 +293,11 @@ struct PhotoRow: Hashable, CustomStringConvertible {
     IphoneMessagesPigeonInternal.deepHash(value: isFavourite, hasher: &hasher)
     IphoneMessagesPigeonInternal.deepHash(value: isScreenshot, hasher: &hasher)
     IphoneMessagesPigeonInternal.deepHash(value: hasCameraExtras, hasher: &hasher)
+    IphoneMessagesPigeonInternal.deepHash(value: isUnchanged, hasher: &hasher)
   }
 
   public var description: String {
-    return "PhotoRow(id: \(String(describing: id)), name: \(String(describing: name)), bytes: \(String(describing: bytes)), width: \(String(describing: width)), height: \(String(describing: height)), takenAtSeconds: \(String(describing: takenAtSeconds)), changedAtSeconds: \(String(describing: changedAtSeconds)), isFavourite: \(String(describing: isFavourite)), isScreenshot: \(String(describing: isScreenshot)), hasCameraExtras: \(String(describing: hasCameraExtras)))"
+    return "PhotoRow(id: \(String(describing: id)), name: \(String(describing: name)), bytes: \(String(describing: bytes)), width: \(String(describing: width)), height: \(String(describing: height)), takenAtSeconds: \(String(describing: takenAtSeconds)), changedAtSeconds: \(String(describing: changedAtSeconds)), isFavourite: \(String(describing: isFavourite)), isScreenshot: \(String(describing: isScreenshot)), hasCameraExtras: \(String(describing: hasCameraExtras)), isUnchanged: \(String(describing: isUnchanged)))"
   }
 }
 
@@ -704,8 +710,9 @@ protocol IphoneApi {
   func albums() async throws -> [AlbumRow]
   /// The newest first. All images when [albumId] is null.
   func imageIds(albumId: String?) async throws -> [String]
-  /// Leaves out those that are gone. In any order.
-  func images(ids: [String]) async throws -> [PhotoRow]
+  /// Leaves out those that are gone. In any order. [known] has the time of change
+  /// of those we have had before. Asking for the name takes nearly all the time.
+  func images(ids: [String], known: [String: Int64]) async throws -> [PhotoRow]
   /// A SHA-256 of the whole file. Null when it is not on the phone.
   func contentKey(id: String) async throws -> FlutterStandardTypedData?
   /// Reads the image after reducing its longer side to [side] pixels. The
@@ -764,15 +771,17 @@ class IphoneApiSetup {
     } else {
       imageIdsChannel.setMessageHandler(nil)
     }
-    /// Leaves out those that are gone. In any order.
+    /// Leaves out those that are gone. In any order. [known] has the time of change
+    /// of those we have had before. Asking for the name takes nearly all the time.
     let imagesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.engine.IphoneApi.images\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       imagesChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
         let idsArg = args[0] as! [String]
+        let knownArg = args[1] as! [String: Int64]
         Task { @MainActor in
           do {
-            let result = try await api.images(ids: idsArg)
+            let result = try await api.images(ids: idsArg, known: knownArg)
             reply(wrapResult(result))
           } catch {
             reply(wrapError(error))
