@@ -30,6 +30,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _restoring = false;
   bool _erasing = false;
 
+  /// From the tap on "Erase this app's data" until its question is answered. The
+  /// phone may take a moment to say what is in the bin, and a second tap in that
+  /// time must not ask twice.
+  bool _asking = false;
+
   /// The answer to "Restore purchase". It stays, because a payment is too
   /// important for a message that disappears.
   PurchaseOutcome? _restored;
@@ -63,17 +68,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _askToErase() async {
+    if (_asking) return;
+    _asking = true;
+    final _Erase? answer;
+    try {
+      answer = await _eraseAnswer();
+    } finally {
+      _asking = false;
+    }
+    if (!mounted) return;
+    switch (answer) {
+      case _Erase.now:
+        await _erase();
+      case _Erase.binFirst:
+        unawaited(Navigator.of(context).pushNamed(Routes.bin));
+      case null:
+    }
+  }
+
+  Future<_Erase?> _eraseAnswer() async {
     BinState? bin;
     try {
       bin = await _app.engine.binState();
     } on Exception {
       // The question is still right without the line about the bin.
     }
-    if (!mounted) return;
+    if (!mounted) return null;
     final text = AppText.of(context);
     // On iPhone the Photos app brings images back, so nothing changes there.
     final waiting = bin != null && bin.canRestoreInApp ? bin.count : 0;
-    final answer = await showKitSheet<_Erase>(
+    return showKitSheet<_Erase>(
       context,
       title: text.eraseAsk,
       message: <String>[
@@ -99,14 +123,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ],
     );
-    if (!mounted) return;
-    switch (answer) {
-      case _Erase.now:
-        await _erase();
-      case _Erase.binFirst:
-        unawaited(Navigator.of(context).pushNamed(Routes.bin));
-      case null:
-    }
   }
 
   Future<void> _erase() async {
