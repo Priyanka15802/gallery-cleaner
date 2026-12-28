@@ -377,3 +377,26 @@ License: OFL-1.1
  FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
  OTHER DEALINGS IN THE FONT SOFTWARE.
 
+
+==== Added for C37 (testdata/cards), from github.com/google/fonts, read on 28 December 2026 ====
+All of these are under the SIL Open Font License 1.1, the text of which is above.
+Variable fonts were renamed without their axes, e.g. NotoSansTamil[wdth,wght].ttf is NotoSansTamil.ttf.
+NotoSansGujarati.ttf (ofl/notosansgujarati): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gujarati)
+NotoSansBengali.ttf (ofl/notosansbengali): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/bengali)
+NotoSansTamil.ttf (ofl/notosanstamil): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil)
+NotoSansTelugu.ttf (ofl/notosanstelugu): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu)
+NotoSansGurmukhi.ttf (ofl/notosansgurmukhi): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gurmukhi)
+GreatVibes-Regular.ttf (ofl/greatvibes): Copyright 2015 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes)
+DancingScript.ttf (ofl/dancingscript): Copyright 2016 The Dancing Script Project Authors (https://github.com/googlefonts/DancingScript), with Reserved Font Name 'Dancing Script'.
+Kalam-Bold.ttf (ofl/kalam): Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
+YatraOne-Regular.ttf (ofl/yatraone): Copyright 2014 The Yatra Project Authors.
+RozhaOne-Regular.ttf (ofl/rozhaone): Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
+CinzelDecorative-Bold.ttf (ofl/cinzeldecorative): Copyright (c) 2012 Natanael Gama (info@ndiscovered.com), with Reserved Font Name 'Cinzel'
+Baloo2.ttf (ofl/baloo2): Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+BalooBhai2.ttf (ofl/baloobhai2): Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+BalooThambi2.ttf (ofl/baloothambi2): Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+BalooTammudu2.ttf (ofl/balootammudu2): Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+BalooDa2.ttf (ofl/balooda2): Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+BalooPaaji2.ttf (ofl/baloopaaji2): Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+Pacifico-Regular.ttf (ofl/pacifico): Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+Amita-Bold.ttf (ofl/amita): Copyright (c) 2014, Eduardo Rodriguez Tunni. Copyright (c) 2000, Modular Infotech, Pune, INDIA. All rights reserved. Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com). All rights reserved.
