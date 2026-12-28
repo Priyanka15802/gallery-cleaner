@@ -1162,10 +1162,13 @@ final class ScanStore {
   /// that may now have to be decided again. An image that was kept before it
   /// was opened is learned from once it has been.
   Future<Set<String>> _learnFromKept(Transaction txn, List<String> ids) async {
-    final kept = await txn.rawQuery('''
-      SELECT i.id, i.content_key, p.hash, p.colours, p.aspect_ratio
-      FROM images i LEFT JOIN prints p ON p.id = i.id
-      WHERE i.id IN (${_marks(ids)}) AND ${_isKept('i')}''', ids);
+    final kept = <Map<String, Object?>>[
+      for (final part in _parts(ids))
+        ...await txn.rawQuery('''
+          SELECT i.id, i.content_key, p.hash, p.colours, p.aspect_ratio
+          FROM images i LEFT JOIN prints p ON p.id = i.id
+          WHERE i.id IN (${_marks(part)}) AND ${_isKept('i')}''', part),
+    ];
     if (kept.isEmpty) return const <String>{};
     final looks = <Map<String, Object?>>[
       for (final row in kept)
@@ -1180,18 +1183,19 @@ final class ScanStore {
     await batch.commit(noResult: true);
     _keptLooks = null;
 
-    final keys = <String>[
+    final keys = <String>{
       for (final row in kept) ?row['content_key'] as String?,
-    ];
-    final hashes = <int>[for (final row in looks) row['hash']! as int];
+    };
+    final hashes = <int>{for (final row in looks) row['hash']! as int};
     return <String>{
-      for (final row in await txn.query(
-        'images',
-        columns: ['id'],
-        where: 'content_key IN (${_marks(keys)})',
-        whereArgs: keys,
-      ))
-        row['id']! as String,
+      for (final part in _parts(keys.toList()))
+        for (final row in await txn.query(
+          'images',
+          columns: ['id'],
+          where: 'content_key IN (${_marks(part)})',
+          whereArgs: part,
+        ))
+          row['id']! as String,
       // Only a first look. [_decide] compares the colours as well.
       if (hashes.isNotEmpty)
         for (final row in await txn.query('prints', columns: ['id', 'hash']))

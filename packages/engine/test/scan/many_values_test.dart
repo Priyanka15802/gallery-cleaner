@@ -1,14 +1,6 @@
-// C36, finding 3 in docs/input/review_engine_code.md. Copy to
-// packages/engine/test/scan/c36_many_values_test.dart and run with
-// `flutter test test/scan/c36_many_values_test.dart` in packages/engine.
-//
-// Android 11 has SQLite 3.28, which takes at most 999 values in one question
-// (SQLITE_MAX_VARIABLE_NUMBER). `ScanStore._parts` keeps to 200 for that
-// reason, but `_learnFromKept` gets every image that equals the ones just
-// opened, in one question. With about a thousand files of the same bytes, the
-// save fails there, and so does every later search at the same image. The
-// computer's SQLite takes 32,766, so this test counts the values instead,
-// with the logger of sqflite_common, which comes with sqflite_common_ffi.
+// Android 11 has SQLite 3.28, which takes at most 999 values in one question.
+// The computer's takes 32,766, so this test counts them instead, with the logger
+// of sqflite_common, which comes with sqflite_common_ffi.
 // ignore_for_file: depend_on_referenced_packages, experimental_member_use
 import 'package:contracts/contracts.dart';
 import 'package:engine/src/gallery/gallery_reader.dart';
