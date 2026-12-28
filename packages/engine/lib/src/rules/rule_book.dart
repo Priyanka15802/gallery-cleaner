@@ -15,8 +15,9 @@ enum Heading {
   quoteAuthor,
 
   /// Turns of phrase and proverbs that hardly anything but a saying has: "the
-  /// one who", "actions speak louder". Like the next two they only find the
-  /// shelf of a card that says nothing else, and never lead to a tick.
+  /// one who", "actions speak louder". Like the next two they find the shelf
+  /// of a card that says nothing else. Since C38 such a card is ticked when it
+  /// came through a chat and every word is one we know (`isPlainSaying`).
   saying,
 
   /// What sayings are full of, but other texts have too: "river", "becomes",
