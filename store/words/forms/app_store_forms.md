@@ -91,7 +91,7 @@ Send the product together with the first version, or it is not reviewed.
 
 ## Countries
 
-The same list as in `google_play_forms.md`. In the European Union, Apple also asks whether you are a trader and shows your address, phone and email there.
+The same list as in `google_play_forms.md`, so without the United Kingdom and the European Economic Area for now. That keeps both stores alike: the reason is the declaration at Google. In the European Union, Apple also asks whether you are a trader and shows your address, phone and email there.
 
 ## Where these answers come from
 

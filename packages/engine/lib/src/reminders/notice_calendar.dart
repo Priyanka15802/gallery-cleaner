@@ -3,6 +3,9 @@ import '../rules/rule_book.dart';
 /// A notice that was shown, or on iPhone one that is planned.
 typedef Notice = ({String festivalKey, DateTime at});
 
+/// A festival that a notice may be about now, and the day on which it began.
+typedef DueFestival = ({String key, DateTime start});
+
 /// Decides on which days a notice may be shown.
 final class NoticeCalendar {
   const NoticeCalendar(this.festivals);
@@ -22,17 +25,24 @@ final class NoticeCalendar {
   ///
   /// While another festival is on or starts tomorrow, more cards are on their
   /// way, so it waits.
-  String? festivalFor(DateTime day, Iterable<Notice> earlier) {
+  String? festivalFor(DateTime day, Iterable<Notice> earlier) =>
+      dueOn(day, earlier)?.key;
+
+  /// As [festivalFor], with the first day of that festival.
+  DueFestival? dueOn(DateTime day, Iterable<Notice> earlier) {
     final today = _dayOf(day);
     var inThisMonth = 0;
     for (final notice in earlier) {
       final at = _dayOf(notice.at);
+      // Shown while the phone's clock was ahead. When it really was, nobody
+      // knows, so it holds up no other festival.
+      if (at.isAfter(today)) continue;
       if (today.difference(at).inDays < _daysBetween) return null;
       if (at.year == today.year && at.month == today.month) inThisMonth++;
     }
     if (inThisMonth >= mostInAMonth) return null;
 
-    String? found;
+    DueFestival? found;
     int? daysSince;
     for (final festival in festivals) {
       for (final (:start, :end) in festival.dates) {
@@ -44,7 +54,7 @@ final class NoticeCalendar {
         final key = '${festival.slug}-${start.year}';
         if (earlier.any((notice) => notice.festivalKey == key)) continue;
         daysSince = since;
-        found = key;
+        found = (key: key, start: DateTime(start.year, start.month, start.day));
       }
     }
     return found;

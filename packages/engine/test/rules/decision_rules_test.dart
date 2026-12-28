@@ -227,10 +227,19 @@ void main() {
     });
   });
 
-  test('a card without a quote heading is gathered, never ticked', () {
+  test('a plain saying on a card is ticked, but one that names somebody or '
+      'trails off is only gathered', () {
     final found = decide('Trust your heart and never lose hope in life')!;
     expect(found.shelf, Shelf.quotes);
-    expect(found.tickedInAdvance, isFalse);
+    expect(found.tickedInAdvance, isTrue);
+    for (final text in <String>[
+      'Trust your heart and never lose hope in life, Riya',
+      'Trust your heart and never lose hope...',
+    ]) {
+      final gathered = decide(text)!;
+      expect(gathered.shelf, Shelf.quotes, reason: text);
+      expect(gathered.tickedInAdvance, isFalse, reason: text);
+    }
   });
 
   test('a long letter that begins with a greeting is not ticked', () {

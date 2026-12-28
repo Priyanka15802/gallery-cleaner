@@ -104,6 +104,62 @@ final class WalkTests: Walk {
     picture("nothing-found-further-down")
   }
 
+  /// Somebody who shares only two photos. The phone must not ask for more by itself,
+  /// and the app's own button must lead to where all can be allowed.
+  func testSomePhotos() {
+    app.launch()
+    press("welcomeButton")
+    press("permissionButton")
+    answer(["Limit Access…", "Limit Access...", "Limit Access"])
+    settle(5)
+    picture("choose-photos")
+    let photos = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'"))
+    see(photos.firstMatch)
+    for number in 0..<2 {
+      photos.element(boundBy: number).coordinate(
+        withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+      settle()
+    }
+    picture("two-chosen")
+    answer(["Done", "Add"])
+    see(text("permissionSelectedTitle"))
+    picture("only-some")
+    press("permissionUseSelected")
+    see(text("shelvesTitle"))
+    nothingAsked("some-first-search")
+
+    // The phone would ask once after every start.
+    app.terminate()
+    app.launch()
+    press("welcomeButton")
+    see(text("shelvesTitle"))
+    nothingAsked("some-second-start")
+
+    // On a simulator with iOS 26.5, Settings opens on its first page and not on the
+    // app's own, so the walk ends here.
+    press("permissionAllowAll")
+    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+    XCTAssert(settings.wait(for: .runningForeground, timeout: 30), "Settings did not open")
+    settle(5)
+    picture("some-phone-settings")
+  }
+
+  /// Apple's sheet "Select More Photos" and "Keep Current Selection".
+  private func nothingAsked(_ name: String) {
+    let sheet = NSPredicate(
+      format: "label CONTAINS[c] 'Keep Current' OR label CONTAINS[c] 'Select More'")
+    let end = Date().addingTimeInterval(20)
+    while Date() < end {
+      for place in [app, homeScreen] where place.buttons.matching(sheet).firstMatch.exists {
+        picture("\(name)-asked")
+        fail("The phone asks for more photos by itself", place.debugDescription)
+        return
+      }
+      settle()
+    }
+    picture(name)
+  }
+
   /// Opened anew after testMoving, with everything found still there.
   func testTheOtherScreens() {
     app.launch()
