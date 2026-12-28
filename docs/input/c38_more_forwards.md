@@ -114,3 +114,20 @@ C37's pictures are from its branch `claude/c-c37-cards` (not merged yet), scored
 | the same with a name or a relative | 0 of 3 | 0 of 3 |
 
 Exams after part 3: `exam.csv` 138 of 198, `exam2.csv` 123 of 174, `exam_long.csv` 74 of 154, no new wrong tick.
+
+## Part 4: a broken word is no tick (from C37's cards on the phones)
+
+C37's run (`docs/input/cards_result.md`, pull request 279) found 2 wrong ticks on each phone, none on the true words: three cards with words of faith whose faith words the reader broke, so only the good morning was left, and a personal message to Papa on a gold card that the iPhone read with broken words. They are wrong ticks, so they come before finding more.
+
+- **A broken word in Devanagari holds the tick.** No word begins with a vowel sign or a virama, and none has two vowel signs in a row ("राधेिराथे", "्ूर"). Where the reader made one, something on the card was misread, perhaps a word of faith or "Papa", so nothing is ticked for those words, as when the phone saw writing it could not read. The reason shown is the same ("words that the phone could not read").
+- **"Mata di", "Mataji", "Sherawali" and their Devanagari spellings are words of faith,** so "JA MATA / DI" does not leave only "Shubh Prabhat".
+- **Not covered:** a Gujarati "જય માતાજી" that the iPhone's Hindi reader turned into well-formed Devanagari letters that mean nothing ("४थ भाताछ"). No rule of words can tell that from a name, so it is a line for Track B's guard in `for_track_b.md`.
+
+**New invented examples, written first** (`test/rules/c38_misread.csv`): 6 greetings read well, and 8 misread words of faith and messages.
+
+| Set | Before | After |
+| --- | --- | --- |
+| greetings read well, ticked | 6 of 6 | 6 of 6 |
+| broken words of faith and messages, ticked | 7 of 8 | 0 of 8 |
+
+The exams are unchanged (138 of 198, 123 of 174, 74 of 154), because their words are taken as read perfectly. What this costs on the phones, where a good card can also come back with a broken word, is measured on C37's readings again below.
