@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
+import 'package:app/src/screens/done_screen.dart';
 import 'package:app/src/state/phone_notes.dart';
 import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
@@ -267,8 +268,6 @@ Future<void> visitScreens(
   await tapOn(button(text.reviewMove));
   await tapOn(button(text.reviewMove).last);
   await onScreen('done_early');
-  await tapOn(button(text.noticeOffer));
-  await onScreen('done_notice');
   await back();
   await onScreen('scan_after_first');
 
@@ -333,8 +332,11 @@ Future<void> visitScreens(
   await onScreen('confirm');
   await tapOn(button(text.reviewMove).last);
   await onScreen('done');
+  // "Share a card" stands back for the card about Pro, which shows only once.
+  await go('/done', tester.widget<DoneScreen>(find.byType(DoneScreen)).result);
   await tapOn(button(text.shareOffer));
   await onScreen('share_card');
+  await back();
   await back();
   await go('/bin');
   await onScreen('bin');

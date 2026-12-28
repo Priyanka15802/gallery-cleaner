@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
+import 'package:app/src/state/phone_notes.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,7 @@ Future<void> openDone(WidgetTester tester, int moved) async {
         startAccess: PhotoAccess.full,
       ),
       store: FakeStore(),
+      notes: await _proWasShown(),
       locale: const Locale('en'),
     ),
   );
@@ -48,6 +50,13 @@ Future<void> openDone(WidgetTester tester, int moved) async {
 }
 
 Finder button(String label) => find.widgetWithText(KitButton, label);
+
+/// Without the card about Pro, which goes first.
+Future<PhoneNotes> _proWasShown() async {
+  final notes = MemoryNotes();
+  await notes.write('pro_card_shown', 'yes');
+  return notes;
+}
 
 Future<void> openCard(WidgetTester tester) async {
   await tester.ensureVisible(button(text.shareOffer));

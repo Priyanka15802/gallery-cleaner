@@ -18,7 +18,10 @@ class HowScreen extends StatelessWidget {
         text.howLookTitle,
         <String>[
           text.howLook,
-          if (AppScope.of(context).scan.goesOnBehind) text.howBehind,
+          if (AppScope.of(context).scan.goesOnBehind)
+            text.howBehind
+          else
+            text.scanCharging,
           if (AppScope.of(context).notice.exist) text.howNotice,
         ].join(' '),
       ),

@@ -203,7 +203,11 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                     onSpace: () => _open(Routes.space),
                   ),
                   if (onlySome)
-                    _OnlySomeNote(onAllowAll: _engine.openSystemSettings),
+                    _OnlySomeNote(
+                      // With nothing found, the note above says it already.
+                      explain: _scan.isRunning || _scan.shelves.isNotEmpty,
+                      onAllowAll: _engine.openSystemSettings,
+                    ),
                 ],
               ),
             ),
@@ -245,7 +249,6 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           // Of only some photos, the numbers would say nothing
                           // about the phone or a year.
                           places: onlySome ? null : _scan.places,
-                          binBytes: _scan.binBytes,
                           screenshots: _scan.screenshots,
                           hasPro: hasPro,
                           withYear:
@@ -261,29 +264,6 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                 );
               },
             ),
-            // Below the shelves, which matter more.
-            // Not needed where a search goes on behind other apps.
-            if (_scan.isRunning && !_scan.goesOnBehind)
-              Container(
-                width: math.min(width, column),
-                padding: EdgeInsets.only(
-                  top: _scan.shelves.isEmpty ? 0 : KitSpace.m,
-                ),
-                // A search that rests says itself when it goes on. The room
-                // stays, so that nothing moves, and nobody hears it.
-                child: Visibility(
-                  visible: _scan.progress?.rest == null,
-                  maintainSize: true,
-                  maintainAnimation: true,
-                  maintainState: true,
-                  child: Text(
-                    text.scanCharging,
-                    style: KitType.small.copyWith(
-                      color: KitColors.of(context).textMuted,
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),
@@ -383,8 +363,9 @@ class _Header extends StatelessWidget {
           ),
         if (first == null && scan.allNews > 0)
           _Large(scan.allNews, text.newSince(scan.allNews)),
-        if (!running && scan.pickedCount > 0)
-          _Picked(scan, large: first == null && scan.allNews == 0),
+        // Not beside what is new: each shelf says how many it holds.
+        if (!running && scan.pickedCount > 0 && scan.allNews == 0)
+          _Picked(scan, large: first == null),
         if (running)
           _Searching(scan)
         else if (failed && scan.shelves.isEmpty)
@@ -424,17 +405,7 @@ class _Header extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: scan.pickedCount > 0
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: KitSpace.xs,
-                    children: <Widget>[
-                      // Not beside a button that leads to a shelf, and not
-                      // for someone who has cleared one already.
-                      if (first == null && scan.beforeFirstClean)
-                        Text(text.scanOpenShelf, style: KitType.body),
-                      Text(text.scanNothingMoves, style: muted),
-                    ],
-                  )
+                ? Text(text.scanNothingMoves, style: muted)
                 : Text(text.scanNothingPicked, style: KitType.heading),
           ),
       ],
@@ -562,7 +533,7 @@ class _Picked extends StatelessWidget {
 
   final ScanController scan;
 
-  /// Not beside the first images to clear or what is new, which matter more.
+  /// Not beside the first images to clear, which matter more.
   final bool large;
 
   @override
@@ -600,14 +571,26 @@ class _Large extends StatelessWidget {
 }
 
 class _OnlySomeNote extends StatelessWidget {
-  const _OnlySomeNote({required this.onAllowAll});
+  const _OnlySomeNote({required this.explain, required this.onAllowAll});
 
+  final bool explain;
   final VoidCallback onAllowAll;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
+    final allow = KitButton(
+      label: text.permissionAllowAll,
+      kind: KitButtonKind.secondary,
+      onPressed: onAllowAll,
+    );
+    if (!explain) {
+      return Padding(
+        padding: const EdgeInsets.only(top: KitSpace.m),
+        child: allow,
+      );
+    }
     return Container(
       margin: const EdgeInsets.only(top: KitSpace.m),
       padding: const EdgeInsets.all(KitSpace.m),
@@ -623,11 +606,7 @@ class _OnlySomeNote extends StatelessWidget {
             text.scanSelectedNote,
             style: KitType.body.copyWith(color: colors.onPrimarySoft),
           ),
-          KitButton(
-            label: text.permissionAllowAll,
-            kind: KitButtonKind.secondary,
-            onPressed: onAllowAll,
-          ),
+          allow,
         ],
       ),
     );

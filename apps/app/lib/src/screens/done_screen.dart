@@ -14,8 +14,6 @@ import '../widgets/gallery_drawing.dart';
 import '../widgets/kept_photo_card.dart';
 import '../widgets/rating_card.dart';
 import '../widgets/share_card.dart';
-import '../widgets/tell_me.dart';
-import '../words.dart';
 
 /// What [Routes.done] takes after videos were moved, instead of the
 /// [BinResult] alone.
@@ -46,6 +44,10 @@ class _DoneScreenState extends State<DoneScreen> {
   bool _showPro = false;
   bool _showRating = false;
 
+  /// It is known whether one of the cards shows. "Share a card" stands back
+  /// for them, and comes only then, so that it never goes away again.
+  bool _isFilled = false;
+
   /// One of the person's own photos. Never beside the card about Pro or the
   /// question for a rating.
   KeptPhoto? _kept;
@@ -53,15 +55,16 @@ class _DoneScreenState extends State<DoneScreen> {
 
   late final RatingQuestion _rating;
 
-  /// The search still ran when this screen opened.
-  late final bool _searchGoesOn = AppScope.of(context).scan.isRunning;
-
   @override
   void initState() {
     super.initState();
     final scope = AppScope.of(context);
     _rating = RatingQuestion(scope.notes, scope.now);
-    unawaited(_fill());
+    unawaited(
+      _fill().whenComplete(() {
+        if (mounted) setState(() => _isFilled = true);
+      }),
+    );
   }
 
   @override
@@ -132,9 +135,12 @@ class _DoneScreenState extends State<DoneScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: KitSpace.m,
           children: <Widget>[
-            if (_searchGoesOn) const _GoesOn(),
             // The card speaks of images only.
-            if (moved > 0 && !widget.videos)
+            if (_isFilled &&
+                !_showPro &&
+                !_showRating &&
+                moved > 0 &&
+                !widget.videos)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: KitButton(
@@ -159,65 +165,6 @@ class _DoneScreenState extends State<DoneScreen> {
   }
 }
 
-/// The search that still runs behind this screen.
-class _GoesOn extends StatefulWidget {
-  const _GoesOn();
-
-  @override
-  State<_GoesOn> createState() => _GoesOnState();
-}
-
-class _GoesOnState extends State<_GoesOn> {
-  /// What a screen reader need not say, because it was so all along.
-  late final ReminderStatus _known;
-
-  @override
-  void initState() {
-    super.initState();
-    _known = AppScope.of(context).notice.state;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppScope(:scan, :notice) = AppScope.of(context);
-    final text = AppText.of(context);
-    return ListenableBuilder(
-      listenable: Listenable.merge(<Listenable>[scan, notice]),
-      // Keeps its room when the search ends, so that no button moves.
-      builder: (context, _) => Visibility(
-        visible: scan.isRunning,
-        maintainSize: true,
-        maintainAnimation: true,
-        maintainState: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Semantics(
-              container: true,
-              liveRegion:
-                  notice.state != ReminderStatus.off && notice.state != _known,
-              child: KitRoom(
-                noticeLine(text, notice.state) ?? text.doneGoesOn,
-                room: <String>[
-                  if (notice.exist) ...<String>[
-                    text.doneGoesOn,
-                    text.noticeOn,
-                    text.noticeBlocked,
-                  ],
-                ],
-                style: KitType.body.copyWith(
-                  color: KitColors.of(context).textMuted,
-                ),
-              ),
-            ),
-            if (notice.exist) const TellMe(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ProCard extends StatelessWidget {
   const _ProCard();
 
@@ -225,7 +172,6 @@ class _ProCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
-    final shelves = proShelves.map(text.shelf).join(', ');
     return Container(
       padding: const EdgeInsets.fromLTRB(
         KitSpace.m,
@@ -244,9 +190,7 @@ class _ProCard extends StatelessWidget {
         children: <Widget>[
           KitHeading(child: Text(text.doneProTitle, style: KitType.label)),
           Text(
-            AppScope.of(context).engine is VideoApi
-                ? text.doneProBodyVideos(shelves)
-                : text.doneProBody(shelves),
+            text.proOnce,
             style: KitType.small.copyWith(color: colors.textMuted),
           ),
           KitButton(

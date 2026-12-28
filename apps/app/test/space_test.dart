@@ -132,7 +132,7 @@ void main() {
 
     final all = addUp((await readPlaces(phone))!.values);
     expect(all.count, 30);
-    final words = text.firstFromChatsSize('30', '30', text.size(all.bytes!));
+    final words = '${text.spaceChats}, ${text.size(all.bytes!)}';
     // In the place of the line that was there, with the button still idle.
     expect(line(words), findsOneWidget);
     expect(line(text.spaceTitle), findsNothing);
@@ -183,11 +183,6 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    Future<String> chats(EngineApi engine) async {
-      final bytes = fromChats((await readPlaces(engine))!)!.bytes!;
-      return '${text.spaceChats}, ${text.size(bytes)}';
-    }
-
     Future<void> openAndBack(WidgetTester tester) async {
       await tester.ensureVisible(row());
       await tester.pumpAndSettle();
@@ -199,19 +194,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('opens the page before and after the first clean, with the '
-        'size of now', (tester) async {
+    testWidgets('opens the page before and after the first clean, and leaves '
+        'the numbers to it', (tester) async {
       final phone = FakeEngine(
         startAccess: PhotoAccess.full,
         tick: Duration.zero,
       );
       await search(tester, phone);
       await tester.pumpAndSettle();
-      final before = await chats(phone);
-      expect(
-        find.descendant(of: row(), matching: line(before)),
-        findsOneWidget,
-      );
+      expect(tester.widget<MoreRow>(row()).detail, isNull);
       // The first of the list.
       expect(
         tester
@@ -235,24 +226,9 @@ void main() {
           .state<NavigatorState>(find.byType(Navigator))
           .popUntil((route) => route.settings.name == '/shelves');
       await tester.pumpAndSettle();
-      // Smaller, with the bin beside it, because that still takes up space.
-      final after = await chats(phone);
-      expect(after, isNot(before));
-      final bin = await phone.binState();
-      final size = text.size(bin.bytes);
-      expect(
-        find.descendant(
-          of: row(),
-          matching: line('$after\n${text.binTitle}, $size'),
-        ),
-        findsOneWidget,
-      );
+      // What is in the bin still takes up space. The page says so.
+      expect(tester.widget<MoreRow>(row()).detail, isNull);
       await openAndBack(tester);
-
-      await phone.emptyBin();
-      await search(tester, phone);
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: row(), matching: line(after)), findsOneWidget);
     });
 
     testWidgets('for someone who has cleaned before, once the search is over '
@@ -292,20 +268,6 @@ void main() {
         await search(tester, phone);
         await tester.pumpAndSettle();
         expect(row(), findsNothing);
-      }
-    });
-
-    testWidgets('leaves out a size that is not known', (tester) async {
-      await search(tester, _OldIphone());
-      await tester.pumpAndSettle();
-      expect(tester.widget<MoreRow>(row()).detail, isNull);
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      try {
-        await search(tester, SpacePhone());
-        await tester.pumpAndSettle();
-        expect(tester.widget<MoreRow>(row()).detail, isNull);
-      } finally {
-        debugDefaultTargetPlatformOverride = null;
       }
     });
   });
@@ -441,7 +403,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(line(text.firstFromChats('2,378', '32')), findsOneWidget);
+    expect(line('${text.spaceChats}, 32'), findsOneWidget);
   });
 
   testWidgets('an iPhone does not say what came from chats', (tester) async {
