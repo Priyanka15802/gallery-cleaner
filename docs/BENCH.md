@@ -111,6 +111,18 @@ The `speed` workflow has three inputs: how often to load the gallery, a branch t
 
 EMULATOR, NOT A PHONE. Android 16, 50,000 tiny images, all from WhatsApp (run of #167). The answer took 7.7 ms right after the list was complete, while the search went on, and 7.5 ms after the search. The whole search took 1,951 s, 1,536 images a minute, with at most 151 MB.
 
+### 50,000 images on an iPhone (A18), 28 December 2026
+
+SIMULATOR, NOT A PHONE. iOS 26.5 on GitHub's Mac with an Apple chip, debug build, tiny images. Runs 52198122964 and 52217279121, on two machines.
+
+| | Before | After |
+| --- | --- | --- |
+| First list, before any image is opened | 702 s | about 600 s |
+| List of a later search | 590 s | 14 s |
+| Most memory | 380 MB | 379 MB |
+
+The first list is slow because the phone says each image's name one by one, about 12 ms each here. The "after" run asked for several names at once, which gained little and was taken out again.
+
 ## Memory: how far we are from the limits (A42), 27 December 2026
 
 **What Google Play will judge.** From 15 February 2027 an app that uses too much may be shown less or not be published ([Google's page](https://support.google.com/googleplay/android-developer/answer/18852573), read on 27 December 2026). It counts the memory that no file stands behind, in use or swapped out ("anonymous RSS + swap"), each day, over seven days, and looks at the value that 9 of 10 measurements stay under. The limit depends on the phone's memory:

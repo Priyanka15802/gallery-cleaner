@@ -49,21 +49,14 @@ final class PhotoLibrary: IphoneApi {
 
   func images(ids: [String], known: [String: Int64]) async throws -> [PhotoRow] {
     await inBackground {
-      var assets: [PHAsset] = []
+      var rows: [PhotoRow] = []
       PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
-        .enumerateObjects { asset, _, _ in assets.append(asset) }
-      // Nearly all of the time is spent waiting for the library to say the name.
-      var rows = [PhotoRow?](repeating: nil, count: assets.count)
-      rows.withUnsafeMutableBufferPointer { places in
-        // Each turn writes only to its own place.
-        nonisolated(unsafe) let places = places
-        DispatchQueue.concurrentPerform(iterations: assets.count) { at in
+        .enumerateObjects { asset, _, _ in
           autoreleasepool {
-            places[at] = Self.row(assets[at], knownChange: known[assets[at].localIdentifier])
+            rows.append(Self.row(asset, knownChange: known[asset.localIdentifier]))
           }
         }
-      }
-      return rows.compactMap { $0 }
+      return rows
     }
   }
 
