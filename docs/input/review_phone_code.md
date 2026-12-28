@@ -1,6 +1,6 @@
 # The code that talks to the phone, read with fresh eyes (C35)
 
-28 December 2026, Track C, on `main` at 49a03ff. Written without a phone: Kotlin and Swift cannot run where Track C works, so every finding comes from reading, and one of them also from a Dart test through the bridge. `docs/TRACK_C.md` names this file `review_phone_code.md`; it is this one.
+28 December 2026, Track C, on `main` at 49a03ff. Written without a phone: Kotlin and Swift cannot run where Track C works, so every finding comes from reading, and one of them also from a Dart test through the bridge.
 
 ## What was read
 
