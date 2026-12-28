@@ -161,7 +161,7 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
   Future<void> _videos() async {
     final ids = await IphoneVideoApi().videoIds(null);
     _check(ids.length == 5, '${ids.length} of 5 videos are listed');
-    for (final row in await _photos.images(ids)) {
+    for (final row in await _photos.images(ids, const {})) {
       _say('${row.name}, the list says ${row.bytes} bytes');
     }
     _clock.reset();
@@ -193,7 +193,9 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
   Future<void> _read() async {
     final ids = await _photos.imageIds(null);
     _clock.reset();
-    final rows = {for (final row in await _photos.images(ids)) row.id: row};
+    final rows = {
+      for (final row in await _photos.images(ids, const {})) row.id: row,
+    };
     _say('described ${rows.length} in ${_clock.elapsedMilliseconds} ms');
     final out = <String>[];
     var next = 0;
@@ -299,14 +301,20 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
 
     final refused = await _engine.moveToBin(ids);
     _check(refused.cancelledByPerson, 'a no is a no');
-    _check((await _photos.images(ids)).length == 6, 'nothing has moved');
+    _check(
+      (await _photos.images(ids, const {})).length == 6,
+      'nothing has moved',
+    );
     _say('The person said no');
     // Long enough for the test to see it.
     await Future<void>.delayed(const Duration(seconds: 5));
 
     final moved = await _engine.moveToBin(ids);
     _check(moved.changedIds.length == 6, '5 images and a video have moved');
-    _check((await _photos.images(ids)).isEmpty, 'they left the library');
+    _check(
+      (await _photos.images(ids, const {})).isEmpty,
+      'they left the library',
+    );
     final after = await _engine.binState();
     _check(after.count == before.count + 6, 'they are counted');
     _check((await _engine.videos()).length == 4, 'the video is off the list');

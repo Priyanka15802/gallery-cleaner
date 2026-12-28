@@ -47,23 +47,34 @@ final class PhotoLibrary: IphoneApi {
     return ids
   }
 
-  func images(ids: [String]) async throws -> [PhotoRow] {
+  func images(ids: [String], known: [String: Int64]) async throws -> [PhotoRow] {
     await inBackground {
-      var rows: [PhotoRow] = []
+      var assets: [PHAsset] = []
       PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
-        .enumerateObjects { asset, _, _ in
-          autoreleasepool { rows.append(Self.row(asset)) }
+        .enumerateObjects { asset, _, _ in assets.append(asset) }
+      // Nearly all of the time is spent waiting for the library to say the name.
+      var rows = [PhotoRow?](repeating: nil, count: assets.count)
+      rows.withUnsafeMutableBufferPointer { places in
+        // Each turn writes only to its own place.
+        nonisolated(unsafe) let places = places
+        DispatchQueue.concurrentPerform(iterations: assets.count) { at in
+          autoreleasepool {
+            places[at] = Self.row(assets[at], knownChange: known[assets[at].localIdentifier])
+          }
         }
-      return rows
+      }
+      return rows.compactMap { $0 }
     }
   }
 
-  private static func row(_ asset: PHAsset) -> PhotoRow {
-    let resource = asset.currentFile
+  private static func row(_ asset: PHAsset, knownChange: Int64?) -> PhotoRow {
     // An image without a date has always been there, as far as we know.
     let taken = Int64(asset.creationDate?.timeIntervalSince1970 ?? 0)
     // `modificationDate` alone also moves when an image becomes a favourite.
     let edited = asset.hasAdjustments ? asset.modificationDate : nil
+    let changed = edited.map { Int64($0.timeIntervalSince1970) } ?? taken
+    let isUnchanged = changed == knownChange
+    let resource = isUnchanged ? nil : asset.currentFile
     return PhotoRow(
       id: asset.localIdentifier,
       name: resource?.name,
@@ -71,13 +82,14 @@ final class PhotoLibrary: IphoneApi {
       width: Int64(asset.pixelWidth),
       height: Int64(asset.pixelHeight),
       takenAtSeconds: taken,
-      changedAtSeconds: edited.map { Int64($0.timeIntervalSince1970) } ?? taken,
+      changedAtSeconds: changed,
       isFavourite: asset.isFavorite,
       isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot),
       hasCameraExtras: !asset.mediaSubtypes.isDisjoint(with: [
         .photoLive, .photoPanorama, .photoHDR, .photoDepthEffect,
         .videoHighFrameRate, .videoTimelapse, .videoCinematic,
-      ]) || asset.burstIdentifier != nil
+      ]) || asset.burstIdentifier != nil,
+      isUnchanged: isUnchanged
     )
   }
 

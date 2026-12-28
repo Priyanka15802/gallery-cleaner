@@ -34,6 +34,7 @@ class PhotoRow {
     required this.isFavourite,
     required this.isScreenshot,
     required this.hasCameraExtras,
+    this.isUnchanged = false,
   });
 
   final String id;
@@ -55,6 +56,9 @@ class PhotoRow {
   /// A live photo, a panorama, a portrait with depth or the like. Only a
   /// camera makes these, and they are lost when an image is forwarded.
   final bool hasCameraExtras;
+
+  /// We had it with this time of change, so its name and size were not asked for.
+  final bool isUnchanged;
 }
 
 /// Something found on an image. Positions go from 0 to 1 across and down.
@@ -167,9 +171,10 @@ abstract class IphoneApi {
   @async
   List<String> imageIds(String? albumId);
 
-  /// Leaves out those that are gone. In any order.
+  /// Leaves out those that are gone. In any order. [known] has the time of change
+  /// of those we have had before. Asking for the name takes nearly all the time.
   @async
-  List<PhotoRow> images(List<String> ids);
+  List<PhotoRow> images(List<String> ids, Map<String, int> known);
 
   /// A SHA-256 of the whole file. Null when it is not on the phone.
   @async

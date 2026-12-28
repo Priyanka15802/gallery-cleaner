@@ -194,7 +194,8 @@ many_images() {
   echo "== Opened again"
   before="$(last_done)"
   open_hard
-  until_said 3000 '^copies '
+  # Asking for every name again took ten minutes.
+  until_said 300 '^copies '
   goes_on "$before"
   close_hard
 
