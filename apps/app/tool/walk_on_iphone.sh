@@ -2,7 +2,7 @@
 # Walks through the real app in an iPhone simulator, on a part of the drawn test
 # gallery, from Welcome to erasing the app's data: ios/RunnerUITests/WalkTests.swift.
 # On the way it looks at the first screens in the dark, with large text, in Hindi and in
-# Marathi, and at last at a phone without any forward.
+# Marathi, and at last at a phone without any forward, and at one that shares only some photos.
 # Pictures of every screen are in out/walk-iphone. Needs a Mac and testdata/gallery.
 # Usage: walk_on_iphone.sh
 set -euo pipefail
@@ -119,6 +119,11 @@ listen
 fill_phone photos
 xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
 walk testNoForwards en none- || good=0
+
+# And somebody who shares only some photos. Without the app, the phone forgets the answer.
+xcrun simctl uninstall "$phone" "$id"
+xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
+walk testSomePhotos en some- || good=0
 
 # What does not fit, or went wrong without closing the app.
 if grep -E "EXCEPTION CAUGHT|overflowed by|Unhandled Exception" "$out/app.txt"; then
