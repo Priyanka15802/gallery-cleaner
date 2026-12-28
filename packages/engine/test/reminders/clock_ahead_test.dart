@@ -1,13 +1,6 @@
-// C36, finding 2 in docs/input/review_engine_code.md. Copy to
-// packages/engine/test/reminders/c36_clock_ahead_test.dart and run with
-// `flutter test test/reminders/c36_clock_ahead_test.dart` in packages/engine.
-//
-// The daily check counts the images that came after the last clean, or after
-// reminders were turned on. Both times are written down with the phone's
-// clock. When that clock was ahead at that moment (a phone that has been flat,
-// a date set by hand) and is put right later, the saved time lies in the
-// future, nothing ever counts as new, and no festival notice comes until the
-// clock reaches it again.
+// A phone that has been flat, or whose date was set by hand, can write down a
+// time that is still to come once its clock is right again. Such a time must
+// not keep the notices away until then.
 import 'package:contracts/contracts.dart';
 import 'package:engine/src/reminders/real_reminders.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,4 +76,33 @@ void main() {
       expect(notices.shown, hasLength(1));
     },
   );
+
+  test('a notice shown while the clock was ahead holds up no other', () async {
+    now = DateTime(2026, 12, 1, 9);
+    await turnOn();
+    receive(24, DateTime(2027, 1, 26, 8));
+    now = DateTime(2027, 1, 27, 2);
+    await reminders().checkToday();
+    expect(notices.shown, hasLength(1));
+
+    phone.images.clear();
+    receive(24, DateTime(2026, 12, 25, 8));
+    now = DateTime(2026, 12, 26, 2);
+    await reminders().checkToday();
+    expect(notices.shown, hasLength(2));
+    now = DateTime(2026, 12, 27, 2);
+    await reminders().checkToday();
+    expect(notices.shown, hasLength(2));
+  });
+
+  test('a new language does not keep a time that is still to come', () async {
+    now = DateTime(2027, 2, 20, 9);
+    await turnOn();
+    now = DateTime(2026, 12, 26, 1);
+    await turnOn();
+    receive(24, DateTime(2026, 12, 25, 8));
+    now = DateTime(2026, 12, 26, 2);
+    await reminders().checkToday();
+    expect(notices.shown, isEmpty);
+  });
 }

@@ -97,7 +97,7 @@ class RealReminders implements ReminderApi, SearchNoticeApi {
     required String bodyWithoutCount,
   }) async {
     final choice = ReminderChoice(
-      since: (await _notes.choice())?.since ?? _now(),
+      since: _unlessAhead((await _notes.choice())?.since) ?? _now(),
       channelName: channelName,
       title: title,
       body: body,
@@ -275,15 +275,18 @@ class RealReminders implements ReminderApi, SearchNoticeApi {
 
     final calendar = NoticeCalendar((await _loadRules()).festivals);
     final shown = await _notes.notices();
-    final key = calendar.festivalFor(_now(), shown);
-    if (key == null) return 'No notice is due today.';
+    final due = calendar.dueOn(_now(), shown);
+    if (due == null) return 'No notice is due today.';
+    final key = due.key;
 
     final access = photoAccessFrom(await _phone.permissionFacts());
     if (access != PhotoAccess.full && access != PhotoAccess.selectedOnly) {
       return 'The gallery cannot be read.';
     }
-    final clean = await _notes.lastClean() ?? choice.since;
-    final times = <DateTime>[for (final notice in shown) notice.at];
+    final clean = await _countFrom(choice, due);
+    final times = <DateTime>[
+      for (final notice in shown) ?_unlessAhead(notice.at),
+    ];
     // What the person was told about before is no reason for a new notice.
     final news = times.fold(clean, (a, b) => b.isAfter(a) ? b : a);
     final (:sinceClean, :sinceNews) = await _count(clean, news);
@@ -304,6 +307,21 @@ class RealReminders implements ReminderApi, SearchNoticeApi {
     );
     return 'Told the person about $sinceClean images after $key.';
   }
+
+  /// The last clean, or else when reminders were turned on. When the clock was
+  /// ahead at that moment, only the images since the festival began count.
+  Future<DateTime> _countFrom(ReminderChoice choice, DueFestival due) async {
+    final clean = await _notes.lastClean();
+    final since = _unlessAhead(choice.since);
+    if (clean == null) return since ?? due.start;
+    return _unlessAhead(clean) ??
+        (since != null && since.isAfter(due.start) ? since : due.start);
+  }
+
+  /// A time that is still to come was noted while the phone's clock was ahead,
+  /// and says nothing.
+  DateTime? _unlessAhead(DateTime? noted) =>
+      noted == null || noted.isAfter(_now()) ? null : noted;
 
   /// Images that others sent on a chat app and that arrived after these times.
   Future<({int sinceClean, int sinceNews})> _count(
