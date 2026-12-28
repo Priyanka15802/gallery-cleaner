@@ -177,7 +177,7 @@ void main() {
 const int _first = 19;
 const int _second = 22;
 const int _third = 20;
-const int _fresh = 8;
+const int _fresh = 10;
 
 const ImageLook _card = ImageLook(flatShare: 0.8);
 const ImageLook _page = ImageLook(

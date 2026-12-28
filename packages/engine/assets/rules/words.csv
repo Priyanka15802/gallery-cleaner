@@ -13765,9 +13765,6 @@ no_name,hinglish,buri,C38
 no_name,hinglish,bure,C38
 no_name,hinglish,darwaza,C38
 no_name,hinglish,darwaze,C38
-no_name,hinglish,jeena,C38
-no_name,hinglish,jeete,C38
-no_name,hinglish,jeeta,C38
 no_name,hinglish,marna,C38
 no_name,hinglish,haarna,C38
 no_name,hinglish,haarte,C38
@@ -13812,7 +13809,6 @@ no_name,hinglish,asafalta,C38
 no_name,hinglish,koshish,C38
 no_name,hinglish,imaandari,C38
 no_name,hinglish,sabar,C38
-no_name,hinglish,sukh,C38
 no_name,hinglish,kal,C38
 no_name,hinglish,aaj,C38
 no_name,hinglish,kabhi bhi,C38
@@ -13928,12 +13924,8 @@ no_name,hi,बीज,C38
 no_name,hi,पेड़,C38
 no_name,hi,नदी,C38
 no_name,hi,पत्थर,C38
-no_name,hi,सागर,C38
-no_name,hi,दीपक,C38
-no_name,hi,दीया,C38
 no_name,hi,अंधेरा,C38
 no_name,hi,उजाला,C38
-no_name,hi,रोशनी,C38
 no_name,hi,सुबह,C38
 no_name,hi,रात,C38
 no_name,hi,दिन,C38
@@ -13965,7 +13957,6 @@ no_name,mr,सगळे,C38
 no_name,mr,सगळ्यांना,C38
 no_name,mr,आयुष्य,C38
 no_name,mr,आयुष्यात,C38
-no_name,mr,यश,C38
 no_name,mr,प्रयत्न,C38
 no_name,mr,विचार,C38
 no_name,mr,मेहनत,C38
@@ -13974,7 +13965,6 @@ no_name,mr,जगा,C38
 no_name,mr,जगणे,C38
 no_name,mr,जगायला,C38
 no_name,mr,सुंदर,C38
-no_name,mr,सुख,C38
 no_name,mr,दुःख,C38
 no_name,mr,मन,C38
 no_name,mr,माणूस,C38
@@ -14006,16 +13996,9 @@ no_name,mr,मोठा,C38
 no_name,mr,छोटे,C38
 no_name,mr,नवीन,C38
 no_name,mr,जुने,C38
-no_name,mr,मित्र,C38
 no_name,mr,नाती,C38
 no_name,mr,नातं,C38
-no_name,mr,मैत्री,C38
-no_name,mr,विश्वास,C38
-no_name,mr,धैर्य,C38
-no_name,mr,संयम,C38
 no_name,mr,जिद्द,C38
-no_name,mr,स्वप्न,C38
-no_name,mr,स्वप्ने,C38
 no_name,mr,मार्ग,C38
 no_name,mr,प्रत्येक,C38
 no_name,mr,दिवस,C38
@@ -14028,22 +14011,751 @@ no_name,mr,मिळेल,C38
 no_name,mr,मिळते,C38
 no_name,mr,मिळतो,C38
 quote_word,mr,आयुष्य,C38
-quote_word,mr,यश,C38
 quote_word,mr,प्रयत्न,C38
-quote_word,mr,मेहनत,C38
-quote_word,mr,विचार,C38
-quote_word,mr,सुख,C38
-quote_word,mr,दुःख,C38
-quote_word,mr,स्वप्न,C38
-quote_word,mr,स्वप्ने,C38
 quote_word,mr,माणूस,C38
-quote_word,mr,मन,C38
 quote_word,mr,नाती,C38
 quote_word,mr,नातं,C38
-quote_word,mr,मैत्री,C38
-quote_word,mr,विश्वास,C38
-quote_word,mr,धैर्य,C38
-quote_word,mr,संयम,C38
 quote_word,mr,जिद्द,C38
-quote_word,mr,प्रेम,C38
-quote_word,mr,आनंदी,C38
+birthday,en,happy 1st birthday,C38
+birthday,en,happy 1st anniversary,C38
+birthday,en,happy 1st wedding anniversary,C38
+birthday,en,happy 1st marriage anniversary,C38
+birthday,en,happy 2nd birthday,C38
+birthday,en,happy 2nd anniversary,C38
+birthday,en,happy 2nd wedding anniversary,C38
+birthday,en,happy 2nd marriage anniversary,C38
+birthday,en,happy 3rd birthday,C38
+birthday,en,happy 3rd anniversary,C38
+birthday,en,happy 3rd wedding anniversary,C38
+birthday,en,happy 3rd marriage anniversary,C38
+birthday,en,happy 4th birthday,C38
+birthday,en,happy 4th anniversary,C38
+birthday,en,happy 4th wedding anniversary,C38
+birthday,en,happy 4th marriage anniversary,C38
+birthday,en,happy 5th birthday,C38
+birthday,en,happy 5th anniversary,C38
+birthday,en,happy 5th wedding anniversary,C38
+birthday,en,happy 5th marriage anniversary,C38
+birthday,en,happy 6th birthday,C38
+birthday,en,happy 6th anniversary,C38
+birthday,en,happy 6th wedding anniversary,C38
+birthday,en,happy 6th marriage anniversary,C38
+birthday,en,happy 7th birthday,C38
+birthday,en,happy 7th anniversary,C38
+birthday,en,happy 7th wedding anniversary,C38
+birthday,en,happy 7th marriage anniversary,C38
+birthday,en,happy 8th birthday,C38
+birthday,en,happy 8th anniversary,C38
+birthday,en,happy 8th wedding anniversary,C38
+birthday,en,happy 8th marriage anniversary,C38
+birthday,en,happy 9th birthday,C38
+birthday,en,happy 9th anniversary,C38
+birthday,en,happy 9th wedding anniversary,C38
+birthday,en,happy 9th marriage anniversary,C38
+birthday,en,happy 10th birthday,C38
+birthday,en,happy 10th anniversary,C38
+birthday,en,happy 10th wedding anniversary,C38
+birthday,en,happy 10th marriage anniversary,C38
+birthday,en,happy 11th birthday,C38
+birthday,en,happy 11th anniversary,C38
+birthday,en,happy 11th wedding anniversary,C38
+birthday,en,happy 11th marriage anniversary,C38
+birthday,en,happy 12th birthday,C38
+birthday,en,happy 12th anniversary,C38
+birthday,en,happy 12th wedding anniversary,C38
+birthday,en,happy 12th marriage anniversary,C38
+birthday,en,happy 13th birthday,C38
+birthday,en,happy 13th anniversary,C38
+birthday,en,happy 13th wedding anniversary,C38
+birthday,en,happy 13th marriage anniversary,C38
+birthday,en,happy 14th birthday,C38
+birthday,en,happy 14th anniversary,C38
+birthday,en,happy 14th wedding anniversary,C38
+birthday,en,happy 14th marriage anniversary,C38
+birthday,en,happy 15th birthday,C38
+birthday,en,happy 15th anniversary,C38
+birthday,en,happy 15th wedding anniversary,C38
+birthday,en,happy 15th marriage anniversary,C38
+birthday,en,happy 16th birthday,C38
+birthday,en,happy 16th anniversary,C38
+birthday,en,happy 16th wedding anniversary,C38
+birthday,en,happy 16th marriage anniversary,C38
+birthday,en,happy 17th birthday,C38
+birthday,en,happy 17th anniversary,C38
+birthday,en,happy 17th wedding anniversary,C38
+birthday,en,happy 17th marriage anniversary,C38
+birthday,en,happy 18th birthday,C38
+birthday,en,happy 18th anniversary,C38
+birthday,en,happy 18th wedding anniversary,C38
+birthday,en,happy 18th marriage anniversary,C38
+birthday,en,happy 19th birthday,C38
+birthday,en,happy 19th anniversary,C38
+birthday,en,happy 19th wedding anniversary,C38
+birthday,en,happy 19th marriage anniversary,C38
+birthday,en,happy 20th birthday,C38
+birthday,en,happy 20th anniversary,C38
+birthday,en,happy 20th wedding anniversary,C38
+birthday,en,happy 20th marriage anniversary,C38
+birthday,en,happy 21st birthday,C38
+birthday,en,happy 21st anniversary,C38
+birthday,en,happy 21st wedding anniversary,C38
+birthday,en,happy 21st marriage anniversary,C38
+birthday,en,happy 22nd birthday,C38
+birthday,en,happy 22nd anniversary,C38
+birthday,en,happy 22nd wedding anniversary,C38
+birthday,en,happy 22nd marriage anniversary,C38
+birthday,en,happy 23rd birthday,C38
+birthday,en,happy 23rd anniversary,C38
+birthday,en,happy 23rd wedding anniversary,C38
+birthday,en,happy 23rd marriage anniversary,C38
+birthday,en,happy 24th birthday,C38
+birthday,en,happy 24th anniversary,C38
+birthday,en,happy 24th wedding anniversary,C38
+birthday,en,happy 24th marriage anniversary,C38
+birthday,en,happy 25th birthday,C38
+birthday,en,happy 25th anniversary,C38
+birthday,en,happy 25th wedding anniversary,C38
+birthday,en,happy 25th marriage anniversary,C38
+birthday,en,happy 26th birthday,C38
+birthday,en,happy 26th anniversary,C38
+birthday,en,happy 26th wedding anniversary,C38
+birthday,en,happy 26th marriage anniversary,C38
+birthday,en,happy 27th birthday,C38
+birthday,en,happy 27th anniversary,C38
+birthday,en,happy 27th wedding anniversary,C38
+birthday,en,happy 27th marriage anniversary,C38
+birthday,en,happy 28th birthday,C38
+birthday,en,happy 28th anniversary,C38
+birthday,en,happy 28th wedding anniversary,C38
+birthday,en,happy 28th marriage anniversary,C38
+birthday,en,happy 29th birthday,C38
+birthday,en,happy 29th anniversary,C38
+birthday,en,happy 29th wedding anniversary,C38
+birthday,en,happy 29th marriage anniversary,C38
+birthday,en,happy 30th birthday,C38
+birthday,en,happy 30th anniversary,C38
+birthday,en,happy 30th wedding anniversary,C38
+birthday,en,happy 30th marriage anniversary,C38
+birthday,en,happy 31st birthday,C38
+birthday,en,happy 31st anniversary,C38
+birthday,en,happy 31st wedding anniversary,C38
+birthday,en,happy 31st marriage anniversary,C38
+birthday,en,happy 32nd birthday,C38
+birthday,en,happy 32nd anniversary,C38
+birthday,en,happy 32nd wedding anniversary,C38
+birthday,en,happy 32nd marriage anniversary,C38
+birthday,en,happy 33rd birthday,C38
+birthday,en,happy 33rd anniversary,C38
+birthday,en,happy 33rd wedding anniversary,C38
+birthday,en,happy 33rd marriage anniversary,C38
+birthday,en,happy 34th birthday,C38
+birthday,en,happy 34th anniversary,C38
+birthday,en,happy 34th wedding anniversary,C38
+birthday,en,happy 34th marriage anniversary,C38
+birthday,en,happy 35th birthday,C38
+birthday,en,happy 35th anniversary,C38
+birthday,en,happy 35th wedding anniversary,C38
+birthday,en,happy 35th marriage anniversary,C38
+birthday,en,happy 36th birthday,C38
+birthday,en,happy 36th anniversary,C38
+birthday,en,happy 36th wedding anniversary,C38
+birthday,en,happy 36th marriage anniversary,C38
+birthday,en,happy 37th birthday,C38
+birthday,en,happy 37th anniversary,C38
+birthday,en,happy 37th wedding anniversary,C38
+birthday,en,happy 37th marriage anniversary,C38
+birthday,en,happy 38th birthday,C38
+birthday,en,happy 38th anniversary,C38
+birthday,en,happy 38th wedding anniversary,C38
+birthday,en,happy 38th marriage anniversary,C38
+birthday,en,happy 39th birthday,C38
+birthday,en,happy 39th anniversary,C38
+birthday,en,happy 39th wedding anniversary,C38
+birthday,en,happy 39th marriage anniversary,C38
+birthday,en,happy 40th birthday,C38
+birthday,en,happy 40th anniversary,C38
+birthday,en,happy 40th wedding anniversary,C38
+birthday,en,happy 40th marriage anniversary,C38
+birthday,en,happy 41st birthday,C38
+birthday,en,happy 41st anniversary,C38
+birthday,en,happy 41st wedding anniversary,C38
+birthday,en,happy 41st marriage anniversary,C38
+birthday,en,happy 42nd birthday,C38
+birthday,en,happy 42nd anniversary,C38
+birthday,en,happy 42nd wedding anniversary,C38
+birthday,en,happy 42nd marriage anniversary,C38
+birthday,en,happy 43rd birthday,C38
+birthday,en,happy 43rd anniversary,C38
+birthday,en,happy 43rd wedding anniversary,C38
+birthday,en,happy 43rd marriage anniversary,C38
+birthday,en,happy 44th birthday,C38
+birthday,en,happy 44th anniversary,C38
+birthday,en,happy 44th wedding anniversary,C38
+birthday,en,happy 44th marriage anniversary,C38
+birthday,en,happy 45th birthday,C38
+birthday,en,happy 45th anniversary,C38
+birthday,en,happy 45th wedding anniversary,C38
+birthday,en,happy 45th marriage anniversary,C38
+birthday,en,happy 46th birthday,C38
+birthday,en,happy 46th anniversary,C38
+birthday,en,happy 46th wedding anniversary,C38
+birthday,en,happy 46th marriage anniversary,C38
+birthday,en,happy 47th birthday,C38
+birthday,en,happy 47th anniversary,C38
+birthday,en,happy 47th wedding anniversary,C38
+birthday,en,happy 47th marriage anniversary,C38
+birthday,en,happy 48th birthday,C38
+birthday,en,happy 48th anniversary,C38
+birthday,en,happy 48th wedding anniversary,C38
+birthday,en,happy 48th marriage anniversary,C38
+birthday,en,happy 49th birthday,C38
+birthday,en,happy 49th anniversary,C38
+birthday,en,happy 49th wedding anniversary,C38
+birthday,en,happy 49th marriage anniversary,C38
+birthday,en,happy 50th birthday,C38
+birthday,en,happy 50th anniversary,C38
+birthday,en,happy 50th wedding anniversary,C38
+birthday,en,happy 50th marriage anniversary,C38
+birthday,en,happy 51st birthday,C38
+birthday,en,happy 51st anniversary,C38
+birthday,en,happy 51st wedding anniversary,C38
+birthday,en,happy 51st marriage anniversary,C38
+birthday,en,happy 52nd birthday,C38
+birthday,en,happy 52nd anniversary,C38
+birthday,en,happy 52nd wedding anniversary,C38
+birthday,en,happy 52nd marriage anniversary,C38
+birthday,en,happy 53rd birthday,C38
+birthday,en,happy 53rd anniversary,C38
+birthday,en,happy 53rd wedding anniversary,C38
+birthday,en,happy 53rd marriage anniversary,C38
+birthday,en,happy 54th birthday,C38
+birthday,en,happy 54th anniversary,C38
+birthday,en,happy 54th wedding anniversary,C38
+birthday,en,happy 54th marriage anniversary,C38
+birthday,en,happy 55th birthday,C38
+birthday,en,happy 55th anniversary,C38
+birthday,en,happy 55th wedding anniversary,C38
+birthday,en,happy 55th marriage anniversary,C38
+birthday,en,happy 56th birthday,C38
+birthday,en,happy 56th anniversary,C38
+birthday,en,happy 56th wedding anniversary,C38
+birthday,en,happy 56th marriage anniversary,C38
+birthday,en,happy 57th birthday,C38
+birthday,en,happy 57th anniversary,C38
+birthday,en,happy 57th wedding anniversary,C38
+birthday,en,happy 57th marriage anniversary,C38
+birthday,en,happy 58th birthday,C38
+birthday,en,happy 58th anniversary,C38
+birthday,en,happy 58th wedding anniversary,C38
+birthday,en,happy 58th marriage anniversary,C38
+birthday,en,happy 59th birthday,C38
+birthday,en,happy 59th anniversary,C38
+birthday,en,happy 59th wedding anniversary,C38
+birthday,en,happy 59th marriage anniversary,C38
+birthday,en,happy 60th birthday,C38
+birthday,en,happy 60th anniversary,C38
+birthday,en,happy 60th wedding anniversary,C38
+birthday,en,happy 60th marriage anniversary,C38
+birthday,en,happy 61st birthday,C38
+birthday,en,happy 61st anniversary,C38
+birthday,en,happy 61st wedding anniversary,C38
+birthday,en,happy 61st marriage anniversary,C38
+birthday,en,happy 62nd birthday,C38
+birthday,en,happy 62nd anniversary,C38
+birthday,en,happy 62nd wedding anniversary,C38
+birthday,en,happy 62nd marriage anniversary,C38
+birthday,en,happy 63rd birthday,C38
+birthday,en,happy 63rd anniversary,C38
+birthday,en,happy 63rd wedding anniversary,C38
+birthday,en,happy 63rd marriage anniversary,C38
+birthday,en,happy 64th birthday,C38
+birthday,en,happy 64th anniversary,C38
+birthday,en,happy 64th wedding anniversary,C38
+birthday,en,happy 64th marriage anniversary,C38
+birthday,en,happy 65th birthday,C38
+birthday,en,happy 65th anniversary,C38
+birthday,en,happy 65th wedding anniversary,C38
+birthday,en,happy 65th marriage anniversary,C38
+birthday,en,happy 66th birthday,C38
+birthday,en,happy 66th anniversary,C38
+birthday,en,happy 66th wedding anniversary,C38
+birthday,en,happy 66th marriage anniversary,C38
+birthday,en,happy 67th birthday,C38
+birthday,en,happy 67th anniversary,C38
+birthday,en,happy 67th wedding anniversary,C38
+birthday,en,happy 67th marriage anniversary,C38
+birthday,en,happy 68th birthday,C38
+birthday,en,happy 68th anniversary,C38
+birthday,en,happy 68th wedding anniversary,C38
+birthday,en,happy 68th marriage anniversary,C38
+birthday,en,happy 69th birthday,C38
+birthday,en,happy 69th anniversary,C38
+birthday,en,happy 69th wedding anniversary,C38
+birthday,en,happy 69th marriage anniversary,C38
+birthday,en,happy 70th birthday,C38
+birthday,en,happy 70th anniversary,C38
+birthday,en,happy 70th wedding anniversary,C38
+birthday,en,happy 70th marriage anniversary,C38
+birthday,en,happy 71st birthday,C38
+birthday,en,happy 71st anniversary,C38
+birthday,en,happy 71st wedding anniversary,C38
+birthday,en,happy 71st marriage anniversary,C38
+birthday,en,happy 72nd birthday,C38
+birthday,en,happy 72nd anniversary,C38
+birthday,en,happy 72nd wedding anniversary,C38
+birthday,en,happy 72nd marriage anniversary,C38
+birthday,en,happy 73rd birthday,C38
+birthday,en,happy 73rd anniversary,C38
+birthday,en,happy 73rd wedding anniversary,C38
+birthday,en,happy 73rd marriage anniversary,C38
+birthday,en,happy 74th birthday,C38
+birthday,en,happy 74th anniversary,C38
+birthday,en,happy 74th wedding anniversary,C38
+birthday,en,happy 74th marriage anniversary,C38
+birthday,en,happy 75th birthday,C38
+birthday,en,happy 75th anniversary,C38
+birthday,en,happy 75th wedding anniversary,C38
+birthday,en,happy 75th marriage anniversary,C38
+birthday,en,happy 76th birthday,C38
+birthday,en,happy 76th anniversary,C38
+birthday,en,happy 76th wedding anniversary,C38
+birthday,en,happy 76th marriage anniversary,C38
+birthday,en,happy 77th birthday,C38
+birthday,en,happy 77th anniversary,C38
+birthday,en,happy 77th wedding anniversary,C38
+birthday,en,happy 77th marriage anniversary,C38
+birthday,en,happy 78th birthday,C38
+birthday,en,happy 78th anniversary,C38
+birthday,en,happy 78th wedding anniversary,C38
+birthday,en,happy 78th marriage anniversary,C38
+birthday,en,happy 79th birthday,C38
+birthday,en,happy 79th anniversary,C38
+birthday,en,happy 79th wedding anniversary,C38
+birthday,en,happy 79th marriage anniversary,C38
+birthday,en,happy 80th birthday,C38
+birthday,en,happy 80th anniversary,C38
+birthday,en,happy 80th wedding anniversary,C38
+birthday,en,happy 80th marriage anniversary,C38
+birthday,en,happy 81st birthday,C38
+birthday,en,happy 81st anniversary,C38
+birthday,en,happy 81st wedding anniversary,C38
+birthday,en,happy 81st marriage anniversary,C38
+birthday,en,happy 82nd birthday,C38
+birthday,en,happy 82nd anniversary,C38
+birthday,en,happy 82nd wedding anniversary,C38
+birthday,en,happy 82nd marriage anniversary,C38
+birthday,en,happy 83rd birthday,C38
+birthday,en,happy 83rd anniversary,C38
+birthday,en,happy 83rd wedding anniversary,C38
+birthday,en,happy 83rd marriage anniversary,C38
+birthday,en,happy 84th birthday,C38
+birthday,en,happy 84th anniversary,C38
+birthday,en,happy 84th wedding anniversary,C38
+birthday,en,happy 84th marriage anniversary,C38
+birthday,en,happy 85th birthday,C38
+birthday,en,happy 85th anniversary,C38
+birthday,en,happy 85th wedding anniversary,C38
+birthday,en,happy 85th marriage anniversary,C38
+birthday,en,happy 86th birthday,C38
+birthday,en,happy 86th anniversary,C38
+birthday,en,happy 86th wedding anniversary,C38
+birthday,en,happy 86th marriage anniversary,C38
+birthday,en,happy 87th birthday,C38
+birthday,en,happy 87th anniversary,C38
+birthday,en,happy 87th wedding anniversary,C38
+birthday,en,happy 87th marriage anniversary,C38
+birthday,en,happy 88th birthday,C38
+birthday,en,happy 88th anniversary,C38
+birthday,en,happy 88th wedding anniversary,C38
+birthday,en,happy 88th marriage anniversary,C38
+birthday,en,happy 89th birthday,C38
+birthday,en,happy 89th anniversary,C38
+birthday,en,happy 89th wedding anniversary,C38
+birthday,en,happy 89th marriage anniversary,C38
+birthday,en,happy 90th birthday,C38
+birthday,en,happy 90th anniversary,C38
+birthday,en,happy 90th wedding anniversary,C38
+birthday,en,happy 90th marriage anniversary,C38
+birthday,en,happy 91st birthday,C38
+birthday,en,happy 91st anniversary,C38
+birthday,en,happy 91st wedding anniversary,C38
+birthday,en,happy 91st marriage anniversary,C38
+birthday,en,happy 92nd birthday,C38
+birthday,en,happy 92nd anniversary,C38
+birthday,en,happy 92nd wedding anniversary,C38
+birthday,en,happy 92nd marriage anniversary,C38
+birthday,en,happy 93rd birthday,C38
+birthday,en,happy 93rd anniversary,C38
+birthday,en,happy 93rd wedding anniversary,C38
+birthday,en,happy 93rd marriage anniversary,C38
+birthday,en,happy 94th birthday,C38
+birthday,en,happy 94th anniversary,C38
+birthday,en,happy 94th wedding anniversary,C38
+birthday,en,happy 94th marriage anniversary,C38
+birthday,en,happy 95th birthday,C38
+birthday,en,happy 95th anniversary,C38
+birthday,en,happy 95th wedding anniversary,C38
+birthday,en,happy 95th marriage anniversary,C38
+birthday,en,happy 96th birthday,C38
+birthday,en,happy 96th anniversary,C38
+birthday,en,happy 96th wedding anniversary,C38
+birthday,en,happy 96th marriage anniversary,C38
+birthday,en,happy 97th birthday,C38
+birthday,en,happy 97th anniversary,C38
+birthday,en,happy 97th wedding anniversary,C38
+birthday,en,happy 97th marriage anniversary,C38
+birthday,en,happy 98th birthday,C38
+birthday,en,happy 98th anniversary,C38
+birthday,en,happy 98th wedding anniversary,C38
+birthday,en,happy 98th marriage anniversary,C38
+birthday,en,happy 99th birthday,C38
+birthday,en,happy 99th anniversary,C38
+birthday,en,happy 99th wedding anniversary,C38
+birthday,en,happy 99th marriage anniversary,C38
+birthday,en,happy 100th birthday,C38
+birthday,en,happy 100th anniversary,C38
+birthday,en,happy 100th wedding anniversary,C38
+birthday,en,happy 100th marriage anniversary,C38
+good_morning,en,have a nice monday,C38
+good_morning,en,have a nice tuesday,C38
+good_morning,en,have a nice wednesday,C38
+good_morning,en,have a nice thursday,C38
+good_morning,en,have a nice friday,C38
+good_morning,en,have a nice saturday,C38
+good_morning,en,have a nice sunday,C38
+good_morning,en,have a great monday,C38
+good_morning,en,have a great tuesday,C38
+good_morning,en,have a great wednesday,C38
+good_morning,en,have a great thursday,C38
+good_morning,en,have a great friday,C38
+good_morning,en,have a great saturday,C38
+good_morning,en,have a great sunday,C38
+good_morning,en,have a lovely monday,C38
+good_morning,en,have a lovely tuesday,C38
+good_morning,en,have a lovely wednesday,C38
+good_morning,en,have a lovely thursday,C38
+good_morning,en,have a lovely friday,C38
+good_morning,en,have a lovely saturday,C38
+good_morning,en,have a lovely sunday,C38
+good_morning,en,have a lovely weekend,C38
+good_morning,en,have a wonderful monday,C38
+good_morning,en,have a wonderful tuesday,C38
+good_morning,en,have a wonderful wednesday,C38
+good_morning,en,have a wonderful thursday,C38
+good_morning,en,have a wonderful friday,C38
+good_morning,en,have a wonderful saturday,C38
+good_morning,en,have a wonderful sunday,C38
+good_morning,en,have a wonderful weekend,C38
+good_morning,en,have a beautiful monday,C38
+good_morning,en,have a beautiful tuesday,C38
+good_morning,en,have a beautiful wednesday,C38
+good_morning,en,have a beautiful thursday,C38
+good_morning,en,have a beautiful friday,C38
+good_morning,en,have a beautiful saturday,C38
+good_morning,en,have a beautiful sunday,C38
+good_morning,en,have a beautiful weekend,C38
+good_morning,en,have a blessed monday,C38
+good_morning,en,have a blessed tuesday,C38
+good_morning,en,have a blessed wednesday,C38
+good_morning,en,have a blessed thursday,C38
+good_morning,en,have a blessed friday,C38
+good_morning,en,have a blessed saturday,C38
+good_morning,en,have a blessed sunday,C38
+good_morning,en,have a blessed weekend,C38
+good_morning,en,have a happy monday,C38
+good_morning,en,have a happy tuesday,C38
+good_morning,en,have a happy wednesday,C38
+good_morning,en,have a happy thursday,C38
+good_morning,en,have a happy friday,C38
+good_morning,en,have a happy saturday,C38
+good_morning,en,have a happy sunday,C38
+good_morning,en,have a happy weekend,C38
+good_morning,en,have a good monday,C38
+good_morning,en,have a good tuesday,C38
+good_morning,en,have a good wednesday,C38
+good_morning,en,have a good thursday,C38
+good_morning,en,have a good friday,C38
+good_morning,en,have a good saturday,C38
+good_morning,en,have a good sunday,C38
+good_morning,en,have a good weekend,C38
+good_morning,en,have a peaceful monday,C38
+good_morning,en,have a peaceful tuesday,C38
+good_morning,en,have a peaceful wednesday,C38
+good_morning,en,have a peaceful thursday,C38
+good_morning,en,have a peaceful friday,C38
+good_morning,en,have a peaceful saturday,C38
+good_morning,en,have a peaceful sunday,C38
+good_morning,en,have a peaceful weekend,C38
+good_morning,en,have a pleasant monday,C38
+good_morning,en,have a pleasant tuesday,C38
+good_morning,en,have a pleasant wednesday,C38
+good_morning,en,have a pleasant thursday,C38
+good_morning,en,have a pleasant friday,C38
+good_morning,en,have a pleasant saturday,C38
+good_morning,en,have a pleasant sunday,C38
+good_morning,en,have a pleasant weekend,C38
+good_morning,en,have a fantastic monday,C38
+good_morning,en,have a fantastic tuesday,C38
+good_morning,en,have a fantastic wednesday,C38
+good_morning,en,have a fantastic thursday,C38
+good_morning,en,have a fantastic friday,C38
+good_morning,en,have a fantastic saturday,C38
+good_morning,en,have a fantastic sunday,C38
+good_morning,en,have a fantastic weekend,C38
+good_morning,en,have a super monday,C38
+good_morning,en,have a super tuesday,C38
+good_morning,en,have a super wednesday,C38
+good_morning,en,have a super thursday,C38
+good_morning,en,have a super friday,C38
+good_morning,en,have a super saturday,C38
+good_morning,en,have a super sunday,C38
+good_morning,en,have a super weekend,C38
+good_morning,en,have a bright monday,C38
+good_morning,en,have a bright tuesday,C38
+good_morning,en,have a bright wednesday,C38
+good_morning,en,have a bright thursday,C38
+good_morning,en,have a bright friday,C38
+good_morning,en,have a bright saturday,C38
+good_morning,en,have a bright sunday,C38
+good_morning,en,have a bright weekend,C38
+good_morning,en,have a joyful monday,C38
+good_morning,en,have a joyful tuesday,C38
+good_morning,en,have a joyful wednesday,C38
+good_morning,en,have a joyful thursday,C38
+good_morning,en,have a joyful friday,C38
+good_morning,en,have a joyful saturday,C38
+good_morning,en,have a joyful sunday,C38
+good_morning,en,have a joyful weekend,C38
+good_morning,en,have a productive monday,C38
+good_morning,en,have a productive tuesday,C38
+good_morning,en,have a productive wednesday,C38
+good_morning,en,have a productive thursday,C38
+good_morning,en,have a productive friday,C38
+good_morning,en,have a productive saturday,C38
+good_morning,en,have a productive sunday,C38
+good_morning,en,have a productive weekend,C38
+good_morning,en,have a fabulous monday,C38
+good_morning,en,have a fabulous tuesday,C38
+good_morning,en,have a fabulous wednesday,C38
+good_morning,en,have a fabulous thursday,C38
+good_morning,en,have a fabulous friday,C38
+good_morning,en,have a fabulous saturday,C38
+good_morning,en,have a fabulous sunday,C38
+good_morning,en,have a fabulous weekend,C38
+good_morning,en,have a awesome monday,C38
+good_morning,en,have a awesome tuesday,C38
+good_morning,en,have a awesome wednesday,C38
+good_morning,en,have a awesome thursday,C38
+good_morning,en,have a awesome friday,C38
+good_morning,en,have a awesome saturday,C38
+good_morning,en,have a awesome sunday,C38
+good_morning,en,have a awesome weekend,C38
+good_morning,en,have a amazing monday,C38
+good_morning,en,have a amazing tuesday,C38
+good_morning,en,have a amazing wednesday,C38
+good_morning,en,have a amazing thursday,C38
+good_morning,en,have a amazing friday,C38
+good_morning,en,have a amazing saturday,C38
+good_morning,en,have a amazing sunday,C38
+good_morning,en,have a amazing weekend,C38
+good_morning,en,have a positive monday,C38
+good_morning,en,have a positive tuesday,C38
+good_morning,en,have a positive wednesday,C38
+good_morning,en,have a positive thursday,C38
+good_morning,en,have a positive friday,C38
+good_morning,en,have a positive saturday,C38
+good_morning,en,have a positive sunday,C38
+good_morning,en,have a positive weekend,C38
+good_morning,en,have a relaxing monday,C38
+good_morning,en,have a relaxing tuesday,C38
+good_morning,en,have a relaxing wednesday,C38
+good_morning,en,have a relaxing thursday,C38
+good_morning,en,have a relaxing friday,C38
+good_morning,en,have a relaxing saturday,C38
+good_morning,en,have a relaxing sunday,C38
+good_morning,en,have a relaxing weekend,C38
+family,en,to us,C38
+family,en,to me,C38
+family,en,to myself,C38
+family,en,to my,C38
+family,en,to our,C38
+no_name,en,about,C38
+no_name,en,water,C38
+no_name,en,now,C38
+no_name,en,back,C38
+no_name,en,well,C38
+no_name,en,near,C38
+no_name,en,far,C38
+no_name,en,ready,C38
+no_name,en,sure,C38
+no_name,en,once,C38
+no_name,en,idea,C38
+no_name,en,ideas,C38
+no_name,en,early,C38
+no_name,en,late,C38
+no_name,en,eye,C38
+no_name,en,eyes,C38
+no_name,en,head,C38
+no_name,en,cold,C38
+no_name,en,fine,C38
+no_name,en,certain,C38
+no_name,en,able,C38
+no_name,en,possible,C38
+no_name,en,dry,C38
+no_name,en,hot,C38
+no_name,en,yes,C38
+no_name,en,yet,C38
+no_name,en,heavy,C38
+no_name,en,sudden,C38
+no_name,en,strange,C38
+no_name,en,natural,C38
+no_name,en,straight,C38
+no_name,en,pretty,C38
+no_name,en,afraid,C38
+no_name,en,similar,C38
+no_name,en,basic,C38
+no_name,en,original,C38
+no_name,en,cool,C38
+no_name,en,bad,C38
+no_name,en,lost,C38
+no_name,en,born,C38
+no_name,en,sight,C38
+no_name,en,wing,C38
+no_name,en,wings,C38
+no_name,en,drop,C38
+no_name,en,drops,C38
+no_name,en,grass,C38
+no_name,en,stone,C38
+no_name,en,stones,C38
+no_name,en,path,C38
+no_name,en,paths,C38
+no_name,en,sense,C38
+no_name,en,view,C38
+no_name,en,effect,C38
+no_name,en,result,C38
+no_name,en,experience,C38
+no_name,en,experiences,C38
+no_name,en,skill,C38
+no_name,en,skills,C38
+no_name,en,condition,C38
+no_name,en,human,C38
+no_name,en,crowd,C38
+no_name,en,danger,C38
+no_name,en,speech,C38
+no_name,en,reply,C38
+no_name,en,meant,C38
+no_name,en,ago,C38
+no_name,en,during,C38
+no_name,en,either,C38
+no_name,en,whether,C38
+no_name,en,nor,C38
+no_name,en,thus,C38
+no_name,en,except,C38
+no_name,en,whose,C38
+no_name,en,several,C38
+no_name,en,soft,C38
+no_name,en,warm,C38
+no_name,en,bright,C38
+no_name,en,quiet,C38
+no_name,en,gentle,C38
+no_name,en,brave,C38
+no_name,en,calm,C38
+no_name,en,kind,C38
+no_name,en,wiser,C38
+no_name,en,wise,C38
+no_name,en,older,C38
+no_name,en,lighter,C38
+no_name,en,heavier,C38
+no_name,en,sweeter,C38
+no_name,en,stronger,C38
+no_name,en,softer,C38
+no_name,en,clouds,C38
+no_name,en,cloud,C38
+no_name,en,rain,C38
+no_name,en,rains,C38
+no_name,en,wave,C38
+no_name,en,waves,C38
+no_name,en,ocean,C38
+no_name,en,oceans,C38
+no_name,en,river,C38
+no_name,en,rivers,C38
+no_name,en,mountain,C38
+no_name,en,mountains,C38
+no_name,en,hill,C38
+no_name,en,hills,C38
+no_name,en,flower,C38
+no_name,en,flowers,C38
+no_name,en,petal,C38
+no_name,en,petals,C38
+no_name,en,tree,C38
+no_name,en,trees,C38
+no_name,en,leaf,C38
+no_name,en,leaves,C38
+no_name,en,root,C38
+no_name,en,roots,C38
+no_name,en,seed,C38
+no_name,en,seeds,C38
+no_name,en,branch,C38
+no_name,en,branches,C38
+no_name,en,bird,C38
+no_name,en,birds,C38
+no_name,en,nest,C38
+no_name,en,wind,C38
+no_name,en,winds,C38
+no_name,en,fire,C38
+no_name,en,flame,C38
+no_name,en,candle,C38
+no_name,en,candles,C38
+no_name,en,lamp,C38
+no_name,en,lamps,C38
+no_name,en,shadow,C38
+no_name,en,shadows,C38
+no_name,en,silence,C38
+no_name,en,voice,C38
+no_name,en,voices,C38
+no_name,en,step,C38
+no_name,en,steps,C38
+no_name,en,road,C38
+no_name,en,door,C38
+no_name,en,doors,C38
+no_name,en,garden,C38
+no_name,en,gardens,C38
+no_name,en,field,C38
+no_name,en,fields,C38
+no_name,en,sky,C38
+no_name,en,stars,C38
+no_name,en,sunshine,C38
+no_name,en,sunrise,C38
+no_name,en,sunset,C38
+no_name,en,morning,C38
+no_name,en,mornings,C38
+no_name,en,evening,C38
+no_name,en,evenings,C38
+no_name,en,moment,C38
+no_name,en,moments,C38
+no_name,en,memories,C38
+no_name,en,chapter,C38
+no_name,en,chapters,C38
+no_name,en,page,C38
+no_name,en,pages,C38
+no_name,en,story,C38
+no_name,en,stories,C38
+no_name,en,journeys,C38
+no_name,en,mile,C38
+no_name,en,cake,C38
+no_name,en,cakes,C38
+no_name,en,gift,C38
+no_name,en,gifts,C38
+no_name,en,surprise,C38
+no_name,en,surprises,C38
+no_name,en,laughter,C38
+no_name,en,hugs,C38
+no_name,en,hug,C38
+no_name,en,smiles,C38
+no_name,en,tears,C38
+no_name,en,heartbeat,C38
+no_name,en,promise,C38
+no_name,en,promises,C38
+no_name,en,wishes,C38
+no_name,en,blessings,C38
+no_name,en,prayers,C38

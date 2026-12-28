@@ -97,7 +97,7 @@ void main() {
 }
 
 const int _firstAtLeast = 23;
-const int _freshAtLeast = 8;
+const int _freshAtLeast = 7;
 
 const List<String> _plain = <String>[
   'Smile more, worry less',
