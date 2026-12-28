@@ -81,7 +81,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 - [ ] Someone who speaks Hindi at home has read the lines in the film.
 - [ ] Someone who grew up speaking Marathi has read the Marathi texts and pictures, and the lines in the film. Until then, leave Marathi out of both stores.
 
-**Before a version in which the search goes on behind other apps (A43 with its switch on):**
+**Before a version in which the search goes on behind other apps (the second upload, steps in [`second_upload.md`](../docs/input/launch/second_upload.md)):**
 
 - [ ] `ready/forms/google_play_search_behind_other_apps.md` was compared with that version, its film still looks like the app, the film is on YouTube, and the texts and its address are in Play Console. The steps are there. Not for the first upload.
 - [x] The website's privacy page names it, in both languages. It says that not every version of the app can do it, and that How it works in the app says whether yours can.
