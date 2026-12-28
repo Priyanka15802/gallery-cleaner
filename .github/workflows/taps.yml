@@ -4,8 +4,6 @@ name: taps
 # On an iPhone simulator, ten minutes of them.
 # Started by hand: Actions > taps > Run workflow, with another start number for other taps.
 on:
-  push:
-    branches: [claude/project-thread-tgh8oe]
   workflow_dispatch:
     inputs:
       start_number:
