@@ -50,7 +50,11 @@ void main() {
       false;
 
   // Raise a number when the rules get better, never lower it.
-  for (final (set, atLeast) in <(String, int)>[('first', 13), ('fresh', 7)]) {
+  for (final (set, atLeast) in <(String, int)>[
+    ('first', 13),
+    ('second', 4),
+    ('fresh', 7),
+  ]) {
     test('$set: most cards are ticked', () {
       final cards = texts['$set card']!;
       final ticked = cards.where(ticks).length;

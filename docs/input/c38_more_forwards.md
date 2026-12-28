@@ -97,3 +97,20 @@ On their shelf: 314 to 318 of 400, 227 to 231 of 300, 150 to 153 of 240. Kept sa
 C37's pictures are from its branch `claude/c-c37-cards` (not merged yet), scored with its `cards_test.dart` on the words that are really on each picture. What Android's and the iPhone's readers make of them needs C37's workflow, so the counts after reading follow when it has run. On the true words the cards that stay unticked are almost all in Gujarati, Bengali, Punjabi, Tamil and Telugu (none read by the phones), 10 of 36 English quotes, and birthday cards in Hindi written in Latin letters (6 of 18 ticked). Quotes in Hindi written in Latin letters went from 17 to 28 of 29.
 
 **Not there yet:** 75 of 100 means 149 and 131. What is left in `exam2.csv` is mostly greetings from shops, schools and agents with a phone number, an offer or a sign-off ("Scan for 20% off", "call 98…", "- Team …"), which stand with the messages on purpose, and festival cards in scripts that the phone does not read. In `exam.csv` it is mostly short sayings in Hindi and a few with a word that notices use ("parents", "fresh", "free", "today").
+
+## Part 3: friends as a subject, "today" in a saying, Hindi blessings
+
+- **"Old friends are like old rivers":** "friends", "dosto" and "mitron" stop a saying only as its first or last word, where they are said to somebody ("Laugh more friends"). "ji" and "dear" stop it anywhere.
+- **"Be the reason somebody smiles today":** "today" and "tonight" alone no longer count as words of a caption in a saying. Every other word of a caption still stops it ("Today we planted trees with the children of our street").
+- **"Khush raho, aabaad raho", "Aapki har iccha poori ho":** 43 everyday words of Hindi blessings (आबाद, इच्छा, सलामत, sehat, tarakki and others) are no names on a birthday card. I saw these missing in C37's cards; each is a common word of blessings, and none is a first name.
+
+**New invented examples, written first:** a set "second" in both files.
+
+| Set | Before | After |
+| --- | --- | --- |
+| sayings with "today" or friends in them | 0 of 6 | 3 of 6 |
+| captions, notices and messages with "today" or friends | 0 of 6 | 0 of 6 |
+| Hindi and Hinglish birthday blessings | 0 of 4 | 4 of 4 |
+| the same with a name or a relative | 0 of 3 | 0 of 3 |
+
+Exams after part 3: `exam.csv` 138 of 198, `exam2.csv` 123 of 174, `exam_long.csv` 74 of 154, no new wrong tick.
