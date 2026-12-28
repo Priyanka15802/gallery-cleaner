@@ -174,6 +174,20 @@ class RealEngine
     return opening;
   }
 
+  /// Reads from the store. When the person erases everything in the middle of it,
+  /// asks the new, empty one: the old one closes under the question.
+  Future<T> _read<T>(Future<T> Function(ScanStore store) question) async {
+    while (true) {
+      final asked = _store();
+      final store = await asked;
+      try {
+        return await question(store);
+      } on sqflite.DatabaseException {
+        if (identical(asked, _opened)) rethrow;
+      }
+    }
+  }
+
   Future<ScanStore> _open() async {
     // A search without the app must have let go of the database.
     await _later.takeTurn();
@@ -499,7 +513,7 @@ class RealEngine
   }
 
   Future<List<Finding>> _videoFindings() async =>
-      videoFindings(await (await _store()).videos.all());
+      videoFindings(await _read((store) => store.videos.all()));
 
   @override
   Future<VideoSummary> videoSummary() async {
@@ -530,15 +544,16 @@ class RealEngine
   @override
   Future<Map<MediaSource, PlaceSummary>> spaceBySource() async =>
       <MediaSource, PlaceSummary>{
-        for (final MapEntry(:key, value: (:space, :unsized))
-            in (await (await _store()).spaceBySource()).entries)
+        for (final MapEntry(:key, value: (:space, :unsized)) in (await _read(
+          (store) => store.spaceBySource(),
+        )).entries)
           key: _isIphone && unsized > 0
               ? PlaceSummary(count: space.count, bytes: 0)
               : space,
       };
 
   @override
-  Future<YearInForwards?> year(int year) async => (await _store()).year(year);
+  Future<YearInForwards?> year(int year) => _read((store) => store.year(year));
 
   /// The app asks when a shelf is opened, so nobody waits for the answer. After
   /// this time the person has mostly looked through the shelf.
@@ -607,12 +622,12 @@ class RealEngine
   }
 
   @override
-  Future<ScreenshotSummary> screenshotSummary() async =>
-      (await _store()).screenshotSummary();
+  Future<ScreenshotSummary> screenshotSummary() =>
+      _read((store) => store.screenshotSummary());
 
   @override
-  Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) async =>
-      (await _store()).screenshots(offset: offset, limit: limit);
+  Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) =>
+      _read((store) => store.screenshots(offset: offset, limit: limit));
 
   /// How many videos came from chats and how large they are, for the speed run.
   /// Lists them, and never asks for anything. Null when we may not see every
@@ -635,11 +650,11 @@ class RealEngine
   }
 
   @override
-  Future<List<ShelfSummary>> shelves() async => (await _store()).shelves();
+  Future<List<ShelfSummary>> shelves() => _read((store) => store.shelves());
 
   @override
-  Future<List<FestivalSummary>> festivals() async =>
-      (await _store()).festivals();
+  Future<List<FestivalSummary>> festivals() =>
+      _read((store) => store.festivals());
 
   @override
   Future<List<Finding>> findings(
@@ -647,11 +662,13 @@ class RealEngine
     int offset = 0,
     int limit = 120,
     String? festivalKey,
-  }) async => (await _store()).findings(
-    shelf,
-    offset: offset,
-    limit: limit,
-    festivalKey: festivalKey,
+  }) => _read(
+    (store) => store.findings(
+      shelf,
+      offset: offset,
+      limit: limit,
+      festivalKey: festivalKey,
+    ),
   );
 
   @override
