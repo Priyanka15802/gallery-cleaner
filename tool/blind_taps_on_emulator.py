@@ -553,7 +553,13 @@ class Run:
             # The question before says that the app forgets what is in the bin.
             extra = names(now.trashed) - apps_bin()
             self.forgotten = {p for p in now.trashed if p.rsplit("/", 1)[1] in extra}
-        same = lambda: apps_bin() == names(now.trashed - self.forgotten)
+
+        def same():
+            # The phone may still be moving some after the last tap.
+            nonlocal now
+            now = look_at_images()
+            return apps_bin() == names(now.trashed - self.forgotten)
+
         try:
             wait_for("the same bin", 20, same, 2)
         except Wrong:
