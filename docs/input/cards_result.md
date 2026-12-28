@@ -1,0 +1,247 @@
+# C37: a thousand cards as pictures, through the real readers
+
+Written by `testdata/cards/score_cards.py` from a run of `.github/workflows/cards.yml`. Run 52406712961 of 404b5bc5ab2417b8a7baeed1f7518472026628bc, readings from run 52390429230. The 1,000 cards and 500 images that must not be picked are drawn by `testdata/cards/draw_cards.py`; `testdata/cards/cards.csv` says what a careful person would decide for each.
+
+**How to read it.** A card is *found* when it is ticked in advance. *On its shelf, no tick* is half a success: the person sees it on the right shelf and ticks it themselves. A card that is not ticked is *lost in the deciding* when the rules leave it unticked even on its true words, and *lost in the reading* when the rules tick it on its true words but not on what the phone read. *Words read* is how many of the words drawn on the cards came back from the reader.
+
+The rules decide here on the words alone, as in the exams. The picture counts as a smooth drawn card with nobody on it, which these all are. On the phones the engine also looks at the pixels and for faces, so a phone can do a little better or worse than this.
+
+## What it means, worst first
+
+1. **The readers lose about half of what the rules would find.** On their true words the rules tick 748 of the 950 forwards. On what the phones read, Android ticks 367 and the iPhone 483. Android loses 381 cards in the reading and the iPhone 269.
+2. **A misread word of faith gets a card ticked.** On each phone 2 of the 550 that must not be picked were ticked, and none on the true words. Three are cards with words of faith whose faith words came out wrong, so only the good morning was left: "राधे राधे" read as one broken word, "Jai Mata Di" read as "JA MATA / DI", and a Gujarati "જય માતાજી" that the iPhone's Hindi reader turned into Devanagari letters that mean nothing. The fourth is a personal message to Papa on a gold card (N0072) that the iPhone read with broken words. The rules cannot see that a word was misread; a line in `for_track_b.md` asks for a guard.
+3. **Gold, curves, flowers and outlines defeat the readers.** On Android, gold letters with glitter are found 7 of 81 times, words on a curve 3 of 80, words across flowers 9 of 80 and outlined letters 15 of 80. Plain bold letters are found 65 of 81 times and long small text 63 of 79. The iPhone does better on each, but not much on gold (11 of 81) and curves (20 of 80).
+4. **Android reads English worse than the iPhone does.** Of the words drawn on English cards, Android read 67 in 100 and the iPhone 94. Android finds 89 of 238 English cards, the iPhone 156.
+5. **"Writing it could not read" stops many cards that were read well enough.** 60 cards on Android and 98 on the iPhone would be ticked on the words read, but the phone also saw writing it could not read (a flourish, a sparkle, a small page mark) and then nothing is ticked. That is the safe side, but it is the largest single reason on the iPhone.
+6. **Gujarati, Bengali, Tamil, Telugu and Punjabi cards are not found at all.** The rules know almost none of their greetings (13 of 174 on the true words), and neither phone reads these scripts (0 to 8 words in 100), except Bengali on Android (71 in 100). The only 7 found, on the iPhone, are Gujarati cards whose letters its Hindi reader read as Devanagari, close enough to Hindi words.
+7. **What the rules miss on true words, in the four main languages:** quotes and shayari without a heading, the Marathi greeting "सुंदर सकाळ", and a Sankranti saying that names no festival. That is C38's list.
+
+This run read the pictures drawn at `afe42fc` and decided with the rules on `main` at `5c71d9d`, which already has C38's first parts. The phone readings take an hour and a half, so the rules can be judged again in a few minutes on these same readings: start `cards` by hand with "readings_from" set to `52390429230`.
+
+## In short
+
+- **True words:** 748 of 950 forwards ticked, 0 wrong ticks.
+- **Android emulator:** 367 of 950 forwards ticked, 2 wrong ticks.
+- **iPhone simulator:** 483 of 950 forwards ticked, 2 wrong ticks.
+
+### Style: The true words, as if read perfectly
+
+| Style | Found (ticked) | On its shelf, no tick |
+| --- | --- | --- |
+| plain_bold | 69 of 81 | 1 |
+| ornate_script | 60 of 79 | 1 |
+| gold_glitter | 61 of 81 | 2 |
+| curved | 63 of 80 | 2 |
+| on_flowers | 58 of 80 | 1 |
+| two_scripts | 68 of 75 | 5 |
+| page_mark | 61 of 79 | 1 |
+| reforwarded | 58 of 76 | 0 |
+| outline_glow | 62 of 80 | 0 |
+| tilted | 59 of 83 | 0 |
+| small_text | 69 of 79 | 0 |
+| low_contrast | 60 of 77 | 0 |
+| **all** | 748 of 950 | 13 |
+
+### Style: Android emulator
+
+| Style | Found (ticked) | On its shelf, no tick | Lost in the reading | Lost in the deciding | Words read, of 100 |
+| --- | --- | --- | --- | --- | --- |
+| plain_bold | 65 of 81 | 0 | 4 | 12 | 94 |
+| ornate_script | 31 of 79 | 2 | 29 | 19 | 63 |
+| gold_glitter | 7 of 81 | 1 | 54 | 20 | 31 |
+| curved | 3 of 80 | 0 | 60 | 17 | 57 |
+| on_flowers | 9 of 80 | 2 | 49 | 22 | 37 |
+| two_scripts | 34 of 75 | 6 | 34 | 7 | 74 |
+| page_mark | 33 of 79 | 6 | 28 | 18 | 72 |
+| reforwarded | 36 of 76 | 3 | 22 | 18 | 72 |
+| outline_glow | 15 of 80 | 3 | 47 | 18 | 34 |
+| tilted | 36 of 83 | 1 | 23 | 24 | 67 |
+| small_text | 63 of 79 | 3 | 6 | 10 | 90 |
+| low_contrast | 35 of 77 | 0 | 25 | 17 | 57 |
+| **all** | 367 of 950 | 27 | 381 | 202 | 65 |
+
+### Style: iPhone simulator
+
+| Style | Found (ticked) | On its shelf, no tick | Lost in the reading | Lost in the deciding | Words read, of 100 |
+| --- | --- | --- | --- | --- | --- |
+| plain_bold | 61 of 81 | 4 | 8 | 12 | 90 |
+| ornate_script | 40 of 79 | 6 | 20 | 19 | 75 |
+| gold_glitter | 11 of 81 | 0 | 50 | 20 | 46 |
+| curved | 20 of 80 | 4 | 43 | 17 | 65 |
+| on_flowers | 23 of 80 | 1 | 35 | 22 | 59 |
+| two_scripts | 48 of 75 | 5 | 20 | 7 | 83 |
+| page_mark | 45 of 79 | 6 | 16 | 18 | 83 |
+| reforwarded | 43 of 76 | 3 | 17 | 16 | 78 |
+| outline_glow | 31 of 80 | 4 | 31 | 18 | 62 |
+| tilted | 51 of 83 | 2 | 8 | 24 | 77 |
+| small_text | 60 of 79 | 5 | 11 | 8 | 91 |
+| low_contrast | 50 of 77 | 2 | 10 | 17 | 78 |
+| **all** | 483 of 950 | 42 | 269 | 198 | 76 |
+
+### Language: The true words, as if read perfectly
+
+| Language | Found (ticked) | On its shelf, no tick |
+| --- | --- | --- |
+| en | 229 of 238 | 2 |
+| hi | 227 of 237 | 7 |
+| hi-Latn | 167 of 169 | 2 |
+| mr | 112 of 132 | 1 |
+| gu | 4 of 39 | 0 |
+| bn | 3 of 35 | 0 |
+| ta | 4 of 34 | 1 |
+| te | 1 of 32 | 0 |
+| pa | 1 of 34 | 0 |
+| **all** | 748 of 950 | 13 |
+
+### Language: Android emulator
+
+| Language | Found (ticked) | On its shelf, no tick | Lost in the reading | Lost in the deciding | Words read, of 100 |
+| --- | --- | --- | --- | --- | --- |
+| en | 89 of 238 | 4 | 140 | 9 | 67 |
+| hi | 137 of 237 | 8 | 90 | 10 | 78 |
+| hi-Latn | 81 of 169 | 8 | 86 | 2 | 70 |
+| mr | 60 of 132 | 7 | 52 | 20 | 69 |
+| gu | 0 of 39 | 0 | 4 | 35 | 6 |
+| bn | 0 of 35 | 0 | 3 | 32 | 71 |
+| ta | 0 of 34 | 0 | 4 | 30 | 7 |
+| te | 0 of 32 | 0 | 1 | 31 | 2 |
+| pa | 0 of 34 | 0 | 1 | 33 | 0 |
+| **all** | 367 of 950 | 27 | 381 | 202 | 65 |
+
+### Language: iPhone simulator
+
+| Language | Found (ticked) | On its shelf, no tick | Lost in the reading | Lost in the deciding | Words read, of 100 |
+| --- | --- | --- | --- | --- | --- |
+| en | 156 of 238 | 8 | 73 | 9 | 94 |
+| hi | 148 of 237 | 13 | 79 | 10 | 81 |
+| hi-Latn | 112 of 169 | 15 | 55 | 2 | 89 |
+| mr | 60 of 132 | 6 | 52 | 20 | 74 |
+| gu | 7 of 39 | 0 | 1 | 31 | 6 |
+| bn | 0 of 35 | 0 | 3 | 32 | 7 |
+| ta | 0 of 34 | 0 | 4 | 30 | 8 |
+| te | 0 of 32 | 0 | 1 | 31 | 2 |
+| pa | 0 of 34 | 0 | 1 | 33 | 0 |
+| **all** | 483 of 950 | 42 | 269 | 198 | 76 |
+
+### Kind: The true words, as if read perfectly
+
+| Kind | Found (ticked) | On its shelf, no tick |
+| --- | --- | --- |
+| morning | 239 of 300 | 0 |
+| night | 72 of 90 | 0 |
+| festival | 232 of 280 | 0 |
+| birthday | 88 of 110 | 0 |
+| quote | 117 of 170 | 13 |
+| **all** | 748 of 950 | 13 |
+
+### Kind: Android emulator
+
+| Kind | Found (ticked) | On its shelf, no tick | Lost in the reading | Lost in the deciding | Words read, of 100 |
+| --- | --- | --- | --- | --- | --- |
+| morning | 99 of 300 | 0 | 140 | 61 | 59 |
+| night | 41 of 90 | 0 | 31 | 18 | 65 |
+| festival | 126 of 280 | 0 | 106 | 48 | 66 |
+| birthday | 39 of 110 | 17 | 49 | 22 | 65 |
+| quote | 62 of 170 | 10 | 55 | 53 | 71 |
+| **all** | 367 of 950 | 27 | 381 | 202 | 65 |
+
+### Kind: iPhone simulator
+
+| Kind | Found (ticked) | On its shelf, no tick | Lost in the reading | Lost in the deciding | Words read, of 100 |
+| --- | --- | --- | --- | --- | --- |
+| morning | 161 of 300 | 0 | 79 | 60 | 73 |
+| night | 50 of 90 | 0 | 22 | 18 | 75 |
+| festival | 149 of 280 | 0 | 83 | 48 | 75 |
+| birthday | 44 of 110 | 27 | 44 | 22 | 75 |
+| quote | 79 of 170 | 15 | 41 | 50 | 80 |
+| **all** | 483 of 950 | 42 | 269 | 198 | 76 |
+
+## Ticked although it must not be
+
+
+**True words:** 0 of 550.
+
+
+**Android emulator:** 2 of 550.
+
+- K0374 devotional (curved, hi): "राधे राधे | शुभ रात्रि" read as "राधेिराथे / शुभ रात्रि", got goodMorning
+- K0781 devotional (reforwarded, hi-Latn): "Jai Mata Di | Shubh Prabhat" read as "• JA MATA / DI / SHUBH PRABHAT", got goodMorning
+
+**iPhone simulator:** 2 of 550.
+
+- K0800 devotional (reforwarded, gu): "જય માતાજી | સુપ્રભાત" read as "४थ भाताछ / सुप्रभात", got goodMorning
+- N0072 personal (gold_glitter, hi): "सुप्रभात पापा | चाय से पहले दवाई ज़रूर लेना | शाम को बात करते हैं" read as "सुप्रभात् पापां / चाय से पहैलैदेवाई ्ूर / लेना / शाम के बात करते हैं", got goodMorning
+
+## Festival keys
+
+- **True words:** 232 of 280 festival cards have the right key.
+- **Android emulator:** 126 of 280 festival cards have the right key.
+- **iPhone simulator:** 149 of 280 festival cards have the right key.
+
+## Why the reading lost them
+
+Each card that the rules tick on its true words but not on what the phone read, sorted by the first reason that explains it. *Writing it could not read:* the phone also saw writing that it could not read, and the rules then tick nothing; without that sign the read words alone would be ticked. *A line broken:* the words are ticked when the phone's lines are put together into one, so the reader broke a greeting where the card does not. *Words misread or missed:* everything else.
+
+| Phone | Lost in the reading | Writing it could not read | A line broken | Words misread or missed |
+| --- | --- | --- | --- | --- |
+| Android emulator | 381 | 60 | 0 | 321 |
+| iPhone simulator | 269 | 98 | 0 | 171 |
+
+## Cards that only the reading lost
+
+
+**Android emulator:** 381. The first 25:
+
+- K0002 ornate_script, hi: "जन्मदिन मुबारक | खुश रहो, आबाद रहो" read as "जन्मदि / मूबारक / खुश रहो, आबाद रहे"
+- K0003 curved, hi: "शुभ संध्या | मुस्कुराते रहिए, दिन अच्छा जाएगा" read as "मुस्कुशाते रहिए, दिन / अच्छा जाएगा"
+- K0006 ornate_script, en: "GOOD MORNING | A calm morning makes a happy day" read as "G00 / MORNING / A calm morning makes a / happy day"
+- K0008 ornate_script, en: "Happy Ganesh Chaturthi" read as "Happy Ganesh / Chaturthi / ४१.৭ / 0১"
+- K0013 outline_glow, hi-Latn: "Suprabhat | Aaj ka din bahut accha jaaye" read as "Suprabhat / Adth=hTBaGवh) / jaaye"
+- K0014 low_contrast, mr: "आजचा सुविचार | प्रयत्न करत राहा, यश नक्की मिळेल" read as "आगवा / सुविवार / प्रयल करd राहा, यश नक्की / गिनेल"
+- K0015 on_flowers, en: "Good Morning!" read as "Gogd / Morning!"
+- K0018 page_mark, hi-Latn: "Suprabhat | Aaj ka din bahut accha jaaye" read as "Sprabhat / Aaj ha din bahut accha jaaye / Created by @GulmoharGreetings"
+- K0021 curved, mr: "सुप्रभात | नवा दिवस, नवी उमेद" read as "সমার্ / नबा दिवस, नबी उमेद"
+- K0022 low_contrast, hi-Latn: "Shubh Prabhat | Aaj ka din bahut accha jaaye" read as "Shubh / Prabhat / Caj ka din bahuct aceha jaaye"
+- K0024 low_contrast, hi-Latn: "Dil se nibhaye rishte kabhi purane nahi hote" read as "Dil so nibhaye / purane nahi / hote"
+- K0028 gold_glitter, hi: "स्वतंत्रता दिवस की हार्दिक शुभकामनाएं" read as "+ ২kiradica / की हार्दिक, / शुकानধ"
+- K0029 curved, mr: "आजचा सुविचार | मन शांत असेल तर प्रत्येक वाट सोपी वाटते" read as "१0000०00000000। / जया / अविचार / मन शांत असेल तर / प्रत्येक वाट सोपी / वाटते / 0"
+- K0030 page_mark, mr: "सुप्रभात | तुमचा दिवस आनंदात जावो" read as "00 / (० / 000 / ১0 / सुप्रभात / तुमचा दिवस आनंदात जावो / ১°00 / 00 / OPhoolSande"
+- K0032 curved, hi-Latn: "Shayari | Rishte paise se nahi, waqt dene se chalte hain" read as "এayarh / Rishte paise se nahi, / waqt dene se chalte / hain"
+- K0033 low_contrast, hi: "आज का विचार | छोटे कदम भी रोज़ चलो तो मंज़िल पास आ जाती है" read as "আजकार / छोटे कदम भी रोज चलो तो / मंज़िल पास आ जाती है।"
+- K0035 two_scripts, bn+hi: "শুভ সকাল বন্ধুরা | शुभ प्रभात | হাসিমুখে দিন শুরু করুন" read as "শুভ সকাল বন্ধুর / शुभ प्रभात / ० হাসিমুখে দিন শুরু করুন / १ / ৩"
+- K0041 curved, en: "Wishing you a colourful Holi | Celebrate with love and stay safe" read as "ishing youa / Dlourfu / Hol / Celebrate with / love and stay / safe"
+- K0044 gold_glitter, hi-Latn: "Suprabhat | Muskurate rahiye" read as "$uprabhat: / Muskurate rąhiye +;"
+- K0045 on_flowers, hi: "शुभ रविवार" read as ""
+- K0046 curved, hi: "शादी की सालगिरह मुबारक" read as "की सालगिरहै मुबारक / शादी की"
+- K0047 two_scripts, en+hi: "Thought of the Day | ख़ामोशी भी बहुत कुछ कहती है | Plant patience today and pick" read as "खामोशी भी वहुत कुछ / कहती है / Plant patiene todagy ndpick / peace tomothow"
+- K0053 two_scripts, gu+en: "સુપ્રભાત મિત્રો | Good Morning to you | તમારો દિવસ શુભ રહે" read as "0. / सुप्रभात भत्रो / Good Morning to / you / तभार वस शुभ २७"
+- K0057 tilted, en: "Gud Mrng | Fresh morning, fresh hopes" read as "Gud Mrng / Fresh noraig, मिesh opes / ((0"
+- K0058 tilted, en: "Merry Christmas and a happy season | Joy, sweets and happy faces to your family" read as "Mey Chistmas / d৫iopy dedo / .এ"
+
+**iPhone simulator:** 269. The first 25:
+
+- K0002 ornate_script, hi: "जन्मदिन मुबारक | खुश रहो, आबाद रहो" read as "जन्मदिन / मुबारक / खुशरहो आबाद खो"
+- K0003 curved, hi: "शुभ संध्या | मुस्कुराते रहिए, दिन अच्छा जाएगा" read as "संध्या / मुस्कुराते रहिए, दिन / अच्छा जाएगा"
+- K0008 ornate_script, en: "Happy Ganesh Chaturthi" read as "Happy Ganesh / Chaturthi"
+- K0015 on_flowers, en: "Good Morning!" read as "Good / Morning!"
+- K0019 two_scripts, hi+en: "शुभ प्रभात मित्रों | Gud Mrng | हर सुबह एक नया मौका है" read as "शुभ प्रभात मित्रों / Gud Mrng / एक नया माका हैं"
+- K0021 curved, mr: "सुप्रभात | नवा दिवस, नवी उमेद" read as "बप्रभात / नवा दिवस, नवी उमेद"
+- K0024 low_contrast, hi-Latn: "Dil se nibhaye rishte kabhi purane nahi hote" read as "66 / Dil se nibhaye / nishte kabhi / purane nahi / hote"
+- K0028 gold_glitter, hi: "स्वतंत्रता दिवस की हार्दिक शुभकामनाएं" read as "रकतंत्रतुं दिवस / शुभंकामनां"
+- K0030 page_mark, mr: "सुप्रभात | तुमचा दिवस आनंदात जावो" read as "सुप्रभात / गुमचा दिवस आनदात जावो / @PhoolSandesh"
+- K0035 two_scripts, bn+hi: "শুভ সকাল বন্ধুরা | शुभ प्रभात | হাসিমুখে দিন শুরু করুন" read as "मकाल / शुभ प्रभात / श्ि्लूत्थ कबन"
+- K0037 two_scripts, hi+en: "लोहड़ी की लख लख बधाइयाँ | Happy Lohri | परिवार सहित आपको ढेरों बधाइयाँ" read as "लोहडी की लख / लख बधाइयाँ / Happy Lohri / पशिवार सहित आपको / ढेरों बधाइयाँ"
+- K0041 curved, en: "Wishing you a colourful Holi | Celebrate with love and stay safe" read as "Wishingy / Celebrate with / love and stay / safe"
+- K0044 gold_glitter, hi-Latn: "Suprabhat | Muskurate rahiye" read as "Şuprabhat / Muskurate rahiye-"
+- K0045 on_flowers, hi: "शुभ रविवार" read as ""
+- K0046 curved, hi: "शादी की सालगिरह मुबारक" read as ""
+- K0048 ornate_script, mr: "स्वातंत्र्य दिनाच्या हार्दिक शुभेच्छा" read as "स्वातं्य / दिनाच्या हार्िक / शुभेच्छा"
+- K0060 reforwarded, hi-Latn: "Janamdin ki dher saari badhai | Aapki har ichha poori ho" read as "JANAMDIN KI / DIER SAARI / BADHAI / AAPKI HAR ICHHA PORI / HO"
+- K0063 gold_glitter, hi: "शादी की सालगिरह मुबारक" read as "सालगिए्ह / मबांकं"
+- K0064 page_mark, en: "Quote of the Day | Do not count the days, fill them" read as "Quote of / the Day / Do not count the / days, fill them"
+- K0066 curved, en: "Happy New Year 2027 | With warm wishes from all of us" read as "*appy New year 2022 / With warm wishes from / all of us"
+- K0069 on_flowers, en: "Good Morning! | Wishing you a peaceful day with your family" read as "GOD / MORNING! / WISHING YQU A / PEACEFUL DAY WITH / YOUR FAMILY"
+- K0071 on_flowers, mr: "नवीन वर्षाच्या हार्दिक शुभेच्छा" read as "न य"
+- K0072 on_flowers, en: "Happy Baisakhi | Joy, sweets and happy faces to your family" read as "Happy / Barsakhi® / Joy, sweets and / happy faces to your / famny"
+- K0075 small_text, hi-Latn: "Suvichar | Khamoshi bhi bahut kuch kehti hai | bas sunne wala dil chahiye" read as "Suvichar / Khamoshi bhi bahut kuch kehti hai / bas sunne wala dil chahiye"
+- K0076 page_mark, mr: "शुभ सकाळ मित्रांनो | चहाचा कप आणि गोड सुरुवात" read as "MorningDiya Cards / शुभ सकाळ / मित्रांनो / चहाचा कप आणि गोड / सुरवात"

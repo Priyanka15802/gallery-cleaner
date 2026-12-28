@@ -125,6 +125,21 @@ def main():
         right = sum(decided[r["id"]].get(where, {}).get("key") == r["festival_key"] for r in fest)
         say(f"- **{name}:** {right} of {len(fest)} festival cards have the right key.")
 
+    say("\n## Why the reading lost them\n")
+    say("Each card that the rules tick on its true words but not on what the phone read, sorted by the first "
+        "reason that explains it. *Writing it could not read:* the phone also saw writing that it could not "
+        "read, and the rules then tick nothing; without that sign the read words alone would be ticked. "
+        "*A line broken:* the words are ticked when the phone's lines are put together into one, so the "
+        "reader broke a greeting where the card does not. *Words misread or missed:* everything else.\n")
+    say("| Phone | Lost in the reading | Writing it could not read | A line broken | Words misread or missed |\n"
+        "| --- | --- | --- | --- | --- |")
+    for where, name in phones:
+        lost = [r for r in cards if ticked(r, "truth") and not ticked(r, where)]
+        flag = [r for r in lost if decided[r["id"]][where].get("unread") and decided[r["id"]][where].get("withoutUnread")]
+        rest = [r for r in lost if r not in flag]
+        broken = [r for r in rest if decided[r["id"]][where].get("asOneLine")]
+        say(f"| {name} | {len(lost)} | {len(flag)} | {len(broken)} | {len(rest) - len(broken)} |")
+
     say("\n## Cards that only the reading lost\n")
     for where, name in phones:
         lost = [r for r in cards if ticked(r, "truth") and not ticked(r, where)]
