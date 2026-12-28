@@ -124,7 +124,8 @@ class _BinPanelState extends State<BinPanel> {
     } on Exception {
       _sayFailed();
     }
-    await _finish();
+    // Whoever has left in the meantime needs nothing more from this page.
+    if (mounted) await _finish();
   }
 
   Future<void> _restore(List<String> ids) async {
