@@ -251,8 +251,16 @@ no_crash screen-closed
 adb shell settings put global always_finish_activities 0
 unplug
 before="$(done_now)"
-adb shell am kill "$app"
-wait_for "the phone to close the app" 30 is_closed
+# Android takes only an app that is doing nothing, and says nothing when it does
+# not. On a slow machine the search on the charger may still be ending, so ask
+# again.
+closes() {
+  is_closed && return
+  adb shell am kill "$app"
+  sleep 1
+  is_closed
+}
+wait_for "the phone to close the app" 30 closes
 goes_on "$before"
 no_crash memory
 

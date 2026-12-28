@@ -103,7 +103,7 @@ final class ScanStore {
   /// better and every image should be looked at again. For better rules alone,
   /// call [_judgeWordsAgain]. What the person kept and what is in the bin are never
   /// forgotten by this.
-  static const int version = 13;
+  static const int version = 14;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -133,6 +133,9 @@ final class ScanStore {
   /// From here on the table says when an image came, also after a move to a new
   /// phone, and the rules go by that day.
   static const int _knowsArrival = 13;
+
+  /// From here on a weather page or a cricket score on a screenshot is no paper.
+  static const int _knowsWeather = 14;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -175,8 +178,17 @@ final class ScanStore {
             await _readScreenshotsAgain(
               db,
               // Before that nobody had asked which ones may be offered.
-              onlyOffered: before >= _knowsScreenshots,
+              before >= _knowsScreenshots ? 'offered = 1' : 'shelf IS NULL',
             );
+          }
+          if (before < _knowsWeather) {
+            // Of a paper only the first words were read. What comes after them
+            // may matter, so the saved words are not enough here.
+            await _readScreenshotsAgain(
+              db,
+              "shelf = '${Shelf.protected.name}'",
+            );
+            await _judgeScreenshotsAgain(db);
           }
           // Some were left out only because the app had been closed a few times.
           if (before < _countsTries) {
@@ -273,20 +285,24 @@ final class ScanStore {
 
   /// Nobody has written down whether something on a screenshot could not be read.
   /// So the next search opens those again that would be offered, or that are on no
-  /// shelf when that is not known. Until then none of them is offered.
-  static Future<void> _readScreenshotsAgain(
-    Database db, {
-    required bool onlyOffered,
-  }) => db.rawUpdate('''
+  /// shelf when that is not known. Until then none of them is offered. Those on
+  /// Kept safe stay there until they are read.
+  static Future<void> _readScreenshotsAgain(Database db, String which) =>
+      db.rawUpdate('''
     UPDATE images SET finished = 0, tries = 0, words = NULL, safety = NULL,
       offered = 0, second_look = 0
     WHERE source = '${MediaSource.screenshot.name}' AND safety IS NOT NULL
-      AND ${onlyOffered ? 'offered = 1' : 'shelf IS NULL'}''');
+      AND $which''');
 
   /// Only the rules are better. What was read and seen still counts, so no image
   /// is opened, and a tick that they no longer give goes at once.
   static Future<void> _judgeWordsAgain(Database db) => db.execute(
     'UPDATE images SET second_look = $_toJudge WHERE safety IS NOT NULL',
+  );
+
+  static Future<void> _judgeScreenshotsAgain(Database db) => db.execute(
+    'UPDATE images SET second_look = $_toJudge '
+    "WHERE safety IS NOT NULL AND source = '${MediaSource.screenshot.name}'",
   );
 
   /// Holds every column that the questions about screenshots need.
@@ -931,7 +947,9 @@ final class ScanStore {
   }
 
   /// Whether these first words, or the look of it, already make this image a
-  /// paper. More words never take that back, so reading can stop here.
+  /// paper. Reading can stop here: more words take that back only when they show
+  /// that a screenshot is about the weather or cricket, and then it stays on
+  /// Kept safe, which does no harm.
   Future<bool> isPaper(String id, String words, SafetyFacts safety) async {
     final item = (await _items(_db, [id]))[id];
     if (item == null) return false;
