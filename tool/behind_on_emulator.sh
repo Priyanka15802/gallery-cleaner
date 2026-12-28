@@ -3,18 +3,27 @@
 # charger, with a dark screen and with Android asleep (Doze). Then taps Stop in the
 # notification, lets the search rest, closes the app, forbids notices, kills the app and lets
 # Android's time run out. Uses a release build of engine_lab that was made with
-# `-P searchBehind=true`. It deletes the app's data, so it refuses to run on a real phone.
+# `-P searchBehind=true`, or the real app out of a bundle for Google Play. It deletes the
+# app's data, so it refuses to run on a real phone.
 # Needs an emulator image that allows root, and Pillow for drawing.
-# Usage: behind_on_emulator.sh <engine_lab.apk>
+# Usage: behind_on_emulator.sh <engine_lab.apk | bundle.aab>
 set -euo pipefail
 cd "$(dirname "$0")/.."
-apk="${1:?apk missing}"
-app=app.shuddhify.engine_lab
+apk="${1:?apk or bundle missing}"
+words() { python3 tool/app_screen.py say apps/app/lib/l10n/app_en.arb "$@"; }
+if [[ "$apk" == *.aab ]]; then
+  real=yes
+  app="$(python3 -c 'import json; print(json.load(open("brand/brand.json"))["appId"])')"
+  title="$(words scanLooking)"
+else
+  real=''
+  app=app.shuddhify.engine_lab
+  title="Looking for forwards"
+fi
 data="/data/user/0/$app"
 out="out/behind"
 log="$out/run.txt"
 count=3000
-title="Looking for forwards"
 mkdir -p "$out"
 [ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1 ] \
   || [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] \
@@ -33,7 +42,7 @@ fail() {
   adb shell dumpsys power >"$out/power.txt" || true
   adb shell dumpsys notification --noredact >"$out/notifications.txt" || true
   adb shell cat /sdcard/screen.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | head -40 || true
-  grep -aE "HARD_RUN|FATAL|F DEBUG|AndroidRuntime|ANR in| E flutter|SearchBehind|ForegroundService|Killing.*engine_lab|Start proc.*engine_lab" "$out/logcat.txt" | tail -60 | cut -c1-300 || true
+  grep -aE "HARD_RUN|FATAL|F DEBUG|AndroidRuntime|ANR in| E flutter|SearchBehind|ForegroundService|Killing.*$app|Start proc.*$app" "$out/logcat.txt" | tail -60 | cut -c1-300 || true
   exit 1
 }
 # wait_for <what> <seconds> <command...>
@@ -47,6 +56,8 @@ wait_for() {
 }
 # shellcheck source=tool/press.sh
 source tool/press.sh
+# shellcheck source=tool/by_buttons.sh
+source tool/by_buttons.sh
 
 # What the app has said since it was last opened.
 said() {
@@ -55,6 +66,11 @@ said() {
 }
 is_new_run() { said && grep -qE '^start ' "$log" && [ "$(head -1 "$log")" != "$last_run" ]; }
 has_said() { said && grep -aqE "$1" "$log"; }
+# What Engine Lab writes into the log, the real app shows on its screen.
+hears_of_stop() {
+  if [ -n "$real" ]; then shows "$(words scanStopped)"; else has_said '^ended cancelled'; fi
+}
+has_ended() { if [ -n "$real" ]; then is_not_behind; else has_said '^ended '; fi; }
 # Never before the app has made it: sqlite3 would make an empty one that belongs to
 # root, and the app could not open it.
 db() { adb shell "[ ! -s $data/no_backup/scan.db ] || sqlite3 $data/no_backup/scan.db '$1'" 2>/dev/null | tr -d '\r'; }
@@ -84,6 +100,7 @@ notices() { adb shell dumpsys notification --noredact | grep -A60 "NotificationR
 has_notice() { notices | grep "channel=search_behind" >/dev/null; }
 has_no_notice() { ! has_notice; }
 pid() { adb shell pidof "$app" | tr -d '\r' || true; }
+is_searching() { shows "$(words scanBehind)"; }
 is_open() { adb shell dumpsys activity activities | grep -iE "ResumedActivity.*$app" >/dev/null; }
 is_closed() { ! adb shell dumpsys activity activities | grep -E "Hist +#.*$app" >/dev/null; }
 # As a swipe in the list of recent apps does.
@@ -111,7 +128,22 @@ leave() {
   adb shell dumpsys deviceidle force-idle | tail -1
   adb shell dumpsys power | grep -m1 "mWakefulness=" || true
 }
+# After it was closed, the app begins with its first screen. True once Start is tapped and
+# it shows the search or that it was stopped.
+is_past_welcome() {
+  look || return 1
+  if on_screen find "$(words welcomeButton)" >/dev/null; then
+    tap_it find "$(words welcomeButton)" || true
+    return 1
+  fi
+  on_screen find "$(words scanBehind)" >/dev/null || on_screen find "$(words scanStopped)" >/dev/null
+}
 open_app() {
+  if [ -n "$real" ]; then
+    start_app
+    wait_for "the app to open" 90 is_past_welcome
+    return
+  fi
   adb shell am start -W -n "$app/.MainActivity" >/dev/null
   wait_for "the app to open" 60 is_new_run
   last_run="$(head -1 "$log")"
@@ -130,6 +162,8 @@ prepare() {
 }
 begin() {
   open_app
+  # Only then may the app say that other apps can be used.
+  [ -z "$real" ] || wait_for "the line about other apps" 60 is_searching
   wait_for "the first images" 300 has_read 40
   wait_for "the service" 30 is_behind
 }
@@ -143,8 +177,13 @@ no_crash() {
   fi
 }
 
-adb install -r "$apk" >/dev/null
+if [ -n "$real" ]; then bash tool/install_bundle.sh "$apk"; else adb install -r "$apk" >/dev/null; fi
 bash tool/adb_root.sh
+if [ -n "$real" ]; then
+  # A size that is common on phones in India. What is read here stands at the top.
+  adb shell wm size 720x1600
+  adb shell wm density 320
+fi
 adb logcat -G 16M
 adb logcat -c
 last_run=""
@@ -203,8 +242,9 @@ notices >"$out/notification.txt"
 # A slow machine can miss that the list should open, and Android may show only the first line.
 tap_stop() { shown && { press "Stop" || { press "Expand" && sleep 1 && press "Stop"; }; }; }
 wait_for "a tap on Stop" 90 tap_stop
-wait_for "the search to stop" 60 has_said '^ended cancelled'
 adb shell cmd statusbar collapse
+[ -z "$real" ] || start_app
+wait_for "the search to stop" 60 hears_of_stop
 wait_for "the service to end" 30 is_not_behind
 wait_for "the notification to go" 30 has_no_notice
 if is_planned; then fail "The search is still planned after Stop."; fi
@@ -220,7 +260,7 @@ adb shell dumpsys battery set level 14
 wait_for "the phone to be allowed to sleep" 60 is_not_awake
 stands_still "the battery is low" 15
 is_behind || fail "The rest has ended the service."
-adb shell dumpsys alarm | grep "engine_lab.*\|look again" | head -3 || true
+adb shell dumpsys alarm | grep "$app.*\|look again" | head -3 || true
 adb shell dumpsys battery set level 80
 # Android itself sends this when somebody plugs the phone in. Only root may act it out.
 adb shell am broadcast -a android.intent.action.ACTION_POWER_CONNECTED >/dev/null
@@ -242,18 +282,27 @@ stands_still "after Stop without the app" 20
 
 echo "== The app is opened again"
 open_app
-wait_for "the app to hear of the Stop" 30 has_said '^ended cancelled'
+wait_for "the app to hear of the Stop" 60 hears_of_stop
 stands_still "until the person goes on" 10
-adb shell input tap 300 600
-wait_for "the search to begin again" 30 is_new_run
-last_run="$(head -1 "$log")"
+if [ -n "$real" ]; then
+  tap "$(words scanContinue)"
+  wait_for "the search to begin again" 60 is_searching
+else
+  adb shell input tap 300 600
+  wait_for "the search to begin again" 30 is_new_run
+  last_run="$(head -1 "$log")"
+fi
 goes_on "the app is open again"
 wait_for "the service" 30 is_behind
 swipe_away
 goes_on "swiped away once more"
 before="$(count_now)"
 open_app
-wait_for "the app's own search" 60 has_said '^(copies|reading) '
+if [ -n "$real" ]; then
+  wait_for "the app's own search" 60 is_searching
+else
+  wait_for "the app's own search" 60 has_said '^(copies|reading) '
+fi
 [ "$(count_now)" -ge "$before" ] || fail "It started again from the beginning."
 goes_on "the app has taken over"
 wait_for "the service" 30 is_behind
@@ -309,7 +358,7 @@ leave
 is_awake || fail "Nothing keeps the phone awake."
 start=$SECONDS first="$(count_now)" next=$SECONDS last="" moved=$SECONDS
 echo "Left at $first of $count"
-while ! has_said '^ended '; do
+while ! has_ended; do
   now="$(read_now)"
   if [ -n "$now" ] && [ "$now" != "$last" ]; then last="$now" moved=$SECONDS; fi
   [ $((SECONDS - moved)) -lt 180 ] || fail "The search stands still at $last of $count."
@@ -320,7 +369,13 @@ while ! has_said '^ended '; do
   fi
   sleep 5
 done
-has_said '^ended done' || fail "The search did not end as done."
+if [ -n "$real" ]; then
+  wake
+  start_app
+  wait_for "the app to say that it is done" 60 shows "$(words scanNothingMoves)"
+else
+  has_said '^ended done' || fail "The search did not end as done."
+fi
 [ "$(count_now)" = "$count" ] || fail "Not every image was read."
 [ "$before" = "$(pid)" ] || fail "The app was closed meanwhile."
 echo "All $count are read, $((count - first)) of them behind other apps in $((SECONDS - start)) s"

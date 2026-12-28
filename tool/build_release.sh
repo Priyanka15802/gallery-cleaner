@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Builds the files for the stores. It uploads nothing. See tool/RELEASE.md.
-# Usage: build_release.sh android|iphone [--unsigned] [--rehearsal]
+# Usage: build_release.sh android|iphone [--unsigned] [--search-behind] [--rehearsal]
 #
 # android: a Play bundle signed with the key of make_release_key.sh.
 # android --unsigned: the same bundle without a signature, packed with sign_upload.sh
 #          into out/first-upload.zip. GitHub builds it, and the owner's Mac signs it.
+# android --search-behind: a search goes on behind other apps. This is for the second upload,
+#          docs/input/launch/second_upload.md. Unsigned, it is out/second-upload.zip.
 # iphone:  an archive and an .ipa, signed by Xcode for the team in APPLE_TEAM_ID.
 # A rehearsal needs no real key and no Apple account. Its files are for checking only.
 set -euo pipefail
@@ -21,10 +23,14 @@ for option in "$@"; do
   case "$option" in
     --rehearsal) rehearsal=1 ;;
     --unsigned) unsigned=1 ;;
+    --search-behind) search_behind=yes ;;
     *) stop "Unknown option: $option" ;;
   esac
 done
 [ -z "$unsigned" ] || [ "$phone" = android ] || stop "Only android can be built unsigned."
+[ "$search_behind" = no ] || [ "$phone" = android ] || stop "Only android can search behind other apps."
+upload=first-upload
+[ "$search_behind" = no ] || upload=second-upload
 
 # The name comes from the app. The number grows with every merge, because the stores
 # refuse a number they have seen before.
@@ -94,14 +100,15 @@ android() {
 # Puts the unsigned bundle and all that signing needs into one zip. The folders are those
 # of the repository, so the scripts run there as they are.
 pack() {
-  local folder="$root/out/first-upload"
+  local folder="$root/out/$upload"
   rm -rf "$folder" "$folder.zip"
   mkdir -p "$folder/bundle" "$folder/brand" "$folder/tool"
   cp -R "$out/." "$folder/bundle/"
   cp brand/brand.json "$folder/brand/"
-  cp tool/sign_upload.sh tool/make_release_key.sh tool/release_common.sh tool/CheckUpload.java \
-    tool/test.keystore "$folder/tool/"
-  (cd "$root/out" && zip -qr first-upload.zip first-upload)
+  cp tool/sign_upload.sh tool/make_release_key.sh tool/CheckUpload.java tool/test.keystore "$folder/tool/"
+  # On the owner's Mac this line says which permissions belong in the bundle.
+  sed "s/^search_behind=.*/search_behind=$search_behind/" tool/release_common.sh >"$folder/tool/release_common.sh"
+  (cd "$root/out" && zip -qr "$upload.zip" "$upload")
 }
 
 iphone() {
@@ -154,10 +161,11 @@ iphone() {
 
 "$phone"
 echo "Ready in out/release/$name"
-[ -z "$unsigned" ] || echo "Not signed yet. out/first-upload.zip has it with the script that signs it."
+[ -z "$unsigned" ] || echo "Not signed yet. out/$upload.zip has it with the script that signs it."
 if [ -n "$rehearsal" ]; then
   echo "This was a rehearsal. Do not upload these files."
 else
   echo "Keep the whole folder: dart-symbols makes a crash report from this version readable."
+  [ "$search_behind" = no ] || echo "A search goes on behind other apps in it. Google Play wants a declaration for that."
   echo "Before the first upload, go through 'Check first' in store/README.md. The app id can never change after it."
 fi

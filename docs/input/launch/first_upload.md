@@ -85,7 +85,7 @@ Then move the folder inside `finished` to a place where you keep it, such as Doc
 
 ## The next version
 
-Java and the key are there already. Do only parts 2, 3 and 5. It asks for the password once. After each upload, tell Claude the version and number, so that `release_notes.txt` starts empty for the next one. GitHub builds a new file several times a day, and [its page](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows the version and number. Google takes each number only once, so a second upload needs a file with a higher number.
+Java and the key are there already. Do only parts 2, 3 and 5. It asks for the password once. After each upload, tell Claude the version and number, so that `release_notes.txt` starts empty for the next one. GitHub builds a new file several times a day, and [its page](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows the version and number. Google takes each number only once, so a second upload needs a file with a higher number. The version in which a search goes on behind other apps is another file: [`second_upload.md`](second_upload.md).
 
 ## If something goes wrong
 

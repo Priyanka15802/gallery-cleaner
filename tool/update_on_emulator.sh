@@ -40,43 +40,15 @@ wait_for() {
 }
 # shellcheck source=tool/press.sh
 source tool/press.sh
+# shellcheck source=tool/by_buttons.sh
+source tool/by_buttons.sh
 
-# The app's screen.
-look() {
-  adb shell uiautomator dump /sdcard/screen.xml >/dev/null 2>&1 \
-    && adb shell cat /sdcard/screen.xml >"$out/screen.xml" 2>/dev/null
-}
-on_screen() { python3 tool/app_screen.py "$@" <"$out/screen.xml"; }
-shows() { look && on_screen find "$1" >/dev/null; }
-is_on() { look && on_screen is_on "$1"; }
 # words <old|new> <en|hi> <name> [number]: how that build says it.
 words() {
   local build="$1" language="$2"
   shift 2
   python3 tool/app_screen.py say "${!build}/app_$language.arb" "$@"
 }
-picture() { adb exec-out screencap -p >"$out/$1.png" || true; }
-tap_it() {
-  local spot
-  look && spot="$(on_screen "$1" "$2")" || return 1
-  # shellcheck disable=SC2086
-  adb shell input tap $spot
-  sleep 1
-}
-tap() { wait_for "\"$1\" on the screen" 60 tap_it find "$1"; }
-back() { adb shell input keyevent KEYCODE_BACK; sleep 1; }
-app_is_in_front() { adb shell dumpsys window | grep mCurrentFocus | grep "$app/" >/dev/null; }
-# Presses yes if the phone itself asks something. The app must have asked for it.
-say_yes() {
-  local spot
-  app_is_in_front && return 0
-  look && spot="$(python3 tool/find_button.py yes <"$out/screen.xml")" || return 0
-  # shellcheck disable=SC2086
-  adb shell input tap $spot
-}
-# after_yes <command...>: true once the command is, and answers the phone until then.
-after_yes() { "$@" && return 0; say_yes; return 1; }
-
 # What the engine has written down. Empty while the app is just writing. Read only, because
 # a file made by root would lock the app out.
 db() { adb shell "[ ! -s $data/no_backup/scan.db ] || sqlite3 -readonly $data/no_backup/scan.db" <<<"$1" 2>/dev/null | tr -d '\r' || true; }
@@ -94,10 +66,6 @@ list() { db "SELECT group_concat(id) FROM (SELECT id FROM $1 ORDER BY id);"; }
 in_bin="bin WHERE moved = 1"
 is_reminding() { adb shell dumpsys jobscheduler "$app" | grep FestivalCheckService >/dev/null; }
 
-# How many images the phone itself has in its bin. It gives them such a name.
-in_phones_bin() { adb shell "find /data/media/0/ -name '.trashed-*' | wc -l" | tr -d '\r '; }
-
-start_app() { adb shell am start -W -n "$app/gallery.cleaner.app.MainActivity" >/dev/null; }
 # As a new person does. The search begins at the end of it.
 first_start() {
   start_app
