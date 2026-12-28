@@ -4,7 +4,7 @@ a part of the drawn gallery: thousands of blind taps, and also drags, turning th
 back, leaving the app and opening it again. It may answer the phone's own questions about
 photos and the bin, but opens no other app.
 
-After every thousand taps, in blind_taps_on_emulator.py's own words:
+After every thousand taps:
   - the app has not crashed, always responded, and Flutter reported no error;
   - every image is in the gallery, in the bin that the app knows of, or gone after the phone
     asked whether to delete it. No photo from the camera has moved, because the app has no way
@@ -109,7 +109,8 @@ class Screen:
         sh("rm -f /sdcard/screen.xml; uiautomator dump /sdcard/screen.xml")
         self.xml = sh("cat /sdcard/screen.xml 2>/dev/null")
         try:
-            nodes = list(ET.fromstring(self.xml[self.xml.index("<") :]).iter("node"))
+            # Plain dictionaries, because an element without children counts as false.
+            nodes = [n.attrib for n in ET.fromstring(self.xml[self.xml.index("<") :]).iter("node")]
         except (ValueError, ET.ParseError):
             nodes = []
         self.nodes = nodes
@@ -362,9 +363,8 @@ class Run:
         moves = tap_notes.asked(self.notes, "create_trash_request")
         deletions = tap_notes.asked(self.notes, "create_delete_request")
         self.questions.update(trash=moves, delete=deletions)
-        sharing = "" if sh(f"pm list packages {APP}") else " (the app is gone)"
         print(f"  {sum(t.in_app for t in found)} taps in the app and {sum(not t.in_app for t in found)} outside, "
-              f"the phone asked {moves} times about the bin and {deletions} times about deleting{sharing}")
+              f"the phone asked {moves} times about the bin and {deletions} times about deleting")
 
         log = adb("logcat", "-d", "-v", "epoch", "-T", log_from)
         with open(OUT / f"logcat-{seed}.txt", "w", encoding="utf-8") as file:
