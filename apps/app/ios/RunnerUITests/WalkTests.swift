@@ -138,18 +138,23 @@ final class WalkTests: Walk {
     let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
     func row(_ name: String) -> XCUIElement {
       settings.descendants(matching: .any).matching(
-        NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")).firstMatch
     }
-    // On a new simulator, Settings starts for the first time and forgets which page
-    // it was asked for. A second tap leads there.
-    for turn in 1...2 {
-      press("permissionAllowAll")
-      XCTAssert(settings.wait(for: .runningForeground, timeout: 30), "Settings did not open")
-      if row("Photos").waitForExistence(timeout: 20) { break }
-      picture("some-phone-settings-elsewhere")
-      print("WALK tap \(turn) did not lead to the app's page in Settings")
-      app.activate()
-      settle(2)
+    press("permissionAllowAll")
+    XCTAssert(settings.wait(for: .runningForeground, timeout: 30), "Settings did not open")
+    // A real iPhone opens the app's own page. A simulator with iOS 26.5 opens the
+    // first one, for other apps too, so the way there is by hand.
+    if !row("Photos").waitForExistence(timeout: 20) {
+      print("WALK Settings opened on its first page")
+      for name in ["Apps", app.label] {
+        for _ in 0..<8 where !row(name).isHittable {
+          settings.swipeUp()
+          settle()
+        }
+        picture("some-phone-settings-\(name)")
+        row(name).tap()
+        settle(2)
+      }
     }
     picture("some-phone-settings")
     see(row("Photos")).tap()
