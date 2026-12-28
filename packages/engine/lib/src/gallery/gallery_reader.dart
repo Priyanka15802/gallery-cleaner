@@ -28,11 +28,18 @@ final class GalleryImage {
   final bool isInOwnAlbum;
 }
 
+/// The name and the time of change of those images that an earlier search saw.
+typedef KnownImages =
+    Future<Map<String, ({String name, DateTime changedAt})>> Function(
+      List<String> ids,
+    );
+
 /// The phone's images, a page at a time and the newest first.
 abstract interface class Gallery {
   /// Fails without permission: the phone would answer with an empty list, and
-  /// that would look like an empty gallery.
-  Stream<List<GalleryImage>> pages();
+  /// that would look like an empty gallery. With [known] a phone that is slow to
+  /// say names need not say them again.
+  Stream<List<GalleryImage>> pages({KnownImages? known});
 }
 
 /// Throws unless the person lets us see at least some photos.
@@ -65,7 +72,7 @@ class GalleryReader implements Gallery {
 
   /// Asks the phone for the next page only when the listener is ready for it.
   @override
-  Stream<List<GalleryImage>> pages() async* {
+  Stream<List<GalleryImage>> pages({KnownImages? known}) async* {
     await checkAccess(_phone);
     int? before;
     var doubts = 0;

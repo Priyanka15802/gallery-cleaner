@@ -41,6 +41,9 @@ import engine
           DispatchQueue.main.async { reply(words) }
         }
       }
+      if call.method == "add" {
+        return addImages(call.arguments as? [String] ?? [], reply)
+      }
       let wanted = call.arguments as? [String: Any]
       let dates = wanted?["dates"] as? [String: Int] ?? [:]
       let albums = wanted?["albums"] as? [String: [String]] ?? [:]
@@ -58,6 +61,20 @@ import engine
       } completionHandler: { _, error in
         DispatchQueue.main.async { reply(error.map { "\($0)" }) }
       }
+    }
+  }
+
+  /// Puts these files into the library, each with its own name.
+  private func addImages(_ paths: [String], _ reply: @escaping FlutterResult) {
+    PHPhotoLibrary.shared().performChanges {
+      for path in paths {
+        let file = URL(fileURLWithPath: path)
+        let options = PHAssetResourceCreationOptions()
+        options.originalFilename = file.lastPathComponent
+        PHAssetCreationRequest.forAsset().addResource(with: .photo, fileURL: file, options: options)
+      }
+    } completionHandler: { _, error in
+      DispatchQueue.main.async { reply(error.map { "\($0)" }) }
     }
   }
 #endif
