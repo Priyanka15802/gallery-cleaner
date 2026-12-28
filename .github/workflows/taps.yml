@@ -1,6 +1,7 @@
 name: taps
 # Thousands of blind taps on the release build of the app, by Android's own monkey, on the
 # drawn gallery: 20,000 on each Android, half of them in Hindi and half with double text.
+# On an iPhone simulator, ten minutes of them.
 # Started by hand: Actions > taps > Run workflow, with another start number for other taps.
 on:
   push:
@@ -105,4 +106,43 @@ jobs:
           path: |
             out/taps
             !out/taps/gallery
+          if-no-files-found: ignore
+
+  # The fonts are set by a library that Macs do not have.
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Draw the test gallery
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/make_gallery.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: taps-gallery
+          path: testdata/gallery
+          retention-days: 1
+
+  iphone:
+    needs: gallery
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: taps-gallery
+          path: testdata/gallery
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash tool/blind_taps_on_iphone.sh ${{ inputs.start_number || 1000 }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: taps-iphone
+          path: out/taps-iphone
           if-no-files-found: ignore
