@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -153,7 +154,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
         asked.length,
         text.number(asked.length),
       ),
-      message: text.confirmBody(asked.length),
+      message: <String>[
+        text.confirmBody(asked.length),
+        // Apple does not tell apps which images are in a shared library.
+        if (defaultTargetPlatform == TargetPlatform.iOS) text.confirmShared,
+      ].join('\n\n'),
       child: Text(
         text.confirmSize(text.size(_review.tickedBytes)),
         style: KitType.label,
