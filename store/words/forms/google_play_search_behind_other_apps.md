@@ -1,6 +1,6 @@
 # Google Play: the search that goes on behind other apps
 
-> **Not for the first upload.** This is only for a version in which the search goes on behind other apps (A43 with its switch on: `search_behind=yes` in `tool/release_common.sh`). The first upload has no such service, and Play Console asks nothing about it. Compared with A43 on 27 December 2026. If the engine changes before you use it, Claude compares it again.
+> **Not for the first upload.** This is only for the second upload, the version in which the search goes on behind other apps. GitHub builds it when somebody starts it by hand with a tick: the steps are in [`second_upload.md`](../../../docs/input/launch/second_upload.md), and this form belongs to its part 4. The first upload has no such service, and Play Console asks nothing about it. Compared with A43 on 27 December 2026. If the engine changes before you use it, Claude compares it again.
 
 Google asks for this because the app then uses a foreground service of the type "data sync". Play Console shows the form after a bundle with it was uploaded: Monitor and improve > App content > Foreground service permissions. It may be worded a little differently on the day.
 
