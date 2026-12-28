@@ -95,11 +95,31 @@ class FakePhotos extends IphoneApi {
         : albumsByTitle[albumId.substring('album '.length)]!;
   }
 
+  /// Whose name was asked for.
+  final List<String> named = <String>[];
+
   @override
-  Future<List<PhotoRow>> images(List<String> ids) async => <PhotoRow>[
-    for (final photo in photos.reversed)
-      if (ids.contains(photo.id) && !gone.contains(photo.id)) photo,
-  ];
+  Future<List<PhotoRow>> images(
+    List<String> ids,
+    Map<String, int> known,
+  ) async {
+    final rows = <PhotoRow>[];
+    for (final photo in photos.reversed) {
+      if (!ids.contains(photo.id) || gone.contains(photo.id)) continue;
+      if (known[photo.id] != photo.changedAtSeconds) {
+        named.add(photo.id);
+        rows.add(photo);
+        continue;
+      }
+      rows.add(
+        PhotoRow.decode(photo.encode())
+          ..name = null
+          ..bytes = null
+          ..isUnchanged = true,
+      );
+    }
+    return rows;
+  }
 
   @override
   Future<Uint8List?> contentKey(String id) async =>

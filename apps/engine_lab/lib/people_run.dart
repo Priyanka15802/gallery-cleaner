@@ -127,7 +127,7 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
   }
 
   static Future<String> _nameOf(String id) async => Platform.isIOS
-      ? (await IphoneApi().images([id])).single.name ?? ''
+      ? (await IphoneApi().images([id], const {})).single.name ?? ''
       : (await _listed())[id]!;
 
   static Future<Map<String, String>> _listed() async => {
@@ -138,7 +138,7 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
   /// Forwards have no telling name on an iPhone. The album is the sign.
   static Future<Map<String, String>> _prepare() async {
     final photos = IphoneApi();
-    final rows = await photos.images(await photos.imageIds(null));
+    final rows = await photos.images(await photos.imageIds(null), const {});
     final names = <String, String>{
       for (final row in rows)
         if (row.name case final name? when name.contains('-WA')) row.id: name,

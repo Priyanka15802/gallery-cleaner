@@ -151,7 +151,7 @@ final class StagedScan {
         var isEmpty = true;
         for (var turn = 0; turn < 2 && isEmpty && !_stopped; turn++) {
           if (turn > 0 && !await store.hasImages()) break;
-          await for (final page in gallery.pages()) {
+          await for (final page in gallery.pages(known: store.known)) {
             if (_stopped) break;
             isEmpty = false;
             await times.measure(

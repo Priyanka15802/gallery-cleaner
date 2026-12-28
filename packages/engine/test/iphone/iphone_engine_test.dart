@@ -49,6 +49,43 @@ void main() {
     expect((end.stage, end.total), (ScanStage.done, 0));
   });
 
+  test(
+    'a second search asks for a name only where something changed',
+    () async {
+      final photos = FakePhotos([
+        photo('chat', name: 'IMG-20261223-WA0001.jpg', bytes: null),
+        photo('edited', bytes: 300),
+      ]);
+      photos.readings['chat'] = reading('', file: file(5000, 1));
+      photos.readings['edited'] = reading('', file: file(300, 2));
+      final engine = engineOn(photos);
+      await engine.scan().drain<void>();
+      expect(photos.named, unorderedEquals(['chat', 'edited']));
+      final before = await engine.spaceBySource();
+
+      photos.named.clear();
+      photos.opened.clear();
+      await engine.scan().drain<void>();
+      expect([...photos.named, ...photos.opened], isEmpty);
+      final after = await engine.spaceBySource();
+      expect(after.keys, {MediaSource.whatsapp, MediaSource.other});
+      for (final MapEntry(:key, value: place) in after.entries) {
+        expect(
+          (place.count, place.bytes),
+          (before[key]!.count, before[key]!.bytes),
+        );
+      }
+
+      photos.photos
+        ..removeLast()
+        ..add(photo('edited', name: 'IMG-20261224-WA0002.jpg', changed: 200));
+      await engine.scan().drain<void>();
+      expect(photos.named, ['edited']);
+      expect(photos.opened, ['edited']);
+      expect((await engine.spaceBySource()).keys, {MediaSource.whatsapp});
+    },
+  );
+
   test('a place has no size until all of its images have one', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);

@@ -25,20 +25,30 @@ class IphoneGallery implements Gallery {
   final Future<List<String>> Function(String? albumId) _idsIn;
 
   @override
-  Stream<List<GalleryImage>> pages() async* {
+  Stream<List<GalleryImage>> pages({KnownImages? known}) async* {
     await checkAccess(_phone);
     final (:appOf, :own) = await _albums();
     final ids = await _idsIn(null);
     for (var at = 0; at < ids.length; at += pageSize) {
       final part = ids.skip(at).take(pageSize).toList();
+      final seen = await known?.call(part) ?? const {};
+      final changes = <String, int>{
+        for (final MapEntry(key: id, value: image) in seen.entries)
+          id: image.changedAt.millisecondsSinceEpoch ~/ 1000,
+      };
       final rows = <String, PhotoRow>{
-        for (final row in await _photos.images(part)) row.id: row,
+        for (final row in await _photos.images(part, changes)) row.id: row,
       };
       yield <GalleryImage>[
         // Some may have been deleted since the ids were asked for.
         for (final id in part)
           if (rows[id] case final row?)
-            _image(row, appOf[id], own.contains(id)),
+            _image(
+              row,
+              row.isUnchanged ? seen[id]!.name : row.name ?? '',
+              appOf[id],
+              own.contains(id),
+            ),
       ];
     }
     // Without permission the lists above are empty, and no error says so.
@@ -75,29 +85,33 @@ class IphoneGallery implements Gallery {
     };
   }
 
-  static GalleryImage _image(PhotoRow row, String? album, bool isInOwnAlbum) =>
-      GalleryImage(
-        folder: album ?? '',
-        name: row.name ?? '',
-        changedAt: _time(row.changedAtSeconds),
-        isFavourite: row.isFavourite,
-        isInOwnAlbum: isInOwnAlbum,
-        item: MediaItem(
-          id: row.id,
-          source: _sourceOf(row, album),
-          bytes: row.bytes ?? 0,
-          width: row.width,
-          height: row.height,
-          addedAt: _time(row.takenAtSeconds),
-        ),
-      );
+  static GalleryImage _image(
+    PhotoRow row,
+    String name,
+    String? album,
+    bool isInOwnAlbum,
+  ) => GalleryImage(
+    folder: album ?? '',
+    name: name,
+    changedAt: _time(row.changedAtSeconds),
+    isFavourite: row.isFavourite,
+    isInOwnAlbum: isInOwnAlbum,
+    item: MediaItem(
+      id: row.id,
+      source: _sourceOf(row, name, album),
+      bytes: row.bytes ?? 0,
+      width: row.width,
+      height: row.height,
+      addedAt: _time(row.takenAtSeconds),
+    ),
+  );
 
-  static MediaSource _sourceOf(PhotoRow row, String? album) {
+  static MediaSource _sourceOf(PhotoRow row, String name, String? album) {
     // First, because a screenshot can be a live or bright one too.
     if (row.isScreenshot) return MediaSource.screenshot;
     if (row.hasCameraExtras) return MediaSource.camera;
     return (album == null ? null : _appOf(album)) ??
-        mediaSourceOf(folder: '', name: row.name ?? '');
+        mediaSourceOf(folder: '', name: name);
   }
 
   static DateTime _time(int seconds) =>

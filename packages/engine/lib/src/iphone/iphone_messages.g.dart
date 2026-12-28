@@ -161,6 +161,7 @@ class PhotoRow {
     required this.isFavourite,
     required this.isScreenshot,
     required this.hasCameraExtras,
+    this.isUnchanged = false,
   });
 
   String id;
@@ -188,6 +189,9 @@ class PhotoRow {
   /// camera makes these, and they are lost when an image is forwarded.
   bool hasCameraExtras;
 
+  /// We had it with this time of change, so its name and size were not asked for.
+  bool isUnchanged;
+
   List<Object?> _toList() {
     return <Object?>[
       id,
@@ -200,6 +204,7 @@ class PhotoRow {
       isFavourite,
       isScreenshot,
       hasCameraExtras,
+      isUnchanged,
     ];
   }
 
@@ -219,6 +224,7 @@ class PhotoRow {
       isFavourite: result[7]! as bool,
       isScreenshot: result[8]! as bool,
       hasCameraExtras: result[9]! as bool,
+      isUnchanged: result[10]! as bool,
     );
   }
 
@@ -231,7 +237,7 @@ class PhotoRow {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(id, other.id) && _deepEquals(name, other.name) && _deepEquals(bytes, other.bytes) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(takenAtSeconds, other.takenAtSeconds) && _deepEquals(changedAtSeconds, other.changedAtSeconds) && _deepEquals(isFavourite, other.isFavourite) && _deepEquals(isScreenshot, other.isScreenshot) && _deepEquals(hasCameraExtras, other.hasCameraExtras);
+    return _deepEquals(id, other.id) && _deepEquals(name, other.name) && _deepEquals(bytes, other.bytes) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(takenAtSeconds, other.takenAtSeconds) && _deepEquals(changedAtSeconds, other.changedAtSeconds) && _deepEquals(isFavourite, other.isFavourite) && _deepEquals(isScreenshot, other.isScreenshot) && _deepEquals(hasCameraExtras, other.hasCameraExtras) && _deepEquals(isUnchanged, other.isUnchanged);
   }
 
   @override
@@ -240,7 +246,7 @@ class PhotoRow {
 
   @override
   String toString() {
-    return 'PhotoRow(id: $id, name: $name, bytes: $bytes, width: $width, height: $height, takenAtSeconds: $takenAtSeconds, changedAtSeconds: $changedAtSeconds, isFavourite: $isFavourite, isScreenshot: $isScreenshot, hasCameraExtras: $hasCameraExtras)';
+    return 'PhotoRow(id: $id, name: $name, bytes: $bytes, width: $width, height: $height, takenAtSeconds: $takenAtSeconds, changedAtSeconds: $changedAtSeconds, isFavourite: $isFavourite, isScreenshot: $isScreenshot, hasCameraExtras: $hasCameraExtras, isUnchanged: $isUnchanged)';
   }
 }
 
@@ -746,15 +752,16 @@ class IphoneApi {
     return (pigeonVar_replyValue! as List<Object?>).cast<String>();
   }
 
-  /// Leaves out those that are gone. In any order.
-  Future<List<PhotoRow>> images(List<String> ids) async {
+  /// Leaves out those that are gone. In any order. [known] has the time of change
+  /// of those we have had before. Asking for the name takes nearly all the time.
+  Future<List<PhotoRow>> images(List<String> ids, Map<String, int> known) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.engine.IphoneApi.images$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[ids]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[ids, known]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
         pigeonVar_replyList,
