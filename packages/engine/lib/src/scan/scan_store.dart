@@ -1248,13 +1248,16 @@ final class ScanStore {
               row['id']! as String: _file(row),
       };
 
-  Future<List<({SavedFile file, DateTime at})>> binNotes() async => [
-    for (final row in await _db.query('bin', orderBy: 'asked_at, id'))
-      (
-        file: _file(row),
-        at: DateTime.fromMillisecondsSinceEpoch(row['asked_at']! as int),
-      ),
-  ];
+  /// `moved` is false as long as we do not know what became of the question.
+  Future<List<({SavedFile file, DateTime at, bool moved})>> binNotes() async =>
+      [
+        for (final row in await _db.query('bin', orderBy: 'asked_at, id'))
+          (
+            file: _file(row),
+            at: DateTime.fromMillisecondsSinceEpoch(row['asked_at']! as int),
+            moved: row['moved'] == 1,
+          ),
+      ];
 
   /// The person is about to be asked about these.
   Future<void> noteAsked(List<SavedFile> files, DateTime at) async {
