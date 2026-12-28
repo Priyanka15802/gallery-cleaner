@@ -42,6 +42,18 @@ void main() {
     expect(text, isNot(contains('NOT VALID')));
   });
 
+  test('when the list was complete', () {
+    final whole = report(whatsapp: 10);
+    expect('$whole', contains('List complete: 2.0 s, 5000 images'));
+    whole.steps
+      ..removeRange(1, whole.steps.length)
+      ..add((
+        at: const Duration(seconds: 70),
+        progress: at(ScanStage.cancelled, 1000),
+      ));
+    expect('$whole', contains('List complete: no, 5000 images after 1.0 s'));
+  });
+
   test('when the first 50 images were ticked', () {
     expect('${report(whatsapp: 1000)}', contains('50 ticked images: none'));
     final more = report(whatsapp: 1000)
