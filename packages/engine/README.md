@@ -104,6 +104,8 @@ The app asks when a shelf is opened. So the engine opens one photo at a time and
 - `SafetyFacts.hasUnreadWords` says that there is, or may be, writing that neither could read: a line in Tamil, a guess, or no word at all. Such an image is never ticked, not even as a copy.
 - `tool/make_hindi_model.py` makes the model files from PaddleOCR's own. Keep one fixed input size: with several sizes, Core ML crashed on every processor we tried except an Intel Mac's graphics chip.
 - `tool/hindi_on_mac.sh` in the main folder reads the test gallery on a Mac without a simulator. The `iphone` workflow does it for 60 images when the reader changes. Its full result is `test/iphone/gallery_readings.jsonl.gz`.
+- The photo library sometimes never calls back. `Answer.swift` gives up on an image after 20 seconds without a sign, and Dart's own limits are longer. Ask every such question through `answer(orElse:)`. `tool/answers_on_mac.sh` tests it on a Mac.
+- The Hindi models are closed when a search ends or the person leaves the app, and open again by themselves. If the graphics chip fails, the processor reads the image.
 - `LICENSE` holds the models' licence. Flutter shows it on the app's licence page, and it has to stay.
 - In the simulator, `ImageLabel` has the same low values for every image. The labels can only be judged on a real iPhone, and no rule uses them yet.
 - An app that uses the engine needs `NSPhotoLibraryUsageDescription` in its `Info.plist`, or the iPhone closes it at the permission question.
