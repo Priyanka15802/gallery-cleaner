@@ -78,12 +78,22 @@ def sh(command, **options):
 
 
 def db(question):
-    """Read only, because a file made by root would lock the app out."""
-    done = subprocess.run(
-        ["adb", "shell", f"[ ! -s {DB} ] || sqlite3 -readonly -separator '|' {DB}"],
-        input=question.encode(), capture_output=True, timeout=60,
+    """What the app has written down. Asks a copy, because sqlite3 as root must neither lock
+    the app out nor write to its files, and says no to a file that is just being written."""
+    copy = "/data/local/tmp/copy.db"
+    command = (
+        f"[ -s {DB} ] || exit 0; rm -f {copy}*; "
+        f"for end in '' -wal -journal; do cp {DB}$end {copy}$end 2>/dev/null; done; "
+        f"sqlite3 -separator '|' {copy}"
     )
-    return done.stdout.decode("utf-8", "replace").replace("\r", "").splitlines()
+    for _ in range(10):
+        done = subprocess.run(
+            ["adb", "shell", command], input=question.encode(), capture_output=True, timeout=60,
+        )
+        if done.returncode == 0 and not done.stderr:
+            return done.stdout.decode("utf-8", "replace").replace("\r", "").splitlines()
+        time.sleep(1)
+    raise Wrong(f"The app's notes cannot be read: {done.stderr.decode('utf-8', 'replace')[:300]}")
 
 
 def number(question):
@@ -230,8 +240,8 @@ def to_the_shelves():
         if screen.answer("no"):
             said_no += 1
         elif not screen.is_app:
-            # Something without a No, or the home screen.
-            if screen.nodes and any(p in screen.xml for p in QUESTIONS):
+            # Something without a No, such as the phone's sheet for sharing, or the home screen.
+            if screen.nodes:
                 sh("input keyevent KEYCODE_BACK")
             allow()
             open_app()
@@ -433,7 +443,8 @@ class Run:
         """One that is free and has images, the good mornings if possible."""
         for shelf, key in (("goodMorning", "shelfGoodMorning"), ("copies", "shelfCopies"),
                            ("notSure", "shelfNotSure")):
-            if number(f"SELECT count(*) FROM images WHERE shelf = '{shelf}';"):
+            if number(f"SELECT count(*) FROM images WHERE shelf = '{shelf}'"
+                      " AND id NOT IN (SELECT id FROM bin WHERE moved = 1);"):
                 names = {words[key] for words in WORDS.values()}
 
                 def there():
@@ -532,7 +543,7 @@ class Run:
             screens = adb("logcat", "-d", "-b", "events", "-v", "time", "-T", log_from).splitlines()
             print("\n".join([
                 line[:260] for line in screens
-                if re.search(r"wm_(create|finish|destroy|new_intent|relaunch)|am_(proc_died|kill|crash)", line)
+                if re.search(r"wm_(create|finish|destroy|relaunch)|am_(proc_died|kill|crash)", line)
                 and re.search(rf"{re.escape(APP)}|PermissionActivity", line)
             ][-80:]), flush=True)
 

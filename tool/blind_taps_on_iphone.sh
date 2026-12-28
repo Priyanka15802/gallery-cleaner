@@ -80,6 +80,8 @@ run() {
     grep -E "error:|^WALK" "$out/$1.txt" | cut -c1-300 | tail -20 || true
     echo "The screen says:"
     sed -n '/ON-THE-SCREEN/,/Path to element/p' "$out/$1.txt" | grep label: | cut -c1-250 | head -60 || true
+    echo "Reports of a crash or a standstill:"
+    find ~/Library/Logs/DiagnosticReports -newer "$out/camera.txt" -name 'Runner*' -print -exec head -c 3000 {} \; || true
     return 1
   }
   grep -E "^WALK|^Test Case" "$out/$1.txt"
