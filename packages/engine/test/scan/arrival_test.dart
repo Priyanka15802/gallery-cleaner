@@ -107,8 +107,8 @@ void main() {
       final db = await databaseFactoryFfiNoIsolate.openDatabase(
         '${phone.folder.path}/scan.db',
       );
-      await db.execute("UPDATE images SET shelf = 'notSure'");
-      await db.execute('PRAGMA user_version = 14');
+      await db.execute("UPDATE images SET shelf = 'notSure', ticked = 0");
+      await db.execute('PRAGMA user_version = 15');
       await db.close();
       phone.opened.clear();
 
