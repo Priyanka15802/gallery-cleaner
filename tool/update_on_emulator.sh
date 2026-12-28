@@ -62,7 +62,8 @@ ask() {
 }
 count() { ask "SELECT count(*) FROM images WHERE $1;"; }
 says() { [ "$(db "$1")" = "$2" ]; }
-list() { db "SELECT group_concat(id) FROM (SELECT id FROM $1 ORDER BY id);"; }
+# Always an answer, so that a busy database is never taken for an empty table.
+list() { ask "SELECT coalesce(group_concat(id), 'none') FROM (SELECT id FROM $1 ORDER BY id);"; }
 in_bin="bin WHERE moved = 1"
 is_reminding() { adb shell dumpsys jobscheduler "$app" | grep FestivalCheckService >/dev/null; }
 
@@ -89,7 +90,9 @@ search_ends() {
     sleep 5
   done
   wait_for "the end of the search" 1200 shows "$(words "$1" "$2" scanNothingMoves)"
-  says 'SELECT count(*) FROM images;' "$total" || fail "It knows $(db 'SELECT count(*) FROM images;') images and not $total."
+  local known
+  known="$(count 1)"
+  [ "$known" = "$total" ] || fail "It knows $known images and not $total."
   echo "The search has ended after $((SECONDS - start)) s, $(count "ticked = 1 AND id NOT IN (SELECT id FROM $in_bin)") are ticked"
 }
 no_crash() {

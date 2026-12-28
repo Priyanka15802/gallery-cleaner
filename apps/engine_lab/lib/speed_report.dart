@@ -109,6 +109,30 @@ final class SpeedReport {
     return null;
   }
 
+  /// On an iPhone the names in the list take long, and no image is opened before
+  /// it is complete.
+  String get _listLine {
+    final whole = steps
+        .where(
+          (s) => const <ScanStage>{
+            ScanStage.copies,
+            ScanStage.reading,
+            ScanStage.done,
+          }.contains(s.progress.stage),
+        )
+        .firstOrNull;
+    if (whole != null) {
+      return 'List complete: ${describeLong(whole.at)}, '
+          '${whole.progress.total} images';
+    }
+    final (:at, :progress) = steps.lastWhere(
+      (s) => s.progress.stage == ScanStage.listing,
+      orElse: () => steps.last,
+    );
+    return 'List complete: no, ${progress.total} images after '
+        '${describeLong(at)}';
+  }
+
   String get _chatLine {
     if (_chat == 0) return 'Chat images read: there are none';
     final count = _chat < targetImages ? _chat : targetImages;
@@ -152,6 +176,7 @@ final class SpeedReport {
             null => '  videos from chats: not allowed to look',
           },
         ],
+        _listLine,
         'First shelf: ${_orNever(firstShelf)} (target 10 s)',
         'First ticked image: ${_orNever(_tickedAt(1))}',
         'First $firstTicks ticked images: ${_orNever(_tickedAt(firstTicks))}',
