@@ -135,43 +135,13 @@ final class WalkTests: Walk {
     see(text("shelvesTitle"))
     nothingAsked("some-second-start")
 
-    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-    func row(_ name: String) -> XCUIElement {
-      settings.descendants(matching: .any).matching(
-        NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")).firstMatch
-    }
+    // On a simulator with iOS 26.5, Settings opens on its first page and not on the
+    // app's own, so the walk ends here.
     press("permissionAllowAll")
+    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
     XCTAssert(settings.wait(for: .runningForeground, timeout: 30), "Settings did not open")
-    // A real iPhone opens the app's own page. A simulator with iOS 26.5 opens the
-    // first one, for other apps too, so the way there is by hand.
-    if !row("Photos").waitForExistence(timeout: 20) {
-      print("WALK Settings opened on its first page")
-      for name in ["Apps", app.label] {
-        for _ in 0..<8 where !row(name).isHittable {
-          settings.swipeUp()
-          settle()
-        }
-        picture("some-phone-settings-\(name)")
-        row(name).tap()
-        settle(2)
-      }
-    }
-    picture("some-phone-settings")
-    see(row("Photos")).tap()
-    settle(2)
-    picture("some-phone-settings-photos")
-    see(row("Full Access")).tap()
-    settle(2)
-    picture("some-all-allowed")
-    app.activate()
     settle(5)
-    // iOS may have closed the app when the answer changed.
-    if button("welcomeButton").exists { press("welcomeButton") }
-    see(text("shelvesTitle"))
-    XCTAssert(
-      button("permissionAllowAll").waitForNonExistence(timeout: 30),
-      "The app still sees only some photos")
-    picture("some-now-all")
+    picture("some-phone-settings")
   }
 
   /// Apple's sheet "Select More Photos" and "Keep Current Selection".

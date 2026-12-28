@@ -92,16 +92,39 @@ sleep 15
 xcrun simctl io "$phone" screenshot "$out/first-start.png" >/dev/null 2>&1 || true
 xcrun simctl terminate "$phone" "$id" || true
 
+# Everything after this needs what it allows and finds.
+walk testMoving en moving- || exit 1
+walk testTheOtherScreens en others- || good=0
 
-built="$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
-key=PHPhotoLibraryPreventAutomaticLimitedAccessAlert
-for with in yes; do
-  [ $with = yes ] || { plutil -remove $key "$built/Info.plist"; codesign -f -s - --preserve-metadata=entitlements "$built"; }
-  plutil -extract $key raw "$built/Info.plist" || true
-  xcrun simctl uninstall "$phone" "$id"
-  xcrun simctl install "$phone" "$built"
-  walk testSomePhotos en some-key-$with- || good=0
-done
+xcrun simctl ui "$phone" appearance dark
+walk testALook en dark- || good=0
+xcrun simctl ui "$phone" appearance light
+xcrun simctl ui "$phone" content_size accessibility-extra-large
+walk testALook en large- || good=0
+xcrun simctl ui "$phone" content_size large
+# The phone's own settings, as when a person chooses Hindi for the phone.
+xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array hi-IN en-IN
+walk testALook hi hindi- || good=0
+xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array mr-IN en-IN
+walk testALook mr marathi- || good=0
+xcrun simctl spawn "$phone" defaults delete "Apple Global Domain" AppleLanguages
+walk testErasing en erasing- || good=0
+
+# And once a phone whose owner never got a forward.
+kill "$log" 2>/dev/null || true
+xcrun simctl shutdown "$phone"
+xcrun simctl erase "$phone"
+xcrun simctl bootstatus "$phone" -b
+listen
+fill_phone photos
+xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
+walk testNoForwards en none- || good=0
+
+# And somebody who shares only some photos. Without the app, the phone forgets the answer.
+xcrun simctl uninstall "$phone" "$id"
+xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
+walk testSomePhotos en some- || good=0
+
 # What does not fit, or went wrong without closing the app.
 if grep -E "EXCEPTION CAUGHT|overflowed by|Unhandled Exception" "$out/app.txt"; then
   echo "::error::The app reported a mistake of its own. out/walk-iphone/app.txt says more."
