@@ -60,6 +60,8 @@ MIX = {
     "syskeys": 8, "appswitch": 12, "flip": 0, "rotation": 2, "anyevent": 0,
 }
 PAUSE = 150  # milliseconds after each tap
+# How many of the touches are taps, where the monkey does not say which.
+TAPS = MIX["touch"] / (MIX["touch"] + MIX["motion"] + MIX["pinchzoom"])
 
 
 class Wrong(Exception):
@@ -269,6 +271,40 @@ def look_at_images():
     return tap_notes.on_phone(path.removeprefix("./") for path in paths)
 
 
+class BinWatch(threading.Thread):
+    """Writes down whenever the phone's bin or the app's notes about it change. Reads a copy,
+    so that the app never waits for it."""
+
+    COPY = "/data/local/tmp/notes"
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.lines = []
+        self.over = threading.Event()
+
+    def run(self):
+        while not self.over.wait(1):
+            try:
+                self.look()
+            except (subprocess.SubprocessError, OSError):
+                pass
+
+    def look(self):
+        now = sh(
+            f"rm -f {self.COPY}*; for end in '' -wal -journal; do cp {DB}$end {self.COPY}$end; done 2>/dev/null; "
+            "echo $(date +%T) $(find /data/media/0 -name '.trashed-*' | wc -l) in the bin, noted: "
+            f"$(sqlite3 {self.COPY} 'SELECT moved, count(*), min(asked_at) FROM bin GROUP BY moved;"
+            " SELECT count(*) FROM brought_back; SELECT count(*) FROM images;' 2>&1)", check=False
+        ).strip()
+        if not self.lines or now.split(" ", 1)[-1] != self.lines[-1].split(" ", 1)[-1]:
+            self.lines.append(now)
+
+    def end(self):
+        self.over.set()
+        self.join(60)
+        return self.lines
+
+
 def listed():
     """What the phone's own list has in the gallery."""
     rows = sh("content query --uri content://media/external/images/media --projection _data")
@@ -338,7 +374,9 @@ class Run:
         self.faults.append(f"{self.where}: {what}")
         print(f"::error::{self.where}: {what}", flush=True)
         before = [t for t in tap_notes.taps(self.notes) if at is None or t.at <= at + 0.5][-20:]
-        if before:
+        if before and before[0].x is None:
+            print("  This monkey does not say where it taps.")
+        elif before:
             last = at or before[-1].at
             print("  The last twenty taps before it, in seconds and pixels: "
                   + ", ".join(f"{t.at - last:.1f} ({t.x:.0f},{t.y:.0f})" for t in before))
@@ -350,7 +388,7 @@ class Run:
     def monkey(self, seed):
         """Android's own, with this start number."""
         self.notes = notes = []
-        command = ["monkey", "-s", seed, "--throttle", PAUSE, "-v", "-v", "-v", "-p", APP]
+        command = ["monkey", "-s", seed, "--throttle", PAUSE, "-v", "-v", "-p", APP]
         for name in QUESTIONS:
             command += ["-p", name]
         for kind, share in MIX.items():
@@ -456,17 +494,22 @@ class Run:
         before = look_at_images()
         behind = time.time() - float(sh("date +%s.%N"))
         log_from = f"{time.time() - behind:.3f}"
+        watch = BinWatch()
+        watch.start()
         self.monkey(seed)
 
         found = tap_notes.taps(self.notes)
         if not found:
             print("\n".join(line[:300] for _, line in self.notes if "arg" not in line)[:12000])
             sys.exit("::error::This monkey writes its taps in another way. See above.")
-        self.taps += sum(t.in_app for t in found)
+        share = TAPS if found[0].x is None else 1
+        inside = round(sum(t.in_app for t in found) * share)
+        outside = round(len(found) * share) - inside
+        self.taps += inside
         moves = tap_notes.asked(self.notes, "create_trash_request")
         deletions = tap_notes.asked(self.notes, "create_delete_request")
         self.questions.update(trash=moves, delete=deletions)
-        print(f"  {sum(t.in_app for t in found)} taps in the app and {sum(not t.in_app for t in found)} outside, "
+        print(f"  {'about ' if share < 1 else ''}{inside} taps in the app and {outside} outside, "
               f"the phone asked {moves} times about the bin and {deletions} times about deleting")
 
         log = adb("logcat", "-d", "-v", "epoch", "-T", log_from)
@@ -478,7 +521,20 @@ class Run:
             self.fault(fault.what, fault.at + behind)
 
         to_the_shelves()
+        faults = len(self.faults)
         self.check_images(before, deletions, had_db)
+        changes = watch.end()
+        if len(self.faults) > faults:
+            print("  What the phone had in its bin, and what the app had noted (moved, images, since when; "
+                  "brought back; known):")
+            print("\n".join(changes[-60:]))
+            print("  The screens that came and went:")
+            screens = adb("logcat", "-d", "-b", "events", "-v", "time", "-T", log_from).splitlines()
+            print("\n".join([
+                line[:260] for line in screens
+                if re.search(r"wm_(create|finish|destroy|new_intent|relaunch)|am_(proc_died|kill|crash)", line)
+                and re.search(rf"{re.escape(APP)}|PermissionActivity", line)
+            ][-80:]), flush=True)
 
     # --- What must hold afterwards
 

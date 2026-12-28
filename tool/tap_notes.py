@@ -18,9 +18,21 @@ _HARMLESS = re.compile(r"\[(IMPORTANT|INFO|WARNING):|EGL Error: Success \(12288\
 
 def taps(notes):
     """Every tap among the lines of the monkey, given as (seconds, line). A finger that
-    moves is no tap. After the home key taps go nowhere, until the app is opened again."""
+    moves is no tap. After the home key taps go nowhere, until the app is opened again.
+
+    From Android 16 on, the monkey is silent about fingers, and only writes the pause after
+    each. Then these are the pauses that belong to nothing else: taps and drags, without x
+    and y."""
     found, down, in_app = [], None, True
+    silent = not any(_POINTER.search(line) for _, line in notes)
+    other = True
     for at, line in notes:
+        if silent and line.startswith("Sleeping for"):
+            if not other:
+                found.append(Tap(at, None, None, in_app))
+            other = False
+        elif re.match(r":(Sending|Switch)", line):
+            other = True
         if match := _POINTER.search(line):
             action = match[1]
             if action == "DOWN":

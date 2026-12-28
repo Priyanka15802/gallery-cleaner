@@ -32,6 +32,20 @@ class Taps(unittest.TestCase):
         ]
         self.assertEqual([tap.in_app for tap in tap_notes.taps(notes)], [False, True])
 
+    def test_a_monkey_that_is_silent_about_fingers(self):
+        pause = "Sleeping for 150 milliseconds"
+        notes = [
+            (1, ":Switch: #Intent;component=app.example/.Main;end"), (1, pause),
+            (2, pause),
+            (3, ":Sending Key (ACTION_DOWN): 3    // KEYCODE_HOME"),
+            (3, ":Sending Key (ACTION_UP): 3    // KEYCODE_HOME"), (3, pause),
+            (4, pause),
+        ]
+        self.assertEqual(
+            tap_notes.taps(notes),
+            [tap_notes.Tap(2, None, None, True), tap_notes.Tap(4, None, None, False)],
+        )
+
 
 class Faults(unittest.TestCase):
     def test_a_crash_of_the_app(self):
