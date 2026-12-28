@@ -113,8 +113,9 @@ def wrap(text, face, size, max_width):
 
 
 def line_mask(text, face, size, stroke=0):
-    """White letters on black, with room around them."""
-    pad = stroke + size // 3
+    """White letters on black, with room around them for an outline or a glow.
+    The room does not depend on the stroke, so that all masks of a line align."""
+    pad = size // 2
     w = int(width(text, face, size)) + 2 * pad
     h = int(size * 1.7) + 2 * pad
     mask = Image.new("L", (w, h), 0)
@@ -161,13 +162,13 @@ def paint_line(text, face, size, ink, rng, outline=None, shadow=False, glow=None
         layer.paste(gold(mask.size).convert("RGBA"), mask=mask)
     elif fill_kind == "words":
         colours = [(230, 40, 70), (255, 170, 0), (40, 150, 80), (40, 100, 220), (170, 60, 200)]
-        x = size // 3
+        x = size // 2
         words = text.split(" ")
         for i, word in enumerate(words):
             part = line_mask(word, face, size)
             colour = colours[(i + rng.randint(0, 4)) % len(colours)]
             sub = Image.new("L", mask.size, 0)
-            sub.paste(part.crop((size // 3, 0, part.width, part.height)), (x, 0))
+            sub.paste(part.crop((size // 2, 0, part.width, part.height)), (x, 0))
             layer.paste(colour + (255,), mask=Image.composite(sub, Image.new("L", mask.size, 0), mask))
             x += int(width(word + " ", face, size))
     else:
