@@ -130,6 +130,7 @@ class _Choice extends StatefulWidget {
 class _ChoiceState extends State<_Choice> {
   /// Before the person chose to keep it.
   bool _wasTicked = false;
+  bool _wasByHand = false;
 
   /// Has pressed something here. Before that, the button's words are not news.
   bool _pressed = false;
@@ -165,7 +166,11 @@ class _ChoiceState extends State<_Choice> {
             label: text.swipeUndo,
             kind: KitButtonKind.secondary,
             onPressed: () {
-              review.setTicked(id, _wasTicked);
+              if (_wasByHand) {
+                review.setTicked(id, true);
+              } else if (_wasTicked) {
+                review.tickPick(id);
+              }
               keep.value = false;
             },
           ),
@@ -177,6 +182,7 @@ class _ChoiceState extends State<_Choice> {
             onPressed: () {
               _pressed = true;
               _wasTicked = review.isTicked(id);
+              _wasByHand = review.isByHand(id);
               review.setTicked(id, false);
               keep.value = true;
             },
