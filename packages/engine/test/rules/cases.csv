@@ -195,7 +195,7 @@ birthdays,whatsapp,2026-06-05,1,शादी की सालगिरह मु
 birthdays,whatsapp,2026-06-05,1,सालगिरह की हार्दिक शुभकामनाएं
 birthdays,whatsapp,2026-06-05,1,Happy Marriage Anniversary both of you stay blessed
 birthdays,whatsapp,2026-06-05,1,Happy Birthday God bless you
-notSure,whatsapp,2026-06-05,1,Happy Birthday Aarav
+birthdays:unticked,whatsapp,2026-06-05,1,Happy Birthday Aarav
 notSure,whatsapp,2026-06-05,1,Happy Birthday Nani we love you
 notSure,whatsapp,2026-06-05,1,प्यारी बेटी अनन्या को जन्मदिन की शुभकामनाएं
 notSure,whatsapp,2026-06-05,1,Aarav turns one! Join us for his 1st birthday party at Example Banquet
@@ -216,7 +216,7 @@ quotes,whatsapp,2026-06-05,1,Silence is the best answer to people who do not res
 quotes,whatsapp,2026-06-05,1,इंसान की सोच ही उसकी दुनिया बनाती है मन को शांत रखो
 quotes,telegram,2026-06-05,1,Aaj ka suvichar. Samay sabse bada guru hai
 notSure,whatsapp,2026-06-05,1,Keep going
-notSure,whatsapp,2026-06-05,1,Laugh more and worry less friends
+quotes:unticked|notSure,whatsapp,2026-06-05,1,Laugh more and worry less friends
 notSure|none,other,2026-06-05,.4,People who trust their heart never lose hope in life
 notSure,whatsapp,2026-06-05,.9,Believe in your dreams. Admission open for coaching classes. Achieve success. Call now
 notSure,whatsapp,2026-06-05,1,Happy Children's Day
@@ -442,16 +442,16 @@ protected,whatsapp,2026-09-22,.7,डॉ उदाहरण क्लिनिक
 protected,whatsapp,2026-09-22,.7,Gas booking receipt cylinder
 protected,whatsapp,2026-09-22,.7,Property tax payment acknowledgement
 protected,whatsapp,2026-09-22,.7,Result: Pass. Total marks 450 out of 500 roll no 11
-notSure,whatsapp,2026-06-05,1,Happy Birthday Khushi
-notSure,whatsapp,2026-06-05,1,Happy Birthday Kiran
-notSure,whatsapp,2026-06-05,1,Happy Birthday Deepak
-notSure,whatsapp,2026-06-05,1,Happy Birthday Didi
-notSure,whatsapp,2026-06-05,1,Happy Birthday Dad
-notSure,whatsapp,2026-06-05,1,मुस्कान को जन्मदिन की बधाई
-notSure,whatsapp,2026-06-05,1,जन्मदिन मुबारक दीदी
-notSure,whatsapp,2026-08-28,1,Happy Birthday Rakhi
-notSure,whatsapp,2026-04-14,1,Happy Birthday Vishu
-notSure,whatsapp,2026-11-08,1,Happy Birthday Rohan and Happy Diwali
+birthdays:unticked,whatsapp,2026-06-05,1,Happy Birthday Khushi
+birthdays:unticked,whatsapp,2026-06-05,1,Happy Birthday Kiran
+birthdays:unticked,whatsapp,2026-06-05,1,Happy Birthday Deepak
+birthdays:unticked,whatsapp,2026-06-05,1,Happy Birthday Didi
+birthdays:unticked,whatsapp,2026-06-05,1,Happy Birthday Dad
+birthdays:unticked,whatsapp,2026-06-05,1,मुस्कान को जन्मदिन की बधाई
+birthdays:unticked,whatsapp,2026-06-05,1,जन्मदिन मुबारक दीदी
+birthdays:unticked,whatsapp,2026-08-28,1,Happy Birthday Rakhi
+birthdays:unticked,whatsapp,2026-04-14,1,Happy Birthday Vishu
+birthdays:unticked,whatsapp,2026-11-08,1,Happy Birthday Rohan and Happy Diwali
 festivals:raksha-bandhan-2026,whatsapp,2026-08-28,1,Happy Rakhi
 festivals:raksha-bandhan-2026,whatsapp,2026-08-28,1,राखी की हार्दिक शुभकामनाएं
 birthdays,whatsapp,2026-06-05,1,Hapy bday dear friend
@@ -580,10 +580,10 @@ notSure|protected|none,whatsapp,2026-06-05,.9,Gandhi Memorial School annual day
 notSure|protected|none,whatsapp,2027-01-14,.9,Til gul recipe
 notSure|protected|none,whatsapp,2027-01-14,.9,Gajak and revdi order list
 notSure|protected|none,whatsapp,2026-06-05,.9,Happy Birthday my dear wife
-notSure|protected|none,whatsapp,2026-06-05,.9,Happy Birthday Naman
-notSure|protected|none,whatsapp,2026-06-05,.9,Happy Birthday Gaurav
-notSure|protected|none,whatsapp,2026-06-05,.9,Happy Birthday Khushboo
-notSure|protected|none,whatsapp,2026-06-05,.9,जन्मदिन मुबारक यश
+birthdays:unticked,whatsapp,2026-06-05,.9,Happy Birthday Naman
+birthdays:unticked,whatsapp,2026-06-05,.9,Happy Birthday Gaurav
+birthdays:unticked,whatsapp,2026-06-05,.9,Happy Birthday Khushboo
+birthdays:unticked,whatsapp,2026-06-05,.9,जन्मदिन मुबारक यश
 notSure|protected|none,whatsapp,2026-06-05,.9,जन्मदिन की बधाई दादी
 festivals:new-year-2027,whatsapp,2027-01-01,.9,"Another year of success and happiness has passed. With every new year comes greater challenges and obstacles in life. I wish you courage, hope and faith to overcome all the hurdles you may face. Happy New Year"
 festivals:new-year-2027,whatsapp,2027-01-01,.9,"Forget the pain, forget the sorrow, forget everything. Remember only the love. Happy New Year 2027"
@@ -624,9 +624,9 @@ notSure|protected|none,whatsapp,2027-01-01,.9,"Nobody: Me at midnight: Happy New
 notSure|protected|none,whatsapp,2027-01-26,.9,"Wife: no holiday today. Husband: Happy Republic Day. Haha"
 notSure|protected|none,whatsapp,2027-01-15,.9,"When you spend 500 on kites and all are cut in 5 minutes. Happy Makar Sankranti meme"
 notSure|protected|none,whatsapp,2027-01-26,.9,Our little Kabir is so proud to be an Indian
-notSure|protected|none,whatsapp,2026-06-05,.9,Happy Birthday Akash
-notSure|protected|none,whatsapp,2026-06-05,.9,Happy Birthday Sunny
-notSure|protected|none,whatsapp,2026-06-05,.9,जन्मदिन मुबारक सागर
+birthdays:unticked,whatsapp,2026-06-05,.9,Happy Birthday Akash
+birthdays:unticked,whatsapp,2026-06-05,.9,Happy Birthday Sunny
+birthdays:unticked,whatsapp,2026-06-05,.9,जन्मदिन मुबारक सागर
 devotional,whatsapp,2027-01-15,.9,जय सूर्य देव शुभ मकर संक्रांति
 devotional,whatsapp,2027-01-15,.9,Jai Surya Dev. Happy Makar Sankranti
 notSure|protected|none,whatsapp,2027-01-26,.9,Republic Day at Greenwood with Kavya

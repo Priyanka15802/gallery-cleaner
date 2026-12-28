@@ -31,6 +31,8 @@ After changing a file in `pigeon/`, run `dart run pigeon --input pigeon/<file>` 
 
 To teach the rules a new word, add a line to `assets/rules/words.csv` and a case to `test/rules/cases.csv`. If it is also a first name or a word for a relative, add a second line with the heading `name`, so that a birthday card with it is not ticked.
 
+Sayings without a heading are found with `saying` (hardly anything else is put like this), `saying_hint` (it takes several) and `no_saying` (one is enough against it). They only choose the shelf and never lead to a tick. `test/rules/plain_cards.csv` has the examples.
+
 `test/rules/exam_test.dart` prints the score on Track C's exam, `docs/input/exam.csv`. Never write a rule or a word from its rows.
 
 ## Guards

@@ -13,6 +13,18 @@ enum Heading {
 
   /// Someone whose sayings are passed on. The name alone is not a quote.
   quoteAuthor,
+
+  /// Turns of phrase and proverbs that hardly anything but a saying has: "the
+  /// one who", "actions speak louder". Like the next two they only find the
+  /// shelf of a card that says nothing else, and never lead to a tick.
+  saying,
+
+  /// What sayings are full of, but other texts have too: "river", "becomes",
+  /// "never". It takes several.
+  sayingHint,
+
+  /// One of these and it is no saying: "shop", "please", "sorry", "recipe".
+  noSaying,
   devotional,
 
   /// "God" in any language. Part of many ordinary wishes.
@@ -206,6 +218,8 @@ final class RuleBook {
           ? book._messageWords
           : _screenshot.contains(heading)
           ? book._screenshotWords
+          : _sayings.contains(heading)
+          ? book._sayingWords
           : heading == Heading.noName
           ? book._noNames
           : book._words;
@@ -279,11 +293,19 @@ final class RuleBook {
     Heading.screenshotMatters,
   };
 
+  /// On their own too, and never used to put a misread word right.
+  static const Set<Heading> _sayings = <Heading>{
+    Heading.saying,
+    Heading.sayingHint,
+    Heading.noSaying,
+  };
+
   final List<Festival> festivals = <Festival>[];
   final _PhraseList _words = _PhraseList();
   final _PhraseList _safetyWords = _PhraseList();
   final _PhraseList _messageWords = _PhraseList();
   final _PhraseList _screenshotWords = _PhraseList();
+  final _PhraseList _sayingWords = _PhraseList();
   final _PhraseList _noNames = _PhraseList();
   final Map<String, String> _repaired = <String, String>{};
 
@@ -333,6 +355,9 @@ final class RuleBook {
 
   /// Ordinary words that are no names.
   List<Match> findNoNames(List<String> words) => _noNames.find(words);
+
+  /// What tells a saying from other texts.
+  List<Match> findSaying(List<String> words) => _sayingWords.find(words);
 
   /// What a screenshot shows, in words as [wordsIn] gives them.
   List<Match> findOnScreenshot(List<String> words) =>

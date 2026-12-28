@@ -103,7 +103,7 @@ final class ScanStore {
   /// better and every image should be looked at again. For better rules alone,
   /// call [_judgeWordsAgain]. What the person kept and what is in the bin are never
   /// forgotten by this.
-  static const int version = 14;
+  static const int version = 15;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -117,10 +117,6 @@ final class ScanStore {
 
   /// From here on the table says which screenshots may be offered.
   static const int _knowsScreenshots = 9;
-
-  /// From here on the rules know Marathi messages, notices and papers, offers
-  /// and more words of faith.
-  static const int _knowsMarathi = 10;
 
   /// From here on a screenshot is offered only after the careful look for people,
   /// and when no writing was seen on it that the phone could not read.
@@ -136,6 +132,9 @@ final class ScanStore {
 
   /// From here on a weather page or a cricket score on a screenshot is no paper.
   static const int _knowsWeather = 14;
+
+  /// From here on sayings and birthday cards with a name are on their shelves.
+  static const int _knowsSayings = 15;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -173,7 +172,7 @@ final class ScanStore {
             await db.execute('DROP INDEX IF EXISTS screenshots');
             await db.execute(_screenshotIndex);
           }
-          if (before < _knowsMarathi) await _judgeWordsAgain(db);
+          if (before < _knowsSayings) await _judgeWordsAgain(db);
           if (before < _readsScreenshots) {
             await _readScreenshotsAgain(
               db,
@@ -188,7 +187,6 @@ final class ScanStore {
               db,
               "shelf = '${Shelf.protected.name}'",
             );
-            await _judgeScreenshotsAgain(db);
           }
           // Some were left out only because the app had been closed a few times.
           if (before < _countsTries) {
@@ -298,11 +296,6 @@ final class ScanStore {
   /// is opened, and a tick that they no longer give goes at once.
   static Future<void> _judgeWordsAgain(Database db) => db.execute(
     'UPDATE images SET second_look = $_toJudge WHERE safety IS NOT NULL',
-  );
-
-  static Future<void> _judgeScreenshotsAgain(Database db) => db.execute(
-    'UPDATE images SET second_look = $_toJudge '
-    "WHERE safety IS NOT NULL AND source = '${MediaSource.screenshot.name}'",
   );
 
   /// Holds every column that the questions about screenshots need.
