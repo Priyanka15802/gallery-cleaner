@@ -33,7 +33,9 @@ import tap_notes
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = json.loads((ROOT / "brand/brand.json").read_text("utf-8"))["appId"]
-START = f"{APP}/gallery.cleaner.app.MainActivity"
+# As from the home screen. Without these words Android opens the app a second time, on top of
+# a question that is still open.
+START = f"-a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {APP}/gallery.cleaner.app.MainActivity"
 HOME = f"/data/user/0/{APP}"
 DB = f"{HOME}/no_backup/scan.db"
 SAME = f"{HOME}/before_the_taps"
@@ -394,7 +396,19 @@ class Run:
         for shelf, key in (("goodMorning", "shelfGoodMorning"), ("copies", "shelfCopies"),
                            ("notSure", "shelfNotSure")):
             if number(f"SELECT count(*) FROM images WHERE shelf = '{shelf}';"):
-                press(key)
+                names = {words[key] for words in WORDS.values()}
+
+                def there():
+                    # The first one that is ready has a card of its own, "See them. ...".
+                    for node in Screen().nodes:
+                        if node.get("clickable") == "true" and any(
+                            name in line for name in names for line in Screen.lines(node)
+                        ):
+                            tap(node)
+                            return True
+                    return False
+
+                wait_for(f'"{WORDS["en"][key]}" on the screen', 60, there)
                 wait_for("the images", 60, lambda: Screen().tiles())
                 return
         raise Wrong("No shelf that is free has an image")
@@ -459,7 +473,7 @@ class Run:
             file.write(log)
         for fault in tap_notes.monkeys_faults(self.notes, APP):
             self.fault(fault.what, fault.at)
-        for fault in tap_notes.log_faults(log.splitlines(), APP)[:5]:
+        for fault in tap_notes.log_faults(log.splitlines(), APP)[:30]:
             self.fault(fault.what, fault.at + behind)
 
         to_the_shelves()
@@ -482,13 +496,22 @@ class Run:
             # The question before says that the app forgets what is in the bin.
             extra = names(now.trashed) - apps_bin()
             self.forgotten = {p for p in now.trashed if p.rsplit("/", 1)[1] in extra}
+        same = lambda: apps_bin() == names(now.trashed - self.forgotten)
         try:
-            # The answer of the phone may have come while the app was closed.
-            wait_for("the same bin", 60, lambda: apps_bin() == names(now.trashed - self.forgotten), 2)
+            wait_for("the same bin", 20, same, 2)
         except Wrong:
-            app, phone = apps_bin(), names(now.trashed - self.forgotten)
-            self.fault(f"The app's bin is not the phone's. Only in the app's: {dict(app - phone)}. "
-                       f"Only in the phone's: {dict(phone - app)}")
+            # The answer of the phone may have come while nobody listened. The app looks again
+            # when somebody opens its bin, or at the next search.
+            print(f"  The app looks into the bin first. Its notes: {db('SELECT moved, count(*) FROM bin GROUP BY moved;')}")
+            self.all_in_sight()
+            press("binTitle")
+            try:
+                wait_for("the same bin", 40, same, 2)
+            except Wrong:
+                app, phone = apps_bin(), names(now.trashed - self.forgotten)
+                self.fault(f"The app's bin is not the phone's. Only in the app's: {dict(app - phone)}. "
+                           f"Only in the phone's: {dict(phone - app)}")
+            self.real_size()
         if ticked := number(
             "SELECT count(*) FROM images WHERE ticked = 1 AND"
             " (shelf IN ('protected', 'devotional', 'notSure') OR source = 'camera');"

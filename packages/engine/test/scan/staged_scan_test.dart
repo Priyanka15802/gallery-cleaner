@@ -642,15 +642,18 @@ void main() {
         expectSafe((await found(engine))['2']);
       });
 
-      test('keeping the smaller copy leaves the larger one, unticked', () async {
-        final phone = phoneWith({1: card(), 2: card(width: 500)});
-        final engine = phone.engine();
-        await engine.scan().drain<void>();
-        await engine.keep(['2']);
-        final now = await found(engine);
-        expectSafe(now['2']);
-        expectStays(now['1']);
-      });
+      test(
+        'keeping the smaller copy leaves the larger one, unticked',
+        () async {
+          final phone = phoneWith({1: card(), 2: card(width: 500)});
+          final engine = phone.engine();
+          await engine.scan().drain<void>();
+          await engine.keep(['2']);
+          final now = await found(engine);
+          expectSafe(now['2']);
+          expectStays(now['1']);
+        },
+      );
 
       test('a copy that arrives later is recognised, also when the kept one '
           'is gone and everything is read afresh', () async {
@@ -790,6 +793,36 @@ void main() {
       phone.beforeOpening = null;
       expect((await engine.scan().last).foundCount, 20, reason: 'not kept');
     });
+  });
+
+  test('whoever asks while the data is erased hears that it is gone', () async {
+    // Found by blind taps (A49): the shelves were read when the database closed.
+    final questions = <String, Future<Object?> Function(RealEngine)>{
+      'shelves': (engine) => engine.shelves(),
+      'festivals': (engine) => engine.festivals(),
+      'findings': (engine) => engine.findings(Shelf.goodMorning),
+      'spaceBySource': (engine) => engine.spaceBySource(),
+      'screenshotSummary': (engine) => engine.screenshotSummary(),
+      'screenshots': (engine) => engine.screenshots(),
+      'videoSummary': (engine) => engine.videoSummary(),
+      'year': (engine) => engine.year(2026),
+    };
+    // At any moment of the erasing.
+    for (var steps = 0; steps < 40; steps++) {
+      final engine = greetings(3).engine();
+      // Opens the database. What is in it does not matter here.
+      await engine.shelves();
+      final answers = Future.wait(<Future<void>>[
+        for (final MapEntry(key: name, value: ask) in questions.entries)
+          expectLater(ask(engine), completes, reason: '$name, $steps steps'),
+      ]);
+      for (var step = 0; step < steps; step++) {
+        await Future<void>.value();
+      }
+      await engine.wipeAppData();
+      await answers;
+      expect(await engine.shelves(), isEmpty);
+    }
   });
 
   test('the words of a bill are not stored, and it stays safe', () async {

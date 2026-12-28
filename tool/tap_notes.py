@@ -71,7 +71,11 @@ def log_faults(lines, app):
         elif tag == "ActivityManager" and re.search(rf"\bANR in {re.escape(app)}\b", words):
             faults.append(Fault(at, words))
         elif tag == "flutter" and not _HARMLESS.search(words):
-            faults.append(Fault(at, f"Flutter says: {words}"))
+            if faults and re.match(r"#\d+ |<asynchronous", words):
+                # Where it happened belongs to the error before it.
+                faults[-1] = Fault(faults[-1].at, f"{faults[-1].what}\n    {words}")
+            else:
+                faults.append(Fault(at, f"Flutter says: {words}"))
         elif tag == "SQLiteLog" and re.search(r"corrupt|malformed", words):
             faults.append(Fault(at, words))
     return faults

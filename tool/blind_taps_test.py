@@ -62,6 +62,14 @@ class Faults(unittest.TestCase):
         ]
         self.assertEqual([f.at for f in tap_notes.log_faults(lines, APP)], [1, 2, 3, 4])
 
+    def test_the_place_of_an_error_belongs_to_it(self):
+        lines = [
+            log(3, "E", "flutter", "[ERROR:flutter/x.cc(40)] Unhandled Exception: x"),
+            log(3, "E", "flutter", "#0      State.context (package:flutter/framework.dart:961)"),
+            log(3, "E", "flutter", "<asynchronous suspension>"),
+        ]
+        self.assertEqual(len(tap_notes.log_faults(lines, APP)), 1)
+
     def test_what_flutter_says_at_every_start(self):
         line = log(1, "I", "flutter", "[IMPORTANT:flutter/shell/x.cc(1)] Using the Impeller backend.")
         leaving = log(1, "E", "flutter", "[ERROR:flutter/egl.cc(56)] EGL Error: Success (12288) in x.cc:161")
