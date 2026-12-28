@@ -41,6 +41,12 @@ abstract interface class ImageSource {
   Future<Uint8List?> thumbnail(String id, int size);
 }
 
+/// An [ImageSource] whose models take seconds to load.
+abstract interface class LoadsModels {
+  /// Loads them without any image of the person's.
+  Future<void> warmUp();
+}
+
 /// The words on an image, and whether writing was seen that could not be read.
 typedef ReadWords = ({String text, bool seesUnread});
 
