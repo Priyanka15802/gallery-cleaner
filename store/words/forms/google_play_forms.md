@@ -108,11 +108,13 @@ Monetize with Play > Products > One-time products.
 The app is for Indian and desi families everywhere, so do not limit it to India. Suggested for the start:
 
 - India
-- United States, Canada, United Kingdom, Australia, New Zealand
+- United States, Canada, Australia, New Zealand
 - United Arab Emirates, Saudi Arabia, Qatar, Kuwait, Oman, Bahrain
 - Singapore, Malaysia, Mauritius, South Africa, Nepal
 
-Everyone else is welcome later, and countries can be added at any time. The European Union comes second, because the stores ask there whether you are a trader. Set the price in India by hand. For other countries, start from the price the store works out and look at it once.
+**Not yet: the United Kingdom and the European Economic Area** (the European Union, Iceland, Liechtenstein and Norway). The Play account is declared as "Non-trader", and [Google's page](https://support.google.com/googleplay/android-developer/answer/17594752) allows that for an app that is not offered there. Before either is added, on any track, the owner changes the declaration to "Trader" in Play Console (Manage account > Account details > About you), and their phone number then stands in the store beside their address. So never tick "all countries". Google can take an app out of the store everywhere for a wrong declaration.
+
+Everyone else is welcome later, and countries can be added at any time. Set the price in India by hand. For other countries, start from the price the store works out and look at it once.
 
 The texts do not say "only for Indians", and they must not promise more languages than the app reads: English and Devanagari. On iPhone, Devanagari has not been tried on a real phone yet.
 
