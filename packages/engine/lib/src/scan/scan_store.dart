@@ -105,7 +105,7 @@ final class ScanStore {
   /// better and every image should be looked at again. For better rules alone,
   /// call [_judgeWordsAgain]. What the person kept and what is in the bin are never
   /// forgotten by this.
-  static const int version = 15;
+  static const int version = 16;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -135,8 +135,11 @@ final class ScanStore {
   /// From here on a weather page or a cricket score on a screenshot is no paper.
   static const int _knowsWeather = 14;
 
-  /// From here on sayings and birthday cards with a name are on their shelves.
-  static const int _knowsSayings = 15;
+  /// From here on the rules know what they know today. Raise it together with
+  /// [version] when only they are better. At 15 sayings and birthday cards with a
+  /// name went to their shelves, and at 16 plain sayings, anniversaries and
+  /// wishes for a day of the week were ticked (C38).
+  static const int _knowsTheRules = 16;
 
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
@@ -174,7 +177,7 @@ final class ScanStore {
             await db.execute('DROP INDEX IF EXISTS screenshots');
             await db.execute(_screenshotIndex);
           }
-          if (before < _knowsSayings) await _judgeWordsAgain(db);
+          if (before < _knowsTheRules) await _judgeWordsAgain(db);
           if (before < _readsScreenshots) {
             await _readScreenshotsAgain(
               db,
