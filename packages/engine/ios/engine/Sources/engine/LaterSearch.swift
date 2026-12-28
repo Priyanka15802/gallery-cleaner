@@ -19,7 +19,8 @@ final class LaterSearch: LaterSearchApi {
   private static var task: BGTask?
   private static var closed: ClosedSearch?
 
-  /// The seconds that the phone gives the app's search after the person has left.
+  /// The seconds that the phone gives the app's search after the person has left, or a
+  /// search without the app to stop.
   private static var lastSeconds = UIBackgroundTaskIdentifier.invalid
   private static var watchers: [NSObjectProtocol] = []
 
@@ -39,6 +40,7 @@ final class LaterSearch: LaterSearchApi {
   func takeTurn() async throws {
     // First, so that no search starts while we wait for the other one to end.
     Self.apps.add(self)
+    Self.watchForLeaving()
     if let closed = Self.closed {
       closed.stop()
       await closed.untilOver()
@@ -53,14 +55,15 @@ final class LaterSearch: LaterSearchApi {
     switch state {
     case .running:
       Self.searching = self
-      Self.watchForLeaving()
       Self.plan()
     case .unfinished:
       Self.searching = nil
+      HindiReader.letGo()
       Self.giveSecondsBack()
       Self.end(isOver: false)
     case .over:
       Self.searching = nil
+      HindiReader.letGo()
       Self.giveSecondsBack()
       BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.id)
       Self.end(isOver: true)
@@ -69,7 +72,8 @@ final class LaterSearch: LaterSearchApi {
   }
 
   /// Without this the phone may stop the app the moment the person leaves it. A search
-  /// that is about to end would then not end, and its notice would not come.
+  /// that is about to end would then not end, and its notice would not come. And the more
+  /// memory an app keeps, the sooner the phone ends it.
   private static func watchForLeaving() {
     guard watchers.isEmpty else { return }
     let center = NotificationCenter.default
@@ -77,7 +81,11 @@ final class LaterSearch: LaterSearchApi {
     watchers = [
       center.addObserver(
         forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
-      ) { _ in MainActor.assumeIsolated { takeSeconds() } },
+      ) { _ in
+        MainActor.assumeIsolated {
+          if searching == nil { HindiReader.letGo() } else { takeSeconds() }
+        }
+      },
       center.addObserver(
         forName: UIApplication.willEnterForegroundNotification, object: nil, queue: nil
       ) { _ in MainActor.assumeIsolated { giveSecondsBack() } },
@@ -85,9 +93,12 @@ final class LaterSearch: LaterSearchApi {
   }
 
   private static func takeSeconds() {
-    guard searching != nil, lastSeconds == .invalid else { return }
+    guard lastSeconds == .invalid else { return }
     lastSeconds = UIApplication.shared.beginBackgroundTask(withName: "search") {
-      MainActor.assumeIsolated { giveSecondsBack() }
+      MainActor.assumeIsolated {
+        HindiReader.letGo()
+        giveSecondsBack()
+      }
     }
   }
 
@@ -115,9 +126,12 @@ final class LaterSearch: LaterSearchApi {
     // The phone has dropped the plan. It must last until the search is over.
     plan()
     self.task = task
+    // The phone may end the app as soon as this returns, so nothing is left for later.
     task.expirationHandler = {
-      Task { @MainActor in
-        if let closed = Self.closed { closed.stop() } else { Self.end(isOver: false) }
+      if Thread.isMainThread {
+        MainActor.assumeIsolated { timeIsUp() }
+      } else {
+        DispatchQueue.main.sync { MainActor.assumeIsolated { timeIsUp() } }
       }
     }
     if apps.allObjects.isEmpty {
@@ -129,11 +143,23 @@ final class LaterSearch: LaterSearchApi {
     // Otherwise the app goes on by itself for as long as this task lasts.
   }
 
+  /// The task has to be given back at once, or the phone ends the app and plans it less
+  /// often. The search needs a few seconds more, to save the images that are open.
+  private static func timeIsUp() {
+    if let closed {
+      takeSeconds()
+      closed.stop()
+    }
+    end(isOver: false)
+  }
+
   /// Without the app's screen.
   private static func startClosedSearch() {
     guard let registerPlugins, closed == nil else { return end(isOver: false) }
     closed = ClosedSearch(registerPlugins) { state in
       Self.closed = nil
+      HindiReader.letGo()
+      Self.giveSecondsBack()
       if state == .over { BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.id) }
       Self.end(isOver: state == .over)
     }

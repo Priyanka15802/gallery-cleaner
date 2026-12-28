@@ -23,6 +23,28 @@ final class HindiReader {
   /// For an app that is not on the screen.
   static let onProcessor = HindiReader(on: .cpuOnly)
 
+  /// The phone takes its graphics chip away when the person leaves the app. The words must
+  /// not get lost then, so the processor reads whatever the chip could not.
+  static func read(_ picture: CGImage, onProcessor: Bool) throws -> [Line] {
+    if !onProcessor {
+      do {
+        return try shared.read(picture)
+      } catch {
+        NSLog("The Hindi reader goes on without the graphics chip: \(error)")
+      }
+    }
+    return try Self.onProcessor.read(picture)
+  }
+
+  /// Gives the memory of the models back. The next picture opens them again. Not on the
+  /// caller's thread, because a line that is being read has to end first.
+  static func letGo() {
+    DispatchQueue.global(qos: .userInitiated).async {
+      shared.letGo()
+      onProcessor.letGo()
+    }
+  }
+
   private static let height = 48
   private static let width = 480
 
@@ -32,6 +54,11 @@ final class HindiReader {
   init(on units: MLComputeUnits) {
     finder = LineFinder(on: units)
     model = LocalModel("DevanagariLines", on: units)
+  }
+
+  func letGo() {
+    finder.letGo()
+    model.letGo()
   }
 
   /// Every place with writing, in no order.

@@ -15,12 +15,15 @@ final class VideoLibrary: IphoneVideoApi {
     options.version = .current
     // Otherwise a smaller copy of a video in iCloud could answer.
     options.deliveryMode = .highQualityFormat
-    return await withCheckedContinuation { done in
-      PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { video, _, _ in
+    return await answer(orElse: nil) { answer in
+      let number = PHImageManager.default().requestAVAsset(
+        forVideo: asset, options: options
+      ) { video, _, _ in
         let file = (video as? AVURLAsset)?.url
         let size = try? file?.resourceValues(forKeys: [.fileSizeKey]).fileSize
-        done.resume(returning: size.map { Int64($0) })
+        answer.give(size.map { Int64($0) })
       }
+      return { PHImageManager.default().cancelImageRequest(number) }
     }
   }
 }

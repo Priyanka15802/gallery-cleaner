@@ -2,7 +2,8 @@ import CoreGraphics
 import CoreML
 import Foundation
 
-/// A Core ML model that is part of the app. It is opened at the first question.
+/// A Core ML model that is part of the app. It is opened at the first question, and again
+/// at the first one after `letGo`.
 final class LocalModel {
   private let name: String
   private let units: MLComputeUnits
@@ -19,6 +20,12 @@ final class LocalModel {
     turn.lock()
     defer { turn.unlock() }
     return try open().prediction(from: MLDictionaryFeatureProvider(dictionary: question))
+  }
+
+  func letGo() {
+    turn.lock()
+    defer { turn.unlock() }
+    opened = nil
   }
 
   /// What `tool/make_hindi_model.py` wrote into the file.
