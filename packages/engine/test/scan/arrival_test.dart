@@ -113,10 +113,15 @@ void main() {
       phone.opened.clear();
 
       final engine = phone.engine();
-      for (final (id, shelf) in [('1', Shelf.quotes), ('2', Shelf.birthdays)]) {
+      // Since C38 a plain saying on a card from a chat is ticked. A birthday
+      // card with a name never is.
+      for (final (id, shelf, ticked) in [
+        ('1', Shelf.quotes, true),
+        ('2', Shelf.birthdays, false),
+      ]) {
         final found = (await engine.findings(shelf)).single;
         expect(found.item.id, id);
-        expect(found.tickedInAdvance, isFalse);
+        expect(found.tickedInAdvance, ticked);
       }
       expect(phone.opened, isEmpty);
     },

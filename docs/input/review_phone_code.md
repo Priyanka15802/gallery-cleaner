@@ -51,7 +51,7 @@ Also read: both `AndroidManifest.xml` files of the engine (`src/main`, 26 lines,
 
 **What a person would see.** They tap Move, allow it in the phone's question, and Done says that some or all images "could not be moved". The images are gone from the gallery all the same, because they are in the phone's bin. The app's Bin does not list them, "Bring back" cannot reach them, and "Free the space" leaves them. After 30 days the phone deletes them. To get one back, the person has to find the phone's own bin, and on Samsung and Xiaomi our moves may not show there at all (C31, open line of 27 Dec).
 
-**Steps.** A phone whose question answers `RESULT_OK` before the images have changed. A test of this through the bridge is in `docs/input/c35_tests/packages_engine_test_bin_late_yes_test.dart` (for `packages/engine/test/bin/late_yes_test.dart`): the fake phone says yes and moves each image 300 ms later. **It fails on `main`**: `binState().count` is 0, expected 3.
+**Steps.** A phone whose question answers `RESULT_OK` before the images have changed. A test of this through the bridge is in `packages/engine/test/bin/late_yes_test.dart`: the fake phone says yes and moves each image 300 ms later. **It fails on `main`**: `binState().count` is 0, expected 3.
 
 **Cause.** `packages/engine/lib/src/bin/bin.dart:81-83`: after a no the engine waits until nothing moves any more (`_lookUntilStill`), after a yes it looks once, at once (`_look`). Then `:91-92` drops the notes of every image that is not in the bin yet (`leaveBin`). `Bin.kt:99` passes on whatever the question returns.
 
