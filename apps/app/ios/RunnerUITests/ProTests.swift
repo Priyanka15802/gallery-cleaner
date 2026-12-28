@@ -36,6 +36,11 @@ final class ProTests: Walk {
 
     tap(find(buy))
     pay(["Purchase", "Buy", "Confirm"])
+    if !FileManager.default.fileExists(atPath: "/tmp/slipped") {
+      FileManager.default.createFile(atPath: "/tmp/slipped", contents: nil)
+      settle(5)
+      return XCTFail("Trial: left with the payment halfway")
+    }
     // "You're all set." The app hears of the purchase after this.
     pay(["OK"], picture: "all-set")
     see(text("proOwned"))
