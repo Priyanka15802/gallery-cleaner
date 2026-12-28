@@ -53,6 +53,8 @@ Google's rules, quoted: you must be "at least 18 years of age". "There is a US$2
 
 What Google shows to everyone for a personal account: your legal name, your country, your developer email, and, because the app sells Pro, "your full address". This was the owner's choice on 25 December. Decide before step 3 if that has changed.
 
+**Trader or non-trader.** Google asks every new account. The answer here is **Non-trader** (29 December), and it holds only while the app is not offered in the United Kingdom or the European Economic Area ([Google's page](https://support.google.com/googleplay/android-developer/answer/17594752), read in a copy of 26 December 2026). It can be changed under **Manage account > Account details > About you**. As a "Trader", your phone number is shown in the store too. **[Owner only]**
+
 1. On a computer, sign in to the Google Account that will own the developer account: `[your Google Account]`. Use one you will keep for years.
 2. Open Play Console and choose to create a developer account (the "Get started" page links to the sign-up page).
 3. Choose the account type **Personal**. **[Owner only]**
@@ -186,7 +188,7 @@ Limits from Google: 2,000 testers per email list, 50 lists per track. A CSV uplo
 72. Tick the new list. (Or, with a Google Group: choose **Google Groups** and enter the group's `@googlegroups.com` address; testers then join the group before they opt in.)
 73. Feedback URL or email: `https://tidymento.app/support.html` or `support@tidymento.app`. It is shown on the opt-in page.
 74. Click **Save changes**.
-75. Choose the countries for the track. Include India and the countries of every tester. Google's page points to a separate article for this; the suggested list is in `google_play_forms.md`.
+75. Choose the countries for the track. Include India and the countries of every tester. Google's page points to a separate article for this; the suggested list is in `google_play_forms.md`. Leave out the United Kingdom and the European Economic Area while the account is "Non-trader": Google's page makes no exception for tests. So a tester whose Play Store is set to one of these countries cannot take part yet.
 76. Open the **Releases** side of the track and click **Create new release**.
 77. Follow the on-screen steps for Play App Signing and keep Google's key.
 78. Click **Add from library** and choose the version from the internal test (part 6b). If there is a newer one, or you skipped the internal test, click **Upload** and choose the `.aab` from step 66 or from [`first_upload.md`](first_upload.md).
