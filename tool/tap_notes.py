@@ -10,7 +10,8 @@ Tap = collections.namedtuple("Tap", "at x y in_app")
 _POINTER = re.compile(r":Sending (?:Touch|Pointer) \(ACTION_(\w+)\): .*?0:\(([-\d.]+),([-\d.]+)\)")
 _KEY = re.compile(r":Sending Key \(ACTION_DOWN\): \d+\s+// KEYCODE_(\w+)")
 _LOG = re.compile(r"^\s*(\d+\.\d+)\s+(\d+)\s+\d+\s+([VDIWEF])\s+(.*?)\s*: (.*)$")
-_TRASHED = re.compile(r"\.trashed-\d+-")
+# From Android 17 on, the bin has a folder of its own.
+_TRASHED = re.compile(r"^(\./)?(?:\.trash-storage/)?(.*/)?\.trashed-\d+-")
 # The engine of Flutter says the first at every start. The second comes from the emulator's
 # graphics when the app leaves the screen: an error whose name is "Success".
 _HARMLESS = re.compile(r"\[(IMPORTANT|INFO|WARNING):|EGL Error: Success \(12288\)")
@@ -82,7 +83,7 @@ def log_faults(lines, app):
             faults.append(Fault(at, words))
         elif tag == "ActivityManager" and re.search(rf"\bANR in {re.escape(app)}\b", words):
             faults.append(Fault(at, words))
-        elif tag == "flutter" and not _HARMLESS.search(words):
+        elif tag == "flutter" and words.strip() and not _HARMLESS.search(words):
             if faults and re.match(r"#\d+ |<asynchronous", words):
                 # Where it happened belongs to the error before it.
                 faults[-1] = Fault(faults[-1].at, f"{faults[-1].what}\n    {words}")
@@ -106,7 +107,7 @@ def on_phone(paths):
     both by the name they have in the gallery."""
     plain, trashed = set(), set()
     for path in paths:
-        name = _TRASHED.sub("", path, count=1)
+        name = _TRASHED.sub(lambda m: (m[1] or "") + (m[2] or ""), path, count=1)
         (plain if name == path else trashed).add(name)
     return Phone(plain, trashed)
 

@@ -94,7 +94,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          script: python3 -u tool/blind_taps_on_emulator.py out/app-release.apk ${{ matrix.language }} ${{ inputs.start_number || 1000 }} ${{ inputs.taps || 1000 }}
+          script: python3 -u tool/blind_taps_on_emulator.py out/app-release.apk ${{ matrix.language }} ${{ inputs.start_number || 1000 }} ${{ inputs.taps || 5000 }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:

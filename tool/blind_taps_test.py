@@ -106,6 +106,11 @@ class Images(unittest.TestCase):
         self.assertEqual(self.wrong([self.one, self.two], [binned, self.two]), [])
         self.assertEqual(self.wrong([binned, self.two], [self.two], 1), [])
 
+    def test_the_bin_of_android_17(self):
+        for path in (".trash-storage/Pictures/.trashed-1800000000-one.jpg", ".trash-storage/.trashed-1800000000-a.jpg"):
+            name = "Pictures/one.jpg" if "one" in path else "a.jpg"
+            self.assertEqual(tap_notes.on_phone([path]), (set(), {name}))
+
     def test_gone_without_a_question(self):
         self.assertIn("never asked", self.wrong([self.one, self.two], [self.two])[0])
 
