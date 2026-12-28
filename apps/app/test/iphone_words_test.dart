@@ -52,4 +52,18 @@ void main() {
       contains('EnginePlugin.finishSearchesWhileCharging'),
     );
   });
+
+  // Without this, iOS lays its own sheet over the search after every start, for
+  // whoever shared only some photos. The app has its own button for more.
+  test('the iPhone does not ask for more photos by itself', () {
+    expect(
+      File('ios/Runner/Info.plist').readAsStringSync(),
+      matches(
+        RegExp(
+          '<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>'
+          r'\s*<true/>',
+        ),
+      ),
+    );
+  });
 }
