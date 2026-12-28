@@ -135,21 +135,27 @@ final class WalkTests: Walk {
     see(text("shelvesTitle"))
     nothingAsked("some-second-start")
 
-    press("permissionAllowAll")
     let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-    XCTAssert(settings.wait(for: .runningForeground, timeout: 30), "Settings did not open")
-    settle(3)
+    func row(_ name: String) -> XCUIElement {
+      settings.descendants(matching: .any).matching(
+        NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+    // On a new simulator, Settings starts for the first time and forgets which page
+    // it was asked for. A second tap leads there.
+    for turn in 1...2 {
+      press("permissionAllowAll")
+      XCTAssert(settings.wait(for: .runningForeground, timeout: 30), "Settings did not open")
+      if row("Photos").waitForExistence(timeout: 20) { break }
+      picture("some-phone-settings-elsewhere")
+      print("WALK tap \(turn) did not lead to the app's page in Settings")
+      app.activate()
+      settle(2)
+    }
     picture("some-phone-settings")
-    let row = settings.descendants(matching: .any).matching(
-      NSPredicate(format: "label BEGINSWITH 'Photos'")).firstMatch
-    see(row)
-    row.tap()
+    see(row("Photos")).tap()
     settle(2)
     picture("some-phone-settings-photos")
-    let full = settings.descendants(matching: .any).matching(
-      NSPredicate(format: "label BEGINSWITH 'Full Access'")).firstMatch
-    see(full)
-    full.tap()
+    see(row("Full Access")).tap()
     settle(2)
     picture("some-all-allowed")
     app.activate()

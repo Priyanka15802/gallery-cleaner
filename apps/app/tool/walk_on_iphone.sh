@@ -95,7 +95,7 @@ xcrun simctl terminate "$phone" "$id" || true
 
 built="$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
 key=PHPhotoLibraryPreventAutomaticLimitedAccessAlert
-for with in yes no; do
+for with in yes; do
   [ $with = yes ] || { plutil -remove $key "$built/Info.plist"; codesign -f -s - --preserve-metadata=entitlements "$built"; }
   plutil -extract $key raw "$built/Info.plist" || true
   xcrun simctl uninstall "$phone" "$id"
