@@ -176,15 +176,10 @@ final class ProTests: Walk {
     return try XCTUnwrap(all.max { $0.identifier < $1.identifier }).identifier
   }
 
-  /// Apple's sheet belongs to another process, and which one differs between
-  /// versions of iOS.
+  /// Apple's sheet belongs to another process. Only the two that show it are asked,
+  /// because each question can time out on a slow Mac, and that ends the test.
   private func pay(_ names: [String], picture name: String? = nil) {
-    let places =
-      [homeScreen, app]
-      + [
-        "com.apple.PassbookUIService", "com.apple.ios.StoreKitUIService",
-        "com.apple.AMSUIPaymentViewService", "com.apple.AppStore",
-      ].map { XCUIApplication(bundleIdentifier: $0) }
+    let places = [homeScreen, XCUIApplication(bundleIdentifier: "com.apple.PassbookUIService")]
     let end = Date().addingTimeInterval(60)
     while Date() < end {
       for place in places where [.runningForeground, .runningBackground].contains(place.state) {
@@ -200,7 +195,7 @@ final class ProTests: Walk {
     }
     fail(
       "No button \(names)",
-      places.filter { $0.state != .notRunning && $0 != app }.map { $0.debugDescription }
+      places.filter { $0.state != .notRunning }.map { $0.debugDescription }
         .joined(separator: "\n"))
   }
 
