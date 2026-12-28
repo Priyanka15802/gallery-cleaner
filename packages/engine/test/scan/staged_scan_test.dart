@@ -200,14 +200,16 @@ void main() {
       expect(await phone.engine().imagesBySource(), all);
     });
 
-    test('grow with every page of the list', () async {
+    test('grow while the phone is still listing', () async {
       final engine = greetings(1100).engine();
       final counts = <int>{};
       await for (final now in engine.scan()) {
         if (now.stage != ScanStage.listing) break;
         counts.add((await engine.imagesBySource())[MediaSource.whatsapp] ?? 0);
       }
-      expect(counts, [0, 500, 1000, 1100]);
+      // Two pages can come while one step is being told.
+      expect(counts, containsAll([0, 1100]));
+      expect(counts.difference({0, 500, 1000, 1100}), isEmpty);
     });
 
     test('leave out what is in the bin and what has left', () async {

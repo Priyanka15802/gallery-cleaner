@@ -70,21 +70,24 @@ void main() {
       final (phone, all) = await scan([
         _Card(lines),
         ...others,
+        // The very first image gets its second look a little later.
+        _Card('Good Night\nSee you', hue: 300),
         _Card(lines, width: 540),
         _Card(lines, width: 1080, isRough: true),
       ]);
-      expect(phone.read..sort(), [1, 2, 3]);
+      expect(phone.read..sort(), [1, 2, 3, 4]);
       expect(phone.closer..sort(), [
         1,
         2,
         3,
         4,
         5,
+        6,
       ], reason: 'a larger copy may show people, so each gets its close look');
-      for (final id in ['1', '4', '5']) {
+      for (final id in ['1', '5', '6']) {
         expect(all[id]!.shelf, Shelf.goodMorning, reason: id);
       }
-      expect(all['4']!.tickedInAdvance, isTrue);
+      expect(all['5']!.tickedInAdvance, isTrue);
     });
 
     for (final added in [

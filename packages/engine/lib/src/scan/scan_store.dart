@@ -88,6 +88,8 @@ final class ToOpen {
 
   bool get isEmpty => sure.isEmpty && doubtful.isEmpty;
 
+  ToOpen get withoutDoubtful => ToOpen._of(sure, const <String>[]);
+
   ToOpen where(bool Function(String id) test) =>
       ToOpen._of(sure.where(test).toList(), doubtful.where(test).toList());
 }
@@ -610,6 +612,10 @@ final class ScanStore {
   Future<bool> hasImages() async =>
       (await _db.rawQuery('SELECT 1 FROM images WHERE $_notInBin LIMIT 1'))
           .isNotEmpty;
+
+  /// Whether a search has opened an image already.
+  Future<bool> hasOpened() async =>
+      (await _db.rawQuery('SELECT 1 FROM prints LIMIT 1')).isNotEmpty;
 
   /// Forgets images that were not in this listing: they left the gallery.
   Future<void> removeUnlisted(int listing) => _db.transaction((txn) async {

@@ -132,16 +132,26 @@ final class StagedScan {
   /// later step needs takes its share of a slow phone from here on.
   final Completer<void> _begun = Completer<void>();
 
+  /// An image has been opened and saved in this run.
+  bool _hasShown = false;
+
   void _hasBegun() {
     if (!_begun.isCompleted) _begun.complete();
   }
+
+  /// No earlier run has opened an image. Copies then go to their shelf as soon as
+  /// some are certain. None has a tick there before all are known, because none
+  /// has had its second look.
+  bool _isFirst = false;
 
   /// Copies have come to their shelf while images are being opened.
   Completer<void> _news = Completer<void>();
 
   /// The reading has ended with an error or without a listener, so nobody needs
-  /// the comparison that runs beside it.
+  /// the list or the comparison that runs beside it.
   bool _leftAlone = false;
+
+  bool get _isOver => _stopped || _leftAlone;
 
   /// Could not be opened, and not tried again in this run.
   final Set<String> _failed = <String>{};
@@ -172,29 +182,13 @@ final class StagedScan {
       final store = await times.measure(ScanPart.ready, open);
       opened = store;
       if (fresh && !_stopped) await store.forgetResults();
+      _isFirst = !await store.hasOpened();
       yield await store.progress(ScanStage.listing);
 
       final listing = await store.nextListing();
       if (!_stopped) {
-        // An empty list would wipe out what earlier searches have found, so then
-        // it takes a second one to be believed.
-        var isEmpty = true;
-        for (var turn = 0; turn < 2 && isEmpty && !_stopped; turn++) {
-          if (turn > 0 && !await store.hasImages()) break;
-          final pages = StreamIterator(gallery.pages(known: store.known));
-          try {
-            while (await times.measure(ScanPart.ask, pages.moveNext)) {
-              if (_stopped) break;
-              isEmpty = false;
-              await times.measure(
-                ScanPart.list,
-                () => store.addListed(pages.current, listing),
-              );
-              yield await store.progress(ScanStage.listing);
-            }
-          } finally {
-            await pages.cancel();
-          }
+        await for (final now in _readWhileListing(store, listing)) {
+          yield now;
         }
       }
       if (!_stopped) await store.removeUnlisted(listing);
@@ -303,11 +297,98 @@ final class StagedScan {
 
   bool _hasReadEarly = false;
 
+  /// Saves the phone's list page by page, and calls [onPage] after each.
+  Future<void> _list(
+    ScanStore store,
+    int listing, {
+    required void Function() onPage,
+  }) async {
+    // An empty list would wipe out what earlier searches have found, so then
+    // it takes a second one to be believed.
+    var isEmpty = true;
+    for (var turn = 0; turn < 2 && isEmpty && !_isOver; turn++) {
+      if (turn > 0 && !await store.hasImages()) break;
+      final pages = StreamIterator(gallery.pages(known: store.known));
+      try {
+        while (await times.measure(ScanPart.ask, pages.moveNext)) {
+          if (_isOver) break;
+          isEmpty = false;
+          await times.measure(
+            ScanPart.list,
+            () => store.addListed(pages.current, listing),
+          );
+          onPage();
+        }
+      } finally {
+        await pages.cancel();
+      }
+    }
+  }
+
+  /// The list of a large gallery takes a slow phone many seconds. Meanwhile this
+  /// opens images from its first page, so that the first shelf need not wait
+  /// for the last one. None of them is ticked before the list is complete and
+  /// its copies are known, because none gets its second look here.
+  Stream<ScanProgress> _readWhileListing(ScanStore store, int listing) async* {
+    var isListed = false;
+    (Object, StackTrace)? problem;
+    final list =
+        _list(
+              store,
+              listing,
+              onPage: () {
+                if (!_news.isCompleted) _news.complete();
+              },
+            )
+            .then<void>(
+              (_) {},
+              onError: (Object e, StackTrace s) {
+                problem = (e, s);
+              },
+            )
+            .whenComplete(() => isListed = true);
+    var isRead = false;
+    try {
+      var hasBegun = false;
+      while (!isListed) {
+        await Future.any(<Future<void>>[list, _news.future]);
+        if (!_news.isCompleted) continue;
+        _news = Completer<void>();
+        yield await store.progress(ScanStage.listing);
+        if (hasBegun || isListed || _stopped) continue;
+        hasBegun = true;
+        final uncompared = _uncompared(await store.comparable()).toSet();
+        final first = (await store.unread()).where(
+          (id) => !uncompared.contains(id),
+        );
+        final reading = _read(
+          store,
+          first.withoutDoubtful,
+          isOver: () => isListed,
+          mayLook: false,
+        );
+        await for (final _ in reading) {
+          _hasReadEarly = true;
+          yield await store.progress(ScanStage.listing);
+        }
+      }
+      isRead = true;
+    } finally {
+      _leftAlone = !isRead;
+      await list;
+    }
+    if (problem case (final error, final stack)?) {
+      Error.throwWithStackTrace(error, stack);
+    }
+  }
+
   /// Comparing files of equal size takes seconds on a large gallery. Meanwhile
   /// this opens images that have no such file, so that the first ones are on
   /// their shelves soon.
   Stream<ScanProgress> _readWhileComparing(ScanStore store) async* {
     final uncompared = _uncompared(await store.comparable()).toSet();
+    // Whether one of these may be ticked is known only with its copies.
+    _toLook.removeWhere(uncompared.contains);
     var isCompared = false;
     (Object, StackTrace)? problem;
     final comparing = _findCopies(store)
@@ -374,9 +455,6 @@ final class StagedScan {
         for (final item in sameSize)
           if (known[item] == null) item,
     ];
-    // Nothing has been opened yet, so nothing can be ticked before all copies
-    // are known.
-    final isFirst = missing.isNotEmpty && (await store.hashes()).isEmpty;
     final found = <String, String>{};
     final unsaved = <String, String>{};
     Future<void> saveKeys() async {
@@ -426,13 +504,13 @@ final class StagedScan {
     var next = 0;
     Future<void> lane({required bool isExtra}) async {
       if (isExtra) await _begun.future;
-      while (next < missing.length && !_stopped && !_leftAlone) {
+      while (next < missing.length && !_isOver) {
         final MediaItem(:id, :bytes) = missing[next++];
         final key = await _contentKey(id, bytes);
         if (key != null) found[id] = unsaved[id] = key;
         if (unsaved.length >= 50) await saveKeys();
         left[bytes] = left[bytes]! - 1;
-        if (isFirst && left[bytes] == 0) await show(bytes);
+        if (_isFirst && left[bytes] == 0) await show(bytes);
       }
     }
 
@@ -440,7 +518,7 @@ final class StagedScan {
       for (var i = 0; i < _filesAtOnce; i++) lane(isExtra: i > 0),
     ]);
     await saveKeys();
-    if (_stopped || _leftAlone) return;
+    if (_isOver) return;
     final exact = await groupExactCopies(
       known.keys,
       contentKey: (item) async => known[item] ?? found[item.id],
@@ -477,6 +555,7 @@ final class StagedScan {
     ScanStore store,
     ToOpen images, {
     bool Function()? isOver,
+    bool mayLook = true,
   }) async* {
     if (images.isEmpty) return;
     final sure = images.sure.length;
@@ -485,9 +564,6 @@ final class StagedScan {
     final open = <Future<void>>{};
     final ready = <ImageReading>[];
     final spared = <String>[];
-    // Saved without their second look, so that the first shelf need not wait for
-    // it. They get it next, and until then they have no tick.
-    final toLook = <String>[];
     // Still to come and unread when the list was made, but an equal file has been
     // opened since.
     final known = <String>{};
@@ -501,7 +577,7 @@ final class StagedScan {
 
     void start(String id) {
       late final Future<void> one;
-      one = _open(store, id, looksLater: !_begun.isCompleted)
+      one = _open(store, id, looksLater: !mayLook || !_hasShown)
           .then<void>((reading) {
             if (reading != null) {
               ready.add(reading);
@@ -515,9 +591,16 @@ final class StagedScan {
       open.add(one);
     }
 
+    // The phone does only one of these at a time, so the other lane goes on
+    // opening images.
+    var isLooking = false;
     void look(String id) {
+      isLooking = true;
       late final Future<void> one;
-      one = _lookNow(store, id).whenComplete(() => open.remove(one));
+      one = _lookNow(store, id).whenComplete(() {
+        isLooking = false;
+        open.remove(one);
+      });
       open.add(one);
     }
 
@@ -536,9 +619,10 @@ final class StagedScan {
       );
       // Those that were open at the same time are counted already.
       known.addAll(equal.where((id) => (places[id] ?? -1) >= next));
+      if (readings.isNotEmpty) _hasShown = true;
       if (readings.isNotEmpty || isLast) _hasBegun();
       for (final reading in readings) {
-        if (_owedLooks.remove(reading.id)) toLook.add(reading.id);
+        if (_owedLooks.containsKey(reading.id)) _toLook.add(reading.id);
       }
     }
 
@@ -546,13 +630,20 @@ final class StagedScan {
       while (true) {
         final now = await pace.now();
         final lanes = now.lanes(_lanes);
-        while (open.length < lanes && toLook.isNotEmpty && !isEnding()) {
-          look(toLook.removeAt(0));
+        if (mayLook &&
+            !isLooking &&
+            open.length < lanes &&
+            _toLook.isNotEmpty &&
+            !isEnding()) {
+          look(_toLook.removeAt(0));
         }
         while (open.length < lanes && next < ids.length && !isEnding()) {
           final isAlone = next >= sure;
           // Whatever happens to it must not cost the others their work.
-          if (isAlone && (open.isNotEmpty || ready.isNotEmpty)) break;
+          if (isAlone &&
+              (open.isNotEmpty || ready.isNotEmpty || _toLook.isNotEmpty)) {
+            break;
+          }
           if (next == announced) {
             final end = isAlone ? next + 1 : min(sure, next + batchSize);
             await store.startReading(ids.sublist(next, end));
@@ -566,6 +657,10 @@ final class StagedScan {
         final work = Stopwatch()..start();
         if (open.isNotEmpty) {
           await Future.any(<Future<void>>[...open, _news.future]);
+        }
+        if (_hasLooked) {
+          _hasLooked = false;
+          if (!_news.isCompleted) _news.complete();
         }
         if (_news.isCompleted) {
           _news = Completer<void>();
@@ -585,7 +680,8 @@ final class StagedScan {
         await save(isLast: isLast || isResting);
         sinceSave = Stopwatch()..start();
         yield ids.length - next + open.length + ready.length - known.length;
-        if (open.isEmpty && (isLast || next == ids.length)) break;
+        final isDone = next == ids.length && (!mayLook || _toLook.isEmpty);
+        if (open.isEmpty && (isLast || isDone)) break;
         while (isResting && !isEnding() && (await pace.now()).isRest) {
           await times.measure(ScanPart.rest, () => pace.pause());
           // Lets a listener leave, and shows the app that the search is alive.
@@ -614,6 +710,7 @@ final class StagedScan {
   /// those from before an update.
   Stream<ScanProgress> _lookAgain(ScanStore store) async* {
     final tried = <String>{};
+    _toLook.clear();
     while (!_stopped) {
       final images = (await store.waiting()).where(tried.add);
       if (images.isEmpty) return;
@@ -671,8 +768,16 @@ final class StagedScan {
     }
   }
 
-  /// Opened and saved, but not looked at a second time yet.
-  final Set<String> _owedLooks = <String>{};
+  /// Opened without their second look, so that the first shelf need not wait for
+  /// it. They get it next, and until then they have no tick.
+  /// Each with what to do once it has had that look.
+  final Map<String, Future<void> Function(CloserLook look)> _owedLooks = {};
+
+  /// Those of them that are saved.
+  final List<String> _toLook = <String>[];
+
+  /// One of them may just have got its tick.
+  bool _hasLooked = false;
 
   /// The second look of an image that is on its shelf already. When it does not
   /// work, [_lookAgain] tries once more.
@@ -682,6 +787,9 @@ final class StagedScan {
     await store.saveLooks(<String, CloserLook>{
       id: ?look,
     }, notTried: _letGo.contains(id) ? <String>[id] : const <String>[]);
+    if (look == null) return;
+    await _owedLooks.remove(id)?.call(look);
+    _hasLooked = true;
   }
 
   /// Null when it did not work. The image then stays without a tick, and the
@@ -778,21 +886,24 @@ final class StagedScan {
         contentKey: opened.contentKey,
       );
       if (!await store.needsSecondLook(reading)) return reading;
+      Future<void> learn(CloserLook look) async {
+        // An answer that came without reading would hide what could not be read.
+        if (fingerprint != null &&
+            opened.text == null &&
+            !isKnown &&
+            await store.isTickedGreeting(reading.after(look))) {
+          _seen.add(fingerprint, preview, text!);
+        }
+      }
+
       if (looksLater) {
-        _owedLooks.add(id);
+        _owedLooks[id] = learn;
         return reading;
       }
       final look = await _lookCloser(id);
       if (look == null) return reading;
-      final whole = reading.after(look);
-      // An answer that came without reading would hide what could not be read.
-      if (fingerprint != null &&
-          opened.text == null &&
-          !isKnown &&
-          await store.isTickedGreeting(whole)) {
-        _seen.add(fingerprint, preview, text!);
-      }
-      return whole;
+      await learn(look);
+      return reading.after(look);
     } on PlatformException catch (error) {
       if (await _endsScan(error)) rethrow;
       return null;
