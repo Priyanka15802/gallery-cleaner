@@ -15,7 +15,7 @@ typedef Screenshots = ({int count, int bytes, DateTime oldest});
 
 /// Runs the scan and keeps the shelves up to date while it works.
 class ScanController extends ChangeNotifier {
-  ScanController(this._engine, this._notes) {
+  ScanController(this._engine, this._notes, {this.now = DateTime.now}) {
     // Before the first search, so that the screens know it from the start.
     unawaited(_behind.ask().whenComplete(_notify));
   }
@@ -41,8 +41,16 @@ class ScanController extends ChangeNotifier {
   static const String _cleaned = 'first_clean_done';
   static const String _stopNote = 'search_stopped';
 
+  /// Whoever comes back later than this sees what has come in since. Sooner, it
+  /// is still the same visit.
+  static const Duration sameVisit = Duration(minutes: 30);
+
+  /// After so long the shelves on the screen are those of an earlier visit.
+  static const Duration longAgo = Duration(hours: 4);
+
   final EngineApi _engine;
   final PhoneNotes _notes;
+  final DateTime Function() now;
   late final SearchBehind _behind = SearchBehind(_engine);
 
   /// Whether a search goes on while the person uses other apps.
@@ -68,7 +76,8 @@ class ScanController extends ChangeNotifier {
   List<ShelfSummary> _shelves = const <ShelfSummary>[];
 
   /// While the scan runs, a shelf keeps its place and new ones come after it,
-  /// so nothing moves away under a finger. Afterwards the largest is first.
+  /// so nothing moves away under a finger. Afterwards those with new images are
+  /// first, and then the largest.
   /// What is kept safe is then last. While the scan runs it keeps its place
   /// too, and waits for a first shelf of forwards, so that it never leads.
   List<ShelfSummary> get shelves => _shelves;
@@ -103,6 +112,96 @@ class ScanController extends ChangeNotifier {
     } on Exception {
       // Then the next start of the app may get it wrong once.
     }
+  }
+
+  static const String _visits = 'visits';
+
+  /// When the search of the visit before this one was over, and the last one.
+  /// Null until there was one.
+  DateTime? _before;
+  DateTime? _last;
+
+  /// How many images on each shelf came in since the visit before this one.
+  Map<Shelf, int> _news = const <Shelf, int>{};
+
+  /// How many images on [shelf] are new. None while a search runs, when the
+  /// phone was never searched before, and among what is kept safe, where the
+  /// person's own photos are.
+  int news(Shelf shelf) => isRunning ? 0 : _news[shelf] ?? 0;
+
+  /// The same for all shelves together.
+  int get allNews => isRunning ? 0 : _news.values.fold(0, (sum, n) => sum + n);
+
+  bool _isSameVisit(DateTime last) => now().difference(last).abs() < sameVisit;
+
+  /// A search was over once, on this visit or an earlier one.
+  bool get wasHere => _last != null;
+
+  /// Reads when the person was here last.
+  Future<void> load() async {
+    try {
+      final saved = (await _notes.read(_visits))?.split(' ');
+      _before = DateTime.tryParse(saved?.first ?? '');
+      _last = DateTime.tryParse(saved?.last ?? '');
+    } on Exception {
+      // As if this was the first visit.
+    }
+  }
+
+  /// A search has just seen everything that is on the phone.
+  Future<void> _noteVisit() async {
+    try {
+      if (_last case final DateTime last when !_isSameVisit(last)) {
+        _before = last;
+      }
+      _last = now();
+      await _notes.write(
+        _visits,
+        <DateTime>[?_before, _last!].map((t) => t.toIso8601String()).join(' '),
+      );
+    } on Exception {
+      // Then the next visit may call too much new, or nothing.
+    }
+  }
+
+  Future<Map<Shelf, int>> _readNews(List<ShelfSummary> shelves) async {
+    final before = _before;
+    if (before == null || isRunning || _progress?.stage != ScanStage.done) {
+      return const <Shelf, int>{};
+    }
+    const page = 120;
+    final news = <Shelf, int>{};
+    try {
+      for (final ShelfSummary(:shelf, :count) in shelves) {
+        if (shelf == Shelf.protected) continue;
+        var found = 0;
+        // The newest come first.
+        for (var from = 0; from < count; from += page) {
+          final items = await _engine.findings(
+            shelf,
+            offset: from,
+            limit: page,
+          );
+          final fresh = items.where((f) => f.item.addedAt.isAfter(before));
+          found += fresh.length;
+          if (fresh.length < page) break;
+        }
+        news[shelf] = found;
+      }
+    } on Exception {
+      // The shelves then do without.
+    }
+    return news;
+  }
+
+  /// The person is back after hours, and what is on the shelves may be out of
+  /// date: a phone can keep the app open for days.
+  bool get isLongAgo {
+    final last = _last;
+    return last != null &&
+        !isRunning &&
+        !_isStopped &&
+        now().difference(last).abs() >= longAgo;
   }
 
   int get pickedCount => _shelves.fold(0, (sum, s) => sum + s.tickedCount);
@@ -454,6 +553,9 @@ class ScanController extends ChangeNotifier {
     _askedPlaces = false;
     _isListed = false;
     _screenshots = null;
+    _before = null;
+    _last = null;
+    _news = const <Shelf, int>{};
     _pictures.clear();
     _shelves = const <ShelfSummary>[];
     _notify();
@@ -467,23 +569,25 @@ class ScanController extends ChangeNotifier {
     final screenshots = await _readScreenshots();
     final places = isRunning ? null : await _placesNow();
     final binBytes = places == null ? 0 : await _binBytesNow();
+    final news = await _readNews(found);
     // An older answer never replaces a newer one. A slow answer still counts,
     // or a slow phone would show no shelf until the end.
     if (_disposed || number < _shown) return;
     _shown = number;
-    _shelves = _inOrder(found);
+    _shelves = _inOrder(found, news);
     // A search may have begun in the meantime.
     _screenshots = isRunning ? null : screenshots;
     if (!isRunning) {
       _places = places;
       _binBytes = binBytes;
+      _news = news;
     }
     _chooseFirst();
     _notify();
     unawaited(_renewPictures());
   }
 
-  List<ShelfSummary> _inOrder(List<ShelfSummary> found) {
+  List<ShelfSummary> _inOrder(List<ShelfSummary> found, Map<Shelf, int> news) {
     final before = <Shelf>[
       if (isRunning)
         for (final s in _shelves) s.shelf,
@@ -495,12 +599,29 @@ class ScanController extends ChangeNotifier {
       return before.length + found.indexOf(s);
     }
 
+    // What came in leads for someone who comes back: first what is ticked and
+    // free to clear, then the rest, those with the most new ones first.
+    int rank(ShelfSummary s) => (news[s.shelf] ?? 0) == 0
+        ? 2
+        : s.tickedCount > 0 && !proShelves.contains(s.shelf)
+        ? 0
+        : 1;
+    int compare(ShelfSummary a, ShelfSummary b) {
+      if (!isRunning) {
+        final ranks = rank(a).compareTo(rank(b));
+        if (ranks != 0) return ranks;
+        final fresh = (news[b.shelf] ?? 0).compareTo(news[a.shelf] ?? 0);
+        if (fresh != 0) return fresh;
+      }
+      return place(a).compareTo(place(b));
+    }
+
     final waits =
         isRunning &&
         !before.contains(Shelf.protected) &&
         found.every((s) => s.shelf == Shelf.protected);
     if (waits) return const <ShelfSummary>[];
-    return found.toList()..sort((a, b) => place(a).compareTo(place(b)));
+    return found.toList()..sort(compare);
   }
 
   void _onProgress(ScanProgress value) {
@@ -570,8 +691,13 @@ class ScanController extends ChangeNotifier {
     } else {
       // Also when the shelves cannot be read, or everyone who listens would go
       // on thinking that the search still runs.
-      unawaited(refresh().whenComplete(_notify));
+      unawaited(_showResult().whenComplete(_notify));
     }
+  }
+
+  Future<void> _showResult() async {
+    if (_progress?.stage == ScanStage.done) await _noteVisit();
+    await refresh();
   }
 
   void _notify() {

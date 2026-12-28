@@ -39,7 +39,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
   void initState() {
     super.initState();
     // The person may have changed the access in the phone's settings.
-    _lifecycle = AppLifecycleListener(onResume: _checkAccess);
+    _lifecycle = AppLifecycleListener(onResume: _comeBack);
     // Not during the first build, because starting tells listeners at once.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -52,6 +52,16 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// After hours the shelves are out of date. Then the person starts again, as
+  /// when the phone had closed the app meanwhile.
+  Future<void> _comeBack() async {
+    if (!await _checkAccess() || !mounted || !_scan.isLongAgo) return;
+    // On another screen it waits until the person returns, see [_open].
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      unawaited(Navigator.of(context).pushReplacementNamed(Routes.welcome));
+    }
   }
 
   /// True when the app can still see photos. Otherwise goes back to asking.
@@ -81,7 +91,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     if (!mounted) return;
     // Items may have been moved or brought back in the meantime.
     unawaited(_scan.comeBack());
-    unawaited(_checkAccess());
+    unawaited(_comeBack());
   }
 
   /// The space between two shelves.
@@ -295,6 +305,10 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
           text.scanFound(88888, text.number(88888), text.size(88800000000)),
       ],
       note: text.shelfNote(shelf.shelf),
+      news: switch (_scan.news(shelf.shelf)) {
+        0 => null,
+        final int news => text.shelfNews(text.number(news)),
+      },
       mark: !hasPro && proShelves.contains(shelf.shelf) ? text.proBadge : null,
       pictures: <Widget>[
         for (final id in _pictures(context, _scan, shelf))
@@ -367,8 +381,10 @@ class _Header extends StatelessWidget {
             onOpen: onOpen,
             onSpace: onSpace,
           ),
+        if (first == null && scan.allNews > 0)
+          _Large(scan.allNews, text.newSince(scan.allNews)),
         if (!running && scan.pickedCount > 0)
-          _Picked(scan, large: first == null),
+          _Picked(scan, large: first == null && scan.allNews == 0),
         if (running)
           _Searching(scan)
         else if (failed && scan.shelves.isEmpty)
@@ -546,7 +562,7 @@ class _Picked extends StatelessWidget {
 
   final ScanController scan;
 
-  /// Not beside the first images to clear, which matter more.
+  /// Not beside the first images to clear or what is new, which matter more.
   final bool large;
 
   @override
@@ -557,21 +573,30 @@ class _Picked extends StatelessWidget {
     if (!large) {
       return Text('${text.number(count)} $picked', style: KitType.label);
     }
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            text.number(count),
-            style: KitType.number.copyWith(
-              color: KitColors.of(context).primary,
-            ),
-          ),
-          Text(picked, style: KitType.label),
-        ],
-      ),
-    );
+    return _Large(count, picked);
   }
+}
+
+/// One number that matters most, and what it counts.
+class _Large extends StatelessWidget {
+  const _Large(this.count, this.words);
+
+  final int count;
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          AppText.of(context).number(count),
+          style: KitType.number.copyWith(color: KitColors.of(context).primary),
+        ),
+        Text(words, style: KitType.label),
+      ],
+    ),
+  );
 }
 
 class _OnlySomeNote extends StatelessWidget {

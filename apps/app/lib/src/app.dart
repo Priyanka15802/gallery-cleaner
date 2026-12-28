@@ -54,7 +54,11 @@ class GalleryApp extends StatefulWidget {
 
 class _GalleryAppState extends State<GalleryApp> {
   late final PhoneNotes _notes = widget.notes ?? MemoryNotes();
-  late final ScanController _scan = ScanController(widget.engine, _notes);
+  late final ScanController _scan = ScanController(
+    widget.engine,
+    _notes,
+    now: () => widget.now(),
+  );
   late final BinLog _binLog = BinLog(_notes);
   late final KeptPhotoController _keptPhoto = KeptPhotoController(
     widget.engine,
@@ -87,7 +91,10 @@ class _GalleryAppState extends State<GalleryApp> {
     );
     // Waits a moment, so that nobody sees a flash of the wrong language.
     final binding = WidgetsBinding.instance..deferFirstFrame();
-    unawaited(_settings.load().whenComplete(binding.allowFirstFrame));
+    unawaited(
+      Future.wait(<Future<void>>[_settings.load(), _scan.load()])
+          .whenComplete(binding.allowFirstFrame),
+    );
   }
 
   @override

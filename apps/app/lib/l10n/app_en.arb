@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "welcomeLine": "Your gallery is full of forwards. Let's clear them out.",
+  "welcomeBack": "Welcome back. Let's see what has come in.",
   "welcomeButton": "Start",
   "permissionTitle": "Let the app see your photos",
   "permissionWhy": "To find forwards, this app has to see your photos. Nothing leaves your phone.",
@@ -92,6 +93,22 @@
         "type": "String"
       },
       "size": {
+        "type": "String"
+      }
+    }
+  },
+  "newSince": "{count, plural, =1{new image since last time} other{new images since last time}}",
+  "@newSince": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shelfNews": "{number} new",
+  "@shelfNews": {
+    "placeholders": {
+      "number": {
         "type": "String"
       }
     }
