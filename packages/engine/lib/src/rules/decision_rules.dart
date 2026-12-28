@@ -992,7 +992,7 @@ final class _Reading {
         has(Heading.faithTitle) ||
         has(Heading.otherDay) ||
         has(Heading.family) ||
-        has(Heading.ownStory) ||
+        _isOwnStory ||
         (has(Heading.name) && words.length < _sentence) ||
         isJoke ||
         isPersonal ||
@@ -1004,7 +1004,10 @@ final class _Reading {
         hasFigures) {
       return false;
     }
-    if (_trailsOff.hasMatch(_raw) || words.any(_spokenTo.contains)) {
+    if (_trailsOff.hasMatch(_raw) ||
+        words.any(_spokenTo.contains) ||
+        _calledTo.contains(words.first) ||
+        _calledTo.contains(words.last)) {
       return false;
     }
     for (final Match(:start, :end, :meaning) in _book.findMessage(words)) {
@@ -1051,11 +1054,26 @@ final class _Reading {
   /// it says is not known.
   static final RegExp _trailsOff = RegExp(r'\.\.|…');
 
-  /// "Laugh more friends", "Smile ji": said to people the sender knows.
-  static final Set<String> _spokenTo = wordsIn(
-    'friends dosto doston mitro mitron ji jee dear '
-    'दोस्तों मित्रों साथियों मित्रांनो जी',
+  /// "Smile ji", "Dear all": said to people the sender knows.
+  static final Set<String> _spokenTo = wordsIn('ji jee dear जी').toSet();
+
+  /// "Laugh more friends", but not "Old friends are like old trees".
+  static final Set<String> _calledTo = wordsIn(
+    'friends dosto doston mitro mitron दोस्तों मित्रों साथियों मित्रांनो',
   ).toSet();
+
+  /// Words of a caption. In a saying "today" speaks to whoever reads it: "Be
+  /// the reason somebody smiles today".
+  bool get _isOwnStory {
+    for (final Match(:start, :end, :meaning) in _matches) {
+      if (!meaning.headings.contains(Heading.ownStory)) continue;
+      if (end - start == 1 && _forTheReader.contains(words[start])) continue;
+      return true;
+    }
+    return false;
+  }
+
+  static const Set<String> _forTheReader = <String>{'today', 'tonight'};
 
   /// "Kind words cost little but they are worth a lot": in a saying these
   /// are anybody.
