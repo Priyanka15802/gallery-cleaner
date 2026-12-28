@@ -47,6 +47,7 @@ class ReviewController extends ChangeNotifier {
            screenshots.screenshots(offset: offset, limit: limit));
 
   static const int _page = 500;
+  static const int _everything = 1 << 30;
 
   final EngineApi _engine;
   final Future<List<Finding>> Function(int offset, int limit) _fetch;
@@ -64,6 +65,14 @@ class ReviewController extends ChangeNotifier {
 
   final Map<String, Finding> _items = <String, Finding>{};
   final Set<String> _ticked = <String>{};
+
+  /// Ticked with a tap of its own. Only the person takes such a tick away.
+  final Set<String> _byHand = <String>{};
+
+  /// What the engine would no longer offer, as of the last [checkTicks].
+  Set<String> _takenBack = const <String>{};
+  int _checks = 0;
+  int _checked = 0;
   final ValueNotifier<int> _ticks = ValueNotifier<int>(0);
   int _tickedBytes = 0;
   bool _disposed = false;
@@ -144,17 +153,49 @@ class ReviewController extends ChangeNotifier {
     }
   }
 
-  void toggle(String id) {
-    final finding = _items[id];
-    if (finding == null || !canTick(finding)) return;
-    _set(id, !_ticked.contains(id));
+  /// Reads the shelf again and takes away every tick that the engine no longer
+  /// gives, unless the person made it with a tap of its own. The search can
+  /// learn more about an image while its shelf is open. No tick is ever added,
+  /// and the images stay where they are.
+  ///
+  /// Throws when the engine cannot answer. The ticks are then as they were.
+  Future<void> checkTicks() async {
+    final number = ++_checks;
+    // All at once: between two pages an image could move up and be missed.
+    final now = <String>{
+      for (final finding in await _fetch(0, _everything))
+        if (isScreenshots ? finding.guards.isEmpty : finding.tickedInAdvance)
+          finding.item.id,
+    };
+    // An older answer never replaces a newer one.
+    if (_disposed || number < _checked) return;
+    _checked = number;
+    _takenBack = _items.keys.where((id) => !now.contains(id)).toSet();
+    for (final id in _ticked.difference(_byHand).intersection(_takenBack)) {
+      _set(id, false);
+    }
     _ticks.value++;
   }
 
+  void toggle(String id) => setTicked(id, !_ticked.contains(id));
+
+  /// The person's own choice about one image.
   void setTicked(String id, bool ticked) {
     final finding = _items[id];
     if (finding == null || !canTick(finding)) return;
     _set(id, ticked);
+    if (ticked) _byHand.add(id);
+    _ticks.value++;
+  }
+
+  bool isByHand(String id) => _byHand.contains(id);
+
+  /// Ticks again what was ticked in advance, unless the engine has taken that
+  /// back in the meantime.
+  void tickPick(String id) {
+    final finding = _items[id];
+    if (finding == null || !_isPick(finding)) return;
+    _set(id, true);
     _ticks.value++;
   }
 
@@ -218,7 +259,11 @@ class ReviewController extends ChangeNotifier {
   /// What one tap on a year ticks: all but the ones that are kept safe, and
   /// the ones that the person once brought back. Those need their own tap.
   Iterable<Finding> _ofYear(ReviewGroup group) => group.items.where(
-    (f) => canTick(f) && f.guards.isEmpty && !_broughtBack.contains(f.item.id),
+    (f) =>
+        canTick(f) &&
+        f.guards.isEmpty &&
+        !_broughtBack.contains(f.item.id) &&
+        !_takenBack.contains(f.item.id),
   );
 
   bool canTickYear(ReviewGroup group) =>
@@ -238,9 +283,11 @@ class ReviewController extends ChangeNotifier {
   bool _isPick(Finding finding) =>
       !isScreenshots &&
       finding.tickedInAdvance &&
-      !_broughtBack.contains(finding.item.id);
+      !_broughtBack.contains(finding.item.id) &&
+      !_takenBack.contains(finding.item.id);
 
   void _set(String id, bool ticked) {
+    if (!ticked) _byHand.remove(id);
     if (!(ticked ? _ticked.add(id) : _ticked.remove(id))) return;
     final bytes = _items[id]!.item.bytes;
     _tickedBytes += ticked ? bytes : -bytes;

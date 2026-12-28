@@ -26,6 +26,9 @@ class Phone extends PretendGallery {
   Set<String> stuck = <String>{};
   bool broken = false;
 
+  /// Only the move fails, so the app cannot know whether anything moved.
+  bool moveFails = false;
+
   /// The phone's question stays open after the app stopped hearing from it.
   bool silent = false;
   List<String> _openQuestion = const <String>[];
@@ -63,6 +66,7 @@ class Phone extends PretendGallery {
   @override
   Future<BinResult> moveToBin(List<String> ids) async {
     _check();
+    if (moveFails) throw Exception('The phone does not answer');
     if (silent) {
       _openQuestion = ids;
       return BinResult(changedIds: const <String>[], failedIds: ids, bytes: 0);
@@ -725,7 +729,7 @@ void main() {
             if (f.tickedInAdvance) f.item.id,
         ];
         final count = ids.length;
-        throws ? phone.broken = true : phone.silent = true;
+        throws ? phone.moveFails = true : phone.silent = true;
         await move(tester);
         expect(
           find.text(text.someFailed(count, text.number(count))),
@@ -733,7 +737,7 @@ void main() {
         );
         expect(find.text(text.doneTitle), findsNothing);
         phone
-          ..broken = false
+          ..moveFails = false
           ..silent = false
           .._openQuestion = ids;
 
