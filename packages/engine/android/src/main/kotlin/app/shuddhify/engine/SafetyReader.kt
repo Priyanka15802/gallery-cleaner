@@ -126,11 +126,11 @@ internal class SafetyReader(
         facePart: Double,
         personPart: Double,
     ): PeopleRow {
-        val isLong = max(image.width, image.height) > 2 * minOf(image.width, image.height)
-        var found = emptyList<FaceBox>()
-        for (part in if (isLong) parts(image, 1.0) else listOf(whole(image))) {
+        var found = closeFaces(image, whole(image), smallestFace)
+        // The parts are larger than the whole, and may show a face that was too small.
+        for (part in parts(image, facePart)) {
             if (found.isNotEmpty()) break
-            found = closeFaces(image, part, smallestFace / 2)
+            found = closeFaces(image, part, smallestFace)
         }
         val inParts = if (found.isEmpty()) parts(image, personPart) else emptyList()
         return PeopleRow(
@@ -406,7 +406,7 @@ internal class SafetyReader(
 
     private companion object {
         /** The side of the picture that the accurate search for faces gets. Its memory grows with it. */
-        const val SQUARE = 1536
+        const val SQUARE = 768
 
         /** How much of one part the next one shows again, at least. */
         const val OVERLAP = 0.25
