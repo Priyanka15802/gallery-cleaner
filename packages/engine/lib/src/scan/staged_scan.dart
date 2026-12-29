@@ -1035,9 +1035,8 @@ Future<_Measured> _measureInBackground(OpenedImage opened) => Isolate.run(() {
       seesUnreadWriting: opened.seesUnreadWriting,
       faces: facts.faces,
       look: facts.look,
-      looksDesignedAround:
-          facts.faces.isNotEmpty &&
-          DesignedAround.looksSo(
+      // Also without a face yet: the careful look may find one later.
+      looksDesignedAround: DesignedAround.looksSo(
             row.previewRgba,
             width: row.previewWidth,
             height: row.previewHeight,
