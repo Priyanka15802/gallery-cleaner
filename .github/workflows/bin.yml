@@ -12,6 +12,7 @@ on:
       - "packages/engine/lib/src/videos/**"
       - "testdata/video.mp4"
       - "apps/engine_lab/integration_test/**"
+      - "!apps/engine_lab/integration_test/own_exam_test.dart"
       - "tool/bin_on_emulator.sh"
       - "tool/find_button.py"
       - ".github/workflows/bin.yml"

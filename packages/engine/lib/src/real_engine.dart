@@ -9,6 +9,7 @@ import 'package:sqflite/sqflite.dart' as sqflite;
 
 import 'bin/bin.dart';
 import 'bin/phone_bin.dart';
+import 'exam/own_exam.dart';
 import 'gallery/gallery_reader.dart';
 import 'gallery/photo_access.dart';
 import 'guards/safety_facts.dart';
@@ -242,6 +243,18 @@ class RealEngine
   /// the contract.
   Future<String> explainTicks() async => (await _store()).explainTicks();
 
+  /// The owner's own exam, for the lab app. Its search reads and decides as
+  /// [scan] does, but keeps its results apart, and the phone never goes on with
+  /// it or shows a notice about it. Not part of the contract.
+  late final OwnExam ownExam = OwnExam(
+    gallery: _gallery,
+    newScan: (gallery) => _scanOf(gallery, ScanTimes()),
+    openStore: (path) async =>
+        ScanStore.open(_factory, path, DecisionRules(await _loadRules())),
+    databases: () => _factory,
+    folder: _phone.privateFolder,
+  );
+
   /// How hard the latest scan works the phone, or why it rests, for the lab app.
   /// Not part of the contract.
   Pace get pace => _scan?.pace.latest ?? Pace.full;
@@ -402,17 +415,27 @@ class RealEngine
   StagedScan _newScan() {
     // Only one at a time. The earlier one says that it was cancelled.
     _scan?.stop();
-    return _scan = StagedScan(
-      gallery: _gallery,
-      images: _images,
-      canRead: () async => canReadWith(await access()),
-      times: _times = ScanTimes(),
-      pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
-      patience: Patience(step: _patienceStep),
+    return _scan = _scanOf(
+      _gallery,
+      _times = ScanTimes(),
       onOpening: _opening.add,
-      readsAgain: _readsAgain,
     );
   }
+
+  StagedScan _scanOf(
+    Gallery gallery,
+    ScanTimes times, {
+    void Function(String id)? onOpening,
+  }) => StagedScan(
+    gallery: gallery,
+    images: _images,
+    canRead: () async => canReadWith(await access()),
+    times: times,
+    pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
+    patience: Patience(step: _patienceStep),
+    onOpening: onOpening,
+    readsAgain: _readsAgain,
+  );
 
   final StreamController<String> _opening = StreamController.broadcast();
 

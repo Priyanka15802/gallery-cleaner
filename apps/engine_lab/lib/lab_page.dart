@@ -3,6 +3,7 @@ import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'describe.dart';
+import 'exam_page.dart';
 import 'speed_page.dart';
 
 /// One button per engine call. Each press adds its result and timing to a list.
@@ -195,7 +196,21 @@ class _LabPageState extends State<LabPage> {
         child: ListView(
           padding: const EdgeInsets.all(12),
           children: <Widget>[
-            if (real is RealEngine)
+            if (real is RealEngine) ...[
+              Card(
+                child: ListTile(
+                  title: const Text('My own exam'),
+                  subtitle: const Text(
+                    'You say what is a forward, and see how often it agrees',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ExamPage(engine: real),
+                    ),
+                  ),
+                ),
+              ),
               Card(
                 child: ListTile(
                   title: const Text('Speed run'),
@@ -208,6 +223,7 @@ class _LabPageState extends State<LabPage> {
                   ),
                 ),
               ),
+            ],
             SwitchListTile(
               title: const Text('Pretend engine'),
               value: _pretend,

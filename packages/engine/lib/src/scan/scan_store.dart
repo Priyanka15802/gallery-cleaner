@@ -1703,6 +1703,65 @@ final class ScanStore {
     return tally.describe(await shelves());
   }
 
+  /// What the rules make of these images, and in fixed words why one has no
+  /// tick, for the owner's own exam in the lab app. Leaves out those that are not
+  /// in the gallery any more.
+  Future<Map<String, ({Finding? finding, Set<String> reasons})>> judged(
+    List<String> ids,
+  ) async {
+    final result = <String, ({Finding? finding, Set<String> reasons})>{};
+    for (final part in _parts(ids)) {
+      await _db.readTransaction((txn) async {
+        final likeKept = await _likeKept(txn, part);
+        for (final row in await _rowsToDecide(txn, part)) {
+          final id = row['id']! as String;
+          final facts = _facts(
+            row,
+            looksKept: row['equals_kept'] == 1 || likeKept.contains(id),
+          );
+          final finding = _rules.decide(facts);
+          result[id] = (
+            finding: finding,
+            reasons: finding?.tickedInAdvance ?? false
+                ? const <String>{}
+                : _whyNoTick(facts, finding),
+          );
+        }
+      });
+    }
+    return result;
+  }
+
+  /// Never empty. The rules explain only images on which they know some words.
+  Set<String> _whyNoTick(ImageFacts facts, Finding? finding) {
+    final safety = facts.safety;
+    if (safety == null) return const <String>{'it could not be opened'};
+    final explained = _rules.explain(facts);
+    final guards = finding?.guards ?? const <Guard>[];
+    final reasons = <WhyNot>{
+      ...explained.reasons,
+      if (guards.any(DecisionRules.papers.contains)) WhyNot.paper,
+      if (guards.contains(Guard.takenWithCamera)) WhyNot.camera,
+      if (safety.hasPeople || guards.contains(Guard.faceInPhoto)) WhyNot.face,
+      if (guards.contains(Guard.favourite) ||
+          guards.contains(Guard.keptByUser) ||
+          facts.looksKept ||
+          facts.wasBroughtBack)
+        WhyNot.chosen,
+      if (safety.hasUnreadWords) WhyNot.unread,
+      if (facts.repeat?.isBest ?? false) WhyNot.staying,
+    };
+    return <String>{
+      for (final reason in reasons) reason.label,
+      // Of a paper no words are kept, and of a safe photo none are read.
+      if (explained.reasons.isEmpty && facts.text != null)
+        explained.wordCount == 0
+            ? 'no words were found on it'
+            : 'no greeting, festival, birthday or quote was seen in its words',
+      if (reasons.isEmpty && facts.text == null) 'its words were not read',
+    };
+  }
+
   Future<List<FestivalSummary>> festivals() async {
     final rows = await _db.rawQuery('''
       SELECT festival_key, count(*) AS n, sum(bytes) AS size FROM images
