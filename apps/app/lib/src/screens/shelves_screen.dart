@@ -425,10 +425,39 @@ class _Searching extends StatefulWidget {
 }
 
 class _SearchingState extends State<_Searching> {
+  /// No taller than the bar with its line, so that nothing moves for it and
+  /// the bar keeps its place on whole pixels.
+  static const double _lens = 30;
+
   late final SearchNoticeController _notice = AppScope.of(context).notice;
 
   /// What a screen reader need not say, because it was so all along.
   late final ReminderStatus _known;
+
+  /// For the lens: how many images the phone opens a second, smoothed.
+  final Stopwatch _clock = Stopwatch()..start();
+  int _lastDone = -1;
+  Duration _lastAt = Duration.zero;
+  double _rate = 0;
+
+  /// The lens's turns a second: as fast as images are really opened, and
+  /// none while the search rests.
+  double _lensSpeed(int done, ScanRest? rest) {
+    final now = _clock.elapsed;
+    if (_lastDone >= 0 && done > _lastDone) {
+      final seconds = (now - _lastAt).inMicroseconds / 1e6;
+      if (seconds > 0) {
+        final rate = (done - _lastDone) / seconds;
+        _rate = _rate == 0 ? rate : _rate * 0.7 + rate * 0.3;
+      }
+    }
+    if (done != _lastDone) {
+      _lastDone = done;
+      _lastAt = now;
+    }
+    if (rest != null || done == 0) return 0;
+    return (0.25 + _rate / 200).clamp(0.25, 1.0);
+  }
 
   @override
   void initState() {
@@ -452,12 +481,21 @@ class _SearchingState extends State<_Searching> {
     // The numbers have room of their own, empty until they are known, and
     // enough for the longest. Otherwise the shelves would move with them.
     final most = text.number(total > 88888 ? 888888 : 88888);
-    final progress = KitProgress.quiet(
-      labelRoom: <String>[text.scanProgress(most, most)],
-      label: total == 0
-          ? ''
-          : text.scanProgress(text.number(done), text.number(total)),
-      value: total == 0 ? null : done / total,
+    // The lens stands beside the bar and its line.
+    final progress = Row(
+      spacing: KitSpace.s,
+      children: <Widget>[
+        KitLens(size: _lens, speed: _lensSpeed(done, rest), fed: done),
+        Expanded(
+          child: KitProgress.quiet(
+            labelRoom: <String>[text.scanProgress(most, most)],
+            label: total == 0
+                ? ''
+                : text.scanProgress(text.number(done), text.number(total)),
+            value: total == 0 ? null : done / total,
+          ),
+        ),
+      ],
     );
     final stop = KitButton(
       label: text.scanStop,

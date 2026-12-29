@@ -60,6 +60,9 @@ class PhotosStayDrawing extends StatelessWidget {
   static const int _photos = 4;
   static const double _width = _side * _photos + _gap * (_photos - 1);
 
+  /// It never changes, so that the lens can take its place for a moment.
+  static const Size size = Size(_width, _side);
+
   static const List<_Tile> _tiles = <_Tile>[
     _kite,
     _suprabhat,
