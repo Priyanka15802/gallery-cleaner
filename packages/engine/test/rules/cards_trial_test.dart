@@ -93,6 +93,15 @@ void main() {
                 for (final w in set) ?ways[w]![id],
               ]),
           },
+          // Not for main: all words saved together, but with the unread flags
+          // of the reading that gave the tick (C46, finding 3).
+          'joined': <String, bool>{
+            for (final set in sets)
+              set.join('+'): _joinedOwnFlags(rules, row, <_Read>[
+                firstRead,
+                for (final w in set) ?ways[w]![id],
+              ]),
+          },
           // The same, but decided on all the words together, as they would
           // then be kept.
           'merged': <String, bool>{
@@ -146,6 +155,21 @@ bool _together(
     ...reads,
     all,
   ].any((read) => second.holds(_facts(row, read)));
+}
+
+bool _joinedOwnFlags(DecisionRules rules, _Row row, List<_Read> reads) {
+  if (!_together(rules, row, reads)) return false;
+  final ticked = reads.skip(1).firstWhere(
+    (read) => _ticks(rules, row, read),
+    orElse: () => reads.first,
+  );
+  final kept = (
+    text: <String>[ticked.text, ...reads.where((r) => r != ticked).map((r) => r.text)].join('\n'),
+    unread: ticked.unread,
+    hasUnread: ticked.hasUnread,
+    ms: null,
+  );
+  return _ticks(rules, row, kept);
 }
 
 ImageFacts _facts(_Row row, _Read read) {
