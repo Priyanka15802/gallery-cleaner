@@ -112,7 +112,7 @@ class _ProScreenState extends State<ProScreen> {
         for (final what in <String>[
           for (final shelf in proShelves) text.shelf(shelf),
           if (scope.engine is VideoApi) text.videosTitle,
-          if (scope.engine is ScreenshotApi) text.screenshotsTitle,
+          if (scope.engine is ScreenshotApi) text.proScreenshots,
           if (scope.engine is PosterApi) text.postersTitle,
         ])
           Row(

@@ -5,8 +5,14 @@ import 'bin_log.dart';
 
 /// Images shown together under one heading, or a whole shelf.
 class ReviewGroup {
-  ReviewGroup(this.festivalKey) : year = null;
-  ReviewGroup.ofYear(int this.year) : festivalKey = null;
+  ReviewGroup(this.festivalKey) : year = null, isUnread = false;
+  ReviewGroup.ofYear(int this.year) : festivalKey = null, isUnread = false;
+
+  /// Cards from chats whose writing could not be read (C45). Last on Take a
+  /// look, with no button for many.
+  ReviewGroup.unread() : festivalKey = null, year = null, isUnread = true;
+
+  final bool isUnread;
 
   /// Null on every shelf but festivals.
   final String? festivalKey;
@@ -80,6 +86,10 @@ class ReviewController extends ChangeNotifier {
   final BinLog? binLog;
   Set<String> _broughtBack = const <String>{};
 
+  /// Outlives this screen, so that a tick the person took off does not come
+  /// back when they open the shelf again.
+  late final Set<String> _takenOff = binLog?.tickTakenOff ?? <String>{};
+
   final Map<String, Finding> _items = <String, Finding>{};
   final Set<String> _ticked = <String>{};
 
@@ -143,7 +153,7 @@ class ReviewController extends ChangeNotifier {
           final id = finding.item.id;
           if (_items.containsKey(id)) continue;
           _items[id] = finding;
-          if (_isPick(finding)) _set(id, true);
+          if (_isPick(finding) && !_takenOff.contains(id)) _set(id, true);
         }
         // Shows the first page at once and the rest when it is complete, so
         // that images do not change places again and again.
@@ -200,7 +210,7 @@ class ReviewController extends ChangeNotifier {
   void setTicked(String id, bool ticked) {
     final finding = _items[id];
     if (finding == null || !canTick(finding)) return;
-    _set(id, ticked);
+    _choose(id, ticked);
     if (ticked) _byHand.add(id);
     _ticks.value++;
   }
@@ -212,7 +222,7 @@ class ReviewController extends ChangeNotifier {
   void tickPick(String id) {
     final finding = _items[id];
     if (finding == null || !_isPick(finding)) return;
-    _set(id, true);
+    _choose(id, true);
     _ticks.value++;
   }
 
@@ -259,7 +269,7 @@ class ReviewController extends ChangeNotifier {
 
   void untickAll(ReviewGroup group) {
     for (final finding in group.items) {
-      _set(finding.item.id, false);
+      if (isTicked(finding.item.id)) _choose(finding.item.id, false);
     }
     _ticks.value++;
   }
@@ -268,7 +278,7 @@ class ReviewController extends ChangeNotifier {
   /// tap.
   void tickPicks(ReviewGroup group) {
     for (final finding in group.items) {
-      if (_isPick(finding)) _set(finding.item.id, true);
+      if (_isPick(finding)) _choose(finding.item.id, true);
     }
     _ticks.value++;
   }
@@ -290,7 +300,7 @@ class ReviewController extends ChangeNotifier {
   void tickYear(ReviewGroup group) {
     if (group.year == null) return;
     for (final finding in _ofYear(group)) {
-      _set(finding.item.id, true);
+      _choose(finding.item.id, true);
     }
     _ticks.value++;
   }
@@ -303,12 +313,39 @@ class ReviewController extends ChangeNotifier {
       !_broughtBack.contains(finding.item.id) &&
       !_takenBack.contains(finding.item.id);
 
+  /// A tick that the person sets or takes off, alone or with a whole group.
+  void _choose(String id, bool ticked) {
+    ticked ? _takenOff.remove(id) : _takenOff.add(id);
+    _set(id, ticked);
+  }
+
   void _set(String id, bool ticked) {
     if (!ticked) _byHand.remove(id);
     if (!(ticked ? _ticked.add(id) : _ticked.remove(id))) return;
     final bytes = _items[id]!.item.bytes;
     _tickedBytes += ticked ? bytes : -bytes;
   }
+
+  /// A card from a chat on Take a look whose writing nobody could read: none
+  /// of its reasons comes from its words, and the engine gives it less than
+  /// any other image there (`DecisionRules.unreadCard`, 30, against 40 or
+  /// more).
+  static bool isUnreadCard(Finding finding) =>
+      finding.shelf == Shelf.notSure &&
+      finding.confidence < _leastFromWords &&
+      finding.reasons.contains(Reason.designedCard) &&
+      !finding.reasons.any(_fromWords.contains);
+
+  static const int _leastFromWords = 40;
+
+  static const Set<Reason> _fromWords = <Reason>{
+    Reason.greetingText,
+    Reason.festivalText,
+    Reason.birthdayText,
+    Reason.quoteText,
+    Reason.devotionalText,
+    Reason.sameImageAgain,
+  };
 
   List<ReviewGroup> _grouped() {
     if (_items.isEmpty) return const <ReviewGroup>[];
@@ -336,6 +373,16 @@ class ReviewController extends ChangeNotifier {
       ];
     }
     final all = ReviewGroup(null);
+    if (shelf == Shelf.notSure) {
+      final unread = ReviewGroup.unread();
+      for (final finding in _items.values) {
+        (isUnreadCard(finding) ? unread : all).items.add(finding);
+      }
+      return <ReviewGroup>[
+        if (all.items.isNotEmpty) all,
+        if (unread.items.isNotEmpty) unread,
+      ];
+    }
     // Videos stay largest first, as the engine sends them.
     if (shelf != Shelf.copies) {
       return <ReviewGroup>[all..items.addAll(_items.values)];
