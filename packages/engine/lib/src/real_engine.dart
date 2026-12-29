@@ -41,7 +41,6 @@ import 'scan/staged_scan.dart';
 import 'text/text_reader.dart';
 import 'videos/phone_videos.dart';
 import 'videos/video_findings.dart';
-import 'videos/video_look.dart';
 import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
@@ -65,7 +64,6 @@ class RealEngine
     @visibleForTesting ImageSource? images,
     @visibleForTesting PhoneBin? bin,
     @visibleForTesting PhoneVideos? videos,
-    @visibleForTesting ImageSource? videoStills,
     @visibleForTesting sqflite.DatabaseFactory? databases,
     @visibleForTesting RealReminders? reminders,
     @visibleForTesting ConditionApi? condition,
@@ -80,7 +78,6 @@ class RealEngine
          images,
          bin,
          videos,
-         videoStills,
          databases,
          reminders,
          loadRules,
@@ -98,7 +95,6 @@ class RealEngine
     ImageSource? images,
     PhoneBin? bin,
     PhoneVideos? videos,
-    ImageSource? videoStills,
     this._databases,
     RealReminders? reminders,
     this._loadRules,
@@ -124,14 +120,6 @@ class RealEngine
           (_isIphone
               ? IphoneVideos(_phone, IphoneApi(), IphoneVideoApi())
               : AndroidVideos()),
-      // Never those of a test that knows nothing about them.
-      _videoStills =
-          videoStills ??
-          (images != null || videos != null
-              ? null
-              : _isIphone
-              ? IphoneImages(IphoneApi())
-              : _PhoneImages(_phone, 'video')),
       _reminders = reminders ?? RealReminders(phone: _phone);
 
   static bool get _isIphone => defaultTargetPlatform == TargetPlatform.iOS;
@@ -142,9 +130,6 @@ class RealEngine
   final ReadsAgain? _readsAgain;
   final PhoneBin _phoneBin;
   final PhoneVideos _videos;
-
-  /// Opens still pictures of videos, by [stillOf].
-  final ImageSource? _videoStills;
   final sqflite.DatabaseFactory? _databases;
   final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
@@ -176,10 +161,6 @@ class RealEngine
   bool _isNamed = false;
   ScanTimes _times = ScanTimes();
   VideoScan? _videoScan;
-
-  /// How many searches for images are at work. An earlier one can still be
-  /// ending when the next begins.
-  int _searches = 0;
 
   /// Android can take back the videos and leave us the photos. A video in the
   /// bin that we cannot see is then not gone.
@@ -406,7 +387,6 @@ class RealEngine
     if (identical(_scan, scan)) await _later.searchIs(SearchState.running);
     if (identical(_scan, scan)) await _reminders.searchBegins(fresh: fresh);
     var state = SearchState.unfinished;
-    _searches++;
     try {
       final run = scan.run(() async {
         // Images may have come back from the bin in another app.
@@ -423,7 +403,6 @@ class RealEngine
         yield now;
       }
     } finally {
-      _searches--;
       if (identical(_scan, scan)) await _later.searchIs(state);
       // Again, because Stop may have come while the start was being noted.
       if (_scan == null) await _reminders.searchStopped();
@@ -588,18 +567,7 @@ class RealEngine
   Stream<ScanProgress> scanVideos() async* {
     // Only one at a time. The earlier one says that it was cancelled.
     _videoScan?.stop();
-    final patience = Patience(step: _patienceStep);
-    final stills = _videoStills;
-    final scan = _videoScan = VideoScan(
-      _videos,
-      patience,
-      look: stills == null
-          ? null
-          : () async => VideoLook(stills, (await _store()).rules, patience),
-      pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
-      mustWait: () => _searches > 0,
-      wait: _askEvery,
-    );
+    final scan = _videoScan = VideoScan(_videos, Patience(step: _patienceStep));
     if (!canReadWith(await videoAccess())) {
       yield const ScanProgress(
         stage: ScanStage.failed,
@@ -844,17 +812,14 @@ final class _StopButton implements StopButtonApi {
 
 /// Opens images on an Android phone.
 final class _PhoneImages implements ImageSource, LoadsModels {
-  _PhoneImages(this._phone, [this._collection = 'images']);
+  _PhoneImages(this._phone);
 
   final PhoneApi _phone;
-
-  /// `images`, or `video` for still pictures of videos.
-  final String _collection;
   final SafetyReader _safety = SafetyReader();
   final TextReader _text = TextReader();
 
-  static String _address(String id, [String collection = 'images']) =>
-      'content://media/external/$collection/media/$id';
+  static String _address(String id) =>
+      'content://media/external/images/media/$id';
 
   @override
   Future<String?> contentKey(String id) async {
@@ -870,7 +835,7 @@ final class _PhoneImages implements ImageSource, LoadsModels {
 
   @override
   Future<OpenedImage?> open(String id) async {
-    final row = await _safety.read(_address(id, _collection));
+    final row = await _safety.read(_address(id));
     return row == null ? null : OpenedImage(row: row);
   }
 
@@ -880,19 +845,14 @@ final class _PhoneImages implements ImageSource, LoadsModels {
     double top = 0,
     double bottom = 1,
   }) async {
-    final found = await _text.read(
-      _address(id, _collection),
-      top: top,
-      bottom: bottom,
-    );
+    final found = await _text.read(_address(id), top: top, bottom: bottom);
     return found == null
         ? null
         : (text: found.text, seesUnread: found.seesUnread);
   }
 
   @override
-  Future<CloserLook?> lookCloser(String id) =>
-      _safety.lookCloser(_address(id, _collection));
+  Future<CloserLook?> lookCloser(String id) => _safety.lookCloser(_address(id));
 
   /// With a drawn picture that has a line in each of the two scripts, because
   /// the reader loads its second half only when it sees writing.
