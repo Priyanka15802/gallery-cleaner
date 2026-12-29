@@ -9,6 +9,7 @@ enum ScanPart {
   paper('open, and read the upper part of a paper'),
   again('knew the words from the same picture'),
   closer('look again for people'),
+  secondReading('read the words again, in other ways'),
   measure('measure the preview'),
   save('decide and save a few images'),
   copies('find changed copies'),

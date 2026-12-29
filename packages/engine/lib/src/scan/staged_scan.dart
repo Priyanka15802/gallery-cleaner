@@ -18,6 +18,7 @@ import 'pace.dart';
 import 'patience.dart';
 import 'scan_store.dart';
 import 'scan_times.dart';
+import 'second_reading.dart';
 import 'without_values.dart';
 
 /// What the scan asks the phone about one image. Null when the image is gone or
@@ -99,10 +100,15 @@ final class StagedScan {
     required this.pace,
     required this.patience,
     this.onOpening,
+    this.readsAgain,
   });
 
   final Gallery gallery;
   final ImageSource images;
+
+  /// C43: reads the words again, in other ways, for the few images that the
+  /// first reading could not decide. Null where there is none.
+  final ReadsAgain? readsAgain;
 
   /// Whether the person still lets us see their photos.
   final Future<bool> Function() canRead;
@@ -842,6 +848,31 @@ final class StagedScan {
     }
   }
 
+  /// C43: the words of a second reading, when the store finds that one of them
+  /// gives the image a tick (`second_reading.dart`). Otherwise [reading] as it
+  /// was, also when the second reading fails.
+  Future<ImageReading> _readAgain(ScanStore store, ImageReading reading) async {
+    final again = readsAgain;
+    if (again == null ||
+        !SecondReading.mayBeWanted(reading.safety, reading.text)) {
+      return reading;
+    }
+    final id = reading.id;
+    try {
+      final better = await times.measure(
+        ScanPart.secondReading,
+        () => store.afterSecondReading(reading, <Future<AgainWords?> Function()>[
+          for (final read in again.readingsOf(id))
+            () => _ask(id, read(), Patience.toOpen),
+        ]),
+      );
+      return better ?? reading;
+    } on PlatformException catch (error) {
+      if (await _endsScan(error)) rethrow;
+      return reading;
+    }
+  }
+
   /// Papers first from [cut] up. Mostly that is enough to know what they are.
   /// Null when the image could not be read.
   Future<ReadWords?> _words(
@@ -913,7 +944,7 @@ final class StagedScan {
           if (words.seesUnread) safety = safety.withUnreadWriting();
         }
       }
-      final reading = ImageReading(
+      var reading = ImageReading(
         id: id,
         text: text,
         safety: safety,
@@ -922,6 +953,7 @@ final class StagedScan {
         bytes: opened.bytes,
         contentKey: opened.contentKey,
       );
+      if (!isKnown) reading = await _readAgain(store, reading);
       if (!await store.needsSecondLook(reading)) return reading;
       Future<void> learn(CloserLook look) async {
         // An answer that came without reading would hide what could not be read.
@@ -929,7 +961,8 @@ final class StagedScan {
             opened.text == null &&
             !isKnown &&
             await store.isTickedGreeting(reading.after(look))) {
-          _seen.add(fingerprint, preview, text!);
+          // The words that gave the tick, also when a second reading found them.
+          _seen.add(fingerprint, preview, reading.text!);
         }
       }
 

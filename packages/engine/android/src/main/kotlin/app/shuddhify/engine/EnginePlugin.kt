@@ -38,6 +38,7 @@ class EnginePlugin :
         PhoneApi.setUp(binding.binaryMessenger, this)
         textReader = TextReader(context)
         TextApi.setUp(binding.binaryMessenger, textReader)
+        SecondReadingApi.setUp(binding.binaryMessenger, SecondReading(textReader))
         safetyReader = SafetyReader(context)
         SafetyApi.setUp(binding.binaryMessenger, safetyReader)
         reminders = Reminders(context)
@@ -56,6 +57,7 @@ class EnginePlugin :
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         PhoneApi.setUp(binding.binaryMessenger, null)
         TextApi.setUp(binding.binaryMessenger, null)
+        SecondReadingApi.setUp(binding.binaryMessenger, null)
         textReader.close()
         SafetyApi.setUp(binding.binaryMessenger, null)
         ReminderPhoneApi.setUp(binding.binaryMessenger, null)

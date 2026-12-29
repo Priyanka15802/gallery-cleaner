@@ -68,6 +68,31 @@ internal class TextReader(
         }
     }
 
+    /**
+     * C43: reads [uri] once more after [prepare] has changed the picture (`SecondReading.kt`).
+     * [prepare] gets the picture and gives it back changed, and lets go of the one it got.
+     */
+    internal fun readPrepared(
+        uri: String,
+        maxPixels: Long,
+        prepare: (Bitmap) -> Bitmap,
+        callback: (Result<List<TextLine>?>) -> Unit,
+    ) {
+        idle.begins()
+        workers.execute {
+            val result =
+                runCatching {
+                    openImage(context, Uri.parse(uri)) { width, height ->
+                        sqrt(maxPixels.toDouble() / width / height)
+                    }?.let { read(prepare(it), 0, 0.0, 1.0) }
+                }
+            main.post {
+                idle.ends()
+                callback(result)
+            }
+        }
+    }
+
     fun close() {
         isClosed = true
         workers.shutdownNow()

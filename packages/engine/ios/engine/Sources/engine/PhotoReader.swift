@@ -119,7 +119,7 @@ final class PhotoReader {
   }
 
   /// Gives [look] the file, or a smaller copy when the file is not on the phone.
-  private func open<T>(
+  func open<T>(
     _ asset: PHAsset, side: Int, look: @escaping (Data?, UIImage?) throws -> T?
   ) async throws -> T? {
     var data = Data()
@@ -148,7 +148,7 @@ final class PhotoReader {
 
   /// On white and the right way up, so that everything sees one picture. Nil when
   /// damaged.
-  private static func picture(file: Data?, small: UIImage?, side: Int) -> CGImage? {
+  static func picture(file: Data?, small: UIImage?, side: Int) -> CGImage? {
     let source = file.flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
     guard let opened = source.flatMap({ decode($0, side: side) }) ?? small?.cgImage else {
       return nil
@@ -158,7 +158,7 @@ final class PhotoReader {
 
   /// When one fails, the image counts as not looked at. "No face found" must
   /// never stand for "nobody looked".
-  private static func perform(
+  static func perform(
     _ requests: [VNImageBasedRequest], on image: CGImage, onProcessor: Bool
   ) throws {
     #if targetEnvironment(simulator)
@@ -210,7 +210,7 @@ final class PhotoReader {
   }
 
   /// English, and Hindi on the day Apple adds it.
-  private static func languages(of request: VNRecognizeTextRequest) throws -> [String] {
+  static func languages(of request: VNRecognizeTextRequest) throws -> [String] {
     let hindi = try request.supportedRecognitionLanguages().filter { $0.hasPrefix("hi") }
     return ["en-US"] + hindi
   }
@@ -227,7 +227,7 @@ final class PhotoReader {
   }
 
   /// Nil when the models cannot run. Then the rest of the reading still counts.
-  private static func hindi(_ picture: CGImage, onProcessor: Bool) -> [ReadLine]? {
+  static func hindi(_ picture: CGImage, onProcessor: Bool) -> [ReadLine]? {
     do {
       return try HindiReader.read(picture, onProcessor: onProcessor).map { line in
         ReadLine(
@@ -311,7 +311,7 @@ final class PhotoReader {
   }
 
   /// Vision counts from the bottom, we count from the top.
-  private static func box(_ found: CGRect) -> FoundBox {
+  static func box(_ found: CGRect) -> FoundBox {
     FoundBox(
       left: found.minX, top: 1 - found.maxY, right: found.maxX, bottom: 1 - found.minY)
   }

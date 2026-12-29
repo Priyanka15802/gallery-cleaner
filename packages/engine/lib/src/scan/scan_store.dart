@@ -15,6 +15,7 @@ import '../rules/decision_rules.dart';
 import '../rules/why_not.dart';
 import '../videos/video_store.dart';
 import 'reading_order.dart';
+import 'second_reading.dart';
 import 'tick_tally.dart';
 import 'year_count.dart';
 
@@ -1001,6 +1002,45 @@ final class ScanStore {
         'safety': _safetyToJson(reading.safety),
         if (reading.isFavourite) 'favourite': 1,
       }, looksKept: false),
+    );
+  }
+
+  /// C43: [reading] with the words of a second reading, when one of [again]
+  /// gives the image a tick that nothing in any reading holds
+  /// (`second_reading.dart`). Null when the first reading stands, also when no
+  /// second reading is wanted, and then [again] is not asked.
+  Future<ImageReading?> afterSecondReading(
+    ImageReading reading,
+    List<Future<AgainWords?> Function()> again,
+  ) async {
+    final text = reading.text;
+    if (text == null) return null;
+    final row = (await _rowsToDecide(_db, [reading.id])).firstOrNull;
+    if (row == null) return null;
+    final first = _facts({
+      ...row,
+      'words': text,
+      'safety': _safetyToJson(reading.safety),
+      if (reading.isFavourite) 'favourite': 1,
+    }, looksKept: false);
+    final second = SecondReading(_rules);
+    if (!second.isWanted(first)) return null;
+    final read = <AgainWords>[
+      for (final next in again) ?await next(),
+    ];
+    final chosen = second.choose(first, <ImageFacts>[
+      for (final words in read) SecondReading.withWords(first, words),
+    ]);
+    if (chosen == null) return null;
+    final words = read.firstWhere((words) => words.text == chosen.text);
+    return ImageReading(
+      id: reading.id,
+      text: words.text,
+      safety: SecondReading.withUnread(reading.safety, words),
+      isFavourite: reading.isFavourite,
+      fingerprint: reading.fingerprint,
+      bytes: reading.bytes,
+      contentKey: reading.contentKey,
     );
   }
 

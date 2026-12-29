@@ -271,6 +271,11 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
       'scanned ${end.total} in ${_clock.elapsed.inSeconds} s, '
       'found ${end.foundCount}',
     );
+    // What each part took, added up over all lanes (C43 wants the second
+    // reading's share).
+    for (final MapEntry(:key, :value) in _engine.scanTimes.entries) {
+      _say('part: $key, ${value.count} times, ${value.time.inSeconds} s');
+    }
     _check(end.stage == ScanStage.done, 'the scan ends');
     final findings = [
       for (final shelf in Shelf.values)
