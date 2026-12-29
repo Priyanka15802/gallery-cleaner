@@ -70,12 +70,20 @@ class Walk: XCTestCase {
   /// The question belongs to the system, and which process shows it differs
   /// between versions of iOS.
   func answer(_ names: [String], picture name: String? = nil) {
-    let end = Date().addingTimeInterval(120)
+    let begin = Date()
+    let end = begin.addingTimeInterval(360)
+    var late = false
     while Date() < end {
+      if !late && Date() > begin.addingTimeInterval(120) {
+        late = true
+        picture("trial-late")
+        print("TREE\n\(app.debugDescription)\nHOME\n\(homeScreen.debugDescription)\nTREE-END")
+      }
       for place in [app, homeScreen] {
         for label in names where place.buttons[label].exists {
           settle()
           if let name { picture(name) }
+          print("WALK \(label) came after \(Int(Date().timeIntervalSince(begin))) s")
           place.buttons[label].tap()
           settle()
           return
