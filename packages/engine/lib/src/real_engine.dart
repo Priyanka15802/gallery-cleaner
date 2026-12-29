@@ -72,6 +72,7 @@ class RealEngine
     @visibleForTesting Duration ownPhotoWithin = const Duration(seconds: 10),
     @visibleForTesting Duration patienceStep = const Duration(seconds: 1),
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
+    @visibleForTesting DateTime Function() now = DateTime.now,
   }) : this._(
          phone ?? PhoneApi(),
          gallery,
@@ -87,6 +88,7 @@ class RealEngine
          askEvery,
          ownPhotoWithin,
          patienceStep,
+         now,
        );
 
   RealEngine._(
@@ -104,6 +106,7 @@ class RealEngine
     this._askEvery,
     this._ownPhotoWithin,
     this._patienceStep,
+    this._now,
   ) : _gallery =
           gallery ??
           (_isIphone
@@ -125,6 +128,7 @@ class RealEngine
   static bool get _isIphone => defaultTargetPlatform == TargetPlatform.iOS;
 
   final PhoneApi _phone;
+  final DateTime Function() _now;
   final Gallery _gallery;
   final ImageSource _images;
   final ReadsAgain? _readsAgain;
@@ -210,6 +214,7 @@ class RealEngine
       _factory,
       await _databasePath(),
       DecisionRules(await _loadRules()),
+      now: _now,
     );
   }
 
@@ -701,6 +706,15 @@ class RealEngine
   @override
   Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) =>
       _read((store) => store.screenshots(offset: offset, limit: limit));
+
+  /// Posters and announcements from chats whose day has passed. As `PosterApi`
+  /// of the contract.
+  Future<PosterSummary> posterSummary() =>
+      _read((store) => store.posterSummary());
+
+  /// Oldest first.
+  Future<List<Finding>> posters({int offset = 0, int limit = 120}) =>
+      _read((store) => store.posters(offset: offset, limit: limit));
 
   /// How many videos came from chats and how large they are, for the speed run.
   /// Lists them, and never asks for anything. Null when we may not see every
