@@ -18,6 +18,7 @@ export 'src/progress.dart';
 export 'src/room.dart';
 export 'src/sheet.dart';
 export 'src/shelf_tile.dart';
+export 'src/still.dart';
 export 'src/theme.dart';
 export 'src/touch.dart';
 export 'src/type.dart';

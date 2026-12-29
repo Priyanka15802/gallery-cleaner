@@ -13,6 +13,7 @@ import 'state/bin_log.dart';
 import 'state/kept_photo.dart';
 import 'state/phone_language.dart';
 import 'state/phone_notes.dart';
+import 'state/phone_tired.dart';
 import 'state/reminder_controller.dart';
 import 'state/scan_controller.dart';
 import 'state/search_notice_controller.dart';
@@ -83,12 +84,16 @@ class _GalleryAppState extends State<GalleryApp> {
 
   late final AppLifecycleListener _lifecycle;
 
+  /// Low battery or a warm phone: the moments that move stand still.
+  final PhoneTired _tired = PhoneTired();
+
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onResume: () => unawaited(_settings.followPhone()),
     );
+    _tired.start();
     // Waits a moment, so that nobody sees a flash of the wrong language.
     final binding = WidgetsBinding.instance..deferFirstFrame();
     unawaited(
@@ -100,6 +105,7 @@ class _GalleryAppState extends State<GalleryApp> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _tired.dispose();
     _notice.dispose();
     _keptPhoto.dispose();
     _scan.dispose();
@@ -146,11 +152,16 @@ class _GalleryAppState extends State<GalleryApp> {
               _settings.textSize.factor,
             ),
           ),
-          child: ReminderWords(
-            reminders: _reminders,
-            notice: _notice,
-            scan: _scan,
-            child: _ShortMessages(child: child!),
+          child: ListenableBuilder(
+            listenable: _tired,
+            builder: (context, child) =>
+                KitStill(tired: _tired.tired, child: child!),
+            child: ReminderWords(
+              reminders: _reminders,
+              notice: _notice,
+              scan: _scan,
+              child: _ShortMessages(child: child!),
+            ),
           ),
         ),
       ),
