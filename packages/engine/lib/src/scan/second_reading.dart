@@ -128,6 +128,7 @@ final class SecondReading {
         seesUnreadWriting: words.seesUnread,
         showsPerson: safety.showsPerson,
         lookedTwice: safety.lookedTwice,
+        looksDesignedAround: safety.looksDesignedAround,
       );
 
   /// Whether something in this reading holds a tick.

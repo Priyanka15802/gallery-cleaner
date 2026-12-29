@@ -14,6 +14,7 @@ import '../repeats/find_repeats.dart';
 import '../repeats/image_fingerprint.dart';
 import '../repeats/seen_greetings.dart';
 import '../text/reading_parts.dart';
+import 'designed_around.dart';
 import 'pace.dart';
 import 'patience.dart';
 import 'scan_store.dart';
@@ -851,6 +852,18 @@ final class StagedScan {
   /// C43: the words of a second reading, when the store finds that one of them
   /// gives the image a tick (`second_reading.dart`). Otherwise [reading] as it
   /// was, also when the second reading fails.
+  /// C48: a poster around somebody, from a chat and not from a camera. Its
+  /// faces would keep it safe without words, but what the words say decides
+  /// whether it may be shown on Take a look. It is never ticked.
+  static Future<bool> _mayBePoster(
+    ScanStore store,
+    String id,
+    SafetyFacts safety,
+  ) async =>
+      safety.looksDesignedAround &&
+      safety.hasCameraDetails != true &&
+      await store.isFromChat(id);
+
   Future<ImageReading> _readAgain(ScanStore store, ImageReading reading) async {
     final again = readsAgain;
     if (again == null ||
@@ -925,7 +938,9 @@ final class StagedScan {
       var text = opened.text;
       var isKnown = false;
       // Reading takes far longer than everything else.
-      if (text == null && !safety.isSafeWithoutWords) {
+      if (text == null &&
+          (!safety.isSafeWithoutWords ||
+              await _mayBePoster(store, id, safety))) {
         final known = fingerprint == null || safety.hasPeople
             ? null
             : _seen.wordsOn(fingerprint, preview);
@@ -1020,6 +1035,12 @@ Future<_Measured> _measureInBackground(OpenedImage opened) => Isolate.run(() {
       seesUnreadWriting: opened.seesUnreadWriting,
       faces: facts.faces,
       look: facts.look,
+      // Also without a face yet: the careful look may find one later.
+      looksDesignedAround: DesignedAround.looksSo(
+            row.previewRgba,
+            width: row.previewWidth,
+            height: row.previewHeight,
+          ),
     ),
     fingerprint: ImageFingerprint.fromRgba(
       row.previewRgba,
