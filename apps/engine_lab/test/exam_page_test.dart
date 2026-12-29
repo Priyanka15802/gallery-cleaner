@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:contracts/contracts.dart';
@@ -129,6 +130,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a slow phone says how far it is from the first moment on', (
+    tester,
+  ) async {
+    await open(tester, paper: _paper());
+    final slow = exam.slow = StreamController<ScanProgress>();
+    await tester.tap(find.text('Go on'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Looking at image 1 of 3'), findsOneWidget);
+    slow.add(
+      const ScanProgress(
+        stage: ScanStage.listing,
+        done: 1,
+        total: 3,
+        foundCount: 0,
+        foundBytes: 0,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Looking at image 2 of 3'), findsOneWidget);
+  });
+
+  testWidgets('the list says how many images it has named so far', (
+    tester,
+  ) async {
+    exam = _Exam(null)..listing = Completer<void>();
+    await tester.pumpWidget(MaterialApp(home: ExamPage(engine: _Engine(exam))));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Listing your images, 1240 so far'), findsOneWidget);
+  });
+
   testWidgets('a search that fails says so and keeps the answers', (
     tester,
   ) async {
@@ -178,7 +212,10 @@ class _Exam implements OwnExam {
   Future<ExamPaper?> open() async => paper;
 
   @override
-  Future<void> list() async {}
+  Future<void> list({void Function(int seen)? onSeen}) async {
+    onSeen?.call(1240);
+    await listing?.future;
+  }
 
   @override
   int count(ExamDays days) => 7;
@@ -189,10 +226,22 @@ class _Exam implements OwnExam {
     return paper = _paper();
   }
 
+  /// Not null for a phone that has nothing to say yet.
+  Completer<void>? listing;
+  StreamController<ScanProgress>? slow;
+
   @override
-  Stream<ScanProgress> search() => Stream<ScanProgress>.value(
-    ScanProgress(stage: end, done: 3, total: 3, foundCount: 0, foundBytes: 0),
-  );
+  Stream<ScanProgress> search() =>
+      slow?.stream ??
+      Stream<ScanProgress>.value(
+        ScanProgress(
+          stage: end,
+          done: 3,
+          total: 3,
+          foundCount: 0,
+          foundBytes: 0,
+        ),
+      );
 
   @override
   Future<void> answer(String id, ExamAnswer answer) async =>

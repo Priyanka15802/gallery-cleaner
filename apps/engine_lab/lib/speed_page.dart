@@ -131,8 +131,20 @@ class _SpeedPageState extends State<SpeedPage> {
     if (!widget.startNow) {
       SchedulerBinding.instance.addTimingsCallback(sawFrames);
     }
+    StreamSubscription<String>? looking;
     try {
       final clock = Stopwatch()..start();
+      // As the app does it, three at a time.
+      var asked = 0;
+      looking = widget.engine.lookingAt.listen((id) async {
+        if (asked + report.glimpses.length >= 3) return;
+        asked++;
+        final small = await widget.engine.thumbnail(id, size: 64);
+        asked--;
+        if (small != null) report.glimpses.add(clock.elapsed);
+        // Nothing more to measure, and nobody who looks.
+        if (report.glimpses.length >= 3) await looking?.cancel();
+      });
       await for (final progress in widget.engine.scan(fresh: true)) {
         final at = clock.elapsed;
         report.steps.add((at: at, progress: progress));
@@ -157,6 +169,7 @@ class _SpeedPageState extends State<SpeedPage> {
         if (mounted) setState(() {});
       }
     } finally {
+      await looking?.cancel();
       SchedulerBinding.instance.removeTimingsCallback(sawFrames);
       memory.cancel();
       listener.dispose();

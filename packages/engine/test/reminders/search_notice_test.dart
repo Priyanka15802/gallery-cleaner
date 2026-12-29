@@ -85,6 +85,17 @@ void main() {
     expect(phone.notices.shown, hasLength(1));
   });
 
+  test('whoever asks at the first word of a search is told, too', () async {
+    var isFirst = true;
+    await for (final _ in phone.engine().scan()) {
+      if (!isFirst) continue;
+      isFirst = false;
+      expect(await tell(), ReminderStatus.on);
+      phone.notices.isOnScreen = false;
+    }
+    expect(phone.notices.shown, hasLength(1));
+  });
+
   test('nothing when the person did not ask for it', () async {
     await search(phone.engine(), closeApp: true);
     await phone.closedEngine().finishSearch();
