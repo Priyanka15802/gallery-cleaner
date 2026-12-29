@@ -10,12 +10,26 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   late _Exam exam;
 
+  /// The images whose own files the phone was asked for.
+  late List<Object?> asked;
+
   Future<void> open(WidgetTester tester, {ExamPaper? paper}) async {
     // A Galaxy M31, in logical pixels.
     tester.view.physicalSize = const Size(411, 914);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     exam = _Exam(paper);
+    asked = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('lab/image'),
+      (call) async {
+        asked.add((call.arguments as Map<Object?, Object?>)['id']);
+        // Half of the time it fails, and the preview is shown instead.
+        return asked.length.isOdd
+            ? null
+            : throw PlatformException(code: 'gone');
+      },
+    );
     await tester.pumpWidget(MaterialApp(home: ExamPage(engine: _Engine(exam))));
     await tester.pumpAndSettle();
   }
@@ -48,6 +62,8 @@ void main() {
     expect(exam.begun, ('the last seven days', 200));
 
     expect(find.text('1 of 3'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+    expect(asked, <String>['a', 'b']);
     for (final word in ['ticked', 'shelf', 'Engine', 'engine']) {
       expect(find.textContaining(word), findsNothing);
     }

@@ -20,6 +20,27 @@ class ExamPage extends StatefulWidget {
   State<ExamPage> createState() => _ExamPageState();
 }
 
+/// The image large enough to read a card on the whole screen. Null when it
+/// cannot be shown.
+Future<Uint8List?> _large(EngineApi engine, String id) async {
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    // Android's own previews are about half as wide as the screen.
+    try {
+      final picture = await const MethodChannel('lab/image')
+          .invokeMethod<Uint8List>('large', {'id': id, 'side': 1600});
+      if (picture != null) return picture;
+    } catch (_) {
+      // A preview is better than nothing.
+    }
+  }
+  try {
+    return await engine.thumbnail(id, size: 1200);
+  } catch (_) {
+    // One that cannot be shown must not hold up the others.
+    return null;
+  }
+}
+
 enum _Step { waiting, choosing, begun, searching, asking, result }
 
 class _ExamPageState extends State<ExamPage> {
@@ -212,18 +233,19 @@ class _ExamPageState extends State<ExamPage> {
     });
   }
 
-  Future<Uint8List?> _picture(String id) => _pictures[id] ??= widget.engine
-      .thumbnail(id, size: 1200)
-      // One that cannot be shown must not hold up the others.
-      .onError<Object>((_, _) => null);
+  Future<Uint8List?> _picture(String id) =>
+      _pictures[id] ??= _large(widget.engine, id);
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(
-        _step == _Step.asking && _at < _paper!.ids.length
-            ? '${_at + 1} of ${_paper!.ids.length}'
-            : 'My own exam',
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          _step == _Step.asking && _at < _paper!.ids.length
+              ? '${_at + 1} of ${_paper!.ids.length}'
+              : 'My own exam',
+        ),
       ),
       actions: <Widget>[
         if (_step == _Step.asking) ...[
@@ -385,10 +407,11 @@ class _ExamPageState extends State<ExamPage> {
     if (_at >= ids.length) return _waiting('Counting');
     final id = ids[_at];
     _pictures.removeWhere((other, _) => !ids.skip(_at).take(2).contains(other));
+    final shown = _picture(id);
     if (_at + 1 < ids.length) unawaited(_picture(ids[_at + 1]));
     return FutureBuilder<Uint8List?>(
       key: ValueKey<String>(id),
-      future: _picture(id),
+      future: shown,
       builder: (context, picture) {
         // Not before the image is there, so that a second tap by mistake does
         // not answer for an image that nobody has seen.
@@ -534,14 +557,12 @@ class _Disagreement extends StatefulWidget {
 }
 
 class _DisagreementState extends State<_Disagreement> {
-  late final Future<Uint8List?> _small = _load(256);
-
-  Future<Uint8List?> _load(int size) => widget.engine
-      .thumbnail(widget.image.id, size: size)
+  late final Future<Uint8List?> _small = widget.engine
+      .thumbnail(widget.image.id, size: 256)
       .onError<Object>((_, _) => null);
 
   void _openLarge() {
-    final large = _load(1200);
+    final large = _large(widget.engine, widget.image.id);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
