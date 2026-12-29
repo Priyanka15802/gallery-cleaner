@@ -255,6 +255,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           // about the phone or a year.
                           places: onlySome ? null : _scan.places,
                           screenshots: _scan.screenshots,
+                          posters: _scan.posters,
                           hasPro: hasPro,
                           withYear:
                               !onlySome &&
@@ -262,6 +263,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           onSpace: () => _open(Routes.space),
                           onVideos: () => _open(Routes.videos),
                           onScreenshots: () => _open(Routes.screenshots),
+                          onPosters: () => _open(Routes.posters),
                           onYear: (year) => _open(Routes.year, year),
                         ),
                       ),

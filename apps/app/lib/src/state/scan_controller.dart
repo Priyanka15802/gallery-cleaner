@@ -358,6 +358,22 @@ class ScanController extends ChangeNotifier {
   Screenshots? _screenshots;
   Screenshots? get screenshots => _screenshots;
 
+  /// The posters whose day has passed. Null whenever [screenshots] would be.
+  PosterSummary? _posters;
+  PosterSummary? get posters => _posters;
+
+  Future<PosterSummary?> _readPosters() async {
+    if (isRunning || _progress?.stage != ScanStage.done) return null;
+    if (_engine is! PosterApi) return null;
+    try {
+      final summary = await (_engine as PosterApi).posterSummary();
+      return summary.count == 0 ? null : summary;
+    } on Exception {
+      // The shelves then do without.
+      return null;
+    }
+  }
+
   Future<Screenshots?> _readScreenshots() async {
     if (isRunning || _progress?.stage != ScanStage.done) return null;
     if (_engine is! ScreenshotApi) return null;
@@ -475,6 +491,7 @@ class ScanController extends ChangeNotifier {
     _again = false;
     _isStopping = false;
     _screenshots = null;
+    _posters = null;
     _ended = Completer<void>();
     _untilLess = Timer(firstWinWait, () {
       _lessIsEnough = true;
@@ -552,6 +569,7 @@ class ScanController extends ChangeNotifier {
     _askedPlaces = false;
     _isListed = _wasListed = false;
     _screenshots = null;
+    _posters = null;
     _before = null;
     _last = null;
     _news = const <Shelf, int>{};
@@ -566,6 +584,7 @@ class ScanController extends ChangeNotifier {
     final found = await _engine.shelves();
     // Together with the shelves, so that nothing below moves later.
     final screenshots = await _readScreenshots();
+    final posters = await _readPosters();
     final places = isRunning ? null : await _placesNow();
     final news = await _readNews(found);
     // An older answer never replaces a newer one. A slow answer still counts,
@@ -575,6 +594,7 @@ class ScanController extends ChangeNotifier {
     _shelves = _inOrder(found, news);
     // A search may have begun in the meantime.
     _screenshots = isRunning ? null : screenshots;
+    _posters = isRunning ? null : posters;
     if (!isRunning) {
       _places = places;
       _news = news;
