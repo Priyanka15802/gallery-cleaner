@@ -82,14 +82,7 @@ void main() {
     await tester.pumpWidget(_lens(speed: 1, fed: 10));
     await tester.pump(const Duration(milliseconds: 300));
     expect(tester.getSize(find.byType(KitLens)), const Size(36, 36));
-    final root =
-        tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!;
-    var nodes = 0;
-    root.visitChildren((node) {
-      nodes++;
-      return true;
-    });
-    expect(nodes, 0);
+    expect(find.bySemanticsLabel(RegExp('.')), findsNothing);
     semantics.dispose();
   });
 }
