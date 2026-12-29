@@ -63,6 +63,7 @@ jobs:
           python3 -m venv /tmp/pillow
           /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
           /tmp/pillow/bin/python testdata/make_gallery.py
+          /tmp/pillow/bin/python tool/people_photos.py fetch out/people
       - name: Build the release app for the emulator
         run: |
           cd apps/engine_lab
@@ -93,7 +94,7 @@ jobs:
           cores: ${{ inputs.cores || '4' }}
           ram-size: 4096M
           disk-size: 8G
-          script: bash tool/speed_on_emulator.sh /tmp/now.apk "$TIMES" ${{ inputs.before != '' && '/tmp/before.apk' || '' }}
+          script: ${{ inputs.first == 'cost' && 'bash tool/trial_cost.sh /tmp/now.apk' || format('bash tool/speed_on_emulator.sh /tmp/now.apk "$TIMES" {0}', inputs.before != '' && '/tmp/before.apk' || '') }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:

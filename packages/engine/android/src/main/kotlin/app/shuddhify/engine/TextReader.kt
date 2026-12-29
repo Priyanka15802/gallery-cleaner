@@ -68,6 +68,8 @@ internal class TextReader(
         }
     }
 
+    fun trial(bitmap: Bitmap) = read(bitmap, 0, 0.0, 1.0).let { it.size to it.sumOf { line -> line.text.length } }
+
     fun close() {
         isClosed = true
         workers.shutdownNow()

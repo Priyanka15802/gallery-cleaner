@@ -154,6 +154,81 @@ internal class SafetyReader(
         return side / minOf(long, max(short * 2, sqrt(long * short)))
     }
 
+    /** Trial only. Says for one image after another what each step costs with nothing beside it. */
+    fun trial(step: Int) =
+        thread {
+            fun say(text: String) = android.util.Log.i("COST", text)
+            val clock = { android.os.SystemClock.elapsedRealtimeNanos() / 1e6 }
+            fun memory() =
+                java.io.File("/proc/self/smaps_rollup").readLines()
+                    .first { it.startsWith("Pss:") }.filter { it.isDigit() }.toInt() / 1024
+            try {
+                val text = TextReader(context)
+                val models =
+                    linkedMapOf(
+                        "plain2" to PeopleModel(context, 2, false),
+                        "plain4" to PeopleModel(context, 4, false),
+                        "quick1" to PeopleModel(context, 1, true),
+                        "quick2" to PeopleModel(context, 2, true),
+                        "quick4" to PeopleModel(context, 4, true),
+                    )
+                val blank = Bitmap.createBitmap(640, 640, Bitmap.Config.ARGB_8888)
+                for ((name, model) in models) {
+                    System.gc()
+                    Thread.sleep(500)
+                    val before = memory()
+                    repeat(3) { model.look(blank, whole(blank)) }
+                    System.gc()
+                    Thread.sleep(500)
+                    say("memory $name ${memory() - before} MB")
+                }
+                val ids = mutableListOf<Pair<Long, String>>()
+                val images = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                context.contentResolver.query(
+                    images, arrayOf("_id", "_display_name", "relative_path"), null, null, "_id",
+                )!!.use { while (it.moveToNext()) if (!it.getString(2).startsWith("DCIM")) ids += it.getLong(0) to it.getString(2) + it.getString(1) }
+                for ((at, one) in ids.filterIndexed { i, one -> "people" in one.second || i % step == 0 }.withIndex()) {
+                    val uri = android.content.ContentUris.withAppendedId(images, one.first)
+                    val row = mutableListOf<String>()
+                    fun <T> cost(name: String, work: () -> T): T {
+                        val from = clock()
+                        val result = work()
+                        row += "$name=%.1f".format(java.util.Locale.ROOT, clock() - from)
+                        return result
+                    }
+                    try {
+                        val small = cost("open512") { openImage(context, uri) { w, h -> 512.0 / max(w, h) } } ?: continue
+                        val quick = cost("faces512") { quickFaces(small, 512, 0.05f) }
+                        cost("preview") { shrink(small, 256) }
+                        cost("details") { isFavourite(uri); cameraDetails(uri) }
+                        val middle = cost("open800k") { openImage(context, uri) { w, h -> sqrt(800000.0 / w / h) } }!!
+                        val middleSize = "${middle.width}x${middle.height}"
+                        val lines = cost("words") { text.trial(middle) }
+                        val large = cost("open1600") { openImage(context, uri) { w, h -> closerScale(w, h, 1600.0) } }!!
+                        val close = cost("close0") { closeFaces(large, whole(large), 0.1f) }
+                        var some = close
+                        val pieces = parts(large, 0.5)
+                        cost("closeParts") { for (part in pieces) if (some.isEmpty()) some = closeFaces(large, part, 0.1f) }
+                        val people = listOf(whole(large)) + parts(large, 0.6)
+                        for ((name, model) in models) {
+                            val scores = cost(name) { people.map { model.look(large, it) } }
+                            if (name != "plain4" && name != "quick1") row += "s_$name=" + scores.joinToString(",") { "%.3f".format(java.util.Locale.ROOT, it) }
+                        }
+                        row += "quick=${quick.size} close=${close.size} some=${some.size} parts=${pieces.size},${people.size}"
+                        row += "size=$middleSize,${large.width}x${large.height} lines=${lines.first} letters=${lines.second}"
+                        small.recycle()
+                        large.recycle()
+                    } catch (error: Exception) {
+                        row += "error=${error.javaClass.simpleName}"
+                    }
+                    say("$at/${ids.size} ${row.joinToString(" ")} | ${one.second}")
+                }
+                say("finished")
+            } catch (error: Throwable) {
+                say("failed $error")
+            }
+        }
+
     fun close() {
         isClosed = true
         workers.shutdownNow()

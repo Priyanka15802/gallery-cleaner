@@ -14,6 +14,8 @@ import java.nio.ByteOrder
  */
 internal class PeopleModel(
     private val context: Context,
+    private val threads: Int = 2,
+    private val quick: Boolean = false,
 ) {
     private var model: Interpreter? = null
 
@@ -64,7 +66,7 @@ internal class PeopleModel(
         val buffer = ByteBuffer.allocateDirect(file.size).order(ByteOrder.nativeOrder())
         buffer.put(file).rewind()
         // The faster way, XNNPACK, takes twice the memory.
-        return Interpreter(buffer, Interpreter.Options().setNumThreads(2).setUseXNNPACK(false))
+        return Interpreter(buffer, Interpreter.Options().setNumThreads(threads).setUseXNNPACK(quick))
     }
 
     /** The part squeezed into the model's square, three bytes for each pixel. */
