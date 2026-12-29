@@ -42,6 +42,13 @@ void main() {
             ? _androidReadings(File('${way.path}/android.jsonl'))
             : _iphoneReadings(way);
         if (read.isNotEmpty) ways[name] = read;
+        // Not for main: the iPhone's second reading with only one of its two
+        // readers, Vision (~v) or our Hindi reader (~h).
+        if (phone == 'iphone' && name != 'as_is' &&
+            (name == 'brightest' || name == 'inverted')) {
+          ways['$name~v'] = _iphoneReadings(way, only: 'vision');
+          ways['$name~h'] = _iphoneReadings(way, only: 'hindi');
+        }
       }
       final first = ways['as_is'];
       if (first == null) continue;
@@ -202,7 +209,7 @@ Map<String, _Read> _androidReadings(File file) {
 
 /// What engine_lab's part `read` saved in the iPhone simulator, put together
 /// as the engine does it.
-Map<String, _Read> _iphoneReadings(Directory folder) {
+Map<String, _Read> _iphoneReadings(Directory folder, {String? only}) {
   final readings = File('${folder.path}/readings.jsonl');
   final paths = File('${folder.path}/paths.json');
   if (!readings.existsSync() || !paths.existsSync()) {
@@ -235,12 +242,12 @@ Map<String, _Read> _iphoneReadings(Directory folder) {
       PhotoReading(
         isFavourite: false,
         faces: const <FoundBox>[],
-        lines: lines(r['lines']),
+        lines: only == 'hindi' ? const <ReadLine>[] : lines(r['lines']),
         textAreas: <FoundBox>[
           for (final a in (r['areas']! as List<Object?>).cast<List<Object?>>())
             box(a, 0),
         ],
-        hindiLines: lines(r['hindi']),
+        hindiLines: only == 'vision' ? const <ReadLine>[] : lines(r['hindi']),
         labels: const <ImageLabel>[],
         previewWidth: preview[0].toInt(),
         previewHeight: preview[1].toInt(),
