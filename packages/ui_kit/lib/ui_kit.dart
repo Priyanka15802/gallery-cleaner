@@ -9,6 +9,7 @@ export 'src/colors.dart';
 export 'src/count_up.dart';
 export 'src/heading.dart';
 export 'src/image_tile.dart';
+export 'src/lens.dart';
 export 'src/licences.dart';
 export 'src/line_icon.dart';
 export 'src/measures.dart';
