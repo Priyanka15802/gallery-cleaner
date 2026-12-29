@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,8 +13,10 @@ import '../state/kept_photo.dart';
 import '../widgets/bin_panel.dart';
 import '../widgets/gallery_drawing.dart';
 import '../widgets/kept_photo_card.dart';
+import '../widgets/lens_flight.dart';
 import '../widgets/rating_card.dart';
 import '../widgets/share_card.dart';
+import '../widgets/thumbnail.dart';
 
 /// What [Routes.done] takes after videos were moved, instead of the
 /// [BinResult] alone.
@@ -55,9 +58,18 @@ class _DoneScreenState extends State<DoneScreen> {
 
   late final RatingQuestion _rating;
 
+  /// The moved images, flying from their shelf into the lens (C42). While
+  /// they fly, the lens stands where the picture of Done will be.
+  List<(String, Rect)>? _flying = LensFlight.take();
+  final GlobalKey _picturePlace = GlobalKey();
+  Rect? _lens;
+
   @override
   void initState() {
     super.initState();
+    if (_flying != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _placeLens());
+    }
     final scope = AppScope.of(context);
     _rating = RatingQuestion(scope.notes, scope.now);
     unawaited(
@@ -71,6 +83,22 @@ class _DoneScreenState extends State<DoneScreen> {
   void dispose() {
     _beforeAsking?.cancel();
     super.dispose();
+  }
+
+  void _placeLens() {
+    final box = _picturePlace.currentContext?.findRenderObject();
+    if (!mounted) return;
+    if (box is! RenderBox || !box.hasSize) {
+      setState(() => _flying = null);
+      return;
+    }
+    final at = box.localToGlobal(Offset.zero) & box.size;
+    // A little larger than the picture is tall, in its middle.
+    final side = at.height * 1.4;
+    setState(
+      () =>
+          _lens = Rect.fromCenter(center: at.center, width: side, height: side),
+    );
   }
 
   /// At most one of the three: Pro, then a rating, then one of the person's own
@@ -123,47 +151,88 @@ class _DoneScreenState extends State<DoneScreen> {
     final text = AppText.of(context);
     final moved = widget.result.changedIds.length;
     final kept = _kept;
+    final flying = _flying;
+    final lens = _lens;
+    final panel = BinPanel(
+      drawing: moved > 0 && kept == null
+          ? flying == null
+                ? const PhotosStayDrawing()
+                // The picture plays once the images are in the lens.
+                : SizedBox.fromSize(
+                    key: _picturePlace,
+                    size: PhotosStayDrawing.size,
+                  )
+          : null,
+      gift: kept == null ? null : KeptPhotoCard(kept),
+      heading: text.doneTitle,
+      failedCount: widget.result.failedIds.length,
+      failedAreVideos: widget.videos,
+      extra: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: KitSpace.m,
+        children: <Widget>[
+          // The card speaks of images only.
+          if (_isFilled &&
+              !_showPro &&
+              !_showRating &&
+              moved > 0 &&
+              !widget.videos)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: KitButton(
+                label: text.shareOffer,
+                icon: Icons.share_rounded,
+                kind: KitButtonKind.quiet,
+                wide: false,
+                onPressed: () => showShareCard(context, moved),
+              ),
+            ),
+          if (_showPro) const _ProCard(),
+          if (_showRating) RatingCard(question: _rating),
+        ],
+      ),
+      lastAction: KitButton(
+        label: text.backToShelves,
+        kind: KitButtonKind.quiet,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(),
-      body: BinPanel(
-        drawing: moved > 0 && kept == null ? const PhotosStayDrawing() : null,
-        gift: kept == null ? null : KeptPhotoCard(kept),
-        heading: text.doneTitle,
-        failedCount: widget.result.failedIds.length,
-        failedAreVideos: widget.videos,
-        extra: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: KitSpace.m,
-          children: <Widget>[
-            // The card speaks of images only.
-            if (_isFilled &&
-                !_showPro &&
-                !_showRating &&
-                moved > 0 &&
-                !widget.videos)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: KitButton(
-                  label: text.shareOffer,
-                  icon: Icons.share_rounded,
-                  kind: KitButtonKind.quiet,
-                  wide: false,
-                  onPressed: () => showShareCard(context, moved),
-                ),
-              ),
-            if (_showPro) const _ProCard(),
-            if (_showRating) RatingCard(question: _rating),
-          ],
-        ),
-        lastAction: KitButton(
-          label: text.backToShelves,
-          kind: KitButtonKind.quiet,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      body: flying == null
+          ? panel
+          // Behind the words, so that the images never cover one.
+          : Stack(
+              children: <Widget>[
+                if (lens != null)
+                  Positioned.fill(
+                    child: KitLensFlight(
+                      lens: lens,
+                      pictures: <(Rect, Widget)>[
+                        for (final (id, at) in flying) (at, _picture(id)),
+                      ],
+                      onEnd: () {
+                        if (mounted) setState(() => _flying = null);
+                      },
+                    ),
+                  ),
+                panel,
+              ],
+            ),
     );
   }
 }
+
+/// The image as it was on its shelf, from the first frame where it can be.
+Widget _picture(String id) => switch (Thumbnail.remembered(id)) {
+  final Uint8List bytes => Image.memory(
+    bytes,
+    fit: BoxFit.cover,
+    gaplessPlayback: true,
+    excludeFromSemantics: true,
+  ),
+  null => Thumbnail(id),
+};
 
 class _ProCard extends StatelessWidget {
   const _ProCard();

@@ -14,6 +14,7 @@ import '../state/review_controller.dart';
 import '../state/scan_controller.dart';
 import '../state/swipe_session.dart';
 import '../widgets/large_view.dart';
+import '../widgets/lens_flight.dart';
 import '../widgets/thumbnail.dart';
 import '../words.dart';
 import 'done_screen.dart';
@@ -217,6 +218,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
       return;
     }
     KitTouch.done();
+    // The moved images will fly from here into the lens on Done (C42).
+    if (!KitStill.of(context)) {
+      LensFlight.prepare(LensFlight.placesOf(context, result.changedIds));
+    }
     // The first clean is one of forwards.
     if (_review.shelf != null) unawaited(scope.scan.firstCleanDone());
     unawaited(
