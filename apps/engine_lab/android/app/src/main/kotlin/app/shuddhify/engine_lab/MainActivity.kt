@@ -15,5 +15,6 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         LatinReading.listen(flutterEngine.dartExecutor.binaryMessenger)
+        LargeImage.listen(flutterEngine.dartExecutor.binaryMessenger, contentResolver)
     }
 }

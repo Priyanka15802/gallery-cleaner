@@ -6,6 +6,7 @@ on:
     paths:
       - "packages/engine/lib/src/exam/**"
       - "apps/engine_lab/lib/exam_page.dart"
+      - "apps/engine_lab/android/app/src/main/kotlin/**"
       - "apps/engine_lab/integration_test/own_exam_test.dart"
       - "tool/exam_on_emulator.sh"
       - ".github/workflows/exam.yml"
