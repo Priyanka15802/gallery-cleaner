@@ -37,8 +37,9 @@ void main() {
       addedAt: DateTime(2026, 12, 28, 9),
     ),
     text: text,
+    // As the scan has it when it asks for the second reading: the careful look
+    // for people comes after (C46, finding 4).
     safety: SafetyFacts(
-      lookedTwice: true,
       hasCameraDetails: camera,
       look: ImageLook(flatShare: flat),
       showsPerson: people,
@@ -52,7 +53,9 @@ void main() {
   );
 
   test('the greeting read well is ticked by itself', () {
-    expect(rules.decide(facts(greeting))?.tickedInAdvance, isTrue);
+    final card = facts(greeting);
+    expect(rules.decide(card)?.tickedInAdvance, isNot(isTrue));
+    expect(rules.decide(card.afterLooks())?.tickedInAdvance, isTrue);
   });
 
   group('asked for', () {
@@ -118,7 +121,7 @@ void main() {
       final chosen = second.choose(first, [read]);
       expect(
         chosen != null,
-        rules.decide(read)?.tickedInAdvance ?? false,
+        rules.decide(read.afterLooks())?.tickedInAdvance ?? false,
       );
       expect(chosen?.safety?.seesUnreadWriting ?? true, isTrue);
     });
