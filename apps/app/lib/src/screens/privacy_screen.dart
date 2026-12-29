@@ -7,6 +7,7 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../brand.g.dart';
 import '../state/app_settings.dart';
+import '../words.dart';
 
 /// The privacy policy, inside the app, because both stores ask for it here
 /// too. The words are the website's, from `assets/privacy`.
@@ -68,14 +69,8 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   ),
                   for (final line in lines) _Line(line),
                   if (Brand.supportEmail.isNotEmpty) ...<Widget>[
-                    // The owner's name is not known yet.
-                    if (Brand.ownerName.isEmpty) ...<Widget>[
-                      _Line('# ${text.settingsWrite}'),
-                      _Line(text.privacyWrite),
-                    ] else ...<Widget>[
-                      _Line('# ${text.privacyWho}'),
-                      _Line(text.privacyContact(Brand.ownerName)),
-                    ],
+                    _Line('# ${text.privacyWho}'),
+                    _Line(text.privacyContact(text.ownerName)),
                     // In large letters the address gets smaller where it does
                     // not fit, instead of breaking anywhere.
                     const FittedBox(

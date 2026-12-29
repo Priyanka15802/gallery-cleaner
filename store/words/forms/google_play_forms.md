@@ -8,6 +8,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 
 | Field | Answer |
 | --- | --- |
+| Developer name, when you open the account | {ownerName} |
 | App name | `google_play/english/title.txt` |
 | Default language | English (India), en-IN |
 | Second language | Hindi, hi-IN, after somebody who speaks it at home has read it |
