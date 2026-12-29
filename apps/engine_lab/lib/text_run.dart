@@ -1,7 +1,12 @@
+// The lab looks behind the engine's public face on purpose.
+// ignore_for_file: implementation_imports
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:engine/engine.dart';
+import 'package:engine/src/text/text_messages.g.dart';
+import 'package:engine/src/text/text_reader.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Reads the images in the app's own folder without anyone touching the phone.
@@ -65,6 +70,13 @@ class _TextRunPageState extends State<TextRunPage> {
   Future<void> _readOtherScripts() async {
     final folder = Directory('${TextRunPage.folder}/other');
     if (!folder.existsSync()) return;
+    final trial = File('${TextRunPage.folder}/trial.json');
+    if (trial.existsSync()) {
+      return _readForTrial(
+        folder,
+        jsonDecode(trial.readAsStringSync()) as Map<String, Object?>,
+      );
+    }
     final read = <String>[];
     for (final file in folder.listSync().whereType<File>()) {
       final address = '${Uri.file(file.path)}';
@@ -75,6 +87,73 @@ class _TextRunPageState extends State<TextRunPage> {
           'unread': await _engine.seesUnreadWriting(address),
         }),
       );
+    }
+    File('${TextRunPage.folder}/other.jsonl')
+        .writeAsStringSync(read.join('\n'));
+    _say('read ${read.length} in other scripts');
+  }
+
+  /// C43: each image once, as [trial] says, timed. `maxPixels` is how large the
+  /// reader sees it, and `latin` asks the reader for Latin letters instead of
+  /// the engine's, which only the lab app has.
+  Future<void> _readForTrial(
+    Directory folder,
+    Map<String, Object?> trial,
+  ) async {
+    final maxPixels = (trial['maxPixels'] as num?)?.toInt() ?? 800000;
+    final latin = trial['latin'] == true;
+    final api = TextApi();
+    const lab = MethodChannel('lab/latin');
+    final files = folder.listSync().whereType<File>().toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+    final read = <String>[];
+    final clock = Stopwatch();
+    for (final file in files) {
+      clock
+        ..reset()
+        ..start();
+      final List<TextLine>? lines;
+      if (latin) {
+        final found = await lab.invokeListMethod<List<Object?>>('read', {
+          'path': file.path,
+          'maxPixels': maxPixels,
+        });
+        lines = <TextLine>[
+          for (final line in found ?? const <List<Object?>>[])
+            TextLine(
+              text: line[0]! as String,
+              left: 0,
+              top: 0,
+              right: 1,
+              bottom: 1,
+              confidence: (line[1]! as num).toDouble(),
+            ),
+        ];
+      } else {
+        lines = await api.readText(
+          '${Uri.file(file.path)}',
+          maxPixels,
+          0,
+          0,
+          1,
+        );
+      }
+      final ms = clock.elapsedMilliseconds;
+      final text = lines == null
+          ? null
+          : ImageText(<TextLine>[
+              for (final line in lines)
+                line..text = withoutBengaliDigits(line.text),
+            ]);
+      read.add(
+        jsonEncode(<String, Object?>{
+          'name': file.uri.pathSegments.last,
+          'text': text?.text,
+          'unread': text?.seesUnread ?? false,
+          'ms': ms,
+        }),
+      );
+      if (read.length % 250 == 0) _say('trial read ${read.length}');
     }
     File('${TextRunPage.folder}/other.jsonl')
         .writeAsStringSync(read.join('\n'));

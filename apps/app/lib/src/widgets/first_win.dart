@@ -9,6 +9,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../state/places.dart';
 import '../words.dart';
+import 'passing_pictures.dart';
 import 'thumbnail.dart';
 
 /// The top of Your forwards until the first clean: first where finds show up,
@@ -25,6 +26,7 @@ class FirstWin extends StatefulWidget {
     this.places,
     required this.onOpen,
     required this.onSpace,
+    this.passingInto,
     super.key,
   });
 
@@ -44,6 +46,10 @@ class FirstWin extends StatefulWidget {
 
   /// The line about [places] was tapped.
   final VoidCallback onSpace;
+
+  /// While the search has found nothing yet, the person's own pictures pass
+  /// through the empty places into this lens. Null when they should not.
+  final GlobalKey? passingInto;
 
   @override
   State<FirstWin> createState() => _FirstWinState();
@@ -262,10 +268,18 @@ class _FirstWinState extends State<FirstWin> {
               );
             },
           ),
-          KitPictureRow(<Widget>[
-            for (final id in widget.pictures)
-              Thumbnail(id, key: ValueKey<String>(id)),
-          ], showPlaces: true),
+          Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              KitPictureRow(<Widget>[
+                for (final id in widget.pictures)
+                  Thumbnail(id, key: ValueKey<String>(id)),
+              ], showPlaces: true),
+              if (widget.passingInto case final lens?
+                  when widget.pictures.isEmpty)
+                Positioned.fill(child: PassingPictures(lens: lens)),
+            ],
+          ),
           // There from the start, for the same reason.
           KitButton(
             label: text.firstSee,

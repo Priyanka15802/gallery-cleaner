@@ -19,7 +19,7 @@ Not all 100 steps come before the first upload. In this order, each part can sta
 1. **The account and the app:** steps 1 to 17 and 27 to 36. Google's check of who you are can take days, so start here.
 2. **The upload, for yourself only:** step 63, then [`first_upload.md`](first_upload.md), then part 6b. No store page, no forms and no review are needed for it.
 3. **Getting paid and Pro:** steps 18 to 26 and 87 to 94, to try buying on your own phone.
-4. **The store page and the forms:** steps 37 to 62, once your name is on the website.
+4. **The store page and the forms:** steps 37 to 62. Your name is on the website since 29 December.
 5. **The closed test with 12 people or more:** steps 67 to 86 and 95 to 100.
 
 ## Before you start
@@ -30,7 +30,7 @@ Have these ready. Without them, you will stop halfway. The top of [`store/README
 | --- | --- | --- |
 | The decision to go ahead under the name Tidymento. The app id `app.tidymento.gallery` can never change after the first upload. | Both stores | "Check first" in [`store/README.md`](../../../store/README.md) |
 | A support email address that receives mail. **Ready since 26 December:** `support@tidymento.app` | Both stores | [`brand/brand.json`](../../../brand/brand.json) (`supportEmail`) |
-| Your full legal name, spelled the same in both accounts, put into `ownerName` | Both stores, copyright line, website | [`brand/brand.json`](../../../brand/brand.json) |
+| Your full legal name, Nitin Vijay Pandit, spelled the same in both accounts. It is in `ownerName` since 29 December | Both stores, copyright line, website | [`brand/brand.json`](../../../brand/brand.json) |
 | The website live, with `privacy.html`, `hi/privacy.html`, `support.html` and `hi/support.html` showing your name and the support email | Both stores | "Check first" in [`store/README.md`](../../../store/README.md) |
 | The private Android upload key and its password. It is made on your Mac during the first upload, not before. | Google Play | Part 3 of [`first_upload.md`](first_upload.md) |
 | A Mac with Xcode 26 or later | The iPhone build | [`tool/RELEASE.md`](../../../tool/RELEASE.md) |
@@ -58,7 +58,7 @@ What Google shows to everyone for a personal account: your legal name, your coun
 1. On a computer, sign in to the Google Account that will own the developer account: `[your Google Account]`. Use one you will keep for years.
 2. Open Play Console and choose to create a developer account (the "Get started" page links to the sign-up page).
 3. Choose the account type **Personal**. **[Owner only]**
-4. Enter the developer name, which is shown on Google Play: `[developer name]`. It can differ from your legal name.
+4. Enter the developer name, which is shown on Google Play: `Nitin Vijay Pandit`. It could differ from your legal name, but the app and the website show this one.
 5. Enter your legal name and legal address, exactly as on your ID and proof of address. **[Owner only]**
 6. Enter the contact email and contact phone number for Google, and type in the one-time code that each receives. **[Owner only]**
 7. Enter the developer email, which is shown on Google Play (`support@tidymento.app`), and type in its one-time code. The page says these addresses "must remain operational for the duration of your developer account".
@@ -130,7 +130,7 @@ Sources: [Create and set up your app](https://support.google.com/googleplay/andr
 
 Source for the path: [Prepare your app for review](https://support.google.com/googleplay/android-developer/answer/9859455) (read 25 Dec 2026). All forms are on **Monitor and improve > Policy and programs > App content**. Answers from [`store/ready/forms/google_play_forms.md`](../../../store/ready/forms/google_play_forms.md).
 
-52. **Privacy policy**: click **Start declaration**, enter `https://tidymento.app/privacy.html`, click **Save**. **[Not ready: the website and its privacy page naming the owner, "Check first" in [`store/README.md`](../../../store/README.md)]** Google: it must be a public web page, "not a PDF".
+52. **Privacy policy**: click **Start declaration**, enter `https://tidymento.app/privacy.html`, click **Save**. Google: it must be a public web page, "not a PDF".
 53. **Ads**: click **Start declaration**, choose **No**, click **Save**.
 54. **Sign-in details (app access)**: Google asks for details only "if access is restricted". Say that the whole app works without signing in. If there is a box for other instructions, paste `store/ready/forms/notes_for_google.txt`, or, if it is too long for the box, the short notes in `google_play_forms.md`. Click **Save**.
 55. **Content rating**: click **Start**, enter `[your email]` for the rating body (IARC), choose the category for all other app types, answer as in the "Content rating" table of `google_play_forms.md`, check the summary, then submit. Source: [Content ratings](https://support.google.com/googleplay/android-developer/answer/9859655) (read 25 Dec 2026). Google's pages do not list the questions, so the table comes from general knowledge: read each question.
@@ -386,4 +386,4 @@ What to expect: Apple gives no time for the first review. Testing starts as soon
 
 1. **Google's closed test clock.** Nothing can shorten the 12 testers × 14 days, and it starts only when the 12th tester opts in on a Published track. That needs the name decision, the signed app and your name on the website first. Production on Google Play is the second half of January at the earliest.
 2. **Identity and payment checks for a personal account in India.** Google needs a proof of address from the last 90 days whose name and address match the payments profile exactly, and refuses prepaid cards. Apple enrols Indians only through the Apple Developer app on one device. A mismatch in either delays everything after it, and only the owner can fix it.
-3. **Things that do not exist yet.** The owner name in `brand/brand.json`, the iPhone engine tried on the owner's iPhone (A10), and the Pro-page picture for Apple. Each one blocks a step above.
+3. **Things that do not exist yet.** The iPhone engine tried on the owner's iPhone (A10), and the Pro-page picture for Apple. Both block a step above.

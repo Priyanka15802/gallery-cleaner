@@ -19,9 +19,17 @@ import 'people_run.dart';
 /// touching it. `tool/iphone_on_simulator.sh` and the UI test start it with
 /// `LAB_RUN` set to the part they want.
 class IphoneRunPage extends StatefulWidget {
-  const IphoneRunPage({required this.part, required this.out, super.key});
+  const IphoneRunPage({
+    required this.part,
+    required this.out,
+    this.side = 1600,
+    super.key,
+  });
 
   final String part;
+
+  /// The longer side that the part `read` reads at. C43 reads larger.
+  final int side;
 
   /// A folder on the computer, which the simulator can write to. Null when the
   /// UI test has started us.
@@ -39,7 +47,11 @@ class IphoneRunPage extends StatefulWidget {
       if (part == null) return null;
       if (part == 'hard') return HardRunPage(out: wishes?['LAB_OUT']);
       if (part == 'people') return PeopleRunPage(out: wishes?['LAB_OUT']);
-      return IphoneRunPage(part: part, out: wishes?['LAB_OUT']);
+      return IphoneRunPage(
+        part: part,
+        out: wishes?['LAB_OUT'],
+        side: int.tryParse(wishes?['LAB_SIDE'] ?? '') ?? 1600,
+      );
     } on MissingPluginException {
       return null;
     }
@@ -206,7 +218,7 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
         final id = ids[next++];
         PhotoReading? reading;
         try {
-          reading = await _photos.read(id, 1600, 256);
+          reading = await _photos.read(id, widget.side, 256);
         } on PlatformException catch (e) {
           if (failed++ < 5) _say('could not read $id: $e');
         }

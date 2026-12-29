@@ -20,6 +20,24 @@ class Thumbnail extends StatefulWidget {
   final int size;
   final BoxFit fit;
 
+  /// The last pictures shown, so that an image flying into the lens (C42)
+  /// looks as it did on its shelf from the first frame. Only the flight reads
+  /// them; every thumbnail still asks the engine.
+  static final Map<String, Uint8List> _recent = <String, Uint8List>{};
+  static const int _remembered = 48;
+
+  /// The same bytes as last shown for [id] at [size], or null.
+  static Uint8List? remembered(String id, {int size = 256}) =>
+      _recent['$id@$size'];
+
+  static void _remember(String id, int size, Uint8List bytes) {
+    final key = '$id@$size';
+    _recent
+      ..remove(key)
+      ..[key] = bytes;
+    if (_recent.length > _remembered) _recent.remove(_recent.keys.first);
+  }
+
   @override
   State<Thumbnail> createState() => _ThumbnailState();
 }
@@ -51,7 +69,9 @@ class _ThumbnailState extends State<Thumbnail> {
       await SchedulerBinding.instance.endOfFrame;
     }
     if (!mounted || widget.id != id) return null;
-    return engine.thumbnail(id, size: size);
+    final bytes = await engine.thumbnail(id, size: size);
+    if (bytes != null) Thumbnail._remember(id, size, bytes);
+    return bytes;
   }
 
   @override

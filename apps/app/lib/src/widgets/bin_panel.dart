@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:contracts/contracts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../words.dart';
+import 'lens_flight.dart';
 import 'steps.dart';
 import 'thumbnail.dart';
 
@@ -65,6 +68,11 @@ class _BinPanelState extends State<BinPanel> {
 
   /// Has picked an image. From then on the button says how many are picked.
   bool _hasPicked = false;
+
+  /// The images brought back, flying out of the lens and up into the gallery
+  /// (C42), with where the lens stands. Null while nothing flies.
+  List<(String, Rect)>? _flyingOut;
+  Rect? _lensOut;
 
   bool get _busy => _emptying || _restoring;
 
@@ -135,6 +143,7 @@ class _BinPanelState extends State<BinPanel> {
     setState(() => _restoring = true);
     try {
       final result = await scope.engine.restoreFromBin(ids);
+      if (mounted) _flyOut(result.changedIds);
       await scope.binLog.restored(result.changedIds);
       final back = result.changedIds.length;
       // An unconfirmed one was perhaps never in the bin. That is no failure,
@@ -158,6 +167,27 @@ class _BinPanelState extends State<BinPanel> {
     // second tap was not meant for those.
     await Future<void>.delayed(KitMotion.arrive);
     if (mounted) await _finish();
+  }
+
+  /// The images brought back leave the grid at once and fly out of a lens in
+  /// its middle, unless the phone wants stillness.
+  void _flyOut(List<String> back) {
+    if (back.isEmpty || KitStill.of(context)) return;
+    final places = LensFlight.placesOf(context, back);
+    if (places.isEmpty) return;
+    var all = places.first.$2;
+    for (final (_, at) in places) {
+      all = all.expandToInclude(at);
+    }
+    final side = math.min(96, all.shortestSide).toDouble();
+    final gone = back.toSet();
+    setState(() {
+      _flyingOut = places;
+      _lensOut = Rect.fromCenter(center: all.center, width: side, height: side);
+      _ids = _ids.where((id) => !gone.contains(id)).toList();
+      _unconfirmed = _unconfirmed.where((id) => !gone.contains(id)).toList();
+      _picked.removeAll(gone);
+    });
   }
 
   Future<void> _finish() async {
@@ -243,7 +273,9 @@ class _BinPanelState extends State<BinPanel> {
       ],
       ?widget.lastAction,
     ];
-    return SafeArea(
+    final flying = _flyingOut;
+    final lens = _lensOut;
+    final page = SafeArea(
       top: false,
       child: Column(
         children: <Widget>[
@@ -316,7 +348,37 @@ class _BinPanelState extends State<BinPanel> {
         ],
       ),
     );
+    if (flying == null || lens == null) return page;
+    // Behind the words, so that the images never cover one.
+    return Stack(
+      children: <Widget>[
+        Positioned.fill(
+          child: KitLensFlight(
+            out: true,
+            lens: lens,
+            pictures: <(Rect, Widget)>[
+              for (final (id, at) in flying) (at, _picture(id)),
+            ],
+            onEnd: () {
+              if (mounted) setState(() => _flyingOut = _lensOut = null);
+            },
+          ),
+        ),
+        page,
+      ],
+    );
   }
+
+  /// The image as it was in the grid, from the first frame where it can be.
+  static Widget _picture(String id) => switch (Thumbnail.remembered(id)) {
+    final Uint8List bytes => Image.memory(
+      bytes,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      excludeFromSemantics: true,
+    ),
+    null => Thumbnail(id),
+  };
 
   static bool _buttonsScroll(BuildContext context) =>
       KitType.isLarge(context) || MediaQuery.sizeOf(context).height < 500;

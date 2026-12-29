@@ -16,6 +16,7 @@ import 'screens/videos_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/year_screen.dart';
 import 'state/year_back.dart';
+import 'widgets/lens_flight.dart';
 
 /// Every screen a person can go to.
 ///
@@ -56,27 +57,44 @@ abstract final class Routes {
   /// Takes the [YearBack] to show.
   static const String year = '/year';
 
-  static Route<void> make(RouteSettings to) => MaterialPageRoute<void>(
-    settings: to,
-    builder: (_) => switch (to.name) {
-      permission => const PermissionScreen(),
-      shelves => const ShelvesScreen(),
-      review => ReviewScreen(shelf: to.arguments! as Shelf),
-      done => switch (to.arguments) {
-        MovedVideos(:final result) => DoneScreen(result: result, videos: true),
-        _ => DoneScreen(result: to.arguments! as BinResult),
-      },
-      videos => const VideosScreen(),
-      screenshots => const ReviewScreen.screenshots(),
-      bin => const BinScreen(),
-      pro => const ProScreen(),
-      settings => const SettingsScreen(),
-      how => const HowScreen(),
-      privacy => const PrivacyScreen(),
-      source => const SourceScreen(),
-      space => const SpaceScreen(),
-      year => YearScreen(year: to.arguments! as YearBack),
-      _ => WelcomeScreen(erased: to.arguments == true),
+  static Route<void> make(RouteSettings to) {
+    Widget page(BuildContext _) => _page(to);
+    // The moved images fly to Done, so it is there at once (C42).
+    if (to.name == done && LensFlight.waiting) {
+      return _AtOnce(settings: to, builder: page);
+    }
+    return MaterialPageRoute<void>(settings: to, builder: page);
+  }
+
+  static Widget _page(RouteSettings to) => switch (to.name) {
+    permission => const PermissionScreen(),
+    shelves => const ShelvesScreen(),
+    review => ReviewScreen(shelf: to.arguments! as Shelf),
+    done => switch (to.arguments) {
+      MovedVideos(:final result) => DoneScreen(result: result, videos: true),
+      _ => DoneScreen(result: to.arguments! as BinResult),
     },
-  );
+    videos => const VideosScreen(),
+    screenshots => const ReviewScreen.screenshots(),
+    bin => const BinScreen(),
+    pro => const ProScreen(),
+    settings => const SettingsScreen(),
+    how => const HowScreen(),
+    privacy => const PrivacyScreen(),
+    source => const SourceScreen(),
+    space => const SpaceScreen(),
+    year => YearScreen(year: to.arguments! as YearBack),
+    _ => WelcomeScreen(erased: to.arguments == true),
+  };
+}
+
+/// Comes without its slide, and leaves as every page does.
+class _AtOnce extends MaterialPageRoute<void> {
+  _AtOnce({required super.builder, super.settings});
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => super.transitionDuration;
 }

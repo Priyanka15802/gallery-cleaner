@@ -6,8 +6,8 @@ Short replies to the ten mails that will probably reach the support address firs
 
 ## How to use them
 
-- **Since 26 December** `support@tidymento.app` receives mail, and the app and the website name it. `brand/brand.json` has no `ownerName` yet (claims.md F3). **[Owner: choose the name to sign with.]**
-- Start with "Hello," / "नमस्ते," and end with "[owner's name], Tidymento" / "[owner's name], टाइडीमेंटो". The greeting and sign-off are not counted in the word limits.
+- **Since 26 December** `support@tidymento.app` receives mail, and the app and the website name it. The app and the website name you as the maker since 29 December: Nitin Vijay Pandit.
+- Start with "Hello," / "नमस्ते," and end with "Nitin Vijay Pandit, Tidymento" / "नितिन विजय पंडित, टाइडीमेंटो". The greeting and sign-off are not counted in the word limits.
 - Reply in the language of the mail. Change a word or two so the reply fits the person. Never paste a reply without reading their mail first.
 - Ask people never to send photos of documents or anything private. A description in words is enough.
 - Never promise a refund, a date for a language or a feature, or anything the app does not do. Never argue, and never blame the person.

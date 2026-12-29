@@ -26,6 +26,24 @@ import engine
       UIApplication.shared.isIdleTimerDisabled = on
       result(nil)
     }
+    // The other side is lib/src/state/phone_tired.dart.
+    FlutterMethodChannel(
+      name: "app/tired",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler { call, result in
+      guard call.method == "read" else { return result(FlutterMethodNotImplemented) }
+      let device = UIDevice.current
+      device.isBatteryMonitoringEnabled = true
+      // The search rests below 15 per cent without a charger (pace.dart).
+      let low =
+        ProcessInfo.processInfo.isLowPowerModeEnabled
+        || (device.batteryLevel >= 0 && device.batteryLevel < 0.15
+          && device.batteryState == .unplugged)
+      let warm =
+        ProcessInfo.processInfo.thermalState.rawValue
+        >= ProcessInfo.ThermalState.serious.rawValue
+      result(low || warm)
+    }
     // The other side is lib/src/state/mail_app.dart.
     FlutterMethodChannel(
       name: "app/mail",
