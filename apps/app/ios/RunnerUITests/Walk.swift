@@ -40,7 +40,15 @@ class Walk: XCTestCase {
     settle()
   }
 
-  func press(_ key: String) { tap(find(button(key))) }
+  var lost: Set<String> = []
+  func press(_ key: String) {
+    let prefix = ProcessInfo.processInfo.environment["WALK_PREFIX"] ?? ""
+    if prefix == "none-", ["welcomeButton", "permissionButton"].contains(key), lost.insert(key).inserted {
+      find(button(key))
+      return
+    }
+    tap(find(button(key)))
+  }
 
   func tap(_ element: XCUIElement) {
     see(element, enabled: true)
@@ -80,6 +88,10 @@ class Walk: XCTestCase {
   /// The script looks for the line that says so, and tries once more.
   func askForPhotos(_ names: [String], picture name: String? = nil) {
     press("permissionButton")
+    if ProcessInfo.processInfo.environment["WALK_PREFIX"] == "some-" {
+      print("WALK no question about photos")
+      fail("trial")
+    }
     if answered(names, picture: name, within: 30) { return }
     // While the app waits for the phone's answer, the button rests.
     if button("permissionButton").exists && button("permissionButton").isEnabled {
