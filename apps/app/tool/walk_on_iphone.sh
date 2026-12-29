@@ -105,6 +105,24 @@ first_start() {
 }
 first_start first-start
 
+# Everything after this needs what it allows and finds.
+walk testMoving en moving- || exit 1
+walk testTheOtherScreens en others- || good=0
+
+xcrun simctl ui "$phone" appearance dark
+walk testALook en dark- || good=0
+xcrun simctl ui "$phone" appearance light
+xcrun simctl ui "$phone" content_size accessibility-extra-large
+walk testALook en large- || good=0
+xcrun simctl ui "$phone" content_size large
+# The phone's own settings, as when a person chooses Hindi for the phone.
+xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array hi-IN en-IN
+walk testALook hi hindi- || good=0
+xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array mr-IN en-IN
+walk testALook mr marathi- || good=0
+xcrun simctl spawn "$phone" defaults delete "Apple Global Domain" AppleLanguages
+walk testErasing en erasing- || good=0
+
 # And once a phone whose owner never got a forward.
 kill "$log" 2>/dev/null || true
 xcrun simctl shutdown "$phone"
