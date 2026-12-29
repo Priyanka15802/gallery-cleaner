@@ -20,24 +20,24 @@ This run read the pictures drawn at `afe42fc` and decided with the rules on `mai
 
 ## C43: with a second reading
 
-Since C43 the engine reads an image a second time when it came through a chat, looks like a drawn card with nobody on it, shows writing, and is neither ticked nor held after the first reading: once with light and dark turned round, once with only the brightest colour at each spot (`packages/engine/lib/src/scan/second_reading.dart`). Which ways to use was tried first (`docs/input/cards_trial.md`). The counts below come from that trial's readings of these same 1,500 images, read again on 29 December (runs 52431417327 and 52463413407), decided with the engine's own second reading. The iPhone's first reading today finds 454, not the 465 of C38's count, because its readers have changed since C37 read the cards.
+Since C43 the engine reads an image a second time when it came through a chat, looks like a drawn card with nobody on it, shows writing, and is neither ticked nor held after the first reading: once with light and dark turned round, once with only the brightest colour at each spot (`packages/engine/lib/src/scan/second_reading.dart`). Which ways to use was tried first (`docs/input/cards_trial.md`). The counts below come from that trial's readings of these same 1,500 images, read again on 29 December (runs 52431417327 and 52463413407), decided with the engine's own second reading. On the iPhone only our Hindi reader reads again (run 52509301857 decided it so): Apple's Vision found nothing more there (530 without its words, 528 with them) and took about as long again. The iPhone's first reading today finds 454, not the 465 of C38's count, because its readers have changed since C37 read the cards.
 
 - **Android emulator:** 358 of 950 forwards ticked before, 413 after. Wrong ticks: 0 before, 0 after.
-- **iPhone simulator:** 454 of 950 forwards ticked before, 528 after. Wrong ticks: 0 before, 0 after.
+- **iPhone simulator:** 454 of 950 forwards ticked before, 530 after. Wrong ticks: 0 before, 0 after.
 
 ### Style: before and after
 
 | Style | Android before | Android after | iPhone before | iPhone after |
 | --- | --- | --- | --- | --- |
-| plain_bold | 65 of 81 | 69 | 60 of 81 | 65 |
-| ornate_script | 29 of 79 | 38 | 35 of 79 | 48 |
-| gold_glitter | 6 of 81 | 7 | 10 of 81 | 11 |
+| plain_bold | 65 of 81 | 69 | 60 of 81 | 66 |
+| ornate_script | 29 of 79 | 38 | 35 of 79 | 52 |
+| gold_glitter | 6 of 81 | 7 | 10 of 81 | 10 |
 | curved | 3 of 80 | 6 | 20 of 80 | 23 |
-| on_flowers | 9 of 80 | 12 | 22 of 80 | 28 |
-| two_scripts | 34 of 75 | 40 | 41 of 75 | 47 |
+| on_flowers | 9 of 80 | 12 | 22 of 80 | 26 |
+| two_scripts | 34 of 75 | 40 | 41 of 75 | 48 |
 | page_mark | 33 of 79 | 36 | 44 of 79 | 51 |
 | reforwarded | 35 of 76 | 43 | 41 of 76 | 50 |
-| outline_glow | 15 of 80 | 20 | 29 of 80 | 34 |
+| outline_glow | 15 of 80 | 20 | 29 of 80 | 33 |
 | tilted | 34 of 83 | 40 | 48 of 83 | 54 |
 | small_text | 61 of 79 | 64 | 55 of 79 | 61 |
 | low_contrast | 34 of 77 | 38 | 49 of 77 | 56 |
@@ -48,7 +48,7 @@ Since C43 the engine reads an image a second time when it came through a chat, l
 | --- | --- | --- | --- | --- |
 | en | 77 of 219 | 93 | 139 of 219 | 159 |
 | hi | 116 of 215 | 126 | 119 of 215 | 142 |
-| hi-Latn | 75 of 157 | 83 | 103 of 157 | 117 |
+| hi-Latn | 75 of 157 | 83 | 103 of 157 | 118 |
 | mr | 56 of 125 | 71 | 51 of 125 | 62 |
 | gu | 0 of 35 | 0 | 1 of 35 | 1 |
 | bn | 0 of 31 | 0 | 0 of 31 | 0 |
