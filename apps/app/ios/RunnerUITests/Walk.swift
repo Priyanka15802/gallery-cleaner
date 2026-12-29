@@ -67,38 +67,46 @@ class Walk: XCTestCase {
     settle()
   }
 
+  /// From Welcome to the page that explains the question about photos.
+  func start() {
+    press("welcomeButton")
+    if text("permissionTitle").waitForExistence(timeout: 30) { return }
+    tapAgain("welcomeButton")
+    see(text("permissionTitle"))
+  }
+
   /// Taps Continue and answers the phone's question about photos. A slow simulator
-  /// that was just erased sometimes never shows it (B71). Then a person tries once
-  /// more, and so does this, but it says so. A second time is a failure.
+  /// that was just erased sometimes never shows it, although the app has asked (B71).
+  /// The script looks for the line that says so, and tries once more.
   func askForPhotos(_ names: [String], picture name: String? = nil) {
-    let goOn = button("permissionButton")
-    tap(find(goOn))
-    if answered(names, picture: name) { return }
-    // While the phone's answer is awaited, the button rests.
-    let waiting = goOn.exists && !goOn.isEnabled
-    let what = waiting ? "the app still waits for it" : "Continue is free again"
-    print("WALK no question about photos, \(what)")
-    picture("no-question")
-    if waiting {
-      app.terminate()
-      app.launch()
-      press("welcomeButton")
-    }
     press("permissionButton")
-    answer(names, picture: name)
+    if answered(names, picture: name, within: 30) { return }
+    // While the app waits for the phone's answer, the button rests.
+    if button("permissionButton").exists && button("permissionButton").isEnabled {
+      tapAgain("permissionButton")
+    }
+    if answered(names, picture: name, within: 120) { return }
+    print("WALK no question about photos")
+    fail("No button \(names)", homeScreen.debugDescription)
+  }
+
+  /// A finger may slip once, but not twice.
+  private func tapAgain(_ key: String) {
+    print("WALK the tap on \(key) did nothing")
+    press(key)
   }
 
   /// The question belongs to the system, and which process shows it differs
   /// between versions of iOS.
   func answer(_ names: [String], picture name: String? = nil) {
-    if !answered(names, picture: name) {
+    if !answered(names, picture: name, within: 120) {
       fail("No button \(names)", homeScreen.debugDescription)
     }
   }
 
-  /// False when the question does not come within two minutes.
-  private func answered(_ names: [String], picture name: String?) -> Bool {
-    let end = Date().addingTimeInterval(120)
+  /// False when the question does not come in time.
+  private func answered(_ names: [String], picture name: String?, within: Double) -> Bool {
+    let end = Date().addingTimeInterval(within)
     while Date() < end {
       for place in [app, homeScreen] {
         for label in names where place.buttons[label].exists {

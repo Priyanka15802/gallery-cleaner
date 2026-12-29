@@ -64,6 +64,14 @@ walk() {
     xcodebuild test-without-building "${same[@]/Runner.xcworkspace/apps/app/ios/Runner.xcworkspace}" \
     -destination "id=$phone" -parallel-testing-enabled NO -collect-test-diagnostics never \
     -only-testing:"RunnerUITests/WalkTests/$1" >"$out/$3$1.txt" 2>&1 || {
+    # A slow phone that was just erased (B71). Without the app it forgets that it was asked.
+    if grep -q "^WALK no question" "$out/$3$1.txt" && [[ "$3" != *again- ]]; then
+      echo "::warning::$1: the phone did not show its question about photos. Once more."
+      xcrun simctl uninstall "$phone" "$id"
+      xcrun simctl install "$phone" "$app"
+      walk "$1" "$2" "$3again-"
+      return
+    fi
     grep -E "error:|^WALK|    t =.*Tap" "$out/$3$1.txt" | cut -c1-300 | tail -40
     echo "The screen says:"
     sed -n '/ON-THE-SCREEN/,/Path to element/p' "$out/$3$1.txt" | grep label: | cut -c1-250 | head -80
@@ -71,9 +79,6 @@ walk() {
     return 1
   }
   grep -E "^WALK|^Test Case" "$out/$3$1.txt"
-  if grep -q "^WALK no question" "$out/$3$1.txt"; then
-    echo "::warning::$1: the question about photos came only the second time (B71)."
-  fi
 }
 
 listen() {
