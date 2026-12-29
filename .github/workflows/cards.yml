@@ -18,6 +18,10 @@ on:
         type: choice
         options: [both, android, iphone]
         default: both
+      readings_from:
+        description: Read nothing, and decide again on the readings of this earlier run (its number)
+        type: string
+        default: ""
   # A branch only for runs, such as claude/c-c37-run. A pull request's branch
   # does not match, so no pull request waits for this.
   push:
@@ -33,6 +37,8 @@ concurrency:
 
 permissions:
   contents: read
+  # To take the readings of an earlier run.
+  actions: read
 
 jobs:
   draw:
@@ -53,7 +59,7 @@ jobs:
 
   android:
     needs: draw
-    if: ${{ (inputs.phones || 'both') != 'iphone' }}
+    if: ${{ !inputs.readings_from && (inputs.phones || 'both') != 'iphone' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -112,7 +118,7 @@ jobs:
 
   iphone:
     needs: draw
-    if: ${{ (inputs.phones || 'both') != 'android' }}
+    if: ${{ !inputs.readings_from && (inputs.phones || 'both') != 'android' }}
     runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 150
     steps:
@@ -150,11 +156,15 @@ jobs:
         with:
           name: cards-android
           path: out/cards
+          run-id: ${{ inputs.readings_from || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: cards-iphone
           path: out/cards/iphone
+          run-id: ${{ inputs.readings_from || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -166,7 +176,7 @@ jobs:
           flutter test test/rules/cards_test.dart
       - name: Write cards_result.md
         env:
-          RUN: Run ${{ github.run_id }} of ${{ github.sha }}, Android ${{ needs.android.result }}, iPhone ${{ needs.iphone.result }}
+          RUN: Run ${{ github.run_id }} of ${{ github.sha }}, readings from run ${{ inputs.readings_from || github.run_id }}
         run: |
           python3 testdata/cards/score_cards.py out/cards/decided.jsonl out/cards/cards_result.md "$RUN"
           cat out/cards/cards_result.md >> "$GITHUB_STEP_SUMMARY"

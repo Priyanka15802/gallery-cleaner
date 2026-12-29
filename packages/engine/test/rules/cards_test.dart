@@ -37,17 +37,36 @@ void main() {
         'id': id,
         'truth': _answer(rules.decide(_facts(row, _truth(row), false, false))),
       };
-      if (android[id] case final read?) {
-        answers['android'] = _answer(
-          rules.decide(_facts(row, read.text, read.unread, read.unread)),
-          read.text,
-        );
-      }
-      if (iphone[id] case final read?) {
-        answers['iphone'] = _answer(
-          rules.decide(_facts(row, read.text, read.hasUnread, read.unread)),
-          read.text,
-        );
+      for (final (name, readings) in <(String, Map<String, _Read>)>[
+        ('android', android),
+        ('iphone', iphone),
+      ]) {
+        final read = readings[id];
+        if (read == null) continue;
+        bool ticks(String text, {required bool flags}) =>
+            rules
+                .decide(
+                  _facts(
+                    row,
+                    text,
+                    flags && read.hasUnread,
+                    flags && read.unread,
+                  ),
+                )
+                ?.tickedInAdvance ??
+            false;
+        answers[name] = <String, Object?>{
+          ..._answer(
+            rules.decide(_facts(row, read.text, read.hasUnread, read.unread)),
+            read.text,
+          ),
+          // Why a card was lost in the reading: the phone saw writing that it
+          // could not read, or it broke a line where the card does not, or
+          // the words themselves came out wrong.
+          'unread': read.unread || read.hasUnread,
+          'withoutUnread': ticks(read.text, flags: false),
+          'asOneLine': ticks(read.text.replaceAll('\n', ' '), flags: false),
+        };
       }
       out.add(jsonEncode(answers));
     }
