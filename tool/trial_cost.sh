@@ -17,7 +17,7 @@ sleep 30
 adb install -r "$1"
 adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES
 owner="$(adb shell stat -c %u "/data/user/0/$app")"
-adb shell "mkdir -p $files; echo 3 > $files/cost-run; chown -R $owner:$owner $files; restorecon -R $files"
+adb shell "mkdir -p $files; echo ${PART:-0} > $files/cost-run; chown -R $owner:$owner $files; restorecon -R $files"
 adb logcat -c
 adb shell am start -W -n "$app/.MainActivity"
 adb shell svc power stayon true

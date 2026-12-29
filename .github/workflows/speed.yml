@@ -37,7 +37,12 @@ jobs:
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.first == 'cost' && '[0,1,2,3]' || '[0]') }}
     env:
+      PART: ${{ matrix.part }}
       TIMES: ${{ inputs.times || '1' }}
       SHAPES: ${{ inputs.shapes || '0' }}
       BEHIND: ${{ inputs.behind || '0' }}
@@ -98,6 +103,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: speed
+          name: speed-${{ matrix.part }}
           path: out/speed
           if-no-files-found: ignore

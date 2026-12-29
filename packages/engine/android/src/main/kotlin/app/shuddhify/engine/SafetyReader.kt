@@ -155,7 +155,7 @@ internal class SafetyReader(
     }
 
     /** Trial only. Says for one image after another what each step costs with nothing beside it. */
-    fun trial(step: Int) =
+    fun trial(part: Int) =
         thread {
             fun say(text: String) = android.util.Log.i("COST", text)
             val clock = { android.os.SystemClock.elapsedRealtimeNanos() / 1e6 }
@@ -187,7 +187,7 @@ internal class SafetyReader(
                 context.contentResolver.query(
                     images, arrayOf("_id", "_display_name", "relative_path"), null, null, "_id",
                 )!!.use { while (it.moveToNext()) if (!it.getString(2).startsWith("DCIM")) ids += it.getLong(0) to it.getString(2) + it.getString(1) }
-                for ((at, one) in ids.filterIndexed { i, one -> "people" in one.second || i % step == 0 }.withIndex()) {
+                for ((at, one) in ids.filterIndexed { i, one -> i % (if ("people" in one.second) 4 else 12) == part }.withIndex()) {
                     val uri = android.content.ContentUris.withAppendedId(images, one.first)
                     val row = mutableListOf<String>()
                     fun <T> cost(name: String, work: () -> T): T {
