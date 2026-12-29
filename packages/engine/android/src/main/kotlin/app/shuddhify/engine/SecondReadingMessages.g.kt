@@ -184,21 +184,18 @@ private object SecondReadingMessagesPigeonUtils {
 
 }
 
-/** The ways of reading again. Each phone knows only some of them. */
+/**
+ * The ways of reading again. Both only change the picture, and the phone's
+ * readers then read it as in the first reading.
+ */
 enum class ReadingWay(val raw: Int) {
-  /**
-   * Android only: ML Kit's reader for Latin letters, where the first reading
-   * used the one for Devanagari.
-   */
-  LATIN(0),
   /** Light turned into dark and dark into light. */
-  INVERTED(1),
-  /** Grey, with its darkest and lightest hundredth stretched to black and white. */
-  GREY(2),
-  /** At each spot only the brightest of red, green and blue, stretched the same way. */
-  BRIGHTEST(3),
-  /** Twice as wide and high. */
-  LARGE(4);
+  INVERTED(0),
+  /**
+   * At each spot only the brightest of red, green and blue, as grey, with its
+   * darkest and lightest hundredth stretched to black and white.
+   */
+  BRIGHTEST(1);
 
   companion object {
     private val pigeonValues = values()
@@ -281,7 +278,10 @@ data class AgainLine (
 data class AgainReading (
   val lines: List<AgainLine>,
   val hindiLines: List<AgainLine>,
-  val areas: List<AgainBox>
+  val areas: List<AgainBox>,
+  /** The size of the picture that was read, in pixels. */
+  val width: Long,
+  val height: Long
 )
  {
   companion object {
@@ -289,7 +289,9 @@ data class AgainReading (
       val lines = pigeonVar_list[0] as List<AgainLine>
       val hindiLines = pigeonVar_list[1] as List<AgainLine>
       val areas = pigeonVar_list[2] as List<AgainBox>
-      return AgainReading(lines, hindiLines, areas)
+      val width = pigeonVar_list[3] as Long
+      val height = pigeonVar_list[4] as Long
+      return AgainReading(lines, hindiLines, areas, width, height)
     }
   }
   fun toList(): List<Any?> {
@@ -297,6 +299,8 @@ data class AgainReading (
       lines,
       hindiLines,
       areas,
+      width,
+      height,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -307,7 +311,7 @@ data class AgainReading (
       return true
     }
     val other = other as AgainReading
-    return SecondReadingMessagesPigeonUtils.deepEquals(this.lines, other.lines) && SecondReadingMessagesPigeonUtils.deepEquals(this.hindiLines, other.hindiLines) && SecondReadingMessagesPigeonUtils.deepEquals(this.areas, other.areas)
+    return SecondReadingMessagesPigeonUtils.deepEquals(this.lines, other.lines) && SecondReadingMessagesPigeonUtils.deepEquals(this.hindiLines, other.hindiLines) && SecondReadingMessagesPigeonUtils.deepEquals(this.areas, other.areas) && SecondReadingMessagesPigeonUtils.deepEquals(this.width, other.width) && SecondReadingMessagesPigeonUtils.deepEquals(this.height, other.height)
   }
 
   override fun hashCode(): Int {
@@ -315,10 +319,12 @@ data class AgainReading (
     result = 31 * result + SecondReadingMessagesPigeonUtils.deepHash(this.lines)
     result = 31 * result + SecondReadingMessagesPigeonUtils.deepHash(this.hindiLines)
     result = 31 * result + SecondReadingMessagesPigeonUtils.deepHash(this.areas)
+    result = 31 * result + SecondReadingMessagesPigeonUtils.deepHash(this.width)
+    result = 31 * result + SecondReadingMessagesPigeonUtils.deepHash(this.height)
     return result
   }
   override fun toString(): String {
-    return "AgainReading(lines=$lines, hindiLines=$hindiLines, areas=$areas)"
+    return "AgainReading(lines=$lines, hindiLines=$hindiLines, areas=$areas, width=$width, height=$height)"
   }
 }
 

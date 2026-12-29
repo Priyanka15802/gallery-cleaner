@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../iphone/iphone_messages.g.dart';
+import '../iphone/iphone_words.dart';
 import '../text/text_messages.g.dart';
 import '../text/text_reader.dart';
 import 'second_reading.dart';
@@ -8,27 +10,30 @@ import 'second_reading_messages.g.dart';
 /// C43: the second reading of this phone, or null where there is none.
 ReadsAgain? readsAgainOnThisPhone() => switch (defaultTargetPlatform) {
   TargetPlatform.android => PhoneReadsAgain(),
+  TargetPlatform.iOS => IphoneReadsAgain(),
   _ => null,
 };
 
-/// Android: the picture with light and dark turned round, then with only the
-/// brightest colour at each spot, both read by the engine's own reader. On the
-/// drawn cards of C37 the two together found 55 more of 950 forwards and
-/// ticked nothing wrongly (`docs/input/cards_trial.md`).
+/// Both phones read again in the same two ways, which on the drawn cards of C37
+/// found the most on both without a wrong tick (`docs/input/cards_trial.md`):
+/// the picture with light and dark turned round, then with only the brightest
+/// colour at each spot.
+const List<ReadingWay> waysToReadAgain = <ReadingWay>[
+  ReadingWay.inverted,
+  ReadingWay.brightest,
+];
+
+/// Android: read by the engine's own reader. On the drawn cards the two ways
+/// together found 55 more of 950 forwards.
 final class PhoneReadsAgain implements ReadsAgain {
   PhoneReadsAgain([SecondReadingApi? api]) : _api = api ?? SecondReadingApi();
 
   final SecondReadingApi _api;
 
-  static const List<ReadingWay> ways = <ReadingWay>[
-    ReadingWay.inverted,
-    ReadingWay.brightest,
-  ];
-
   @override
   List<Future<AgainWords?> Function()> readingsOf(String id) =>
       <Future<AgainWords?> Function()>[
-        for (final way in ways) () => _read(id, way),
+        for (final way in waysToReadAgain) () => _read(id, way),
       ];
 
   Future<AgainWords?> _read(String id, ReadingWay way) async {
@@ -50,5 +55,57 @@ final class PhoneReadsAgain implements ReadsAgain {
         ),
     ]);
     return (text: words.text, seesUnread: words.seesUnread, hasUnread: false);
+  }
+}
+
+/// iPhone: read by Apple's Vision and our Hindi reader, and put together as in
+/// the first reading. On the drawn cards the two ways together found 74 more
+/// of 950 forwards.
+final class IphoneReadsAgain implements ReadsAgain {
+  IphoneReadsAgain([SecondReadingApi? api]) : _api = api ?? SecondReadingApi();
+
+  final SecondReadingApi _api;
+
+  @override
+  List<Future<AgainWords?> Function()> readingsOf(String id) =>
+      <Future<AgainWords?> Function()>[
+        for (final way in waysToReadAgain) () => _read(id, way),
+      ];
+
+  Future<AgainWords?> _read(String id, ReadingWay way) async {
+    final found = await _api.readAgain(id, way);
+    if (found == null) return null;
+    FoundBox box(double left, double top, double right, double bottom) =>
+        FoundBox(left: left, top: top, right: right, bottom: bottom);
+    List<ReadLine> lines(List<AgainLine> all) => <ReadLine>[
+      for (final line in all)
+        ReadLine(
+          text: line.text,
+          confidence: line.confidence,
+          box: box(line.left, line.top, line.right, line.bottom),
+        ),
+    ];
+    final words = IphoneWords.from(
+      PhotoReading(
+        isFavourite: false,
+        faces: const <FoundBox>[],
+        lines: lines(found.lines),
+        textAreas: <FoundBox>[
+          for (final area in found.areas)
+            box(area.left, area.top, area.right, area.bottom),
+        ],
+        hindiLines: lines(found.hindiLines),
+        labels: const <ImageLabel>[],
+        // Only its shape counts here.
+        previewWidth: found.width,
+        previewHeight: found.height,
+        previewRgba: Uint8List(0),
+      ),
+    );
+    return (
+      text: words.text,
+      seesUnread: words.seesUnread,
+      hasUnread: words.hasUnread,
+    );
   }
 }

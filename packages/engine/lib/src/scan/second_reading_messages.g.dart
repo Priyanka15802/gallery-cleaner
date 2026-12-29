@@ -97,19 +97,14 @@ int _deepHash(Object? value) {
 }
 
 
-/// The ways of reading again. Each phone knows only some of them.
+/// The ways of reading again. Both only change the picture, and the phone's
+/// readers then read it as in the first reading.
 enum ReadingWay {
-  /// Android only: ML Kit's reader for Latin letters, where the first reading
-  /// used the one for Devanagari.
-  latin,
   /// Light turned into dark and dark into light.
   inverted,
-  /// Grey, with its darkest and lightest hundredth stretched to black and white.
-  grey,
-  /// At each spot only the brightest of red, green and blue, stretched the same way.
-  brightest,
-  /// Twice as wide and high.
-  large;
+  /// At each spot only the brightest of red, green and blue, as grey, with its
+  /// darkest and lightest hundredth stretched to black and white.
+  brightest;
 }
 
 /// One line and where it is, from 0 to 1 across and down the image.
@@ -192,6 +187,8 @@ class AgainReading {
     required this.lines,
     required this.hindiLines,
     required this.areas,
+    required this.width,
+    required this.height,
   });
 
   List<AgainLine> lines;
@@ -200,11 +197,18 @@ class AgainReading {
 
   List<AgainBox> areas;
 
+  /// The size of the picture that was read, in pixels.
+  int width;
+
+  int height;
+
   List<Object?> _toList() {
     return <Object?>[
       lines,
       hindiLines,
       areas,
+      width,
+      height,
     ];
   }
 
@@ -217,6 +221,8 @@ class AgainReading {
       lines: (result[0]! as List<Object?>).cast<AgainLine>(),
       hindiLines: (result[1]! as List<Object?>).cast<AgainLine>(),
       areas: (result[2]! as List<Object?>).cast<AgainBox>(),
+      width: result[3]! as int,
+      height: result[4]! as int,
     );
   }
 
@@ -229,7 +235,7 @@ class AgainReading {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(lines, other.lines) && _deepEquals(hindiLines, other.hindiLines) && _deepEquals(areas, other.areas);
+    return _deepEquals(lines, other.lines) && _deepEquals(hindiLines, other.hindiLines) && _deepEquals(areas, other.areas) && _deepEquals(width, other.width) && _deepEquals(height, other.height);
   }
 
   @override
@@ -238,7 +244,7 @@ class AgainReading {
 
   @override
   String toString() {
-    return 'AgainReading(lines: $lines, hindiLines: $hindiLines, areas: $areas)';
+    return 'AgainReading(lines: $lines, hindiLines: $hindiLines, areas: $areas, width: $width, height: $height)';
   }
 }
 

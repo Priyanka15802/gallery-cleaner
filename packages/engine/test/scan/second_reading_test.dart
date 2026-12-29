@@ -178,6 +178,18 @@ void main() {
     final words = await PhoneReadsAgain(api).readingsOf('7').first();
     expect(words?.seesUnread, isTrue);
   });
+
+  test('iPhone puts the lines together as in the first reading', () async {
+    final api = _Api({
+      ReadingWay.inverted: [_line('सुप्रभात', 0.95)],
+    }, iphone: true);
+    final reads = IphoneReadsAgain(api).readingsOf('A1/L0/001');
+    final words = [for (final read in reads) await read()];
+    expect(api.asked.map((asked) => asked.$1), everyElement('A1/L0/001'));
+    expect(words[0]?.text, 'सुप्रभात');
+    // The second way found nothing on this phone.
+    expect(words[1], isNull);
+  });
 }
 
 AgainLine _line(String text, double confidence) => AgainLine(
@@ -190,9 +202,12 @@ AgainLine _line(String text, double confidence) => AgainLine(
 );
 
 final class _Api extends SecondReadingApi {
-  _Api(this.answers);
+  _Api(this.answers, {this.iphone = false});
 
   final Map<ReadingWay, List<AgainLine>> answers;
+
+  /// Gives the lines as our Hindi reader's, as on an iPhone.
+  final bool iphone;
   final List<(String, ReadingWay)> asked = [];
 
   @override
@@ -201,6 +216,12 @@ final class _Api extends SecondReadingApi {
     final lines = answers[way];
     return lines == null
         ? null
-        : AgainReading(lines: lines, hindiLines: const [], areas: const []);
+        : AgainReading(
+            lines: iphone ? const [] : lines,
+            hindiLines: iphone ? lines : const [],
+            areas: const [],
+            width: 1080,
+            height: 1350,
+          );
   }
 }

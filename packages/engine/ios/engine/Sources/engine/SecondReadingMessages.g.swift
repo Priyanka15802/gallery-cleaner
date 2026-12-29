@@ -166,19 +166,14 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
-/// The ways of reading again. Each phone knows only some of them.
+/// The ways of reading again. Both only change the picture, and the phone's
+/// readers then read it as in the first reading.
 enum ReadingWay: Int, CaseIterable {
-  /// Android only: ML Kit's reader for Latin letters, where the first reading
-  /// used the one for Devanagari.
-  case latin = 0
   /// Light turned into dark and dark into light.
-  case inverted = 1
-  /// Grey, with its darkest and lightest hundredth stretched to black and white.
-  case grey = 2
-  /// At each spot only the brightest of red, green and blue, stretched the same way.
-  case brightest = 3
-  /// Twice as wide and high.
-  case large = 4
+  case inverted = 0
+  /// At each spot only the brightest of red, green and blue, as grey, with its
+  /// darkest and lightest hundredth stretched to black and white.
+  case brightest = 1
 }
 
 /// One line and where it is, from 0 to 1 across and down the image.
@@ -253,6 +248,9 @@ struct AgainReading: Hashable, CustomStringConvertible {
   var lines: [AgainLine]
   var hindiLines: [AgainLine]
   var areas: [AgainBox]
+  /// The size of the picture that was read, in pixels.
+  var width: Int64
+  var height: Int64
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -260,11 +258,15 @@ struct AgainReading: Hashable, CustomStringConvertible {
     let lines = pigeonVar_list[0] as! [AgainLine]
     let hindiLines = pigeonVar_list[1] as! [AgainLine]
     let areas = pigeonVar_list[2] as! [AgainBox]
+    let width = pigeonVar_list[3] as! Int64
+    let height = pigeonVar_list[4] as! Int64
 
     return AgainReading(
       lines: lines,
       hindiLines: hindiLines,
-      areas: areas
+      areas: areas,
+      width: width,
+      height: height
     )
   }
   func toList() -> [Any?] {
@@ -272,13 +274,15 @@ struct AgainReading: Hashable, CustomStringConvertible {
       lines,
       hindiLines,
       areas,
+      width,
+      height,
     ]
   }
   static func == (lhs: AgainReading, rhs: AgainReading) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SecondReadingMessagesPigeonInternal.deepEquals(lhs.lines, rhs.lines) && SecondReadingMessagesPigeonInternal.deepEquals(lhs.hindiLines, rhs.hindiLines) && SecondReadingMessagesPigeonInternal.deepEquals(lhs.areas, rhs.areas)
+    return SecondReadingMessagesPigeonInternal.deepEquals(lhs.lines, rhs.lines) && SecondReadingMessagesPigeonInternal.deepEquals(lhs.hindiLines, rhs.hindiLines) && SecondReadingMessagesPigeonInternal.deepEquals(lhs.areas, rhs.areas) && SecondReadingMessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && SecondReadingMessagesPigeonInternal.deepEquals(lhs.height, rhs.height)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -286,10 +290,12 @@ struct AgainReading: Hashable, CustomStringConvertible {
     SecondReadingMessagesPigeonInternal.deepHash(value: lines, hasher: &hasher)
     SecondReadingMessagesPigeonInternal.deepHash(value: hindiLines, hasher: &hasher)
     SecondReadingMessagesPigeonInternal.deepHash(value: areas, hasher: &hasher)
+    SecondReadingMessagesPigeonInternal.deepHash(value: width, hasher: &hasher)
+    SecondReadingMessagesPigeonInternal.deepHash(value: height, hasher: &hasher)
   }
 
   public var description: String {
-    return "AgainReading(lines: \(String(describing: lines)), hindiLines: \(String(describing: hindiLines)), areas: \(String(describing: areas)))"
+    return "AgainReading(lines: \(String(describing: lines)), hindiLines: \(String(describing: hindiLines)), areas: \(String(describing: areas)), width: \(String(describing: width)), height: \(String(describing: height)))"
   }
 }
 

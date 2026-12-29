@@ -7,6 +7,7 @@ public class EnginePlugin: NSObject, FlutterPlugin, PhoneApi {
   public static func register(with registrar: FlutterPluginRegistrar) {
     PhoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: EnginePlugin())
     IphoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: PhotoLibrary())
+    SecondReadingApiSetup.setUp(binaryMessenger: registrar.messenger(), api: SecondReading())
     IphoneVideoApiSetup.setUp(binaryMessenger: registrar.messenger(), api: VideoLibrary())
     ReminderPhoneApiSetup.setUp(binaryMessenger: registrar.messenger(), api: Reminders())
     LaterSearchApiSetup.setUp(binaryMessenger: registrar.messenger(), api: LaterSearch())

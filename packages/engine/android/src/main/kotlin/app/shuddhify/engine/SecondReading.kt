@@ -24,15 +24,19 @@ internal class SecondReading(
         id: String,
         way: ReadingWay,
     ): AgainReading? {
-        val prepare: (Bitmap) -> Bitmap =
+        var width = 0L
+        var height = 0L
+        val prepare: (Bitmap) -> Bitmap = { picture ->
+            width = picture.width.toLong()
+            height = picture.height.toLong()
             when (way) {
-                ReadingWay.INVERTED -> { picture -> inverted(picture) }
-                ReadingWay.BRIGHTEST -> { picture -> brightest(picture) }
-                else -> return null
+                ReadingWay.INVERTED -> inverted(picture)
+                ReadingWay.BRIGHTEST -> brightest(picture)
             }
+        }
         return suspendCoroutine { done ->
             text.readPrepared(id, MAX_PIXELS, prepare) { result ->
-                done.resumeWith(result.map { lines -> lines?.let { reading(it) } })
+                done.resumeWith(result.map { lines -> lines?.let { reading(it, width, height) } })
             }
         }
     }
@@ -44,7 +48,11 @@ internal class SecondReading(
         /** The darkest and the lightest hundredth become black and white. */
         const val CUT = 0.01
 
-        fun reading(lines: List<TextLine>) =
+        fun reading(
+            lines: List<TextLine>,
+            width: Long,
+            height: Long,
+        ) =
             AgainReading(
                 lines =
                     lines.map {
@@ -59,6 +67,8 @@ internal class SecondReading(
                     },
                 hindiLines = emptyList(),
                 areas = emptyList(),
+                width = width,
+                height = height,
             )
 
         /** Light into dark and dark into light. Lets go of [picture]. */
