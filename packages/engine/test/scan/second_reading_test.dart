@@ -115,12 +115,19 @@ void main() {
 
     test('it keeps what it could not read, so that the rules see it', () {
       final read = again(greeting, sees: true);
-      final chosen = second.choose(first, [read]);
+      expect(read.safety?.seesUnreadWriting, isTrue);
+    });
+
+    // C44: on Android writing it could not read holds no tick by itself. A
+    // Gujarati "જય માતાજી" beside "સુપ્રભાત" came out as broken letters and
+    // "सुप्रभात" in the second reading, and was ticked.
+    test('nothing, when it saw writing it could not read', () {
+      expect(rules.decide(again(greeting, sees: true))?.tickedInAdvance, isTrue);
+      expect(second.choose(first, [again(greeting, sees: true)]), isNull);
       expect(
-        chosen != null,
-        rules.decide(read)?.tickedInAdvance ?? false,
+        second.choose(first, [again(greeting, sees: true), again(greeting)])?.text,
+        greeting,
       );
-      expect(chosen?.safety?.seesUnreadWriting ?? true, isTrue);
     });
 
     test('a word of faith in the other reading holds the tick', () {
