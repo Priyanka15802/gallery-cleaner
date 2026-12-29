@@ -156,7 +156,9 @@ press "$(words welcomeButton)"
 press "$(words permissionButton)"
 began=$SECONDS
 failed=0
-if wait_for "$(words shelfGoodMorning)" 600 scroll; then
+# Its name stands alone only once the search has ended. The Android 11 emulator takes
+# almost ten minutes for that.
+if wait_for "$(words shelfGoodMorning)" 900 scroll; then
   echo "The release build shows the good-morning shelf after $((SECONDS - began)) seconds."
 else
   failed=1
