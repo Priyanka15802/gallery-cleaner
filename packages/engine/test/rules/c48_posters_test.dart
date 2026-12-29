@@ -52,7 +52,7 @@ void main() {
       'Happy Diwali',
       'Wishing you a Happy Diwali\nMay this festival fill your home with light',
       'दीपावली की हार्दिक शुभकामनाएं',
-      'Happy Diwali\nFrom all of us at Gupta General Stores',
+      'Happy Diwali\nWith best wishes, Royal Hair Studio',
       'Good Morning Friends',
       'शुभ प्रभात',
       'Thought of the Day\nWorry less, walk more, laugh often',
@@ -74,6 +74,13 @@ void main() {
         expect(found.shelf, Shelf.devotional, reason: text);
         expect(found.tickedInAdvance, isFalse, reason: text);
       }
+    });
+
+    test('a word of a shop\'s notice keeps it safe, as on any card', () {
+      expect(
+        decide('Happy Diwali\nFrom all of us at Gupta General Stores')!.shelf,
+        Shelf.protected,
+      );
     });
 
     test('without the design around it stays on Kept safe, as before', () {
