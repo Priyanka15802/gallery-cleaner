@@ -8,7 +8,7 @@ The order for the day when Google approves the account, with five questions: [`y
 
 1. **The owner:** decide to go ahead under the name Tidymento, with or without a trademark lawyer's view. The app id can never change after the first upload.
 2. **The owner:** open the Google Play account and create the app: steps 1 to 36 in [`stores_step_by_step.md`](../docs/input/launch/stores_step_by_step.md). Google checks who you are, and names no time for it.
-3. **The owner:** sign the app and upload it as an internal test, for yourself: [`first_upload.md`](../docs/input/launch/first_upload.md). That needs only 1 and 2, and no review. Do it before the code becomes private on 4 January, because the signing check needs the public repository.
+3. **The owner:** sign the app and upload it as an internal test, for yourself: [`first_upload.md`](../docs/input/launch/first_upload.md). That needs only 1 and 2, and no review. Do it before the code becomes private on 4 January, because after that the download needs you signed in to GitHub, and the signing asks for a token.
 4. **The owner:** try that version on a real phone, and create Pro and buy it as a licence tester (part 6b of the steps).
 5. **The owner, before the closed test:** ask somebody who speaks Hindi at home to read the Hindi texts and pictures. Without that, upload English alone. Marathi waits for its own reader.
 6. **The owner:** collect 15 to 20 Gmail addresses, none from the United Kingdom or the European Economic Area. At least 12 people must stay in the closed test for 14 days before the app can be public.
