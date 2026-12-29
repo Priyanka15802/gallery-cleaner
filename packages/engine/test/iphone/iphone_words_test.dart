@@ -54,6 +54,26 @@ void main() {
     expect(found.hasUnread, isTrue);
   });
 
+  // K0800 of the drawn cards, "Jai Mataji" in Gujarati. It was ticked.
+  test('letters of another script that came out as Hindi are not trusted', () {
+    final found = words(
+      own: [line('४थ भाताछ', 0.81, top), line('सुप्रभात', 0.88, bottom)],
+    );
+    expect(found.text, '४थ भाताछ\nसुप्रभात');
+    expect(found.seesUnread, isTrue);
+    expect(found.hasUnread, isTrue);
+  });
+
+  test('one unsure line does not spoil a Hindi card', () {
+    final found = words(
+      own: [
+        line('शुभ रात्रि', 0.82, top),
+        line('आज का दिन खुशियाँ लाए', 0.97, bottom),
+      ],
+    );
+    expect(found.hasUnread, isFalse);
+  });
+
   test('flowers and dots are not writing', () {
     final found = words(
       own: [
