@@ -37,13 +37,27 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       from: ${{ steps.from.outputs.from }}
+      earlier: ${{ steps.from.outputs.earlier }}
+      android: ${{ steps.from.outputs.android }}
+      iphone: ${{ steps.from.outputs.iphone }}
     steps:
       - uses: actions/checkout@v7
+      # testdata/cards/trial_plan.json, if there, reads only some ways again and
+      # takes the others from an earlier run: {"earlier": 123, "android": [],
+      # "iphone": ["as_is"]}.
       - id: from
         run: |
           from="${{ inputs.readings_from }}"
           [ -n "$from" ] || from="$(cat testdata/cards/trial_readings_from.txt 2>/dev/null | tr -dc 0-9)"
           echo "from=$from" >>"$GITHUB_OUTPUT"
+          python3 - >>"$GITHUB_OUTPUT" <<'PY'
+          import json, pathlib
+          plan = pathlib.Path("testdata/cards/trial_plan.json")
+          plan = json.loads(plan.read_text()) if plan.exists() else {}
+          print("earlier=" + str(plan.get("earlier", "")))
+          print("android=" + json.dumps(plan.get("android", ["as_is", "large", "grey", "brightest", "inverted", "local_bw", "latin"])))
+          print("iphone=" + json.dumps(plan.get("iphone", ["as_is", "large", "grey", "brightest", "inverted", "local_bw"])))
+          PY
 
   draw:
     needs: setup
@@ -65,7 +79,7 @@ jobs:
 
   apk:
     needs: setup
-    if: ${{ !needs.setup.outputs.from }}
+    if: ${{ !needs.setup.outputs.from && needs.setup.outputs.android != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -100,13 +114,13 @@ jobs:
           retention-days: 3
 
   android:
-    needs: [draw, apk]
+    needs: [setup, draw, apk]
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
-        way: [as_is, large, grey, brightest, inverted, local_bw, latin]
+        way: ${{ fromJSON(needs.setup.outputs.android) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -154,13 +168,14 @@ jobs:
           if-no-files-found: ignore
 
   iphone:
-    needs: draw
+    needs: [setup, draw]
+    if: ${{ needs.setup.outputs.iphone != '[]' }}
     runs-on: macos-26
     timeout-minutes: 200
     strategy:
       fail-fast: false
       matrix:
-        way: [as_is, large, grey, brightest, inverted, local_bw]
+        way: ${{ fromJSON(needs.setup.outputs.iphone) }}
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -200,6 +215,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
+        if: ${{ needs.setup.outputs.earlier }}
+        continue-on-error: true
+        with:
+          pattern: trial-*-*
+          path: out/downloaded
+          run-id: ${{ needs.setup.outputs.earlier }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           pattern: trial-*-*
@@ -228,7 +251,7 @@ jobs:
           flutter test test/rules/cards_trial_test.dart
       - name: Write cards_trial.md
         env:
-          RUN: Run ${{ github.run_id }} of ${{ github.sha }}, readings from run ${{ needs.setup.outputs.from || github.run_id }}.
+          RUN: Run ${{ github.run_id }} of ${{ github.sha }}, readings from run ${{ needs.setup.outputs.from || github.run_id }} ${{ needs.setup.outputs.earlier && format('and earlier run {0}', needs.setup.outputs.earlier) || '' }}.
         run: |
           python3 testdata/cards/score_trial.py out/trial out/trial/cards_trial.md "$RUN"
           cat out/trial/cards_trial.md >> "$GITHUB_STEP_SUMMARY"
