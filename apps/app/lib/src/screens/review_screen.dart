@@ -555,10 +555,12 @@ class _GroupHead extends StatelessWidget {
   final ReviewGroup group;
   final ReviewController review;
 
-  bool get _named => review.shelf == Shelf.festivals || group.year != null;
+  bool get _named =>
+      review.shelf == Shelf.festivals || group.year != null || group.isUnread;
 
   String _title(AppText text) => switch (group.year) {
     final int year => '$year',
+    null when group.isUnread => text.reviewUnreadCards,
     null => text.festival(group.festivalKey),
   };
 
@@ -578,7 +580,8 @@ class _GroupHead extends StatelessWidget {
           ),
           child: LayoutBuilder(
             builder: (context, space) {
-              final button = group.items.any(review.canTick)
+              // No button for many where nobody could read the writing.
+              final button = !group.isUnread && group.items.any(review.canTick)
                   ? _allTicks(text, large: large)
                   : null;
               if (!_named) {
