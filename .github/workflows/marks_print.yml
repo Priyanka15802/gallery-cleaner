@@ -1,0 +1,35 @@
+name: marks-print
+# C44: decides the drawn marks from the Android readings of run 52591317953, as the engine.
+on:
+  push:
+    branches: ['claude/c-c44-marks-print']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  result:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: marks-android-*
+          path: out/a
+          run-id: 52591317953
+          github-token: ${{ github.token }}
+      - run: |
+          for way in as_is inverted brightest; do
+            mkdir -p out/marks/android
+            mv "out/a/marks-android-$way" "out/marks/android/$way"
+          done
+          find out/marks -type f
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: cd packages/engine && flutter pub get && CARDS_CSV=../../testdata/cards/marks.csv READINGS=../../out/marks flutter test test/rules/cards_engine_test.dart
+      - run: |
+          echo "PART-BEGIN marks-engine"
+          xz -9 -c out/marks/engine.jsonl | base64 -w 4000
+          echo "PART-END marks-engine"
