@@ -2,12 +2,14 @@ import 'package:flutter/widgets.dart';
 
 import 'colors.dart';
 import 'measures.dart';
+import 'still.dart';
 
 /// Four small square pictures beside each other. Empty places stay empty.
 ///
 /// Give each picture a key. Then a new one slides in from the start, the others
 /// make room, and the last one leaves. With less movement asked for, they
-/// simply change.
+/// simply change. Where the phone is not tired (`KitStill`), the new one has
+/// a little weight: it tips as it comes and settles in its place (C42).
 class KitPictureRow extends StatefulWidget {
   const KitPictureRow(this.pictures, {super.key, this.showPlaces = false});
 
@@ -29,6 +31,9 @@ class _KitPictureRowState extends State<KitPictureRow> {
 
   /// On their way out at the end.
   List<Widget> _leaving = const <Widget>[];
+
+  /// Goes a little past its place and comes back, as something with weight.
+  static const Curve _settle = Cubic(0.34, 1.3, 0.64, 1);
 
   /// The pictures there from the start do not slide in.
   bool _started = false;
@@ -57,6 +62,7 @@ class _KitPictureRowState extends State<KitPictureRow> {
     final empty = colors.surfaceMuted;
     final toRight = Directionality.of(context) == TextDirection.ltr;
     final shown = _shown(widget);
+    final weight = !KitStill.of(context);
     return ExcludeSemantics(
       child: LayoutBuilder(
         builder: (context, space) {
@@ -72,13 +78,21 @@ class _KitPictureRowState extends State<KitPictureRow> {
                   end: place * 1.0,
                 ),
                 duration: KitMotion.of(context, KitMotion.arrive),
-                curve: KitMotion.curve,
+                curve: weight ? _settle : KitMotion.curve,
                 onEnd: leaves && _leaving.isNotEmpty
                     ? () => setState(() => _leaving = const <Widget>[])
                     : null,
                 builder: (context, x, child) => Transform.translate(
                   offset: Offset((toRight ? x : -x) * (side + _gap), 0),
-                  child: child,
+                  child: weight && !leaves
+                      ? Transform.rotate(
+                          // Behind its place it tips forward, past it back.
+                          angle:
+                              (x - place).clamp(-1.0, 1.0) *
+                              (toRight ? 0.08 : -0.08),
+                          child: child,
+                        )
+                      : child,
                 ),
                 child: SizedBox.square(
                   dimension: side,
