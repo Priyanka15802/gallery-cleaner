@@ -97,6 +97,9 @@ void main() {
         faces: [FaceBox(left: 0.4, top: 0.4, right: 0.5, bottom: 0.5)],
       ),
     ],
+    'a small photo on the card, where nobody is found': [
+      const Scene(wish, hasPhoto: true),
+    ],
     'photos that begin with a card': [
       const Scene(wish),
       const Scene('', from: 0.3, isPhoto: true),

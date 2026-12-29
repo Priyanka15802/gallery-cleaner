@@ -12,6 +12,7 @@ class Scene {
     this.from = 0,
     this.isPhoto = false,
     this.isBlank = false,
+    this.hasPhoto = false,
     this.faces = const <FaceBox>[],
     this.closer = const CloserLook(),
   });
@@ -24,6 +25,9 @@ class Scene {
 
   /// One colour and nothing else.
   final bool isBlank;
+
+  /// A small photo stands on the drawing.
+  final bool hasPhoto;
   final List<FaceBox> faces;
 
   /// Null when the second look does not work.
@@ -77,7 +81,7 @@ class FakeStills implements ImageSource {
             ? _grain()
             : scene.isBlank
             ? (Uint8List(64 * 64 * 4)..fillRange(0, 64 * 64 * 4, 255))
-            : drawing(id.hashCode),
+            : _drawingWith(scene.hasPhoto ? _grain() : null, id.hashCode),
       ),
     );
   }
@@ -101,6 +105,21 @@ class FakeStills implements ImageSource {
   @override
   Future<Uint8List?> thumbnail(String id, int size) =>
       throw UnimplementedError();
+}
+
+/// A drawing with a square of [photo] in the middle.
+Uint8List _drawingWith(Uint8List? photo, int seed) {
+  final rgba = drawing(seed);
+  if (photo == null) return rgba;
+  for (var y = 20; y < 40; y++) {
+    rgba.setRange(
+      (y * 64 + 20) * 4,
+      (y * 64 + 40) * 4,
+      photo,
+      (y * 64 + 20) * 4,
+    );
+  }
+  return rgba;
 }
 
 Uint8List _grain() => Uint8List.fromList(<int>[

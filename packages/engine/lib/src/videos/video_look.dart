@@ -9,6 +9,7 @@ import '../rules/normalise.dart';
 import '../scan/patience.dart';
 import '../scan/second_reading.dart';
 import '../scan/staged_scan.dart' show ImageSource, OpenedImage;
+import 'photo_inside.dart';
 
 /// Which still picture of a video is meant, written behind the video's id. The
 /// phone's side takes it apart again: `ImageOpener.kt`, `VideoLibrary.swift`.
@@ -119,7 +120,8 @@ final class VideoLook {
     final id = stillOf(video.id, place);
     final opened = await patience.wait(stills.open(id), Patience.toOpen);
     if (opened == null) return null;
-    return _Still(id, opened.text, await _measure(opened));
+    final (safety, hasPhoto) = await _measure(opened);
+    return _Still(id, opened.text, safety, hasPhoto: hasPhoto);
   }
 
   /// False when the words could not be read.
@@ -235,7 +237,7 @@ final class VideoSeen {
 }
 
 final class _Still {
-  _Still(this.id, this.text, this.safety);
+  _Still(this.id, this.text, this.safety, {required this.hasPhoto});
 
   final String id;
 
@@ -243,23 +245,33 @@ final class _Still {
   String? text;
   SafetyFacts safety;
 
-  bool get isCard => safety.look.isSmooth && !safety.hasPeople;
+  /// A photo stands on it.
+  final bool hasPhoto;
+
+  bool get isCard => safety.look.isSmooth && !hasPhoto && !safety.hasPeople;
 }
 
 /// Away from the screen's own thread.
-Future<SafetyFacts> _measure(OpenedImage opened) {
+Future<(SafetyFacts, bool)> _measure(OpenedImage opened) {
   final SafetyRow row = opened.row;
   final hasUnread = opened.hasUnreadWords;
   final seesUnread = opened.seesUnreadWriting;
   return Isolate.run(() {
     final facts = SafetyFacts.fromPhone(row, keptByPerson: false);
-    return SafetyFacts(
-      guards: facts.guards,
-      hasCameraDetails: facts.hasCameraDetails,
-      faces: facts.faces,
-      look: facts.look,
-      hasUnreadWords: hasUnread,
-      seesUnreadWriting: seesUnread,
+    return (
+      SafetyFacts(
+        guards: facts.guards,
+        hasCameraDetails: facts.hasCameraDetails,
+        faces: facts.faces,
+        look: facts.look,
+        hasUnreadWords: hasUnread,
+        seesUnreadWriting: seesUnread,
+      ),
+      hasPhotoInside(
+        row.previewRgba,
+        width: row.previewWidth,
+        height: row.previewHeight,
+      ),
     );
   });
 }
