@@ -142,6 +142,50 @@ EMULATOR, NOT A PHONE. Android 15, two processors, release build, 9,912 drawn im
 
 So with four processors the first tick does not come later.
 
+### Four ways to a faster search (B63), 29 December 2026
+
+EMULATOR, NOT A PHONE, for every number here. Android 15, 4 processors, release build. **None of the four went into the app.** The engine is as before.
+
+**Where the time goes.** First each step was measured alone, on 252 drawn images and 132 images from real photos, nearly all of them of people (run 52419898564). The second look for people, which came with A29 and A32 and that the owner's report of 26 December does not have yet, is now the largest part. It is done for each image that is about to be ticked. The drawn gallery has many of those (362 of 826), a real one probably fewer, and its share is smaller there.
+
+| Work for the 826 drawn images, added up from single steps | Seconds | Share |
+| --- | --- | --- |
+| Open, and look for faces | 35 | 4 in 100 |
+| Open, and read words | 255 | 32 in 100 |
+| Second look: faces, in the whole image and in parts | 357 | 45 in 100 |
+| Second look: whole people | 146 | 18 in 100 |
+
+**The four ideas of the task.** The most that each could save was worked out from these steps. None saves a tenth once its own cost is counted, so none was built.
+
+| Idea | Could save at most |
+| --- | --- |
+| Open each picture once for all readers | 2 in 100. Opening takes 7 to 14 ms |
+| Do not read an image without writing | 0.3 in 100 here. Reading one without words takes 59 to 79 ms, one with words 354. In a gallery where half have no words and one in ten gets a tick, about 10 in 100, but only if finding that out cost nothing and never missed a word |
+| Stop reading at a paper or a long text | 5 in 100, if half of every text from 80 letters on were left out. Most papers already stop at their upper part (A26) |
+| Look for faces on a smaller picture where no tick can come | 3 in 100, if that look cost nothing at all |
+
+**Three trials on the second look**, because most of the time is there. Each time a whole search with the version before and with the trial, on the same emulator, on three machines. 958 images: the drawn ones and 132 from real photos. The shelf, tick, guards, reasons, words and faces of each image were compared.
+
+| Trial | Machine | Before | With it | Whole time | Most memory |
+| --- | --- | --- | --- | --- | --- |
+| A. The model for whole people on one processor instead of two (run 52422926835) | Xeon 6975P-C | 12 min 55 s | 13 min 44 s | 6 in 100 more | 293, 330 MB |
+| | EPYC 9V45 | 10 min 4 s | 10 min 13 s | 1 in 100 more | 294, 291 MB |
+| | Xeon 8370C | 20 min 1 s | 19 min 46 s | 1 in 100 less | 312, 294 MB |
+| B. The same model run with XNNPACK, and the old way near its limit (run 52423070607) | Xeon 6975P-C | 12 min 56 s | 11 min 50 s | 9 in 100 less | 285, 300 MB |
+| | EPYC 7763 | 17 min 3 s | 15 min 5 s | 12 in 100 less | 309, 319 MB |
+| | EPYC 9V74 | 17 min 27 s | 16 min 32 s | 5 in 100 less | 292, 317 MB |
+| C. One search for faces in a picture of 1,536 pixels, instead of one in the whole and up to nine in parts of 768 (run 52432298464) | EPYC 7763 | 16 min 47 s | 14 min 10 s | 16 in 100 less | 291, 429 MB |
+| | Xeon 6975P-C | 13 min 16 s | 10 min 14 s | 23 in 100 less | 292, 396 MB |
+| | Xeon 6975P-C | 13 min 2 s | 10 min 2 s | 23 in 100 less | 292, 391 MB |
+
+- **A stays out:** it saves nothing. All 958 images came out the same.
+- **B stays out:** 9 in 100 on average is under a tenth, and it takes 10 to 25 MB more, over the aim of 300. All 958 came out the same. A phone would gain less: [TensorFlow's own numbers](https://blog.tensorflow.org/2021/09/faster-quantized-inference-with-xnnpack.html) are about 30 in 100 for this kind of model on phones, against five times on computers like GitHub's. The two ways also give slightly different answers, by up to 0.08, and without the old way near the limit one photo of a person would no longer have counted as one.
+- **C stays out, although it is clearly faster:** it takes 100 to 140 MB more, and two photos of people went from Kept safe to Take a look, because the one large search did not see their small faces. No tick changed. The aim of 300 MB and the rule that photos of people come out exactly as before both speak against it.
+
+**Still open.** A second reader for words made reading a sixth faster on the owner's Pixel 10 (199 against 164 ms for each image, above), and nothing here, because an emulator with four processors has none to spare. It holds about 64 MB more. Only a real phone can say what it does for a whole search.
+
+**To repeat it:** the `speed` workflow with `before=<commit>`, `machines=3` and `people=1`. Every second machine measures the new version first. A run of another commit no longer cancels this one.
+
 ### Where the space is (A34), 26 December 2026
 
 EMULATOR, NOT A PHONE. Android 16, 50,000 tiny images, all from WhatsApp (run of #167). The answer took 7.7 ms right after the list was complete, while the search went on, and 7.5 ms after the search. The whole search took 1,951 s, 1,536 images a minute, with at most 151 MB.
