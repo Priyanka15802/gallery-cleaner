@@ -126,7 +126,7 @@ EMULATOR, NOT A PHONE. Android 15, two processors, release build, 9,912 drawn im
 
 **The price:** the first tick comes about four seconds later. Images are shown now before that second look, and only that look allows a tick. The processors are busy with the first images in the meantime. The search as a whole is neither faster nor slower.
 
-**What this does not show:** an emulator reads words much more slowly than a phone, and its files are small. How long the first shelf takes on the owner's Galaxy M31, only that phone can tell. On an iPhone nothing but the notes and the rules is loaded ahead, so less is gained there, and nothing was measured.
+**What this does not show:** an emulator reads words much more slowly than a phone, and its files are small. How long the first shelf takes on the owner's Galaxy M31, only that phone can tell. **It did, on 30 December, two minutes past midnight:** with the build of 23:32 almost 30 seconds went by before any image showed, after almost a minute the night before (B72). On an iPhone nothing but the notes and the rules is loaded ahead, so less is gained there, and nothing was measured.
 
 **Ticks:** 826 drawn images on a computer had the same shelf, tick and reasons before and after, one by one. On an emulator with four processors, `main` at d082706 and then this version (run 52410936922), each shelf had the same number of ticks:
 
