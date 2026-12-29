@@ -16,7 +16,8 @@ final class IphoneWords {
     bool isSureLatin(ReadLine line) =>
         line.confidence >= surelyOwnLatin && _isWriting(line.text);
 
-    final lines = own.where(isSureHindi).toList();
+    final hindi = own.where(isSureHindi).toList();
+    final lines = List.of(hindi);
     void addMissing(Iterable<ReadLine> more) => lines.addAll(<ReadLine>[
       for (final line in more)
         if (!_isCovered(line.box, lines)) line,
@@ -35,6 +36,7 @@ final class IphoneWords {
     final sure = own.where((l) => isSureHindi(l) || isSureLatin(l)).toList();
     final guesses = reading.lines.where((l) => l.confidence < surelyLatin);
     final seesUnread =
+        _mayBeOtherScript(hindi) ||
         writing.any((box) => !_isCovered(box, lines)) ||
         guesses.any((guess) => !_isCovered(guess.box, sure));
     return IphoneWords._(
@@ -53,7 +55,8 @@ final class IphoneWords {
 
   final String text;
 
-  /// Writing was seen that neither of the two could read for sure.
+  /// Writing was seen that neither of the two could read for sure, or that may be
+  /// in a script that neither knows.
   final bool seesUnread;
 
   /// There is, or may be, writing that neither of the two could read, such as
@@ -63,6 +66,24 @@ final class IphoneWords {
   /// Gujarati or Punjabi letters come out as Hindi ones too, but mostly less
   /// sure than this.
   static const double surelyHindi = 0.8;
+
+  /// Our reader makes well-formed nonsense of a Gujarati, Punjabi or Bengali card:
+  /// "જય માતાજી" came out as "४थ भाताछ" with 0.81, and the "सुप्रभात" beside it
+  /// was right. A single line may be that unsure in Hindi too, but all lines
+  /// together rarely are. On drawn cards (C37), 73 of 86 without any Hindi
+  /// were below this, and 61 of 577 with Hindi.
+  static const double surelyHindiCard = 0.9;
+
+  static bool _mayBeOtherScript(List<ReadLine> hindi) {
+    if (hindi.isEmpty) return false;
+    var letters = 0;
+    var sure = 0.0;
+    for (final line in hindi) {
+      letters += line.text.length;
+      sure += line.confidence * line.text.length;
+    }
+    return sure < surelyHindiCard * letters;
+  }
 
   /// Vision answers with 0.3, 0.5 or 1. A guess of 0.5 is used for its words,
   /// but only our reader can confirm it.

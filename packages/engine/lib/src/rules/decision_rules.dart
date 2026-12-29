@@ -476,6 +476,7 @@ final class DecisionRules {
     // What could not be read may be a prayer, a name or an amount.
     final sure =
         topic.clear &&
+        !read.hasBrokenWords &&
         !(topic.shelf == Shelf.festivals && read.isJoke) &&
         !(facts.safety?.hasUnreadWords ?? false);
     return _points(facts, read, topic).clamp(0, sure ? 99 : _justNoTick);
@@ -557,7 +558,8 @@ final class DecisionRules {
       if (!topic.clear)
         topic.shelf == Shelf.birthdays ? WhyNot.name : WhyNot.unclear,
       if (topic.shelf == Shelf.festivals && read.isJoke) WhyNot.joke,
-      if (safety?.hasUnreadWords ?? false) WhyNot.unread,
+      if ((safety?.hasUnreadWords ?? false) || read.hasBrokenWords)
+        WhyNot.unread,
       if (isShort) ...penalties.keys,
       if (isShort && topic.clear && withoutPenalties < Finding.tickFrom)
         WhyNot.tooFew,
@@ -972,6 +974,19 @@ final class _Reading {
   /// slogan and a letter from a parent can be too, so it is never ticked.
   bool get isUnlabelledQuote =>
       !_isGreeting && !has(Heading.quote) && quoteWords >= 3;
+
+  /// The reader broke a word in Devanagari: it begins with a vowel sign or a
+  /// virama, or has two vowel signs in a row ("राधेिराथे", "्ूर"). No word is
+  /// written like that, so something was misread there, perhaps a word of
+  /// faith or "Papa", and nothing is ticked for those words (C38, from C37's
+  /// cards on the phones).
+  late final bool hasBrokenWords = _broken.hasMatch(_raw);
+
+  static final RegExp _broken = RegExp(
+    '(?:^|[^\u0900-\u097F])[\u0900-\u0903\u093A-\u094D]|'
+    '[\u093E-\u094C][\u093E-\u094C]|'
+    '\u094D[\u093E-\u094D]',
+  );
 
   /// A saying and nothing else, as cards from chats carry them: "Kind words
   /// cost little", "Mehnat karte raho". Words that quotes use carry it, every

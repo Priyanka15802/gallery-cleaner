@@ -187,6 +187,10 @@ jobs:
           echo "CARDS-DECIDED-BEGIN"
           python3 -c 'import base64, lzma, sys; data = base64.b64encode(lzma.compress(open(sys.argv[1], "rb").read())).decode(); print("\n".join(data[i:i + 4000] for i in range(0, len(data), 4000)))' out/cards/decided.jsonl
           echo "CARDS-DECIDED-END"
+          # What the iPhone's readers said about every place, with how sure they were.
+          echo "CARDS-IPHONE-BEGIN"
+          python3 -c 'import base64, lzma, pathlib; data = base64.b64encode(lzma.compress(b"\n".join(p.read_bytes() for p in map(pathlib.Path, ["out/cards/iphone/paths.json", "out/cards/iphone/readings.jsonl"]) if p.exists()))).decode(); print("\n".join(data[i:i + 4000] for i in range(0, len(data), 4000)))'
+          echo "CARDS-IPHONE-END"
       - uses: actions/upload-artifact@v7
         with:
           name: cards-result
