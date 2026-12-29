@@ -128,7 +128,19 @@ EMULATOR, NOT A PHONE. Android 15, two processors, release build, 9,912 drawn im
 
 **What this does not show:** an emulator reads words much more slowly than a phone, and its files are small. How long the first shelf takes on the owner's Galaxy M31, only that phone can tell. On an iPhone nothing but the notes and the rules is loaded ahead, so less is gained there, and nothing was measured.
 
-**Ticks:** 826 drawn images on a computer had the same shelf, tick and reasons before and after, one by one. The same comparison on an emulator is still running.
+**Ticks:** 826 drawn images on a computer had the same shelf, tick and reasons before and after, one by one. On an emulator with four processors, `main` at d082706 and then this version (run 52410936922), each shelf had the same number of ticks:
+
+| 826 images, four processors | Before | After |
+| --- | --- | --- |
+| First shelf | 9.3 s | 1.7 s |
+| First ticked image | 9.3 s | 6.8 s |
+| First 50 ticked images | 2 min 16 s | 1 min 54 s |
+| Whole search | 16 min 33 s | 16 min 14 s |
+| Most memory | 294 MB | 296 MB |
+| Ticked, wrong ticks | 362, 0 | 362, 0 |
+| Guarded images on Kept safe | 190 of 190 | 190 of 190 |
+
+So with four processors the first tick does not come later.
 
 ### Where the space is (A34), 26 December 2026
 
