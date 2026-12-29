@@ -181,7 +181,10 @@ class ShareCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     const colors = KitColors.light;
-    return MediaQuery.withNoTextScaling(
+    // The same picture for everyone, however large or bold their letters are.
+    return MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.noScaling, boldText: false),
       child: Container(
         width: size.width,
         height: size.height,

@@ -76,6 +76,32 @@ void main() {
     await steps(tester, 80);
   });
 
+  for (final (setting, asked) in <(String, FakeAccessibilityFeatures)>[
+    (
+      'Remove animations (Android)',
+      const FakeAccessibilityFeatures(disableAnimations: true),
+    ),
+    (
+      'Reduce Motion (iPhone)',
+      const FakeAccessibilityFeatures(reduceMotion: true),
+    ),
+  ]) {
+    testWidgets('nothing on the search screen moves with $setting', (
+      tester,
+    ) async {
+      tired = false;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = asked;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await search(tester);
+      expect(KitStill.of(tester.element(find.byType(KitLens))), isTrue);
+      phone.rest = ScanRest.phoneIsHot;
+      await steps(tester, 8);
+      expect(tester.binding.transientCallbackCount, 0);
+      phone.rest = null;
+      await steps(tester, 80);
+    });
+  }
+
   testWidgets('stands still until the phone answers', (tester) async {
     tired = null;
     await search(tester);

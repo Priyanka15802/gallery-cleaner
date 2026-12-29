@@ -17,8 +17,9 @@ abstract final class KitType {
     fontFamilyFallback: _scripts,
     package: 'ui_kit',
     fontSize: size,
+    // Enough for a variable font too. Its axis is not set by hand, or the
+    // phone's "Bold text" would change nothing.
     fontWeight: FontWeight(weight),
-    fontVariations: [FontVariation.weight(weight.toDouble())],
     height: height,
     leadingDistribution: TextLeadingDistribution.even,
     letterSpacing: 0,

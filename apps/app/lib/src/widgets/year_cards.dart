@@ -224,7 +224,10 @@ class YearCard extends StatelessWidget {
     const colors = KitColors.light;
     final counts = YearFact.counts(text, year);
     final names = YearFact.names(text, year);
-    return MediaQuery.withNoTextScaling(
+    // The same picture for everyone, however large or bold their letters are.
+    return MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.noScaling, boldText: false),
       child: Container(
         width: ShareCard.size.width,
         height: ShareCard.size.height,

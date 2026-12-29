@@ -3,6 +3,7 @@
 library;
 
 export 'src/arrive.dart';
+export 'src/bar_text.dart';
 export 'src/buttons.dart';
 export 'src/calm_note.dart';
 export 'src/colors.dart';

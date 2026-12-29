@@ -102,11 +102,13 @@ class LargeView extends StatelessWidget {
       ),
       bottomNavigationBar: !review.canTick(finding)
           ? null
-          : SafeArea(
-              child: KitPageWidth(
-                child: Padding(
-                  padding: const EdgeInsets.all(KitSpace.m),
-                  child: _Choice(finding, review: review, keep: keep),
+          : KitBarText(
+              child: SafeArea(
+                child: KitPageWidth(
+                  child: Padding(
+                    padding: const EdgeInsets.all(KitSpace.m),
+                    child: _Choice(finding, review: review, keep: keep),
+                  ),
                 ),
               ),
             ),

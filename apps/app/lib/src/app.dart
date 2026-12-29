@@ -151,6 +151,11 @@ class _GalleryAppState extends State<GalleryApp> {
               MediaQuery.textScalerOf(context),
               _settings.textSize.factor,
             ),
+            // An iPhone's "Reduce Motion" has a sign of its own, which
+            // nothing below asks for.
+            disableAnimations:
+                MediaQuery.disableAnimationsOf(context) ||
+                MediaQuery.reduceMotionOf(context),
           ),
           child: ListenableBuilder(
             listenable: _tired,

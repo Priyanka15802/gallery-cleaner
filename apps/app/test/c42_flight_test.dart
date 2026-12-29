@@ -87,6 +87,19 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('with Reduce Motion on an iPhone nothing flies', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await toTheQuestion(tester, tired: false);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(KitLensFlight), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text(text.doneTitle), findsOneWidget);
+    expect(find.byType(KitLensFlight), findsNothing);
+  });
+
   testWidgets('a tired phone sees Done as before', (tester) async {
     await toTheQuestion(tester, tired: true);
     await tester.pumpAndSettle();

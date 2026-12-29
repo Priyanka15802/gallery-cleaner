@@ -159,7 +159,22 @@ class LargerText extends TextScaler {
   final List<double> _sizes;
   final double factor;
 
+  /// The size of running text on an iPhone.
+  static const double _text = 17;
+
   double _phone(double fontSize) {
+    final own = _straight(fontSize);
+    if (fontSize <= _text) return own;
+    // An iPhone goes on to more than three times, but tells only one factor.
+    // Its own headings grow less than its text: 28 becomes 58, where 17
+    // becomes 53. Double is never taken away.
+    return math.min(
+      own,
+      math.max(fontSize * most, _straight(_text) + (fontSize - _text) / 2),
+    );
+  }
+
+  double _straight(double fontSize) {
     if (fontSize >= _last) return fontSize * _sizes[_last] / _last;
     final below = fontSize.floor();
     final from = _sizes[below];

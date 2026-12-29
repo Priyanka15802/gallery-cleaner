@@ -778,12 +778,14 @@ class _MoveBar extends StatelessWidget {
   /// Whether the button fits beside the count, whatever is ticked.
   bool _fits(BuildContext context, double room) {
     final text = AppText.of(context);
+    final style = DefaultTextStyle.of(context).style
+        .merge(KitType.label)
+        .copyWith(
+          fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : null,
+        );
     double width(String words) {
       final painter = TextPainter(
-        text: TextSpan(
-          text: words,
-          style: DefaultTextStyle.of(context).style.merge(KitType.label),
-        ),
+        text: TextSpan(text: words, style: style),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
         locale: Localizations.maybeLocaleOf(context),
@@ -815,7 +817,10 @@ class _MoveBar extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      KitBarText(child: Builder(builder: _bar));
+
+  Widget _bar(BuildContext context) {
     final text = AppText.of(context);
     final colors = KitColors.of(context);
     return DecoratedBox(

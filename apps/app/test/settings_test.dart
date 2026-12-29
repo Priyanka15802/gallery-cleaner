@@ -105,6 +105,20 @@ void main() {
     expect(LargerText(const TextScaler.linear(3), 1.5).scale(10), 30);
   });
 
+  test('past double, headings grow less than text, as on an iPhone', () {
+    final largest = LargerText(const TextScaler.linear(3.1), 1);
+    expect(largest.scale(17), closeTo(52.7, 0.001));
+    expect(largest.scale(28), closeTo(58.2, 0.001));
+    // Never less than double, and never smaller than a smaller size.
+    expect(largest.scale(56), 112);
+    for (var size = 1.0; size < 100; size++) {
+      expect(largest.scale(size), greaterThanOrEqualTo(size * 2));
+      expect(largest.scale(size), greaterThan(largest.scale(size - 1)));
+    }
+    final double = LargerText(const TextScaler.linear(2), 1);
+    expect(double.scale(30), 60);
+  });
+
   test('keeps the sizes of a phone that enlarges small letters more', () {
     const phone = _CurvedScaler();
     final same = LargerText(phone, 1);

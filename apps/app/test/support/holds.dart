@@ -10,14 +10,21 @@ import 'visit.dart';
 
 /// One test for each look: every screen opens in it, and nothing is cut, hard
 /// to press, hard to read or missing for a screen reader.
-void everyScreenHolds(List<Look> looks) {
+///
+/// What is [known] and waits for somebody else is left out.
+void everyScreenHolds(
+  List<Look> looks, {
+  bool Function(Look look, String name, String problem)? known,
+}) {
   for (final look in looks) {
     testWidgets('every screen holds: $look', (tester) async {
       final spoken = tester.ensureSemantics();
       final problems = <String>[];
 
       void note(String name, Object? problem) {
-        if (problem != null) problems.add('$name: $problem');
+        if (problem == null) return;
+        if (known?.call(look, name, '$problem') ?? false) return;
+        problems.add('$name: $problem');
       }
 
       await visitScreens(tester, look, (name) async {
@@ -27,7 +34,10 @@ void everyScreenHolds(List<Look> looks) {
         }
         // So tall that everything is in sight, because the rules below only
         // look at what is on the screen.
-        tester.view.physicalSize = Size(look.size.width, 6000);
+        tester.view.physicalSize = Size(
+          look.size.width,
+          look.textScale > 2 ? 14000 : 6000,
+        );
         await tester.pump();
         note(name, tester.takeException());
         for (final problem in cutWords()) {
