@@ -58,6 +58,14 @@ Future<void> openVideos(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The grid may begin below the edge of a small screen.
+Future<void> scrollToGrid(WidgetTester tester) async {
+  while (find.byType(ImageTile).evaluate().isEmpty) {
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+  }
+}
+
 /// The videos the grid has built, in its order, and whether each is ticked.
 List<(String, bool)> shownVideos(WidgetTester tester) => <(String, bool)>[
   for (final element
@@ -139,6 +147,7 @@ void main() {
     expect(find.text(text.videosSelected), findsOneWidget);
     expect(button(text.videosAllowAll), findsOneWidget);
     await press(tester, text.videosUseSelected);
+    await scrollToGrid(tester);
     expect(find.byType(ImageTile), findsWidgets);
   });
 
@@ -210,6 +219,7 @@ void main() {
     await start(tester, phone);
     await openVideos(tester);
     final all = await allVideos(phone);
+    await scrollToGrid(tester);
     final ticked = shownVideos(tester).firstWhere((v) => v.$2).$1;
     await tester.longPress(find.byKey(ValueKey<String>(ticked)));
     await tester.pumpAndSettle();

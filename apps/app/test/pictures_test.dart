@@ -62,6 +62,7 @@ const Set<String> _pictured = <String>{
   'videos_ask',
   'videos_blocked',
   'videos',
+  'videos_greetings',
   'videos_confirm',
   'videos_done',
   'space',

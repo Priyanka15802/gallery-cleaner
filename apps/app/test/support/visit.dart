@@ -433,6 +433,16 @@ Future<void> visitScreens(
     store: FakeStore(start: ProStatus.pro),
   );
   await onScreen('videos');
+  final greetings = find.widgetWithText(MoreRow, text.videosGreetings);
+  await tester.scrollUntilVisible(
+    greetings,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tapOn(greetings);
+  await onScreen('videos_greetings');
+  tester.state<NavigatorState>(find.byType(Navigator)).pop();
+  await tester.pumpAndSettle();
   await tapOn(button(text.reviewMove));
   await onScreen('videos_confirm');
   await tapOn(button(text.reviewMove).last);
