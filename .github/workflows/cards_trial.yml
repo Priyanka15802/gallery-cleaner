@@ -227,11 +227,27 @@ jobs:
         continue-on-error: true
         with:
           pattern: trial-*-*
-          path: out/downloaded
+          path: out/current
           run-id: ${{ needs.setup.outputs.from || github.run_id }}
           github-token: ${{ github.token }}
       - name: Put each way in its folder
+        env:
+          ANDROID_WAYS: ${{ needs.setup.outputs.android }}
+          IPHONE_WAYS: ${{ needs.setup.outputs.iphone }}
         run: |
+          # A single artifact comes without its own folder.
+          if [ -f out/current/android.jsonl ] || [ -f out/current/readings.jsonl ]; then
+            one="$(python3 -c 'import json, os; ways = [("android", w) for w in json.loads(os.environ["ANDROID_WAYS"])] + [("iphone", w) for w in json.loads(os.environ["IPHONE_WAYS"])]; print("trial-%s-%s" % ways[0] if len(ways) == 1 else "")')"
+            [ -n "$one" ] || { echo "::error::One artifact, but not one way asked for."; exit 1; }
+            mkdir -p "out/current/$one"
+            find out/current -maxdepth 1 -type f -exec mv {} "out/current/$one/" \;
+          fi
+          mkdir -p out/downloaded
+          for dir in out/current/trial-*; do
+            [ -d "$dir" ] || continue
+            rm -rf "out/downloaded/${dir##*/}"
+            mv "$dir" out/downloaded/
+          done
           for dir in out/downloaded/trial-android-* out/downloaded/trial-iphone-*; do
             [ -d "$dir" ] || continue
             name="${dir##*/trial-}"
