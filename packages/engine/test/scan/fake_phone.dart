@@ -95,6 +95,7 @@ class FakePhone extends PhoneApi {
   final FakeCondition condition = FakeCondition();
   final FakeBehind behind = FakeBehind();
   bool granted = true;
+  bool asked = true;
 
   /// So many times the phone lists nothing, although it has images.
   int emptyAnswers = 0;
@@ -112,6 +113,13 @@ class FakePhone extends PhoneApi {
 
   /// Those that got a second look.
   final List<int> closer = <int>[];
+
+  /// Runs before a page is listed, with the id it begins below. Null for the
+  /// first page.
+  Future<void> Function(int? beforeId)? beforeListing;
+
+  /// How often the models were loaded ahead of a search.
+  int warmedUp = 0;
 
   /// Runs before a file is compared.
   Future<void> Function(int id)? beforeHashing;
@@ -159,16 +167,23 @@ class FakePhone extends PhoneApi {
   Future<String> privateFolder() async => folder.path;
 
   @override
+  Future<PermissionFacts> requestPermission() async {
+    asked = granted = true;
+    return permissionFacts();
+  }
+
+  @override
   Future<PermissionFacts> permissionFacts() async => PermissionFacts(
     all: granted,
     selected: false,
-    asked: true,
+    asked: asked,
     refused: false,
     wouldExplain: false,
   );
 
   @override
   Future<List<GalleryRow>> listImages(int? beforeId, int limit) async {
+    await beforeListing?.call(beforeId);
     if (emptyAnswers > 0) {
       emptyAnswers--;
       return <GalleryRow>[];
@@ -262,10 +277,13 @@ class FakeCondition extends ConditionApi {
   }
 }
 
-class _Opener implements ImageSource {
+class _Opener implements ImageSource, LoadsModels {
   _Opener(this.phone);
 
   final FakePhone phone;
+
+  @override
+  Future<void> warmUp() async => phone.warmedUp++;
 
   @override
   Future<String?> contentKey(String id) async {

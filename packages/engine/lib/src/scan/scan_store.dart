@@ -88,6 +88,8 @@ final class ToOpen {
 
   bool get isEmpty => sure.isEmpty && doubtful.isEmpty;
 
+  ToOpen get withoutDoubtful => ToOpen._of(sure, const <String>[]);
+
   ToOpen where(bool Function(String id) test) =>
       ToOpen._of(sure.where(test).toList(), doubtful.where(test).toList());
 }
@@ -614,6 +616,19 @@ final class ScanStore {
       (await _db.rawQuery('SELECT 1 FROM images WHERE $_notInBin LIMIT 1'))
           .isNotEmpty;
 
+  /// Whether no other image has as many bytes, so that none can be an equal file.
+  Future<bool> isOnlyOneOfItsSize(String id) async => (await _db.rawQuery(
+    '''
+        SELECT 1 FROM images i JOIN images same
+          ON same.bytes = i.bytes AND same.id <> i.id
+        WHERE i.id = ? LIMIT 1''',
+    [id],
+  )).isEmpty;
+
+  /// Whether a search has opened an image already.
+  Future<bool> hasOpened() async =>
+      (await _db.rawQuery('SELECT 1 FROM prints LIMIT 1')).isNotEmpty;
+
   /// Forgets images that were not in this listing: they left the gallery.
   Future<void> removeUnlisted(int listing) => _db.transaction((txn) async {
     await _noteCrowdedMinutes(txn);
@@ -699,9 +714,11 @@ final class ScanStore {
     }
   }
 
-  /// Puts every image in its group, and those not in [places] in none.
+  /// Puts every image in its group, and those not in [places] in none. Unless
+  /// these are only the first ones: then the others stay as they are.
   Future<void> saveCopies(
     Map<String, CopyPlace> places, {
+    bool areAll = true,
     required bool Function() isStopped,
   }) async {
     final rows = await _db.query(
@@ -716,7 +733,7 @@ final class ScanStore {
     final told = await _tellNewCopies(places);
     final toDecide = <String>[
       for (final id in before.keys)
-        if (!places.containsKey(id)) id,
+        if (areAll && !places.containsKey(id)) id,
       for (final MapEntry(key: id, value: place) in places.entries)
         // A near copy also depends on the words of the best one, which may
         // have been read since.

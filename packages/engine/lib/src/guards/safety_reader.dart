@@ -59,6 +59,14 @@ final class SafetyReader {
     }
   }
 
+  /// Loads the models for both looks, with one picture and nothing else to look
+  /// at. The first image of a search then need not wait for them.
+  Future<void> warmUp(String uri) => Future.wait(<Future<void>>[
+    _api.inspect(uri, _faceSide, _smallestFace, ImageLook.previewSide),
+    // The whole picture only: its parts would load nothing more.
+    _api.findPeople(uri, _closerSide, _closerSmallestFace, 1, 1),
+  ]);
+
   /// Looks for people once more: for faces with ML Kit's accurate mode, and for
   /// whole people with a model of its own. Null when it could
   /// not be done: that must never pass for "nobody there".

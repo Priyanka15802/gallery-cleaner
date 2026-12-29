@@ -49,6 +49,14 @@ The look for faces in `read` is quick and misses some. So `ImageSource.lookClose
 
 `StagedScan` runs three stages. It lists the gallery, finds equal files, then opens every image that no earlier run has finished, the likeliest forwards first (`ReadingOrder`): chat images from a morning or a festival day, then other chat images, then the rest. Copies that were resized or compressed again are found at the end, because that needs a look at every image.
 
+What the first shelf waits for (B65), and what not:
+
+- `access()` before the first answer and `requestAccess()` open the database, read the rules and load the models, with `assets/warm_up.png` and no image of the person's. iPhone: without the models.
+- The first images are opened while the phone is still listing. Until the list is complete and its copies are known, none gets its second look, so none is ticked. The first of them that has a size of its own gets that look as soon as the list is complete, also while others are still open.
+- The first image of a search is shown before its second look, without a tick, and looked at next.
+- Files of equal size are compared one at a time until that first image is there, then four. In a gallery that was never searched, copies go to their shelf as soon as some are certain, without a tick.
+- `scanMoments` says when each part was done first and last. The `speed` workflow measures only the beginning with its input `first`.
+
 - `ScanStore` saves the first image at once and then up to eight at a time, together with their findings, so the app can be closed at any moment. The database is `scan.db`, in a folder that the phone leaves out of its backups.
 - Only images that are about to be ticked, or offered as old screenshots, get the second look for people, most of them right after their words were read. Changed copies, and images from before an update, are marked `second_look` in the database and come at the end or at the start of the next search.
 - The second look searches the whole image and parts of it that overlap, because heads narrower than 6 in 100 of the longer side and people on panoramas cannot be found on the whole. `tool/people_on_emulator.sh` and the `people` job of `iphone_engine.yml` try it with real photos.

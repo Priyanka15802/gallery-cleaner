@@ -107,6 +107,41 @@ What is left is mostly reading words, about 60 in 100 of the work, and the secon
 
 The `speed` workflow has three inputs: how often to load the gallery, a branch to measure first on the same emulator, and whether each image gets a shape of its own.
 
+### The first minute with two processors (B65), 29 December 2026
+
+EMULATOR, NOT A PHONE. Android 15, two processors, release build, 9,912 drawn images, the first two and a half minutes of a search. Before and after, twice each, in turn on the same emulator (run 52405961627). The question about photos is answered five seconds after the app has opened, as a person would.
+
+| Seconds after the permission | Before | After |
+| --- | --- | --- |
+| First image opened | 2.5 | 0.3 and 0.4 |
+| **First shelf** | **12.6 and 12.2** | **3.3 and 4.3** |
+| First exact copies | 12.6 and 12.2 | 3.7 and 4.5 |
+| Last page of the list saved | 1.9 | 3.3 and 4.1 |
+| First ticked image | 12.6 and 12.2 | **16.6 and 16.3, later than before** |
+| First 50 ticked images | 147 and 147 | not within 150 |
+| Images done after two and a half minutes | 1,005 | 984 and 990 |
+| Most memory | 280 and 277 MB | 262 and 302 MB (aim: 300) |
+
+**Where the time went before:** 2 s for the list, 10 s for comparing 1,819 files of equal size and, at the same time, for loading the models, reading the first words (3.8 s for one image here) and looking a second time for people (4.7 s). The first shelf waited for all of that.
+
+**The price:** the first tick comes about four seconds later. Images are shown now before that second look, and only that look allows a tick. The processors are busy with the first images in the meantime. The search as a whole is neither faster nor slower.
+
+**What this does not show:** an emulator reads words much more slowly than a phone, and its files are small. How long the first shelf takes on the owner's Galaxy M31, only that phone can tell. On an iPhone nothing but the notes and the rules is loaded ahead, so less is gained there, and nothing was measured.
+
+**Ticks:** 826 drawn images on a computer had the same shelf, tick and reasons before and after, one by one. On an emulator with four processors, `main` at d082706 and then this version (run 52410936922), each shelf had the same number of ticks:
+
+| 826 images, four processors | Before | After |
+| --- | --- | --- |
+| First shelf | 9.3 s | 1.7 s |
+| First ticked image | 9.3 s | 6.8 s |
+| First 50 ticked images | 2 min 16 s | 1 min 54 s |
+| Whole search | 16 min 33 s | 16 min 14 s |
+| Most memory | 294 MB | 296 MB |
+| Ticked, wrong ticks | 362, 0 | 362, 0 |
+| Guarded images on Kept safe | 190 of 190 | 190 of 190 |
+
+So with four processors the first tick does not come later.
+
 ### Where the space is (A34), 26 December 2026
 
 EMULATOR, NOT A PHONE. Android 16, 50,000 tiny images, all from WhatsApp (run of #167). The answer took 7.7 ms right after the list was complete, while the search went on, and 7.5 ms after the search. The whole search took 1,951 s, 1,536 images a minute, with at most 151 MB.

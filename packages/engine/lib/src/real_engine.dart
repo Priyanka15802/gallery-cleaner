@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -225,6 +226,11 @@ class RealEngine
   /// `docs/BENCH.md`. Not part of the contract.
   Map<String, ({int count, Duration time})> get scanTimes => _times.byLabel;
 
+  /// When each of these was done first and last, for the lab app. Not part of
+  /// the contract.
+  Map<String, ({Duration first, Duration last})> get scanMoments =>
+      _times.endsByLabel;
+
   /// Why images were not ticked, as a table for the lab app and
   /// `docs/BENCH.md`. Numbers only, no word or name of any image. Not part of
   /// the contract.
@@ -299,12 +305,38 @@ class RealEngine
   Future<void> openSystemSettings() => _phone.openSystemSettings();
 
   @override
-  Future<PhotoAccess> access() async =>
-      photoAccessFrom(await _phone.permissionFacts());
+  Future<PhotoAccess> access() async {
+    final access = photoAccessFrom(await _phone.permissionFacts());
+    // The app asks this when the person taps Start. They now read the question
+    // about photos and answer it.
+    if (access == PhotoAccess.notAsked) unawaited(_getReady());
+    return access;
+  }
 
   @override
-  Future<PhotoAccess> requestAccess() async =>
-      photoAccessFrom(await _phone.requestPermission());
+  Future<PhotoAccess> requestAccess() async {
+    unawaited(_getReady());
+    return photoAccessFrom(await _phone.requestPermission());
+  }
+
+  bool _isReady = false;
+
+  /// Loads what the first search would otherwise wait for: our notes, the rules
+  /// and the models. Looks at no image of the person's. When it does not work,
+  /// the search does it, and says what is wrong.
+  Future<void> _getReady() async {
+    if (_isReady) return;
+    _isReady = true;
+    final images = _images;
+    try {
+      await Future.wait(<Future<void>>[
+        _store(),
+        if (images is LoadsModels) (images as LoadsModels).warmUp(),
+      ]);
+    } catch (_) {
+      // See above.
+    }
+  }
 
   @override
   Stream<ScanProgress> scan({bool fresh = false}) async* {
@@ -371,8 +403,17 @@ class RealEngine
       times: _times = ScanTimes(),
       pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
       patience: Patience(step: _patienceStep),
+      onOpening: _opening.add,
     );
   }
+
+  final StreamController<String> _opening = StreamController.broadcast();
+
+  /// The id of each image at the moment when a search opens it, so that the app
+  /// can let it pass by. It says nothing about the image, and can come many
+  /// times a second. Never a photo that is known to be from the camera. Not part
+  /// of the contract yet (B65).
+  Stream<String> get lookingAt => _opening.stream;
 
   /// The app waits for the search without it, and the phone ends that one by
   /// force when it takes too long (`LONGEST_WAIT` in `ClosedSearch.kt`). The
@@ -743,7 +784,7 @@ final class _StopButton implements StopButtonApi {
 }
 
 /// Opens images on an Android phone.
-final class _PhoneImages implements ImageSource {
+final class _PhoneImages implements ImageSource, LoadsModels {
   _PhoneImages(this._phone);
 
   final PhoneApi _phone;
@@ -785,4 +826,22 @@ final class _PhoneImages implements ImageSource {
 
   @override
   Future<CloserLook?> lookCloser(String id) => _safety.lookCloser(_address(id));
+
+  /// With a drawn picture that has a line in each of the two scripts, because
+  /// the reader loads its second half only when it sees writing.
+  @override
+  Future<void> warmUp() async {
+    final drawn = await rootBundle.load('packages/engine/assets/warm_up.png');
+    final file = File('${await _phone.privateFolder()}/warm_up.png');
+    await file.writeAsBytes(Uint8List.sublistView(drawn));
+    try {
+      final address = '${file.uri}';
+      await Future.wait(<Future<void>>[
+        _text.read(address),
+        _safety.warmUp(address),
+      ]);
+    } finally {
+      await file.delete();
+    }
+  }
 }
