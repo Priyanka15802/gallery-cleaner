@@ -210,7 +210,7 @@ final class ScanStore {
       ),
     );
     final store = ScanStore._(db, rules);
-    await store._judge();
+    await store._holdBack();
     return store;
   }
 
@@ -327,20 +327,34 @@ final class ScanStore {
   static const String _showsPeople =
       """(safety LIKE '%"person":true%' OR safety LIKE '%"faces":[[%')""";
 
-  /// Goes on where it was if the app was closed meanwhile.
-  Future<void> _judge() async {
-    while (true) {
-      final rows = await _db.query(
-        'images',
-        columns: ['id'],
-        where: 'second_look = $_toJudge',
-        limit: 200,
-      );
-      if (rows.isEmpty) return;
-      await _db.transaction(
-        (txn) => _decide(txn, [for (final row in rows) row['id']! as String]),
-      );
-    }
+  /// Judging a large gallery again takes a slow phone half a minute, and nobody
+  /// should wait for that before a screen. So the search does it, with
+  /// [judgeMore]. Until then none of these has a tick or is offered.
+  Future<void> _holdBack() => _db.rawUpdate(
+    '''
+    UPDATE images SET ticked = 0, offered = 0, confidence = min(confidence, ?)
+    WHERE second_look = $_toJudge AND (ticked = 1 OR offered = 1)''',
+    // A finding is ticked by how sure it is, not by the column.
+    [Finding.tickFrom - 5],
+  );
+
+  /// Judges some images again that an update has left to do, the newest first,
+  /// from what was read and seen. None is opened. False when none is left. Goes
+  /// on where it was if the app was closed meanwhile.
+  Future<bool> judgeMore() async {
+    final rows = await _db.query(
+      'images',
+      columns: ['id'],
+      where: 'second_look = $_toJudge',
+      orderBy: 'added_at DESC',
+      // Few, because the rules run on the screen's own thread.
+      limit: 50,
+    );
+    if (rows.isEmpty) return false;
+    await _db.transaction(
+      (txn) => _decide(txn, [for (final row in rows) row['id']! as String]),
+    );
+    return true;
   }
 
   /// What we moved to the phone's bin. While `moved` is 0, the person has only
@@ -1031,9 +1045,7 @@ final class ScanStore {
     }, looksKept: false);
     final second = SecondReading(_rules);
     if (!second.isWanted(first)) return null;
-    final read = <AgainWords>[
-      for (final next in again) ?await next(),
-    ];
+    final read = <AgainWords>[for (final next in again) ?await next()];
     final chosen = second.choose(first, <ImageFacts>[
       for (final words in read) SecondReading.withWords(first, words),
     ]);
@@ -1626,6 +1638,21 @@ final class ScanStore {
       foundCount: row['ticked']! as int,
       foundBytes: row['ticked_bytes']! as int,
     );
+  }
+
+  /// How many of these are read, for the owner's own exam.
+  Future<int> doneOf(List<String> ids) async {
+    var done = 0;
+    for (final part in _parts(ids)) {
+      done += _int(
+        await _db.rawQuery('''
+          SELECT count(*) AS n FROM images WHERE id IN (${_marks(part)}) AND (
+            (finished = 1 AND second_look IN (0, $_waitsForBest))
+            OR tries >= $_maxTries)''', part),
+        'n',
+      );
+    }
+    return done;
   }
 
   /// How many listed images came from each place and how large they are

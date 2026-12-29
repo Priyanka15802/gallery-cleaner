@@ -114,7 +114,8 @@ void main() {
   test('counts by source, also with selected photos only', () async {
     final engine = RealEngine(phone: _Phone(1201, all: false, selected: true));
     final counts = await engine.countBySource().toList();
-    expect(counts, hasLength(3));
+    // Small pages first: 50, 50, 100, 200, 400 and the rest.
+    expect(counts, hasLength(6));
     expect(counts.last, {MediaSource.whatsapp: 601, MediaSource.camera: 600});
   });
 }

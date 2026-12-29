@@ -44,6 +44,31 @@ void main() {
     },
   });
 
+  test('counts its own images from the first moment on, also on a phone that '
+      'lists slowly', () async {
+    final phone = phoneWith({
+      for (var id = 1; id <= 400; id++)
+        // Half of them share their size with one that is not in the exam.
+        id: FakeImage(words: 'Good Morning $id', bytes: id ~/ 2, pattern: id),
+    });
+    final exam = phone.engine().ownExam;
+    await exam.list();
+    await exam.begin(thatDay, 75, random: Random(1));
+    phone.beforeListing = (_) =>
+        Future<void>.delayed(const Duration(milliseconds: 300));
+    final clock = Stopwatch()..start();
+    Duration? first;
+    var before = 0;
+    await for (final now in exam.search()) {
+      first ??= clock.elapsed;
+      expect(now.total, 75);
+      expect(now.done, inInclusiveRange(before, 75));
+      before = now.done;
+    }
+    expect(first, lessThan(const Duration(milliseconds: 250)));
+    expect(before, 75);
+  });
+
   test('takes chat images of the chosen days, all or a random draw', () async {
     final phone = phoneWith({
       for (var id = 1; id <= 30; id++) id: FakeImage(bytes: id),

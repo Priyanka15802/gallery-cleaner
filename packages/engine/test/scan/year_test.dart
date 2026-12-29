@@ -87,7 +87,7 @@ void main() {
     expect((await engine.year(2026))!.total, 30);
     // A search from the beginning forgets the last one.
     await engine.scan(fresh: true).firstWhere((p) {
-      return p.stage == ScanStage.listing;
+      return p.stage == ScanStage.copies;
     });
     expect(await engine.year(2026), isNull);
   });
