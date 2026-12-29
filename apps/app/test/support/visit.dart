@@ -71,7 +71,7 @@ class Look {
 
   @override
   String toString() =>
-      '${locale.languageCode}, text ${textScale.toStringAsFixed(0)}x, '
+      '${locale.languageCode}, text ${textScale}x, '
       '${size.width.toInt()} by ${size.height.toInt()}, ${brightness.name}';
 }
 

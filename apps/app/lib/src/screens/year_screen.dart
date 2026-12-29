@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -29,13 +31,44 @@ class YearScreen extends StatelessWidget {
     ].join('. ');
   }
 
+  /// Whether the longest word still fits on a card of half the width.
+  static bool _fitBeside(BuildContext context, List<YearFact> facts) {
+    final page = math.min(MediaQuery.sizeOf(context).width, KitSpace.page);
+    final room = (page - 2 * KitSpace.screen - _gap) / 2 - 2 * KitSpace.m;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    final style = MediaQuery.boldTextOf(context)
+        ? KitType.small.copyWith(fontWeight: FontWeight.bold)
+        : KitType.small;
+    final fits = facts.every((fact) {
+      painter
+        ..text = TextSpan(text: fact.words, style: style)
+        ..layout();
+      return painter.minIntrinsicWidth <= room;
+    });
+    painter.dispose();
+    return fits;
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final counts = YearFact.counts(text, year);
     final names = YearFact.names(text, year);
-    // Two beside each other, or one below the other with large text.
-    final beside = KitType.isLarge(context) ? 1 : 2;
+    // Two beside each other, or one below the other with large text, and on a
+    // narrow phone already with text a little larger than usual.
+    final beside =
+        KitType.isLarge(context) ||
+            !_fitBeside(context, <YearFact>[
+              // The last of three has a row for itself.
+              ...counts.take(counts.length & ~1),
+              ...names.take(names.length & ~1),
+            ])
+        ? 1
+        : 2;
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(

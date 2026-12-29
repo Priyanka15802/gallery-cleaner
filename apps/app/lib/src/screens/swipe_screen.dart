@@ -274,7 +274,9 @@ class _SwipeScreenState extends State<SwipeScreen>
                   KitSpace.screen,
                   KitSpace.s,
                 ),
-                child: _page(finding),
+                // Or an iPhone's largest letters leave the image no height, and
+                // a person decides about something they cannot see.
+                child: KitBarText(child: _page(finding)),
               ),
       ),
     );
