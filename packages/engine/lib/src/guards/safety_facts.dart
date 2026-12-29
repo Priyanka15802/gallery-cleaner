@@ -25,6 +25,7 @@ final class SafetyFacts {
     this.seesUnreadWriting = false,
     this.showsPerson = false,
     this.lookedTwice = false,
+    this.looksDesignedAround = false,
   });
 
   /// Turns the phone's answer into facts. [keptByPerson] is our own memory of
@@ -71,6 +72,12 @@ final class SafetyFacts {
   /// Somebody is on it, but no face was found: from behind, or far away.
   final bool showsPerson;
 
+  /// C48: there are faces, and something was designed around them: a smooth
+  /// band of colour, a frame or a ribbon along an edge, as on a poster that a
+  /// shop or a neighbour sends. Its words are read then, although the faces
+  /// would keep it safe without them (`scan/designed_around.dart`).
+  final bool looksDesignedAround;
+
   /// The second, careful look for people has been done as well. The first one
   /// is quick and misses some. Nothing is ticked before this.
   final bool lookedTwice;
@@ -90,6 +97,7 @@ final class SafetyFacts {
     seesUnreadWriting: seesUnreadWriting,
     showsPerson: showsPerson || look.showsPerson,
     lookedTwice: true,
+    looksDesignedAround: looksDesignedAround,
   );
 
   /// The same facts when another copy of this picture shows somebody.
@@ -102,6 +110,7 @@ final class SafetyFacts {
     seesUnreadWriting: seesUnreadWriting,
     showsPerson: true,
     lookedTwice: lookedTwice,
+    looksDesignedAround: looksDesignedAround,
   );
 
   /// The same facts when words were found that could not be read.
@@ -114,6 +123,7 @@ final class SafetyFacts {
     seesUnreadWriting: true,
     showsPerson: showsPerson,
     lookedTwice: lookedTwice,
+    looksDesignedAround: looksDesignedAround,
   );
 
   /// True when the image is kept safe whatever its words say: a photo from a

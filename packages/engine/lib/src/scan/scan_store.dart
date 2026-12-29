@@ -991,6 +991,12 @@ final class ScanStore {
         false;
   }
 
+  /// Whether this image came through a chat, such as WhatsApp.
+  Future<bool> isFromChat(String id) async {
+    final item = (await _items(_db, [id]))[id];
+    return item != null && DecisionRules.isFromChat(item.source);
+  }
+
   /// Whether this image was read as a greeting and will be ticked for it.
   Future<bool> isTickedGreeting(ImageReading reading) async {
     final row = (await _rowsToDecide(_db, [reading.id])).firstOrNull;
@@ -2106,6 +2112,7 @@ final class ScanStore {
     'strange': safety.seesUnreadWriting,
     'person': safety.showsPerson,
     'twice': safety.lookedTwice,
+    'poster': safety.looksDesignedAround,
     'faces': [
       for (final f in safety.faces) [f.left, f.top, f.right, f.bottom],
     ],
@@ -2128,6 +2135,7 @@ final class ScanStore {
       seesUnreadWriting: map['strange'] as bool? ?? false,
       showsPerson: map['person'] as bool? ?? false,
       lookedTwice: map['twice'] as bool? ?? false,
+      looksDesignedAround: map['poster'] as bool? ?? false,
       faces: <FaceBox>[
         for (final face in map['faces']! as List<Object?>)
           if ((face! as List<Object?>).cast<num>() case [
