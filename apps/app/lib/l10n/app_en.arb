@@ -150,6 +150,8 @@
   "reviewProNote": "You can look at everything here for free. Moving it to the bin is part of Pro.",
   "reviewUntickAll": "Untick all",
   "reviewTickPicks": "Tick our picks",
+  "reviewUnreadCards": "Cards with writing the app can't read",
+  "@reviewUnreadCards": {"description": "Heading of the last group on Take a look: drawn cards from chats whose writing could not be read, such as Tamil or Telugu (C45)."},
   "reviewTickOne": "Tick this image",
   "reviewUntickOne": "Untick this image",
   "reviewKeep": "Always keep",

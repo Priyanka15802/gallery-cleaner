@@ -5,8 +5,14 @@ import 'bin_log.dart';
 
 /// Images shown together under one heading, or a whole shelf.
 class ReviewGroup {
-  ReviewGroup(this.festivalKey) : year = null;
-  ReviewGroup.ofYear(int this.year) : festivalKey = null;
+  ReviewGroup(this.festivalKey) : year = null, isUnread = false;
+  ReviewGroup.ofYear(int this.year) : festivalKey = null, isUnread = false;
+
+  /// Cards from chats whose writing could not be read (C45). Last on Take a
+  /// look, with no button for many.
+  ReviewGroup.unread() : festivalKey = null, year = null, isUnread = true;
+
+  final bool isUnread;
 
   /// Null on every shelf but festivals.
   final String? festivalKey;
@@ -293,6 +299,27 @@ class ReviewController extends ChangeNotifier {
     _tickedBytes += ticked ? bytes : -bytes;
   }
 
+  /// A card from a chat on Take a look whose writing nobody could read: none
+  /// of its reasons comes from its words, and the engine gives it less than
+  /// any other image there (`DecisionRules.unreadCard`, 30, against 40 or
+  /// more).
+  static bool isUnreadCard(Finding finding) =>
+      finding.shelf == Shelf.notSure &&
+      finding.confidence < _leastFromWords &&
+      finding.reasons.contains(Reason.designedCard) &&
+      !finding.reasons.any(_fromWords.contains);
+
+  static const int _leastFromWords = 40;
+
+  static const Set<Reason> _fromWords = <Reason>{
+    Reason.greetingText,
+    Reason.festivalText,
+    Reason.birthdayText,
+    Reason.quoteText,
+    Reason.devotionalText,
+    Reason.sameImageAgain,
+  };
+
   List<ReviewGroup> _grouped() {
     if (_items.isEmpty) return const <ReviewGroup>[];
     if (shelf == Shelf.festivals) {
@@ -319,6 +346,16 @@ class ReviewController extends ChangeNotifier {
       ];
     }
     final all = ReviewGroup(null);
+    if (shelf == Shelf.notSure) {
+      final unread = ReviewGroup.unread();
+      for (final finding in _items.values) {
+        (isUnreadCard(finding) ? unread : all).items.add(finding);
+      }
+      return <ReviewGroup>[
+        if (all.items.isNotEmpty) all,
+        if (unread.items.isNotEmpty) unread,
+      ];
+    }
     // Videos stay largest first, as the engine sends them.
     if (shelf != Shelf.copies) {
       return <ReviewGroup>[all..items.addAll(_items.values)];
