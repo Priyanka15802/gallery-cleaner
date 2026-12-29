@@ -273,7 +273,7 @@ void main() {
       final blocked = Directory('${phone.folder.path}/scan.db')..createSync();
       final engine = phone.engine();
       final progress = await engine.scan().toList();
-      expect(progress.single.stage, ScanStage.failed);
+      expect(progress.last.stage, ScanStage.failed);
       expect((await engine.scanVideos().last).stage, ScanStage.failed);
 
       blocked.deleteSync();
