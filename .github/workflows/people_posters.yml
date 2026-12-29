@@ -1,16 +1,16 @@
-name: posters
+name: people-posters
 # C48: forwards with a person on them, and photos of people that must stay on
-# Kept safe (testdata/posters). Draws them around free photos, scans them on an
+# Kept safe (testdata/people_posters). Draws them around free photos, scans them on an
 # Android emulator and in an iPhone simulator, and says where each one stands.
 # None may be ticked. The photos and posters are made on each machine and never
-# uploaded. Start it by hand, or push to a branch named claude/c-...-posters...
+# uploaded. Start it by hand, or push to a branch named claude/c-...-people-posters...
 on:
   workflow_dispatch:
   push:
-    branches: ["claude/c-*-posters*"]
+    branches: ["claude/c-*-people-posters*"]
 
 concurrency:
-  group: posters-${{ github.ref }}
+  group: people-posters-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -49,7 +49,7 @@ jobs:
         run: |
           python3 -m venv /tmp/pillow
           /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
-          /tmp/pillow/bin/python testdata/posters/make_posters.py fetch out/posters
+          /tmp/pillow/bin/python testdata/people_posters/make_posters.py fetch out/posters
       - name: Let the emulator use the machine's own processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -65,7 +65,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          script: bash testdata/posters/on_emulator.sh apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk out/posters
+          script: bash testdata/people_posters/on_emulator.sh apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk out/posters
       - if: always()
         run: cat out/posters/result.md >> "$GITHUB_STEP_SUMMARY" || true
 
@@ -82,7 +82,7 @@ jobs:
         run: |
           python3 -m venv /tmp/pillow
           /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
-          /tmp/pillow/bin/python testdata/posters/make_posters.py fetch out/people
+          /tmp/pillow/bin/python testdata/people_posters/make_posters.py fetch out/people
       - run: cd apps/engine_lab && flutter build ios --simulator --debug
       # The part "people" of tool/iphone_on_simulator.sh scans what is in out/people.
       # Its own count is for the photos of people, so it may fail here.
@@ -91,6 +91,6 @@ jobs:
         run: |
           python3 -m venv /tmp/pillow2
           /tmp/pillow2/bin/pip install -q -r testdata/requirements.txt
-          /tmp/pillow2/bin/python testdata/posters/make_posters.py score out/people out/iphone/people.txt out/people/result.md
+          /tmp/pillow2/bin/python testdata/people_posters/make_posters.py score out/people out/iphone/people.txt out/people/result.md
       - if: always()
         run: cat out/people/result.md >> "$GITHUB_STEP_SUMMARY" || true

@@ -30,6 +30,11 @@ class BinLog {
   /// not put them back.
   final Map<String, Set<String>> _takenOut = <String, Set<String>>{};
 
+  /// The person took the tick off these and has not put it back, on whichever
+  /// screen. Not ticked in advance again for as long as the app runs, and never
+  /// written down.
+  final Set<String> tickTakenOff = <String>{};
+
   /// In the bin for all we know, in the order they were moved.
   Future<List<String>> ids() async {
     await _read();
@@ -145,6 +150,7 @@ class BinLog {
   }
 
   Future<void> clear() async {
+    tickTakenOff.clear();
     await _read();
     for (final list in _lists.values) {
       list.clear();

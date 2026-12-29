@@ -13,11 +13,17 @@ import 'dart:typed_data';
 /// It decides nothing. It only says that the words are worth reading: what
 /// they say decides, and an image with a face is never ticked.
 abstract final class DesignedAround {
-  /// The share of equally bright neighbours in the smoothest of the four edge
-  /// bands, each a quarter of the image. On the drawn posters of
-  /// `testdata/posters` it was at least this on 117 of 142, and on 15 of the 31
-  /// photos with words across or below them.
-  static const double smoothEdge = 0.6;
+  /// The share of equally bright neighbours: in the whole preview, in the
+  /// smoothest of the four edge bands, each a quarter of the image, and in the
+  /// next smoothest. A plain wall or a sky behind somebody is smooth along one
+  /// edge too, so all three must be smooth. Measured on a computer, in
+  /// previews as large as the phone's: these were all reached by 89 of the 142
+  /// drawn posters of `testdata/people_posters`, by 2 of its 31 photos with
+  /// words written across or below them, and by 7 of the 108 photos of
+  /// `tool/people_photos.py`.
+  static const double smoothWhole = 0.5;
+  static const double smoothEdge = 0.7;
+  static const double smoothSecondEdge = 0.6;
 
   static bool looksSo(Uint8List rgba, {required int width, required int height}) {
     if (width < _smallestSide ||
@@ -31,14 +37,17 @@ abstract final class DesignedAround {
           (299 * rgba[i * 4] + 587 * rgba[i * 4 + 1] + 114 * rgba[i * 4 + 2]) ~/
           1000;
     }
+    if (_flatShare(brightness, width, 0, 0, width, height) < smoothWhole) {
+      return false;
+    }
     final band = height ~/ 4, side = width ~/ 4;
     final shares = <double>[
       _flatShare(brightness, width, 0, 0, width, band),
       _flatShare(brightness, width, 0, height - band, width, height),
       _flatShare(brightness, width, 0, 0, side, height),
       _flatShare(brightness, width, width - side, 0, width, height),
-    ];
-    return shares.any((share) => share >= smoothEdge);
+    ]..sort();
+    return shares[3] >= smoothEdge && shares[2] >= smoothSecondEdge;
   }
 
   static const int _smallestSide = 64;

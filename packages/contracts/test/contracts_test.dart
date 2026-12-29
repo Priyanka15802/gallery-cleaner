@@ -203,6 +203,24 @@ void main() {
     expect(after.keptSafeCount, before.keptSafeCount + 1);
   });
 
+  test('posters come oldest first and are never ticked', () async {
+    final e = engine();
+    expect((await e.posterSummary()).count, 0);
+    await e.scan().drain<void>();
+    final before = await e.posterSummary();
+    expect(before.count, isPositive);
+    final all = await e.posters(limit: 1000);
+    expect(all, hasLength(before.count));
+    expect(all.any((f) => f.tickedInAdvance), isFalse);
+    expect(all.first.item.addedAt.isBefore(all.last.item.addedAt), isTrue);
+
+    await e.keep(<String>[all.first.item.id]);
+    final result = await e.moveToBin(<String>[all.last.item.id]);
+    expect(result.changedIds, hasLength(1));
+    expect(result.bytes, all.last.item.bytes);
+    expect((await e.posterSummary()).count, before.count - 2);
+  });
+
   test('an own photo from an earlier year, and not one that was refused',
       () async {
     final day = DateTime(2026, 12, 27);

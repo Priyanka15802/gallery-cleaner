@@ -52,7 +52,7 @@ void main() {
       'Happy Diwali',
       'Wishing you a Happy Diwali\nMay this festival fill your home with light',
       'दीपावली की हार्दिक शुभकामनाएं',
-      'Happy Diwali\nFrom all of us at Gupta General Stores',
+      'Happy Diwali\nWith best wishes, Royal Hair Studio',
       'Good Morning Friends',
       'शुभ प्रभात',
       'Thought of the Day\nWorry less, walk more, laugh often',
@@ -74,6 +74,13 @@ void main() {
         expect(found.shelf, Shelf.devotional, reason: text);
         expect(found.tickedInAdvance, isFalse, reason: text);
       }
+    });
+
+    test('a word of a shop\'s notice keeps it safe, as on any card', () {
+      expect(
+        decide('Happy Diwali\nFrom all of us at Gupta General Stores')!.shelf,
+        Shelf.protected,
+      );
     });
 
     test('without the design around it stays on Kept safe, as before', () {
@@ -113,15 +120,16 @@ void main() {
   });
 
   group('what is designed around the people', () {
-    // 64 by 64, as the smallest preview that counts.
-    Uint8List preview({required bool smoothBand}) {
+    // 64 by 64, as the smallest preview that counts. [smooth] says where the
+    // pixels are all alike; elsewhere they have grain, as in a photo.
+    Uint8List preview(bool Function(int x, int y) smooth) {
       var seed = 7;
       int noise() => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % 200;
       final rgba = Uint8List(64 * 64 * 4);
       for (var y = 0; y < 64; y++) {
         for (var x = 0; x < 64; x++) {
           final at = (y * 64 + x) * 4;
-          final v = smoothBand && y >= 48 ? 180 : 30 + noise();
+          final v = smooth(x, y) ? 180 : 30 + noise();
           rgba
             ..[at] = v
             ..[at + 1] = v
@@ -132,26 +140,19 @@ void main() {
       return rgba;
     }
 
-    test('a smooth band along an edge is a design', () {
-      expect(
-        DesignedAround.looksSo(
-          preview(smoothBand: true),
-          width: 64,
-          height: 64,
-        ),
-        isTrue,
-      );
+    bool looks(bool Function(int x, int y) smooth) =>
+        DesignedAround.looksSo(preview(smooth), width: 64, height: 64);
+
+    test('a photo on a smooth card, with a band of words, is a design', () {
+      expect(looks((x, y) => y >= 32 || x >= 48), isTrue);
+    });
+
+    test('a smooth sky along one edge is not', () {
+      expect(looks((x, y) => y < 16), isFalse);
     });
 
     test('grain to every edge is a photo', () {
-      expect(
-        DesignedAround.looksSo(
-          preview(smoothBand: false),
-          width: 64,
-          height: 64,
-        ),
-        isFalse,
-      );
+      expect(looks((x, y) => false), isFalse);
     });
   });
 }

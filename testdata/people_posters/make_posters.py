@@ -8,9 +8,9 @@ and traps that must stay on Kept safe: family photos with a greeting written
 across, a selfie in a frame of lamps, a wedding card with the couple, an ID card,
 a school notice with a child.
 
-    python3 testdata/posters/make_posters.py --plan          writes posters.csv
-    python3 testdata/posters/make_posters.py fetch <folder>  fetches the photos and draws everything
-    python3 testdata/posters/make_posters.py score <folder> <found> <out.md>   counts what the lab app said
+    python3 testdata/people_posters/make_posters.py --plan          writes posters.csv
+    python3 testdata/people_posters/make_posters.py fetch <folder>  fetches the photos and draws everything
+    python3 testdata/people_posters/make_posters.py score <folder> <found> <out.md>   counts what the lab app said
 
 The photos come from the validation set of Open Images (CC BY 2.0), as in
 tool/people_photos.py. photos.csv names each one, its author and its page. They

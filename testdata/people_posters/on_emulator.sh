@@ -51,4 +51,4 @@ until adb logcat -d -s flutter | tr -d '\r' | sed -n 's/.*PEOPLE_RUN //p' >"$log
   sleep 5
 done
 grep -v '^{' "$log"
-"${PYTHON:-python3}" testdata/posters/make_posters.py score "$folder" "$log" "$folder/result.md"
+"${PYTHON:-python3}" testdata/people_posters/make_posters.py score "$folder" "$log" "$folder/result.md"

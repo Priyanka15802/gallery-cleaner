@@ -72,10 +72,10 @@ final class SafetyFacts {
   /// Somebody is on it, but no face was found: from behind, or far away.
   final bool showsPerson;
 
-  /// C48: there are faces, and something was designed around them: a smooth
-  /// band of colour, a frame or a ribbon along an edge, as on a poster that a
-  /// shop or a neighbour sends. Its words are read then, although the faces
-  /// would keep it safe without them (`scan/designed_around.dart`).
+  /// C48: something looks designed around whoever is on it: smooth bands of
+  /// colour, a frame or a ribbon along the edges, as on a poster that a shop
+  /// or a neighbour sends. With a face, its words are read then, although the
+  /// face would keep it safe without them (`scan/designed_around.dart`).
   final bool looksDesignedAround;
 
   /// The second, careful look for people has been done as well. The first one
