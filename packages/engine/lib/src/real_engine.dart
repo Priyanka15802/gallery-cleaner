@@ -388,16 +388,10 @@ class RealEngine
       );
       return;
     }
-    // At once: what follows can take a slow phone some time.
-    yield const ScanProgress(
-      stage: ScanStage.listing,
-      done: 0,
-      total: 0,
-      foundCount: 0,
-      foundBytes: 0,
-    );
     // Whoever stopped this scan, or started another, has told the phone.
     if (identical(_scan, scan)) await _later.searchIs(SearchState.running);
+    // Before the first word of the search: whoever hears it may at once ask to be
+    // told when it is done.
     if (identical(_scan, scan)) await _reminders.searchBegins(fresh: fresh);
     var state = SearchState.unfinished;
     try {
