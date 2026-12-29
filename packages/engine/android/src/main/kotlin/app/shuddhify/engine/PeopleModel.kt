@@ -6,6 +6,7 @@ import android.graphics.Rect
 import org.tensorflow.lite.Interpreter
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.abs
 
 /**
  * Says how sure it is that somebody is on an image, also from behind or far away, where no face can
@@ -19,21 +20,38 @@ internal class PeopleModel(
 
     @Volatile private var isClosed = false
 
-    /** From 0 to 1, for one part of the image. */
+    /**
+     * From 0 to 1, for one part of the image. From [limit] on it counts as somebody.
+     *
+     * The quick way of running the model rounds a little differently, by up to 0.08. So near the
+     * limit the exact way has the last word, and what counts as somebody stays the same.
+     */
     @Synchronized
     fun look(
         image: Bitmap,
         part: Rect,
+        limit: Double,
     ): Double {
         // Whoever closes it waits for this part of the image, and not for the others.
         check(!isClosed) { "The app is closed." }
-        val interpreter = model ?: open().also { model = it }
+        val pixels = pixels(image, part)
+        val quick = run(model ?: open(isQuick = true).also { model = it }, pixels)
+        if (abs(quick - limit) > DOUBT) return quick
+        pixels.rewind()
+        // Seldom, so it is not kept: it takes 20 MB.
+        return open(isQuick = false).use { run(it, pixels) }
+    }
+
+    private fun run(
+        interpreter: Interpreter,
+        pixels: ByteBuffer,
+    ): Double {
         // Two answers, the places and the scores, in an order that the file decides.
         val outputs = (0 until interpreter.outputTensorCount).map { interpreter.getOutputTensor(it) }
         val answers =
             outputs.map { ByteBuffer.allocateDirect(it.numBytes()).order(ByteOrder.nativeOrder()) }
         interpreter.runForMultipleInputsOutputs(
-            arrayOf<Any>(pixels(image, part)),
+            arrayOf<Any>(pixels),
             answers.withIndex().associate { (index, answer) -> index to answer as Any },
         )
         val place = outputs.indexOfFirst { it.shape().last() == KINDS }
@@ -59,12 +77,11 @@ internal class PeopleModel(
         model = null
     }
 
-    private fun open(): Interpreter {
+    private fun open(isQuick: Boolean): Interpreter {
         val file = context.assets.open("people.tflite").use { it.readBytes() }
         val buffer = ByteBuffer.allocateDirect(file.size).order(ByteOrder.nativeOrder())
         buffer.put(file).rewind()
-        // The faster way, XNNPACK, takes twice the memory.
-        return Interpreter(buffer, Interpreter.Options().setNumThreads(1).setUseXNNPACK(false))
+        return Interpreter(buffer, Interpreter.Options().setNumThreads(1).setUseXNNPACK(isQuick))
     }
 
     /** The part squeezed into the model's square, three bytes for each pixel. */
@@ -100,5 +117,8 @@ internal class PeopleModel(
     private companion object {
         const val SIDE = 320
         const val KINDS = 90
+
+        /** More than the two ways differed on 1,863 pictures. */
+        const val DOUBT = 0.1
     }
 }

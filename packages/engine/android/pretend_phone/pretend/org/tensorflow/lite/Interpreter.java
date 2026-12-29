@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Answers after a tenth of a second that nobody is there. */
-public class Interpreter {
+public class Interpreter implements AutoCloseable {
     public static class Options {
         public Options setNumThreads(int threads) { return this; }
 
