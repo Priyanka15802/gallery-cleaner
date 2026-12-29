@@ -29,6 +29,7 @@
   "firstLook": "দেখার জন্য এ পর্যন্ত {number}টি ছবি",
   "firstSee": "এগুলো দেখুন",
   "scanCharging": "অ্যাপ বন্ধ করলেও, ফোন চার্জ হওয়ার সময় বা অ্যাপ আবার খুললে খোঁজা চলতে পারে।",
+  "scanListed": "এ পর্যন্ত {number}টি {count, plural, =1{ছবি} other{ছবি}}",
   "scanProgress": "{total}-এর মধ্যে {done}",
   "scanStop": "থামান",
   "scanStopped": "আপনি খোঁজা থামিয়েছেন।",

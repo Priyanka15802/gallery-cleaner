@@ -29,6 +29,7 @@
   "firstLook": "{count, plural, =1{பார்க்க இதுவரை 1 படம்} other{பார்க்க இதுவரை {number} படங்கள்}}",
   "firstSee": "பாருங்கள்",
   "scanCharging": "ஆப்பை மூடினாலும், போன் சார்ஜ் ஆகும்போது அல்லது ஆப்பை மீண்டும் திறக்கும்போது தேடல் தொடரலாம்.",
+  "scanListed": "இதுவரை {number} {count, plural, =1{படம்} other{படங்கள்}}",
   "scanProgress": "{total}-இல் {done}",
   "scanStop": "நிறுத்தவும்",
   "scanStopped": "நீங்கள் தேடலை நிறுத்தினீர்கள்.",

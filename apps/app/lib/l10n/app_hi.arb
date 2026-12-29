@@ -29,6 +29,7 @@
   "firstLook": "{count, plural, =1{देखने के लिए अब तक 1 तस्वीर} other{देखने के लिए अब तक {number} तस्वीरें}}",
   "firstSee": "तस्वीरें देखें",
   "scanCharging": "ऐप बंद करने पर भी, फ़ोन चार्ज होते समय या ऐप दोबारा खोलने पर खोज आगे चल सकती है।",
+  "scanListed": "अब तक {number} {count, plural, =1{तस्वीर} other{तस्वीरें}}",
   "scanProgress": "{total} में से {done}",
   "scanStop": "रोकें",
   "scanStopped": "आपने खोज रोक दी।",

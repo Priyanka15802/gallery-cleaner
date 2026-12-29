@@ -218,6 +218,9 @@ class ScanController extends ChangeNotifier {
   /// what matters now.
   bool get beforeFirstClean => _hasCleaned == false;
 
+  /// The person has moved images to the bin before.
+  bool get afterFirstClean => _hasCleaned ?? false;
+
   /// A free shelf that is ready for the first clean. It stays the same one
   /// once it was offered, also after the scan.
   ShelfSummary? get firstWin => _found(_first);
@@ -315,6 +318,15 @@ class ScanController extends ChangeNotifier {
   /// The search has got past listing. The numbers of a list that was stopped
   /// half way would be too small.
   bool _isListed = false;
+
+  /// An earlier search on this visit has got so far.
+  bool _wasListed = false;
+
+  /// The phone is still naming its images, and nobody can say yet how many there
+  /// are in all. After an earlier search that is known.
+  bool get isCounting =>
+      _progress?.stage == ScanStage.listing &&
+      (_progress?.done == 0 || !wasHere && !_wasListed);
 
   /// While a search runs, only for the first card.
   Future<void> _readPlaces() async {
@@ -538,7 +550,7 @@ class ScanController extends ChangeNotifier {
     _lessIsEnough = false;
     _places = null;
     _askedPlaces = false;
-    _isListed = false;
+    _isListed = _wasListed = false;
     _screenshots = null;
     _before = null;
     _last = null;
@@ -623,23 +635,39 @@ class ScanController extends ChangeNotifier {
     if (value.stage == ScanStage.copies ||
         value.stage == ScanStage.reading ||
         value.stage == ScanStage.done) {
-      _isListed = true;
+      _isListed = _wasListed = true;
     }
     if (value.stage == ScanStage.copies || value.stage == ScanStage.reading) {
       unawaited(_readPlaces());
     }
     _notify();
-    if (_untilRefresh != null) {
+    if (_untilRefresh != null || _isAsking) {
       _missedRefresh = true;
       return;
     }
-    unawaited(refresh());
+    unawaited(_refreshInTurn());
     _untilRefresh = Timer(refreshEvery, () {
       _untilRefresh = null;
-      if (!_missedRefresh) return;
+      if (_isAsking || !_missedRefresh) return;
       _missedRefresh = false;
-      unawaited(refresh());
+      unawaited(_refreshInTurn());
     });
+  }
+
+  /// A slow phone can take many seconds for its first answer. Meanwhile the
+  /// same question is not asked again and again.
+  bool _isAsking = false;
+
+  Future<void> _refreshInTurn() async {
+    _isAsking = true;
+    try {
+      await refresh();
+    } finally {
+      _isAsking = false;
+    }
+    if (_disposed || !_missedRefresh || _untilRefresh != null) return;
+    _missedRefresh = false;
+    unawaited(_refreshInTurn());
   }
 
   void _onEnd() {
