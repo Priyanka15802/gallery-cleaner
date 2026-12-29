@@ -23,7 +23,7 @@ on:
         type: boolean
         default: false
       only_greetings:
-        description: Only the greeting videos and their traps
+        description: Only the greeting videos and their traps. No other run tries them
         type: boolean
         default: false
       mac:
@@ -116,7 +116,7 @@ jobs:
   # The Hindi words are set by a library that Macs do not have. Those with photos of
   # people are made on the Mac itself, because they are never uploaded.
   greeting-videos:
-    if: ${{ !inputs.only_many && !inputs.only_people }}
+    if: ${{ inputs.only_greetings }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
