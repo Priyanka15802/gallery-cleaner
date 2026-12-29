@@ -90,10 +90,33 @@ final class ProTests: Walk {
     tap(find(buy))
     see(text("proPending"))
     app.terminate()
+    func shop(_ when: String) {
+      let all = session.allTransactions().map {
+        "\($0.identifier) state=\($0.state.rawValue) asks=\($0.pendingAskToBuyConfirmation)"
+      }
+      print("WALK SHOP \(Date()) \(when): \(all)")
+    }
+    shop("before the yes")
     try session.approveAskToBuyTransaction(identifier: bought())
+    shop("after the yes")
+    FileManager.default.createFile(atPath: "/tmp/hang", contents: nil)
+    let limit = Date().addingTimeInterval(60)
+    while !FileManager.default.fileExists(atPath: "/tmp/hung"), Date() < limit {
+      Thread.sleep(forTimeInterval: 0.5)
+    }
+    print("WALK SHOP \(Date()) hangs=\(FileManager.default.fileExists(atPath: "/tmp/hung"))")
     openPro()
-    see(text("proOwned"))
-    picture("approved-while-closed")
+    print("WALK SHOP \(Date()) page open, owned=\(text("proOwned").exists) price=\(buy.exists)")
+    let start = Date()
+    if text("proOwned").waitForExistence(timeout: 200) {
+      print("WALK RESULT owned after \(Int(Date().timeIntervalSince(start))) s at \(Date())")
+      return
+    }
+    app.terminate()
+    openPro()
+    let later = text("proOwned").waitForExistence(timeout: 30)
+    print("WALK RESULT missed, after another start owned=\(later)")
+    XCTFail("missed")
   }
 
   /// Nothing to restore, then a purchase made on another phone.

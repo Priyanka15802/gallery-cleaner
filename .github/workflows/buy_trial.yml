@@ -1,0 +1,23 @@
+name: buy-trial
+on:
+  push:
+    branches: [claude/b-approved-late-trial]
+permissions:
+  contents: read
+jobs:
+  buy:
+    strategy:
+      fail-fast: false
+      matrix:
+        which: [new, old]
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: matrix.which == 'old'
+        run: git fetch --depth=1 origin main && git checkout FETCH_HEAD -- apps/app/lib/src/store/phone_store.dart && git status --short
+      - run: bash apps/app/tool/buy_on_iphone.sh

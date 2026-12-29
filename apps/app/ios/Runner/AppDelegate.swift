@@ -1,5 +1,6 @@
 import Flutter
 import StoreKit
+import StoreKit
 import UIKit
 import engine
 
@@ -9,6 +10,7 @@ import engine
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    spy()
     EnginePlugin.finishSearchesWhileCharging { GeneratedPluginRegistrant.register(with: $0) }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
@@ -79,6 +81,44 @@ import engine
       }
       AppStore.requestReview(in: scene)
       result(true)
+    }
+  }
+}
+
+/// Trial only: writes what the shop tells this app to the computer's own disk.
+func note(_ line: String) {
+  let file = "/tmp/shop.txt"
+  if !FileManager.default.fileExists(atPath: file) {
+    FileManager.default.createFile(atPath: file, contents: nil)
+  }
+  guard let out = FileHandle(forWritingAtPath: file) else { return }
+  out.seekToEndOfFile()
+  out.write("SPY \(Date()) \(line)\n".data(using: .utf8)!)
+  out.closeFile()
+}
+
+func told(_ result: VerificationResult<Transaction>) -> String {
+  switch result {
+  case .verified(let t): return "verified \(t.id) revoked=\(t.revocationDate != nil)"
+  case .unverified(let t, let error):
+    return "UNVERIFIED \(t.id) \(error) signed=\(t.signedDate) now=\(Date())"
+  }
+}
+
+func spy() {
+  note("app starts")
+  Task.detached { for await r in Transaction.updates { note("update \(told(r))") } }
+  Task.detached {
+    var before = ""
+    for _ in 0..<200 {
+      var has: [String] = []
+      for await r in Transaction.currentEntitlements { has.append("has \(told(r))") }
+      for await r in Transaction.all { has.append("all \(told(r))") }
+      for await r in Transaction.unfinished { has.append("unfinished \(told(r))") }
+      let now = has.map { $0.components(separatedBy: " now=")[0] }.joined(separator: "; ")
+      if now != before { note("sees [\(now)]") }
+      before = now
+      try? await Task.sleep(nanoseconds: 500_000_000)
     }
   }
 }

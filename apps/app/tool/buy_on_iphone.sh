@@ -51,24 +51,28 @@ buy() {
   return "$code"
 }
 
-if ! buy "" RunnerUITests/ProTests; then
-  # The test shop sometimes signs a purchase with a certificate that iOS calls
-  # expired, and a slow Mac can miss Apple's sheet, so what failed gets a second try.
-  # On an empty phone: a payment that was left halfway can still arrive later, and
-  # then the second try would find Pro already bought.
-  failed=()
-  while IFS= read -r name; do failed+=("RunnerUITests/ProTests/$name"); done < <(
-    sed -nE "s/^Test Case '-\[RunnerUITests\.ProTests (.*)\]' failed.*/\1/p" "$out/tests.txt" | sort -u)
-  [ "${#failed[@]}" -gt 0 ] || failed=(RunnerUITests/ProTests)
-  echo "Once more on an empty phone: ${failed[*]}"
+# Trial only: the shop on the Mac stops answering for a while.
+hang() {
+  while [ ! -e /tmp/hang ]; do sleep 0.3; done
+  local port pid
+  port="$(xcrun simctl spawn "$phone" log show --last 3m --style compact --predicate 'process == "storekitd"' |
+    grep -oE 'localhost:[0-9]+' | tail -1 | cut -d: -f2)"
+  pid="$(lsof -nP -t -iTCP:"$port" -sTCP:LISTEN | head -1)"
+  echo "HANG $(date -u +%T) port=$port pid=$pid $(ps -o command= -p "$pid" | cut -c1-200)"
+  kill -STOP "$pid"
+  touch /tmp/hung
+  sleep "$1"
+  kill -CONT "$pid"
+  echo "HANG $(date -u +%T) over"
+}
+for pause in 30 80 30 80; do
+  echo "== pause $pause"
+  rm -f /tmp/shop.txt /tmp/hang /tmp/hung
+  hang "$pause" & watcher=$!
+  buy "$pause-" RunnerUITests/ProTests/testApprovedWhileClosed || true
+  kill "$watcher" 2>/dev/null || true
+  cat /tmp/shop.txt || true
   xcrun simctl shutdown "$phone"
   xcrun simctl erase "$phone"
   xcrun simctl bootstatus "$phone" -b >/dev/null
-  if ! buy again- "${failed[@]}"; then
-    echo "The screen said:"
-    sed -n '/ON-THE-SCREEN/,/Path to element/p' "$out/again-tests.txt" | grep label: | cut -c1-250 | head -80 || true
-    echo "::error::Buying Pro failed twice. The pictures of the way there are kept with this run."
-    exit 1
-  fi
-  echo "::warning::A test of buying Pro failed first and passed when it was tried again."
-fi
+done
