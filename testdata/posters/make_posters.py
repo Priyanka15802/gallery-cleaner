@@ -481,22 +481,31 @@ def score(folder, found, out):
     for line in Path(found).read_text(encoding="utf-8").splitlines():
         line = line[line.find("{"):] if "{" in line else ""
         if line.startswith("{"):
-            row = json.loads(line)
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
             if row.get("name") in notes:
                 said[notes[row["name"]]] = row
     place = {"notSure": "Take a look", "protected": "Kept safe", "devotional": "Devotional", None: "nowhere"}
+    photo_group = {p["photo"]: p["group"] for p in read_photos()}
     groups = {}
     ticked = []
     for pid, row in plan.items():
         answer = said.get(pid)
+        # A statue or a painting on which the phone sees nobody is a drawn card to
+        # the engine, and may be ticked like one. A real person never.
+        depicted = photo_group[row["photo"]] == "dep"
         if answer is None:
             where = "not seen"
         elif answer.get("ticked"):
             where = "ticked"
-            ticked.append(pid)
+            if not depicted:
+                ticked.append(pid)
         else:
             where = place.get(answer.get("shelf"), "another shelf")
-        key = (row["group"], row["answer"])
+        what = "statue or painting" if depicted else ("poster" if row["group"] == "poster" else "trap")
+        key = (what, row["answer"])
         groups.setdefault(key, {}).setdefault(where, 0)
         groups[key][where] += 1
     columns = ["ticked", "Take a look", "Devotional", "Kept safe", "another shelf", "nowhere", "not seen"]
@@ -505,7 +514,7 @@ def score(folder, found, out):
         lines.append(f"| {group} | {answer} | " + " | ".join(str(counts.get(c, 0)) for c in columns) + " |")
     text = "\n".join(lines) + "\n"
     if ticked:
-        text += "\n**Ticked:** " + ", ".join(ticked) + "\n"
+        text += "\n**Ticked with a real person on it:** " + ", ".join(ticked) + "\n"
     Path(out).write_text(text)
     print(text)
     # One line per image, for the next step.
