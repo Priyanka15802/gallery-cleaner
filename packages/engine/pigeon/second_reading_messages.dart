@@ -18,23 +18,15 @@ import 'package:pigeon/pigeon.dart';
     swiftOptions: SwiftOptions(includeErrorClass: false),
   ),
 )
-/// The ways of reading again. Each phone knows only some of them.
+/// The ways of reading again. Both only change the picture, and the phone's
+/// readers then read it as in the first reading.
 enum ReadingWay {
-  /// Android only: ML Kit's reader for Latin letters, where the first reading
-  /// used the one for Devanagari.
-  latin,
-
   /// Light turned into dark and dark into light.
   inverted,
 
-  /// Grey, with its darkest and lightest hundredth stretched to black and white.
-  grey,
-
-  /// At each spot only the brightest of red, green and blue, stretched the same way.
+  /// At each spot only the brightest of red, green and blue, as grey, with its
+  /// darkest and lightest hundredth stretched to black and white.
   brightest,
-
-  /// Twice as wide and high.
-  large,
 }
 
 /// One line and where it is, from 0 to 1 across and down the image.
@@ -66,11 +58,17 @@ class AgainReading {
     required this.lines,
     required this.hindiLines,
     required this.areas,
+    required this.width,
+    required this.height,
   });
 
   final List<AgainLine> lines;
   final List<AgainLine> hindiLines;
   final List<AgainBox> areas;
+
+  /// The size of the picture that was read, in pixels.
+  final int width;
+  final int height;
 }
 
 /// A place on the image, from 0 to 1 across and down.
