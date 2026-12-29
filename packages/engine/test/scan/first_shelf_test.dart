@@ -219,9 +219,14 @@ void main() {
       });
       final engine = phone.engine();
       final seen = <String>{};
-      engine.lookingAt.listen(seen.add);
+      final alsoSeen = <String>{};
+      // As the app asks for it, and more than one may listen.
+      final LookingApi looking = engine;
+      looking.lookingAt.listen(seen.add);
+      looking.lookingAt.listen(alsoSeen.add);
       await engine.scan().drain<void>();
       expect(seen, {'1', '2', '3'});
+      expect(alsoSeen, seen);
     },
   );
 
