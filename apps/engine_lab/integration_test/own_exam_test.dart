@@ -41,7 +41,22 @@ void main() {
       }
     }
 
+    /// Scrolls down for it on a small screen.
     Future<void> tap(String words) async {
+      await until(
+        find.byWidgetPredicate(
+          (w) => w is Text && w.data == words || w is ScrollView,
+        ),
+        seconds: 60,
+      );
+      for (var tries = 0; tries < 20; tries++) {
+        if (find.text(words).evaluate().isNotEmpty) break;
+        await tester.drag(
+          find.byWidgetPredicate((w) => w is ScrollView).last,
+          const Offset(0, -150),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+      }
       await until(find.text(words));
       await tester.ensureVisible(find.text(words));
       await tester.pump(const Duration(milliseconds: 400));

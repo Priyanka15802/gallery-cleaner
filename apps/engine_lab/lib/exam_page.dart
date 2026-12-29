@@ -452,12 +452,13 @@ class _ExamPageState extends State<ExamPage> {
             children: <Widget>[
               Text(isOver ? 'Finished' : 'So far', style: theme.titleLarge),
               const SizedBox(height: 8),
-              SelectableText(_text),
-              const SizedBox(height: 8),
               FilledButton(
                 onPressed: _copy,
                 child: const Text('Copy the numbers'),
               ),
+              const SizedBox(height: 8),
+              SelectableText(_text),
+              const SizedBox(height: 8),
               if (!isOver)
                 FilledButton.tonal(
                   onPressed: () => setState(() {
