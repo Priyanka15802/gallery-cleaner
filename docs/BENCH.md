@@ -126,7 +126,7 @@ EMULATOR, NOT A PHONE. Android 15, two processors, release build, 9,912 drawn im
 
 **The price:** the first tick comes about four seconds later. Images are shown now before that second look, and only that look allows a tick. The processors are busy with the first images in the meantime. The search as a whole is neither faster nor slower.
 
-**What this does not show:** an emulator reads words much more slowly than a phone, and its files are small. How long the first shelf takes on the owner's Galaxy M31, only that phone can tell. On an iPhone nothing but the notes and the rules is loaded ahead, so less is gained there, and nothing was measured.
+**What this does not show:** an emulator reads words much more slowly than a phone, and its files are small. How long the first shelf takes on the owner's Galaxy M31, only that phone can tell. **It did, on 30 December, two minutes past midnight:** with the build of 23:32 almost 30 seconds went by before any image showed, after almost a minute the night before (B72). On an iPhone nothing but the notes and the rules is loaded ahead, so less is gained there, and nothing was measured.
 
 **Ticks:** 826 drawn images on a computer had the same shelf, tick and reasons before and after, one by one. On an emulator with four processors, `main` at d082706 and then this version (run 52410936922), each shelf had the same number of ticks:
 
@@ -299,6 +299,18 @@ On the shelves:
 ```
 
 An image can have several reasons. "The only reason" counts those that would have been ticked without it.
+
+## The owner's own exam (B66)
+
+What the owner says about images from his own chats, beside what the engine says about them. Counts only, as the button "Copy the numbers" gives them.
+
+| Day | Phone | Rules | Which images | Answered | Forwards | ticked | Take a look | Devotional | Kept safe | nowhere | His own | ticked | Can't say |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 29 Dec 2026, 11:55 pm | Galaxy M31 (SM-M315F), Android 12 | 16 | the week of Diwali 2026, all 75 | 75 | 24 | **4** | 7 | 1 | **9** | 3 | 27 | **0** | 24 |
+
+Of his own 27, one was in Take a look, 16 on Kept safe and 10 nowhere. Why the 20 forwards were not ticked (one can have several reasons): a face or a person 9, a festival or a quote that is not clear 4, unfamiliar words 3, no greeting seen in its words 2, words that the phone could not read 2, a message 1, no words found 1, words of faith 1.
+
+What it says: nothing of his own was picked, and that must stay so. But only 4 of 24 real forwards were ticked, and 12 could be seen on a shelf that offers them. The largest single reason is a person on the picture, which none of our drawn cards has (C48). It is one week on one phone, so more exams have to confirm it.
 
 ## Versions that were uploaded
 

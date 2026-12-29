@@ -87,20 +87,6 @@ class StoreCards {
     );
   }
 
-  /// The cards on the feature graphic.
-  static List<CardDrawing> forFeature(String language) => <CardDrawing>[
-    _card(
-      _in(language, 'शुभ\nरात्रि'),
-      0xFF16324F,
-      0xFF3E5C76,
-      _moon,
-      light: true,
-    ),
-    _card('Happy\nBirthday', 0xFFF9D5E5, 0xFFF4A9C4, _balloons),
-    _card('सुप्रभात', 0xFFFFE8A3, 0xFFF6B26B, _sun),
-  ];
-  static const CardDrawing photo = _hills;
-
   static final Map<Shelf, int> _numberOfKinds = _kindsIn('en')
       .map((shelf, kinds) => MapEntry(shelf, kinds.length));
 

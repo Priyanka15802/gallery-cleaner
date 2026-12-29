@@ -53,13 +53,32 @@ const List<_Phone> _phones = <_Phone>[
 const double _appWidth = 400;
 
 const Key _photographed = Key('photographed');
-const KitColors _colors = KitColors.light;
+
+/// The gold of the icon, from the middle to the edge, and the letters on it.
+const List<Color> _gold = <Color>[
+  Color(0xFFFFD766),
+  Color(0xFFFFC02F),
+  Color(0xFFF5A41C),
+];
+const Color _ink = Color(0xFF3A1D00);
+const Color _shade = Color(0x59461C00);
+
+/// The camera and the cards that fly into it, drawn by store/look/make.sh.
+late final ui.Image _sceneFirst;
+late final ui.Image _sceneWide;
+
+Future<ui.Image> _load(String path) async {
+  final codec = await ui.instantiateImageCodec(File(path).readAsBytesSync());
+  return (await codec.getNextFrame()).image;
+}
 
 void main() {
   final cards = <String, StoreCards>{};
 
   setUpAll(() async {
     await loadStoreFonts();
+    _sceneFirst = await _load('$storeFolder/look/first.png');
+    _sceneWide = await _load('$storeFolder/look/wide.png');
     for (final code in storeLanguages.keys) {
       cards[code] = await StoreCards.draw(code);
     }
@@ -80,10 +99,7 @@ void main() {
   }
 
   test('icon', () async {
-    final codec = await ui.instantiateImageCodec(
-      File('../../brand/icons/icon_1024.png').readAsBytesSync(),
-    );
-    final icon = (await codec.getNextFrame()).image;
+    final icon = await _load('../../brand/icons/icon_1024.png');
     const side = 512.0;
     final small = StoreCards.paint(const Size.square(side), (canvas, size) {
       canvas.drawImageRect(
@@ -134,7 +150,13 @@ Future<void> _screenshots(
       final shot = await page.toImage(pixelRatio: tester.view.devicePixelRatio);
       final whole = StoreCards.paint(
         phone.size,
-        (canvas, size) => _frame(canvas, phone, shot, words[screen]!.caption),
+        (canvas, size) => _frame(
+          canvas,
+          phone,
+          shot,
+          words[screen]!.caption,
+          withCamera: screen == storeScreens.first,
+        ),
       );
       _save('$folder/${screenshotName(screen)}', await _withoutAlpha(whole));
     });
@@ -206,77 +228,122 @@ Future<void> _screenshots(
   expect(taken, storeScreens.toSet());
 }
 
-/// The caption above, and the app below it.
-void _frame(Canvas canvas, _Phone phone, ui.Image shot, String caption) {
+void _paintGold(Canvas canvas, Size size) => canvas.drawRect(
+  Offset.zero & size,
+  Paint()
+    ..shader = ui.Gradient.radial(
+      size.center(Offset.zero),
+      size.longestSide * 0.7,
+      _gold,
+      const <double>[0, 0.5, 1],
+    ),
+);
+
+/// The camera and its cards as wide as [width], with a soft shadow.
+void _paintScene(Canvas canvas, ui.Image scene, Offset at, double width) {
+  final from =
+      Offset.zero & Size(scene.width.toDouble(), scene.height.toDouble());
+  final to = at & Size(width, width * scene.height / scene.width);
+  final blur = width * 0.011;
+  canvas
+    ..drawImageRect(
+      scene,
+      from,
+      to.shift(Offset(0, width * 0.019)),
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..colorFilter = const ColorFilter.mode(_shade, BlendMode.srcIn)
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: blur,
+          sigmaY: blur,
+          tileMode: TileMode.decal,
+        ),
+    )
+    ..drawImageRect(
+      scene,
+      from,
+      to,
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+}
+
+/// The caption above, and the app below it. The first picture has the camera
+/// between the two, and there the app goes on below the edge.
+void _frame(
+  Canvas canvas,
+  _Phone phone,
+  ui.Image shot,
+  String caption, {
+  required bool withCamera,
+}) {
   final width = phone.size.width;
-  final place = phone.screen;
-  canvas.drawRect(Offset.zero & phone.size, Paint()..color = _colors.primary);
+  final captionHeight = withCamera ? width * 0.37 : phone.captionHeight;
+  final sceneWidth = width * 1.083;
+  final sceneHeight = sceneWidth * _sceneFirst.height / _sceneFirst.width;
+  final place = withCamera
+      ? phone.screen.topLeft.translate(
+              0,
+              captionHeight + sceneHeight * 0.9 - phone.captionHeight,
+            ) &
+            phone.screen.size
+      : phone.screen;
+  _paintGold(canvas, phone.size);
   writeInBox(
     canvas,
     caption,
     Rect.fromLTRB(
-      place.left,
-      phone.captionHeight * 0.12,
-      place.right,
-      phone.captionHeight * 0.9,
+      width * 0.045,
+      captionHeight * 0.1,
+      width * 0.955,
+      captionHeight * 0.94,
     ),
-    largest: width * 0.075,
-    color: _colors.onPrimary,
+    largest: width * 0.1,
+    color: _ink,
+    weight: FontWeight.w800,
   );
+  if (withCamera) {
+    _paintScene(
+      canvas,
+      _sceneFirst,
+      Offset((width - sceneWidth) / 2, captionHeight * 0.98),
+      sceneWidth,
+    );
+  }
+  final edge = RRect.fromRectAndRadius(place, Radius.circular(width * 0.045));
   canvas
+    ..drawRRect(
+      edge.shift(Offset(0, width * 0.022)),
+      Paint()
+        ..color = _shade
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, width * 0.026),
+    )
     ..save()
-    ..clipRRect(RRect.fromRectAndRadius(place, Radius.circular(width * 0.045)))
+    ..clipRRect(edge)
     ..drawImage(shot, place.topLeft, Paint())
     ..restore();
 }
 
-/// The name and the tagline, beside greeting cards and one photo.
+/// The name and the tagline, beside the camera that washes the forwards.
 Future<void> _featureGraphic(String code) async {
   const size = Size(1024, 500);
   final image = StoreCards.paint(size, (canvas, _) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = _colors.primary);
-
-    void card(
-      void Function(Canvas, Size) draw,
-      Offset middle,
-      double turn,
-      Size card,
-    ) {
-      final edge = RRect.fromRectAndRadius(
-        Offset.zero & card,
-        const Radius.circular(14),
-      );
-      canvas
-        ..save()
-        ..translate(middle.dx, middle.dy)
-        ..rotate(turn)
-        ..translate(-card.width / 2, -card.height / 2)
-        ..drawRRect(edge.inflate(7), Paint()..color = const Color(0xFFFFFFFF))
-        ..clipRRect(edge);
-      draw(canvas, card);
-      canvas.restore();
-    }
-
-    final cards = StoreCards.forFeature(code);
-    card(cards[0], const Offset(628, 185), -0.2, const Size(150, 180));
-    card(cards[1], const Offset(922, 170), 0.1, const Size(150, 180));
-    card(cards[2], const Offset(622, 345), 0.08, const Size(150, 150));
-    card(StoreCards.photo, const Offset(766, 280), -0.04, const Size(200, 240));
-
+    _paintGold(canvas, size);
+    _paintScene(canvas, _sceneWide, Offset.zero, size.width);
     writeInBox(
       canvas,
       code == 'en' ? Brand.name : Brand.nameHindi,
-      const Rect.fromLTRB(70, 130, 540, 240),
-      largest: 84,
-      color: _colors.onPrimary,
+      const Rect.fromLTRB(50, 125, 512, 250),
+      largest: 98,
+      color: _ink,
       align: TextAlign.left,
+      weight: FontWeight.w800,
     );
     writeInBox(
       canvas,
       pictureWords(code)['feature']!.caption.replaceFirst('. ', '.\n'),
-      const Rect.fromLTRB(70, 250, 540, 370),
-      largest: 40,
-      color: _colors.primarySoft,
+      const Rect.fromLTRB(50, 250, 575, 375),
+      largest: 46,
+      color: _ink,
       align: TextAlign.left,
     );
   });
