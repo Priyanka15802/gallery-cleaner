@@ -81,8 +81,7 @@ void main() {
       });
       addTearDown(phone.throwAway);
       phone.later.beforeTurn = () => Future<void>.delayed(seconds(notes));
-      // 3,000 images come in ten pages.
-      phone.beforeListing = (_) => Future<void>.delayed(seconds(list / 40));
+      phone.listingOne = seconds(list / 3000);
       phone.beforeOpening = (_) => Future<void>.delayed(seconds(image));
       phone.beforeReading = (_) => Future<void>.delayed(seconds(readers));
       await expectSomething(
@@ -100,7 +99,7 @@ void main() {
           for (var n = 0; n < 3000; n++)
             photo('p$n', bytes: 1000 + n, hasCameraExtras: n.isOdd),
         ],
-        page: seconds(list / 40),
+        listingOne: seconds(list / 3000),
         image: seconds(image + readers),
         chats: [for (var n = 0; n < 3000; n += 2) 'p$n'],
       );
@@ -204,12 +203,12 @@ void main() {
 class _SlowPhotos extends FakePhotos {
   _SlowPhotos(
     super.photos, {
-    required this.page,
+    required this.listingOne,
     required this.image,
     required List<String> chats,
   }) : super(albumsByTitle: {'WhatsApp': chats});
 
-  final Duration page;
+  final Duration listingOne;
   final Duration image;
 
   @override
@@ -217,7 +216,7 @@ class _SlowPhotos extends FakePhotos {
     List<String> ids,
     Map<String, int> known,
   ) async {
-    await Future<void>.delayed(page);
+    await Future<void>.delayed(listingOne * ids.length);
     return super.images(ids, known);
   }
 

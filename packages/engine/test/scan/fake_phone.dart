@@ -118,6 +118,9 @@ class FakePhone extends PhoneApi {
   /// first page.
   Future<void> Function(int? beforeId)? beforeListing;
 
+  /// How long the phone needs to list one image.
+  Duration listingOne = Duration.zero;
+
   /// How often the models were loaded ahead of a search.
   int warmedUp = 0;
 
@@ -184,6 +187,9 @@ class FakePhone extends PhoneApi {
   @override
   Future<List<GalleryRow>> listImages(int? beforeId, int limit) async {
     await beforeListing?.call(beforeId);
+    if (listingOne > Duration.zero) {
+      await Future<void>.delayed(listingOne * limit);
+    }
     if (emptyAnswers > 0) {
       emptyAnswers--;
       return <GalleryRow>[];
