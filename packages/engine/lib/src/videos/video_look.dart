@@ -27,18 +27,27 @@ String stillOf(String id, double? place) => '$id#still=${place ?? 'preview'}';
 /// A yes only gives the video a reason. It never ticks one: a video can show
 /// something else between two stills.
 final class VideoLook {
-  const VideoLook(this.stills, this.rules, this.patience);
+  const VideoLook(this.stills, this.rules, this.patience, {this.onAnswer});
 
   final ImageSource stills;
   final DecisionRules rules;
   final Patience patience;
 
+  /// Hears why a video is no greeting. Only Engine Lab asks, and it looks at
+  /// drawn videos.
+  final void Function(String why)? onAnswer;
+
   /// Nearly every video that is no greeting is out after the first of them that
   /// shows more than a card.
-  static const List<double?> firstPlaces = <double?>[null, 0.1, 0.5, 0.9];
+  static const List<double> firstPlaces = <double>[0.1, 0.5, 0.9];
 
   /// Only for a video that would be a greeting after those.
   static const List<double> morePlaces = <double>[0.02, 0.25, 0.4, 0.65, 0.97];
+
+  /// The phone's preview is small and pressed hard. Drawn cards came out at 0.62
+  /// to 0.84 there, and real photos below 0.53. It is only the first sieve: its
+  /// words are hard to read, and the other stills are judged by them.
+  static const double _smoothPreview = 0.5;
 
   /// A still without any words must be as plain as this, such as the black at a
   /// beginning. Everything else without words may be somebody's own video.
@@ -59,15 +68,18 @@ final class VideoLook {
   /// the whole answer is null when the video could not be opened, or nobody
   /// answered.
   Future<VideoSeen?> lookAt(MediaItem video) async {
+    if (await _open(video, null) case final preview?) {
+      if (preview.safety.look.flatShare < _smoothPreview ||
+          preview.safety.hasPeople) {
+        return _isNone('the preview');
+      }
+    }
     final cards = <_Still>[];
     for (final place in firstPlaces) {
-      final (still, isOver) = await _open(video, place);
-      if (isOver) return const VideoSeen(null);
-      if (still != null) {
-        cards.add(still);
-      } else if (place != null) {
-        return null;
-      }
+      final still = await _open(video, place);
+      if (still == null) return null;
+      if (!still.isCard) return _isNone('$place is no card');
+      cards.add(still);
     }
     for (final card in cards) {
       if (!await _read(card)) return null;
@@ -79,15 +91,14 @@ final class VideoLook {
     // Now it matters. The careful look finds people that the quick one misses.
     for (final card in cards) {
       if (!await _lookCloser(card)) return null;
-    }
-    if (cards.any((card) => card.safety.hasPeople)) {
-      return const VideoSeen(null);
+      if (!card.isCard) return _isNone('somebody at ${card.id}');
     }
     for (final place in morePlaces) {
-      final (still, isOver) = await _open(video, place);
-      if (isOver) return const VideoSeen(null);
+      final still = await _open(video, place);
       if (still == null) return null;
+      if (!still.isCard) return _isNone('$place is no card');
       if (!await _read(still) || !await _lookCloser(still)) return null;
+      if (!still.isCard) return _isNone('somebody at $place');
       cards.add(still);
       if (_greeting(video, cards, areLookedAt: true) == null) {
         return const VideoSeen(null);
@@ -96,14 +107,17 @@ final class VideoLook {
     return VideoSeen(_greeting(video, cards, areLookedAt: true));
   }
 
-  /// The still, or that it settles the question: this is no drawn card, or
-  /// somebody is on it.
-  Future<(_Still?, bool)> _open(MediaItem video, double? place) async {
+  VideoSeen _isNone(String why) {
+    onAnswer?.call(why);
+    return const VideoSeen(null);
+  }
+
+  /// Null when it could not be opened.
+  Future<_Still?> _open(MediaItem video, double? place) async {
     final id = stillOf(video.id, place);
     final opened = await patience.wait(stills.open(id), Patience.toOpen);
-    if (opened == null) return (null, false);
-    final still = _Still(id, opened.text, await _measure(opened));
-    return (still, !still.safety.look.isSmooth || still.safety.hasPeople);
+    if (opened == null) return null;
+    return _Still(id, opened.text, await _measure(opened));
   }
 
   /// False when the words could not be read.
@@ -144,7 +158,9 @@ final class VideoLook {
     // The last one mostly has all the words, when they come one by one.
     for (final still in cards.reversed) {
       final own = facts(still, still.text!);
-      if (still.safety.hasPeople || reading.holds(own)) return null;
+      if (still.safety.hasPeople || reading.holds(own)) {
+        return _no('held: ${still.text}');
+      }
       final found = rules.decide(own);
       if (best == null && (found?.tickedInAdvance ?? false)) {
         best = found;
@@ -152,13 +168,15 @@ final class VideoLook {
       }
     }
     final reason = _reasons[best?.shelf];
-    if (reason == null || card == null) return null;
+    if (reason == null || card == null) {
+      return _no('no wish: ${[for (final still in cards) still.text]}');
+    }
 
     final wishes = <String>[], others = <String>[];
     for (final still in cards) {
       final text = still.text!;
       if (text.trim().isEmpty) {
-        if (still.safety.look.flatShare < _plain) return null;
+        if (still.safety.look.flatShare < _plain) return _no('no words');
         continue;
       }
       final isWish = rules.decide(facts(still, text))?.tickedInAdvance ?? false;
@@ -167,11 +185,17 @@ final class VideoLook {
     // Half a wish, or one that was read badly, is ticked by nobody. A news
     // report or an invitation behind a wish says something else.
     if (others.any((text) => !wishes.any((wish) => _isMostlyIn(text, wish)))) {
-      return null;
+      return _no('something else: $others');
     }
     // A name on one still and a wish on another.
-    if (reading.holds(facts(card, _joined(wishes + others)))) return null;
+    final all = _joined(wishes + others);
+    if (reading.holds(facts(card, all))) return _no('held together: $all');
     return reason;
+  }
+
+  Reason? _no(String why) {
+    onAnswer?.call(why);
+    return null;
   }
 
   static bool _isMostlyIn(String text, String wish) {
@@ -207,6 +231,8 @@ final class _Still {
   /// Null until it was read.
   String? text;
   SafetyFacts safety;
+
+  bool get isCard => safety.look.isSmooth && !safety.hasPeople;
 }
 
 /// Away from the screen's own thread.
