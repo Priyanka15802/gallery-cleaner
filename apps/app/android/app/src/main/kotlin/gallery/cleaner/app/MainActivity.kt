@@ -4,8 +4,10 @@ import android.app.LocaleManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
 import android.os.LocaleList
+import android.os.PowerManager
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -24,6 +26,18 @@ class MainActivity : FlutterActivity() {
                     window.clearFlags(FLAG_KEEP_SCREEN_ON)
                 }
                 result.success(null)
+            }
+        // The other side is lib/src/state/phone_tired.dart.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app/tired")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "read") return@setMethodCallHandler result.notImplemented()
+                val power = getSystemService(PowerManager::class.java)
+                val battery = getSystemService(BatteryManager::class.java)
+                val percent = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                // The search rests below 15 per cent without a charger (pace.dart).
+                val low = power.isPowerSaveMode || (percent in 0..14 && !battery.isCharging)
+                val warm = power.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
+                result.success(low || warm)
             }
         // The other side is lib/src/state/mail_app.dart.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app/mail")
