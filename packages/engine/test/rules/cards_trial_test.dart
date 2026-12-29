@@ -63,6 +63,14 @@ void main() {
           'phone': phone,
           'first': firstTicks,
           'eligible': isEligible,
+          // For choosing which images to read again (not for main).
+          'firstUnread': firstRead.unread,
+          'firstHasUnread': firstRead.hasUnread,
+          'firstWords': firstRead.text
+              .split(RegExp(r'\s+'))
+              .where((w) => w.isNotEmpty)
+              .length,
+          'firstChars': firstRead.text.trim().length,
           'ms': <String, int?>{
             for (final MapEntry(:key, :value) in ways.entries)
               key: value[id]?.ms,
