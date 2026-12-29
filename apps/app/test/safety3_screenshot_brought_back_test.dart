@@ -40,7 +40,7 @@ void main() {
     );
     expect(year.items.map((f) => f.item.id), contains(wanted.id));
 
-    review.tickYear(year);
+    review.tickWhole(year);
 
     expect(review.tickedCount, greaterThan(0));
     expect(
@@ -49,7 +49,7 @@ void main() {
       reason: 'The person brought this screenshot back from the bin.',
     );
     // The rest of the year is ticked, so the button turns to unticking.
-    expect(review.canTickYear(year), isFalse);
+    expect(review.canTickWhole(year), isFalse);
 
     // Their own tap still ticks it.
     review.toggle(wanted.id);
