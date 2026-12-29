@@ -16,9 +16,15 @@ mkdir -p "$jars"
 get() {
   local file="$jars/$(basename "$1")"
   [ -s "$file" ] && return
-  # Maven Central sometimes refuses for a while a machine that asks for many files.
-  curl -sfL --retry 6 --retry-delay 10 -o "$file.part" "https://repo1.maven.org/maven2/$1"
-  mv "$file.part" "$file"
+  # Maven Central refuses a machine that asks for many files, so Google's copy of it comes first.
+  for source in https://maven-central.storage-download.googleapis.com/maven2 https://repo1.maven.org/maven2; do
+    if curl -sSfL --retry 4 --retry-delay 5 -o "$file.part" "$source/$1"; then
+      mv "$file.part" "$file"
+      return
+    fi
+  done
+  echo "Could not fetch $1." >&2
+  return 1
 }
 kotlin=2.2.0
 coroutines=1.10.2
