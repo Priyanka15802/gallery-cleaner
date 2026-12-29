@@ -37,6 +37,13 @@ void main() {
   Future<void> tap(WidgetTester tester, String words) async {
     await tester.ensureVisible(find.text(words));
     await tester.tap(find.text(words));
+    // Unpacking an image takes real time.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+    }
     await tester.pumpAndSettle();
   }
 
@@ -62,7 +69,8 @@ void main() {
     expect(exam.begun, ('the last seven days', 200));
 
     expect(find.text('1 of 3'), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
+    // The image itself is there, not only its place.
+    expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
     expect(asked, <String>['a', 'b']);
     for (final word in ['ticked', 'shelf', 'Engine', 'engine']) {
       expect(find.textContaining(word), findsNothing);

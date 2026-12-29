@@ -234,11 +234,18 @@ class _ExamPageState extends State<ExamPage> {
   }
 
   Future<Uint8List?> _picture(String id) =>
-      _pictures[id] ??= _large(widget.engine, id);
+      _pictures[id] ??= _large(widget.engine, id).then((bytes) async {
+        // Unpacked too, so that it is on the screen when the buttons wake up.
+        if (bytes != null && mounted) {
+          await precacheImage(MemoryImage(bytes), context, onError: (_, _) {});
+        }
+        return bytes;
+      });
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      titleSpacing: _step == _Step.asking ? 0 : null,
       title: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
@@ -249,10 +256,9 @@ class _ExamPageState extends State<ExamPage> {
       ),
       actions: <Widget>[
         if (_step == _Step.asking) ...[
-          TextButton.icon(
+          TextButton(
             onPressed: _at > 0 ? _back : null,
-            icon: const Icon(Icons.undo),
-            label: const Text('One back'),
+            child: const Text('One back'),
           ),
           if (_paper!.answered > 0)
             TextButton(

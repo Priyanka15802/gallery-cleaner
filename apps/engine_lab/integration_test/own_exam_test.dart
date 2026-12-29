@@ -78,7 +78,8 @@ void main() {
         );
         await until(open);
         final shown = tester.widget(find.byType(FutureBuilder<Uint8List?>));
-        expect(find.byType(Image), findsOneWidget);
+        // The image itself is on the screen before the buttons wake up.
+        expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
         final builder = shown as FutureBuilder<Uint8List?>;
         final picture = await decodeImageFromList((await builder.future)!);
         largest = max(largest, max(picture.width, picture.height));
@@ -141,6 +142,10 @@ void main() {
     say('$diwali images from the week of Diwali');
     expect(diwali, greaterThan(20));
     await answer(0, 10, diwali);
+    // Long enough for a picture of the screen.
+    await until(find.byType(RawImage));
+    await tester.pump();
+    await Future<void>.delayed(const Duration(seconds: 12));
     // Leaves in the middle and comes back.
     await until(find.text('11 of $diwali'));
     await tester.pageBack();
