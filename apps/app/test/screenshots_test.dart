@@ -161,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
     await press(tester, text.reviewMove);
     expect(find.byType(ProScreen), findsOneWidget);
-    expect(find.text(text.screenshotsTitle), findsOneWidget);
+    expect(find.text(text.proScreenshots), findsOneWidget);
     expect((await phone.binState()).count, 0);
   });
 
