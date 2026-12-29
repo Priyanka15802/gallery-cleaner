@@ -67,7 +67,8 @@ def main():
         "changed for this. *First* is today's reading alone. *With a second reading* means: the image is ticked "
         "when the first or the second reading is ticked by the same rules, and nothing in either reading, nor in "
         "their words together, holds the tick (a paper, a word of faith, a name, a message, a face, the person's "
-        "choice, a joke, everyday paper words). *Asked for* counts the images a second reading would be asked for: "
+        "choice, a joke, everyday paper words). *On all words together* is stricter: all the words of both "
+        "readings must be ticked together, with the writing that either could not read. *Asked for* counts the images a second reading would be asked for: "
         "from a chat, writing seen, and neither ticked nor held after the first. *Read time* is the time of one "
         "reading on the emulator or simulator, which is slower than a phone; the second reading costs it only "
         "for the images asked for.",
@@ -103,9 +104,12 @@ def main():
             lost = [i for i in may if answers[i]["first"] and not answers[i]["second"].get(s)]
             alone = None if "+" in s else sum(answers[i]["alone"].get(s, False) for i in may)
             cost = sum(times.get(w) or 0 for w in s.split("+"))
+            merged = sum(bool(answers[i].get("merged", {}).get(s)) for i in may)
+            merged_wrong = sum(bool(answers[i].get("merged", {}).get(s)) for i in must_not)
             table.append({
                 "set": s, "found": found, "gain": found - first_found, "wrong": wrong, "lost": lost,
                 "new_asked": sum(i in asked for i in new), "alone": alone, "cost": cost,
+                "merged": merged, "merged_wrong": merged_wrong,
             })
         table.sort(key=lambda r: (-r["gain"], len(r["wrong"]), r["cost"]))
         summary[phone] = (first_found, len(may), table)
@@ -117,8 +121,8 @@ def main():
             f"{shown(first_wrong)}. Read time {base or '?'} ms. A second reading would be asked "
             f"for {len(asked)} of {len(ids)} images.",
             "",
-            "| Second reading | Found | More than first | Wrong ticks | Ticks taken back | Alone it finds | Read time, ms |",
-            "| --- | --- | --- | --- | --- | --- | --- |",
+            "| Second reading | Found | More than first | Wrong ticks | Ticks taken back | Alone it finds | On all words together | Read time, ms |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
         pairs = [r for r in table if "+" in r["set"]][:5]
         for r in table:
@@ -127,7 +131,7 @@ def main():
             out.append(
                 f"| {label(r['set'])} | {r['found']} | {r['gain']:+d} | {len(r['wrong'])} "
                 f"{shown(r['wrong'])} | {len(r['lost'])} | "
-                f"{'' if r['alone'] is None else r['alone']} | {r['cost'] or '?'} |")
+                f"{'' if r['alone'] is None else r['alone']} | {r['merged']} ({r['merged_wrong']} wrong) | {r['cost'] or '?'} |")
         out.append("")
         # Where the best single way wins, by style.
         singles = [r for r in table if "+" not in r["set"]]

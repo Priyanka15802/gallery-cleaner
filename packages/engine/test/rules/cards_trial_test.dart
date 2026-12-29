@@ -79,6 +79,15 @@ void main() {
                 for (final w in set) ?ways[w]![id],
               ]),
           },
+          // The same, but decided on all the words together, as they would
+          // then be kept.
+          'merged': <String, bool>{
+            for (final set in sets)
+              set.join('+'): _together(rules, row, <_Read>[
+                firstRead,
+                for (final w in set) ?ways[w]![id],
+              ], onAllWords: true),
+          },
         };
         out.add(jsonEncode(answer));
       }
@@ -126,15 +135,24 @@ bool _holds(DecisionRules rules, _Row row, _Read read) {
 }
 
 /// Ticked when one of the readings is ticked by itself, and nothing in any of
-/// them, nor in all their words together, holds the tick.
-bool _together(DecisionRules rules, _Row row, List<_Read> reads) {
-  if (!reads.any((read) => _ticks(rules, row, read))) return false;
+/// them, nor in all their words together, holds the tick. With [onAllWords],
+/// all their words together must be ticked instead.
+bool _together(
+  DecisionRules rules,
+  _Row row,
+  List<_Read> reads, {
+  bool onAllWords = false,
+}) {
   final all = (
     text: reads.map((read) => read.text).join('\n'),
     unread: reads.any((read) => read.unread),
     hasUnread: reads.any((read) => read.hasUnread),
     ms: null,
   );
+  final isTicked = onAllWords
+      ? _ticks(rules, row, all)
+      : reads.any((read) => _ticks(rules, row, read));
+  if (!isTicked) return false;
   return !<_Read>[...reads, all].any((read) => _holds(rules, row, read));
 }
 

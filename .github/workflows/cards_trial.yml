@@ -31,8 +31,23 @@ permissions:
   actions: read
 
 jobs:
+  # The run whose readings are decided again, if any: by hand, or from the file
+  # testdata/cards/trial_readings_from.txt, so that a push can do it too.
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      from: ${{ steps.from.outputs.from }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: from
+        run: |
+          from="${{ inputs.readings_from }}"
+          [ -n "$from" ] || from="$(cat testdata/cards/trial_readings_from.txt 2>/dev/null | tr -dc 0-9)"
+          echo "from=$from" >>"$GITHUB_OUTPUT"
+
   draw:
-    if: ${{ !inputs.readings_from }}
+    needs: setup
+    if: ${{ !needs.setup.outputs.from }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -49,7 +64,8 @@ jobs:
           retention-days: 3
 
   apk:
-    if: ${{ !inputs.readings_from }}
+    needs: setup
+    if: ${{ !needs.setup.outputs.from }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -177,7 +193,7 @@ jobs:
           if-no-files-found: ignore
 
   result:
-    needs: [android, iphone]
+    needs: [setup, android, iphone]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -188,7 +204,7 @@ jobs:
         with:
           pattern: trial-*-*
           path: out/downloaded
-          run-id: ${{ inputs.readings_from || github.run_id }}
+          run-id: ${{ needs.setup.outputs.from || github.run_id }}
           github-token: ${{ github.token }}
       - name: Put each way in its folder
         run: |
@@ -212,7 +228,7 @@ jobs:
           flutter test test/rules/cards_trial_test.dart
       - name: Write cards_trial.md
         env:
-          RUN: Run ${{ github.run_id }} of ${{ github.sha }}, readings from run ${{ inputs.readings_from || github.run_id }}.
+          RUN: Run ${{ github.run_id }} of ${{ github.sha }}, readings from run ${{ needs.setup.outputs.from || github.run_id }}.
         run: |
           python3 testdata/cards/score_trial.py out/trial out/trial/cards_trial.md "$RUN"
           cat out/trial/cards_trial.md >> "$GITHUB_STEP_SUMMARY"
