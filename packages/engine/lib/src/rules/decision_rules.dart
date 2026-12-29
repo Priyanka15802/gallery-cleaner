@@ -1089,6 +1089,8 @@ final class _Reading {
       return false;
     }
     if (_trailsOff.hasMatch(_raw) ||
+        words.any(_faith.contains) ||
+        _faithPhrase.hasMatch(_raw) ||
         words.any(_spokenTo.contains) ||
         _calledTo.contains(words.first) ||
         _calledTo.contains(words.last)) {
@@ -1137,6 +1139,31 @@ final class _Reading {
   /// "Dosti wo nahi jo...": the rest was cut off or is still to come, so what
   /// it says is not known.
   static final RegExp _trailsOff = RegExp(r'\.\.|…');
+
+  /// Grace, prayer, blessings, the guru, "the One above": a saying with any
+  /// of these is one of faith, which is never ticked, though most are not on
+  /// the list of words of faith, because a birthday wish has them too (C46,
+  /// finding 1 in `docs/input/safety4.md`).
+  static final Set<String> _faith = wordsIn(
+    'kripa krupa kirpa kirapa prarthana prarthna prarthanaa aashirwad ashirwad '
+    'aashirvad ashirvad aashirwaad ashirwaad aashish ashish dua duaa duaen '
+    'duayen duain rehmat rahmat barkat ibadat ibaadat jaap jap maula moula '
+    'guru gurudev gurujan prabhu ishwar parmatma paramatma bhagwan bhagwaan '
+    'rab waheguru allah khuda dharma dharm dharam bhakti bhakt pooja puja '
+    'satsang ardaas mannat '
+    'prayer prayers pray prays praying prayed faith blessing blessings '
+    'blessed almighty divine heaven heavens grace '
+    'कृपा किरपा प्रार्थना आशीर्वाद आशीष दुआ दुआएं दुआएँ रहमत बरकत इबादत जाप '
+    'मौला गुरु गुरुदेव प्रभु ईश्वर परमात्मा भगवान रब वाहेगुरु अल्लाह खुदा '
+    'धर्म भक्ति भक्त पूजा सत्संग अरदास मन्नत',
+  ).toSet();
+
+  /// "Upar wala sab dekh raha hai", "Sabka malik ek".
+  static final RegExp _faithPhrase = RegExp(
+    r'\bupar ?wa+l[aei]\b|\bsab ?ka ma+lik\b|\bthe one above\b|'
+    'ऊपर ?वाल|सबका मालिक|सब का मालिक',
+    caseSensitive: false,
+  );
 
   /// "Smile ji", "Dear all": said to people the sender knows.
   static final Set<String> _spokenTo = wordsIn('ji jee dear जी').toSet();
