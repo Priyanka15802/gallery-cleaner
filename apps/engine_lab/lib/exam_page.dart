@@ -82,7 +82,12 @@ class _ExamPageState extends State<ExamPage> {
   Future<void> _list() async {
     if (mounted) setState(() => _waitingFor = 'Listing your images');
     await _askForPhotos();
-    await _exam.list();
+    await _exam.list(
+      onSeen: (count) {
+        if (!mounted) return;
+        setState(() => _waitingFor = 'Listing your images, $count so far');
+      },
+    );
     _choices = ExamDays.choices(widget.now());
     _days = null;
     _step = _Step.choosing;
@@ -357,23 +362,25 @@ class _ExamPageState extends State<ExamPage> {
 
   Widget _searching() {
     final now = _progress;
+    // From the first moment on, also before the engine has said a word.
+    final total = _paper!.ids.length;
+    final done = now?.done ?? 0;
     return _page(<Widget>[
       const Text(
         'The engine looks at the images first. Keep this screen open. '
         'Then it is your turn.',
       ),
+      // It moves by itself until there is something to count.
       LinearProgressIndicator(
-        value: now == null || now.stage != ScanStage.reading || now.total == 0
-            ? null
-            : now.done / now.total,
+        value: done == 0 || done >= total ? null : done / total,
       ),
       Text(switch (now) {
         ScanProgress(rest: ScanRest.phoneIsHot) =>
           'It rests until the phone has cooled down.',
         ScanProgress(rest: ScanRest.batteryIsLow) =>
           'It rests until the phone charges.',
-        ScanProgress(stage: ScanStage.reading) => '${now.done} of ${now.total}',
-        _ => 'Finding the images',
+        _ when done >= total => 'Almost ready',
+        _ => 'Looking at image ${done + 1} of $total',
       }),
       OutlinedButton(onPressed: _exam.stop, child: const Text('Stop')),
     ]);
