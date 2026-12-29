@@ -1,0 +1,182 @@
+name: marks
+# C44: greetings with one small mark beside the words (testdata/cards/draw_marks.py),
+# read by both phones as they are and in the two ways of C43's second reading,
+# then decided as the engine decides. Start it by hand, or push to a branch
+# named claude/c-...-marks...
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/c-*-marks*"]
+
+concurrency:
+  group: marks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/cards/draw_marks.py --out out/cards/gallery
+      - uses: actions/upload-artifact@v7
+        with:
+          name: marks-gallery
+          path: out/cards/gallery
+          retention-days: 3
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: |
+          cd apps/engine_lab
+          for wait in 60 120 0; do
+            flutter build apk --release --target-platform android-x64 && exit 0
+            sleep "$wait"
+          done
+          exit 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: marks-apk
+          path: apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 3
+
+  android:
+    needs: [draw, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [as_is, inverted, brightest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: marks-gallery
+          path: out/cards/gallery
+      - uses: actions/download-artifact@v8
+        with:
+          name: marks-apk
+          path: out/apk
+      - run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          CARDS_CSV=testdata/cards/marks.csv /tmp/pillow/bin/python testdata/cards/prepare_ways.py out/cards/gallery out/cards/phone ${{ matrix.way }}
+          rm -rf out/cards/phone/photos out/cards/gallery
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TRIAL: '{"maxPixels":800000}'
+          READ_SECONDS: "1800"
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          script: bash testdata/cards/on_emulator.sh out/apk/app-release.apk out/cards/phone
+      - uses: actions/upload-artifact@v7
+        with:
+          name: marks-android-${{ matrix.way }}
+          path: out/cards/android.jsonl
+
+  iphone:
+    needs: draw
+    runs-on: macos-26
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [as_is, inverted, brightest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: cd apps/engine_lab && flutter build ios --simulator --debug
+      - uses: actions/download-artifact@v8
+        with:
+          name: marks-gallery
+          path: out/cards/gallery
+      - run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          CARDS_CSV=testdata/cards/marks.csv /tmp/pillow/bin/python testdata/cards/prepare_ways.py out/cards/gallery out/cards/phone ${{ matrix.way }}
+          rm -rf out/cards/phone/other out/cards/gallery
+      - run: bash testdata/cards/on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app out/cards/phone
+        env:
+          LAB_SIDE: "1600"
+          READ_SECONDS: "3600"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: marks-iphone-${{ matrix.way }}
+          path: |
+            out/cards/iphone/readings.jsonl
+            out/cards/iphone/paths.json
+
+  result:
+    needs: [android, iphone]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: marks-*-*
+          path: out/a
+      - name: Put each way in its folder
+        run: |
+          for phone in android iphone; do
+            for way in as_is inverted brightest; do
+              mkdir -p "out/marks/$phone"
+              [ -d "out/a/marks-$phone-$way" ] && mv "out/a/marks-$phone-$way" "out/marks/$phone/$way"
+            done
+          done
+          find out/marks -type f | head
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: cd packages/engine && flutter pub get && CARDS_CSV=../../testdata/cards/marks.csv READINGS=../../out/marks flutter test test/rules/cards_engine_test.dart
+      - name: Print, packed
+        run: |
+          echo "PART-BEGIN marks-engine"
+          xz -9 -c out/marks/engine.jsonl | base64 -w 4000
+          echo "PART-END marks-engine"
+          for f in out/marks/*/*/*.jsonl; do
+            name="$(echo "$f" | tr / _)"
+            echo "PART-BEGIN $name"
+            xz -9 -c "$f" | base64 -w 4000
+            echo "PART-END $name"
+          done

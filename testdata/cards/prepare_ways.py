@@ -22,6 +22,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import pathlib
 import sys
 
@@ -68,7 +69,7 @@ def main():
     gallery, out, way = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
     if way not in WAYS:
         raise SystemExit(f"Unknown way: {way}. Known: {', '.join(WAYS)}")
-    with open(HERE / "cards.csv", encoding="utf-8", newline="") as f:
+    with open(os.environ.get("CARDS_CSV") or HERE / "cards.csv", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     for name in ("other", "gallery", "photos", "iphone"):
         (out / name).mkdir(parents=True, exist_ok=True)
