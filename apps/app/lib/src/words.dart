@@ -144,8 +144,12 @@ extension Words on AppText {
   }
 
   /// Why an item is on its shelf, in the order that matters to a person. Among
-  /// the screenshots, that it is one says enough.
-  List<String> why(Finding finding, {bool asScreenshot = false}) {
+  /// the screenshots or the posters, that it is one says enough.
+  List<String> why(
+    Finding finding, {
+    bool asScreenshot = false,
+    bool asPoster = false,
+  }) {
     final video = finding.item.isVideo;
     return <String>[
       if (finding.isBestCopy) whyBestCopy,
@@ -156,6 +160,8 @@ extension Words on AppText {
             : this.reason(reason),
       if (asScreenshot)
         whyScreenshot
+      else if (asPoster)
+        whyPoster
       else if (finding.shelf == Shelf.notSure ||
           finding.guards.isEmpty && finding.confidence < Finding.tickFrom)
         // The engine does not look at what a video shows, so it cannot be

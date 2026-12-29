@@ -91,6 +91,8 @@ If there is room for more, or a reviewer asks why the photo picker is not enough
 
 Screenshots need no permission of their own: the phone counts them as photos. The app shows old ones by year and ticks none of them. It leaves out payments, tickets, papers, chats and anything it is not sure about.
 
+Posters and notices from chat apps, more than a month old and without a day still to come, stand by year in the same way, and none is ticked either.
+
 For videos, paste this:
 
 > {videoReason}

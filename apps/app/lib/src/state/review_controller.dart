@@ -11,13 +11,13 @@ class ReviewGroup {
   /// Null on every shelf but festivals.
   final String? festivalKey;
 
-  /// Null everywhere but among screenshots.
+  /// Null everywhere but among screenshots and posters.
   final int? year;
   final List<Finding> items = <Finding>[];
 }
 
-/// The items of one shelf, or the person's videos or screenshots, and which
-/// of them are ticked.
+/// The items of one shelf, or the person's videos, screenshots or posters, and
+/// which of them are ticked.
 ///
 /// Listeners hear when the items change. [ticks] tells only about ticks, so
 /// that a tap does not rebuild a grid of 10,000 images.
@@ -25,6 +25,7 @@ class ReviewController extends ChangeNotifier {
   ReviewController(EngineApi engine, Shelf this.shelf, {this.binLog})
     : _engine = engine,
       isVideos = false,
+      isPosters = false,
       _fetch = ((offset, limit) =>
           engine.findings(shelf, offset: offset, limit: limit));
 
@@ -33,6 +34,7 @@ class ReviewController extends ChangeNotifier {
   ReviewController.videos(this._engine, VideoApi videos, {this.binLog})
     : shelf = null,
       isVideos = true,
+      isPosters = false,
       _fetch = ((offset, limit) => videos.videos(offset: offset, limit: limit));
 
   /// The screenshots that are on no shelf, by year and the oldest first. None
@@ -43,8 +45,18 @@ class ReviewController extends ChangeNotifier {
     this.binLog,
   }) : shelf = null,
        isVideos = false,
+       isPosters = false,
        _fetch = ((offset, limit) =>
            screenshots.screenshots(offset: offset, limit: limit));
+
+  /// Posters and announcements whose day has passed, by year and the oldest
+  /// first. None is ever ticked without a tap, whatever the engine says.
+  ReviewController.posters(this._engine, PosterApi posters, {this.binLog})
+    : shelf = null,
+      isVideos = false,
+      isPosters = true,
+      _fetch = ((offset, limit) =>
+          posters.posters(offset: offset, limit: limit));
 
   static const int _page = 500;
   static const int _everything = 1 << 30;
@@ -52,12 +64,17 @@ class ReviewController extends ChangeNotifier {
   final EngineApi _engine;
   final Future<List<Finding>> Function(int offset, int limit) _fetch;
 
-  /// Null for videos and screenshots, which are on no shelf of their own.
+  /// Null for videos, screenshots and posters, which are on no shelf.
   final Shelf? shelf;
 
   final bool isVideos;
 
-  bool get isScreenshots => shelf == null && !isVideos;
+  final bool isPosters;
+
+  bool get isScreenshots => shelf == null && !isVideos && !isPosters;
+
+  /// Shown by year, and never ticked in advance.
+  bool get isByYear => isScreenshots || isPosters;
 
   /// Knows which images the person brought back from the bin.
   final BinLog? binLog;
@@ -103,7 +120,7 @@ class ReviewController extends ChangeNotifier {
   bool get canPick => shelf != Shelf.protected;
 
   /// Videos that are kept safe stand among the others, but cannot be ticked.
-  /// The same holds for a screenshot, should one ever be among them.
+  /// The same holds for a screenshot or a poster, should one ever be among them.
   bool canTick(Finding finding) =>
       canPick && !(shelf == null && finding.shelf == Shelf.protected);
 
@@ -164,7 +181,7 @@ class ReviewController extends ChangeNotifier {
     // All at once: between two pages an image could move up and be missed.
     final now = <String>{
       for (final finding in await _fetch(0, _everything))
-        if (isScreenshots ? finding.guards.isEmpty : finding.tickedInAdvance)
+        if (isByYear ? finding.guards.isEmpty : finding.tickedInAdvance)
           finding.item.id,
     };
     // An older answer never replaces a newer one.
@@ -281,7 +298,7 @@ class ReviewController extends ChangeNotifier {
   /// The contract holds the rule for ticking in advance. An image that the
   /// person once brought back needs their own tap.
   bool _isPick(Finding finding) =>
-      !isScreenshots &&
+      !isByYear &&
       finding.tickedInAdvance &&
       !_broughtBack.contains(finding.item.id) &&
       !_takenBack.contains(finding.item.id);
@@ -305,7 +322,7 @@ class ReviewController extends ChangeNotifier {
       final other = groups.remove(null);
       return <ReviewGroup>[...groups.values, ?other];
     }
-    if (isScreenshots) {
+    if (isByYear) {
       final years = <int, ReviewGroup>{};
       for (final finding in _items.values) {
         final year = finding.item.addedAt.year;

@@ -797,6 +797,33 @@
   "@whyScreenshot": {
     "description": "In the large view of a screenshot: why it is here and not ticked."
   },
+  "postersTitle": "Posters and notices",
+  "@postersTitle": {
+    "description": "The row under the shelves, the page behind it and the Pro page: posters, notices and leaflets from chats whose day has passed."
+  },
+  "postersFound": "{count, plural, =1{1 poster} other{{number} posters}}, {size}",
+  "@postersFound": {
+    "description": "Under the name of the row, and under each year.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "postersNote": "Made for everybody, more than a month old, and with no date still to come that we could find. We leave out tickets, bills and invitations. We can still miss one, so please look before you choose.",
+  "@postersNote": {
+    "description": "At the top of the page with the posters, which stand by year."
+  },
+  "whyPoster": "This looks like a poster or a notice. We never tick these, because only you know which ones you still need.",
+  "@whyPoster": {
+    "description": "In the large view of a poster: why it is here and not ticked."
+  },
   "binHoldsVideos": "{count, plural, =1{1 video is in the bin. Empty it to free {size}.} other{{number} videos are in the bin. Empty it to free {size}.}}",
   "@binHoldsVideos": {
     "description": "Like binHolds, when everything this app put in the bin is a video. Space is free only after emptying.",
