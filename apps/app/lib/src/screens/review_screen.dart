@@ -23,22 +23,40 @@ import 'swipe_screen.dart';
 /// One shelf, or the person's videos or screenshots, in a grid to tick.
 class ReviewScreen extends StatefulWidget {
   const ReviewScreen({required Shelf this.shelf, super.key})
-    : screenshots = false;
+    : screenshots = false,
+      greetings = false,
+      top = null;
 
   /// The person's videos, largest first. Only for an engine that is also a
   /// [VideoApi], once the person has let the app see them.
-  const ReviewScreen.videos({super.key}) : shelf = null, screenshots = false;
+  const ReviewScreen.videos({this.top, super.key})
+    : shelf = null,
+      screenshots = false,
+      greetings = false;
+
+  /// Only the videos that look like greetings. Nothing is ticked in advance.
+  const ReviewScreen.videoGreetings({super.key})
+    : shelf = null,
+      screenshots = false,
+      greetings = true,
+      top = null;
 
   /// The screenshots that are on no shelf, by year. Only for an engine that is
   /// also a [ScreenshotApi].
   const ReviewScreen.screenshots({super.key})
     : shelf = null,
-      screenshots = true;
+      screenshots = true,
+      greetings = false,
+      top = null;
 
   /// Null for videos and screenshots.
   final Shelf? shelf;
 
   final bool screenshots;
+  final bool greetings;
+
+  /// Stands above the grid. Only among all videos.
+  final Widget? top;
 
   @override
   State<ReviewScreen> createState() => _ReviewScreenState();
@@ -54,6 +72,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
     null when widget.screenshots => ReviewController.screenshots(
       AppScope.of(context).engine,
       AppScope.of(context).engine as ScreenshotApi,
+      binLog: AppScope.of(context).binLog,
+    ),
+    null when widget.greetings => ReviewController.videoGreetings(
+      AppScope.of(context).engine,
+      AppScope.of(context).engine as VideoApi,
       binLog: AppScope.of(context).binLog,
     ),
     null => ReviewController.videos(
@@ -308,6 +331,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   child: _Top(_review),
                 ),
               ),
+              if (widget.top case final Widget top when !_review.isEmpty)
+                SliverToBoxAdapter(
+                  child: KitPageWidth(
+                    alignment: AlignmentDirectional.topStart,
+                    child: top,
+                  ),
+                ),
               if (widget.shelf == Shelf.notSure && !_review.isLoading)
                 SliverToBoxAdapter(
                   child: KitPageWidth(
@@ -364,6 +394,7 @@ extension on ReviewController {
   String title(AppText text) => switch (shelf) {
     final Shelf shelf => text.shelf(shelf),
     null when isScreenshots => text.screenshotsTitle,
+    null when isGreetings => text.videosGreetings,
     null => text.videosTitle,
   };
 }
@@ -381,6 +412,8 @@ class _Top extends StatelessWidget {
     final videos = review.isVideos;
     final note = shelf != null
         ? text.shelfNote(shelf)
+        : review.isGreetings
+        ? text.videosGreetingsNote
         : videos
         ? text.videosNote
         : text.screenshotsNote;
@@ -619,14 +652,16 @@ class _GroupHead extends StatelessWidget {
   String? _spoken(AppText text, String label) =>
       _named ? '$label. ${_title(text)}' : null;
 
+  bool get _isWhole => group.year != null || review.isGreetings;
+
   String _tickAll(AppText text) =>
-      group.year == null ? text.reviewTickPicks : text.screenshotsTickYear;
+      _isWhole ? text.screenshotsTickYear : text.reviewTickPicks;
 
   /// Always as large as the larger of its two buttons, also when neither has
   /// anything to do and none is shown.
   Widget _allTicks(AppText text, {required bool large}) => IndexedStack(
-    // A year with some ticks can still be ticked as a whole.
-    index: review.canTickYear(group)
+    // A year, or all greetings, with some ticks can still be ticked as a whole.
+    index: review.canTickWhole(group)
         ? 1
         : review.hasTicks(group)
         ? 0
@@ -649,9 +684,8 @@ class _GroupHead extends StatelessWidget {
         spoken: _spoken(text, _tickAll(text)),
         kind: KitButtonKind.quiet,
         wide: false,
-        onPressed: () => group.year == null
-            ? review.tickPicks(group)
-            : review.tickYear(group),
+        onPressed: () =>
+            _isWhole ? review.tickWhole(group) : review.tickPicks(group),
       ),
     ],
   );
