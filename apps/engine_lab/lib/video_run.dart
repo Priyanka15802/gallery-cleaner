@@ -6,8 +6,13 @@ import 'dart:io';
 
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
+import 'package:engine/src/guards/safety_facts.dart';
+import 'package:engine/src/guards/safety_messages.g.dart';
+import 'package:engine/src/guards/safety_reader.dart';
 import 'package:engine/src/iphone/iphone_messages.g.dart';
 import 'package:engine/src/iphone/iphone_video_messages.g.dart';
+import 'package:engine/src/text/text_reader.dart';
+import 'package:engine/src/videos/video_look.dart';
 import 'package:engine/src/videos/video_messages.g.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,6 +93,11 @@ class _VideoRunPageState extends State<VideoRunPage> {
         }),
       );
     }
+    if (Platform.isAndroid) {
+      for (final f in all) {
+        _say('looks ${names[f.item.id]}: ${await _looks(f.item.id)}');
+      }
+    }
     final sum = took.fold(0, (sum, ms) => sum + ms);
     took.sort();
     _say('The list was there after $listedAfter ms');
@@ -103,6 +113,31 @@ class _VideoRunPageState extends State<VideoRunPage> {
     await _engine.scanVideos().drain<void>();
     _say('Once more, with nothing new: ${again.elapsedMilliseconds} ms');
     _say('finished');
+  }
+
+  /// What the phone says about some of the still pictures.
+  static Future<String> _looks(String id) async {
+    final said = <String>[];
+    for (final place in <double?>[null, 0.02, 0.5, 0.97]) {
+      final uri = 'content://media/external/video/media/${stillOf(id, place)}';
+      final row = await SafetyReader().read(uri);
+      if (row == null) {
+        said.add('$place cannot be opened');
+        continue;
+      }
+      final facts = SafetyFacts.fromPhone(row, keptByPerson: false);
+      final closer = await SafetyApi().findPeople(uri, 1600, 0.1, 0.5, 0.6);
+      final text = await TextReader().read(uri);
+      said.add(
+        '$place ${facts.look.flatShare.toStringAsFixed(2)}, '
+        '${row.faces.length} and ${closer?.faces.length} faces, somebody '
+        '${closer?.person.toStringAsFixed(2)} and '
+        '${closer?.personInPart.toStringAsFixed(2)}, '
+        '"${text?.text.replaceAll('\n', ' / ')}"'
+        '${text?.seesUnread ?? false ? ' unread' : ''}',
+      );
+    }
+    return said.join('; ');
   }
 
   static Future<Map<String, String>> _listed() async => {
