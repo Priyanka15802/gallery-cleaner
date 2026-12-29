@@ -35,6 +35,11 @@ class PhoneStore implements StoreApi {
   /// purchase, only a refund or the next start of the app takes Pro away.
   bool _boughtNow = false;
 
+  /// Counts the questions to the store, so that an older answer that comes late
+  /// does not replace a newer one.
+  int _asked = 0;
+  int _answered = 0;
+
   /// Starts with the store's first answer, or `unknown` if there is none.
   @override
   Stream<ProStatus> status() {
@@ -125,17 +130,24 @@ class PhoneStore implements StoreApi {
     }
   }
 
-  /// Asks the store what this person has. Null when it does not answer, and
-  /// then nothing changes.
-  Future<Held?> _check() async {
+  /// Asks the store what this person has. Null when it does not answer in time,
+  /// and then nothing changes yet. A late answer still counts when it comes:
+  /// somebody may have paid while the app was closed.
+  Future<Held?> _check() =>
+      _ask(++_asked).timeout(patience, onTimeout: () => null);
+
+  Future<Held?> _ask(int question) async {
     final Held held;
     try {
-      held = await _counter.held().timeout(patience);
+      held = await _counter.held();
     } on Exception catch (_) {
       return null;
     }
     if (_boughtNow) return Held.pro;
-    _set(held == Held.pro ? ProStatus.pro : ProStatus.free);
+    if (question > _answered) {
+      _answered = question;
+      _set(held == Held.pro ? ProStatus.pro : ProStatus.free);
+    }
     return held;
   }
 

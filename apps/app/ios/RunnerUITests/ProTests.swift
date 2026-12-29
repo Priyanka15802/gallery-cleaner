@@ -50,7 +50,7 @@ final class ProTests: Walk {
 
     app.terminate()
     openPro()
-    see(text("proOwned"))
+    see(text("proOwned"), within: slowShop)
     picture("still-there-after-a-restart")
 
     // The app is open while Apple gives the money back.
@@ -92,7 +92,7 @@ final class ProTests: Walk {
     app.terminate()
     try session.approveAskToBuyTransaction(identifier: bought())
     openPro()
-    see(text("proOwned"))
+    see(text("proOwned"), within: slowShop)
     picture("approved-while-closed")
   }
 
@@ -108,7 +108,7 @@ final class ProTests: Walk {
 
     try session.buyProduct(productIdentifier: "pro_lifetime")
     openPro()
-    see(text("proOwned"))
+    see(text("proOwned"), within: slowShop)
     picture("bought-on-another-phone")
   }
 
@@ -158,6 +158,11 @@ final class ProTests: Walk {
   }
 
   // MARK: The shop
+
+  /// Apple's test shop on the Mac sometimes does not answer a phone that has just
+  /// started the app. iOS gives up after a minute and asks again, about 95 seconds
+  /// in all, and tells the app nothing until then.
+  private let slowShop: Double = 180
 
   /// The button ends with the price, which comes from the shop.
   private var buy: XCUIElement {

@@ -275,6 +275,35 @@ void main() {
     expect(await slow.status().first, ProStatus.unknown);
   });
 
+  test('a store that answers late still opens Pro', () async {
+    final late = counter.slowly = Completer<void>();
+    counter.has = Held.pro;
+    final slow = open(patience: const Duration(milliseconds: 10));
+    final seen = <ProStatus>[];
+    final listening = slow.status().listen(seen.add);
+    addTearDown(listening.cancel);
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(seen, <ProStatus>[ProStatus.unknown]);
+    late.complete();
+    await settle();
+    expect(seen, <ProStatus>[ProStatus.unknown, ProStatus.pro]);
+  });
+
+  test('a late answer does not replace a newer one', () async {
+    await settle();
+    final late = counter.slowly = Completer<void>();
+    comeBack();
+    await settle();
+    counter
+      ..slowly = null
+      ..has = Held.pro;
+    comeBack();
+    await settle();
+    late.complete();
+    await settle();
+    expect(await store.status().first, ProStatus.pro);
+  });
+
   group('Google Play', () {
     GooglePlayPurchaseDetails purchase(PurchaseStateWrapper state) =>
         GooglePlayPurchaseDetails.fromPurchase(
