@@ -1,0 +1,27 @@
+name: c43-pigeon
+# A helper for C43 only, never merged: makes the pigeon messages of the second
+# reading and prints them, because the computer that writes them has no Flutter.
+on:
+  push:
+    branches: ["claude/c-c43-pigeon"]
+permissions:
+  contents: read
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: |
+          cd packages/engine
+          flutter pub get
+          dart run pigeon --input pigeon/second_reading_messages.dart
+          for f in lib/src/scan/second_reading_messages.g.dart android/src/main/kotlin/app/shuddhify/engine/SecondReadingMessages.g.kt ios/engine/Sources/engine/SecondReadingMessages.g.swift; do
+            echo "FILE-BEGIN $f"
+            base64 -w 4000 "$f"
+            echo "FILE-END $f"
+          done
