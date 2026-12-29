@@ -1,0 +1,37 @@
+name: c44-data
+# C44 and C45, not for main: prints the readings of C43's trial (runs
+# 52431417327 and 52463413407) into the log, packed, so that they can be
+# counted where the artifacts cannot be fetched.
+on:
+  push:
+    branches: ["claude/c-c44-data-run"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: trial-*-*
+          path: out/a
+          run-id: 52431417327
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: trial-iphone-as_is
+          path: out/a/trial-iphone-as_is
+          run-id: 52463413407
+          github-token: ${{ github.token }}
+      - name: Print, packed
+        run: |
+          rm -rf out/a/trial-apk out/a/trial-gallery
+          find out/a -type f | xargs ls -la
+          for dir in out/a/trial-android-as_is out/a/trial-android-inverted out/a/trial-android-brightest out/a/trial-iphone-as_is out/a/trial-iphone-inverted out/a/trial-iphone-brightest; do
+            name="${dir##*/}"
+            echo "PART-BEGIN $name"
+            tar -C "$dir" -cf - . | xz -9 | base64 -w 4000
+            echo "PART-END $name"
+          done
