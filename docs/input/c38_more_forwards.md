@@ -131,3 +131,15 @@ C37's run (`docs/input/cards_result.md`, pull request 279) found 2 wrong ticks o
 | broken words of faith and messages, ticked | 7 of 8 | 0 of 8 |
 
 The exams are unchanged (138 of 198, 123 of 174, 74 of 154), because their words are taken as read perfectly. What this costs on the phones, where a good card can also come back with a broken word, is measured on C37's readings again below.
+
+### C37's readings judged again with parts 1 to 4
+
+Run 52416053595 of `cards` (29 Dec, about 5:50 am IST) read nothing and decided with the rules on `main` at b4e6251 on the readings of run 52390429230.
+
+| | Run 52406712961 (parts 1 and 2) | Run 52416053595 (parts 1 to 4) |
+| --- | --- | --- |
+| True words | 748 of 950, 0 wrong | 748 of 950, 0 wrong |
+| Android emulator | 367 of 950, 2 wrong | 358 of 950, 0 wrong |
+| iPhone simulator | 483 of 950, 2 wrong | 465 of 950, 1 wrong |
+
+So part 4 cost 9 cards on Android and 18 on the iPhone, cards that came back with a broken word in Devanagari, and took away three of the four wrong ticks. That is the trade the task asks for. The one left is K0800, the Gujarati "જય માતાજી" that the iPhone's Hindi reader made into "४थ भाताछ". Words alone cannot tell that from a name. It waits for Track B's guard (`for_track_b.md`, C37's line).
