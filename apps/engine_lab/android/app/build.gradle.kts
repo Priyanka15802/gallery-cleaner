@@ -56,3 +56,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // C43's experiment only: the reader for Latin letters, to compare with the engine's.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+}
