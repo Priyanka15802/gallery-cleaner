@@ -135,7 +135,7 @@ void main() {
       addTearDown(review.dispose);
       await review.load();
       final year = review.groups.firstWhere((g) => g.items.length > 2);
-      review.tickYear(year);
+      review.tickWhole(year);
       final count = review.tickedCount;
       final [paper, tapped, ...] = year.items.map((f) => f.item.id).toList();
       review
@@ -148,7 +148,7 @@ void main() {
       expect(review.isTicked(paper), isFalse);
       expect(review.isTicked(tapped), isTrue);
       expect(review.tickedCount, count - 1);
-      expect(review.canTickYear(year), isFalse);
+      expect(review.canTickWhole(year), isFalse);
     });
   });
 

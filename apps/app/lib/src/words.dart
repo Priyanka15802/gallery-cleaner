@@ -158,8 +158,8 @@ extension Words on AppText {
         whyScreenshot
       else if (finding.shelf == Shelf.notSure ||
           finding.guards.isEmpty && finding.confidence < Finding.tickFrom)
-        // The engine does not look at what a video shows, so it cannot be
-        // sure about one.
+        // The engine sees a few still pictures of a video at most, so it cannot
+        // be sure about one.
         video ? whyVideoNotSure : whyNotSure,
     ];
   }
