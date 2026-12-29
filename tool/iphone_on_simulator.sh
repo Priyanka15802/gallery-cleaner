@@ -102,7 +102,7 @@ if [ "${ONLY_PEOPLE:-}" = 1 ]; then
 fi
 if [ "${ONLY_GREETINGS:-}" = 1 ]; then
   find out/greetings -name '*.mp4' -print0 | sort -z | xargs -0 -n 20 xcrun simctl addmedia "$phone"
-  run greetings 3600
+  run greetings 4800
   python3 tool/video_greetings.py score out/greetings "$out/greetings.txt"
   exit
 fi

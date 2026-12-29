@@ -210,10 +210,15 @@ class Painter:
         lines = detail.get("lines", ())
         moving = False
         if kind in ("card", "framed"):
-            top = self.rng.choice(((255, 226, 150), (255, 205, 215), (190, 225, 255), (205, 240, 205)))
-            img = self.art.gradient(SIZE, top, (255, 250, 235))
+            # In strong colours, as such cards are. The rules hold a pale one for a page, and
+            # then a trap would prove nothing.
+            top, foot, ink = self.rng.choice((
+                ((255, 170, 40), (255, 215, 90), (110, 10, 40)), ((190, 20, 80), (90, 10, 70), (255, 240, 180)),
+                ((30, 110, 200), (20, 40, 120), (255, 245, 200)), ((20, 130, 90), (10, 70, 70), (255, 250, 210)),
+                ((255, 150, 170), (255, 200, 120), (90, 10, 60))))
+            img = self.art.gradient(SIZE, top, foot)
             self.art.decorate(img, self.rng, detail.get("motif", "flowers"), (190, 40, 70))
-            img = self.words(img, lines, (30, 230, w - 30, 430) if kind == "framed" else (30, 250, w - 30, 600), (120, 15, 50))
+            img = self.words(img, lines, (30, 230, w - 30, 430) if kind == "framed" else (30, 250, w - 30, 600), ink)
             if kind == "framed":
                 side = int(w * detail["share"])
                 face = ImageOps.fit(self.photos[detail["which"]], (side, side))
@@ -222,7 +227,7 @@ class Painter:
                 img.paste(face, ((w - side) // 2, 450), round_mask)
             moving = True
         elif kind == "sheet":
-            back, ink = ((22, 28, 40), (240, 240, 235)) if detail["dark"] else ((250, 248, 240), (30, 40, 70))
+            back, ink = ((22, 28, 40), (240, 240, 235)) if detail["dark"] else ((250, 210, 120), (30, 40, 70))
             img = self.words(Image.new("RGB", SIZE, back), lines, (30, 180, w - 30, 660), ink, 54)
         elif kind == "news":
             img = self.art.gradient(SIZE, (30, 60, 130), (12, 20, 50))

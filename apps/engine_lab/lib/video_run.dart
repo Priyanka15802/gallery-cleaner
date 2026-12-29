@@ -84,6 +84,7 @@ class _VideoRunPageState extends State<VideoRunPage> {
         listedAfter = clock.elapsedMilliseconds;
       } else {
         took.add(clock.elapsedMilliseconds);
+        if (took.length % 10 == 0) _say('${took.length} looked at');
       }
       clock.reset();
     }

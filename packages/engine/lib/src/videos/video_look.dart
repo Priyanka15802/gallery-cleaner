@@ -83,6 +83,8 @@ final class VideoLook {
     }
     for (final card in cards) {
       if (!await _read(card)) return null;
+      // Reading takes the most time, and one of these settles it.
+      if (_isHeld(video, card)) return _isNone('held: ${card.text}');
     }
     if (_greeting(video, cards, areLookedAt: false) == null) {
       return const VideoSeen(null);
@@ -139,6 +141,15 @@ final class VideoLook {
     still.safety = still.safety.after(look);
     return true;
   }
+
+  /// Whether something on it would hold a tick, before the careful look.
+  bool _isHeld(MediaItem video, _Still still) => SecondReading(rules).holds(
+    ImageFacts(
+      item: video,
+      text: still.text,
+      safety: still.safety,
+    ).afterLooks(),
+  );
 
   /// Null when [cards] are not those of a greeting. Before the careful look,
   /// it answers as if that found nobody.
