@@ -2,11 +2,13 @@
 
 Everything for the Google Play and App Store pages, in English, Hindi and Marathi.
 
-## Still missing before the upload to Google (27 December 2026)
+## Still missing before the upload to Google (29 December 2026)
+
+The order for the day when Google approves the account, with five questions: [`yes_day.md`](../docs/input/launch/yes_day.md).
 
 1. **The owner:** decide to go ahead under the name Tidymento, with or without a trademark lawyer's view. The app id can never change after the first upload.
 2. **The owner:** open the Google Play account and create the app: steps 1 to 36 in [`stores_step_by_step.md`](../docs/input/launch/stores_step_by_step.md). Google checks who you are, and names no time for it.
-3. **The owner:** sign the app and upload it as an internal test, for yourself: [`first_upload.md`](../docs/input/launch/first_upload.md). That needs only 1 and 2, and no review. Do it before the code becomes private on 4 January, because the signing check needs the public repository.
+3. **The owner:** sign the app and upload it as an internal test, for yourself: [`first_upload.md`](../docs/input/launch/first_upload.md). That needs only 1 and 2, and no review. Do it before the code becomes private on 4 January, because after that the download needs you signed in to GitHub, and the signing asks for a token.
 4. **The owner:** try that version on a real phone, and create Pro and buy it as a licence tester (part 6b of the steps).
 5. **The owner, before the closed test:** ask somebody who speaks Hindi at home to read the Hindi texts and pictures. Without that, upload English alone. Marathi waits for its own reader.
 6. **The owner:** collect 15 to 20 Gmail addresses, none from the United Kingdom or the European Economic Area. At least 12 people must stay in the closed test for 14 days before the app can be public.
@@ -62,7 +64,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 
 - [ ] The owner has decided to go ahead with the name, after a trademark lawyer's view or without one.
 - [x] The new icon is in `brand/icons`, and `make.sh` was run after that.
-- [x] The pack was read beside the app of 27 December, and names nothing that is not in it (B52).
+- [x] The pack was read beside the app of 27 December (B52) and again beside that of 29 December (B67), and names nothing that is not in it.
 
 **Before the closed test, the first time Google and other people see it:**
 
@@ -110,7 +112,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 **Do**
 - Pay for and open the two accounts, and create the product `pro_lifetime` in each.
 - Keep paying for tidymento.app every year (it is with Hostinger). The app and both stores link to it.
-- Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from Claude's message or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
+- Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from the project's Library (`track-b/b67`, of 29 December) or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
 - Put the wide films on YouTube, if Google Play should show one. Nobody else may publish them.
 - Take the picture of the Pro page for Apple, on a real iPhone.
 - Put the film for Google's form on YouTube as "unlisted", before a version in which the search goes on behind other apps. It is filmed (B57): see "Check first".

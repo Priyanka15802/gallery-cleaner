@@ -77,7 +77,7 @@ Package names: since 30 September 2026, "all Play packages must be registered to
 
 ## 2. Set up getting paid
 
-Needed before Pro can have a price. Sources: [Create a payments profile](https://support.google.com/googleplay/android-developer/answer/7161426) (read 25 Dec 2026), [Enter merchant bank account information](https://support.google.com/googleplay/android-developer/answer/7161440) (read 25 Dec 2026), [Tax rates and VAT](https://support.google.com/googleplay/android-developer/answer/138000) (read 25 Dec 2026).
+**You can do part 3 and the internal test (part 6b) first**, in the order of [`yes_day.md`](yes_day.md). This part is needed before Pro can have a price. Sources: [Create a payments profile](https://support.google.com/googleplay/android-developer/answer/7161426) (read 25 Dec 2026), [Enter merchant bank account information](https://support.google.com/googleplay/android-developer/answer/7161440) (read 25 Dec 2026), [Tax rates and VAT](https://support.google.com/googleplay/android-developer/answer/138000) (read 25 Dec 2026).
 
 18. In Play Console, open **Settings > Payments profile** and click **Create payments profile**. **[Owner only]**
 19. Enter the name and a physical address (not a PO box). The name "appears to customers and on receipts". **[Owner only]**
@@ -97,7 +97,7 @@ Source: [Create and set up your app](https://support.google.com/googleplay/andro
 
 27. In Play Console, click **Create app**.
 28. App name: paste `store/ready/google_play/english/title.txt` (Tidymento: Gallery Cleaner).
-29. Package name, if the form asks for it: `app.tidymento.gallery`.
+29. Package name: `app.tidymento.gallery`. Look at every letter, because it can never be changed.
 30. Default language: **English (India) – en-IN**.
 31. App or game: **App**.
 32. Free or paid: **Free**. Pro is sold inside the app, and a free app can never be made paid.
@@ -171,7 +171,7 @@ An internal test takes up to 100 people whom you name. A new personal account ma
 - **f.** Feedback: `support@tidymento.app`. Click **Save changes**.
 - **g.** Copy the link on that page, open it on your phone with that Google account, become a tester, and install the app from there. The first link can take some hours to work. The app may have a name that Google made up until its first review.
 - **h.** For buying: open **Manage account > Play apps settings > Monetization settings > License testing**, choose your list and click **Save changes**. Your own publishing account is always a licence tester. A licence tester pays nothing.
-- **i.** Create Pro now, steps 87 to 93, and try it: buy it, close the payment page once without paying, and tap "Restore purchase" in Settings. Tell Track B what happened (task B6b).
+- **i.** Create Pro now, steps 87 to 93 (it needs the payments profile, steps 18 to 26; leave out step 91 until Hindi is one of the languages), and try it: buy it, close the payment page once without paying, and tap "Restore purchase" in Settings. Tell Track B what happened (task B6b).
 - **j.** When you move on to the closed test, leave the internal test with the same link. As long as you are in it, your phone does not get the version from the closed test. Do not put the 12 testers on the internal list.
 
 ## 7. The closed test
