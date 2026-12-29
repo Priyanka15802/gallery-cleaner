@@ -1,0 +1,51 @@
+name: c43-check
+# A helper for C43 only, removed before its pull request: checks the engine on
+# a branch that has no pull request yet.
+on:
+  push:
+    branches: ["claude/c-c43-second-reading"]
+permissions:
+  contents: read
+concurrency:
+  group: c43-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Draw the test gallery
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/make_gallery.py
+      - run: cd packages/engine && flutter pub get && flutter analyze
+      - run: cd packages/engine && flutter test test/scan/second_reading_test.dart
+      - run: cd packages/engine && flutter test
+      - run: cd apps/engine_lab && flutter pub get && flutter analyze
+  kotlin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: cd apps/engine_lab && flutter build apk --debug --target-platform android-x64

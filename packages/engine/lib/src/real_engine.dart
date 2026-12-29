@@ -34,6 +34,8 @@ import 'scan/patience.dart';
 import 'scan/reading_order.dart';
 import 'scan/scan_store.dart';
 import 'scan/scan_times.dart';
+import 'scan/second_readers.dart';
+import 'scan/second_reading.dart';
 import 'scan/staged_scan.dart';
 import 'text/text_reader.dart';
 import 'videos/phone_videos.dart';
@@ -108,6 +110,8 @@ class RealEngine
       _images =
           images ??
           (_isIphone ? IphoneImages(IphoneApi()) : _PhoneImages(_phone)),
+      // C43: only with the phone's own images, never with those of a test.
+      _readsAgain = images == null ? readsAgainOnThisPhone() : null,
       _phoneBin = bin ?? (_isIphone ? IphoneBin(IphoneApi()) : AndroidBin()),
       _videos =
           videos ??
@@ -121,6 +125,7 @@ class RealEngine
   final PhoneApi _phone;
   final Gallery _gallery;
   final ImageSource _images;
+  final ReadsAgain? _readsAgain;
   final PhoneBin _phoneBin;
   final PhoneVideos _videos;
   final sqflite.DatabaseFactory? _databases;
@@ -404,6 +409,7 @@ class RealEngine
       pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
       patience: Patience(step: _patienceStep),
       onOpening: _opening.add,
+      readsAgain: _readsAgain,
     );
   }
 

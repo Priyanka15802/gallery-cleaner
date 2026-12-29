@@ -25,6 +25,7 @@ class EnginePlugin :
     private lateinit var reminders: Reminders
     private lateinit var bin: Bin
     private lateinit var laterSearch: LaterSearch
+    private lateinit var secondReading: SecondReading
 
     // A few at a time, so that a grid of previews does not wait for the list.
     private val background = Dispatchers.IO.limitedParallelism(4)
@@ -38,6 +39,8 @@ class EnginePlugin :
         PhoneApi.setUp(binding.binaryMessenger, this)
         textReader = TextReader(context)
         TextApi.setUp(binding.binaryMessenger, textReader)
+        secondReading = SecondReading(context, textReader)
+        SecondReadingApi.setUp(binding.binaryMessenger, secondReading)
         safetyReader = SafetyReader(context)
         SafetyApi.setUp(binding.binaryMessenger, safetyReader)
         reminders = Reminders(context)
@@ -56,6 +59,8 @@ class EnginePlugin :
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         PhoneApi.setUp(binding.binaryMessenger, null)
         TextApi.setUp(binding.binaryMessenger, null)
+        SecondReadingApi.setUp(binding.binaryMessenger, null)
+        secondReading.close()
         textReader.close()
         SafetyApi.setUp(binding.binaryMessenger, null)
         ReminderPhoneApi.setUp(binding.binaryMessenger, null)
