@@ -1,145 +1,48 @@
 package app.shuddhify.engine
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
-import android.net.Uri
-import android.os.Handler
-import android.os.Looper
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.TextRecognizer
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeoutException
 import kotlin.coroutines.suspendCoroutine
-import kotlin.math.sqrt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
- * C43: reads the words on an image a second time, in another way, for the few images that the
+ * C43: reads the words on an image a second time, in other ways, for the few images that the
  * first reading could not decide. Dart decides which images and what the words then count for
- * (`lib/src/scan/second_reading.dart`). On the 1,500 drawn images of C37 these two ways together
- * found the most (`docs/input/cards_trial.md`): ML Kit's reader for Latin letters, because the one
- * for Devanagari reads English less well, and the image with light and dark turned round, read
- * by the engine's own reader, because many cards have light letters on a dark ground.
+ * (`lib/src/scan/second_reading.dart`). Both ways only change the picture and read it with the
+ * engine's own reader, so no model is added. On the 1,500 drawn images of C37 they were among the
+ * best (`docs/input/cards_trial.md`): light and dark turned round, because many cards have light
+ * letters on a dark ground, and at each spot only the brightest of red, green and blue, because
+ * gold and coloured letters then stand out from their ground. ML Kit's reader for Latin letters
+ * found a little more, but it took about 120 MB more memory during a search.
  */
 internal class SecondReading(
-    private val context: Context,
     private val text: TextReader,
 ) : SecondReadingApi {
-    private val main = Handler(Looper.getMainLooper())
-    private val idle = WhenIdle(main, ::letGo)
-    private var latin: Latin? = null
-
-    @Volatile private var isClosed = false
-
-    private class Latin {
-        // Its own thread, so that it never waits for the other reader.
-        private val thread = Executors.newSingleThreadExecutor()
-        val client: TextRecognizer =
-            TextRecognition.getClient(TextRecognizerOptions.Builder().setExecutor(thread).build())
-
-        fun close() {
-            client.close()
-            thread.shutdown()
-        }
-    }
-
     override suspend fun readAgain(
         id: String,
         way: ReadingWay,
-    ): AgainReading? =
-        when (way) {
-            ReadingWay.INVERTED ->
-                suspendCoroutine { done ->
-                    text.readPrepared(id, MAX_PIXELS, { inverted(it) }) { result ->
-                        done.resumeWith(result.map { lines -> lines?.let { reading(it) } })
-                    }
-                }
-            ReadingWay.LATIN -> readLatin(id)
-            else -> null
-        }
-
-    fun close() {
-        isClosed = true
-        letGo()
-    }
-
-    private suspend fun readLatin(id: String): AgainReading? {
-        idle.begins()
-        try {
-            return withContext(Dispatchers.IO) {
-                openImage(context, Uri.parse(id)) { width, height ->
-                    sqrt(MAX_PIXELS.toDouble() / width / height)
-                }?.let { readLatin(it) }
+    ): AgainReading? {
+        val prepare: (Bitmap) -> Bitmap =
+            when (way) {
+                ReadingWay.INVERTED -> { picture -> inverted(picture) }
+                ReadingWay.BRIGHTEST -> { picture -> brightest(picture) }
+                else -> return null
             }
-        } finally {
-            idle.ends()
-        }
-    }
-
-    private fun readLatin(bitmap: Bitmap): AgainReading {
-        var isRead = true
-        try {
-            // ML Kit refuses anything smaller, and no words fit in it.
-            if (bitmap.width < SMALLEST_SIDE || bitmap.height < SMALLEST_SIDE) return reading(emptyList())
-            val reader = latin()
-            val task = reader.client.process(InputImage.fromBitmap(bitmap, 0))
-            val found =
-                try {
-                    task.answer()
-                } catch (error: TimeoutException) {
-                    giveUp(reader)
-                    isRead = false
-                    throw error
-                }
-            return reading(
-                found.textBlocks.flatMap { it.lines }.mapNotNull { line ->
-                    val box = line.boundingBox ?: return@mapNotNull null
-                    TextLine(
-                        text = line.text,
-                        left = box.left.toDouble() / bitmap.width,
-                        top = box.top.toDouble() / bitmap.height,
-                        right = box.right.toDouble() / bitmap.width,
-                        bottom = box.bottom.toDouble() / bitmap.height,
-                        confidence = line.confidence.toDouble(),
-                    )
-                },
-            )
-        } finally {
-            // Otherwise the model still reads it.
-            if (isRead) bitmap.recycle()
-        }
-    }
-
-    private fun latin(): Latin =
-        synchronized(this) {
-            check(!isClosed) { "The app is closed." }
-            latin ?: Latin().also { latin = it }
-        }
-
-    private fun giveUp(stuck: Latin) =
-        synchronized(this) {
-            if (latin === stuck) {
-                latin = null
-                stuck.close()
+        return suspendCoroutine { done ->
+            text.readPrepared(id, MAX_PIXELS, prepare) { result ->
+                done.resumeWith(result.map { lines -> lines?.let { reading(it) } })
             }
         }
-
-    private fun letGo() =
-        synchronized(this) {
-            latin?.close()
-            latin = null
-        }
+    }
 
     private companion object {
         /** As the first reading (`text_reader.dart`). */
         const val MAX_PIXELS = 800000L
+
+        /** The darkest and the lightest hundredth become black and white. */
+        const val CUT = 0.01
 
         fun reading(lines: List<TextLine>) =
             AgainReading(
@@ -178,6 +81,39 @@ internal class SecondReading(
             Canvas(turned).drawBitmap(picture, 0f, 0f, paint)
             picture.recycle()
             return turned
+        }
+
+        /**
+         * At each spot the brightest of red, green and blue, as grey, with the darkest and the
+         * lightest hundredth stretched to black and white. Lets go of [picture], which may be
+         * one that cannot be changed.
+         */
+        fun brightest(picture: Bitmap): Bitmap {
+            val pixels = IntArray(picture.width * picture.height)
+            picture.getPixels(pixels, 0, picture.width, 0, 0, picture.width, picture.height)
+            val counts = IntArray(256)
+            for (i in pixels.indices) {
+                val p = pixels[i]
+                val light = maxOf((p shr 16) and 0xff, (p shr 8) and 0xff, p and 0xff)
+                pixels[i] = light
+                counts[light]++
+            }
+            val cut = (pixels.size * CUT).toInt()
+            var low = 0
+            var seen = 0
+            while (low < 255 && seen + counts[low] <= cut) seen += counts[low++]
+            var high = 255
+            seen = 0
+            while (high > 0 && seen + counts[high] <= cut) seen += counts[high--]
+            val span = (high - low).coerceAtLeast(1)
+            for (i in pixels.indices) {
+                val grey = ((pixels[i] - low) * 255 / span).coerceIn(0, 255)
+                pixels[i] = (0xff shl 24) or (grey shl 16) or (grey shl 8) or grey
+            }
+            val grey = Bitmap.createBitmap(picture.width, picture.height, Bitmap.Config.ARGB_8888)
+            grey.setPixels(pixels, 0, picture.width, 0, 0, picture.width, picture.height)
+            picture.recycle()
+            return grey
         }
     }
 }

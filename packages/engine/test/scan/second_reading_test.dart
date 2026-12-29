@@ -157,14 +157,14 @@ void main() {
 
   test('Android reads in the two ways and counts them as the first', () async {
     final api = _Api({
-      ReadingWay.latin: [_line('Good Morning', 0.9), _line('Have a lovely day', 0.9)],
-      ReadingWay.inverted: [_line('शुभ प्रभात', 0.95)],
+      ReadingWay.inverted: [_line('Good Morning', 0.9), _line('Have a lovely day', 0.9)],
+      ReadingWay.brightest: [_line('शुभ प्रभात', 0.95)],
     });
     final reads = PhoneReadsAgain(api).readingsOf('42');
     final words = [for (final read in reads) await read()];
     expect(api.asked, [
-      ('content://media/external/images/media/42', ReadingWay.latin),
       ('content://media/external/images/media/42', ReadingWay.inverted),
+      ('content://media/external/images/media/42', ReadingWay.brightest),
     ]);
     expect(words[0]?.text, greeting);
     expect(words[0]?.seesUnread, isFalse);
@@ -173,7 +173,7 @@ void main() {
 
   test('Android: a line read unsurely counts as writing it could not read', () async {
     final api = _Api({
-      ReadingWay.latin: [_line('Xqvz Wplk', 0.2)],
+      ReadingWay.inverted: [_line('Xqvz Wplk', 0.2)],
     });
     final words = await PhoneReadsAgain(api).readingsOf('7').first();
     expect(words?.seesUnread, isTrue);

@@ -11,18 +11,18 @@ ReadsAgain? readsAgainOnThisPhone() => switch (defaultTargetPlatform) {
   _ => null,
 };
 
-/// Android: ML Kit's reader for Latin letters, then the picture with light and
-/// dark turned round, read by the engine's own reader. On the drawn cards of
-/// C37 the two together found 69 more of 950 forwards and ticked nothing
-/// wrongly (`docs/input/cards_trial.md`).
+/// Android: the picture with light and dark turned round, then with only the
+/// brightest colour at each spot, both read by the engine's own reader. On the
+/// drawn cards of C37 the two together found 55 more of 950 forwards and
+/// ticked nothing wrongly (`docs/input/cards_trial.md`).
 final class PhoneReadsAgain implements ReadsAgain {
   PhoneReadsAgain([SecondReadingApi? api]) : _api = api ?? SecondReadingApi();
 
   final SecondReadingApi _api;
 
   static const List<ReadingWay> ways = <ReadingWay>[
-    ReadingWay.latin,
     ReadingWay.inverted,
+    ReadingWay.brightest,
   ];
 
   @override
