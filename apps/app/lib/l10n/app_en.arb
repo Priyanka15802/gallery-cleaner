@@ -56,6 +56,17 @@
   },
   "firstSee": "See them",
   "scanCharging": "If you leave, the search can go on while charging, or when you return.",
+  "scanListed": "{count, plural, =1{1 image} other{{number} images}} so far",
+  "@scanListed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "scanProgress": "{done} of {total}",
   "@scanProgress": {
     "placeholders": {

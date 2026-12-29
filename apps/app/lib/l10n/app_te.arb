@@ -29,6 +29,7 @@
   "firstLook": "{count, plural, =1{చూడటానికి ఇప్పటివరకు 1 చిత్రం} other{చూడటానికి ఇప్పటివరకు {number} చిత్రాలు}}",
   "firstSee": "చూడండి",
   "scanCharging": "యాప్ మూసేసినా, ఫోన్ చార్జ్ అవుతున్నప్పుడు లేదా యాప్ మళ్లీ తెరిచినప్పుడు వెతకడం కొనసాగవచ్చు.",
+  "scanListed": "ఇప్పటివరకు {number} {count, plural, =1{చిత్రం} other{చిత్రాలు}}",
   "scanProgress": "{total}లో {done}",
   "scanStop": "ఆపండి",
   "scanStopped": "మీరు వెతకడం ఆపారు.",

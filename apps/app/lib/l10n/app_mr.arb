@@ -29,6 +29,7 @@
   "firstLook": "पाहण्यासाठी आतापर्यंत {number} इमेज",
   "firstSee": "इमेज पाहा",
   "scanCharging": "ॲप बंद केले, तरी फोन चार्ज होत असताना किंवा ॲप पुन्हा उघडल्यावर शोध पुढे चालू राहू शकतो.",
+  "scanListed": "आता {number} {count, plural, =1{इमेज} other{इमेज}}",
   "scanProgress": "{total} पैकी {done}",
   "scanStop": "थांबवा",
   "scanStopped": "तुम्ही शोध थांबवला.",
