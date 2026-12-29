@@ -178,13 +178,26 @@ sleep 2
 # call is what matters here, so then the emulator's own modem takes it.
 rings=0
 by_modem=""
+lost=""
 rang=$SECONDS
 answered() {
   is_call 2 && return
-  # Not ringing and not answered: the phone has lost the call, so it is called again.
+  # Not ringing and not answered: the phone has lost the call. The emulator's modem can
+  # still hold it, and then a new one never rings. So the old one ends first, and the
+  # new one gets time to ring.
   if is_call 0; then
-    echo "The call is gone after $((SECONDS - rang)) s. Once more."
-    adb emu gsm call 5550100 >/dev/null
+    echo "The call is gone after $((SECONDS - rang)) s. The modem says:"
+    adb emu gsm list || true
+    if [ -z "$lost" ]; then
+      lost=yes
+      adb logcat -d -b all | grep -aE "FATAL|ANR in|Process com.android.(phone|server.telecom).*died|Telecom.*(disconnect|DISCONNECTED|REJECT|MISSED)" | tail -20 | cut -c1-200 || true
+    fi
+    adb emu gsm cancel 5550100 >/dev/null || true
+    sleep 2
+    adb emu gsm call 5550100
+    for _ in 1 2 3 4 5 6 7 8 9 10; do is_call 0 || break; sleep 1; done
+    rings=0
+    rang=$SECONDS
   fi
   if is_call 1; then
     rings=$((rings + 1))
