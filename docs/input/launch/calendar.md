@@ -235,13 +235,13 @@ Start today, 27 December. None of these needs Google's approval. Stop when A com
 
 ### Day A — Create the app in Play Console (the one long day, about 1½ hours)
 
-**Step:** Do the device check from B3 if Play Console asks for it. Then `stores_step_by_step.md`, Part 1: create the app (steps 27–36), store settings and listing (37–51), App content (52–62). Every text comes from `store/ready`. If you have only 20 minutes today, do steps 27–36 and the rest tomorrow; then U and every later date move one day (the next row of table A).
+**Step:** Do the device check from B3 if Play Console asks for it. Then `stores_step_by_step.md`, Part 1: create the app (steps 27–36). Then the internal test for yourself, in the order of [`yes_day.md`](yes_day.md), about an hour with creating the app. After that, today or tomorrow: store settings and listing (37–51), App content (52–62). Every text comes from `store/ready`. If you have only 20 minutes today, do steps 27–36 and the rest tomorrow; then U and every later date move one day (the next row of table A).
 **To:** Google (Play Console). No message to people today.
 **Check today:** Look up your row in table A and write its dates in your phone's calendar.
 
 ### Day U (A + 1) — Send the Android test to Google
 
-**Step (20–30 min):** Sign the bundle with `first_upload.md` (Part 2 and 3; the first time it also makes your key, so have your password manager open). If U is on or after 4 January, skip the signing: use the `.aab` you signed on 4 January. Then in Play Console, open the closed test, add the Gmail addresses you received to the email list (Part 1, steps 68–74), upload the `.aab`, paste the release notes, check that there are no errors, and send the changes for review (steps 76–86).
+**Step (20–30 min):** The file is in Play Console already, from the internal test. Only if you skipped that, sign it now with `first_upload.md` (Part 2 and 3). In Play Console, open the closed test, add the Gmail addresses you received to the email list (Part 1, steps 68–74), click **Add from library** and choose the version from the internal test, paste the release notes, check that there are no errors, and send the changes for review (steps 75–86).
 **To:** Google (Play Console).
 **Words (release notes):** the text in `store/ready/google_play/english/release_notes.txt` and `hindi/release_notes.txt` (step 80 of the guide).
 
@@ -652,7 +652,7 @@ Rules for every reply: the language of the review; a word or two changed so it f
 
 - The calendar counts from A, U, P, D, X, L and from I, T, S, R instead of fixed days from 5 January. Every step and every text of the C20 version is kept; the steps of 5–13 and 17–31 January now carry the day they are counted from.
 - Two texts had a date that is wrong now: the Gmail message and the "Got it" reply said "The link comes in a day or two." (B1, B2), and the Lohri message said "7 of the 14 days" and "until 22 January" (now `[n]` and `[date]`; the 7 was one day too many even for D = 8 January). Nothing else in the texts was changed.
-- Found while checking 4 January: after the code becomes private, `first_upload.md` can no longer sign a bundle, because its check asks GitHub without signing in. So the frozen bundle is signed on 4 January, before the switch.
+- Found while checking 4 January: after the code becomes private, `first_upload.md` can no longer sign a bundle, because its check asks GitHub without signing in. (Since then the script can ask for a token: point 4 of "What changes on 4 January".) So the frozen bundle is signed on 4 January, before the switch.
 - The release key is made on upload day by `first_upload.md` (A40), not necessarily on 4 January.
 - New: the steps for 3 and 4 January, because the code becomes private and GitHub's free test builds end.
 - Lohri: one source (officeholidays) gives 13 January 2027, against 14 January in astrosage and our festival file. The step stays on Thu 14 Jan, whose message names both festivals.

@@ -54,7 +54,7 @@ iPhone पर Apple किसी भी ऐप को Recently Deleted ख़ा
 Pro is one payment, not a subscription. You pay once and keep it, and there are no adverts. If you change phones, use "Restore purchase" with the same Google account.
 
 **Hindi**
-प्रो एक बार का भुगतान है, सब्सक्रिप्शन नहीं। एक बार देकर यह आपका रहता है, और इसमें कोई विज्ञापन नहीं है। फ़ोन बदलें, तो उसी Google अकाउंट से "ख़रीदारी वापस लाएँ" दबाइए।
+प्रो एक बार का भुगतान है, सब्सक्रिप्शन नहीं। एक बार देकर यह आपका रहता है, और इसमें कोई विज्ञापन नहीं है। फ़ोन बदलें, तो उसी Google अकाउंट से "पहले ख़रीदा प्रो फिर से पाएँ" दबाइए।
 
 ---
 
