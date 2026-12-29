@@ -9,6 +9,7 @@ Writes <out>/other/<id>.<ext> for engine_lab's reading on Android, an empty
 import csv
 import hashlib
 import json
+import os
 import pathlib
 import shutil
 import sys
@@ -18,7 +19,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 def main():
     gallery, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-    with open(HERE / "cards.csv", encoding="utf-8", newline="") as f:
+    with open(os.environ.get("CARDS_CSV") or HERE / "cards.csv", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     for name in ("other", "gallery", "photos", "iphone"):
         (out / name).mkdir(parents=True, exist_ok=True)

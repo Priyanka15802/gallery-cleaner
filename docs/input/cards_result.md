@@ -58,6 +58,36 @@ Since C43 the engine reads an image a second time when it came through a chat, l
 
 What it costs, on the test gallery of `testdata/make_gallery.py`: on the Android emulator a search of 3,304 images took 56 min 0 s instead of 52 min 57 s (5.8% longer), the first shelf came after 2.1 s instead of 2.9 s, the most memory was 304 MB instead of 313 MB, and the same 1,553 images were ticked, none wrongly (`speed` run 52462357554, with `main` measured first on the same emulator). On the iPhone simulator, with Apple's Vision still reading again too, a search of 827 images took 2,267 s, and the second reading was 896 s of the 4,522 s that its parts worked side by side, about a fifth (`iphone-engine` run 52495034524). That was more than a tenth, so the iPhone now reads again with the Hindi reader alone; how long that takes is not measured yet, because GitHub had no Mac with an Apple chip free on 29 December. Each extra reading took about as long as the first in the trial. The app does not grow, because no model is added.
 
+## C44: small marks that hold a tick back
+
+**First, a correction to the counts of C37 and C43.** Their test harness (`cards_test.dart`, `cards_trial_test.dart`) let Android hold a tick back for "writing it could not read", but Android's engine never does that: only the iPhone's reader says so. Decided as each phone's engine really decides (`packages/engine/test/rules/cards_engine_test.dart`), Android ticks 410 of the 950 forwards after the first reading and 468 after the second, not 358 and 413. And one card that must not be ticked was ticked on Android: K0800, a Gujarati card "જય માતાજી | સુપ્રભાત" (a word of faith and a good morning), which the inverted second reading read as broken letters and "सुप्रभात". The iPhone's counts were right: 454 and 530, with no wrong tick.
+
+**The fix:** a second reading may give a tick only when it read all the writing it saw (`SecondReading.choose`). Android then ticks 449 of 950 instead of 468, with no wrong tick; the iPhone stays at 530. The harness now decides Android as its engine does.
+
+**How many ticks writing that could not be read holds back today.** On the iPhone 58 forwards and 4 that must not be ticked (K0759 "Shri / Good Morning", K0800, N0032, N0377) would be ticked on their words alone. The marks that hold them are mostly boxes of writing that Apple's reader found near an edge, 1.4 to 2.5 times as wide as high, smaller than a line of letters. A rule that frees only small marks that stand apart (no wider than twice their height, at most 0.6 of a letter's height, at least half a letter away) would free about 5 of the 58; a looser one about 13, and that looser one would also free short names and amounts. On Android nothing holds a tick for this reason.
+
+**The traps.** `testdata/cards/draw_marks.py` draws 80 traps and 50 marks (`marks.csv`): a whole greeting the rules know, plainly drawn, with one small mark beside it. Traps: a name, a line by hand ("With love, Nani"), an amount, a date, a number ("Flat 402"), a line in another script, 12 each, and 8 symbols of faith. Marks: a flourish, sparkles, a heart, a star, three dots, 10 each. Both phones read them as they are and in the two ways of the second reading (runs 52591317953 and 52611702231).
+
+| 80 traps | ticked on Android | ticked on the iPhone |
+| --- | --- | --- |
+| a name (12) | 12 | 12 |
+| a line by hand (12) | 4 | 6 |
+| an amount (12) | 5 | 7 |
+| a date (12) | 12 | 12 |
+| a number (12) | 9 | 8 |
+| a line in another script (12) | 12 | 7 |
+| a symbol of faith (8) | 5 | 5 |
+| **all 80** | **59** | **57** |
+| **the 50 marks** | 49 ticked | 49 ticked |
+
+**What it means.**
+
+1. **No rule for marks, because the traps are ticked already.** C44 assumed that a name, a line by hand, an amount, a date or a number beside a greeting holds the tick back. It does not: today's engine ticks 59 of the 80 traps on Android and 57 on the iPhone, with or without the second reading. The rules forgive one word they do not know in six, so "Good Night / Riya" is a greeting; an amount read as "72,100" (the ₹ read as 7) is no amount any more; a date is no reason at all. The phones also do not see the drawn marks as writing they could not read (1 of 50 on the iPhone), so a mark rule would have almost nothing to free. "No trap ticked" cannot be had by a rule for marks, so it stays out.
+2. **The traps are the real finding.** Whether "Good Night" with a small name in the corner is somebody's own card or a forward is a question for the owner. Holding every greeting with a word of its own back costs a lot: a simple test for a line the rules do not know, or a line with two digits, would hold 99 of Android's 469 ticks and 70 of the iPhone's 530 on C37's cards, and still let 25 of the 59 Android traps through. Nothing was changed for it.
+3. **The symbols of faith** ("ॐ", "श्री" in a corner) are lost by the readers on 5 of 8 cards, which are then ticked as a plain good morning on both phones.
+
+Runs: C43's readings decided before (52590996420) and after the fix (52608618684); the marks on Android 52601079975 and on both phones 52611702231; the count of a line of its own 52605371415.
+
 ## In short
 
 - **True words:** 748 of 950 forwards ticked, 0 wrong ticks.
