@@ -210,10 +210,10 @@ void main() {
     ]);
     await review.load();
     final year = review.groups.single;
-    expect(review.canTickYear(year), isTrue);
-    review.tickYear(year);
+    expect(review.canTickWhole(year), isTrue);
+    review.tickWhole(year);
     expect(review.tickedIds, <String>['plain']);
-    expect(review.canTickYear(year), isFalse);
+    expect(review.canTickWhole(year), isFalse);
     review.toggle('ticket');
     expect(review.isTicked('ticket'), isFalse);
   });

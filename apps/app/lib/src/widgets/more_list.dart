@@ -80,7 +80,6 @@ class _MoreListState extends State<MoreList> {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final colors = KitColors.of(context);
     final pro = widget.hasPro ? null : text.proBadge;
     final year = widget.withYear ? _year : null;
     final places = widget.places ?? const <MediaSource, Place>{};
@@ -111,30 +110,41 @@ class _MoreListState extends State<MoreList> {
         ),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
-    return KitArrive(
-      child: Material(
-        color: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: KitShape.card,
-          side: BorderSide(color: colors.outlineSoft),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            for (final (i, row) in rows.indexed) ...<Widget>[
-              if (i > 0)
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: KitSpace.m,
-                  endIndent: KitSpace.m,
-                  color: colors.outlineSoft,
-                ),
-              row,
-            ],
+    return KitArrive(child: MoreCard(rows));
+  }
+}
+
+/// Lines like those of [MoreList] on one quiet card.
+class MoreCard extends StatelessWidget {
+  const MoreCard(this.rows, {super.key});
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = KitColors.of(context);
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: KitShape.card,
+        side: BorderSide(color: colors.outlineSoft),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final (i, row) in rows.indexed) ...<Widget>[
+            if (i > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: KitSpace.m,
+                endIndent: KitSpace.m,
+                color: colors.outlineSoft,
+              ),
+            row,
           ],
-        ),
+        ],
       ),
     );
   }

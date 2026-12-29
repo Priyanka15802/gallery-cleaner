@@ -32,6 +32,7 @@ class ReviewController extends ChangeNotifier {
     : _engine = engine,
       isVideos = false,
       isPosters = false,
+      isGreetings = false,
       _fetch = ((offset, limit) =>
           engine.findings(shelf, offset: offset, limit: limit));
 
@@ -41,7 +42,34 @@ class ReviewController extends ChangeNotifier {
     : shelf = null,
       isVideos = true,
       isPosters = false,
+      isGreetings = false,
       _fetch = ((offset, limit) => videos.videos(offset: offset, limit: limit));
+
+  /// Only the videos that look like greetings. None is ever ticked without a
+  /// tap, also not a copy: the app has seen only a few still pictures of each.
+  ReviewController.videoGreetings(this._engine, VideoApi videos, {this.binLog})
+    : shelf = null,
+      isVideos = true,
+      isPosters = false,
+      isGreetings = true,
+      _fetch = ((offset, limit) async =>
+          (await greetingVideos(videos)).skip(offset).take(limit).toList());
+
+  /// The videos that look like greetings, largest first. Nothing that is kept
+  /// safe.
+  static Future<List<Finding>> greetingVideos(VideoApi videos) async =>
+      <Finding>[
+        for (final finding in await videos.videos(limit: _everything))
+          if (finding.guards.isEmpty && finding.reasons.any(_greets.contains))
+            finding,
+      ];
+
+  static const Set<Reason> _greets = <Reason>{
+    Reason.greetingText,
+    Reason.festivalText,
+    Reason.birthdayText,
+    Reason.quoteText,
+  };
 
   /// The screenshots that are on no shelf, by year and the oldest first. None
   /// is ever ticked without a tap, whatever the engine says.
@@ -52,6 +80,7 @@ class ReviewController extends ChangeNotifier {
   }) : shelf = null,
        isVideos = false,
        isPosters = false,
+       isGreetings = false,
        _fetch = ((offset, limit) =>
            screenshots.screenshots(offset: offset, limit: limit));
 
@@ -61,6 +90,7 @@ class ReviewController extends ChangeNotifier {
     : shelf = null,
       isVideos = false,
       isPosters = true,
+      isGreetings = false,
       _fetch = ((offset, limit) =>
           posters.posters(offset: offset, limit: limit));
 
@@ -81,6 +111,12 @@ class ReviewController extends ChangeNotifier {
 
   /// Shown by year, and never ticked in advance.
   bool get isByYear => isScreenshots || isPosters;
+
+  /// Only the videos that look like greetings.
+  final bool isGreetings;
+
+  /// Nothing here is ticked in advance, and one tap ticks a whole group.
+  bool get _isAllByHand => isByYear || isGreetings;
 
   /// Knows which images the person brought back from the bin.
   final BinLog? binLog;
@@ -191,7 +227,7 @@ class ReviewController extends ChangeNotifier {
     // All at once: between two pages an image could move up and be missed.
     final now = <String>{
       for (final finding in await _fetch(0, _everything))
-        if (isByYear ? finding.guards.isEmpty : finding.tickedInAdvance)
+        if (_isAllByHand ? finding.guards.isEmpty : finding.tickedInAdvance)
           finding.item.id,
     };
     // An older answer never replaces a newer one.
@@ -283,9 +319,10 @@ class ReviewController extends ChangeNotifier {
     _ticks.value++;
   }
 
-  /// What one tap on a year ticks: all but the ones that are kept safe, and
-  /// the ones that the person once brought back. Those need their own tap.
-  Iterable<Finding> _ofYear(ReviewGroup group) => group.items.where(
+  /// What one tap on a year, or on all greetings, ticks: all but the ones that
+  /// are kept safe, and the ones that the person once brought back. Those need
+  /// their own tap.
+  Iterable<Finding> _inOneTap(ReviewGroup group) => group.items.where(
     (f) =>
         canTick(f) &&
         f.guards.isEmpty &&
@@ -293,13 +330,12 @@ class ReviewController extends ChangeNotifier {
         !_takenBack.contains(f.item.id),
   );
 
-  bool canTickYear(ReviewGroup group) =>
-      group.year != null &&
-      _ofYear(group).any((f) => !_ticked.contains(f.item.id));
+  bool canTickWhole(ReviewGroup group) =>
+      _isAllByHand && _inOneTap(group).any((f) => !_ticked.contains(f.item.id));
 
-  void tickYear(ReviewGroup group) {
-    if (group.year == null) return;
-    for (final finding in _ofYear(group)) {
+  void tickWhole(ReviewGroup group) {
+    if (!_isAllByHand) return;
+    for (final finding in _inOneTap(group)) {
       _choose(finding.item.id, true);
     }
     _ticks.value++;
@@ -308,7 +344,7 @@ class ReviewController extends ChangeNotifier {
   /// The contract holds the rule for ticking in advance. An image that the
   /// person once brought back needs their own tap.
   bool _isPick(Finding finding) =>
-      !isByYear &&
+      !_isAllByHand &&
       finding.tickedInAdvance &&
       !_broughtBack.contains(finding.item.id) &&
       !_takenBack.contains(finding.item.id);
