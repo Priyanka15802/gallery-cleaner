@@ -1,0 +1,21 @@
+name: buy-trial
+on:
+  push:
+    branches: [claude/b-approved-closed-trial]
+permissions:
+  contents: read
+jobs:
+  buy:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [1, 2, 3]
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash apps/app/tool/buy_on_iphone.sh

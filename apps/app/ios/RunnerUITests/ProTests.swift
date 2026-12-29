@@ -90,10 +90,27 @@ final class ProTests: Walk {
     tap(find(buy))
     see(text("proPending"))
     app.terminate()
+    func shop(_ when: String) {
+      let all = session.allTransactions().map {
+        "\($0.identifier) state=\($0.state.rawValue) asks=\($0.pendingAskToBuyConfirmation)"
+      }
+      print("WALK SHOP \(Date()) \(when): \(all)")
+    }
+    shop("before the yes")
     try session.approveAskToBuyTransaction(identifier: bought())
+    shop("after the yes")
     openPro()
-    see(text("proOwned"))
-    picture("approved-while-closed")
+    if text("proOwned").waitForExistence(timeout: 40) {
+      print("WALK RESULT owned")
+      return
+    }
+    shop("after 40 seconds")
+    app.terminate()
+    openPro()
+    let later = text("proOwned").waitForExistence(timeout: 20)
+    print("WALK RESULT missed, after another start owned=\(later)")
+    shop("at the end")
+    XCTFail("missed")
   }
 
   /// Nothing to restore, then a purchase made on another phone.

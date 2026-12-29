@@ -51,24 +51,15 @@ buy() {
   return "$code"
 }
 
-if ! buy "" RunnerUITests/ProTests; then
-  # The test shop sometimes signs a purchase with a certificate that iOS calls
-  # expired, and a slow Mac can miss Apple's sheet, so what failed gets a second try.
-  # On an empty phone: a payment that was left halfway can still arrive later, and
-  # then the second try would find Pro already bought.
-  failed=()
-  while IFS= read -r name; do failed+=("RunnerUITests/ProTests/$name"); done < <(
-    sed -nE "s/^Test Case '-\[RunnerUITests\.ProTests (.*)\]' failed.*/\1/p" "$out/tests.txt" | sort -u)
-  [ "${#failed[@]}" -gt 0 ] || failed=(RunnerUITests/ProTests)
-  echo "Once more on an empty phone: ${failed[*]}"
+for turn in 1 2 3 4 5; do
+  echo "== turn $turn"
+  rm -f /tmp/shop.txt
+  buy "$turn-" RunnerUITests/ProTests/testApprovedWhileClosed || {
+    xcrun simctl spawn "$phone" log show --last 4m --style compact --predicate 'process == "storekitd" OR (process == "Runner" AND subsystem CONTAINS "storekit")' |
+      grep -iE "verif|certif|expire|sign|octane.*error|ask" | cut -c1-300 | tail -40 || true
+  }
+  cat /tmp/shop.txt || true
   xcrun simctl shutdown "$phone"
   xcrun simctl erase "$phone"
   xcrun simctl bootstatus "$phone" -b >/dev/null
-  if ! buy again- "${failed[@]}"; then
-    echo "The screen said:"
-    sed -n '/ON-THE-SCREEN/,/Path to element/p' "$out/again-tests.txt" | grep label: | cut -c1-250 | head -80 || true
-    echo "::error::Buying Pro failed twice. The pictures of the way there are kept with this run."
-    exit 1
-  fi
-  echo "::warning::A test of buying Pro failed first and passed when it was tried again."
-fi
+done
