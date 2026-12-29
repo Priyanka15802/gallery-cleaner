@@ -33,7 +33,8 @@ on:
         default: "0"
 
 concurrency:
-  group: speed-${{ github.ref }}
+  # A run of another commit goes on, so that two trials can be measured at the same time.
+  group: speed-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -46,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.first == 'cost' && '[0,1,2,3]' || inputs.machines == '4' && '[0,1,2,3]' || inputs.machines == '3' && '[0,1,2]' || inputs.machines == '2' && '[0,1]' || '[0]') }}
+        part: ${{ fromJSON(inputs.machines == '4' && '[0,1,2,3]' || inputs.machines == '3' && '[0,1,2]' || inputs.machines == '2' && '[0,1]' || '[0]') }}
     env:
       PART: ${{ matrix.part }}
       PEOPLE: ${{ inputs.people || '0' }}
@@ -75,7 +76,7 @@ jobs:
           python3 -m venv /tmp/pillow
           /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
           /tmp/pillow/bin/python testdata/make_gallery.py
-          if [ "$PEOPLE" = 1 ] || [ "$FIRST" = cost ]; then /tmp/pillow/bin/python tool/people_photos.py fetch out/people; fi
+          if [ "$PEOPLE" = 1 ]; then /tmp/pillow/bin/python tool/people_photos.py fetch out/people; fi
       - name: Build the release app for the emulator
         run: |
           cd apps/engine_lab
@@ -106,7 +107,7 @@ jobs:
           cores: ${{ inputs.cores || '4' }}
           ram-size: 4096M
           disk-size: 8G
-          script: ${{ inputs.first == 'cost' && 'bash tool/trial_cost.sh /tmp/now.apk' || format('bash tool/speed_on_emulator.sh /tmp/now.apk "$TIMES" {0}', inputs.before != '' && '/tmp/before.apk' || '') }}
+          script: bash tool/speed_on_emulator.sh /tmp/now.apk "$TIMES" ${{ inputs.before != '' && '/tmp/before.apk' || '' }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
