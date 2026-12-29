@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:app/l10n/app_text_en.dart';
 import 'package:app/l10n/app_text_hi.dart';
 import 'package:app/l10n/app_text_mr.dart';
+import 'package:app/l10n/app_text_te.dart';
 import 'package:app/src/screens/privacy_screen.dart';
 import 'package:app/src/state/app_settings.dart';
 import 'package:app/src/words.dart';
@@ -17,6 +18,13 @@ Set<String> _keys(String language) => (jsonDecode(
 ) as Map<String, dynamic>).keys.where((key) => !key.startsWith('@')).toSet();
 
 void main() {
+  test('the owner stands under the policy in the script of the language', () {
+    expect(AppTextEn().ownerName, 'Nitin Vijay Pandit');
+    expect(AppTextHi().ownerName, 'नितिन विजय पंडित');
+    expect(AppTextMr().ownerName, 'नितिन विजय पंडित');
+    expect(AppTextTe().ownerName, 'Nitin Vijay Pandit');
+  });
+
   test('the copied brand files match brand/brand.json', () {
     for (final file in brandFiles().entries) {
       expect(

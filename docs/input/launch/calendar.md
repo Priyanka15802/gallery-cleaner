@@ -121,7 +121,7 @@ When TestFlight's review takes longer, T and everything after it move; when App 
 
 | Day | What it is | Your step |
 | --- | --- | --- |
-| **Sun 3 Jan, 9 pm** | The code is frozen. | Before 9 pm: the owner's name is in `brand/brand.json` (step B4). After 9 pm: start the last free test build by hand (see 4 January). |
+| **Sun 3 Jan, 9 pm** | The code is frozen. | The owner's name is in since 29 December (step B4). After 9 pm: start the last free test build by hand (see 4 January). |
 | **Mon 4 Jan** | The code becomes private. GitHub's free test builds end. | The four steps under "What changes on 4 January", before you switch. |
 | **Tue 5 Jan** | Only if U was before the freeze. | Send the frozen bundle to the same closed test (step "Tue 5 Jan" below). |
 | **Wed 13 or Thu 14 Jan** | **Lohri.** The sources split: astrosage and our festival file say Thu 14 Jan; officeholidays (Chandigarh) says Wed 13 Jan. | Thu 14 Jan step. |
@@ -193,8 +193,7 @@ Start today, 27 December. None of these needs Google's approval. Stop when A com
 
 ### B4 — The name on the privacy page (before 3 January, 9 pm)
 
-**Step (10 min):** Decide the name that the privacy page and the app show as the maker, and tell Track B in one line. Without it the privacy page names no one (`docs/input/claims.md`, F3), and after the freeze the app cannot change. The support address is there since 26 December.
-**To:** Track B (its own thread).
+**Done on 29 December:** the app and the website name Nitin Vijay Pandit as the maker. Nothing to do.
 
 ### B5 — Java on the Mac
 
@@ -647,7 +646,7 @@ Rules for every reply: the language of the review; a word or two changed so it f
 1. **Day A itself, and Google's first review of the closed test.** Until the track is "Published" there is no opt-in link, so every Android date waits on it.
 2. **The 12th tester opting in with the right Gmail the day after P, and staying.** Holidays, a different Gmail in Play Store, or one uninstall moves the application day by day. Collecting the addresses before A (B1, B2) is what makes D = P + 1 possible.
 3. **The free builds ending on 4 January.** If the frozen `first-upload.zip` and `iphone-trial.zip` are not downloaded first, a new one costs Mac minutes or a Mac with Flutter.
-4. **The iPhone path:** Apple membership through the Apple Developer app, the run on a real iPhone (A10 is not ticked), the App Store build without Flutter (not ready), the TestFlight review, the Pro-page picture, and the owner's name for the privacy page.
+4. **The iPhone path:** Apple membership through the Apple Developer app, the run on a real iPhone (A10 is not ticked), the App Store build without Flutter (not ready), the TestFlight review, and the Pro-page picture.
 
 ## What changed on 27 December (C32)
 

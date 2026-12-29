@@ -97,7 +97,9 @@ void main() {
     expect(find.text(text.settingsWriteCopied), findsOneWidget);
   });
 
-  testWidgets('the policy shows the address', (tester) async {
+  testWidgets('the policy names the owner and shows the address', (
+    tester,
+  ) async {
     await show(tester, Routes.privacy);
     final contact = find.text(Brand.supportEmail);
     await tester.scrollUntilVisible(
@@ -108,9 +110,8 @@ void main() {
     expect(contact, findsOneWidget);
     expect(
       find.text(
-        Brand.ownerName.isEmpty
-            ? text.privacyWrite
-            : text.privacyContact(Brand.ownerName),
+        'Nitin Vijay Pandit makes this app in India. For a question or a '
+        'complaint about privacy, write to:',
       ),
       findsOneWidget,
     );

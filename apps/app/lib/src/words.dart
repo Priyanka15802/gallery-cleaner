@@ -18,6 +18,13 @@ extension Words on AppText {
     _ => Brand.name,
   };
 
+  /// Who makes the app. In Marathi as the owner writes it in Hindi, elsewhere
+  /// in English letters, because nobody has chosen another spelling.
+  String get ownerName => switch (localeName) {
+    'hi' || 'mr' => Brand.ownerNameHindi,
+    _ => Brand.ownerName,
+  };
+
   String get tagline => switch (localeName) {
     'hi' => Brand.taglineHi,
     'mr' => Brand.taglineMr,

@@ -471,7 +471,6 @@
       "name": {"type": "String"}
     }
   },
-  "privacyWrite": "For a question or a complaint about privacy, write to:",
   "privacyOnline": "The same policy on our website",
   "eraseTitle": "Erase this app's data",
   "eraseDetail": "Your photos stay as they are.",

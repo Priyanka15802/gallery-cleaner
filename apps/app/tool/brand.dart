@@ -39,6 +39,7 @@ abstract final class Brand {
   static const String name = ${text('name')};
   static const String nameHindi = ${text('nameHindi')};
   static const String ownerName = ${text('ownerName')};
+  static const String ownerNameHindi = ${text('ownerNameHindi')};
   static const String supportEmail = ${text('supportEmail')};
   static const String siteUrl = ${text('siteUrl')};
   static const String taglineEn = ${text('taglineEn')};

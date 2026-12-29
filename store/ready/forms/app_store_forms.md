@@ -26,7 +26,7 @@ Written on 25 December 2026 from what the app is meant to do on iPhone and from 
 | Support address | https://tidymento.app/support.html, and https://tidymento.app/hi/support.html for Hindi. For Marathi, use the English one. Both show support@tidymento.app. |
 | Website | https://tidymento.app/ |
 | Screenshots | `iphone_medium` for the 6.3 inch group, which Apple asks for, and `iphone_large` for the 6.9 inch group. Upload them in the order of their numbers. |
-| Copyright | 2027 and the owner's name |
+| Copyright | 2027 Nitin Vijay Pandit |
 | Sign-in needed for review | No |
 | Notes for the reviewers | `forms/notes_for_apple.txt` |
 | Release | By hand, so that nothing goes live before you say so |
