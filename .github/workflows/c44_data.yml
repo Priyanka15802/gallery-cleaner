@@ -1,7 +1,7 @@
 name: c44-data
-# C44 and C45, not for main: prints the readings of C43's trial (runs
-# 52431417327 and 52463413407) into the log, packed, so that they can be
-# counted where the artifacts cannot be fetched.
+# C44 and C45, not for main: decides the readings of C43's trial (runs
+# 52431417327 and 52463413407) as the engine does, and prints the answers into
+# the log, packed, so that they can be counted where artifacts cannot be fetched.
 on:
   push:
     branches: ["claude/c-c44-data-run"]
@@ -9,10 +9,11 @@ permissions:
   contents: read
   actions: read
 jobs:
-  dump:
+  count:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           pattern: trial-*-*
@@ -25,13 +26,21 @@ jobs:
           path: out/a/trial-iphone-as_is
           run-id: 52463413407
           github-token: ${{ github.token }}
+      - name: Put each way in its folder
+        run: |
+          for phone in android iphone; do
+            for way in as_is inverted brightest; do
+              mkdir -p "out/trial/$phone"
+              mv "out/a/trial-$phone-$way" "out/trial/$phone/$way"
+            done
+          done
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: cd packages/engine && flutter pub get && flutter test test/rules/c44_count_test.dart
       - name: Print, packed
         run: |
-          rm -rf out/a/trial-apk out/a/trial-gallery
-          find out/a -type f | xargs ls -la
-          for dir in out/a/trial-android-as_is out/a/trial-android-inverted out/a/trial-android-brightest out/a/trial-iphone-as_is out/a/trial-iphone-inverted out/a/trial-iphone-brightest; do
-            name="${dir##*/}"
-            echo "PART-BEGIN $name"
-            tar -C "$dir" -cf - . | xz -9 | base64 -w 4000
-            echo "PART-END $name"
-          done
+          echo "PART-BEGIN engine"
+          xz -9 -c out/trial/engine.jsonl | base64 -w 4000
+          echo "PART-END engine"
