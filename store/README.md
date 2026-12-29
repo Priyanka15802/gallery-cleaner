@@ -31,7 +31,7 @@ It writes everything in `ready/` again, and copies the name and icon into the ap
 | `ready/google_play`, `ready/app_store` | Copy and upload from here. Never edit by hand. |
 | `ready/forms` | Answers for the forms, and notes for the reviewers |
 
-The screenshots are the real screens of the app with pretend images, drawn by `apps/app/tool/store_pictures.dart`. No picture is of a real person or a real document.
+The screenshots are the real screens of the app with pretend images, drawn by `apps/app/tool/store_pictures.dart`. No picture is of a real person or a real document. The golden look with the icon's camera is the owner's choice of 30 December 2026 (B70). The camera and the cards round it are in [`look/`](look/README.md).
 
 If the new name does not fit the store's 30 letters, the script says so. The Hindi title is in `words/hi/google/title.txt` and `words/hi/apple/name.txt`, the Marathi one in the same places under `words/mr`.
 
