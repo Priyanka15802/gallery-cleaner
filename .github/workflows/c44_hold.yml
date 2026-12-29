@@ -1,0 +1,17 @@
+name: c44-hold
+on:
+  push:
+    branches: ["claude/c-c44-hold-run"]
+permissions:
+  contents: read
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: cd packages/engine && flutter pub get && flutter test test/rules/c44_hold_test.dart --reporter expanded
