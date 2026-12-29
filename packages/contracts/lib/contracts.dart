@@ -6,6 +6,7 @@ export 'src/engine_api.dart';
 export 'src/fake_engine.dart';
 export 'src/fake_reminders.dart';
 export 'src/fake_store.dart';
+export 'src/looking_api.dart';
 export 'src/memory_api.dart';
 export 'src/models.dart';
 export 'src/overview_api.dart';

@@ -59,7 +59,7 @@ class PretendPhoneTest {
         val image = Bitmap.createBitmap(1600, 1200, Bitmap.Config.ARGB_8888)
         hasBegun.countDown()
         // An error is a fine end once the model is closed.
-        runCatching { repeat(9) { model.look(image, Rect(0, 0, 960, 960), 0.25) } }
+        runCatching { repeat(9) { model.look(image, Rect(0, 0, 960, 960)) } }
     }
 
     @Test
@@ -82,10 +82,10 @@ class PretendPhoneTest {
         val model = PeopleModel(context)
         val image = Bitmap.createBitmap(1600, 1200, Bitmap.Config.ARGB_8888)
         val part = Rect(0, 0, 960, 960)
-        model.look(image, part, 0.25)
+        model.look(image, part)
         model.close()
         // The next part of the image that was being looked at.
-        runCatching { model.look(image, part, 0.25) }
+        runCatching { model.look(image, part) }
         assertEquals("models that nobody closes", 0, Interpreter.open.get())
     }
 

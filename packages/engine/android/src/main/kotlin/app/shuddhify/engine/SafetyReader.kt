@@ -135,8 +135,8 @@ internal class SafetyReader(
         val inParts = if (found.isEmpty()) parts(image, personPart) else emptyList()
         return PeopleRow(
             faces = found,
-            person = people.look(image, whole(image), 0.25),
-            personInPart = inParts.maxOfOrNull { people.look(image, it, 0.4) } ?: 0.0,
+            person = people.look(image, whole(image)),
+            personInPart = inParts.maxOfOrNull { people.look(image, it) } ?: 0.0,
         )
     }
 
