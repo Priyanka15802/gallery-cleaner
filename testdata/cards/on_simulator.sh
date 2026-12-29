@@ -3,6 +3,7 @@
 # our own Hindi reader), in a simulator build of engine_lab. Uses its parts
 # "prepare" and "read", as tool/iphone_on_simulator.sh does.
 # Usage: on_simulator.sh <Runner.app> <folder from phone_files.py>
+# LAB_SIDE, if set, is the longer side the images are read at (C43).
 set -euo pipefail
 app="$(cd "$(dirname "${1:?app missing}")" && pwd)/$(basename "$1")"
 files="$(cd "${2:?folder missing}" && pwd)"
@@ -34,7 +35,7 @@ run() {
   local said="$out/$1.txt" launch start=$SECONDS
   echo "== $1"
   : >"$said"
-  SIMCTL_CHILD_LAB_RUN="$1" SIMCTL_CHILD_LAB_OUT="$out" \
+  SIMCTL_CHILD_LAB_RUN="$1" SIMCTL_CHILD_LAB_OUT="$out" SIMCTL_CHILD_LAB_SIDE="${LAB_SIDE:-1600}" \
     xcrun simctl launch --console-pty --terminate-running-process "$phone" "$id" >"$out/$1.console.txt" 2>&1 &
   launch=$!
   until grep -q '^finished' "$said"; do
@@ -52,7 +53,7 @@ run() {
   tail -5 "$said"
 }
 run prepare 900
-run read 6000
+run read "${READ_SECONDS:-6000}"
 # The small copies are not needed for the words, and they are large.
 python3 - "$out/readings.jsonl" <<'PY'
 import json, pathlib, sys
