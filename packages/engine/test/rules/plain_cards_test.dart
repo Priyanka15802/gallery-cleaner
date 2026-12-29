@@ -176,7 +176,9 @@ void main() {
 
 const int _first = 19;
 const int _second = 22;
-const int _third = 20;
+// 20 before C46: "बड़ों का आशीर्वाद सबसे बड़ी पूँजी है" names a blessing, so it
+// is held now, as every saying with a word of faith is.
+const int _third = 19;
 const int _fresh = 10;
 
 const ImageLook _card = ImageLook(flatShare: 0.8);
