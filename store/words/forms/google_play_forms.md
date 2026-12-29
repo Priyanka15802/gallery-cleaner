@@ -59,6 +59,24 @@ If a check in Play Console disagrees, look at the libraries for text reading, fa
 
 If a form asks about work in the background, there are two kinds, both only while the phone charges, and nothing leaves the phone. A search that the person started and did not stop can finish by itself after the app is closed. It only looks and sorts, and never moves or deletes anything. If the person tapped “Tell me when it's done” and the app is not on the screen when the search ends, one quiet notice can say that it has finished, with the number of images picked. And only when the person has turned on festival reminders, the app counts new images from chat apps once a day. It does not open them for this. It asks for notifications (`POST_NOTIFICATIONS`) only after a tap on “Tell me when it's done” or when reminders are turned on, and uses `RECEIVE_BOOT_COMPLETED` to keep them after a restart.
 
+## What the file asks for
+
+Read out of the file for the first upload, 0.1.0 (306), on 29 December 2026. It asks for these and for nothing else:
+
+| Permission | Why | Which form |
+| --- | --- | --- |
+| `READ_MEDIA_IMAGES` | To look through the photos, on Android 13 and later | "Photo and video permissions", below |
+| `READ_MEDIA_VIDEO` | Only once the person opens Videos | The same |
+| `READ_MEDIA_VISUAL_USER_SELECTED` | On Android 14 and later, so that people can share only some photos | None |
+| `READ_EXTERNAL_STORAGE`, up to Android 12 | The same as the first two, on older phones | None of its own |
+| `POST_NOTIFICATIONS` | Only after a tap on “Tell me when it's done”, or for reminders | None |
+| `RECEIVE_BOOT_COMPLETED` | To keep the planned work after a restart | None |
+| `com.android.vending.BILLING` | To sell Pro | None. The product itself comes later. |
+| `ACCESS_NETWORK_STATE` | It comes with a library from Google. It tells an app whether the phone is online, and opens no connection. Android calls it "view network connections". | None. If a reviewer or a person asks, this is the answer. |
+| `app.tidymento.gallery.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | The app's own, made by an Android library, so that other apps cannot send it messages | None |
+
+It does not ask for the internet, the advertising id, the place where a photo was taken, the camera or contacts. It has no foreground service: that comes with the second upload, which has a form of its own.
+
 ## Photo and video permissions
 
 The app asks for `READ_MEDIA_IMAGES` when the person starts, and for `READ_MEDIA_VIDEO` only when the person opens Videos, a part of Pro. Both are for Android 13 and later. On Android 11 and 12, `READ_EXTERNAL_STORAGE` covers both, and the app still looks at videos only once Videos or "Where the space is" is opened. That page counts them and reads their sizes, and asks for no permission. Play Console asks for a reason for each.

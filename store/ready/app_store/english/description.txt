@@ -38,6 +38,7 @@ Everyone can open every shelf and see everything in it. Clearing good morning an
 GOOD TO KNOW
 • The app sees images from a chat only if they were saved to Photos. The copy inside the chat stays, with the space it uses.
 • If you use iCloud Photos, an image you move to the bin on one device leaves your other devices too.
+• If you share your photo library with family, this happens for everyone in it.
 • A video that is only in iCloud may not be compared with the others.
 • Cards with only Hindi words may be missed.
 • The app is in English, Hindi and Marathi, and you can make the text larger.
