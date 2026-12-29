@@ -177,14 +177,23 @@ sleep 2
 # press it again for as long as the phone rings. Some emulators never hear it. The
 # call is what matters here, so then the emulator's own modem takes it.
 rings=0
+by_modem=""
+rang=$SECONDS
 answered() {
   is_call 2 && return
+  # Not ringing and not answered: the phone has lost the call, so it is called again.
+  if is_call 0; then
+    echo "The call is gone after $((SECONDS - rang)) s. Once more."
+    adb emu gsm call 5550100 >/dev/null
+  fi
   if is_call 1; then
     rings=$((rings + 1))
-    if [ "$rings" -le 8 ]; then
+    # On a slow machine one press can take five seconds or more.
+    if [ "$rings" -le 8 ] && [ $((SECONDS - rang)) -lt 25 ]; then
       adb shell input keyevent KEYCODE_CALL
     else
-      if [ "$rings" = 9 ]; then
+      if [ -z "$by_modem" ]; then
+        by_modem=yes
         echo "The key does not answer the call, so the modem does. What the phone says:"
         adb shell dumpsys telecom | grep -aE "RINGING|SET_|INPUT_KEY|isRinging|mForegroundCall" | tail -20 | cut -c1-200 || true
         adb shell dumpsys window | grep -aE "mCurrentFocus|mFocusedApp|mAwake" | cut -c1-200 || true
@@ -194,7 +203,7 @@ answered() {
   fi
   return 1
 }
-wait_for "the call to start" 45 answered
+wait_for "the call to start" 120 answered
 before="$(done_now)"
 sleep 8
 echo "During the call it went from $before to $(done_now)"
