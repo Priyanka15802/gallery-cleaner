@@ -25,16 +25,9 @@ on:
       first:
         description: Measure only how a search begins, and stop after so many seconds
         default: ""
-      machines:
-        description: How many machines measure at the same time, each one both versions. 1 to 4
-        default: "1"
-      people:
-        description: 1 adds the real photos of people, to compare them one by one as well
-        default: "0"
 
 concurrency:
-  # A run of another commit goes on, so that two trials can be measured at the same time.
-  group: speed-${{ github.ref }}-${{ github.sha }}
+  group: speed-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -47,10 +40,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.machines == '4' && '[0,1,2,3]' || inputs.machines == '3' && '[0,1,2]' || inputs.machines == '2' && '[0,1]' || '[0]') }}
+        part: ${{ fromJSON(inputs.first == 'cost' && '[0,1,2,3]' || '[0]') }}
     env:
       PART: ${{ matrix.part }}
-      PEOPLE: ${{ inputs.people || '0' }}
       TIMES: ${{ inputs.times || '1' }}
       SHAPES: ${{ inputs.shapes || '0' }}
       BEHIND: ${{ inputs.behind || '0' }}
@@ -76,7 +68,7 @@ jobs:
           python3 -m venv /tmp/pillow
           /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
           /tmp/pillow/bin/python testdata/make_gallery.py
-          if [ "$PEOPLE" = 1 ]; then /tmp/pillow/bin/python tool/people_photos.py fetch out/people; fi
+          /tmp/pillow/bin/python tool/people_photos.py fetch out/people
       - name: Build the release app for the emulator
         run: |
           cd apps/engine_lab
@@ -107,7 +99,7 @@ jobs:
           cores: ${{ inputs.cores || '4' }}
           ram-size: 4096M
           disk-size: 8G
-          script: bash tool/speed_on_emulator.sh /tmp/now.apk "$TIMES" ${{ inputs.before != '' && '/tmp/before.apk' || '' }}
+          script: ${{ inputs.first == 'cost' && 'bash tool/trial_cost.sh /tmp/now.apk' || format('bash tool/speed_on_emulator.sh /tmp/now.apk "$TIMES" {0}', inputs.before != '' && '/tmp/before.apk' || '') }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:

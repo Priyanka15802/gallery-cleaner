@@ -154,6 +154,71 @@ internal class SafetyReader(
         return side / minOf(long, max(short * 2, sqrt(long * short)))
     }
 
+    /** Trial only. Says for one image after another what each step costs with nothing beside it. */
+    fun trial(part: Int) =
+        thread {
+            fun say(text: String) = android.util.Log.i("COST", text)
+            val clock = { android.os.SystemClock.elapsedRealtimeNanos() / 1e6 }
+            fun memory() =
+                java.io.File("/proc/self/smaps_rollup").readLines()
+                    .first { it.startsWith("Pss:") }.filter { it.isDigit() }.toInt() / 1024
+            try {
+                val people = PeopleModel(context)
+                val big = Bitmap.createBitmap(1536, 1536, Bitmap.Config.ARGB_8888)
+                fun one(image: Bitmap): Int {
+                    val scale = 1536.0 / max(image.width, image.height)
+                    Canvas(big).apply {
+                        drawColor(Color.GRAY)
+                        drawBitmap(image, whole(image), Rect(0, 0, (image.width * scale).roundToInt(), (image.height * scale).roundToInt()), Paint(Paint.FILTER_BITMAP_FLAG))
+                    }
+                    return faces(big, FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, 0.05f).size
+                }
+                fun settle() { System.gc(); Thread.sleep(800) }
+                val ids = mutableListOf<Pair<Long, String>>()
+                val images = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                context.contentResolver.query(
+                    images, arrayOf("_id", "_display_name", "relative_path"), null, null, "_id",
+                )!!.use { while (it.moveToNext()) if (!it.getString(2).startsWith("DCIM")) ids += it.getLong(0) to it.getString(2) + it.getString(1) }
+                for ((at, one) in ids.filterIndexed { i, one -> i % (if ("people" in one.second) 4 else 12) == part }.withIndex()) {
+                    val uri = android.content.ContentUris.withAppendedId(images, one.first)
+                    val row = mutableListOf<String>()
+                    fun <T> cost(name: String, work: () -> T): T {
+                        val from = clock()
+                        val result = work()
+                        row += "$name=%.1f".format(java.util.Locale.ROOT, clock() - from)
+                        return result
+                    }
+                    try {
+                        val large = cost("open1600") { openImage(context, uri) { w, h -> closerScale(w, h, 1600.0) } } ?: continue
+                        val pieces = parts(large, 0.5)
+                        fun asNow(): Int {
+                            var some = closeFaces(large, whole(large), 0.1f)
+                            for (part in pieces) if (some.isEmpty()) some = closeFaces(large, part, 0.1f)
+                            return some.size
+                        }
+                        if (at == 0) {
+                            settle(); val none = memory()
+                            asNow(); asNow(); settle(); val now = memory()
+                            one(large); one(large); settle()
+                            say("memory parts ${now - none} MB, and one large search ${memory() - now} MB more")
+                        }
+                        val some = cost("parts") { asNow() }
+                        val same = cost("one") { one(large) }
+                        row += "some=$some oneFound=$same person=" + (listOf(whole(large)) + parts(large, 0.6)).joinToString(",") { "%.2f".format(java.util.Locale.ROOT, people.look(large, it)) }
+                        row += "parts=${pieces.size} size=${large.width}x${large.height}"
+                        large.recycle()
+                    } catch (error: Exception) {
+                        row += "error=${error.javaClass.simpleName}"
+                    }
+                    say("$at/${ids.size} ${row.joinToString(" ")} | ${one.second}")
+                }
+                settle(); say("memory at the end ${memory()} MB")
+                say("finished")
+            } catch (error: Throwable) {
+                say("failed $error")
+            }
+        }
+
     fun close() {
         isClosed = true
         workers.shutdownNow()

@@ -40,6 +40,7 @@ class EnginePlugin :
         TextApi.setUp(binding.binaryMessenger, textReader)
         safetyReader = SafetyReader(context)
         SafetyApi.setUp(binding.binaryMessenger, safetyReader)
+        java.io.File(context.filesDir, "cost-run").let { if (it.exists()) safetyReader.trial(it.readText().trim().toInt()) }
         reminders = Reminders(context)
         ReminderPhoneApi.setUp(binding.binaryMessenger, reminders)
         BinApi.setUp(binding.binaryMessenger, bin)
