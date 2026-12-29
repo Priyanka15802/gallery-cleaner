@@ -73,8 +73,7 @@ class Walk: XCTestCase {
   func askForPhotos(_ names: [String], picture name: String? = nil) {
     let goOn = button("permissionButton")
     tap(find(goOn))
-    let trial = ["none-", "some-"].contains(ProcessInfo.processInfo.environment["WALK_PREFIX"] ?? "")
-    if trial { settle(20) } else if answered(names, picture: name) { return }
+    if answered(names, picture: name) { return }
     // While the phone's answer is awaited, the button rests.
     let waiting = goOn.exists && !goOn.isEnabled
     let what = waiting ? "the app still waits for it" : "Continue is free again"
