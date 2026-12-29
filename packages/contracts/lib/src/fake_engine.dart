@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'behind_api.dart';
 import 'engine_api.dart';
+import 'looking_api.dart';
 import 'memory_api.dart';
 import 'models.dart';
 import 'overview_api.dart';
@@ -24,7 +26,8 @@ class FakeEngine
         ScreenshotApi,
         YearApi,
         MemoryApi,
-        BehindApi {
+        BehindApi,
+        LookingApi {
   FakeEngine({
     int count = 1200,
     int videoCount = 60,
@@ -116,6 +119,11 @@ class FakeEngine
     behindWords = (channelName: channelName, title: title, stop: stop);
   }
 
+  final StreamController<String> _opening = StreamController.broadcast();
+
+  @override
+  Stream<String> get lookingAt => _opening.stream;
+
   @override
   Stream<ScanProgress> scan({bool fresh = false}) async* {
     if (!_canRead) {
@@ -133,7 +141,11 @@ class FakeEngine
         yield _progress(ScanStage.cancelled);
         return;
       }
+      final before = _scanned;
       if (rest == null) _scanned = min(_all.length, _scanned + step);
+      for (final Finding(:item) in _all.getRange(before, _scanned)) {
+        if (item.source != MediaSource.camera) _opening.add(item.id);
+      }
       final early = _scanned < _all.length ~/ 5;
       yield _progress(early ? ScanStage.copies : ScanStage.reading);
     }

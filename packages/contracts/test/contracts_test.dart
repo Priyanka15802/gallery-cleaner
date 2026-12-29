@@ -272,6 +272,24 @@ void main() {
     expect(await e.goesOnBehind(), isFalse);
   });
 
+  test('a search says which image it opens, never one from the camera',
+      () async {
+    final e = engine();
+    final seen = <String>[];
+    e.lookingAt.listen(seen.add);
+    await e.scan().drain<void>();
+    expect(seen, isNotEmpty);
+    expect(seen.toSet(), hasLength(seen.length));
+    expect(await e.thumbnail(seen.first), isNotNull);
+    for (final shelf in await e.shelves()) {
+      for (final f in await e.findings(shelf.shelf, limit: 5000)) {
+        if (f.item.source == MediaSource.camera) {
+          expect(seen, isNot(contains(f.item.id)));
+        }
+      }
+    }
+  });
+
   group('videos', () {
     test('are listed largest first, and are on no shelf', () async {
       final e = engine();
