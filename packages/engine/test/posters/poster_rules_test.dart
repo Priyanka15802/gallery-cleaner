@@ -186,8 +186,8 @@ void main() {
         ('Session 2026-27', null),
         // Last week, and next year.
         ('5 March', DateTime(2026, 3, 5)),
-        ('5 January', DateTime(2026, 1, 5)),
-        ('5 February 2027', DateTime(2027, 2, 5)),
+        ('5 January', DateTime(2027, 1, 5)),
+        ('5 February', DateTime(2026, 2, 5)),
         ('You may come', null),
         ('Open 24/7', null),
         ('10:30 am', null),

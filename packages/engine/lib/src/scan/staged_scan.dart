@@ -864,10 +864,11 @@ final class StagedScan {
     try {
       final better = await times.measure(
         ScanPart.secondReading,
-        () => store.afterSecondReading(reading, <Future<AgainWords?> Function()>[
-          for (final read in again.readingsOf(id))
-            () => _ask(id, read(), Patience.toOpen),
-        ]),
+        () =>
+            store.afterSecondReading(reading, <Future<AgainWords?> Function()>[
+              for (final read in again.readingsOf(id))
+                () => _ask(id, read(), Patience.toOpen),
+            ]),
       );
       return better ?? reading;
     } on PlatformException catch (error) {

@@ -52,6 +52,7 @@ class RealEngine
         MemoryApi,
         OverviewApi,
         ScreenshotApi,
+        PosterApi,
         SpaceApi,
         VideoApi,
         YearApi {
@@ -707,14 +708,17 @@ class RealEngine
   Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) =>
       _read((store) => store.screenshots(offset: offset, limit: limit));
 
-  /// Posters and announcements from chats whose day has passed. As `PosterApi`
-  /// of the contract.
+  @override
   Future<PosterSummary> posterSummary() =>
       _read((store) => store.posterSummary());
 
-  /// Oldest first.
+  @override
   Future<List<Finding>> posters({int offset = 0, int limit = 120}) =>
       _read((store) => store.posters(offset: offset, limit: limit));
+
+  /// Why this image is no poster, for the lab app. Not part of the contract.
+  Future<String?> explainPoster(String id) async =>
+      (await _store()).explainPoster(id);
 
   /// How many videos came from chats and how large they are, for the speed run.
   /// Lists them, and never asks for anything. Null when we may not see every

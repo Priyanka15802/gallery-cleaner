@@ -105,7 +105,7 @@ final RegExp _dayAndMonth = RegExp(
 /// "March 14", "Oct 2nd, 2026".
 final RegExp _monthAndDay = RegExp(
   '(?<![A-Za-z\u0900-\u097F])($_months)$_noLetter[ .,-]*([0-3]?[0-9])(?:st|nd|rd|th)?'
-  '(?![0-9:])(?:[ ,-]*(20[0-9]{2}))?',
+  '(?![0-9:])(?! *(?:[ap]\\.?m|बजे|baje|to\\b|-))(?:[ ,-]*(20[0-9]{2}))?',
   caseSensitive: false,
 );
 

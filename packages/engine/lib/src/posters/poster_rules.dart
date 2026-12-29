@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:contracts/contracts.dart';
-import 'package:meta/meta.dart';
 
 import '../rules/decision_rules.dart';
 import '../rules/normalise.dart';
@@ -152,15 +151,19 @@ final class PosterRules {
         );
   }
 
-  /// Why not, for the tests.
-  @visibleForTesting
+  /// What stands against it, for the tests and the lab app.
   String explain(ImageFacts facts, Finding? finding) {
-    final text = facts.text!;
+    final text = facts.text;
+    if (text == null || facts.safety == null) return 'its words are not known';
     final words = wordsIn(text);
     final read = rules.book.read(text);
     return <String>[
       if (!_mayLeave(facts, finding))
-        'stays: ${finding?.shelf.name} ${finding?.reasons.map((r) => r.name)}',
+        'stays ${finding?.shelf.name} ${finding?.reasons.map((r) => r.name)}'
+            '${facts.safety!.hasUnreadWords ? ' unread' : ''}'
+            '${facts.safety!.look.isPage ? ' page' : ''}'
+            ' faces ${facts.safety!.faces.length}'
+            ' flat ${facts.safety!.look.flatShare.toStringAsFixed(2)}',
       if (!_speaksToEverybody(text, showsPeople: facts.safety!.hasPeople))
         'topics ${_topics.findIn(words)}, calls ${_calls.findIn(words)}',
       if (_never.findIn(words) case final never when never.isNotEmpty)

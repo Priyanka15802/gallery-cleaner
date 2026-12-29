@@ -1068,9 +1068,7 @@ final class ScanStore {
     }, looksKept: false);
     final second = SecondReading(_rules);
     if (!second.isWanted(first)) return null;
-    final read = <AgainWords>[
-      for (final next in again) ?await next(),
-    ];
+    final read = <AgainWords>[for (final next in again) ?await next()];
     final chosen = second.choose(first, <ImageFacts>[
       for (final words in read) SecondReading.withWords(first, words),
     ]);
@@ -1929,6 +1927,15 @@ final class ScanStore {
       // On no shelf. This one is never ticked in advance.
       Finding(item: _item(row), shelf: Shelf.notSure, confidence: 0),
   ];
+
+  /// Why this one is no poster, for the lab app. Null for an image that nobody
+  /// has listed.
+  Future<String?> explainPoster(String id) async {
+    final row = (await _rowsToDecide(_db, [id])).firstOrNull;
+    if (row == null) return null;
+    final facts = _facts(row, looksKept: false);
+    return _posters.explain(facts, _rules.decide(facts));
+  }
 
   /// Lets the posters whose day has passed leave the shelf where they waited,
   /// and judges everything else that still has to be.
