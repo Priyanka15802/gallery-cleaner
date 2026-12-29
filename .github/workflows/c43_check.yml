@@ -48,4 +48,14 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: cd apps/engine_lab && flutter build apk --debug --target-platform android-x64
+      - name: How much larger the app grows
+        run: |
+          cd apps/engine_lab
+          flutter build apk --release --split-per-abi
+          ls -l build/app/outputs/flutter-apk/*.apk | tee /tmp/now.txt
+          git -C ../.. fetch -q --depth 1 origin main
+          git -C ../.. checkout -q FETCH_HEAD -- packages/engine
+          rm -f ../../packages/engine/android/src/main/kotlin/app/shuddhify/engine/SecondReading*.kt
+          flutter build apk --release --split-per-abi
+          echo "MAIN:"
+          ls -l build/app/outputs/flutter-apk/*.apk
