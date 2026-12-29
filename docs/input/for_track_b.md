@@ -15,6 +15,7 @@ On the owner's word. Priyanka's account has little left of its week, so Track A 
   4. When everything stands still (power saving, a warm phone, "Remove animations"), the first three pictures and the growing number stand there just as early. Was his phone in power saving mode? Samsung's is often on.
   5. The first shelf still comes as early as B65 made it, and nothing is ticked sooner than it may be.
   6. In the exam of Engine Lab: "Looking at image 12 of 75" from the first second.
+  For this task the search card and `PassingPictures` are yours, although the note below leaves them to Claude Duet until 1 January. The look of the lens stays as Duet made it.
   *Done when:* the tests with the slow phone are green on Android and iPhone, the emulator with two processors shows both times in `docs/BENCH.md`, and the build is on the test page. Then the owner tries it on his M31.
 - [ ] **B73. A place for posters** (30 Dec 2026, the owner's own wish: "another category like posters, we get generally of some activity or another"). Chat groups are full of them: a yoga class, a school's open day, a sale, a society's meeting, a job. They matter until their day has passed. Today they stand in Take a look, on Kept safe because of their dates and phone numbers, or nowhere.
   1. A place of its own, built like Screenshots and beside it: "Posters and announcements", by year, the oldest first. **Never ticked in advance.** A year can be ticked with one tap, as there. Everyone can look, and clearing is part of Pro, as with screenshots.
