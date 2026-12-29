@@ -21,6 +21,8 @@ class IphoneGallery implements Gallery {
   final IphoneApi _photos;
   final int pageSize;
 
+  static const Duration _forNotes = Duration(milliseconds: 100);
+
   /// Lists the ids in one album, or all of them.
   final Future<List<String>> Function(String? albumId) _idsIn;
 
@@ -29,9 +31,15 @@ class IphoneGallery implements Gallery {
     await checkAccess(_phone);
     final (:appOf, :own) = await _albums();
     final ids = await _idsIn(null);
-    for (var at = 0; at < ids.length; at += pageSize) {
-      final part = ids.skip(at).take(pageSize).toList();
-      final seen = await known?.call(part) ?? const {};
+    var at = 0;
+    while (at < ids.length) {
+      final part = ids.skip(at).take(nextPageSize(at, pageSize)).toList();
+      final asked = known?.call(part) ?? Future.value(const {});
+      // The first few do not wait long for our notes. The phone then says their
+      // names again.
+      final seen = await (at > 0
+          ? asked
+          : asked.timeout(_forNotes, onTimeout: () => const {}));
       final changes = <String, int>{
         for (final MapEntry(key: id, value: image) in seen.entries)
           id: image.changedAt.millisecondsSinceEpoch ~/ 1000,
@@ -50,6 +58,7 @@ class IphoneGallery implements Gallery {
               own.contains(id),
             ),
       ];
+      at += part.length;
     }
     // Without permission the lists above are empty, and no error says so.
     await checkAccess(_phone);

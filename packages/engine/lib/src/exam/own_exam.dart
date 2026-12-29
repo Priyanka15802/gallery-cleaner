@@ -139,10 +139,13 @@ class OwnExam {
     );
   }
 
-  /// Lists the images from chats. Opens none.
-  Future<void> list() async {
+  /// Lists the images from chats, and says how many images the phone has named
+  /// so far. Opens none.
+  Future<void> list({void Function(int seen)? onSeen}) async {
     final listed = <GalleryImage>[];
+    var seen = 0;
     await for (final page in gallery.pages()) {
+      onSeen?.call(seen += page.length);
       listed.addAll(
         page.where((image) => ReadingOrder.chats.contains(image.item.source)),
       );
@@ -180,7 +183,8 @@ class OwnExam {
   }
 
   /// Searches the images of the exam, or goes on with that. When all have been
-  /// opened it only lists the gallery again.
+  /// opened it only lists the gallery again. The numbers are those of the exam's
+  /// own images, from the first moment on.
   Stream<ScanProgress> search() async* {
     stop();
     final turn = _turn;
@@ -204,8 +208,22 @@ class OwnExam {
         );
         return;
       }
+      ScanProgress ofExam(ScanProgress now, int done) => ScanProgress(
+        stage: now.stage,
+        done: done,
+        total: paper.ids.length,
+        foundCount: now.foundCount,
+        foundBytes: now.foundBytes,
+        rest: now.rest,
+      );
       final scan = _scan = newScan(_ExamGallery(gallery, paper._sizes));
-      yield* scan.run(_opened, fresh: false);
+      ScanStore? store;
+      Future<ScanStore> openNotes() async => store = await _opened();
+      var done = 0;
+      await for (final now in scan.run(openNotes, fresh: false)) {
+        done = await store?.doneOf(paper.ids) ?? done;
+        yield ofExam(now, done);
+      }
     } finally {
       over.complete();
     }

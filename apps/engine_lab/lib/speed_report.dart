@@ -24,6 +24,9 @@ final class SpeedReport {
   final List<({Duration at, ScanProgress progress})> steps =
       <({Duration at, ScanProgress progress})>[];
 
+  /// When small pictures were ready to pass by, the first three.
+  final List<Duration> glimpses = <Duration>[];
+
   /// When a shelf other than Kept safe had something on it.
   Duration? firstShelf;
 
@@ -184,6 +187,8 @@ final class SpeedReport {
           },
         ],
         _listLine,
+        'First number of images: ${_orNever(_numberAt)} (target 1 s)',
+        'First three pictures passing by: ${glimpses.isEmpty ? 'none' : glimpses.map(describeLong).join(', ')} (target 2 s)',
         'First shelf: ${_orNever(firstShelf)} (target 10 s)',
         'First exact copies: ${_orNever(firstCopies)}',
         'First ticked image: ${_orNever(_tickedAt(1))}',
@@ -228,6 +233,10 @@ final class SpeedReport {
       ],
     ].join('\n');
   }
+
+  /// When the screen could say how many images there are so far.
+  Duration? get _numberAt =>
+      steps.where((s) => s.progress.total > 0).firstOrNull?.at;
 
   /// When [count] images were ticked.
   Duration? _tickedAt(int count) =>

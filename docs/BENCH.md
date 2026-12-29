@@ -142,6 +142,26 @@ EMULATOR, NOT A PHONE. Android 15, two processors, release build, 9,912 drawn im
 
 So with four processors the first tick does not come later.
 
+### Something to see from the first second (B72), 29 December 2026
+
+EMULATOR, NOT A PHONE. Android 15, two processors, release build, 9,912 drawn images, the first minute of a search. Before and after, twice each, in turn on the same emulator (run 52591410831).
+
+| Seconds after the permission | Before | After |
+| --- | --- | --- |
+| **A number of images to show** | not measured | **0.0 and 0.0** |
+| **First three small pictures ready to pass by** | not measured | **0.1, 0.2 and 0.4, both times** |
+| First image opened | 0.3 and 0.2 | 0.7 and 0.6 |
+| First shelf | 2.4 and 3.4 | 2.6 and 2.5 |
+| First ticked image | 15.4 and 16.8 | 10.1 and 10.1 |
+| Phone has named all its images | 2.2 and 3.0 | 0.7 and 0.6 |
+| Most memory | 310 and 271 MB | 260 and 270 MB (aim: 300) |
+
+These are the engine's times, not the screen's. The app draws a picture when it has it.
+
+**Why the owner's Galaxy M31 was silent for almost 30 seconds, most likely.** After an update with better rules the engine judged every image that it had read before again, from its notes, and only then answered the first question. Nothing could be shown until the end, and then everything was there, which is what he saw. The build that he measured at 00:44 that day had older rules than the one of 23:32 (version 15 and 16, C38); whether he opened one between the two is not known. On a computer, 20,000 such images took 4.8 s, and a phone like his is several times slower. This was not measured on his phone. Now the search does that work in small steps: on the same computer the first tick was there after 0.3 s, and the rest comes back while one looks.
+
+**A phone as slow as his**, in `test/scan/slow_phone_test.dart`: notes that open after 20 s, a list of 30 s, readers that load for 15 s, a first image that takes 10 s, each alone and all together, on Android and iPhone. In each the engine says the first word within half a second, a number within one, and names three pictures within one and a half. **What it does not show:** how long a real M31 needs for a small preview. If that takes 2 s, the first picture is on the screen after about 2.5 s. On an iPhone the number does not grow while our notes are still closed, because the phone first has to know which names we have.
+
 ### Four ways to a faster search (B63), 29 December 2026
 
 EMULATOR, NOT A PHONE, for every number here. Android 15, 4 processors, release build. **None of the four went into the app.** The engine is as before.
