@@ -67,9 +67,37 @@ class Walk: XCTestCase {
     settle()
   }
 
+  /// Taps Continue and answers the phone's question about photos. A slow simulator
+  /// that was just erased sometimes never shows it (B71). Then a person tries once
+  /// more, and so does this, but it says so. A second time is a failure.
+  func askForPhotos(_ names: [String], picture name: String? = nil) {
+    let goOn = button("permissionButton")
+    tap(find(goOn))
+    if answered(names, picture: name) { return }
+    // While the phone's answer is awaited, the button rests.
+    let waiting = goOn.exists && !goOn.isEnabled
+    let what = waiting ? "the app still waits for it" : "Continue is free again"
+    print("WALK no question about photos, \(what)")
+    picture("no-question")
+    if waiting {
+      app.terminate()
+      app.launch()
+      press("welcomeButton")
+    }
+    press("permissionButton")
+    answer(names, picture: name)
+  }
+
   /// The question belongs to the system, and which process shows it differs
   /// between versions of iOS.
   func answer(_ names: [String], picture name: String? = nil) {
+    if !answered(names, picture: name) {
+      fail("No button \(names)", homeScreen.debugDescription)
+    }
+  }
+
+  /// False when the question does not come within two minutes.
+  private func answered(_ names: [String], picture name: String?) -> Bool {
     let end = Date().addingTimeInterval(120)
     while Date() < end {
       for place in [app, homeScreen] {
@@ -78,12 +106,12 @@ class Walk: XCTestCase {
           if let name { picture(name) }
           place.buttons[label].tap()
           settle()
-          return
+          return true
         }
       }
       Thread.sleep(forTimeInterval: 0.5)
     }
-    fail("No button \(names)", homeScreen.debugDescription)
+    return false
   }
 
   // MARK: What is on the screen

@@ -71,6 +71,9 @@ walk() {
     return 1
   }
   grep -E "^WALK|^Test Case" "$out/$3$1.txt"
+  if grep -q "^WALK no question" "$out/$3$1.txt"; then
+    echo "::warning::$1: the question about photos came only the second time (B71)."
+  fi
 }
 
 listen() {
@@ -81,16 +84,21 @@ listen() {
 listen
 good=1
 # The first start of an app on a new phone can take longer than the test waits.
-xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
+app="$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
 id="$(python3 -c 'import json; print(json.load(open("brand/brand.json"))["appId"])')"
-for try in 1 2 3 4; do
-  xcrun simctl launch "$phone" "$id" && break
-  [ "$try" -lt 4 ] || { echo "::error::The app does not start."; exit 1; }
+first_start() {
+  local try
+  xcrun simctl install "$phone" "$app"
+  for try in 1 2 3 4; do
+    xcrun simctl launch "$phone" "$id" && break
+    [ "$try" -lt 4 ] || { echo "::error::The app does not start."; exit 1; }
+    sleep 15
+  done
   sleep 15
-done
-sleep 15
-xcrun simctl io "$phone" screenshot "$out/first-start.png" >/dev/null 2>&1 || true
-xcrun simctl terminate "$phone" "$id" || true
+  xcrun simctl io "$phone" screenshot "$out/$1.png" >/dev/null 2>&1 || true
+  xcrun simctl terminate "$phone" "$id" || true
+}
+first_start first-start
 
 # Everything after this needs what it allows and finds.
 walk testMoving en moving- || exit 1
@@ -117,12 +125,12 @@ xcrun simctl erase "$phone"
 xcrun simctl bootstatus "$phone" -b
 listen
 fill_phone photos
-xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
+first_start first-start-none
 walk testNoForwards en none- || good=0
 
 # And somebody who shares only some photos. Without the app, the phone forgets the answer.
 xcrun simctl uninstall "$phone" "$id"
-xcrun simctl install "$phone" "$out/../walk-build/Build/Products/Debug-iphonesimulator/Runner.app"
+xcrun simctl install "$phone" "$app"
 walk testSomePhotos en some- || good=0
 
 # What does not fit, or went wrong without closing the app.

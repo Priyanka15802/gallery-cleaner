@@ -13,8 +13,7 @@ final class WalkTests: Walk {
     press("welcomeButton")
     see(text("permissionTitle"))
     picture("before-the-question")
-    press("permissionButton")
-    answer(["Allow Full Access"], picture: "photos-question")
+    askForPhotos(["Allow Full Access"], picture: "photos-question")
 
     see(text("shelvesTitle"))
     picture("search-begins")
@@ -95,8 +94,7 @@ final class WalkTests: Walk {
   func testNoForwards() {
     app.launch()
     press("welcomeButton")
-    press("permissionButton")
-    answer(["Allow Full Access"])
+    askForPhotos(["Allow Full Access"])
     see(text("nothingFound"), within: 600)
     picture("nothing-found")
     app.swipeUp()
@@ -109,8 +107,7 @@ final class WalkTests: Walk {
   func testSomePhotos() {
     app.launch()
     press("welcomeButton")
-    press("permissionButton")
-    answer(["Limit Access…", "Limit Access...", "Limit Access"])
+    askForPhotos(["Limit Access…", "Limit Access...", "Limit Access"])
     settle(5)
     picture("choose-photos")
     let photos = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'"))
