@@ -1,6 +1,7 @@
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:engine_lab/describe.dart';
+import 'package:engine_lab/exam_page.dart';
 import 'package:engine_lab/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +47,14 @@ void main() {
     ]) {
       expect(find.widgetWithText(FilledButton, call), findsOneWidget);
     }
+  });
+
+  testWidgets('my own exam has a button at the top', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('My own exam'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ExamPage), findsOneWidget);
   });
 
   testWidgets('images by source, with a button and in plain lines', (
