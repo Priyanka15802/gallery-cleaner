@@ -58,9 +58,10 @@ final class PhoneReadsAgain implements ReadsAgain {
   }
 }
 
-/// iPhone: read by Apple's Vision and our Hindi reader, and put together as in
-/// the first reading. On the drawn cards the two ways together found 74 more
-/// of 950 forwards.
+/// iPhone: read by our Hindi reader alone, with where Apple's Vision finds
+/// writing, and put together as in the first reading. On the drawn cards the
+/// two ways together found 76 more of 950 forwards; Vision's own words added
+/// nothing there, and took about as long again.
 final class IphoneReadsAgain implements ReadsAgain {
   IphoneReadsAgain([SecondReadingApi? api]) : _api = api ?? SecondReadingApi();
 
