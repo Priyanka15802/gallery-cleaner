@@ -63,6 +63,10 @@ class ReviewController extends ChangeNotifier {
   final BinLog? binLog;
   Set<String> _broughtBack = const <String>{};
 
+  /// Outlives this screen, so that a tick the person took off does not come
+  /// back when they open the shelf again.
+  late final Set<String> _takenOff = binLog?.tickTakenOff ?? <String>{};
+
   final Map<String, Finding> _items = <String, Finding>{};
   final Set<String> _ticked = <String>{};
 
@@ -126,7 +130,7 @@ class ReviewController extends ChangeNotifier {
           final id = finding.item.id;
           if (_items.containsKey(id)) continue;
           _items[id] = finding;
-          if (_isPick(finding)) _set(id, true);
+          if (_isPick(finding) && !_takenOff.contains(id)) _set(id, true);
         }
         // Shows the first page at once and the rest when it is complete, so
         // that images do not change places again and again.
@@ -183,7 +187,7 @@ class ReviewController extends ChangeNotifier {
   void setTicked(String id, bool ticked) {
     final finding = _items[id];
     if (finding == null || !canTick(finding)) return;
-    _set(id, ticked);
+    _choose(id, ticked);
     if (ticked) _byHand.add(id);
     _ticks.value++;
   }
@@ -195,7 +199,7 @@ class ReviewController extends ChangeNotifier {
   void tickPick(String id) {
     final finding = _items[id];
     if (finding == null || !_isPick(finding)) return;
-    _set(id, true);
+    _choose(id, true);
     _ticks.value++;
   }
 
@@ -242,7 +246,7 @@ class ReviewController extends ChangeNotifier {
 
   void untickAll(ReviewGroup group) {
     for (final finding in group.items) {
-      _set(finding.item.id, false);
+      if (isTicked(finding.item.id)) _choose(finding.item.id, false);
     }
     _ticks.value++;
   }
@@ -251,7 +255,7 @@ class ReviewController extends ChangeNotifier {
   /// tap.
   void tickPicks(ReviewGroup group) {
     for (final finding in group.items) {
-      if (_isPick(finding)) _set(finding.item.id, true);
+      if (_isPick(finding)) _choose(finding.item.id, true);
     }
     _ticks.value++;
   }
@@ -273,7 +277,7 @@ class ReviewController extends ChangeNotifier {
   void tickYear(ReviewGroup group) {
     if (group.year == null) return;
     for (final finding in _ofYear(group)) {
-      _set(finding.item.id, true);
+      _choose(finding.item.id, true);
     }
     _ticks.value++;
   }
@@ -285,6 +289,12 @@ class ReviewController extends ChangeNotifier {
       finding.tickedInAdvance &&
       !_broughtBack.contains(finding.item.id) &&
       !_takenBack.contains(finding.item.id);
+
+  /// A tick that the person sets or takes off, alone or with a whole group.
+  void _choose(String id, bool ticked) {
+    ticked ? _takenOff.remove(id) : _takenOff.add(id);
+    _set(id, ticked);
+  }
 
   void _set(String id, bool ticked) {
     if (!ticked) _byHand.remove(id);
