@@ -5,11 +5,15 @@ import Vision
 
 /// C43: reads the words on an image a second time, in other ways, for the few images
 /// that the first reading could not decide. Dart decides which images and what the words
-/// then count for (`lib/src/scan/second_reading.dart`). Both ways only change the picture,
-/// and Apple's Vision and our Hindi reader read it as in the first reading
-/// (`PhotoReader.swift`). On the 1,500 drawn images of C37 the two together found the most
-/// without a wrong tick (`docs/input/cards_trial.md`): light and dark turned round, and at
-/// each spot only the brightest of red, green and blue.
+/// then count for (`lib/src/scan/second_reading.dart`). Both ways only change the picture.
+/// On the 1,500 drawn images of C37 the two together found the most without a wrong tick
+/// (`docs/input/cards_trial.md`): light and dark turned round, and at each spot only the
+/// brightest of red, green and blue.
+///
+/// Only our Hindi reader reads it again, and Vision only finds where writing is
+/// (`PhotoReader.swift`). Vision's own words added nothing there: without them the same
+/// images found 530 forwards instead of 528, none wrongly, and reading both took about a
+/// fifth of a whole search on the simulator.
 final class SecondReading: SecondReadingApi {
   private let reader = PhotoReader()
 
@@ -32,25 +36,14 @@ final class SecondReading: SecondReadingApi {
 
   private static func read(_ picture: CGImage, onProcessor: Bool) throws -> AgainReading {
     let areas = VNDetectTextRectanglesRequest()
-    let words = VNRecognizeTextRequest()
-    words.recognitionLevel = .accurate
-    words.usesLanguageCorrection = true
-    words.recognitionLanguages = try PhotoReader.languages(of: words)
-    try PhotoReader.perform([areas, words], on: picture, onProcessor: onProcessor)
+    try PhotoReader.perform([areas], on: picture, onProcessor: onProcessor)
     func line(_ read: ReadLine) -> AgainLine {
       AgainLine(
         text: read.text, confidence: read.confidence, left: read.box.left,
         top: read.box.top, right: read.box.right, bottom: read.box.bottom)
     }
     return AgainReading(
-      lines: (words.results ?? []).compactMap { found in
-        found.topCandidates(1).first.map {
-          line(
-            ReadLine(
-              text: $0.string, confidence: Double($0.confidence),
-              box: PhotoReader.box(found.boundingBox)))
-        }
-      },
+      lines: [],
       hindiLines: (PhotoReader.hindi(picture, onProcessor: onProcessor) ?? []).map(line),
       areas: (areas.results ?? []).map {
         let box = PhotoReader.box($0.boundingBox)
