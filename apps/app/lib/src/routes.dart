@@ -61,11 +61,7 @@ abstract final class Routes {
     Widget page(BuildContext _) => _page(to);
     // The moved images fly to Done, so it is there at once (C42).
     if (to.name == done && LensFlight.waiting) {
-      return PageRouteBuilder<void>(
-        settings: to,
-        transitionDuration: Duration.zero,
-        pageBuilder: (context, _, _) => page(context),
-      );
+      return _AtOnce(settings: to, builder: page);
     }
     return MaterialPageRoute<void>(settings: to, builder: page);
   }
@@ -90,4 +86,15 @@ abstract final class Routes {
     year => YearScreen(year: to.arguments! as YearBack),
     _ => WelcomeScreen(erased: to.arguments == true),
   };
+}
+
+/// Comes without its slide, and leaves as every page does.
+class _AtOnce extends MaterialPageRoute<void> {
+  _AtOnce({required super.builder, super.settings});
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => super.transitionDuration;
 }
