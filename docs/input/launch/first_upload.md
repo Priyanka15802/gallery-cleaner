@@ -6,7 +6,9 @@ GitHub has already built the app from `main` and checked it. What is missing is 
 
 **Where it goes.** The first upload goes to the **internal test**: only the people you name can install it, up to 100, Google does not review it first, and the store page and the forms can still be empty. There you try the app and buy Pro on your own phone. The same file then goes to the closed test, without a second upload.
 
-**Before you start**
+**No account yet?** You can do parts 1 to 4 while you wait for Google. For the day itself, [`yes_day.md`](yes_day.md) has the order and the minutes.
+
+**Before you start** part 5
 
 - Your developer account and the app exist in Play Console: steps 1 to 36 in [`stores_step_by_step.md`](stores_step_by_step.md).
 - You have decided to go ahead under this name. The app id `app.tidymento.gallery` can never change after the first upload. "Check first" in [`store/README.md`](../../../store/README.md) lists what else should be true before this upload.
