@@ -408,8 +408,9 @@ final class DecisionRules {
   /// it, whose words are a clear greeting, festival or saying, or name faith.
   /// The person may not know who is on it, a shopkeeper, a neighbour or a god,
   /// but only they can tell. So it goes to Take a look, or to Devotional, and
-  /// is never ticked (`hasPeople`). A birthday or anniversary, a name, a
-  /// message, a paper, a place or a time are the person's own: Kept safe.
+  /// is never ticked (`hasPeople`). A shop's name may stand on it. A birthday
+  /// or anniversary, a message, the person's own people or a paper are theirs:
+  /// Kept safe.
   static bool _isPosterOfSomebody(
     ImageFacts facts,
     SafetyFacts safety,
@@ -422,8 +423,6 @@ final class DecisionRules {
         safety.hasCameraDetails == true ||
         read.isPersonal ||
         read.isAboutOwnPeople ||
-        read.hasPaperWords ||
-        read.everydayPaperWords > 0 ||
         read.guards.isNotEmpty) {
       return false;
     }
