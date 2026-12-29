@@ -126,7 +126,8 @@ void main() {
     await until(find.text('Which days?'), seconds: 60);
     await tap('The week of Diwali 2026');
     await tap('Start');
-    await until(find.textContaining('1 of '), seconds: 300);
+    // The search also says how many of how many, so not that.
+    await until(find.text('Mine, stays'), seconds: 300);
     final diwali = (await engine.ownExam.open())!.ids.length;
     say('$diwali images from the week of Diwali');
     expect(diwali, greaterThan(20));
@@ -138,6 +139,7 @@ void main() {
     await tap('My own exam');
     await until(find.textContaining('10 of $diwali answered'));
     await tap('Go on');
+    await until(find.text('Mine, stays'), seconds: 120);
     await answer(10, diwali, diwali);
     final first = await check(diwali);
     expect(first.days, 'the week of Diwali 2026');
@@ -147,7 +149,7 @@ void main() {
     await until(find.text('Which days?'), seconds: 60);
     await tap('The last seven days');
     await tap('Start');
-    await until(find.text('1 of 100'), seconds: 600);
+    await until(find.text('Mine, stays'), seconds: 600);
     await answer(0, 100, 100);
     final second = await check(100);
     expect(second.found, greaterThan(100));
