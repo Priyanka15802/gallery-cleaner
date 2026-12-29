@@ -9,6 +9,7 @@ import 'looking_api.dart';
 import 'memory_api.dart';
 import 'models.dart';
 import 'overview_api.dart';
+import 'poster_api.dart';
 import 'screenshot_api.dart';
 import 'space_api.dart';
 import 'video_api.dart';
@@ -24,6 +25,7 @@ class FakeEngine
         SpaceApi,
         VideoApi,
         ScreenshotApi,
+        PosterApi,
         YearApi,
         MemoryApi,
         BehindApi,
@@ -32,6 +34,7 @@ class FakeEngine
     int count = 1200,
     int videoCount = 60,
     int screenshotCount = 90,
+    int posterCount = 45,
     int seed = 7,
     PhotoAccess startAccess = PhotoAccess.notAsked,
     this.answer = PhotoAccess.full,
@@ -42,7 +45,8 @@ class FakeEngine
         _videoAccess = startAccess,
         _all = _makeFindings(count, seed),
         _allVideos = _makeVideos(videoCount, seed),
-        _allScreenshots = _makeScreenshots(screenshotCount, seed);
+        _allScreenshots = _makeScreenshots(screenshotCount, seed),
+        _allPosters = _makePosters(posterCount, seed);
 
   /// What the person picks when the system asks for photo access.
   final PhotoAccess answer;
@@ -71,6 +75,7 @@ class FakeEngine
   List<Finding> _all;
   List<Finding> _allVideos;
   List<Finding> _allScreenshots;
+  List<Finding> _allPosters;
   int _scanned = 0;
   bool _listed = false;
   bool _videosScanned = false;
@@ -91,6 +96,9 @@ class FakeEngine
 
   Iterable<Finding> get _visibleScreenshots =>
       _allScreenshots.where((f) => _scanned >= _all.length && _isInGallery(f));
+
+  Iterable<Finding> get _visiblePosters =>
+      _allPosters.where((f) => _scanned >= _all.length && _isInGallery(f));
 
   bool _isInGallery(Finding f) =>
       !_bin.contains(f.item.id) && !_gone.contains(f.item.id);
@@ -300,6 +308,19 @@ class FakeEngine
   }
 
   @override
+  Future<PosterSummary> posterSummary() async {
+    final offered = _visiblePosters.where((f) => f.guards.isEmpty).toList();
+    return PosterSummary(count: offered.length, bytes: _sum(offered));
+  }
+
+  @override
+  Future<List<Finding>> posters({int offset = 0, int limit = 120}) async {
+    final all = _visiblePosters.where((f) => f.guards.isEmpty).toList()
+      ..sort((a, b) => a.item.addedAt.compareTo(b.item.addedAt));
+    return all.skip(offset).take(limit).toList();
+  }
+
+  @override
   Future<YearInForwards?> year(int year) async {
     if (_scanned < _all.length) return null;
     const kinds = <Shelf>{
@@ -390,8 +411,10 @@ class FakeEngine
   Future<BinResult> moveToBin(List<String> ids) async {
     if (personSaysNo) return BinResult.cancelled;
     final known = <String>{
-      for (final f
-          in _visible.followedBy(_visibleVideos).followedBy(_visibleScreenshots))
+      for (final f in _visible
+          .followedBy(_visibleVideos)
+          .followedBy(_visibleScreenshots)
+          .followedBy(_visiblePosters))
         f.item.id,
     };
     final moved = ids.where(known.contains).toList();
@@ -437,6 +460,7 @@ class FakeEngine
     _all = guarded(_all);
     _allVideos = guarded(_allVideos);
     _allScreenshots = guarded(_allScreenshots);
+    _allPosters = guarded(_allPosters);
   }
 
   @override
@@ -473,6 +497,7 @@ class FakeEngine
         _all
             .followedBy(_allVideos)
             .followedBy(_allScreenshots)
+            .followedBy(_allPosters)
             .where((f) => ids.contains(f.item.id)),
       );
 
@@ -569,6 +594,27 @@ class FakeEngine
         isBestCopy: isBest,
       );
     });
+  }
+
+  /// The newest one is older than 30 days.
+  static List<Finding> _makePosters(int count, int seed) {
+    final random = Random(seed);
+    final newest = DateTime(2026, 11, 14, 11);
+    return List<Finding>.generate(
+      count,
+      (i) => Finding(
+        item: MediaItem(
+          id: 'fake-poster-$i',
+          source: MediaSource.whatsapp,
+          bytes: 90000 + random.nextInt(400000),
+          width: 1080,
+          height: 1350,
+          addedAt: newest.subtract(Duration(days: 17 * i)),
+        ),
+        shelf: Shelf.notSure,
+        confidence: 0,
+      ),
+    );
   }
 
   /// Every eighth screenshot is a ticket and kept safe.
