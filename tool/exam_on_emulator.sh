@@ -19,7 +19,9 @@ rm -rf "$out"
 mkdir -p "$out/gallery"
 
 cp -R testdata/gallery/. "$out/gallery/"
-day="$(adb shell date -d yesterday +%Y%m%d | tr -d '\r')"
+# The phone's own `date` does not know the word yesterday.
+now="$(adb shell date +%s | tr -d '\r')"
+day="$(date -u -d "@$((now - 86400))" +%Y%m%d)"
 "$python" - "$out" "$day" <<'PY'
 import csv, json, pathlib, sys
 out, day = pathlib.Path(sys.argv[1]), sys.argv[2]
