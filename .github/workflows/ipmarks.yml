@@ -1,0 +1,82 @@
+name: ipmarks
+# C44, not for main: reads the drawn marks of run 52591317953 on the iPhone simulator, in
+# the three ways one after the other, then decides them with Android's readings of that run.
+on:
+  push:
+    branches: ['claude/c-c44-ipmarks']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: cd apps/engine_lab && flutter build ios --simulator --debug
+      - uses: actions/download-artifact@v8
+        with:
+          name: marks-gallery
+          path: out/gallery
+          run-id: 52591317953
+          github-token: ${{ github.token }}
+      - run: python3 -m venv /tmp/pillow && /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+      - name: Read in each way
+        env:
+          LAB_SIDE: "1600"
+          READ_SECONDS: "2400"
+        run: |
+          for way in as_is inverted brightest; do
+            rm -rf out/cards
+            CARDS_CSV=testdata/cards/marks.csv /tmp/pillow/bin/python testdata/cards/prepare_ways.py out/gallery out/cards/phone $way
+            rm -rf out/cards/phone/other
+            bash testdata/cards/on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app out/cards/phone
+            mkdir -p out/marks/iphone/$way
+            cp out/cards/iphone/readings.jsonl out/cards/iphone/paths.json out/marks/iphone/$way/
+            xcrun simctl shutdown all || true
+            xcrun simctl erase all || true
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ipmarks-iphone
+          path: out/marks/iphone
+  result:
+    needs: iphone
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: ipmarks-iphone
+          path: out/marks/iphone
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: marks-android-*
+          path: out/a
+          run-id: 52591317953
+          github-token: ${{ github.token }}
+      - run: |
+          for way in as_is inverted brightest; do
+            mkdir -p out/marks/android
+            mv "out/a/marks-android-$way" "out/marks/android/$way"
+          done
+          find out/marks -type f
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: cd packages/engine && flutter pub get && CARDS_CSV=../../testdata/cards/marks.csv READINGS=../../out/marks flutter test test/rules/cards_engine_test.dart
+      - run: |
+          echo "PART-BEGIN marks-engine"
+          xz -9 -c out/marks/engine.jsonl | base64 -w 4000
+          echo "PART-END marks-engine"
+          for f in out/marks/iphone/*/readings.jsonl; do
+            echo "PART-BEGIN $f"
+            xz -9 -c "$f" | base64 -w 4000
+            echo "PART-END $f"
+          done

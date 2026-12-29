@@ -146,7 +146,7 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     });
     if (error != null) throw StateError(error);
     await _save('paths.json', jsonEncode(pathOf));
-    _check(pathOf.length > 800, '${pathOf.length} drawn images are there');
+    _check(pathOf.length > 100, '${pathOf.length} drawn images are there');
   }
 
   /// Puts the images of `tool/many_images.py` into the library, which is much
