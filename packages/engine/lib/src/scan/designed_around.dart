@@ -15,7 +15,7 @@ import 'dart:typed_data';
 abstract final class DesignedAround {
   /// The share of equally bright neighbours in the smoothest of the four edge
   /// bands, each a quarter of the image. On the drawn posters of
-  /// `testdata/posters` it was at least this on 117 of 142, and on 15 of the 31
+  /// `testdata/people_posters` it was at least this on 117 of 142, and on 15 of the 31
   /// photos with words across or below them.
   static const double smoothEdge = 0.6;
 
