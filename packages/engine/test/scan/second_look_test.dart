@@ -244,8 +244,7 @@ void main() {
     test('the search only looks closer and opens nothing again', () async {
       final engine = phone.engine();
       final end = await engine.scan().last;
-      // But a paper from a chat, because it may be a poster.
-      expect(phone.opened, [4]);
+      expect(phone.opened, isEmpty);
       expect(phone.closer.toSet(), {1, 2});
       expect(await ticked(engine), {'1'});
       expect(end.done, end.total);

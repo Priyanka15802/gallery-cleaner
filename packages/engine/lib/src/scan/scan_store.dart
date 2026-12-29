@@ -257,9 +257,9 @@ final class ScanStore {
     );
   }
 
-  /// The words of what was read are judged again. Of a paper from a chat none
-  /// were saved, and it may be a poster, so the next search opens it again. Until
-  /// then it stays on Kept safe.
+  /// The words of what was read are judged again, and nothing is opened for it.
+  /// Of a paper none were saved, so a poster that was taken for one before stays
+  /// on Kept safe.
   static Future<void> _addPosters(Database db) async {
     final columns = await db.rawQuery('PRAGMA table_info(images)');
     if (!columns.any((c) => c['name'] == 'poster_from')) {
@@ -268,15 +268,6 @@ final class ScanStore {
     await db.rawUpdate('''
       UPDATE images SET second_look = $_toJudge
       WHERE $_isFromChat AND safety IS NOT NULL AND words IS NOT NULL''');
-    final onlyPaper = <String>[
-      for (final guard in Guard.values)
-        if (!DecisionRules.papers.contains(guard))
-          "guards NOT LIKE '%${guard.name}%'",
-    ].join(' AND ');
-    await db.rawUpdate('''
-      UPDATE images SET finished = 0, tries = 0, safety = NULL, second_look = 0
-      WHERE $_isFromChat AND safety IS NOT NULL AND words IS NULL
-        AND shelf = '${Shelf.protected.name}' AND $onlyPaper''');
   }
 
   static final String _isFromChat =

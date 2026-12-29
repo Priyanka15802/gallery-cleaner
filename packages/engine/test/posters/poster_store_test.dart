@@ -155,8 +155,7 @@ void main() {
     );
   });
 
-  test('after an update they are found, and papers from chats are read once '
-      'more', () async {
+  test('after an update they are found, and nothing is opened again', () async {
     final phone = phoneWith(some());
     await (await searched(phone)).finishSearch();
     final db = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -183,8 +182,10 @@ void main() {
     expect((await shelves(engine))['2'], [Shelf.protected]);
     expect(phone.opened, isEmpty);
     await engine.scan().drain<void>();
-    expect(await posters(engine), ['2', '1']);
-    expect(phone.opened, unorderedEquals([2, 3]));
+    expect(phone.opened, isEmpty);
+    // It was a paper for the old version, so its words are not known.
+    expect(await posters(engine), ['1']);
+    expect((await shelves(engine))['2'], [Shelf.protected]);
   });
 
   test('erasing the app\'s data leaves none', () async {
