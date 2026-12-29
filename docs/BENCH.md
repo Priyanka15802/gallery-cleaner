@@ -300,6 +300,18 @@ On the shelves:
 
 An image can have several reasons. "The only reason" counts those that would have been ticked without it.
 
+## The owner's own exam (B66)
+
+What the owner says about images from his own chats, beside what the engine says about them. Counts only, as the button "Copy the numbers" gives them.
+
+| Day | Phone | Rules | Which images | Answered | Forwards | ticked | Take a look | Devotional | Kept safe | nowhere | His own | ticked | Can't say |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 29 Dec 2026, 11:55 pm | Galaxy M31 (SM-M315F), Android 12 | 16 | the week of Diwali 2026, all 75 | 75 | 24 | **4** | 7 | 1 | **9** | 3 | 27 | **0** | 24 |
+
+Of his own 27, one was in Take a look, 16 on Kept safe and 10 nowhere. Why the 20 forwards were not ticked (one can have several reasons): a face or a person 9, a festival or a quote that is not clear 4, unfamiliar words 3, no greeting seen in its words 2, words that the phone could not read 2, a message 1, no words found 1, words of faith 1.
+
+What it says: nothing of his own was picked, and that must stay so. But only 4 of 24 real forwards were ticked, and 12 could be seen on a shelf that offers them. The largest single reason is a person on the picture, which none of our drawn cards has (C48). It is one week on one phone, so more exams have to confirm it.
+
 ## Versions that were uploaded
 
 Each version in Google Play gets a line here when it is uploaded: its number (it is in the file's name), its commit (`git rev-list HEAD | tail -n <number> | head -1` gives it on `main`) and the Flutter it was built with. The nightly `update` run installs today's app over the last one in this list.
