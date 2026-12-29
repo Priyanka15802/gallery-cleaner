@@ -22,6 +22,7 @@ void main() {
   ImageFacts facts(
     String text, {
     String folder = chat,
+    String name = 'IMG-20261228-WA0007.jpg',
     bool camera = false,
     bool people = false,
     bool sees = false,
@@ -29,7 +30,7 @@ void main() {
   }) => ImageFacts(
     item: MediaItem(
       id: '1',
-      source: mediaSourceOf(folder: '$folder/', name: 'IMG-20261228-WA0007.jpg'),
+      source: mediaSourceOf(folder: '$folder/', name: name),
       bytes: 150000,
       width: 1080,
       height: 1350,
@@ -79,7 +80,12 @@ void main() {
     });
 
     test('not for an image that did not come through a chat', () {
-      expect(second.isWanted(facts('Gx0d Mxrn1ng', folder: 'Download')), isFalse);
+      expect(
+        second.isWanted(
+          facts('Gx0d Mxrn1ng', folder: 'Download', name: 'card_2812.jpg'),
+        ),
+        isFalse,
+      );
     });
 
     test('not when somebody is on it', () {
@@ -107,8 +113,14 @@ void main() {
       expect(second.choose(first, [again('Gx0d Mxrn1ng')]), isNull);
     });
 
-    test('nothing, when it also saw writing that it could not read', () {
-      expect(second.choose(first, [again(greeting, sees: true)]), isNull);
+    test('it keeps what it could not read, so that the rules see it', () {
+      final read = again(greeting, sees: true);
+      final chosen = second.choose(first, [read]);
+      expect(
+        chosen != null,
+        rules.decide(read)?.tickedInAdvance ?? false,
+      );
+      expect(chosen?.safety?.seesUnreadWriting ?? true, isTrue);
     });
 
     test('a word of faith in the other reading holds the tick', () {
