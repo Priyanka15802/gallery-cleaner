@@ -24,6 +24,8 @@ WAYS = {
     "local_bw": "black and white by the light around each spot",
     "latin": "Android's reader for Latin letters",
 }
+# The ways the engine reads again in (lib/src/scan/second_readers.dart).
+CHOSEN = {"android": "brightest+inverted"}
 STYLE_ORDER = ("plain_bold", "ornate_script", "gold_glitter", "curved", "on_flowers", "two_scripts", "page_mark",
                "reforwarded", "outline_glow", "tilted", "small_text", "low_contrast")
 
@@ -96,16 +98,21 @@ def main():
             times = {w: round(statistics.mean(v)) for w, v in ms.items() if v}
         sets = sorted(answers[ids[0]]["second"])
         table = []
+        def engine(i, s, key="second"):
+            # As the engine does it: a first tick stays, and the second reading is asked
+            # for only where the first could not decide.
+            return answers[i]["first"] or (answers[i]["eligible"] and bool(answers[i].get(key, {}).get(s)))
+
         for s in sets:
-            ticked = [i for i in ids if answers[i]["second"].get(s)]
+            ticked = [i for i in ids if engine(i, s)]
             found = sum(rows[i]["may_tick"] == "yes" for i in ticked)
             wrong = sorted(i for i in ticked if rows[i]["may_tick"] != "yes")
             new = [i for i in ticked if not answers[i]["first"]]
-            lost = [i for i in may if answers[i]["first"] and not answers[i]["second"].get(s)]
+            lost = [i for i in may if answers[i]["first"] and not engine(i, s)]
             alone = None if "+" in s else sum(answers[i]["alone"].get(s, False) for i in may)
             cost = sum(times.get(w) or 0 for w in s.split("+"))
-            merged = sum(bool(answers[i].get("merged", {}).get(s)) for i in may)
-            merged_wrong = sum(bool(answers[i].get("merged", {}).get(s)) for i in must_not)
+            merged = sum(engine(i, s, "merged") for i in may)
+            merged_wrong = sum(engine(i, s, "merged") for i in must_not)
             table.append({
                 "set": s, "found": found, "gain": found - first_found, "wrong": wrong, "lost": lost,
                 "new_asked": sum(i in asked for i in new), "alone": alone, "cost": cost,
@@ -124,29 +131,26 @@ def main():
             "| Second reading | Found | More than first | Wrong ticks | Ticks taken back | Alone it finds | On all words together | Read time, ms |",
             "| --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
-        pairs = [r for r in table if "+" in r["set"]][:5]
         for r in table:
-            if "+" in r["set"] and r not in pairs:
-                continue
             out.append(
                 f"| {label(r['set'])} | {r['found']} | {r['gain']:+d} | {len(r['wrong'])} "
                 f"{shown(r['wrong'])} | {len(r['lost'])} | "
                 f"{'' if r['alone'] is None else r['alone']} | {r['merged']} ({r['merged_wrong']} wrong) | {r['cost'] or '?'} |")
         out.append("")
-        # Where the best single way wins, by style.
-        singles = [r for r in table if "+" not in r["set"]]
-        if singles:
-            best = singles[0]["set"]
+        # Where the ways the engine uses win, by style.
+        chosen = CHOSEN.get(phone)
+        if chosen and chosen in sets:
+            best = chosen
             by = collections.Counter()
             of = collections.Counter()
             for i in may:
                 style = rows[i]["style"]
                 of[style] += 1
-                if answers[i]["second"].get(best) and not answers[i]["first"]:
+                if engine(i, best) and not answers[i]["first"]:
                     by[style] += 1
             first_by = collections.Counter(rows[i]["style"] for i in may if answers[i]["first"])
             out += [
-                f"Where the best single way, {label(best)}, wins, by style:",
+                f"Where the engine's second reading, {label(best)}, wins, by style:",
                 "",
                 "| Style | First | With it |",
                 "| --- | --- | --- |",
