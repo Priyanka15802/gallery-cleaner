@@ -10,7 +10,7 @@ import 'package:engine/src/iphone/iphone_messages.g.dart';
 import 'package:engine/src/iphone/iphone_words.dart';
 import 'package:engine/src/rules/decision_rules.dart';
 import 'package:engine/src/rules/rule_book.dart';
-import 'package:engine/src/rules/why_not.dart';
+import 'package:engine/src/scan/second_reading.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'read_rule_book.dart';
@@ -27,6 +27,7 @@ import 'read_rule_book.dart';
 void main() {
   final rows = _rows(File('../../testdata/cards/cards.csv'));
   final rules = DecisionRules(readRuleBook());
+  final second = SecondReading(rules);
   final folder = Directory('../../out/trial');
 
   test('the rules on a second reading in each way', () {
@@ -55,10 +56,8 @@ void main() {
         final firstRead = first[id];
         if (firstRead == null) continue;
         final firstTicks = _ticks(rules, row, firstRead);
-        final isEligible = _fromChat(row) &&
-            !firstTicks &&
-            !_holds(rules, row, firstRead) &&
-            (firstRead.text.trim().isNotEmpty || firstRead.unread);
+        // As the engine asks (`second_reading.dart`).
+        final isEligible = second.isWanted(_facts(row, firstRead));
         final answer = <String, Object?>{
           'id': id,
           'phone': phone,
@@ -104,39 +103,13 @@ void main() {
 typedef _Row = Map<String, String>;
 typedef _Read = ({String text, bool unread, bool hasUnread, int? ms});
 
-/// What holds a tick, whichever reading saw it.
-const Set<WhyNot> _holding = <WhyNot>{
-  WhyNot.face,
-  WhyNot.paper,
-  WhyNot.camera,
-  WhyNot.chosen,
-  WhyNot.faith,
-  WhyNot.message,
-  WhyNot.name,
-  WhyNot.joke,
-  WhyNot.paperWords,
-};
-
-bool _fromChat(_Row row) => row['folder']!.contains('WhatsApp');
-
 bool _ticks(DecisionRules rules, _Row row, _Read read) =>
     rules.decide(_facts(row, read))?.tickedInAdvance ?? false;
 
-bool _holds(DecisionRules rules, _Row row, _Read read) {
-  final facts = _facts(row, read);
-  final found = rules.decide(facts);
-  if (found != null &&
-      (found.shelf == Shelf.protected || found.shelf == Shelf.devotional)) {
-    return true;
-  }
-  final why = rules.explain(facts);
-  return why.kinds.contains(WordKind.faith) ||
-      (!why.isTicked && why.reasons.any(_holding.contains));
-}
-
 /// Ticked when one of the readings is ticked by itself, and nothing in any of
-/// them, nor in all their words together, holds the tick. With [onAllWords],
-/// all their words together must be ticked instead.
+/// them, nor in all their words together, holds the tick, as in the engine's
+/// [SecondReading.choose]. With [onAllWords], all their words together must be
+/// ticked instead.
 bool _together(
   DecisionRules rules,
   _Row row,
@@ -153,7 +126,11 @@ bool _together(
       ? _ticks(rules, row, all)
       : reads.any((read) => _ticks(rules, row, read));
   if (!isTicked) return false;
-  return !<_Read>[...reads, all].any((read) => _holds(rules, row, read));
+  final second = SecondReading(rules);
+  return !<_Read>[
+    ...reads,
+    all,
+  ].any((read) => second.holds(_facts(row, read)));
 }
 
 ImageFacts _facts(_Row row, _Read read) {
