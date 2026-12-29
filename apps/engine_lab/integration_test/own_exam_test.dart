@@ -1,5 +1,7 @@
 // Looks behind the engine's public face, to know which drawn image is shown.
 // ignore_for_file: implementation_imports
+import 'dart:math';
+
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:engine/src/messages.g.dart';
@@ -64,6 +66,9 @@ void main() {
       await tester.pump();
     }
 
+    // The longer side of the largest picture shown.
+    var largest = 0;
+
     /// Answers so many images as the drawn gallery's list does.
     Future<void> answer(int from, int to, int of) async {
       for (var at = from; at < to; at++) {
@@ -73,7 +78,12 @@ void main() {
         );
         await until(open);
         final shown = tester.widget(find.byType(FutureBuilder<Uint8List?>));
-        expect(find.byType(Image), findsOneWidget);
+        // The image itself is on the screen before the buttons wake up.
+        expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
+        final builder = shown as FutureBuilder<Uint8List?>;
+        final picture = await decodeImageFromList((await builder.future)!);
+        largest = max(largest, max(picture.width, picture.height));
+        picture.dispose();
         final name = before[(shown.key! as ValueKey<String>).value]!;
         await tester.tap(
           find.text(_own.contains(name) ? 'Mine, stays' : 'Forward, can go'),
@@ -132,6 +142,10 @@ void main() {
     say('$diwali images from the week of Diwali');
     expect(diwali, greaterThan(20));
     await answer(0, 10, diwali);
+    // Long enough for a picture of the screen.
+    await until(find.byType(RawImage));
+    await tester.pump();
+    await Future<void>.delayed(const Duration(seconds: 12));
     // Leaves in the middle and comes back.
     await until(find.text('11 of $diwali'));
     await tester.pageBack();
@@ -143,6 +157,10 @@ void main() {
     await answer(10, diwali, diwali);
     final first = await check(diwali);
     expect(first.days, 'the week of Diwali 2026');
+
+    // Large enough to read, which Android's previews were not.
+    say('The largest picture shown: $largest pixels');
+    expect(largest, greaterThan(900));
 
     await tap('Erase it and begin a new exam');
     await tap('Erase');

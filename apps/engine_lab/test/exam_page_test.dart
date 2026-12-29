@@ -11,12 +11,26 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   late _Exam exam;
 
+  /// The images whose own files the phone was asked for.
+  late List<Object?> asked;
+
   Future<void> open(WidgetTester tester, {ExamPaper? paper}) async {
     // A Galaxy M31, in logical pixels.
     tester.view.physicalSize = const Size(411, 914);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     exam = _Exam(paper);
+    asked = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('lab/image'),
+      (call) async {
+        asked.add((call.arguments as Map<Object?, Object?>)['id']);
+        // Half of the time it fails, and the preview is shown instead.
+        return asked.length.isOdd
+            ? null
+            : throw PlatformException(code: 'gone');
+      },
+    );
     await tester.pumpWidget(MaterialApp(home: ExamPage(engine: _Engine(exam))));
     await tester.pumpAndSettle();
   }
@@ -24,6 +38,13 @@ void main() {
   Future<void> tap(WidgetTester tester, String words) async {
     await tester.ensureVisible(find.text(words));
     await tester.tap(find.text(words));
+    // Unpacking an image takes real time.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+    }
     await tester.pumpAndSettle();
   }
 
@@ -49,6 +70,9 @@ void main() {
     expect(exam.begun, ('the last seven days', 200));
 
     expect(find.text('1 of 3'), findsOneWidget);
+    // The image itself is there, not only its place.
+    expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
+    expect(asked, <String>['a', 'b']);
     for (final word in ['ticked', 'shelf', 'Engine', 'engine']) {
       expect(find.textContaining(word), findsNothing);
     }
