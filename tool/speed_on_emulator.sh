@@ -3,7 +3,9 @@
 # numbers. They say which part is slow and whether a change helps. They are not
 # a phone's numbers. Needs an emulator image that allows root.
 # Usage: speed_on_emulator.sh <engine_lab.apk> <how often to load the gallery> [<earlier.apk>]
-# With an earlier build, that one runs first, on the same emulator and images.
+# With an earlier build, that one runs too, on the same emulator and images, and every
+# image is compared. PART says which goes first: an odd number begins with the new one.
+# PEOPLE=1 adds the photos from tool/people_photos.py.
 # BEHIND=1 runs once more with another app in front, for the memory.
 # SHAPES=1 gives every image a shape of its own, as in a real gallery.
 # FIRST=<seconds> measures only how a search begins: each build twice, by turns, and stopped after
@@ -56,6 +58,10 @@ for file in sorted(pathlib.Path("out/speed-gallery").rglob("*")):
         size = [round(side * random.uniform(0.7, 1)) for side in image.size]
         image.resize(size).save(file)
 PY
+fi
+if [ "${PEOPLE:-0}" = 1 ]; then
+  mkdir -p out/speed-gallery/Pictures/WhatsApp/people
+  find out/people/Android -name '*.jpg' -exec cp {} out/speed-gallery/Pictures/WhatsApp/people/ \;
 fi
 expected="$(find out/speed-gallery -type f | wc -l)"
 
@@ -126,16 +132,19 @@ measure() {
     adb uninstall "$app" >/dev/null
     return
   fi
-  [ ! -f "$out/ticks.txt" ] || mv "$out/ticks.txt" "$out/ticks-before.txt"
-  # Which shelf each image is on, and whether it is ticked.
+  local ticks="$out/ticks-${1// /-}.txt"
+  # Which shelf each image is on, whether it is ticked, and all that led to it.
   adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT folder || name || '|' || coalesce(shelf, '')
-      || '|' || ticked FROM images\"" | tr -d '\r' >"$out/ticks.txt"
+      || '|' || ticked FROM images\"" | tr -d '\r' >"$ticks"
+  adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT json_object('path', folder || name,
+      'shelf', shelf, 'ticked', ticked, 'reasons', reasons, 'guards', guards, 'words', words,
+      'safety', safety) FROM images ORDER BY folder, name\"" | tr -d '\r' >"$out/facts-${1// /-}.jsonl"
   {
     echo "$1"
     echo "EMULATOR, not a phone. $(nproc) processors of $(lscpu | sed -n 's/^Model name: *//p')"
     sed -n 's/.*SPEED_RUN //p' "$log"
     [ -z "$behind" ] || echo "Pictures behind other apps: at most $((most / 1024)) MiB (limit 200 MB)"
-    python3 tool/score_speed.py "$out/ticks.txt" "$out/ticks-before.txt"
+    python3 tool/score_speed.py "$ticks"
     # What the second look for people did.
     adb shell "sqlite3 /data/user/0/$app/no_backup/scan.db \"SELECT 'Ticked: ' || sum(ticked)
       || ', looked at twice: ' || sum(safety LIKE '%\\\"twice\\\":true%')
@@ -150,8 +159,16 @@ measure() {
 }
 [ -z "${FIRST:-}" ] || echo "EMULATOR, not a phone. $(adb shell nproc | tr -d '\r') of $(nproc) processors" \
   | tee -a "$out/numbers.txt"
-[ -z "$earlier" ] || measure "Before" "$earlier"
-measure "Now" "$apk"
+if [ -n "$earlier" ] && [ $((${PART:-0} % 2)) = 1 ]; then
+  measure "Now" "$apk"
+  measure "Before" "$earlier"
+else
+  [ -z "$earlier" ] || measure "Before" "$earlier"
+  measure "Now" "$apk"
+fi
+if [ -n "$earlier" ] && [ -z "${FIRST:-}" ]; then
+  python3 tool/score_speed.py --compare "$out/facts-Before.jsonl" "$out/facts-Now.jsonl" | tee -a "$out/numbers.txt"
+fi
 if [ -n "${FIRST:-}" ]; then
   [ -z "$earlier" ] || measure "Before, again" "$earlier"
   measure "Now, again" "$apk"
