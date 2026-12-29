@@ -69,7 +69,7 @@ void main() {
     final review = ReviewController(engine, Shelf.notSure);
     addTearDown(review.dispose);
     await review.load();
-    expect(review.ticked, isEmpty);
+    expect(review.tickedIds, isEmpty);
   });
 }
 
