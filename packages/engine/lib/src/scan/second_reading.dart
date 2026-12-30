@@ -90,8 +90,14 @@ final class SecondReading {
   /// `docs/input/safety4.md`). What holds a tick holds it before the look and
   /// after.
   ImageFacts? choose(ImageFacts first, List<ImageFacts> again) {
+    // C44: on Android the reader's "writing it could not read" holds no tick,
+    // because it stumbles over fancy letters. A second reading of a card in
+    // two scripts can then read the greeting and lose the rest: a Gujarati
+    // "જય માતાજી" beside "સુપ્રભાત" came out as broken letters and
+    // "सुप्रभात", and was ticked. So a second reading ticks only when it read
+    // all the writing it saw.
     final ticked = again
-        .where((facts) => _ticks(facts.afterLooks()))
+        .where((facts) => _ticks(facts.afterLooks()) && !_sawUnread(facts))
         .firstOrNull;
     if (ticked == null) return null;
     return holdingOf(<ImageFacts>[first, ...again]) == null ? ticked : null;
@@ -208,6 +214,10 @@ final class SecondReading {
     return why.kinds.contains(WordKind.faith) ||
         (!why.isTicked && why.reasons.any(holding.contains));
   }
+
+  static bool _sawUnread(ImageFacts facts) =>
+      (facts.safety?.seesUnreadWriting ?? false) ||
+      (facts.safety?.hasUnreadWords ?? false);
 
   bool _ticks(ImageFacts facts) =>
       rules.decide(facts)?.tickedInAdvance ?? false;
