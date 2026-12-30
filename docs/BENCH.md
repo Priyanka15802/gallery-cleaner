@@ -162,20 +162,6 @@ These are the engine's times, not the screen's. The app draws a picture when it 
 
 **A phone as slow as his**, in `test/scan/slow_phone_test.dart`: notes that open after 20 s, a list of 30 s, readers that load for 15 s, a first image that takes 10 s, each alone and all together, on Android and iPhone. In each the engine says the first word within half a second, a number within one, and names three pictures within one and a half. **What it does not show:** how long a real M31 needs for a small preview. If that takes 2 s, the first picture is on the screen after about 2.5 s. On an iPhone the number does not grow while our notes are still closed, because the phone first has to know which names we have.
 
-### Take a look in groups (B74), 30 December 2026
-
-The app's own page in a release build, with 2,000 invented images on it, on an emulator with Android 11, two processors and 2 GB. From the top to the end and back, five seconds each way, for 30 seconds. Four runs each, taken in turns (run 52665997017). The pretend engine gave the images from memory, so this says nothing about how fast a phone hands over its small previews.
-
-| | Before, one row | In groups |
-| --- | --- | --- |
-| Frames in 30 s | 1,796 to 1,808 | 1,806 to 1,808 |
-| Building a frame, 99 of 100 within | 6.6 to 8.9 ms | 5.9 to 6.2 ms |
-| Drawing a frame, 99 of 100 within | 22.2 to 24.1 ms | 19.5 to 21.2 ms |
-| Slowest frame | 41.5 ms | 37.3 ms |
-| First images there after the tap | 30 to 42 ms | 47 to 56 ms |
-
-So it scrolls as smoothly as before. The page opens about 15 ms later, because it now waits for all images before it shows the first; on a real phone that wait also holds the reading of the list, which was not measured.
-
 ### Four ways to a faster search (B63), 29 December 2026
 
 EMULATOR, NOT A PHONE, for every number here. Android 15, 4 processors, release build. **None of the four went into the app.** The engine is as before.
