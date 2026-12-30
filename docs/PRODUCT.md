@@ -20,16 +20,16 @@ If a choice helps Priya but hurts Amit, choose Amit.
 
 | Shelf | English | Hindi | Ticked in advance | Clearing it |
 | --- | --- | --- | --- | --- |
-| `goodMorning` | Good morning and good night | सुप्रभात और शुभ रात्रि | Yes | Free |
-| `copies` | Exact copies | एक जैसी कॉपी | All but the best copy | Free |
-| `festivals` | Festivals | त्योहार | Yes | Pro |
-| `birthdays` | Birthdays and anniversaries | जन्मदिन और सालगिरह | Yes | Pro |
-| `quotes` | Quotes and shayari | सुविचार और शायरी | Yes | Pro |
-| `devotional` | Devotional | भक्ति | Never | Pro |
-| `notSure` | Take a look | आप देख लीजिए | Never | Free |
+| `goodMorning` | Good morning and good night | सुप्रभात और शुभ रात्रि | Yes | Everybody |
+| `copies` | Exact copies | एक जैसी कॉपी | All but the best copy | Everybody |
+| `festivals` | Festivals | त्योहार | Yes | Everybody |
+| `birthdays` | Birthdays and anniversaries | जन्मदिन और सालगिरह | Yes | Everybody |
+| `quotes` | Quotes and shayari | सुविचार और शायरी | Yes | Everybody |
+| `devotional` | Devotional | भक्ति | Never | Everybody |
+| `notSure` | Take a look | आप देख लीजिए | Never | Everybody |
 | `protected` | Kept safe | सुरक्षित रखी गईं | Never | Not offered |
 
-Everyone can open every shelf and see everything in it. Pro is needed only to clear a Pro shelf.
+Everyone can open and clear every shelf. Without Pro up to 11 images go in one move, as often as the person likes, and up to 51 in the very first clean. With Pro everything goes in one move.
 
 **Festivals** are grouped by festival and year, for example "Diwali 2026". Cover all faiths and the national days: New Year, Makar Sankranti, Pongal, Lohri, Republic Day, Maha Shivaratri, Holi, Ugadi, Gudi Padwa, Ram Navami, Eid al-Fitr, Eid al-Adha, Baisakhi, Vishu, Bihu, Easter, Buddha Purnima, Mahavir Jayanti, Raksha Bandhan, Independence Day, Janmashtami, Ganesh Chaturthi, Onam, Teachers' Day, Navratri, Durga Puja, Dussehra, Karwa Chauth, Dhanteras, Diwali, Bhai Dooj, Chhath, Guru Nanak Jayanti, Christmas, Mother's Day, Father's Day, Friendship Day and Women's Day. Take every date from two sources and keep them in one data file.
 
@@ -47,7 +47,7 @@ Photos taken with the phone's camera, favourites, real photos with a face, docum
 4. **Reveal.** How many images and how much space, then the shelves. No "delete everything" button.
 5. **Review.** A grid, ticked as the table above says. Tap to change, hold to enlarge. The large view has "Why is this here?" with the reasons in words.
 6. **Confirm.** Count, size, and that they can be brought back for 30 days.
-7. **Done.** Says the images are in the bin, and offers to free the space now. After the first free clean, one quiet card shows what Pro would add. After later cleans, one of the person's own photos from this week of an earlier year may stand there: "You kept this one". "Not this one" and a way to switch it off are always beside it.
+7. **Done.** Says the images are in the bin, and offers to free the space now. After the first clean, one quiet card says that the rest goes 11 at a time, or all at once with Pro. After later cleans, one of the person's own photos from this week of an earlier year may stand there: "You kept this one". "Not this one" and a way to switch it off are always beside it.
 8. **Bin.** What we moved, bring back, free the space.
 9. **Pro.** One price, one payment, what it adds, restore purchase.
 10. **Settings.** Language, text size, reminders, erase this app's data, how it works, about.
@@ -85,11 +85,18 @@ Images in the bin still take up space until the bin is emptied. Never say space 
 
 ## Notices
 
-Three kinds, and no others: festival reminders, for people who have Pro; one notice when a search has finished, for everyone who tapped "Tell me when it's done"; and on Android a quiet one that shows the progress of a search the person started, while it goes on behind other apps. The third has a Stop button and goes away with the search. It is not in the first upload to Google Play, because Google wants to see it first. The phone is asked for permission only after a tap on one of the first two.
+Three kinds, and no others: festival reminders, for everyone who switched them on; one notice when a search has finished, for everyone who tapped "Tell me when it's done"; and on Android a quiet one that shows the progress of a search the person started, while it goes on behind other apps. The third has a Stop button and goes away with the search. It is not in the first upload to Google Play, because Google wants to see it first. The phone is asked for permission only after a tap on one of the first two.
 
 ## Free and Pro
 
-Free: everything not marked Pro in the shelves table. Pro is one payment, ₹199 at launch and ₹299 later, and it adds the Pro shelves, videos, old screenshots and festival reminders. The owner confirmed the price on 26 December 2026. No subscription and no adverts, ever. Offer it after the first free clean, or when someone tries to clear a Pro shelf. Never block or nag.
+Everybody can clear everything: every shelf, videos, old screenshots and posters. Only the size of one move differs.
+
+- **Free:** up to 11 images at a time, as often as the person likes. No limit for the day and no waiting. The very first clean takes up to 51.
+- **Pro:** everything in one go, for ever, also on every shelf that comes later. One payment, ₹199 at launch and ₹299 later, the same on Android and on the iPhone.
+
+Festival reminders are free. No subscription and no adverts, ever. The owner chose this on 30 December 2026, in place of closed shelves, because waiting is what spoils such apps, and because people who cannot pay must not feel shut out. The reasons and the rules are in `docs/input/price_model.md`.
+
+Say the limit before anybody chooses, "Move 11 of 342", never after. One quiet line offers everything at once. No countdown, no window that opens by itself. Never block or nag.
 
 ## Targets, on a phone of about ₹15,000
 
