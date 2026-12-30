@@ -231,6 +231,10 @@ internal class SafetyReader(
 
     /** Null when there are none, and a failure when nobody knows. */
     private fun cameraDetails(uri: Uri): Result<ExifInterface?> =
+        // A video has none, and would be read from beginning to end for them.
+        if (uri.isStill) Result.success(null) else cameraDetailsOfImage(uri)
+
+    private fun cameraDetailsOfImage(uri: Uri): Result<ExifInterface?> =
         try {
             Result.success(context.contentResolver.openInputStream(uri)?.use { ExifInterface(it) })
         } catch (_: IOException) {

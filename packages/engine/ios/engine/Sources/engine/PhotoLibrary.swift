@@ -94,18 +94,21 @@ final class PhotoLibrary: IphoneApi {
   }
 
   func read(id: String, side: Int64, previewSide: Int64) async throws -> PhotoReading? {
+    let (id, still) = Still.split(id)
     guard let asset = await inBackground({ PHAsset.find(id) }) else { return nil }
     return try await withoutChipIfAway { onProcessor in
       try await self.reader.read(
-        asset, side: Int(side), previewSide: Int(previewSide), onProcessor: onProcessor)
+        asset, still: still, side: Int(side), previewSide: Int(previewSide),
+        onProcessor: onProcessor)
     }
   }
 
   func findPeople(id: String, side: Int64, part: Double) async throws -> FoundPeople? {
+    let (id, still) = Still.split(id)
     guard let asset = await inBackground({ PHAsset.find(id) }) else { return nil }
     return try await withoutChipIfAway { onProcessor in
       try await self.reader.findPeople(
-        asset, side: Int(side), part: part, onProcessor: onProcessor)
+        asset, still: still, side: Int(side), part: part, onProcessor: onProcessor)
     }
   }
 

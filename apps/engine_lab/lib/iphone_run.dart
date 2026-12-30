@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'hard_run.dart';
 import 'people_run.dart';
+import 'video_run.dart';
 
 /// Works through the lab checklist in an iPhone simulator without anyone
 /// touching it. `tool/iphone_on_simulator.sh` and the UI test start it with
@@ -52,6 +53,7 @@ class IphoneRunPage extends StatefulWidget {
           posters: part == 'posters',
         );
       }
+      if (part == 'greetings') return VideoRunPage(out: wishes?['LAB_OUT']);
       return IphoneRunPage(
         part: part,
         out: wishes?['LAB_OUT'],

@@ -12,6 +12,7 @@ import '../state/scan_controller.dart';
 import '../state/search_notice_controller.dart';
 import '../widgets/first_win.dart';
 import '../widgets/more_list.dart';
+import '../widgets/passing_pictures.dart';
 import '../widgets/screen_on.dart';
 import '../widgets/tell_me.dart';
 import '../widgets/thumbnail.dart';
@@ -254,6 +255,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           // about the phone or a year.
                           places: onlySome ? null : _scan.places,
                           screenshots: _scan.screenshots,
+                          posters: _scan.posters,
                           hasPro: hasPro,
                           withYear:
                               !onlySome &&
@@ -261,6 +263,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           onSpace: () => _open(Routes.space),
                           onVideos: () => _open(Routes.videos),
                           onScreenshots: () => _open(Routes.screenshots),
+                          onPosters: () => _open(Routes.posters),
                           onYear: (year) => _open(Routes.year, year),
                         ),
                       ),
@@ -373,6 +376,10 @@ class _Header extends StatelessWidget {
                 ? lens
                 : null,
           ),
+        // Whoever has cleaned before has no such card, and sees the search work
+        // all the same.
+        if (scan.isRunning && scan.afterFirstClean && scan.shelves.isEmpty)
+          _Working(lens),
         if (first == null && scan.allNews > 0)
           _Large(scan.allNews, text.newSince(scan.allNews)),
         // Not beside what is new: each shelf says how many it holds.
@@ -454,7 +461,8 @@ class _SearchingState extends State<_Searching> {
   double _rate = 0;
 
   /// The lens's turns a second: as fast as images are really opened, and
-  /// none while the search rests.
+  /// none while the search rests. While the list is read none is opened, and it
+  /// turns slowly.
   double _lensSpeed(int done, ScanRest? rest) {
     final now = _clock.elapsed;
     if (_lastDone >= 0 && done > _lastDone) {
@@ -468,7 +476,7 @@ class _SearchingState extends State<_Searching> {
       _lastDone = done;
       _lastAt = now;
     }
-    if (rest != null || done == 0) return 0;
+    if (rest != null) return 0;
     return (0.25 + _rate / 200).clamp(0.25, 1.0);
   }
 
@@ -489,6 +497,7 @@ class _SearchingState extends State<_Searching> {
     final total = scan.progress?.total ?? 0;
     final done = scan.progress?.done ?? 0;
     final rest = scan.progress?.rest;
+    final counting = scan.isCounting;
     final notice = _notice.state;
     final still = scan.goesOnBehind ? text.scanBehind : text.scanStill;
     // The numbers have room of their own, empty until they are known, and
@@ -502,15 +511,24 @@ class _SearchingState extends State<_Searching> {
           key: widget.lens,
           size: _lens,
           speed: _lensSpeed(done, rest),
-          fed: done,
+          fed: counting ? total : done,
         ),
         Expanded(
           child: KitProgress.quiet(
-            labelRoom: <String>[text.scanProgress(most, most)],
+            labelRoom: <String>[
+              text.scanProgress(most, most),
+              text.scanListed(88888, most),
+            ],
             label: total == 0
                 ? ''
+                : counting
+                ? text.scanListed(total, text.number(total))
                 : text.scanProgress(text.number(done), text.number(total)),
-            value: total == 0 ? null : done / total,
+            value: total == 0
+                ? null
+                : counting
+                ? 0
+                : done / total,
           ),
         ),
       ],
@@ -581,6 +599,49 @@ class _SearchingState extends State<_Searching> {
       ],
     );
   }
+}
+
+/// The person's own pictures pass into the lens until the first shelf is there.
+/// Only when that takes a moment: mostly the shelves of the last visit come at
+/// once.
+class _Working extends StatefulWidget {
+  const _Working(this.lens);
+
+  final GlobalKey lens;
+
+  @override
+  State<_Working> createState() => _WorkingState();
+}
+
+class _WorkingState extends State<_Working> {
+  bool _isDue = false;
+  late final Timer _until = Timer(
+    const Duration(milliseconds: 700),
+    () => setState(() => _isDue = true),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _until;
+  }
+
+  @override
+  void dispose() {
+    _until.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => !_isDue
+      ? const SizedBox.shrink()
+      : Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            const KitPictureRow(<Widget>[], showPlaces: true),
+            Positioned.fill(child: PassingPictures(lens: widget.lens)),
+          ],
+        );
 }
 
 /// How many images and how much space, as measured on this phone.

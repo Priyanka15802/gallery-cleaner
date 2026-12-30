@@ -22,6 +22,10 @@ on:
         description: Only the real photos of people, about 20 minutes, or an hour on an Intel Mac
         type: boolean
         default: false
+      only_greetings:
+        description: Only the greeting videos and their traps. No other run tries them
+        type: boolean
+        default: false
       mac:
         description: The Mac. Intel ones are free sooner, and much slower
         type: choice
@@ -58,7 +62,7 @@ jobs:
 
   simulator:
     needs: gallery
-    if: ${{ !inputs.only_people }}
+    if: ${{ !inputs.only_people && !inputs.only_greetings }}
     # Reading an image takes about 15 seconds on GitHub's Intel Macs, but they
     # are free sooner, and a quick run reads none. The nightly run is on an Apple
     # chip, and a test can pass on one kind and fail on the other.
@@ -92,7 +96,7 @@ jobs:
 
   # Real photos of people with a greeting on them. None may be ticked.
   people:
-    if: ${{ !inputs.only_many }}
+    if: ${{ !inputs.only_many && !inputs.only_greetings }}
     runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 130
     steps:
@@ -108,3 +112,42 @@ jobs:
           /tmp/pillow/bin/python tool/people_photos.py fetch out/people
       - run: cd apps/engine_lab && flutter build ios --simulator --debug
       - run: ONLY_PEOPLE=1 bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app
+
+  # The Hindi words are set by a library that Macs do not have. Those with photos of
+  # people are made on the Mac itself, because they are never uploaded.
+  greeting-videos:
+    if: ${{ inputs.only_greetings }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt imageio-ffmpeg==0.6.0
+          /tmp/pillow/bin/python tool/video_greetings.py make out/greetings drawn
+      - uses: actions/upload-artifact@v7
+        with:
+          name: greeting-videos
+          path: out/greetings
+          retention-days: 1
+
+  greetings:
+    needs: greeting-videos
+    runs-on: ${{ inputs.mac || 'macos-26' }}
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: greeting-videos
+          path: out/greetings
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Make the videos with photos
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt imageio-ffmpeg==0.6.0
+          /tmp/pillow/bin/python tool/video_greetings.py make out/greetings photos
+      - run: cd apps/engine_lab && flutter build ios --simulator --debug
+      - run: ONLY_GREETINGS=1 bash tool/iphone_on_simulator.sh apps/engine_lab/build/ios/iphonesimulator/Runner.app

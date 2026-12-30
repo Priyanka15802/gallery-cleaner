@@ -1085,6 +1085,8 @@ class Walk {
           ? 'Videos'
           : review.isScreenshots
           ? 'Screenshots'
+          : review.isPosters
+          ? 'Posters'
           : text.shelf(review.shelf!);
       for (final id in review.tickedIds) {
         final finding = shown[id];
@@ -1093,7 +1095,7 @@ class Walk {
           continue;
         }
         final mayPick =
-            !review.isScreenshots &&
+            !review.isByYear &&
             finding.tickedInAdvance &&
             !phone.broughtBack.contains(id);
         if (!mayPick && !mine.contains(id)) {
@@ -1167,6 +1169,7 @@ class Walk {
     null => 'no shelf',
     ReviewController(isVideos: true) => 'videos',
     ReviewController(isScreenshots: true) => 'screenshots',
+    ReviewController(isPosters: true) => 'posters',
     ReviewController(:final shelf?) => shelf.name,
     _ => 'a shelf',
   };
@@ -1189,7 +1192,7 @@ class Walk {
         if (widget is KitButton && widget.label == _text.screenshotsTickYear) {
           wholeYear = widget.spoken;
         }
-        // One tap for all screenshots of a year, without what is kept safe.
+        // One tap for all screenshots or posters of a year, without what is kept safe.
         if (widget is ReviewScreen && wholeYear != null) {
           final around = _reviewIn(e);
           if (around != null) {
