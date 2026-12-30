@@ -11,7 +11,6 @@ import 'package:app/src/app.dart';
 import 'package:app/src/brand.g.dart';
 import 'package:app/src/state/phone_tired.dart';
 import 'package:app/src/widgets/large_view.dart';
-import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
