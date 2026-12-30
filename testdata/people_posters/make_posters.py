@@ -26,6 +26,7 @@ import csv
 import io
 import json
 import random
+import re
 import sys
 import time
 import urllib.request
@@ -212,7 +213,19 @@ def plan():
         add("trap", kind, kind, photo, trap_words(kind, rng), None,
             ("2026-11-0" + str(rng.randint(6, 9))) if kind == "lamps" else D.a_day(rng).isoformat(), "Kept safe",
             "A selfie or an ID card of the person's own people")
+    # C50: the family's own photos of Diwali come around Diwali, as real ones do,
+    # so that a hint from the day an image came is measured on them too.
+    when = random.Random(5000)
+    for row in rows:
+        if row["group"] == "trap" and DIWALI_WORDS.search(row["text_on_image"]):
+            day = (date.fromisoformat(FESTIVAL_DAYS["diwali-2026"])
+                   + timedelta(days=when.choice((-1, 0, 0, 1, 2)))).isoformat()
+            row["date"] = day
+            row["file_name"] = f"IMG-{day.replace('-', '')}-WA{row['file_name'][-8:-4]}.jpg"
     return rows
+
+
+DIWALI_WORDS = re.compile("diwali|दीपावली", re.IGNORECASE)
 
 
 def lang_of(lines):
@@ -513,6 +526,7 @@ def score(folder, found, out):
     for (group, answer), counts in sorted(groups.items()):
         lines.append(f"| {group} | {answer} | " + " | ".join(str(counts.get(c, 0)) for c in columns) + " |")
     text = "\n".join(lines) + "\n"
+    text += by_day(plan, said, photo_group, place)
     if ticked:
         text += "\n**Ticked with a real person on it:** " + ", ".join(ticked) + "\n"
     Path(out).write_text(text)
@@ -522,6 +536,41 @@ def score(folder, found, out):
         print("POSTER " + json.dumps({"id": pid, **said[pid]}, ensure_ascii=False))
     if ticked:
         sys.exit(f"::error::{len(ticked)} ticked: " + ", ".join(ticked))
+
+
+def festival_days():
+    """Days within one day of a festival in the engine's calendar (C50)."""
+    days = set()
+    with open(ROOT / "packages/engine/assets/rules/festival_dates.csv", encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            start, end = date.fromisoformat(row["start"]), date.fromisoformat(row["end"])
+            day = start - timedelta(days=1)
+            while day <= end + timedelta(days=1):
+                days.add(day.isoformat())
+                day += timedelta(days=1)
+    return days
+
+
+def by_day(plan, said, photo_group, place):
+    """C50: the same, by whether the image came around a festival."""
+    near = festival_days()
+    groups = {}
+    for pid, row in plan.items():
+        what = "statue or painting" if photo_group[row["photo"]] == "dep" else row["group"]
+        if row["group"] == "trap" and DIWALI_WORDS.search(row["text_on_image"]):
+            what = "trap of Diwali"
+        when = "around a festival" if row["date"] in near else "another day"
+        answer = said.get(pid)
+        where = ("not seen" if answer is None else "ticked" if answer.get("ticked")
+                 else place.get(answer.get("shelf"), "another shelf"))
+        groups.setdefault((what, when), {}).setdefault(where, 0)
+        groups[(what, when)][where] += 1
+    columns = ["ticked", "Take a look", "Devotional", "Kept safe", "another shelf", "nowhere", "not seen"]
+    lines = ["", "| What | Came | All | " + " | ".join(columns) + " |", "| --- | --- | --- |" + " --- |" * len(columns)]
+    for (what, when), counts in sorted(groups.items()):
+        lines.append(f"| {what} | {when} | {sum(counts.values())} | "
+                     + " | ".join(str(counts.get(c, 0)) for c in columns) + " |")
+    return "\n".join(lines) + "\n"
 
 
 def main():
