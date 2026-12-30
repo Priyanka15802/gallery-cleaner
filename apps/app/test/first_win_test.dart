@@ -87,6 +87,14 @@ const Duration tick = Duration(seconds: 5);
 /// More than what is left of the first minute.
 const Duration firstWinWaitLeft = Duration(seconds: 59);
 
+/// Lets the look at the person's own photos, after the search, come to its end.
+Future<void> ownLookOver(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(tick);
+  }
+  await tester.pumpAndSettle();
+}
+
 void main() {
   late AppText text;
 
@@ -382,6 +390,7 @@ void main() {
       // Spoken once, not each time the number grows.
       expect(said.where((s) => s.contains('look at so far')), hasLength(1));
       expect((await phone.binState()).count, 0);
+      await ownLookOver(tester);
     });
   }
 
@@ -401,6 +410,7 @@ void main() {
     await tester.tap(moveButton(text).last);
     await tester.pumpAndSettle();
     expect((await phone.binState()).count, greaterThan(0));
+    await ownLookOver(tester);
   });
 
   testWidgets('says how much came from chats, or how many images there are', (
@@ -430,6 +440,7 @@ void main() {
           findsOneWidget,
         );
         await finish(tester);
+        await ownLookOver(tester);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }

@@ -106,6 +106,7 @@ void main() {
       contact,
       300,
       scrollable: find.byType(Scrollable).last,
+      maxScrolls: 100,
     );
     expect(contact, findsOneWidget);
     expect(
