@@ -37,8 +37,9 @@ void main() {
       addedAt: DateTime(2026, 12, 28, 9),
     ),
     text: text,
+    // As the scan has it when it asks for the second reading: the careful look
+    // for people comes after (C46, finding 4).
     safety: SafetyFacts(
-      lookedTwice: true,
       hasCameraDetails: camera,
       look: ImageLook(flatShare: flat),
       showsPerson: people,
@@ -52,7 +53,9 @@ void main() {
   );
 
   test('the greeting read well is ticked by itself', () {
-    expect(rules.decide(facts(greeting))?.tickedInAdvance, isTrue);
+    final card = facts(greeting);
+    expect(rules.decide(card)?.tickedInAdvance, isNot(isTrue));
+    expect(rules.decide(card.afterLooks())?.tickedInAdvance, isTrue);
   });
 
   group('asked for', () {
@@ -115,12 +118,20 @@ void main() {
 
     test('it keeps what it could not read, so that the rules see it', () {
       final read = again(greeting, sees: true);
-      final chosen = second.choose(first, [read]);
+      expect(read.safety?.seesUnreadWriting, isTrue);
+    });
+
+    // C44: on Android writing it could not read holds no tick by itself. A
+    // Gujarati "જય માતાજી" beside "સુપ્રભાત" came out as broken letters and
+    // "सुप्रभात" in the second reading, and was ticked.
+    test('nothing, when it saw writing it could not read', () {
+      final read = again(greeting, sees: true);
+      expect(rules.decide(read.afterLooks())?.tickedInAdvance, isTrue);
+      expect(second.choose(first, [again(greeting, sees: true)]), isNull);
       expect(
-        chosen != null,
-        rules.decide(read)?.tickedInAdvance ?? false,
+        second.choose(first, [again(greeting, sees: true), again(greeting)])?.text,
+        greeting,
       );
-      expect(chosen?.safety?.seesUnreadWriting ?? true, isTrue);
     });
 
     test('a word of faith in the other reading holds the tick', () {

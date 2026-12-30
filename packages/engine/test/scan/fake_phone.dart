@@ -146,6 +146,9 @@ class FakePhone extends PhoneApi {
   /// How the engine counts while it waits for an answer.
   Duration patienceStep = const Duration(seconds: 1);
 
+  /// What the phone's calendar says.
+  DateTime today = DateTime(2026, 12, 29, 9);
+
   RealEngine engine() => _engine(later);
 
   /// The one that the phone starts while the app is closed.
@@ -167,6 +170,7 @@ class FakePhone extends PhoneApi {
     ownPhotoWithin: ownPhotoWithin,
     patienceStep: patienceStep,
     loadRules: () async => readRuleBook(),
+    now: () => today,
   );
 
   void throwAway() => folder.deleteSync(recursive: true);

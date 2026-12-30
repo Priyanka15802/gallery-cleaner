@@ -18,10 +18,17 @@ import 'own_photo_cost.dart';
 /// where it went and what both looks for people see.
 /// `tool/people_photos.py` makes the photos and judges the answers.
 class PeopleRunPage extends StatefulWidget {
-  const PeopleRunPage({this.out, super.key});
+  const PeopleRunPage({this.out, this.posters = false, super.key});
 
   /// A folder on the computer, in the iPhone simulator only.
   final String? out;
+
+  /// The drawn posters of `tool/posters.py` instead of photos of people.
+  final bool posters;
+
+  static bool get postersAreWanted =>
+      File('/data/user/0/app.shuddhify.engine_lab/files/posters-run')
+          .existsSync();
 
   /// True when `tool/people_on_emulator.sh` has left its mark on the phone.
   static bool get isWanted =>
@@ -50,7 +57,7 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
     // ignore: avoid_print
     print('PEOPLE_RUN $text');
     if (widget.out != null) {
-      File('${widget.out}/people.txt')
+      File('${widget.out}/${widget.posters ? 'posters' : 'people'}.txt')
           .writeAsStringSync('$text\n', mode: FileMode.append);
     }
     if (mounted) setState(() => _status = text);
@@ -72,6 +79,9 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
         for (final f in await _engine.findings(shelf, limit: 5000))
           f.item.id: f,
     };
+    final posters = {
+      for (final f in await _engine.posters(limit: 5000)) f.item.id,
+    };
     for (final MapEntry(key: id, value: name) in names.entries) {
       final f = found[id];
       _say(
@@ -81,13 +91,29 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
           'confidence': f?.confidence,
           'ticked': f?.tickedInAdvance ?? false,
           'guards': [for (final g in f?.guards ?? <Guard>[]) g.name],
-          'looks': Platform.isIOS ? await _iphoneLooks(id) : await _looks(id),
+          'poster': posters.contains(id),
+          'looks': widget.posters
+              ? await _posterNotes(id)
+              : Platform.isIOS
+              ? await _iphoneLooks(id)
+              : await _looks(id),
         }),
       );
     }
-    await _ownPhotos();
-    if (Platform.isAndroid) await _ownPhotoCost();
+    if (!widget.posters) {
+      await _ownPhotos();
+      if (Platform.isAndroid) await _ownPhotoCost();
+    }
     _say('finished');
+  }
+
+  /// What stands against it, and on Android what was read.
+  Future<String> _posterNotes(String id) async {
+    final words = Platform.isAndroid
+        ? await _engine.readText('content://media/external/images/media/$id')
+        : null;
+    return '${await _engine.explainPoster(id)}; '
+        '${words?.replaceAll('\n', ' | ')}';
   }
 
   /// Asks for one own photo until there is none three times, and says how long each took.

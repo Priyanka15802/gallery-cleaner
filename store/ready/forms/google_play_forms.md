@@ -95,7 +95,7 @@ Posters and notices from chat apps, more than a month old and without a day stil
 
 For videos, paste this:
 
-> Videos are part of the same core purpose: the app shows the person's videos largest first and finds exact copies among all videos on the phone, so that the person can move the ones they choose to the system bin. Finding copies means comparing every video with the others, so they cannot be picked in advance with the photo picker. The app asks for this permission only when the person opens Videos, and reads videos only on the phone.
+> Videos are part of the same core purpose: the app shows the person's videos largest first and finds exact copies among all videos on the phone, so that the person can move the ones they choose to the system bin. It also looks at a few still pictures of videos that came through a chat, to show which ones look like greetings. Finding copies means comparing every video with the others, so they cannot be picked in advance with the photo picker. The app asks for this permission only when the person opens Videos, and reads videos only on the phone.
 
 If a form asks for a video, record one minute on a real phone: the photo permission, the scan, one shelf, "Why is this here?", move to the bin, bring back, then Videos with its own question. Use only images and videos you made for this purpose, never your own.
 
