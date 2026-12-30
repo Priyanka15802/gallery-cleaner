@@ -395,6 +395,7 @@ void main() {
           <String>[
             text.spaceTitle,
             text.postersTitle,
+            text.newsTitle,
             text.yearTitle('2026'),
             text.videosTitle,
             text.screenshotsTitle,

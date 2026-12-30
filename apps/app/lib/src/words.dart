@@ -144,13 +144,14 @@ extension Words on AppText {
   }
 
   /// Why an item is on its shelf, in the order that matters to a person. Among
-  /// the screenshots or the posters, that it is one says enough.
+  /// the screenshots, the posters or the news, that it is one says enough.
   List<String> why(
     Finding finding, {
     bool asScreenshot = false,
     bool asPoster = false,
     bool asAlike = false,
     bool asBlurred = false,
+    bool asNews = false,
   }) {
     final video = finding.item.isVideo;
     return <String>[
@@ -168,6 +169,8 @@ extension Words on AppText {
         whyAlike
       else if (asBlurred)
         whyBlurred
+      else if (asNews)
+        whyNews
       else if (finding.shelf == Shelf.notSure ||
           finding.guards.isEmpty && finding.confidence < Finding.tickFrom)
         // The engine sees a few still pictures of a video at most, so it cannot

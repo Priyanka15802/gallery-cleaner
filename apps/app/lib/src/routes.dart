@@ -52,6 +52,9 @@ abstract final class Routes {
   /// The person's own photos that are blurred or dark.
   static const String blurred = '/blurred';
 
+  /// News, tips and messages from chats (C51).
+  static const String news = '/news';
+
   /// Takes the [BinResult] of the move, or [Moved].
   static const String done = '/done';
   static const String bin = '/bin';
@@ -96,6 +99,7 @@ abstract final class Routes {
     posters => const ReviewScreen.posters(),
     alike => const ReviewScreen.alike(),
     blurred => const ReviewScreen.blurred(),
+    news => const ReviewScreen.news(),
     bin => const BinScreen(),
     pro => const ProScreen(),
     settings => const SettingsScreen(),

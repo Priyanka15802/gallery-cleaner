@@ -94,6 +94,7 @@ class LargeView extends StatelessWidget {
                 asPoster: review.isPosters,
                 asAlike: review.isAlike,
                 asBlurred: review.isBlurred,
+                asNews: review.isNews,
               ))
                 Padding(
                   padding: const EdgeInsets.only(top: KitSpace.s),

@@ -263,11 +263,13 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           // about the phone or a year.
                           places: onlySome ? null : _scan.places,
                           posters: _scan.posters,
+                          newsTips: _scan.newsTips,
                           withYear:
                               !onlySome &&
                               _scan.progress?.stage == ScanStage.done,
                           onSpace: () => _open(Routes.space),
                           onPosters: () => _open(Routes.posters),
+                          onNewsTips: () => _open(Routes.news),
                           onYear: (year) => _open(Routes.year, year),
                         ),
                       ),

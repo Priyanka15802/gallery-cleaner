@@ -89,6 +89,9 @@ const Set<String> _pictured = <String>{
   'blurred',
   'blurred_ticked',
   'blurred_large',
+  'news',
+  'news_year',
+  'news_large',
 };
 
 void main() {
