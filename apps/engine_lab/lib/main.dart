@@ -20,6 +20,8 @@ Future<void> main() async {
     run = const HardRunPage();
   } else if (PeopleRunPage.isWanted) {
     run = const PeopleRunPage();
+  } else if (PeopleRunPage.postersAreWanted) {
+    run = const PeopleRunPage(posters: true);
   } else if (VideoRunPage.isWanted) {
     run = const VideoRunPage();
   } else if (SpeedPage.isWanted) {
