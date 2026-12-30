@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# C48: scans the posters and traps of make_posters.py on a connected emulator, with
+# the release build of engine_lab, as tool/people_on_emulator.sh does for the
+# photos of people, and counts where each one stands.
+# Usage: on_emulator.sh <engine_lab.apk> <folder from make_posters.py fetch>
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+apk="${1:?apk missing}"
+folder="${2:?folder missing}"
+app=app.shuddhify.engine_lab
+files="/data/user/0/$app/files"
+log="$folder/log.txt"
+[ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1 ] \
+  || [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] \
+  || { echo "::error::This is not an emulator."; exit 1; }
+
+fail() {
+  echo "::error::$1"
+  adb logcat -d | grep -aE "PEOPLE_RUN|FATAL|F DEBUG|AndroidRuntime| E flutter" | tail -60 | cut -c1-300 || true
+  exit 1
+}
+
+expected="$(find "$folder" -name '*.jpg' | wc -l)"
+adb install -r "$apk"
+bash tool/adb_root.sh
+adb logcat -G 16M
+for try in $(seq 12); do
+  adb push "$folder/Android" /sdcard/ >"$folder/push.txt" 2>&1 && break
+  [ "$try" -lt 12 ] || fail "The images could not be copied."
+  sleep 5
+done
+# shellcheck source=tool/press.sh
+source tool/press.sh
+list_images || fail "The phone does not list its images."
+for _ in $(seq 60); do
+  listed="$(adb shell content query --uri content://media/external/images/media --projection _id | grep -c '^Row' || true)"
+  [ "$listed" -ge "$expected" ] && break
+  sleep 3
+done
+[ "$listed" -ge "$expected" ] || fail "The phone lists only $listed of $expected images."
+adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES 2>/dev/null \
+  || adb shell pm grant "$app" android.permission.READ_EXTERNAL_STORAGE
+owner="$(adb shell stat -c %u "/data/user/0/$app" | tr -d '\r')"
+adb shell "mkdir -p $files; touch $files/people-run; chown -R $owner:$owner $files; restorecon -R $files"
+adb logcat -c
+adb shell am start -W -n "$app/.MainActivity" >/dev/null
+end=$((SECONDS + 2400))
+until adb logcat -d -s flutter | tr -d '\r' | sed -n 's/.*PEOPLE_RUN //p' >"$log" && grep -q '^finished' "$log"; do
+  ! grep -q '^failed' "$log" || fail "The run failed."
+  [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
+  sleep 5
+done
+grep -v '^{' "$log"
+"${PYTHON:-python3}" testdata/people_posters/make_posters.py score "$folder" "$log" "$folder/result.md"

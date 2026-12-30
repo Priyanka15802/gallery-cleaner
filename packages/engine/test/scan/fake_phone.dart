@@ -20,6 +20,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../bin/fake_bin.dart';
 import '../reminders/fake_notices.dart';
 import '../rules/read_rule_book.dart';
+import '../videos/fake_stills.dart';
 import '../videos/fake_videos.dart';
 
 const String whatsapp = 'Android/media/com.whatsapp/WhatsApp/Media/';
@@ -91,6 +92,9 @@ class FakePhone extends PhoneApi {
     phone: this,
     notices: notices,
   );
+
+  /// Null where nobody looks at what a video shows.
+  FakeStills? stills;
   final FakeLater later = FakeLater();
   final FakeCondition condition = FakeCondition();
   final FakeBehind behind = FakeBehind();
@@ -118,6 +122,9 @@ class FakePhone extends PhoneApi {
   /// first page.
   Future<void> Function(int? beforeId)? beforeListing;
 
+  /// How long the phone needs to list one image.
+  Duration listingOne = Duration.zero;
+
   /// How often the models were loaded ahead of a search.
   int warmedUp = 0;
 
@@ -139,6 +146,9 @@ class FakePhone extends PhoneApi {
   /// How the engine counts while it waits for an answer.
   Duration patienceStep = const Duration(seconds: 1);
 
+  /// What the phone's calendar says.
+  DateTime today = DateTime(2026, 12, 29, 9);
+
   RealEngine engine() => _engine(later);
 
   /// The one that the phone starts while the app is closed.
@@ -151,6 +161,7 @@ class FakePhone extends PhoneApi {
     images: _Opener(this),
     bin: AndroidBin(bin),
     videos: AndroidVideos(videos, 2),
+    videoStills: stills,
     databases: databaseFactoryFfiNoIsolate,
     reminders: reminders,
     condition: condition,
@@ -159,6 +170,7 @@ class FakePhone extends PhoneApi {
     ownPhotoWithin: ownPhotoWithin,
     patienceStep: patienceStep,
     loadRules: () async => readRuleBook(),
+    now: () => today,
   );
 
   void throwAway() => folder.deleteSync(recursive: true);
@@ -184,6 +196,9 @@ class FakePhone extends PhoneApi {
   @override
   Future<List<GalleryRow>> listImages(int? beforeId, int limit) async {
     await beforeListing?.call(beforeId);
+    if (listingOne > Duration.zero) {
+      await Future<void>.delayed(listingOne * limit);
+    }
     if (emptyAnswers > 0) {
       emptyAnswers--;
       return <GalleryRow>[];
@@ -309,8 +324,8 @@ class _Opener implements ImageSource, LoadsModels {
         previewWidth: 64,
         previewHeight: 64,
         previewRgba: image.isPage
-            ? _page()
-            : _drawing(image.pattern == 0 ? number : image.pattern),
+            ? page()
+            : drawing(image.pattern == 0 ? number : image.pattern),
       ),
     );
   }
@@ -352,7 +367,7 @@ String part(String words, String separator, double top, double bottom) {
 }
 
 /// Coloured squares, different for every [seed]. Smooth, like a drawn card.
-Uint8List _drawing(int seed) {
+Uint8List drawing(int seed) {
   final random = Random(seed);
   final squares = List<int>.generate(64 * 3, (_) => random.nextInt(256));
   final rgba = Uint8List(64 * 64 * 4);
@@ -365,7 +380,7 @@ Uint8List _drawing(int seed) {
 }
 
 /// White paper with seven lines of small print.
-Uint8List _page() {
+Uint8List page() {
   final rgba = Uint8List(64 * 64 * 4)..fillRange(0, 64 * 64 * 4, 255);
   for (var y = 8; y < 64; y += 8) {
     for (var x = 8; x < 56; x += 2) {

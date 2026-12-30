@@ -29,6 +29,7 @@ import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
 import 'scan/behind_messages.g.dart';
 import 'scan/condition_messages.g.dart';
+import 'scan/glimpses.dart';
 import 'scan/later_search_messages.g.dart';
 import 'scan/pace.dart';
 import 'scan/patience.dart';
@@ -41,6 +42,7 @@ import 'scan/staged_scan.dart';
 import 'text/text_reader.dart';
 import 'videos/phone_videos.dart';
 import 'videos/video_findings.dart';
+import 'videos/video_look.dart';
 import 'videos/video_scan.dart';
 
 /// The engine that works on the phone's own gallery.
@@ -52,6 +54,7 @@ class RealEngine
         MemoryApi,
         OverviewApi,
         ScreenshotApi,
+        PosterApi,
         SpaceApi,
         VideoApi,
         YearApi {
@@ -64,6 +67,7 @@ class RealEngine
     @visibleForTesting ImageSource? images,
     @visibleForTesting PhoneBin? bin,
     @visibleForTesting PhoneVideos? videos,
+    @visibleForTesting ImageSource? videoStills,
     @visibleForTesting sqflite.DatabaseFactory? databases,
     @visibleForTesting RealReminders? reminders,
     @visibleForTesting ConditionApi? condition,
@@ -72,12 +76,14 @@ class RealEngine
     @visibleForTesting Duration ownPhotoWithin = const Duration(seconds: 10),
     @visibleForTesting Duration patienceStep = const Duration(seconds: 1),
     @visibleForTesting Future<RuleBook> Function() loadRules = loadRuleBook,
+    @visibleForTesting DateTime Function() now = DateTime.now,
   }) : this._(
          phone ?? PhoneApi(),
          gallery,
          images,
          bin,
          videos,
+         videoStills,
          databases,
          reminders,
          loadRules,
@@ -87,6 +93,7 @@ class RealEngine
          askEvery,
          ownPhotoWithin,
          patienceStep,
+         now,
        );
 
   RealEngine._(
@@ -95,6 +102,7 @@ class RealEngine
     ImageSource? images,
     PhoneBin? bin,
     PhoneVideos? videos,
+    ImageSource? videoStills,
     this._databases,
     RealReminders? reminders,
     this._loadRules,
@@ -104,6 +112,7 @@ class RealEngine
     this._askEvery,
     this._ownPhotoWithin,
     this._patienceStep,
+    this._now,
   ) : _gallery =
           gallery ??
           (_isIphone
@@ -120,16 +129,28 @@ class RealEngine
           (_isIphone
               ? IphoneVideos(_phone, IphoneApi(), IphoneVideoApi())
               : AndroidVideos()),
+      // Never those of a test that knows nothing about them.
+      _videoStills =
+          videoStills ??
+          (images != null || videos != null
+              ? null
+              : _isIphone
+              ? IphoneImages(IphoneApi())
+              : _PhoneImages(_phone, 'video')),
       _reminders = reminders ?? RealReminders(phone: _phone);
 
   static bool get _isIphone => defaultTargetPlatform == TargetPlatform.iOS;
 
   final PhoneApi _phone;
+  final DateTime Function() _now;
   final Gallery _gallery;
   final ImageSource _images;
   final ReadsAgain? _readsAgain;
   final PhoneBin _phoneBin;
   final PhoneVideos _videos;
+
+  /// Opens still pictures of videos, by [stillOf].
+  final ImageSource? _videoStills;
   final sqflite.DatabaseFactory? _databases;
   final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
@@ -162,6 +183,10 @@ class RealEngine
   ScanTimes _times = ScanTimes();
   VideoScan? _videoScan;
 
+  /// How many searches for images are at work. An earlier one can still be
+  /// ending when the next begins.
+  int _searches = 0;
+
   /// Android can take back the videos and leave us the photos. A video in the
   /// bin that we cannot see is then not gone.
   Future<bool> _seesEverything() async =>
@@ -191,11 +216,15 @@ class RealEngine
 
   /// Reads from the store. When the person erases everything in the middle of it,
   /// asks the new, empty one: the old one closes under the question.
+  ///
+  /// Without a search, what an update has left to judge is judged first. A search
+  /// does that itself, and shows how far it is.
   Future<T> _read<T>(Future<T> Function(ScanStore store) question) async {
     while (true) {
       final asked = _store();
       final store = await asked;
       try {
+        while (_scan == null && await store.judgeMore()) {}
         return await question(store);
       } on sqflite.DatabaseException {
         if (identical(asked, _opened)) rethrow;
@@ -210,6 +239,7 @@ class RealEngine
       _factory,
       await _databasePath(),
       DecisionRules(await _loadRules()),
+      now: _now,
     );
   }
 
@@ -385,8 +415,11 @@ class RealEngine
     }
     // Whoever stopped this scan, or started another, has told the phone.
     if (identical(_scan, scan)) await _later.searchIs(SearchState.running);
+    // Before the first word of the search: whoever hears it may at once ask to be
+    // told when it is done.
     if (identical(_scan, scan)) await _reminders.searchBegins(fresh: fresh);
     var state = SearchState.unfinished;
+    _searches++;
     try {
       final run = scan.run(() async {
         // Images may have come back from the bin in another app.
@@ -403,6 +436,8 @@ class RealEngine
         yield now;
       }
     } finally {
+      _searches--;
+      _glimpses.end(scan);
       if (identical(_scan, scan)) await _later.searchIs(state);
       // Again, because Stop may have come while the start was being noted.
       if (_scan == null) await _reminders.searchStopped();
@@ -415,17 +450,21 @@ class RealEngine
   StagedScan _newScan() {
     // Only one at a time. The earlier one says that it was cancelled.
     _scan?.stop();
-    return _scan = _scanOf(
+    late final StagedScan scan;
+    scan = _scanOf(
       _gallery,
       _times = ScanTimes(),
-      onOpening: _opening.add,
+      onOpening: _glimpses.opens,
+      onListed: (page) => _glimpses.add(scan, page),
     );
+    return _scan = scan;
   }
 
   StagedScan _scanOf(
     Gallery gallery,
     ScanTimes times, {
     void Function(String id)? onOpening,
+    void Function(List<GalleryImage> page)? onListed,
   }) => StagedScan(
     gallery: gallery,
     images: _images,
@@ -434,13 +473,14 @@ class RealEngine
     pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
     patience: Patience(step: _patienceStep),
     onOpening: onOpening,
+    onListed: onListed,
     readsAgain: _readsAgain,
   );
 
-  final StreamController<String> _opening = StreamController.broadcast();
+  final Glimpses _glimpses = Glimpses();
 
   @override
-  Stream<String> get lookingAt => _opening.stream;
+  Stream<String> get lookingAt => _glimpses.stream;
 
   /// The app waits for the search without it, and the phone ends that one by
   /// force when it takes too long (`LONGEST_WAIT` in `ClosedSearch.kt`). The
@@ -567,7 +607,18 @@ class RealEngine
   Stream<ScanProgress> scanVideos() async* {
     // Only one at a time. The earlier one says that it was cancelled.
     _videoScan?.stop();
-    final scan = _videoScan = VideoScan(_videos, Patience(step: _patienceStep));
+    final patience = Patience(step: _patienceStep);
+    final stills = _videoStills;
+    final scan = _videoScan = VideoScan(
+      _videos,
+      patience,
+      look: stills == null
+          ? null
+          : () async => VideoLook(stills, (await _store()).rules, patience),
+      pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
+      mustWait: () => _searches > 0,
+      wait: _askEvery,
+    );
     if (!canReadWith(await videoAccess())) {
       yield const ScanProgress(
         stage: ScanStage.failed,
@@ -702,6 +753,18 @@ class RealEngine
   Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) =>
       _read((store) => store.screenshots(offset: offset, limit: limit));
 
+  @override
+  Future<PosterSummary> posterSummary() =>
+      _read((store) => store.posterSummary());
+
+  @override
+  Future<List<Finding>> posters({int offset = 0, int limit = 120}) =>
+      _read((store) => store.posters(offset: offset, limit: limit));
+
+  /// Why this image is no poster, for the lab app. Not part of the contract.
+  Future<String?> explainPoster(String id) async =>
+      (await _store()).explainPoster(id);
+
   /// How many videos came from chats and how large they are, for the speed run.
   /// Lists them, and never asks for anything. Null when we may not see every
   /// video. Not part of the contract.
@@ -812,14 +875,17 @@ final class _StopButton implements StopButtonApi {
 
 /// Opens images on an Android phone.
 final class _PhoneImages implements ImageSource, LoadsModels {
-  _PhoneImages(this._phone);
+  _PhoneImages(this._phone, [this._collection = 'images']);
 
   final PhoneApi _phone;
+
+  /// `images`, or `video` for still pictures of videos.
+  final String _collection;
   final SafetyReader _safety = SafetyReader();
   final TextReader _text = TextReader();
 
-  static String _address(String id) =>
-      'content://media/external/images/media/$id';
+  static String _address(String id, [String collection = 'images']) =>
+      'content://media/external/$collection/media/$id';
 
   @override
   Future<String?> contentKey(String id) async {
@@ -835,7 +901,7 @@ final class _PhoneImages implements ImageSource, LoadsModels {
 
   @override
   Future<OpenedImage?> open(String id) async {
-    final row = await _safety.read(_address(id));
+    final row = await _safety.read(_address(id, _collection));
     return row == null ? null : OpenedImage(row: row);
   }
 
@@ -845,14 +911,19 @@ final class _PhoneImages implements ImageSource, LoadsModels {
     double top = 0,
     double bottom = 1,
   }) async {
-    final found = await _text.read(_address(id), top: top, bottom: bottom);
+    final found = await _text.read(
+      _address(id, _collection),
+      top: top,
+      bottom: bottom,
+    );
     return found == null
         ? null
         : (text: found.text, seesUnread: found.seesUnread);
   }
 
   @override
-  Future<CloserLook?> lookCloser(String id) => _safety.lookCloser(_address(id));
+  Future<CloserLook?> lookCloser(String id) =>
+      _safety.lookCloser(_address(id, _collection));
 
   /// With a drawn picture that has a line in each of the two scripts, because
   /// the reader loads its second half only when it sees writing.

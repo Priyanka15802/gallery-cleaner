@@ -390,6 +390,7 @@ void main() {
           text.spaceTitle,
           text.videosTitle,
           text.screenshotsTitle,
+          text.postersTitle,
           text.yearTitle('2026'),
         ],
       );

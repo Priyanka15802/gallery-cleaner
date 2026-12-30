@@ -10,6 +10,7 @@ import '../guards/image_look.dart';
 import '../guards/safety_facts.dart';
 import '../guards/safety_messages.g.dart';
 import '../memories/own_photos.dart';
+import '../posters/poster_rules.dart';
 import '../repeats/image_fingerprint.dart';
 import '../rules/decision_rules.dart';
 import '../rules/why_not.dart';
@@ -100,13 +101,14 @@ final class ToOpen {
 /// Every change to an image and the finding that follows from it are saved
 /// together, so the app can be closed at any moment.
 final class ScanStore {
-  ScanStore._(this._db, this._rules);
+  ScanStore._(this._db, this._rules, this._now)
+    : _posters = PosterRules(_rules);
 
   /// Raise it when the tables change, or when the rules or readers become
   /// better and every image should be looked at again. For better rules alone,
   /// call [_judgeWordsAgain]. What the person kept and what is in the bin are never
   /// forgotten by this.
-  static const int version = 16;
+  static const int version = 17;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -142,6 +144,10 @@ final class ScanStore {
   /// wishes for a day of the week were ticked (C38).
   static const int _knowsTheRules = 16;
 
+  /// From here on the table says from which day an image stands among the
+  /// posters.
+  static const int _knowsPosters = 17;
+
   /// An image that could not be read this many times is left alone until a
   /// fresh scan, so that a damaged one cannot stop the scan every time.
   static const int _maxTries = 3;
@@ -149,8 +155,9 @@ final class ScanStore {
   static Future<ScanStore> open(
     DatabaseFactory factory,
     String path,
-    DecisionRules rules,
-  ) async {
+    DecisionRules rules, {
+    DateTime Function() now = DateTime.now,
+  }) async {
     final db = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
@@ -194,6 +201,7 @@ final class ScanStore {
               "shelf = '${Shelf.protected.name}'",
             );
           }
+          if (before < _knowsPosters) await _addPosters(db);
           // Some were left out only because the app had been closed a few times.
           if (before < _countsTries) {
             await db.rawUpdate('UPDATE images SET tries = 0 WHERE tries > 0');
@@ -206,11 +214,16 @@ final class ScanStore {
           await _createBroughtBack(db);
           await _createPlaces(db);
           await _createYear(db);
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS posters ON images '
+            '(poster_from, arrived_at, id, bytes, shelf)',
+          );
         },
       ),
     );
-    final store = ScanStore._(db, rules);
-    await store._judge();
+    final store = ScanStore._(db, rules, now);
+    await store._holdBack();
+    await store.letPostersGo();
     return store;
   }
 
@@ -244,6 +257,23 @@ final class ScanStore {
       'ALTER TABLE images ADD COLUMN offered INTEGER NOT NULL DEFAULT 0',
     );
   }
+
+  /// The words of what was read are judged again, and nothing is opened for it.
+  /// Of a paper none were saved, so a poster that was taken for one before stays
+  /// on Kept safe.
+  static Future<void> _addPosters(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(images)');
+    if (!columns.any((c) => c['name'] == 'poster_from')) {
+      await db.execute('ALTER TABLE images ADD COLUMN poster_from INTEGER');
+    }
+    await db.rawUpdate('''
+      UPDATE images SET second_look = $_toJudge
+      WHERE $_isFromChat AND safety IS NOT NULL AND words IS NOT NULL''');
+  }
+
+  static final String _isFromChat =
+      "source IN ('${MediaSource.whatsapp.name}', "
+      "'${MediaSource.whatsappBusiness.name}', '${MediaSource.telegram.name}')";
 
   /// Only images whose name says another day than the phone are judged again,
   /// from what was read and seen. None is opened.
@@ -327,20 +357,34 @@ final class ScanStore {
   static const String _showsPeople =
       """(safety LIKE '%"person":true%' OR safety LIKE '%"faces":[[%')""";
 
-  /// Goes on where it was if the app was closed meanwhile.
-  Future<void> _judge() async {
-    while (true) {
-      final rows = await _db.query(
-        'images',
-        columns: ['id'],
-        where: 'second_look = $_toJudge',
-        limit: 200,
-      );
-      if (rows.isEmpty) return;
-      await _db.transaction(
-        (txn) => _decide(txn, [for (final row in rows) row['id']! as String]),
-      );
-    }
+  /// Judging a large gallery again takes a slow phone half a minute, and nobody
+  /// should wait for that before a screen. So the search does it, with
+  /// [judgeMore]. Until then none of these has a tick or is offered.
+  Future<void> _holdBack() => _db.rawUpdate(
+    '''
+    UPDATE images SET ticked = 0, offered = 0, confidence = min(confidence, ?)
+    WHERE second_look = $_toJudge AND (ticked = 1 OR offered = 1)''',
+    // A finding is ticked by how sure it is, not by the column.
+    [Finding.tickFrom - 5],
+  );
+
+  /// Judges some images again that an update has left to do, the newest first,
+  /// from what was read and seen. None is opened. False when none is left. Goes
+  /// on where it was if the app was closed meanwhile.
+  Future<bool> judgeMore() async {
+    final rows = await _db.query(
+      'images',
+      columns: ['id'],
+      where: 'second_look = $_toJudge',
+      orderBy: 'added_at DESC',
+      // Few, because the rules run on the screen's own thread.
+      limit: 50,
+    );
+    if (rows.isEmpty) return false;
+    await _db.transaction(
+      (txn) => _decide(txn, [for (final row in rows) row['id']! as String]),
+    );
+    return true;
   }
 
   /// What we moved to the phone's bin. While `moved` is 0, the person has only
@@ -470,7 +514,8 @@ final class ScanStore {
         festival_key TEXT,
         ticked INTEGER NOT NULL DEFAULT 0,
         second_look INTEGER NOT NULL DEFAULT 0,
-        offered INTEGER NOT NULL DEFAULT 0
+        offered INTEGER NOT NULL DEFAULT 0,
+        poster_from INTEGER
       )''');
     await db.execute(_secondLookIndex);
     await db.execute(_screenshotIndex);
@@ -492,6 +537,8 @@ final class ScanStore {
 
   final Database _db;
   final DecisionRules _rules;
+  final PosterRules _posters;
+  final DateTime Function() _now;
   DecisionRules get rules => _rules;
 
   /// Everything in `kept_looks`. Null until it is needed.
@@ -966,29 +1013,37 @@ final class ScanStore {
   Future<bool> needsSecondLook(ImageReading reading) async {
     final row = (await _rowsToDecide(_db, [reading.id])).firstOrNull;
     if (row == null || reading.text == null) return false;
-    final needed = _rules.lookNeeded(
-      _facts({
-        ...row,
-        'words': reading.text,
-        'safety': _safetyToJson(reading.safety),
-        if (reading.isFavourite) 'favourite': 1,
-        // Its equal files are not opened, so this look is theirs too.
-        if (row['same_bytes'] == 1) 'best_copy': 0,
-      }, looksKept: false),
-    );
-    return needed == LookNeeded.own;
+    final facts = _facts({
+      ...row,
+      'words': reading.text,
+      'safety': _safetyToJson(reading.safety),
+      if (reading.isFavourite) 'favourite': 1,
+      // Its equal files are not opened, so this look is theirs too.
+      if (row['same_bytes'] == 1) 'best_copy': 0,
+    }, looksKept: false);
+    final needed = _rules.lookNeeded(facts);
+    return needed == LookNeeded.own ||
+        _posters.needsLook(facts, _rules.decide(facts));
   }
 
   /// Whether these first words, or the look of it, already make this image a
   /// paper. Reading can stop here: more words take that back only when they show
   /// that a screenshot is about the weather or cricket, and then it stays on
-  /// Kept safe, which does no harm.
+  /// Kept safe, which does no harm. A poster is full of what papers say, so its
+  /// other words are needed.
   Future<bool> isPaper(String id, String words, SafetyFacts safety) async {
     final item = (await _items(_db, [id]))[id];
     if (item == null) return false;
     final facts = ImageFacts(item: item, text: words, safety: safety);
-    return _rules.decide(facts)?.guards.any(DecisionRules.papers.contains) ??
-        false;
+    final finding = _rules.decide(facts);
+    return (finding?.guards.any(DecisionRules.papers.contains) ?? false) &&
+        !_posters.mayBecomePoster(facts, finding);
+  }
+
+  /// Whether this image came through a chat, such as WhatsApp.
+  Future<bool> isFromChat(String id) async {
+    final item = (await _items(_db, [id]))[id];
+    return item != null && DecisionRules.isFromChat(item.source);
   }
 
   /// Whether this image was read as a greeting and will be ticked for it.
@@ -1025,9 +1080,7 @@ final class ScanStore {
     }, looksKept: false);
     final second = SecondReading(_rules);
     if (!second.isWanted(first)) return null;
-    final read = <AgainWords>[
-      for (final next in again) ?await next(),
-    ];
+    final read = <AgainWords>[for (final next in again) ?await next()];
     final chosen = second.choose(first, <ImageFacts>[
       for (final words in read) SecondReading.withWords(first, words),
     ]);
@@ -1622,6 +1675,21 @@ final class ScanStore {
     );
   }
 
+  /// How many of these are read, for the owner's own exam.
+  Future<int> doneOf(List<String> ids) async {
+    var done = 0;
+    for (final part in _parts(ids)) {
+      done += _int(
+        await _db.rawQuery('''
+          SELECT count(*) AS n FROM images WHERE id IN (${_marks(part)}) AND (
+            (finished = 1 AND second_look IN (0, $_waitsForBest))
+            OR tries >= $_maxTries)''', part),
+        'n',
+      );
+    }
+    return done;
+  }
+
   /// How many listed images came from each place and how large they are
   /// together. `unsized` of them have no known size and count as nothing.
   Future<Map<MediaSource, ({PlaceSummary space, int unsized})>>
@@ -1857,6 +1925,59 @@ final class ScanStore {
       Finding(item: _item(row), shelf: Shelf.notSure, confidence: 0),
   ];
 
+  // Posters.
+
+  String get _isPoster =>
+      'poster_from <= ${_now().millisecondsSinceEpoch} AND shelf IS NULL '
+      'AND $_notInBin';
+
+  Future<PosterSummary> posterSummary() async {
+    final row = (await _db.rawQuery('''
+      SELECT count(*) AS n, coalesce(sum(bytes), 0) AS size
+      FROM images WHERE $_isPoster''')).single;
+    return PosterSummary(count: row['n']! as int, bytes: row['size']! as int);
+  }
+
+  /// Oldest first.
+  Future<List<Finding>> posters({
+    required int offset,
+    required int limit,
+  }) async => <Finding>[
+    for (final row in await _db.query(
+      'images',
+      columns: _itemColumns,
+      where: _isPoster,
+      orderBy: 'arrived_at, id',
+      offset: offset,
+      limit: limit,
+    ))
+      // On no shelf. This one is never ticked in advance.
+      Finding(item: _item(row), shelf: Shelf.notSure, confidence: 0),
+  ];
+
+  /// Why this one is no poster, for the lab app. Null for an image that nobody
+  /// has listed.
+  Future<String?> explainPoster(String id) async {
+    final row = (await _rowsToDecide(_db, [id])).firstOrNull;
+    if (row == null) return null;
+    final facts = _facts(row, looksKept: false);
+    return _posters.explain(facts, _rules.decide(facts));
+  }
+
+  /// Lets the posters whose day has passed leave the shelf where they waited.
+  /// Only a few on any day, so nobody waits for it.
+  Future<void> letPostersGo() async {
+    final due = await _db.query(
+      'images',
+      columns: ['id'],
+      where: 'poster_from <= ? AND shelf IS NOT NULL',
+      whereArgs: [_now().millisecondsSinceEpoch],
+    );
+    for (final part in _parts([for (final row in due) row['id']! as String])) {
+      await _db.transaction((txn) => _decide(txn, part));
+    }
+  }
+
   // Deciding.
 
   /// What may be written down about an image that was read. We need to know
@@ -1868,10 +1989,13 @@ final class ScanStore {
     SafetyFacts safety,
   ) {
     final facts = ImageFacts(item: item, text: text, safety: safety);
-    final guards = text == null
-        ? const <Guard>[]
-        : _rules.decide(facts)?.guards ?? const <Guard>[];
-    final isPaper = guards.any(DecisionRules.papers.contains);
+    final finding = text == null ? null : _rules.decide(facts);
+    final guards = finding?.guards ?? const <Guard>[];
+    // A poster speaks to everybody, so its words may be saved.
+    final isPaper =
+        guards.any(DecisionRules.papers.contains) &&
+        !_posters.needsLook(facts, finding) &&
+        _posters.standsFrom(facts, finding) == null;
     if (isPaper) {
       final seen = _rules.explain(facts);
       if (seen.kinds.isNotEmpty) _wishesOnPapers[item.id] = seen;
@@ -2024,7 +2148,11 @@ final class ScanStore {
     required bool looksKept,
   }) {
     final facts = _facts(row, looksKept: looksKept);
-    final finding = _rules.decide(facts);
+    final decided = _rules.decide(facts);
+    final posterFrom = _posters.standsFrom(facts, decided);
+    // Until its day has passed it stays where the rules put it.
+    final isPoster = posterFrom != null && !posterFrom.isAfter(_now());
+    final finding = isPoster ? null : decided;
     final text = facts.text;
     final saved = row['safety'] as String?;
     return <String, Object?>{
@@ -2034,12 +2162,14 @@ final class ScanStore {
       'guards': finding?.guards.map((g) => g.name).join(' '),
       'festival_key': finding?.festivalKey,
       'ticked': (finding?.tickedInAdvance ?? false) ? 1 : 0,
-      'offered': finding == null && _rules.isOldScreenshot(facts) ? 1 : 0,
+      'offered': decided == null && _rules.isOldScreenshot(facts) ? 1 : 0,
+      'poster_from': posterFrom?.millisecondsSinceEpoch,
       'second_look': switch (_rules.lookNeeded(facts)) {
         LookNeeded.own => _isWaiting,
         LookNeeded.ofBest => _waitsForBest,
         LookNeeded.none =>
-          row['is_wanted'] == 1 && saved != null && !_wasLookedAt(saved)
+          _posters.needsLook(facts, decided) ||
+                  row['is_wanted'] == 1 && saved != null && !_wasLookedAt(saved)
               ? _isWaiting
               : 0,
       },
@@ -2106,6 +2236,7 @@ final class ScanStore {
     'strange': safety.seesUnreadWriting,
     'person': safety.showsPerson,
     'twice': safety.lookedTwice,
+    'poster': safety.looksDesignedAround,
     'faces': [
       for (final f in safety.faces) [f.left, f.top, f.right, f.bottom],
     ],
@@ -2128,6 +2259,7 @@ final class ScanStore {
       seesUnreadWriting: map['strange'] as bool? ?? false,
       showsPerson: map['person'] as bool? ?? false,
       lookedTwice: map['twice'] as bool? ?? false,
+      looksDesignedAround: map['poster'] as bool? ?? false,
       faces: <FaceBox>[
         for (final face in map['faces']! as List<Object?>)
           if ((face! as List<Object?>).cast<num>() case [

@@ -40,6 +40,9 @@ abstract final class Routes {
   /// The screenshots that are on no shelf. Clearing them is a part of Pro.
   static const String screenshots = '/screenshots';
 
+  /// The posters whose day has passed. Clearing them is a part of Pro.
+  static const String posters = '/posters';
+
   /// Takes the [BinResult] of the move, or [MovedVideos].
   static const String done = '/done';
   static const String bin = '/bin';
@@ -76,6 +79,7 @@ abstract final class Routes {
     },
     videos => const VideosScreen(),
     screenshots => const ReviewScreen.screenshots(),
+    posters => const ReviewScreen.posters(),
     bin => const BinScreen(),
     pro => const ProScreen(),
     settings => const SettingsScreen(),

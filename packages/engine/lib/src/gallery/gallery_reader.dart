@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:contracts/contracts.dart';
 
 import '../messages.g.dart';
@@ -50,6 +52,10 @@ Future<void> checkAccess(PhoneApi phone) async {
   }
 }
 
+/// How many images to ask for next when so many are listed. The first pages are
+/// small, so that a slow phone has something to show at once.
+int nextPageSize(int listed, int most) => min(most, listed < 50 ? 50 : listed);
+
 /// The gallery of an Android phone.
 class GalleryReader implements Gallery {
   GalleryReader(
@@ -76,15 +82,18 @@ class GalleryReader implements Gallery {
     await checkAccess(_phone);
     int? before;
     var doubts = 0;
+    var listed = 0;
     while (true) {
-      final rows = await _phone.listImages(before, pageSize);
+      final size = nextPageSize(listed, pageSize);
+      final rows = await _phone.listImages(before, size);
       if (rows.isEmpty && before == null && doubts < emptyWaits.length) {
         await checkAccess(_phone);
         await Future<void>.delayed(emptyWaits[doubts++]);
         continue;
       }
       if (rows.isNotEmpty) yield rows.map(_image).toList();
-      if (rows.length < pageSize) {
+      listed += rows.length;
+      if (rows.length < size) {
         // The list also ends early when the permission is taken away meanwhile.
         await checkAccess(_phone);
         return;

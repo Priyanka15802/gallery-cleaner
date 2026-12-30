@@ -156,7 +156,8 @@ Map<String, _Read> _androidReadings(File file) {
           name.split('.').first: (
             text: text ?? '',
             unread: unread,
-            hasUnread: unread,
+            // As the engine: on Android it holds no tick (C44).
+            hasUnread: false,
           ),
   };
 }

@@ -55,6 +55,19 @@ fill_phone() {
   echo "$number images on the phone"
 }
 fill_phone
+gallery=
+
+# new_phone <photos or nothing> <name of the picture>: erases it, fills it and starts the app.
+new_phone() {
+  kill "$log" 2>/dev/null || true
+  xcrun simctl shutdown "$phone"
+  xcrun simctl erase "$phone"
+  xcrun simctl bootstatus "$phone" -b
+  listen
+  gallery="$1"
+  fill_phone ${gallery:+"$gallery"}
+  first_start "$2"
+}
 
 # walk <test> <language> <prefix>
 walk() {
@@ -64,11 +77,10 @@ walk() {
     xcodebuild test-without-building "${same[@]/Runner.xcworkspace/apps/app/ios/Runner.xcworkspace}" \
     -destination "id=$phone" -parallel-testing-enabled NO -collect-test-diagnostics never \
     -only-testing:"RunnerUITests/WalkTests/$1" >"$out/$3$1.txt" 2>&1 || {
-    # A slow phone that was just erased (B71). Without the app it forgets that it was asked.
+    # A slow phone that was just erased (B71). Only a new one surely forgets that it was asked.
     if grep -q "^WALK no question" "$out/$3$1.txt" && [[ "$3" != *again- ]]; then
       echo "::warning::$1: the phone did not show its question about photos. Once more."
-      xcrun simctl uninstall "$phone" "$id"
-      xcrun simctl install "$phone" "$app"
+      new_phone "$gallery" first-start-again
       walk "$1" "$2" "$3again-"
       return
     fi
@@ -124,13 +136,7 @@ xcrun simctl spawn "$phone" defaults delete "Apple Global Domain" AppleLanguages
 walk testErasing en erasing- || good=0
 
 # And once a phone whose owner never got a forward.
-kill "$log" 2>/dev/null || true
-xcrun simctl shutdown "$phone"
-xcrun simctl erase "$phone"
-xcrun simctl bootstatus "$phone" -b
-listen
-fill_phone photos
-first_start first-start-none
+new_phone photos first-start-none
 walk testNoForwards en none- || good=0
 
 # And somebody who shares only some photos. Without the app, the phone forgets the answer.

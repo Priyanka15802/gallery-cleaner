@@ -14,8 +14,10 @@ import '../repeats/find_repeats.dart';
 import '../repeats/image_fingerprint.dart';
 import '../repeats/seen_greetings.dart';
 import '../text/reading_parts.dart';
+import 'designed_around.dart';
 import 'pace.dart';
 import 'patience.dart';
+import 'phone_list.dart';
 import 'scan_store.dart';
 import 'scan_times.dart';
 import 'second_reading.dart';
@@ -100,6 +102,7 @@ final class StagedScan {
     required this.pace,
     required this.patience,
     this.onOpening,
+    this.onListed,
     this.readsAgain,
   });
 
@@ -123,6 +126,10 @@ final class StagedScan {
 
   /// Hears of every image at the moment when its file is opened.
   final void Function(String id)? onOpening;
+
+  /// Hears of every page of the phone's list as soon as the phone has said it,
+  /// before anything is saved.
+  final void Function(List<GalleryImage> page)? onListed;
 
   /// Saved together. Closing the app loses at most this many images' work.
   static const int batchSize = 8;
@@ -163,6 +170,46 @@ final class StagedScan {
 
   bool get _isOver => _stopped || _leftAlone;
 
+  /// Completes when [_isOver].
+  final Completer<void> _over = Completer<void>();
+
+  void _isOverNow() {
+    if (!_over.isCompleted) _over.complete();
+  }
+
+  /// How many images the phone has listed so far in this run.
+  int _heard = 0;
+
+  void _hasNews() {
+    if (!_news.isCompleted) _news.complete();
+  }
+
+  /// While the list is read, the number of images grows with every page that
+  /// the phone says, and not only once it is saved.
+  Future<ScanProgress> _whileListing(ScanStore store) async {
+    final now = await store.progress(ScanStage.listing);
+    return ScanProgress(
+      stage: now.stage,
+      done: now.done,
+      total: max(now.total, _heard),
+      foundCount: now.foundCount,
+      foundBytes: now.foundBytes,
+    );
+  }
+
+  /// The phone's list, read ahead. It does not wait for our notes.
+  PhoneList _askForList(Future<ScanStore> store) => PhoneList(
+    gallery.pages(known: (ids) async => (await store).known(ids)),
+    times: times,
+    over: _over.future,
+    onPage: (page) {
+      if (_isOver) return;
+      _heard += page.length;
+      onListed?.call(page);
+      _hasNews();
+    },
+  );
+
   /// Could not be opened, and not tried again in this run.
   final Set<String> _failed = <String>{};
 
@@ -176,6 +223,7 @@ final class StagedScan {
   /// few seconds.
   void stop() {
     _stopped = true;
+    _isOverNow();
     _hasBegun();
     patience.stop();
     pace.stop();
@@ -189,15 +237,40 @@ final class StagedScan {
   }) async* {
     ScanStore? opened;
     try {
-      final store = await times.measure(ScanPart.ready, open);
-      opened = store;
-      if (fresh && !_stopped) await store.forgetResults();
+      yield _nothing(ScanStage.listing);
+      // Our notes can take many seconds on a slow phone: after an update, or
+      // while a search without the app lets go of them. The list goes ahead.
+      var isOpen = false;
+      final opening = times.measure(ScanPart.ready, () async {
+        final store = opened = await open();
+        if (fresh && !_stopped) await store.forgetResults();
+        return store;
+      });
+      final whenOpen = opening
+          .then<void>((_) {}, onError: (_) {})
+          .whenComplete(() => isOpen = true);
+      final list = _stopped ? null : _askForList(opening);
+      while (!isOpen) {
+        await Future.any(<Future<void>>[whenOpen, _news.future]);
+        if (!_news.isCompleted) continue;
+        _news = Completer<void>();
+        if (!isOpen) yield _nothing(ScanStage.listing, total: _heard);
+      }
+      final store = await opening;
       _isFirst = !await store.hasOpened();
-      yield await store.progress(ScanStage.listing);
+      yield await _whileListing(store);
+
+      // Images that were read before an update of the app, from our notes.
+      Stopwatch? sinceTold;
+      while (!_stopped && await store.judgeMore()) {
+        if (sinceTold != null && sinceTold.elapsed < _tellEvery) continue;
+        yield await _whileListing(store);
+        sinceTold = Stopwatch()..start();
+      }
 
       final listing = await store.nextListing();
       if (!_stopped) {
-        await for (final now in _readWhileListing(store, listing)) {
+        await for (final now in _readWhileListing(store, listing, list!)) {
           yield now;
         }
       }
@@ -237,7 +310,10 @@ final class StagedScan {
         yield now;
       }
 
-      if (!_stopped) await store.noteFinished();
+      if (!_stopped) {
+        await store.letPostersGo();
+        await store.noteFinished();
+      }
       final end = await store.progress(
         _stopped ? ScanStage.cancelled : ScanStage.done,
       );
@@ -258,8 +334,12 @@ final class StagedScan {
       yield _nothing(_stopped ? ScanStage.cancelled : ScanStage.failed);
     } finally {
       _stopped = true;
+      _isOverNow();
     }
   }
+
+  /// Judging again tells the listener at most this often.
+  static const Duration _tellEvery = Duration(milliseconds: 300);
 
   /// A full phone or a lost permission says nothing about the images that were
   /// open. Without this, a few such scans would leave them out for good.
@@ -273,13 +353,14 @@ final class StagedScan {
     }
   }
 
-  static ScanProgress _nothing(ScanStage stage) => ScanProgress(
-    stage: stage,
-    done: 0,
-    total: 0,
-    foundCount: 0,
-    foundBytes: 0,
-  );
+  static ScanProgress _nothing(ScanStage stage, {int total = 0}) =>
+      ScanProgress(
+        stage: stage,
+        done: 0,
+        total: total,
+        foundCount: 0,
+        foundBytes: 0,
+      );
 
   static ScanProgress _withDone(ScanProgress p, int done, {ScanRest? rest}) =>
       ScanProgress(
@@ -308,74 +389,73 @@ final class StagedScan {
 
   bool _hasReadEarly = false;
 
-  /// Saves the phone's list page by page, and calls [onPage] after each.
-  Future<void> _list(
-    ScanStore store,
-    int listing, {
-    required void Function() onPage,
-  }) async {
+  /// Parts of the list that are saved.
+  int _saved = 0;
+
+  /// Saves the phone's list part by part.
+  Future<void> _list(ScanStore store, int listing, PhoneList first) async {
     // An empty list would wipe out what earlier searches have found, so then
     // it takes a second one to be believed.
     var isEmpty = true;
     for (var turn = 0; turn < 2 && isEmpty && !_isOver; turn++) {
       if (turn > 0 && !await store.hasImages()) break;
-      final pages = StreamIterator(gallery.pages(known: store.known));
-      try {
-        while (await times.measure(ScanPart.ask, pages.moveNext)) {
-          if (_isOver) break;
-          isEmpty = false;
-          await times.measure(
-            ScanPart.list,
-            () => store.addListed(pages.current, listing),
-          );
-          onPage();
-        }
-      } finally {
-        await pages.cancel();
+      final list = turn == 0 ? first : _askForList(Future.value(store));
+      while (true) {
+        final part = await list.next();
+        if (part.isEmpty || _isOver) break;
+        isEmpty = false;
+        await times.measure(
+          ScanPart.list,
+          () => store.addListed(part, listing),
+        );
+        _saved++;
+        _hasNews();
       }
     }
   }
 
   /// The list of a large gallery takes a slow phone many seconds. Meanwhile this
-  /// opens images from its first page, so that the first shelf need not wait
+  /// opens images from what is listed, so that the first shelf need not wait
   /// for the last one. None of them is ticked before the list is complete and
   /// its copies are known, because none gets its second look here.
-  Stream<ScanProgress> _readWhileListing(ScanStore store, int listing) async* {
+  Stream<ScanProgress> _readWhileListing(
+    ScanStore store,
+    int listing,
+    PhoneList ahead,
+  ) async* {
     var isListed = false;
     (Object, StackTrace)? problem;
-    final list =
-        _list(
-              store,
-              listing,
-              onPage: () {
-                if (!_news.isCompleted) _news.complete();
-              },
-            )
-            .then<void>((_) async {
-              if (!_isOver) await store.removeUnlisted(listing);
-              // At once, and not only when the images that are open now are done.
-              if (!_isOver) _comparing = await _startComparing(store);
-            })
-            .onError<Object>((e, s) => problem = (e, s))
-            .whenComplete(() {
-              isListed = true;
-              // So that the first tick need not wait for the images that are
-              // open now.
-              if (!_news.isCompleted) _news.complete();
-            });
+    final list = _list(store, listing, ahead)
+        .then<void>((_) async {
+          if (!_isOver) await store.removeUnlisted(listing);
+          // At once, and not only when the images that are open now are done.
+          if (!_isOver) _comparing = await _startComparing(store);
+        })
+        .onError<Object>((e, s) => problem = (e, s))
+        .whenComplete(() {
+          isListed = true;
+          // So that the first tick need not wait for the images that are
+          // open now.
+          _hasNews();
+        });
     var isRead = false;
     try {
-      var hasBegun = false;
-      while (!isListed) {
-        await Future.any(<Future<void>>[list, _news.future]);
-        if (!_news.isCompleted) continue;
-        _news = Completer<void>();
-        yield await store.progress(ScanStage.listing);
-        if (hasBegun || isListed || _stopped) continue;
-        hasBegun = true;
+      // How much was saved when images were last looked for.
+      var looked = 0;
+      while (!isListed && !_stopped) {
+        // When all of the first parts are read, the next ones may be there.
+        if (_saved == looked) {
+          await Future.any(<Future<void>>[list, _news.future]);
+        }
+        if (_news.isCompleted) {
+          _news = Completer<void>();
+          yield await _whileListing(store);
+        }
+        if (isListed || _stopped || _saved == looked) continue;
+        looked = _saved;
         final uncompared = _uncompared(await store.comparable()).toSet();
         final first = (await store.unread()).where(
-          (id) => !uncompared.contains(id),
+          (id) => !uncompared.contains(id) && !_failed.contains(id),
         );
         final reading = _read(
           store,
@@ -385,13 +465,14 @@ final class StagedScan {
         );
         await for (final _ in reading) {
           _hasReadEarly = true;
-          yield await store.progress(ScanStage.listing);
+          yield await _whileListing(store);
         }
       }
       if (_news.isCompleted) _news = Completer<void>();
       isRead = true;
     } finally {
       _leftAlone = !isRead;
+      if (_leftAlone) _isOverNow();
       await list;
       if (_isOver) {
         _hasBegun();
@@ -520,7 +601,7 @@ final class StagedScan {
           isStopped: () => _stopped,
         );
         sinceShown = Stopwatch()..start();
-        if (!_news.isCompleted) _news.complete();
+        _hasNews();
       } finally {
         isShowing = false;
       }
@@ -697,7 +778,7 @@ final class StagedScan {
         }
         if (_hasLooked) {
           _hasLooked = false;
-          if (!_news.isCompleted) _news.complete();
+          _hasNews();
         }
         if (_news.isCompleted) {
           _news = Completer<void>();
@@ -851,6 +932,18 @@ final class StagedScan {
   /// C43: the words of a second reading, when the store finds that one of them
   /// gives the image a tick (`second_reading.dart`). Otherwise [reading] as it
   /// was, also when the second reading fails.
+  /// C48: a poster around somebody, from a chat and not from a camera. Its
+  /// faces would keep it safe without words, but what the words say decides
+  /// whether it may be shown on Take a look. It is never ticked.
+  static Future<bool> _mayBePoster(
+    ScanStore store,
+    String id,
+    SafetyFacts safety,
+  ) async =>
+      safety.looksDesignedAround &&
+      safety.hasCameraDetails != true &&
+      await store.isFromChat(id);
+
   Future<ImageReading> _readAgain(ScanStore store, ImageReading reading) async {
     final again = readsAgain;
     if (again == null ||
@@ -861,10 +954,11 @@ final class StagedScan {
     try {
       final better = await times.measure(
         ScanPart.secondReading,
-        () => store.afterSecondReading(reading, <Future<AgainWords?> Function()>[
-          for (final read in again.readingsOf(id))
-            () => _ask(id, read(), Patience.toOpen),
-        ]),
+        () =>
+            store.afterSecondReading(reading, <Future<AgainWords?> Function()>[
+              for (final read in again.readingsOf(id))
+                () => _ask(id, read(), Patience.toOpen),
+            ]),
       );
       return better ?? reading;
     } on PlatformException catch (error) {
@@ -925,7 +1019,9 @@ final class StagedScan {
       var text = opened.text;
       var isKnown = false;
       // Reading takes far longer than everything else.
-      if (text == null && !safety.isSafeWithoutWords) {
+      if (text == null &&
+          (!safety.isSafeWithoutWords ||
+              await _mayBePoster(store, id, safety))) {
         final known = fingerprint == null || safety.hasPeople
             ? null
             : _seen.wordsOn(fingerprint, preview);
@@ -1020,6 +1116,12 @@ Future<_Measured> _measureInBackground(OpenedImage opened) => Isolate.run(() {
       seesUnreadWriting: opened.seesUnreadWriting,
       faces: facts.faces,
       look: facts.look,
+      // Also without a face yet: the careful look may find one later.
+      looksDesignedAround: DesignedAround.looksSo(
+            row.previewRgba,
+            width: row.previewWidth,
+            height: row.previewHeight,
+          ),
     ),
     fingerprint: ImageFingerprint.fromRgba(
       row.previewRgba,

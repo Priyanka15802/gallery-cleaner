@@ -90,7 +90,9 @@ class Walk: XCTestCase {
     fail("No button \(names)", homeScreen.debugDescription)
   }
 
-  /// A finger may slip once, but not twice.
+  /// On a phone that was just erased, iOS takes the first tap away again when it comes
+  /// late: the app hears "cancelled" a tenth of a second after the finger (B71). The
+  /// next one works, so a second one that does nothing is a failure.
   private func tapAgain(_ key: String) {
     print("WALK the tap on \(key) did nothing")
     press(key)

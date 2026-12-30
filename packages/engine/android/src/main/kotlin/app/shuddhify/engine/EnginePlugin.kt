@@ -26,8 +26,12 @@ class EnginePlugin :
     private lateinit var bin: Bin
     private lateinit var laterSearch: LaterSearch
 
-    // A few at a time, so that a grid of previews does not wait for the list.
+    // A few at a time, so that comparing files does not hold up the list.
     private val background = Dispatchers.IO.limitedParallelism(4)
+
+    // With a way of their own, because four large files that are being compared would keep every
+    // other one busy.
+    private val previews = Dispatchers.IO.limitedParallelism(3)
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -122,5 +126,5 @@ class EnginePlugin :
     override suspend fun thumbnail(
         id: Long,
         size: Long,
-    ) = withContext(background) { gallery.thumbnail(id, size.toInt()) }
+    ) = withContext(previews) { gallery.thumbnail(id, size.toInt()) }
 }

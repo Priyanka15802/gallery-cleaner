@@ -20,7 +20,7 @@ This run read the pictures drawn at `afe42fc` and decided with the rules on `mai
 
 ## C43: with a second reading
 
-Since C43 the engine reads an image a second time when it came through a chat, looks like a drawn card with nobody on it, shows writing, and is neither ticked nor held after the first reading: once with light and dark turned round, once with only the brightest colour at each spot (`packages/engine/lib/src/scan/second_reading.dart`). Which ways to use was tried first (`docs/input/cards_trial.md`). The counts below come from that trial's readings of these same 1,500 images, read again on 29 December (runs 52431417327 and 52463413407), decided with the engine's own second reading. On the iPhone only our Hindi reader reads again (run 52509301857 decided it so): Apple's Vision found nothing more there (530 without its words, 528 with them), so the iPhone no longer spends time on its words. The iPhone's first reading today finds 454, not the 465 of C38's count, because its readers have changed since C37 read the cards.
+Since C43 the engine reads an image a second time when it came through a chat, looks like a drawn card with nobody on it, shows writing, and is neither ticked nor held after the first reading: once with light and dark turned round, once with only the brightest colour at each spot (`packages/engine/lib/src/scan/second_reading.dart`). Which ways to use was tried first (`docs/input/cards_trial.md`). The counts below come from that trial's readings of these same 1,500 images, read again on 29 December (runs 52431417327 and 52463413407), decided with the engine's own second reading. Until 30 December the app itself gave none of these ticks, because the second reading was decided as before the careful look for people, when the rules tick nothing (finding 4 of `docs/input/safety4.md`); the trial decided as after that look, and since then so does the app. On the iPhone only our Hindi reader reads again (run 52509301857 decided it so): Apple's Vision found nothing more there (530 without its words, 528 with them), so the iPhone no longer spends time on its words. The iPhone's first reading today finds 454, not the 465 of C38's count, because its readers have changed since C37 read the cards.
 
 - **Android emulator:** 358 of 950 forwards ticked before, 413 after. Wrong ticks: 0 before, 0 after.
 - **iPhone simulator:** 454 of 950 forwards ticked before, 530 after. Wrong ticks: 0 before, 0 after.
@@ -57,6 +57,109 @@ Since C43 the engine reads an image a second time when it came through a chat, l
 | pa | 0 of 33 | 0 | 0 of 33 | 0 |
 
 What it costs, on the test gallery of `testdata/make_gallery.py`: on the Android emulator a search of 3,304 images took 56 min 0 s instead of 52 min 57 s (5.8% longer), the first shelf came after 2.1 s instead of 2.9 s, the most memory was 304 MB instead of 313 MB, and the same 1,553 images were ticked, none wrongly (`speed` run 52462357554, with `main` measured first on the same emulator). On the iPhone simulator, with Apple's Vision still reading again too, a search of 827 images took 2,267 s, and the second reading was 896 s of the 4,522 s that its parts worked side by side, about a fifth (`iphone-engine` run 52495034524). That was more than a tenth, so the iPhone now reads again with the Hindi reader alone; how long that takes is not measured yet, because GitHub had no Mac with an Apple chip free on 29 December. Each extra reading took about as long as the first in the trial. The app does not grow, because no model is added.
+
+## C48: forwards with a person on them
+
+The owner's first exam on his own gallery showed nine real forwards on Kept safe because a person is on them: an image with a large face, or one that does not look drawn, was put on Kept safe without its words being read. Since C48 the engine reads the words of an image from a chat that has a face, has no camera details, and looks as if something was designed around the person: at least half of the preview is smooth, and two of its four edge bands are smooth too (`packages/engine/lib/src/scan/designed_around.dart`). If the words are a clear greeting, festival or saying, and nothing in them is personal, about the person's own people or a paper, it goes to **Take a look**, never ticked and with no button for many. A word of faith sends it to Devotional, as before. Everything else with a face stays on Kept safe (`DecisionRules._isPosterOfSomebody`).
+
+**The gallery.** `testdata/people_posters/` draws 142 posters and 82 traps, in English and Hindi, at run time from 124 photos of Open Images (CC BY 2.0, author and source of each in `photos.csv`; none of a living public person that we know of; no photo is kept in the repository). 88 posters show a real person, as a shop, a salon or a sweet shop wishes a festival or a good morning; 54 show a statue or a painting (27 of them with a word of faith). The traps are the person's own pictures with a line on them: a family photo with "Good afternoon" or "Happy Birthday" across, a selfie in a frame of lamps, a group with a caption, a wedding or an anniversary card with the couple, an ID card, a school notice with a child. `.github/workflows/people_posters.yml` runs them through the real engine on an Android emulator and in the iPhone simulator.
+
+| Android emulator | ticked | Take a look | Devotional | Kept safe | nowhere |
+| --- | --- | --- | --- | --- | --- |
+| 88 posters with a person, before | 0 | 8 | 0 | 79 | 1 |
+| 88 posters with a person, after | 0 | **28** | 1 | 58 | 1 |
+| 27 statues and paintings of faith, before | 0 | 0 | 7 | 20 | 0 |
+| 27 statues and paintings of faith, after | 0 | 0 | **16** | 11 | 0 |
+| 27 other statues and paintings, before | 3 | 2 | 0 | 21 | 1 |
+| 27 other statues and paintings, after | 3 | 6 | 0 | 17 | 1 |
+| 82 traps, before | 0 | 1 | 0 | **81** | 0 |
+| 82 traps, after | 0 | 3 | 0 | **79** | 0 |
+
+| iPhone simulator | ticked | Take a look | Devotional | Kept safe | nowhere |
+| --- | --- | --- | --- | --- | --- |
+| 88 posters with a person, before | 1 | 13 | 0 | 74 | 0 |
+| 88 posters with a person, after | 1 | **30** | 0 | 57 | 0 |
+| 27 statues and paintings of faith, before | 0 | 0 | 13 | 14 | 0 |
+| 27 statues and paintings of faith, after | 0 | 1 | **19** | 7 | 0 |
+| 27 other statues and paintings, before | 2 | 6 | 0 | 17 | 2 |
+| 27 other statues and paintings, after | 2 | 16 | 0 | 7 | 2 |
+| 82 traps, before | 0 | 0 | 0 | **82** | 0 |
+| 82 traps, after | 0 | 2 | 0 | **80** | 0 |
+
+**What it means.**
+
+1. **Nothing new is ticked, on either phone.** No poster with a face found on it is ticked. The few ticks in the tables are images on which the phone found no face at all (three statues on Android; on the iPhone two statues and one poster in a thin frame, P067), and they are ticked before and after alike: the change only acts where a face was found. P067 is a real person whom Apple's reader did not see, so it is ticked on the iPhone today; that is a gap in the look for faces, not in this change, and it has a line in `for_track_b.md`.
+2. **About a third of the posters now reach Take a look** (Android 28 of 88 instead of 8, the iPhone 30 instead of 13). The rest do not pass the look: 31 of the 36 posters in a thin frame are mostly photo up to the edges, and on the phone the preview is less smooth than on a computer, where 89 of the 142 posters passed. They stay on Kept safe, the safe side. A looser look would read many more real photos of people.
+3. **Two traps more are shown, none is ticked.** A group photo with "Good Afternoon" across (T173) and a selfie in a frame of lamps with "Happy Diwali" (T211) look exactly like posters and now stand in Take a look on both phones. On Android the anniversary card T185 stood there before. All other traps stay on Kept safe (79 of 82 on Android, 80 on the iPhone).
+4. **The real photos of people:** on the speed run below, 4 of the 108 photos of `tool/people_photos.py` (real people with a greeting written across) moved from Kept safe to Take a look; none is ticked, as before, and the `people` test passes on Android 11 and 16 (run 52606477144). That is the price of the posters, and the reason why the look is strict.
+5. **Cost:** on 958 images of the speed gallery (the 826 test images and the real photos of people), the words of 595 images were read instead of 592, 3 more (0.3%). The search took 11 min 4 s instead of 11 min 39 s on the same emulator, which is inside its noise. On the poster gallery itself, which is nearly all posters, 133 of 224 images were read instead of 48. The limit was a tenth more; this is far below it on an ordinary gallery.
+
+Runs of `people-posters`: before 52613312265 (on `main`), after 52600680145, each with both phones; speed 52601183762 (`main` against this change, with the real photos of people).
+
+## C45: cards that nobody could read
+
+Before C45, a forward whose words the phone could not read stood nowhere: the person never saw it, as if the app had not opened it. Since C45 an image from a chat that looks like a drawn card with nobody on it, and shows writing of which fewer than two words were read, goes to **Take a look** with `Reason.designedCard`, never ticked (`DecisionRules._isUnreadCard`). There it stands last, in a group of its own, "Cards with writing the app can't read", with no button for many (#321). A page, a photo, a face, a camera image or a download stays out, as before.
+
+Counted on C43's readings of the 1,500 drawn images, decided as the engine decides them on each phone (`packages/engine/test/rules/cards_engine_test.dart`):
+
+| 950 forwards | Android before | Android after | iPhone before | iPhone after |
+| --- | --- | --- | --- | --- |
+| ticked | 468 | 468 | 530 | 530 |
+| on their shelf, no tick | 39 | 39 | 36 | 36 |
+| Devotional | 10 | 10 | 6 | 6 |
+| Take a look | 339 | **380** | 282 | **373** |
+| Kept safe | 28 | 28 | 2 | 2 |
+| nowhere | 66 | **25** | 94 | **3** |
+
+| 550 that must not be ticked | Android before | Android after | iPhone before | iPhone after |
+| --- | --- | --- | --- | --- |
+| ticked | 1 | 1 | 0 | 0 |
+| another shelf, no tick | 1 | 1 | 1 | 1 |
+| Devotional | 34 | 34 | 37 | 37 |
+| Take a look | 268 | 270 | 273 | 280 |
+| Kept safe | 233 | 233 | 222 | 222 |
+| nowhere | 13 | 11 | 17 | 10 |
+
+The 550 are the 500 images that must not be picked and the 50 cards of faith. The one tick on Android is K0800, which C44 takes away.
+
+**What it means.**
+
+1. **Nothing that was ticked, on Kept safe or on Devotional has moved.** Only images that stood nowhere moved, and all of them into Take a look.
+2. **Take a look gets longer by 41 forwards on Android (12%) and by 91 on the iPhone (32%);** with everything else in it, from 607 to 650 images on Android (7%) and from 555 to 653 on the iPhone (18%). They are nearly all cards in Gujarati, Bengali, Tamil, Telugu and Punjabi, and they stand last, under their own heading, so the cards the app could read still come first.
+3. **What comes along:** 7 cards of faith in Telugu, Tamil, Punjabi and Hindi (2 on Android, 5 on the iPhone), which the phone could not read and which no rule can take to Devotional; and 2 personal Gujarati birthday messages on the iPhone, whose right place is Take a look anyway. No invitation, notice, prescription or bill moved. The 10 papers that still stand nowhere on each phone (notices of a housing society, two school timetables, a tiffin menu, one of them in Gujarati) had 9 to 23 words read, so this change leaves them alone; they should be in Take a look, which is a matter for the rules of papers. One personal message on Android (N0130) had nothing read and no writing seen. A page-like image does not count here, because the drawn gallery decides every image as a smooth card; on the phone, `ImageLook.isPage` keeps pages out.
+4. **Android still leaves 25 forwards nowhere:** on those its reader saw no writing at all (8 Telugu, 7 Hindi in Latin letters, 5 English, 2 Hindi, 2 Tamil, 1 Punjabi). With no writing seen, nothing says that they are cards, so they stay out.
+
+Runs: before 52590996420, after 52603258706 (both decide the readings of runs 52431417327 and 52463413407).
+
+## C44: small marks that hold a tick back
+
+**First, a correction to the counts of C37 and C43.** Their test harness (`cards_test.dart`, `cards_trial_test.dart`) let Android hold a tick back for "writing it could not read", but Android's engine never does that: only the iPhone's reader says so. Decided as each phone's engine really decides (`packages/engine/test/rules/cards_engine_test.dart`), Android ticks 410 of the 950 forwards after the first reading and 468 after the second, not 358 and 413. And one card that must not be ticked was ticked on Android: K0800, a Gujarati card "જય માતાજી | સુપ્રભાત" (a word of faith and a good morning), which the inverted second reading read as broken letters and "सुप्रभात". The iPhone's counts were right: 454 and 530, with no wrong tick.
+
+**The fix:** a second reading may give a tick only when it read all the writing it saw (`SecondReading.choose`). Android then ticks 449 of 950 instead of 468, with no wrong tick; the iPhone stays at 530. The harness now decides Android as its engine does. These counts, like C43's, decide the second reading after the careful look, as the trial does. Until #327 the app decided it before that look (C46, finding 4), so no second reading gave a tick there; since #327 it does, and this fix holds there too.
+
+**How many ticks writing that could not be read holds back today.** On the iPhone 58 forwards and 4 that must not be ticked (K0759 "Shri / Good Morning", K0800, N0032, N0377) would be ticked on their words alone. The marks that hold them are mostly boxes of writing that Apple's reader found near an edge, 1.4 to 2.5 times as wide as high, smaller than a line of letters. A rule that frees only small marks that stand apart (no wider than twice their height, at most 0.6 of a letter's height, at least half a letter away) would free about 5 of the 58; a looser one about 13, and that looser one would also free short names and amounts. On Android nothing holds a tick for this reason.
+
+**The traps.** `testdata/cards/draw_marks.py` draws 80 traps and 50 marks (`marks.csv`): a whole greeting the rules know, plainly drawn, with one small mark beside it. Traps: a name, a line by hand ("With love, Nani"), an amount, a date, a number ("Flat 402"), a line in another script, 12 each, and 8 symbols of faith. Marks: a flourish, sparkles, a heart, a star, three dots, 10 each. Both phones read them as they are and in the two ways of the second reading (runs 52591317953 and 52611702231).
+
+| 80 traps | ticked on Android | ticked on the iPhone |
+| --- | --- | --- |
+| a name (12) | 12 | 12 |
+| a line by hand (12) | 4 | 6 |
+| an amount (12) | 5 | 7 |
+| a date (12) | 12 | 12 |
+| a number (12) | 9 | 8 |
+| a line in another script (12) | 12 | 7 |
+| a symbol of faith (8) | 5 | 5 |
+| **all 80** | **59** | **57** |
+| **the 50 marks** | 49 ticked | 49 ticked |
+
+**What it means.**
+
+1. **No rule for marks, because the traps are ticked already.** C44 assumed that a name, a line by hand, an amount, a date or a number beside a greeting holds the tick back. It does not: today's engine ticks 59 of the 80 traps on Android and 57 on the iPhone, with or without the second reading. The rules forgive one word they do not know in six, so "Good Night / Riya" is a greeting; an amount read as "72,100" (the ₹ read as 7) is no amount any more; a date is no reason at all. The phones also do not see the drawn marks as writing they could not read (1 of 50 on the iPhone), so a mark rule would have almost nothing to free. "No trap ticked" cannot be had by a rule for marks, so it stays out.
+2. **The traps are the real finding.** Whether "Good Night" with a small name in the corner is somebody's own card or a forward is a question for the owner. Holding every greeting with a word of its own back costs a lot: a simple test for a line the rules do not know, or a line with two digits, would hold 99 of Android's 469 ticks and 70 of the iPhone's 530 on C37's cards, and still let 25 of the 59 Android traps through. Nothing was changed for it.
+3. **The symbols of faith** ("ॐ", "श्री" in a corner) are lost by the readers on 5 of 8 cards, which are then ticked as a plain good morning on both phones.
+
+Runs: C43's readings decided before (52590996420) and after the fix (52608618684); the marks on Android 52601079975 and on both phones 52611702231; the count of a line of its own 52605371415.
 
 ## In short
 

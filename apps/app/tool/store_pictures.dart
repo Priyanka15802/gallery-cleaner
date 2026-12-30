@@ -54,31 +54,17 @@ const double _appWidth = 400;
 
 const Key _photographed = Key('photographed');
 
-/// The gold of the icon, from the middle to the edge, and the letters on it.
-const List<Color> _gold = <Color>[
-  Color(0xFFFFD766),
-  Color(0xFFFFC02F),
-  Color(0xFFF5A41C),
-];
-const Color _ink = Color(0xFF3A1D00);
-const Color _shade = Color(0x59461C00);
-
 /// The camera and the cards that fly into it, drawn by store/look/make.sh.
 late final ui.Image _sceneFirst;
 late final ui.Image _sceneWide;
-
-Future<ui.Image> _load(String path) async {
-  final codec = await ui.instantiateImageCodec(File(path).readAsBytesSync());
-  return (await codec.getNextFrame()).image;
-}
 
 void main() {
   final cards = <String, StoreCards>{};
 
   setUpAll(() async {
     await loadStoreFonts();
-    _sceneFirst = await _load('$storeFolder/look/first.png');
-    _sceneWide = await _load('$storeFolder/look/wide.png');
+    _sceneFirst = await loadPicture('$storeFolder/look/first.png');
+    _sceneWide = await loadPicture('$storeFolder/look/wide.png');
     for (final code in storeLanguages.keys) {
       cards[code] = await StoreCards.draw(code);
     }
@@ -99,7 +85,7 @@ void main() {
   }
 
   test('icon', () async {
-    final icon = await _load('../../brand/icons/icon_1024.png');
+    final icon = await loadPicture('../../brand/icons/icon_1024.png');
     const side = 512.0;
     final small = StoreCards.paint(const Size.square(side), (canvas, size) {
       canvas.drawImageRect(
@@ -228,45 +214,6 @@ Future<void> _screenshots(
   expect(taken, storeScreens.toSet());
 }
 
-void _paintGold(Canvas canvas, Size size) => canvas.drawRect(
-  Offset.zero & size,
-  Paint()
-    ..shader = ui.Gradient.radial(
-      size.center(Offset.zero),
-      size.longestSide * 0.7,
-      _gold,
-      const <double>[0, 0.5, 1],
-    ),
-);
-
-/// The camera and its cards as wide as [width], with a soft shadow.
-void _paintScene(Canvas canvas, ui.Image scene, Offset at, double width) {
-  final from =
-      Offset.zero & Size(scene.width.toDouble(), scene.height.toDouble());
-  final to = at & Size(width, width * scene.height / scene.width);
-  final blur = width * 0.011;
-  canvas
-    ..drawImageRect(
-      scene,
-      from,
-      to.shift(Offset(0, width * 0.019)),
-      Paint()
-        ..filterQuality = FilterQuality.medium
-        ..colorFilter = const ColorFilter.mode(_shade, BlendMode.srcIn)
-        ..imageFilter = ui.ImageFilter.blur(
-          sigmaX: blur,
-          sigmaY: blur,
-          tileMode: TileMode.decal,
-        ),
-    )
-    ..drawImageRect(
-      scene,
-      from,
-      to,
-      Paint()..filterQuality = FilterQuality.medium,
-    );
-}
-
 /// The caption above, and the app below it. The first picture has the camera
 /// between the two, and there the app goes on below the edge.
 void _frame(
@@ -287,7 +234,7 @@ void _frame(
             ) &
             phone.screen.size
       : phone.screen;
-  _paintGold(canvas, phone.size);
+  paintGold(canvas, phone.size);
   writeInBox(
     canvas,
     caption,
@@ -298,11 +245,11 @@ void _frame(
       captionHeight * 0.94,
     ),
     largest: width * 0.1,
-    color: _ink,
+    color: storeInk,
     weight: FontWeight.w800,
   );
   if (withCamera) {
-    _paintScene(
+    paintScene(
       canvas,
       _sceneFirst,
       Offset((width - sceneWidth) / 2, captionHeight * 0.98),
@@ -314,7 +261,7 @@ void _frame(
     ..drawRRect(
       edge.shift(Offset(0, width * 0.022)),
       Paint()
-        ..color = _shade
+        ..color = storeShade
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, width * 0.026),
     )
     ..save()
@@ -327,14 +274,14 @@ void _frame(
 Future<void> _featureGraphic(String code) async {
   const size = Size(1024, 500);
   final image = StoreCards.paint(size, (canvas, _) {
-    _paintGold(canvas, size);
-    _paintScene(canvas, _sceneWide, Offset.zero, size.width);
+    paintGold(canvas, size);
+    paintScene(canvas, _sceneWide, Offset.zero, size.width);
     writeInBox(
       canvas,
       code == 'en' ? Brand.name : Brand.nameHindi,
       const Rect.fromLTRB(50, 125, 512, 250),
       largest: 98,
-      color: _ink,
+      color: storeInk,
       align: TextAlign.left,
       weight: FontWeight.w800,
     );
@@ -343,7 +290,7 @@ Future<void> _featureGraphic(String code) async {
       pictureWords(code)['feature']!.caption.replaceFirst('. ', '.\n'),
       const Rect.fromLTRB(50, 250, 575, 375),
       largest: 46,
-      color: _ink,
+      color: storeInk,
       align: TextAlign.left,
     );
   });

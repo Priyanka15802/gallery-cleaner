@@ -8,6 +8,7 @@ import 'lab_page.dart';
 import 'people_run.dart';
 import 'speed_page.dart';
 import 'text_run.dart';
+import 'video_run.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +20,10 @@ Future<void> main() async {
     run = const HardRunPage();
   } else if (PeopleRunPage.isWanted) {
     run = const PeopleRunPage();
+  } else if (PeopleRunPage.postersAreWanted) {
+    run = const PeopleRunPage(posters: true);
+  } else if (VideoRunPage.isWanted) {
+    run = const VideoRunPage();
   } else if (SpeedPage.isWanted) {
     final engine = RealEngine();
     await nameSearch(engine);
