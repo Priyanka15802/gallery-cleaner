@@ -5,6 +5,7 @@ import 'package:contracts/contracts.dart';
 import '../guards/image_look.dart';
 import '../guards/safety_facts.dart';
 import 'normalise.dart';
+import 'poster_time.dart';
 import 'rule_book.dart';
 import 'screenshot_rules.dart';
 import 'why_not.dart';
@@ -110,6 +111,12 @@ final class DecisionRules {
   const DecisionRules(this.book);
 
   final RuleBook book;
+
+  /// C50: whether an image from a chat with a face came at a time when posters
+  /// with a person come, so that its words are read even when nothing looks
+  /// designed around the person.
+  bool cameAtPosterTime(MediaItem item) =>
+      PosterTime.used.cameAt(item.addedAt, book.festivals);
 
   /// Null when there is nothing to say about the image. It is then left alone.
   Finding? decide(ImageFacts facts) {
@@ -427,7 +434,7 @@ final class DecisionRules {
 
   /// A god, a leader or a drawn child on a greeting may be no photo of someone
   /// the person knows, so it is not said to be one. It is not ticked either.
-  static bool _facesAreOnCard(
+  bool _facesAreOnCard(
     ImageFacts facts,
     SafetyFacts safety,
     _Reading read,
@@ -447,14 +454,15 @@ final class DecisionRules {
   /// is never ticked (`hasPeople`). A shop's name may stand on it. A birthday
   /// or anniversary, a message, the person's own people or a paper are theirs:
   /// Kept safe.
-  static bool _isPosterOfSomebody(
+  bool _isPosterOfSomebody(
     ImageFacts facts,
     SafetyFacts safety,
     _Reading read,
     _Topic? topic,
   ) {
     if (topic == null ||
-        !safety.looksDesignedAround ||
+        !(safety.looksDesignedAround ||
+            (safety.faces.isNotEmpty && cameAtPosterTime(facts.item))) ||
         !_fromChat(facts.item.source) ||
         safety.hasCameraDetails == true ||
         read.isPersonal ||

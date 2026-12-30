@@ -939,10 +939,7 @@ final class StagedScan {
     ScanStore store,
     String id,
     SafetyFacts safety,
-  ) async =>
-      safety.looksDesignedAround &&
-      safety.hasCameraDetails != true &&
-      await store.isFromChat(id);
+  ) => store.mayBePoster(id, safety);
 
   Future<ImageReading> _readAgain(ScanStore store, ImageReading reading) async {
     final again = readsAgain;

@@ -1065,6 +1065,19 @@ final class ScanStore {
     return item != null && DecisionRules.isFromChat(item.source);
   }
 
+  /// Whether the words of this image are worth reading although a face on it
+  /// would keep it safe: it came from a chat, without camera details, and
+  /// looks designed around the person (C48) or came when such posters come
+  /// (C50, [DecisionRules.cameAtPosterTime]).
+  Future<bool> mayBePoster(String id, SafetyFacts safety) async {
+    if (safety.hasCameraDetails == true) return false;
+    if (!safety.looksDesignedAround && safety.faces.isEmpty) return false;
+    final item = (await _items(_db, [id]))[id];
+    return item != null &&
+        DecisionRules.isFromChat(item.source) &&
+        (safety.looksDesignedAround || _rules.cameAtPosterTime(item));
+  }
+
   /// Whether this image was read as a greeting and will be ticked for it.
   Future<bool> isTickedGreeting(ImageReading reading) async {
     final row = (await _rowsToDecide(_db, [reading.id])).firstOrNull;
