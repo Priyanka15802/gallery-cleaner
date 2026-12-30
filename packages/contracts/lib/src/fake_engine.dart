@@ -10,6 +10,7 @@ import 'looking_api.dart';
 import 'memory_api.dart';
 import 'models.dart';
 import 'overview_api.dart';
+import 'own_photos_api.dart';
 import 'poster_api.dart';
 import 'screenshot_api.dart';
 import 'space_api.dart';
@@ -31,12 +32,15 @@ class FakeEngine
         MemoryApi,
         BehindApi,
         LookingApi,
-        CarefulLookApi {
+        CarefulLookApi,
+        OwnPhotosApi {
   FakeEngine({
     int count = 1200,
     int videoCount = 60,
     int screenshotCount = 90,
     int posterCount = 45,
+    int alikeGroupCount = 24,
+    int blurredCount = 30,
     int seed = 7,
     PhotoAccess startAccess = PhotoAccess.notAsked,
     this.answer = PhotoAccess.full,
@@ -48,7 +52,9 @@ class FakeEngine
         _all = _makeFindings(count, seed),
         _allVideos = _makeVideos(videoCount, seed),
         _allScreenshots = _makeScreenshots(screenshotCount, seed),
-        _allPosters = _makePosters(posterCount, seed);
+        _allPosters = _makePosters(posterCount, seed),
+        _allAlike = _makeAlike(alikeGroupCount, seed),
+        _allBlurred = _makeBlurred(blurredCount, seed);
 
   /// What the person picks when the system asks for photo access.
   final PhotoAccess answer;
@@ -78,6 +84,11 @@ class FakeEngine
   List<Finding> _allVideos;
   List<Finding> _allScreenshots;
   List<Finding> _allPosters;
+
+  /// The shots of one moment have the same `copyGroup`, the sharpest first.
+  List<Finding> _allAlike;
+  List<Finding> _allBlurred;
+  int _ownSeen = 0;
   final Set<String> _passed = <String>{};
   int _scanned = 0;
   bool _listed = false;
@@ -102,6 +113,12 @@ class FakeEngine
 
   Iterable<Finding> get _visiblePosters =>
       _allPosters.where((f) => _scanned >= _all.length && _isInGallery(f));
+
+  /// Seen so far, the groups first.
+  Iterable<Finding> get _visibleOwn => _allAlike
+      .followedBy(_allBlurred)
+      .take(_ownSeen)
+      .where((f) => _isInGallery(f) && !f.guards.contains(Guard.keptByUser));
 
   bool _isInGallery(Finding f) =>
       !_bin.contains(f.item.id) && !_gone.contains(f.item.id);
@@ -346,6 +363,69 @@ class FakeEngine
   }
 
   @override
+  Stream<OwnPhotosLook> lookAtOwnPhotos() async* {
+    final total = _allAlike.length + _allBlurred.length;
+    if (!_canRead || _scanned < _all.length) return;
+    yield OwnPhotosLook(done: _ownSeen, total: total);
+    while (_ownSeen < total) {
+      await Future<void>.delayed(tick);
+      _ownSeen = min(total, _ownSeen + 6);
+      yield OwnPhotosLook(done: _ownSeen, total: total);
+    }
+  }
+
+  List<AlikeGroup> get _alikeGroups {
+    final groups = <String, List<Finding>>{};
+    for (final f in _visibleOwn.where((f) => f.copyGroup != null)) {
+      groups.putIfAbsent(f.copyGroup!, () => <Finding>[]).add(f);
+    }
+    return <AlikeGroup>[
+      for (final MapEntry(:key, :value) in groups.entries)
+        if (value.length > 1)
+          AlikeGroup(key: key, shots: value.map(_shot).toList()),
+    ];
+  }
+
+  static OwnShot _shot(Finding f) => OwnShot(
+        finding: f,
+        goesWithOthers: f.guards.every((g) => g == Guard.takenWithCamera),
+      );
+
+  @override
+  Future<AlikeSummary> alikeSummary() async {
+    final groups = _alikeGroups;
+    final spare = <Finding>[
+      for (final group in groups)
+        for (final shot in group.shots.skip(1)) shot.finding,
+    ];
+    return AlikeSummary(
+      groups: groups.length,
+      count: spare.length,
+      bytes: _sum(spare),
+    );
+  }
+
+  @override
+  Future<List<AlikeGroup>> alikePhotos({
+    int offset = 0,
+    int limit = 60,
+  }) async =>
+      _alikeGroups.skip(offset).take(limit).toList();
+
+  @override
+  Future<BlurredSummary> blurredSummary() async {
+    final all = _visibleOwn.where((f) => f.copyGroup == null).toList();
+    return BlurredSummary(count: all.length, bytes: _sum(all));
+  }
+
+  @override
+  Future<List<OwnShot>> blurredPhotos({int offset = 0, int limit = 120}) async {
+    final all = _visibleOwn.where((f) => f.copyGroup == null).toList()
+      ..sort((a, b) => a.item.addedAt.compareTo(b.item.addedAt));
+    return all.skip(offset).take(limit).map(_shot).toList();
+  }
+
+  @override
   Future<YearInForwards?> year(int year) async {
     if (_scanned < _all.length) return null;
     const kinds = <Shelf>{
@@ -439,7 +519,8 @@ class FakeEngine
       for (final f in _visible
           .followedBy(_visibleVideos)
           .followedBy(_visibleScreenshots)
-          .followedBy(_visiblePosters))
+          .followedBy(_visiblePosters)
+          .followedBy(_visibleOwn))
         f.item.id,
     };
     final moved = ids.where(known.contains).toList();
@@ -486,6 +567,8 @@ class FakeEngine
     _allVideos = guarded(_allVideos);
     _allScreenshots = guarded(_allScreenshots);
     _allPosters = guarded(_allPosters);
+    _allAlike = guarded(_allAlike);
+    _allBlurred = guarded(_allBlurred);
   }
 
   @override
@@ -495,6 +578,7 @@ class FakeEngine
     _videosScanned = false;
     _stop = false;
     _passed.clear();
+    _ownSeen = 0;
   }
 
   ScanProgress _progress(ScanStage stage) {
@@ -524,6 +608,8 @@ class FakeEngine
             .followedBy(_allVideos)
             .followedBy(_allScreenshots)
             .followedBy(_allPosters)
+            .followedBy(_allAlike)
+            .followedBy(_allBlurred)
             .where((f) => ids.contains(f.item.id)),
       );
 
@@ -642,6 +728,61 @@ class FakeEngine
       ),
     );
   }
+
+  /// Two to five shots of each moment. In every seventh group one of the others
+  /// is a favourite.
+  static List<Finding> _makeAlike(int groups, int seed) {
+    final random = Random(seed);
+    final newest = DateTime(2026, 12, 21, 17);
+    return <Finding>[
+      for (var g = 0; g < groups; g++)
+        for (var i = 0; i < 2 + g % 4; i++)
+          _ownPhoto(
+            'fake-alike-$g-$i',
+            random,
+            newest.subtract(Duration(days: 13 * g, seconds: 4 * i)),
+            group: 'moment-$g',
+            guard: g % 7 == 3 && i == 1 ? Guard.favourite : null,
+          ),
+    ];
+  }
+
+  /// Somebody is on every fifth one.
+  static List<Finding> _makeBlurred(int count, int seed) {
+    final random = Random(seed);
+    final newest = DateTime(2026, 12, 18, 20);
+    return List<Finding>.generate(
+      count,
+      (i) => _ownPhoto(
+        'fake-blurred-$i',
+        random,
+        newest.subtract(Duration(days: 29 * i)),
+        guard: i % 5 == 2 ? Guard.faceInPhoto : null,
+      ),
+    );
+  }
+
+  static Finding _ownPhoto(
+    String id,
+    Random random,
+    DateTime addedAt, {
+    String? group,
+    Guard? guard,
+  }) =>
+      Finding(
+        item: MediaItem(
+          id: id,
+          source: MediaSource.camera,
+          bytes: 2500000 + random.nextInt(3500000),
+          width: 4000,
+          height: 3000,
+          addedAt: addedAt,
+        ),
+        shelf: Shelf.notSure,
+        confidence: 0,
+        guards: <Guard>[Guard.takenWithCamera, if (guard != null) guard],
+        copyGroup: group,
+      );
 
   /// Every eighth screenshot is a ticket and kept safe.
   static List<Finding> _makeScreenshots(int count, int seed) {
