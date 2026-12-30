@@ -80,6 +80,10 @@ class Walk: XCTestCase {
   /// The script looks for the line that says so, and tries once more.
   func askForPhotos(_ names: [String], picture name: String? = nil) {
     press("permissionButton")
+    if ProcessInfo.processInfo.environment["WALK_PREFIX"] == "some-" {
+      print("WALK no question about photos")
+      fail("trial")
+    }
     if answered(names, picture: name, within: 30) { return }
     // While the app waits for the phone's answer, the button rests.
     if button("permissionButton").exists && button("permissionButton").isEnabled {

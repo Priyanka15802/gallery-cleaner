@@ -99,6 +99,19 @@ final class WalkTests: Walk {
     app.swipeUp()
     settle()
     picture("nothing-found-further-down")
+    var missed = 0
+    for turn in 1...40 {
+      press("binTitle")
+      see(text("binStepsEmptyTitle"))
+      for again in 1...4 {
+        print("WALK \(Date()) turn \(turn) swipe \(again)")
+        swipeFromTheEdge()
+        if text("shelvesTitle").waitForExistence(timeout: 5) { break }
+        missed += 1
+        print("WALK MISSED \(Date()) turn \(turn) swipe \(again)")
+      }
+    }
+    print("WALK missed \(missed)")
   }
 
   /// Somebody who shares only two photos. The phone must not ask for more by itself,
