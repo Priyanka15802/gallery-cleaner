@@ -1,7 +1,11 @@
 allprojects {
     repositories {
         google()
-        mavenCentral()
+        mavenCentral {
+            // Flutter's own files are not there. Asking for them in every build
+            // made it answer "too many requests".
+            content { excludeGroup("io.flutter") }
+        }
     }
 }
 

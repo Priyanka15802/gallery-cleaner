@@ -41,7 +41,7 @@ final class VideoStore {
 
   /// Raise it when `VideoLook` becomes better, and every video from a chat is
   /// looked at again. Better rules for images do that too.
-  static const int _look = 1;
+  static const int _look = 2;
   static const int _seenBy = ScanStore.version * 1000 + _look;
 
   /// So many times a video is opened that never gives an answer.

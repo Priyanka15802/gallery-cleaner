@@ -3,16 +3,41 @@ import 'package:flutter/foundation.dart';
 
 import 'bin_log.dart';
 
+/// What the app believes about an image on Take a look (B74), in the order in
+/// which the groups stand there: the surest first.
+enum LookGroup {
+  greetings,
+  wishes,
+  sayings,
+
+  /// The engine saw somebody, or something drawn that looks like a person.
+  person,
+
+  /// Everything else, and every group that is too small for a heading.
+  rest,
+
+  /// Cards from chats whose writing could not be read (C45).
+  unread;
+
+  /// Whether one tap may tick the whole group. Never where somebody may be on
+  /// the images or nobody could read them, and never for the rest, because
+  /// small groups of both kinds end up there.
+  bool get mayTickWhole => switch (this) {
+    greetings || wishes || sayings => true,
+    person || rest || unread => false,
+  };
+}
+
 /// Images shown together under one heading, or a whole shelf.
 class ReviewGroup {
-  ReviewGroup(this.festivalKey) : year = null, isUnread = false;
-  ReviewGroup.ofYear(int this.year) : festivalKey = null, isUnread = false;
+  ReviewGroup(this.festivalKey) : year = null, look = null;
+  ReviewGroup.ofYear(int this.year) : festivalKey = null, look = null;
+  ReviewGroup.ofLook(LookGroup this.look) : festivalKey = null, year = null;
 
-  /// Cards from chats whose writing could not be read (C45). Last on Take a
-  /// look, with no button for many.
-  ReviewGroup.unread() : festivalKey = null, year = null, isUnread = true;
+  /// Null on every shelf but Take a look.
+  final LookGroup? look;
 
-  final bool isUnread;
+  bool get isUnread => look == LookGroup.unread;
 
   /// Null on every shelf but festivals.
   final String? festivalKey;
@@ -28,13 +53,18 @@ class ReviewGroup {
 /// Listeners hear when the items change. [ticks] tells only about ticks, so
 /// that a tap does not rebuild a grid of 10,000 images.
 class ReviewController extends ChangeNotifier {
-  ReviewController(EngineApi engine, Shelf this.shelf, {this.binLog})
-    : _engine = engine,
-      isVideos = false,
-      isPosters = false,
-      isGreetings = false,
-      _fetch = ((offset, limit) =>
-          engine.findings(shelf, offset: offset, limit: limit));
+  ReviewController(
+    EngineApi engine,
+    Shelf this.shelf, {
+    this.binLog,
+    bool tickLookGroups = tickLookGroupsByDefault,
+  }) : _engine = engine,
+       _ticksLookGroups = tickLookGroups && shelf == Shelf.notSure,
+       isVideos = false,
+       isPosters = false,
+       isGreetings = false,
+       _fetch = ((offset, limit) =>
+           engine.findings(shelf, offset: offset, limit: limit));
 
   /// The person's videos, largest first as the engine gives them. A copy that
   /// may be ticked in advance is ticked; the rest wait for the person.
@@ -43,6 +73,7 @@ class ReviewController extends ChangeNotifier {
       isVideos = true,
       isPosters = false,
       isGreetings = false,
+      _ticksLookGroups = false,
       _fetch = ((offset, limit) => videos.videos(offset: offset, limit: limit));
 
   /// Only the videos that look like greetings. None is ever ticked without a
@@ -52,6 +83,7 @@ class ReviewController extends ChangeNotifier {
       isVideos = true,
       isPosters = false,
       isGreetings = true,
+      _ticksLookGroups = false,
       _fetch = ((offset, limit) async =>
           (await greetingVideos(videos)).skip(offset).take(limit).toList());
 
@@ -81,6 +113,7 @@ class ReviewController extends ChangeNotifier {
        isVideos = false,
        isPosters = false,
        isGreetings = false,
+       _ticksLookGroups = false,
        _fetch = ((offset, limit) =>
            screenshots.screenshots(offset: offset, limit: limit));
 
@@ -91,8 +124,13 @@ class ReviewController extends ChangeNotifier {
       isVideos = false,
       isPosters = true,
       isGreetings = false,
+      _ticksLookGroups = false,
       _fetch = ((offset, limit) =>
           posters.posters(offset: offset, limit: limit));
+
+  /// "Tick all" for the surer groups on Take a look. Off until the owner says
+  /// yes (B74); this is the only place to change then.
+  static const bool tickLookGroupsByDefault = false;
 
   static const int _page = 500;
   static const int _everything = 1 << 30;
@@ -115,8 +153,16 @@ class ReviewController extends ChangeNotifier {
   /// Only the videos that look like greetings.
   final bool isGreetings;
 
+  final bool _ticksLookGroups;
+
   /// Nothing here is ticked in advance, and one tap ticks a whole group.
-  bool get _isAllByHand => isByYear || isGreetings;
+  bool get _isAllByHand => isByYear || isGreetings || _ticksLookGroups;
+
+  /// Whether any group here has a button that ticks all of it.
+  bool get hasTickAll => _groups.any(_mayTickWhole);
+
+  bool _mayTickWhole(ReviewGroup group) =>
+      _isAllByHand && (group.look?.mayTickWhole ?? true);
 
   /// Knows which images the person brought back from the bin.
   final BinLog? binLog;
@@ -196,7 +242,9 @@ class ReviewController extends ChangeNotifier {
         final first = offset == 0;
         _loading = page.length == _page;
         // Copies wait for the rest: only then is it known which came most often.
-        if (!_loading || first && shelf != Shelf.copies) {
+        // So does Take a look, or a later page would push the groups down.
+        if (!_loading ||
+            first && shelf != Shelf.copies && shelf != Shelf.notSure) {
           _groups = _grouped();
           notifyListeners();
           _ticks.value++;
@@ -227,7 +275,9 @@ class ReviewController extends ChangeNotifier {
     // All at once: between two pages an image could move up and be missed.
     final now = <String>{
       for (final finding in await _fetch(0, _everything))
-        if (_isAllByHand ? finding.guards.isEmpty : finding.tickedInAdvance)
+        if (_isAllByHand
+            ? finding.guards.isEmpty && _staysInOneTap(finding)
+            : finding.tickedInAdvance)
           finding.item.id,
     };
     // An older answer never replaces a newer one.
@@ -326,15 +376,23 @@ class ReviewController extends ChangeNotifier {
     (f) =>
         canTick(f) &&
         f.guards.isEmpty &&
+        _staysInOneTap(f) &&
         !_broughtBack.contains(f.item.id) &&
         !_takenBack.contains(f.item.id),
   );
 
+  /// On Take a look, whether the engine still puts [finding] where one tap may
+  /// tick it, and nothing on it looks like a message to this person.
+  bool _staysInOneTap(Finding finding) =>
+      shelf != Shelf.notSure ||
+      finding.confidence > _perhapsPersonal && lookOf(finding).mayTickWhole;
+
   bool canTickWhole(ReviewGroup group) =>
-      _isAllByHand && _inOneTap(group).any((f) => !_ticked.contains(f.item.id));
+      _mayTickWhole(group) &&
+      _inOneTap(group).any((f) => !_ticked.contains(f.item.id));
 
   void tickWhole(ReviewGroup group) {
-    if (!_isAllByHand) return;
+    if (!_mayTickWhole(group)) return;
     for (final finding in _inOneTap(group)) {
       _choose(finding.item.id, true);
     }
@@ -383,6 +441,56 @@ class ReviewController extends ChangeNotifier {
     Reason.sameImageAgain,
   };
 
+  /// What the engine gives an image with somebody on it (`DecisionRules`).
+  /// A few images with nobody on them get the same, so the heading says
+  /// "perhaps". `b74_groups_test.dart` asks the real rules.
+  static const int _withPerson = 50;
+
+  /// What it gives words that may be a message or a notice for this person,
+  /// also when a greeting stands above them.
+  static const int _perhapsPersonal = 40;
+
+  /// Fewer images than this get no heading of their own.
+  static const int _leastInGroup = 3;
+
+  /// Where an image on Take a look belongs, by what the engine says about it.
+  static LookGroup lookOf(Finding finding) {
+    if (isUnreadCard(finding)) return LookGroup.unread;
+    final reasons = finding.reasons;
+    if (reasons.contains(Reason.devotionalText)) return LookGroup.rest;
+    if (finding.confidence == _withPerson && reasons.any(_fromWords.contains)) {
+      return LookGroup.person;
+    }
+    if (reasons.contains(Reason.greetingText)) return LookGroup.greetings;
+    if (reasons.contains(Reason.festivalText) ||
+        reasons.contains(Reason.birthdayText)) {
+      return LookGroup.wishes;
+    }
+    if (reasons.contains(Reason.quoteText)) return LookGroup.sayings;
+    return LookGroup.rest;
+  }
+
+  /// The surest first, each in the order of the engine. A small group goes to
+  /// the rest, but cards that nobody could read always stand alone.
+  List<ReviewGroup> _byLook() {
+    final sizes = <LookGroup, int>{};
+    for (final finding in _items.values) {
+      sizes.update(lookOf(finding), (n) => n + 1, ifAbsent: () => 1);
+    }
+    final groups = <LookGroup, ReviewGroup>{};
+    for (final finding in _items.values) {
+      var look = lookOf(finding);
+      if (look != LookGroup.unread && sizes[look]! < _leastInGroup) {
+        look = LookGroup.rest;
+      }
+      groups
+          .putIfAbsent(look, () => ReviewGroup.ofLook(look))
+          .items
+          .add(finding);
+    }
+    return <ReviewGroup>[for (final look in LookGroup.values) ?groups[look]];
+  }
+
   List<ReviewGroup> _grouped() {
     if (_items.isEmpty) return const <ReviewGroup>[];
     if (shelf == Shelf.festivals) {
@@ -408,17 +516,8 @@ class ReviewController extends ChangeNotifier {
         for (final year in years.keys.toList()..sort()) years[year]!,
       ];
     }
+    if (shelf == Shelf.notSure) return _byLook();
     final all = ReviewGroup(null);
-    if (shelf == Shelf.notSure) {
-      final unread = ReviewGroup.unread();
-      for (final finding in _items.values) {
-        (isUnreadCard(finding) ? unread : all).items.add(finding);
-      }
-      return <ReviewGroup>[
-        if (all.items.isNotEmpty) all,
-        if (unread.items.isNotEmpty) unread,
-      ];
-    }
     // Videos stay largest first, as the engine sends them.
     if (shelf != Shelf.copies) {
       return <ReviewGroup>[all..items.addAll(_items.values)];

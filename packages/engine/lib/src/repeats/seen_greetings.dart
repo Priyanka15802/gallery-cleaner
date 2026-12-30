@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../scan/second_reading.dart';
 import 'image_fingerprint.dart';
 
 /// A small grey preview, for telling whether two images are the same picture
@@ -82,6 +83,10 @@ final class GreyPreview {
       ((at + 0.5) * otherSize / size - 0.5).clamp(0, otherSize - 1).toDouble();
 }
 
+/// The words that gave the tick, and every reading when there was a second one
+/// (`ImageReading.readings`).
+typedef SeenWords = ({String text, List<AgainWords> readings});
+
 /// The greetings that this search has read and ticked lately. Forwards come
 /// many times, each saved anew with other bytes. When the same picture comes
 /// again, its words are known.
@@ -90,16 +95,16 @@ final class SeenGreetings {
   /// scan goes from day to day.
   static const int _most = 150;
 
-  final Queue<({ImageFingerprint print, GreyPreview preview, String words})>
+  final Queue<({ImageFingerprint print, GreyPreview preview, SeenWords words})>
   _seen = Queue();
 
-  void add(ImageFingerprint print, GreyPreview preview, String words) {
+  void add(ImageFingerprint print, GreyPreview preview, SeenWords words) {
     _seen.addFirst((print: print, preview: preview, words: words));
     if (_seen.length > _most) _seen.removeLast();
   }
 
   /// The words on the same picture. Null when it has not been seen.
-  String? wordsOn(ImageFingerprint print, GreyPreview preview) {
+  SeenWords? wordsOn(ImageFingerprint print, GreyPreview preview) {
     for (final seen in _seen) {
       if (seen.print.looksLike(print) && seen.preview.shows(preview)) {
         return seen.words;
