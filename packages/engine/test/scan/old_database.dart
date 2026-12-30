@@ -9,6 +9,7 @@ Future<void> forgetScreenshots(Database db) async {
 /// Takes out what version 13 has added, and puts back what it replaced. Call it
 /// before the others.
 Future<void> forgetArrivals(Database db) async {
+  await db.execute('DROP INDEX IF EXISTS posters');
   await db.execute('DROP INDEX screenshots');
   await db.execute('DROP INDEX on_shelf');
   await db.execute('ALTER TABLE images DROP COLUMN arrived_at');

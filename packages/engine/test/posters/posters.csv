@@ -1,0 +1,269 @@
+id,group,kind,language,date,person,text
+P001,poster,class,en,2026-03-02,yes,"Morning Yoga Classes | Start your day fresh | Mon to Sat, 6:00 am to 7:00 am | Green Park Community Hall | First class free | Call 90000 12345"
+P002,poster,class,en,2026-04-11,,"Summer Dance Camp | Bollywood, Hip Hop, Contemporary | Ages 5 to 15 | 1 May to 30 May 2026 | Limited seats, register now | Rhythm Studio, Baner Road"
+P003,poster,class,en,2026-05-20,,Spoken English Course | Speak with confidence in 60 days | New batch starting soon | Weekend batches available | Contact 90000 23456
+P004,poster,class,en,2026-07-03,yes,"NEET and JEE Coaching | Admissions open for class 11 and 12 | Experienced faculty | Free demo class | Bright Future Academy, Station Road"
+P005,poster,class,en,2026-02-14,,"Free Workshop on Digital Marketing | For students and home makers | 21 February, 11 am | Register at the link | Seats are limited"
+P006,poster,class,en,2026-08-09,,Learn Guitar and Keyboard | Classes for kids and adults | Tuesday and Thursday evenings | Harmony Music School | Enquire now 90000 34567
+P007,poster,class,hi,2026-03-15,,निःशुल्क योग शिविर | रोज सुबह 6 बजे से 7 बजे तक | स्थान: नेहरू पार्क | सभी सादर आमंत्रित हैं | संपर्क 90000 45678
+P008,poster,class,hi,2026-04-18,yes,"समर कैंप | डांस, पेंटिंग और संगीत | उम्र 5 से 14 साल | 1 मई से 25 मई | सीटें सीमित हैं"
+P009,poster,class,hi,2026-06-21,,कंप्यूटर कोर्स | नया बैच शुरू | सुबह और शाम की कक्षाएं | कम फीस में पूरी जानकारी | आज ही संपर्क करें 90000 56789
+P010,poster,class,hi,2026-07-10,,सिलाई और कढ़ाई प्रशिक्षण | महिलाओं के लिए | तीन महीने का कोर्स | प्रवेश शुरू | पता: गांधी चौक
+P011,poster,class,hi,2026-09-05,,कोचिंग क्लास | कक्षा 6 से 10 तक | गणित और विज्ञान | फ्री डेमो क्लास | प्रवेश प्रारंभ
+P012,poster,class,both,2026-05-02,,"Yoga Classes | योग कक्षाएं | सुबह 6 बजे | Join today | Shanti Hall, Sector 9"
+P013,poster,class,both,2026-06-14,yes,Dance Class | डांस सीखें | New batch starts 1 July | सीटें सीमित | Call 90000 67890
+P014,poster,class,both,2026-08-22,,Abacus and Vedic Maths | बच्चों के लिए | Free demo class on Sunday | प्रवेश शुरू | Smart Kids Centre
+P015,poster,class,both,2026-03-28,,"Personality Development Workshop | व्यक्तित्व विकास कार्यशाला | 5 April, 10 am | Registration open | Town Hall"
+P016,poster,class,both,2026-10-04,,"Tuition Classes | ट्यूशन क्लास | Class 1 to 8, all subjects | Experienced teachers | संपर्क करें 90000 78901"
+P017,poster,school,en,2026-02-20,yes,Admissions Open 2026 | Nursery to Class 9 | Play based learning | Safe campus with transport | Little Stars Public School | Visit us today
+P018,poster,school,en,2026-01-24,,"Open Day | Come and meet our teachers | Saturday 31 January, 9 am to 1 pm | Sunrise International School | All parents welcome"
+P019,poster,school,en,2026-03-12,,"Admission Open | B.Com, BBA, BCA | Apply online now | Scholarships available | City College of Commerce"
+P020,poster,school,en,2026-08-01,,"Science Exhibition | Models by students of classes 6 to 10 | 14 August, 10 am onwards | School auditorium | Entry free for all"
+P021,poster,school,en,2026-04-05,yes,"Play School and Day Care | Ages 1.5 to 6 years | Trained staff, CCTV campus | Admissions open | Tiny Toes, Kothrud"
+P022,poster,school,en,2026-09-12,,Annual Book Fair | Books at 30% off | 18 to 21 September | School ground | Everyone is welcome
+P023,poster,school,hi,2026-03-01,,प्रवेश प्रारंभ | नर्सरी से कक्षा 8 तक | अनुभवी शिक्षक | बस सुविधा उपलब्ध | ज्ञान दीप विद्यालय
+P024,poster,school,hi,2026-06-10,yes,प्रवेश शुरू | कक्षा 1 से 10 | हिंदी और अंग्रेजी माध्यम | आज ही संपर्क करें | सरस्वती विद्या मंदिर
+P025,poster,school,hi,2026-07-25,,विज्ञान मेला | छात्रों के मॉडल देखें | 5 अगस्त सुबह 10 बजे | विद्यालय परिसर | प्रवेश निःशुल्क
+P026,poster,school,hi,2026-05-16,,"आईटीआई में प्रवेश | इलेक्ट्रीशियन, फिटर, वेल्डर | सीटें सीमित | छात्रवृत्ति उपलब्ध | संपर्क 90000 11223"
+P027,poster,school,hi,2026-01-18,,खुला दिवस | स्कूल देखने आएं | रविवार सुबह 10 बजे | सभी अभिभावकों का स्वागत है | नव ज्योति स्कूल
+P028,poster,school,both,2026-03-08,,"Admissions Open | प्रवेश शुरू | Nursery to Class 5 | Smart classrooms | Bal Bhavan School, Civil Lines"
+P029,poster,school,both,2026-06-01,,"Free Bridge Course | कक्षा 10 के बाद क्या करें | Career guidance seminar | 7 June, 11 am | Entry free"
+P030,poster,school,both,2026-04-22,yes,Admission Open | डी.एड और बी.एड में प्रवेश | Government approved | Apply now 90000 22334
+P031,poster,school,both,2026-09-20,,"Drawing Competition | चित्रकला प्रतियोगिता | Open for all children up to 14 years | 2 October, 9 am | Community Hall"
+P032,poster,school,both,2026-11-05,,School Exhibition | विद्यालय प्रदर्शनी | 12 November | Entry free | सभी का स्वागत है
+P033,poster,sale,en,2026-01-10,,"MEGA SALE | Flat 50% off on winter wear | This weekend only | Shop now | Trends Plaza, MG Road"
+P034,poster,sale,en,2026-02-25,,"Grand Opening | New supermarket in your area | 1 March, 10 am | Special offers all day | Fresh Basket, Ring Road"
+P035,poster,sale,en,2026-05-08,yes,Buy 1 Get 1 Free | On all cotton kurtis | Offer valid till 15 May | Visit our store | Rangoli Fashions
+P036,poster,sale,en,2026-08-03,,Festival Offer | Up to 40% off on furniture | Free home delivery | Easy finance available | Woodland Decor
+P037,poster,sale,en,2026-10-15,,Diwali Sale | Electronics at the lowest prices | Exchange your old TV | 16 to 25 October | Digital World showroom
+P038,poster,sale,en,2026-06-18,,"Monsoon Clearance Sale | Umbrellas, raincoats and shoes | Starting at Rs 199 | Limited stock | City Mall"
+P039,poster,sale,hi,2026-01-12,,"महासेल | गर्म कपड़ों पर 50% की छूट | केवल तीन दिन | जल्दी आएं | फैशन बाजार, मेन रोड"
+P040,poster,sale,hi,2026-04-10,,भव्य शुभारंभ | आपके शहर में नई दुकान | हर खरीद पर उपहार | 15 अप्रैल सुबह 11 बजे | पधारें
+P041,poster,sale,hi,2026-08-12,,बंपर ऑफर | एक खरीदें एक मुफ्त पाएं | साड़ी और सूट | स्टॉक सीमित | रूपकला साड़ी
+P042,poster,sale,hi,2026-10-18,,"दिवाली धमाका ऑफर | सभी बर्तनों पर 30% छूट | ऑफर 25 अक्टूबर तक | स्टील भंडार, स्टेशन रोड"
+P043,poster,sale,hi,2026-07-02,yes,मानसून सेल | मोबाइल और टीवी पर भारी छूट | आसान किस्तों में | आज ही पधारें
+P044,poster,sale,both,2026-02-05,,Mega Sale | भारी छूट | Up to 60% off on shoes | स्टॉक सीमित | Step In Footwear
+P045,poster,sale,both,2026-03-19,,"Grand Opening | भव्य उद्घाटन | 25 March, 11 am | First 100 customers get a gift | Sweet Corner"
+P046,poster,sale,both,2026-09-28,yes,Navratri Special Offer | लहंगा और चनिया चोली | 20% discount | Visit our shop today | Utsav Collection
+P047,poster,sale,both,2026-05-28,,Furniture Exhibition cum Sale | फर्नीचर मेला | 1 to 7 June | Entry free | Exhibition Ground
+P048,poster,sale,both,2026-07-17,,Stock Clearance | सबसे कम दाम | Flat 40% off | Sale ends Sunday | जल्दी करें
+P049,poster,society,en,2026-03-04,,"Society General Meeting | All residents are requested to attend | Sunday 15 March, 11 am | Club House | Agenda: water supply and parking"
+P050,poster,society,en,2026-06-02,,"Tree Plantation Drive | Let us make our colony green | 5 June, 7 am | Meet at the main gate | All residents welcome"
+P051,poster,society,en,2026-08-07,,Independence Day Celebration | Flag hoisting at 8 am | Society garden | Snacks for all | Residents Welfare Association
+P052,poster,society,en,2026-09-24,,"Cleanliness Drive | Join hands to clean our lane | 2 October, 7 am onwards | Volunteers needed | Ward 12"
+P053,poster,society,en,2026-04-26,,Notice for all residents | Water supply will be closed on 28 April | 10 am to 5 pm | Please store water | Society Office
+P054,poster,society,en,2026-11-10,,"Society Sports Day | Races, carrom and chess for all ages | 22 November, 8 am | Register at the club house"
+P055,poster,society,hi,2026-03-06,,सोसायटी की आम सभा | सभी निवासी उपस्थित रहें | रविवार 15 मार्च सुबह 11 बजे | स्थान: क्लब हाउस
+P056,poster,society,hi,2026-06-03,,वृक्षारोपण अभियान | आइए कॉलोनी को हरा भरा बनाएं | 5 जून सुबह 7 बजे | सभी का स्वागत है
+P057,poster,society,hi,2026-09-26,,स्वच्छता अभियान | 2 अक्टूबर सुबह 7 बजे | सभी नागरिक भाग लें | वार्ड 12
+P058,poster,society,hi,2026-05-05,,सूचना | 7 मई को पानी की सप्लाई बंद रहेगी | सुबह 10 से शाम 5 बजे तक | कृपया पानी भर कर रखें | नगर पालिका
+P059,poster,society,hi,2026-08-10,,स्वतंत्रता दिवस समारोह | ध्वजारोहण सुबह 8 बजे | सोसायटी गार्डन | सभी निवासी सादर आमंत्रित
+P060,poster,society,both,2026-02-10,,"Residents Meeting | निवासियों की बैठक | 15 February, 6 pm | Community Hall | सभी जरूर आएं"
+P061,poster,society,both,2026-07-08,,"Tree Plantation | पेड़ लगाओ पृथ्वी बचाओ | 12 July, 7 am | Meet at Shivaji Park | Everyone welcome"
+P062,poster,society,both,2026-10-08,,"Garba Night | गरबा नाइट | Society ground, 8 pm onwards | 17 October | Open to all residents"
+P063,poster,society,both,2026-01-20,,"Republic Day Function | गणतंत्र दिवस समारोह | 26 January, 8 am | Society gate | सभी आमंत्रित हैं"
+P064,poster,society,both,2026-04-14,,Waste Segregation Drive | गीला और सूखा कचरा अलग रखें | Starting 1 May | All residents please join
+P065,poster,job,en,2026-02-02,,"We are hiring | Sales Executive | Salary 15,000 to 25,000 | Freshers can apply | Send your resume to 90000 33445"
+P066,poster,job,en,2026-05-12,,Job Vacancy | Delivery boys required | Own bike needed | Daily payout | Contact 90000 44556
+P067,poster,job,en,2026-07-14,yes,Join Our Team | Teachers wanted for primary section | B.Ed preferred | Walk in interview 20 July | Green Valley School
+P068,poster,job,en,2026-09-03,,"Walk-in Interview | Nurses and lab staff | 9 to 12 September, 10 am to 4 pm | City Care Hospital"
+P069,poster,job,en,2026-10-01,,Urgently Required | Cook and helper | Food and stay provided | Good salary | Call 90000 55667
+P070,poster,job,en,2026-03-25,,Part time work from home | Data entry | Students and housewives | Training provided | Apply today
+P071,poster,job,hi,2026-02-08,,भर्ती | सेल्समैन की आवश्यकता है | वेतन 12000 से 18000 | संपर्क 90000 66778
+P072,poster,job,hi,2026-05-14,,आवश्यकता है | ड्राइवर और हेल्पर | रहना और खाना मुफ्त | तुरंत संपर्क करें 90000 77889
+P073,poster,job,hi,2026-07-19,,नौकरी का सुनहरा अवसर | कंपनी में 50 पद खाली | दसवीं पास आवेदन करें | इंटरव्यू 25 जुलाई
+P074,poster,job,hi,2026-09-09,yes,सिक्योरिटी गार्ड की भर्ती | उम्र 20 से 40 साल | अच्छी सैलरी | सीधी भर्ती
+P075,poster,job,hi,2026-11-02,,रोजगार मेला | 10 नवंबर सुबह 10 बजे | टाउन हॉल | युवाओं के लिए अवसर | प्रवेश निःशुल्क
+P076,poster,job,both,2026-01-28,,Hiring | भर्ती चालू है | Office boy and receptionist | Good salary | संपर्क 90000 88990
+P077,poster,job,both,2026-04-02,,"Job Fair | रोजगार मेला | 50 companies | 12 April, 9 am | Entry free"
+P078,poster,job,both,2026-06-25,,"Staff Required | स्टाफ चाहिए | For new restaurant | Cook, waiter, cashier | Call 90000 99001"
+P079,poster,job,both,2026-08-18,yes,Tailors Wanted | दर्जी की आवश्यकता | Work available all year | Contact Royal Garments
+P080,poster,job,both,2026-10-22,,Work From Home | घर बैठे काम करें | Packing work | Women can apply | संपर्क करें
+P081,poster,health,en,2026-01-30,yes,"Free Eye Check-up Camp | 8 February, 9 am to 2 pm | Lions Club Hall | Free spectacles for the needy | All are welcome"
+P082,poster,health,en,2026-06-08,,"Blood Donation Camp | Donate blood, save lives | 14 June, 9 am onwards | Red Cross Bhavan"
+P083,poster,health,en,2026-03-22,,"Free Health Camp | Sugar and BP testing | 29 March | Community Centre, Ward 4 | Specialist doctors available"
+P084,poster,health,en,2026-07-27,,"Dental Camp | Free consultation for children | 2 August, 10 am | Smile Care Clinic | Book now 90000 10101"
+P085,poster,health,en,2026-10-10,,Polio Vaccination Drive | For all children below 5 years | Sunday 18 October | Nearest health centre
+P086,poster,health,en,2026-09-15,,Full Body Checkup Offer | 60 tests at Rs 999 | Home sample collection | Offer valid till 30 September | Care Diagnostics
+P087,poster,health,hi,2026-02-01,,निःशुल्क नेत्र जांच शिविर | 8 फरवरी सुबह 9 बजे | लायंस क्लब भवन | अधिक से अधिक संख्या में आएं
+P088,poster,health,hi,2026-06-09,,रक्तदान शिविर | रक्तदान महादान | 14 जून सुबह 9 बजे से | जिला अस्पताल
+P089,poster,health,hi,2026-04-07,yes,निःशुल्क स्वास्थ्य शिविर | शुगर और बीपी की जांच | 12 अप्रैल | पंचायत भवन | विशेषज्ञ डॉक्टर उपलब्ध
+P090,poster,health,hi,2026-10-12,,पल्स पोलियो अभियान | दो बूंद जिंदगी की | 18 अक्टूबर | 5 साल तक के सभी बच्चे
+P091,poster,health,hi,2026-08-26,,आयुर्वेद शिविर | मुफ्त परामर्श और दवा | 30 अगस्त | सामुदायिक भवन | सभी लाभ उठाएं
+P092,poster,health,both,2026-05-24,,"Blood Donation Camp | रक्तदान शिविर | 31 May, 10 am | City Hospital | आइए जीवन बचाएं"
+P093,poster,health,both,2026-01-15,,Free Health Checkup | मुफ्त स्वास्थ्य जांच | 25 January | Near bus stand | All welcome
+P094,poster,health,both,2026-07-05,,"Yoga Day Health Camp | स्वास्थ्य शिविर | 12 July, 7 am | Town Park | Free entry"
+P095,poster,health,both,2026-09-01,yes,Skin and Hair Camp | त्वचा रोग शिविर | Free consultation | 6 September | Glow Clinic
+P096,poster,health,both,2026-11-12,,Diabetes Awareness Camp | मधुमेह जागरूकता शिविर | 14 November | Free sugar test | सभी आएं
+P097,poster,sports,en,2026-01-08,,"Cricket Tournament | Tennis ball, 8 overs | Winner Rs 21,000 | Entry fee Rs 1,000 per team | Starts 24 January | Contact 90000 20202"
+P098,poster,sports,en,2026-10-25,,"City Marathon | 3 km, 5 km and 10 km | 15 November, 6 am | Register online | Run for health"
+P099,poster,sports,en,2026-05-18,yes,"Football Trials | Under 14 and under 17 | 24 May, 7 am | District Stadium | Bring your own kit"
+P100,poster,sports,en,2026-07-21,,Chess Competition | Open for all ages | Prizes for top ten | 2 August | Register now | Town Library
+P101,poster,sports,en,2026-04-16,,Swimming Classes | Summer batch open | Separate timing for ladies | Blue Wave Pool | Enquire today
+P102,poster,sports,en,2026-08-29,,Badminton League | Singles and doubles | Last date to register 5 September | Sports Complex
+P103,poster,sports,hi,2026-01-09,,क्रिकेट प्रतियोगिता | विजेता को 11000 का इनाम | 24 जनवरी से | खेल मैदान | टीम पंजीकरण चालू
+P104,poster,sports,hi,2026-10-27,yes,मैराथन दौड़ | 15 नवंबर सुबह 6 बजे | सभी आयु वर्ग | पंजीकरण निःशुल्क
+P105,poster,sports,hi,2026-08-04,,कुश्ती दंगल | 14 अगस्त शाम 4 बजे | विजेता को नकद पुरस्कार | अखाड़ा मैदान
+P106,poster,sports,hi,2026-02-12,,कबड्डी प्रतियोगिता | 22 फरवरी | गांव का मैदान | टीमें संपर्क करें 90000 30303
+P107,poster,sports,hi,2026-11-18,,शतरंज प्रतियोगिता | सभी के लिए खुली | इनाम जीतें | पंजीकरण चालू
+P108,poster,sports,both,2026-02-18,,Cricket Tournament | क्रिकेट टूर्नामेंट | 1 March onwards | Cash prizes | Teams register now
+P109,poster,sports,both,2026-06-06,,Skating Classes | स्केटिंग सीखें | Age 4 to 16 | Morning and evening batches | Join now
+P110,poster,sports,both,2026-09-17,,"Walkathon | पैदल चलो स्वस्थ रहो | 27 September, 6:30 am | Free T-shirt | Register today"
+P111,poster,sports,both,2026-03-30,yes,Karate Training | कराटे प्रशिक्षण | New batch from 6 April | Self defence for girls | संपर्क 90000 40404
+P112,poster,sports,both,2026-11-08,,Kho Kho Competition | खो खो प्रतियोगिता | School teams | 20 November | Municipal ground
+P113,poster,show,en,2026-02-22,yes,"Live Music Concert | An evening of old melodies | 7 March, 7 pm | Town Auditorium | Entry free"
+P114,poster,show,en,2026-04-20,,"Food Festival | 40 stalls, live music | 1 to 3 May | Riverside Ground | Bring your family and friends"
+P115,poster,show,en,2026-08-14,,Handicraft Exhibition | Artists from 12 states | 20 to 30 August | Craft Village | Free parking
+P116,poster,show,en,2026-10-05,,"Dandiya Night | Live DJ and food stalls | 16 October, 7 pm onwards | Royal Lawns | Passes at the gate"
+P117,poster,show,en,2026-06-28,,"Stand-up Comedy Show | Laugh out loud | 11 July, 8 pm | Cafe Junction | Limited seats"
+P118,poster,show,en,2026-01-05,,Flower Show | 200 kinds of roses | 17 and 18 January | Botanical Garden | Open for public
+P119,poster,show,hi,2026-02-24,,कवि सम्मेलन | देश के प्रसिद्ध कवि | 7 मार्च रात 8 बजे | टाउन हॉल | प्रवेश निःशुल्क
+P120,poster,show,hi,2026-04-24,,खाद्य मेला | 40 स्टॉल और लाइव संगीत | 1 से 3 मई | नदी किनारे मैदान
+P121,poster,show,hi,2026-10-06,yes,डांडिया नाइट | 16 अक्टूबर शाम 7 बजे से | रॉयल लॉन | पूरे परिवार के साथ आएं
+P122,poster,show,hi,2026-11-19,,नाटक | हंसी का खजाना | रविवार शाम 6 बजे | रंगमंच | प्रवेश निःशुल्क
+P123,poster,show,hi,2026-01-06,,पुष्प प्रदर्शनी | 17 और 18 जनवरी | राजकीय उद्यान | सभी के लिए खुली
+P124,poster,show,both,2026-03-16,,"Folk Dance Festival | लोक नृत्य महोत्सव | 28 March, 6 pm | Open Air Theatre | Entry free"
+P125,poster,show,both,2026-05-10,yes,"Magic Show | जादू का शो | 17 May, 5 pm | Children's Park | मुफ्त प्रवेश"
+P126,poster,show,both,2026-07-30,,Book Fair | पुस्तक मेला | 5 to 15 August | Exhibition Hall | Free entry
+P127,poster,show,both,2026-09-08,,Painting Exhibition | चित्र प्रदर्शनी | 12 September onwards | Art Gallery | सभी आमंत्रित
+P128,poster,show,both,2026-11-14,,"Winter Carnival | सर्दी का मेला | Rides, games and food | 21 to 23 November | City Ground"
+P129,poster,business,en,2026-02-16,,"Home Tiffin Service | Pure veg, freshly cooked | Lunch and dinner | Monthly plans available | Order now 90000 50505"
+P130,poster,business,en,2026-03-10,,2 BHK Flat for Rent | Near metro station | Semi furnished | Family preferred | Contact owner 90000 60606
+P131,poster,business,en,2026-06-12,,AC Repair and Service | Same day visit | All brands | Call us 90000 70707 | Cool Point
+P132,poster,business,en,2026-08-20,yes,"Bridal Makeup and Mehndi | Hair, nails and spa | Special discount this month | Beauty Lounge"
+P133,poster,business,en,2026-09-30,,"Travel with us | Kashmir 5 nights 6 days | Starting at Rs 18,999 per person | Hotel and meals included | Book now"
+P134,poster,business,en,2026-05-30,,Packers and Movers | Safe shifting anywhere in India | Best rates | Free quote | 90000 80808
+P135,poster,business,hi,2026-02-19,,घर जैसा टिफिन | शुद्ध शाकाहारी खाना | होम डिलीवरी उपलब्ध | ऑर्डर करें 90000 90909
+P136,poster,business,hi,2026-03-13,,"मकान किराए पर उपलब्ध | दो कमरे, रसोई | बाजार के पास | संपर्क 90000 12121"
+P137,poster,business,hi,2026-06-16,,प्लॉट बिकाऊ है | मेन रोड पर | आसान किस्तों में | साइट देखने आएं 90000 13131
+P138,poster,business,hi,2026-08-24,,कैटरिंग सेवा | शादी और पार्टी के ऑर्डर | उचित दाम | संपर्क करें 90000 14141
+P139,poster,business,hi,2026-10-29,,चारधाम टूर पैकेज | 10 दिन 9 रात | बस और होटल शामिल | बुकिंग चालू
+P140,poster,business,both,2026-01-26,,Car Driving School | कार चलाना सीखें | 21 days course | Pick up facility | Call 90000 15151
+P141,poster,business,both,2026-04-28,,Water Tank Cleaning | पानी की टंकी की सफाई | Machine cleaning | Call now 90000 16161
+P142,poster,business,both,2026-07-12,,Shop for Sale | दुकान बिकाऊ है | Main market | Contact 90000 17171
+P143,poster,business,both,2026-09-22,,"Homemade Cakes | घर के बने केक | No egg, no colour | Order one day before | Free delivery"
+P144,poster,business,both,2026-11-03,yes,Beauty Parlour | ब्यूटी पार्लर | Opening offer 25% off | Ladies only | Main Bazaar
+P145,poster,public,en,2026-01-16,,Road Closed | Work on the flyover from 18 January | Use the bypass road | Traffic Police
+P146,poster,public,en,2026-04-08,,"Power Shutdown | 10 April, 9 am to 4 pm | Areas: Sector 5, 6 and 7 | Electricity Department"
+P147,poster,public,en,2026-05-22,,Say No to Plastic | Carry a cloth bag | Awareness campaign | Municipal Corporation
+P148,poster,public,en,2026-08-11,,Dengue Awareness | Do not let water collect | Clean coolers every week | Health Department
+P149,poster,public,en,2026-02-27,,Your Vote Your Right | Voter registration drive | 1 to 15 March | Visit your nearest centre
+P150,poster,public,en,2026-07-01,,Free Skill Training | For youth between 18 and 35 | Certificate and placement support | Government scheme | Apply before 20 July
+P151,poster,public,hi,2026-01-17,,सड़क बंद | पुल का काम 18 जनवरी से | दूसरे रास्ते का उपयोग करें | यातायात पुलिस
+P152,poster,public,hi,2026-04-09,,बिजली बंद रहेगी | 10 अप्रैल सुबह 9 से शाम 4 बजे तक | सेक्टर 5 और 6 | बिजली विभाग
+P153,poster,public,hi,2026-08-13,,डेंगू से बचाव | पानी जमा न होने दें | कूलर हर हफ्ते साफ करें | स्वास्थ्य विभाग
+P154,poster,public,hi,2026-03-03,,मतदाता जागरूकता अभियान | वोट डालना आपका अधिकार है | अपने नजदीकी केंद्र पर जाएं
+P155,poster,public,hi,2026-07-04,,निःशुल्क कौशल प्रशिक्षण | युवाओं के लिए | आवेदन की अंतिम तिथि 20 जुलाई | जिला रोजगार कार्यालय
+P156,poster,public,both,2026-05-26,,"Save Water | पानी बचाओ | Awareness rally 5 June, 8 am | Join us"
+P157,poster,public,both,2026-09-10,,Voter Registration Camp | मतदाता पंजीकरण शिविर | 20 September | Ward office | सभी नागरिक आएं
+P158,poster,public,both,2026-06-22,,Road Safety Week | सड़क सुरक्षा सप्ताह | Wear a helmet | 1 to 7 July | Traffic Police
+P159,poster,public,both,2026-10-20,,No Crackers Campaign | प्रदूषण कम करें | Awareness drive | 24 October | Nagar Nigam
+P160,poster,public,both,2026-03-20,,"Free Ration Card Camp | राशन कार्ड शिविर | 27 March, 10 am | Ward 8 office | सभी लाभ उठाएं"
+T001,trap,invitation,en,2026-02-03,,Together with their families | Neha and Rohan | request the pleasure of your company | at their wedding | 20 February 2026 | Royal Gardens
+T002,trap,invitation,en,2026-03-05,,Save the Date | Priya weds Arjun | 12 April 2026 | Udaipur
+T003,trap,invitation,en,2026-04-04,,"Birthday Party | Aarav turns five | Sunday 12 April, 5 pm | Pizza Corner, City Mall | Games, cake and fun"
+T004,trap,invitation,en,2026-05-06,,"You are invited | Housewarming ceremony | The Sharma family | 17 May, 11 am | Flat 402, Lake View"
+T005,trap,invitation,en,2026-06-07,,"Baby Shower | Join us to shower Pooja with love | 21 June, 4 pm | Community Hall"
+T006,trap,invitation,en,2026-07-07,,"Retirement Party | In honour of Mr Suresh Kulkarni | 31 July, 7 pm | Hotel Sagar | Please join us"
+T007,trap,invitation,en,2026-08-08,,"25th Anniversary Celebration | Meena and Rakesh | 22 August, 8 pm | Dinner follows"
+T008,trap,invitation,hi,2026-02-04,,शुभ विवाह | राहुल संग पूजा | 20 फरवरी 2026 | प्रीतिभोज शाम 7 बजे | आपकी उपस्थिति प्रार्थनीय है
+T009,trap,invitation,hi,2026-04-06,,जन्मदिन की पार्टी | आरव का पांचवां जन्मदिन | 12 अप्रैल शाम 5 बजे | आप सादर आमंत्रित हैं
+T010,trap,invitation,hi,2026-05-07,,गृह प्रवेश | शर्मा परिवार | 17 मई सुबह 11 बजे | आप सपरिवार आमंत्रित हैं
+T011,trap,invitation,hi,2026-09-07,,सगाई समारोह | अंजलि और विकास | 20 सितंबर | स्थान: होटल सागर
+T012,trap,invitation,both,2026-11-06,,Wedding Invitation | शुभ विवाह | Kavita and Nikhil | 25 November | Laxmi Lawns
+T013,trap,invitation,both,2026-10-07,,"Naming Ceremony | नामकरण संस्कार | Our little one | 18 October, 10 am | Community Hall"
+T014,trap,invitation,en,2026-03-24,,"Reception | Mr and Mrs Verma invite you for dinner | 5 April, 8 pm | Green Lawns | Everyone is welcome"
+T015,trap,ticket,en,2026-02-13,,"Live Music Concert | Admit One | Row C Seat 14 | 7 March, 7 pm | Town Auditorium | Booking ID LMC4821"
+T016,trap,ticket,en,2026-04-12,,Entry Pass | Food Festival | 1 May | Name: Kiran Patil | Not transferable
+T017,trap,ticket,en,2026-05-13,,"Your booking is confirmed | Magic Show | 17 May, 5 pm | 3 seats | Rs 450 paid"
+T018,trap,ticket,en,2026-06-13,,"Bus Ticket | Pune to Nagpur | 20 June, 9:30 pm | Seat 12A | Boarding at Swargate"
+T019,trap,ticket,en,2026-09-14,,Marathon Bib | Runner number 2048 | City Marathon | Report at 5:30 am | Gate 3
+T020,trap,ticket,hi,2026-10-14,,प्रवेश पत्र | डांडिया नाइट | 16 अक्टूबर | पास क्रमांक 318 | एक व्यक्ति के लिए
+T021,trap,ticket,both,2026-08-15,,Event Pass | पास | Dandiya Night | Valid for two persons | Pass no 5521
+T022,trap,ticket,en,2026-07-16,,"Registration Successful | Workshop on Digital Marketing | 21 July, 11 am | Registration no 77120 | Show this at the entry"
+T023,trap,bill,en,2026-02-15,,"Little Stars Public School | Fee Receipt | Aarav Sharma, Class 3B | Received Rs 12,500 | March 2026"
+T024,trap,bill,en,2026-03-17,,"Rhythm Studio | Dance class fees | Received with thanks from Mrs Joshi | Rs 2,000 | 10 March"
+T025,trap,bill,en,2026-05-19,,"Cool Point | AC repair | Total Rs 1,850 | Paid by UPI | Warranty 90 days"
+T026,trap,bill,en,2026-06-20,,"Society maintenance bill | Flat B-304 | Amount due Rs 3,200 | Pay before 10 July"
+T027,trap,bill,en,2026-07-22,,"Trends Plaza | 2 kurtis Rs 1,198 | Discount 50% | Net amount Rs 599 | Thank you visit again"
+T028,trap,bill,hi,2026-08-23,,रसीद | कोचिंग फीस | राहुल वर्मा | 5000 रुपये प्राप्त | अगस्त
+T029,trap,bill,hi,2026-09-25,,बिजली का बिल | देय राशि 1240 रुपये | अंतिम तिथि 10 अक्टूबर
+T030,trap,bill,en,2026-10-26,,"Gift Voucher | Worth Rs 1,000 | For Anita Desai | Code GV8841 | Valid till 31 December 2026"
+T031,trap,bill,both,2026-04-27,,"Advance received | एडवांस | Bridal makeup 5 May | Rs 3,000 | Balance on the day"
+T032,trap,bill,en,2026-11-01,,Warranty Card | Water purifier | Bought on 1 November 2026 | Free service for one year | Keep this card safe
+T033,trap,certificate,en,2026-02-28,,Certificate of Participation | Awarded to Riya Mehta | Drawing Competition | Community Hall
+T034,trap,certificate,en,2026-03-31,,First Prize | Aarav Sharma | Science Exhibition | Sunrise International School | Congratulations
+T035,trap,certificate,en,2026-04-30,,Congratulations Sneha Patil | 96% in class 10 | We are proud of you | Bright Future Academy
+T036,trap,certificate,en,2026-06-30,,"Our Toppers | Riya 98%, Kabir 97%, Zoya 96% | Bright Future Academy | Admissions open"
+T037,trap,certificate,hi,2026-05-31,,बधाई हो रिया | कक्षा 10 में 95 प्रतिशत | सरस्वती विद्या मंदिर
+T038,trap,certificate,hi,2026-07-31,,प्रमाण पत्र | कुमारी रिया मेहता को | चित्रकला प्रतियोगिता में प्रथम स्थान
+T039,trap,certificate,both,2026-08-31,,"Student of the Month | माह का विद्यार्थी | Aditya Rao, Class 5 | Well done"
+T040,trap,certificate,en,2026-09-29,,Employee of the Month | Sunita Yadav | Thank you for your hard work | Green Valley School
+T041,trap,certificate,en,2026-10-30,,Yoga Teacher Certificate | This is to certify that Kiran Patil | has completed the 200 hour course
+T042,trap,certificate,en,2026-11-04,,Selected for the district team | Under 14 football | Rohan Gupta | Report on 12 November
+T043,trap,result,en,2026-04-01,,Report Card | Name: Aarav Sharma | English 82 Maths 91 Science 88 | Passed | Promoted to class 4
+T044,trap,result,en,2026-05-15,,"Class 5B Time Table | Monday Maths, English, Hindi | Tuesday Science, Art, PT"
+T045,trap,result,en,2026-02-26,,Exam Schedule Class 9 | 5 March Maths | 7 March Science | 9 March English | Bring your hall ticket
+T046,trap,result,hi,2026-03-27,,वार्षिक परीक्षा समय सारणी | कक्षा 8 | 5 अप्रैल गणित | 7 अप्रैल विज्ञान
+T047,trap,result,en,2026-08-28,,Selection List | Interview results | 1 Rahul Verma | 2 Sneha Patil | 3 Imran Khan
+T048,trap,result,en,2026-06-11,,School Uniform List Class 3 | Two white shirts | Blue shorts | Black shoes | From the school shop
+T049,trap,medical,en,2026-02-07,,Free Eye Check-up Camp | Patient: Ramesh Joshi | Right eye -1.25 | Left eye -1.50 | Come again after 6 months
+T050,trap,medical,en,2026-03-18,,Care Diagnostics | Report of Mrs Anita Desai | Haemoglobin 11.2 | Sugar fasting 104
+T051,trap,medical,en,2026-04-21,,Vaccination Card | Baby Myra | Polio dose 2 given | Next dose 21 May 2026
+T052,trap,medical,en,2026-06-23,,"Smile Care Clinic | Your appointment is on 30 June, 4 pm | Dr Mehta | Bring old reports"
+T053,trap,medical,hi,2026-07-24,,दवा की पर्ची | सुबह शाम एक गोली | खाने के बाद | डॉ मेहता
+T054,trap,medical,both,2026-08-25,,Blood Donor Card | रक्तदाता कार्ड | Name: Vikas Jadhav | Blood group O+ | Last donated 14 June
+T055,trap,medical,en,2026-09-27,,Diet Chart | Breakfast oats and milk | Lunch two chapatis | No sugar | Dr Mehta for Anita
+T056,trap,medical,en,2026-10-28,,Discharge Summary | City Care Hospital | Admitted 20 October | Advised rest for two weeks
+T057,trap,id,en,2026-02-09,,Little Stars Public School | Identity Card | Aarav Sharma | Class 3B | Bus route 7
+T058,trap,id,en,2026-03-11,,Library Card | Town Library | Member no 4471 | Valid up to 31 March 2027
+T059,trap,id,en,2026-05-11,,Club Membership | Sports Complex | Gold member | Rahul Verma | Valid till May 2027
+T060,trap,id,hi,2026-06-15,,मतदाता सूची | नाम: सुनीता देवी | वार्ड 12 | क्रम संख्या 418
+T061,trap,id,en,2026-07-18,,"Visiting Card | Rakesh Kulkarni | Interior Designer | 90000 18181 | Baner Road, Pune"
+T062,trap,id,en,2026-09-19,,Volunteer Badge | Cleanliness Drive | Kiran Patil | Ward 12
+T063,trap,letter,en,2026-02-17,,Dear Customer | Your loan offer is ready | Visit your branch with PAN card | National Bank
+T064,trap,letter,en,2026-03-21,,Dear Parents | School will remain closed on Monday | Tests will be held on Tuesday | Principal
+T065,trap,letter,en,2026-04-23,,"Offer of Employment | We are pleased to appoint you as Sales Executive | Joining date 1 May | Salary Rs 22,000"
+T066,trap,letter,en,2026-05-25,,Final Notice | Flat B-304 dues are pending for three months | Pay by 31 May | Society Secretary
+T067,trap,letter,en,2026-06-27,,"Interview call | Mr Imran Khan | 4 July, 10 am | Green Valley School | Bring original certificates"
+T068,trap,letter,en,2026-07-29,,Your admission is confirmed | City College of Commerce | Pay fees before 10 August | Application 20264471
+T069,trap,letter,hi,2026-08-30,,प्रिय अभिभावक | कल विद्यालय बंद रहेगा | परीक्षा सोमवार को होगी | प्रधानाचार्य
+T070,trap,letter,hi,2026-10-02,,प्रिय ग्राहक | आपका खाता अपडेट करें | नजदीकी शाखा में आएं | ग्रामीण बैंक
+T071,trap,letter,both,2026-11-11,,"Election Duty Order | चुनाव ड्यूटी | Report at Ward 8 office | 20 November, 7 am"
+T072,trap,letter,en,2026-01-31,,Insurance renewal | Your policy expires on 28 February | Renew now | Call 90000 19191
+T073,trap,letter,en,2026-09-11,,Parking allotment | Slot 14 | Wing B | From 1 October | Society Office
+T074,trap,letter,en,2026-08-06,,Gate Pass | Material: one sofa | Flat 1102 | Packers and Movers | 6 August
+T075,trap,memorial,en,2026-02-11,,"In loving memory | Shri Mohan Kulkarni | Prayer meeting 14 February, 4 pm | Community Hall"
+T076,trap,memorial,en,2026-05-21,,"Condolence Meeting | For our beloved teacher Mrs Rao | 24 May, 5 pm | School auditorium"
+T077,trap,memorial,hi,2026-07-23,,श्रद्धांजलि सभा | स्वर्गीय मोहन लाल जी | 26 जुलाई शाम 4 बजे | सामुदायिक भवन
+T078,trap,memorial,hi,2026-11-07,,उठावना | श्रीमती शांति देवी | 9 नवंबर | स्थान: निवास स्थान
+T079,trap,memorial,en,2026-03-26,,First death anniversary | Remembering our father | Lunch for all on 5 April | At our home
+T080,trap,personal,en,2026-02-21,,"Meet you on Sunday at the yoga class | Bring the mats | I will come at 6 am | Love, Didi"
+T081,trap,personal,en,2026-04-13,,Our new shop is ready | Papa finally did it | Opening on 20 April | Come with everyone
+T082,trap,personal,en,2026-06-24,,Thank you all for coming to my exhibition | It meant so much to me | Ritu
+T083,trap,personal,hi,2026-08-19,,मां कल डॉक्टर के पास जाना है | सुबह 10 बजे | मैं गाड़ी ले आऊंगा
+T084,trap,personal,en,2026-07-28,,Need O+ blood urgently for my uncle | City Care Hospital | Please call Ravi 90000 21212
+T085,trap,personal,en,2026-09-16,,Lost Dog | Answers to Bruno | Last seen near Shivaji Park | Please call Sameer 90000 23232
+T086,trap,personal,en,2026-10-19,,"Farewell to Ma'am Fernandes | Class of 2026 | Hall 2, Friday | Bring a card"
+T087,trap,personal,en,2026-11-09,,"School Reunion | Batch of 1998 | 21 November, 7 pm | Hotel Sagar | Contribution Rs 1,500 to Ravi"
+T088,trap,personal,en,2026-01-22,yes,Our Goa trip | December 2025 | Best days ever
+T089,trap,faith,en,2026-04-03,,"Bhandara | All are invited for prasad | Hanuman Temple | 7 April, 12 noon"
+T090,trap,faith,hi,2026-08-27,,श्रीमद् भागवत कथा | 1 से 7 सितंबर | राधा कृष्ण मंदिर | सभी भक्त सादर आमंत्रित
+T091,trap,faith,hi,2026-10-03,,दुर्गा पूजा महोत्सव | मां दुर्गा की आरती रोज शाम 7 बजे | पंडाल सेक्टर 5
+T092,trap,faith,en,2026-03-14,,"Iftar Gathering | Jama Masjid ground | 20 March, 6:30 pm | All brothers welcome"
+T093,trap,faith,en,2026-11-13,,"Christmas Carols | Holy Cross Church | 20 December, 6 pm | Everyone is welcome"
+T094,trap,faith,en,2026-09-21,,Kirtan Darbar | Gurdwara Sahib | Sunday 10 am | Langar for all
+T095,trap,greeting,en,2026-01-02,,Happy New Year 2026 | Bright Future Academy wishes you success | Admissions open
+T096,trap,greeting,en,2026-10-16,,Happy Diwali | From all of us at Digital World showroom | Visit our store
+T097,trap,greeting,hi,2026-08-16,,स्वतंत्रता दिवस की हार्दिक शुभकामनाएं | नव ज्योति स्कूल परिवार
+T098,trap,greeting,en,2026-06-19,,Good Morning | Yoga keeps you healthy | Join hands for a better day
+T099,trap,greeting,en,2026-05-29,,Success comes to those who work hard | Bright Future Academy
+T100,trap,greeting,hi,2026-07-26,,पेड़ लगाओ जीवन बचाओ | हर पेड़ एक आशा है
+T101,trap,soon,en,2026-12-15,,"Morning Yoga Classes | Mon to Sat, 6:00 am to 7:00 am | Green Park Community Hall | First class free | Join now"
+T102,trap,soon,en,2026-12-20,,MEGA SALE | Flat 50% off on winter wear | Shop now | Trends Plaza
+T103,trap,soon,hi,2026-12-18,,निःशुल्क स्वास्थ्य शिविर | सामुदायिक भवन | विशेषज्ञ डॉक्टर उपलब्ध | सभी आएं
+T104,trap,soon,en,2026-11-15,,"Free Health Camp | 15 January, 9 am to 2 pm | Community Centre | All are welcome"
+T105,trap,soon,hi,2026-11-16,,क्रिकेट प्रतियोगिता | 24 जनवरी से | खेल मैदान | टीम पंजीकरण चालू
+T106,trap,soon,en,2026-10-31,,"City Marathon | 28 February 2027, 6 am | Register online | Early offer 20% off"
+T107,trap,soon,both,2026-11-17,,Summer Dance Camp | समर कैंप | Starts April 2027 | Registration open | Rhythm Studio
+T108,trap,soon,en,2026-09-18,,Scholarship Test | Apply before 31/01/2027 | Class 6 to 10 | Bright Future Academy | Admissions open
