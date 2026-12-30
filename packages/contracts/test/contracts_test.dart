@@ -308,6 +308,38 @@ void main() {
     }
   });
 
+  group('the careful look for people', () {
+    test('goes on until nothing waits, and only on Take a look', () async {
+      final e = engine();
+      await e.scan().drain<void>();
+      final looks = await e.lookCarefully().toList();
+      expect(looks.first.passed, isEmpty);
+      expect(looks.first.waiting, greaterThan(10));
+      for (var i = 1; i < looks.length; i++) {
+        expect(looks[i].passed, containsAll(looks[i - 1].passed));
+      }
+      expect(looks.last.waiting, 0);
+      expect(looks.last.passed, hasLength(looks.first.waiting));
+      final shelf = <String, Finding>{
+        for (final f in await e.findings(Shelf.notSure, limit: 10000))
+          f.item.id: f,
+      };
+      for (final id in looks.last.passed) {
+        expect(shelf[id]!.confidence, allOf(greaterThan(40), isNot(50)));
+      }
+      expect((await e.lookCarefully().toList()).single.waiting, 0);
+    });
+
+    test('ends when nobody listens, and goes on later', () async {
+      final e = engine();
+      await e.scan().drain<void>();
+      final some = await e.lookCarefully().take(3).last;
+      expect(some.passed, isNotEmpty);
+      expect(some.waiting, greaterThan(0));
+      expect((await e.lookCarefully().first).passed, containsAll(some.passed));
+    });
+  });
+
   group('videos', () {
     test('are listed largest first, and are on no shelf', () async {
       final e = engine();

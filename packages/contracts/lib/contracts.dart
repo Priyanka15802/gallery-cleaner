@@ -2,6 +2,7 @@
 library;
 
 export 'src/behind_api.dart';
+export 'src/careful_look_api.dart';
 export 'src/engine_api.dart';
 export 'src/fake_engine.dart';
 export 'src/fake_reminders.dart';
