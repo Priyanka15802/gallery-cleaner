@@ -66,7 +66,7 @@ void main() {
     expect(ticked, greaterThanOrEqualTo(3));
   });
 
-  for (final set in <String>['first', 'second', 'fresh']) {
+  for (final set in <String>['first', 'second', 'faith', 'fresh']) {
     test('$set: no advert, message, notice or caption is ticked', () {
       final ticked = texts['$set other']!.where(ticks);
       expect(ticked, isEmpty);

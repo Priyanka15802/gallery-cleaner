@@ -117,7 +117,7 @@ final class ScanStore {
   /// better and every image should be looked at again. For better rules alone,
   /// call [_judgeWordsAgain]. What the person kept and what is in the bin are never
   /// forgotten by this.
-  static const int version = 17;
+  static const int version = 18;
 
   /// From here on the results are kept and only judged again.
   static const int _sameTables = 4;
@@ -150,8 +150,9 @@ final class ScanStore {
   /// From here on the rules know what they know today. Raise it together with
   /// [version] when only they are better. At 15 sayings and birthday cards with a
   /// name went to their shelves, and at 16 plain sayings, anniversaries and
-  /// wishes for a day of the week were ticked (C38).
-  static const int _knowsTheRules = 16;
+  /// wishes for a day of the week were ticked (C38), and at 18 no saying of
+  /// faith is ticked any more, in Latin letters too (C49).
+  static const int _knowsTheRules = 18;
 
   /// From here on the table says from which day an image stands among the
   /// posters.
