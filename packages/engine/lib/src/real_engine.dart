@@ -1033,6 +1033,10 @@ final class _PhoneImages implements GivesPreviews, LoadsModels {
       _safety.lookCloser(_address(id, _collection));
 
   @override
+  Future<CloserLook?> lookAtPoor(String id) =>
+      _safety.lookAtPoor(_address(id, _collection));
+
+  @override
   Future<PhotoPixels?> preview(String id, int side) async {
     final row = await _safety.readPreview(_address(id, _collection), side);
     return row == null

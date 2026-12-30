@@ -26,6 +26,9 @@ abstract interface class OwnPhotoSource {
 /// An [ImageSource] that also gives a preview from the photo itself.
 abstract interface class GivesPreviews implements ImageSource {
   Future<PhotoPixels?> preview(String id, int side);
+
+  /// Looks for people on a blurred or dark photo, and rather finds one too many.
+  Future<CloserLook?> lookAtPoor(String id);
 }
 
 final class PhoneOwnPhotos implements OwnPhotoSource {
@@ -55,7 +58,7 @@ final class PhoneOwnPhotos implements OwnPhotoSource {
   Future<ReadWords?> words(String id) => _images.words(id);
 
   @override
-  Future<CloserLook?> lookCloser(String id) => _images.lookCloser(id);
+  Future<CloserLook?> lookCloser(String id) => _images.lookAtPoor(id);
 
   static Future<PhotoPixels?> _decoded(Uint8List file) async {
     final buffer = await ui.ImmutableBuffer.fromUint8List(file);
