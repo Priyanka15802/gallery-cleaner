@@ -1,6 +1,6 @@
 # The price: everything free, 11 at a time
 
-30 December 2026. The owner's idea, checked against what others do and what is known. **It waits for his yes.** Until then it is built behind one switch that is off (B77).
+30 December 2026. The owner's idea, checked against what others do and what is known. **He said yes at 12:16 pm:** "a better model, considering India", not money hungry, and without the wait that spoils such apps for him. It holds in every country and on the iPhone too. B77 builds it.
 
 ## The idea
 
@@ -56,7 +56,8 @@ One round is Move, the phone's own question, and the next ones are ticked: about
 4. What somebody has swiped away one by one goes in one move, without a limit. They have already given their time.
 5. Festival reminders are free for everybody, because they bring people back.
 6. Pro: everything on a shelf in one go, for ever, also on every shelf that comes later.
-7. We say "free, 11 at a time", never only "free". [Google wants](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en) the store page to say clearly what costs money.
+7. The same on Android and iPhone, and in every country. Only the price differs: ₹199 in India, about 7.99 US dollars abroad, each time once. On the iPhone every move has Apple's own question, so there too one round is Move and one tap.
+8. We say "free, 11 at a time", never only "free". [Google wants](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en) the store page to say clearly what costs money.
 
 ## What it may cost
 
