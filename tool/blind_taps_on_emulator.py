@@ -460,7 +460,22 @@ class Run:
     @staticmethod
     def ask_to_move():
         """Up to the phone's own question."""
-        press("reviewMove")
+        # "Move to bin", or "Move 51 of 77" while more are ticked than go in one move (B77).
+        some = [
+            re.compile(re.sub(r"\\\{\w+\\\}", r"[\\d,]+", re.escape(words["moveSome"])))
+            for words in WORDS.values() if "moveSome" in words
+        ]
+
+        def tapped():
+            screen = Screen()
+            node = screen.find("reviewMove") or next(
+                (n for n in screen.nodes if n.get("clickable") == "true"
+                 and any(s.fullmatch(line) for s in some for line in Screen.lines(n))), None)
+            if node:
+                tap(node)
+            return bool(node)
+
+        wait_for("the button that moves", 60, tapped)
         wait_for("the app's own question", 30, lambda: Screen().find("cancel"))
         press("reviewMove")
         wait_for("the phone's question", 60, lambda: not in_front())

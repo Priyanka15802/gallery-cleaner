@@ -352,6 +352,31 @@ Two cards with a photo of somebody, a fifth and three tenths as wide as the card
 
 The slow ones are the greetings, because a video that would be one is read at eight places. A photo or a film is left out after the first look. What was missed on Android was misread, a dot too many in a Hindi word for example.
 
+## "Tick all" on Take a look (B75), 30 December 2026
+
+EMULATORS, NOT PHONES. 476 images: 132 from the photos of `tool/people_photos.py` with a second line that the engine does not know, so that the search ticks none of them, the 224 posters and traps of C48 as they are, and 120 drawn cards. `tool/take_a_look.py` makes them, the workflow `take-a-look` runs them (run 52694194982). Both emulators gave the same answer for every kind:
+
+| Images | How many | In the three groups after the search | "Tick all" takes |
+| --- | --- | --- | --- |
+| Photos of people | 120 | 20 | **0** |
+| Posters of C48 with a person | 88 | 1 | **0** |
+| Statues and paintings of C48 | 54 | 0 | 0 |
+| The 82 traps of C48 | 82 | 0 | 0 |
+| Photos without people | 12 | 9 | 9 |
+| Drawn cards | 120 | 105 | 105 |
+
+So the quick look alone had let 21 images with a person into the groups that have the button, mostly people from behind or far away. The careful look found somebody on all 21, and lost none of the 114 without people.
+
+**What it still misses:** none here, but 21 is a small number, and the look is known to miss people: on 278 photos of people with small heads it found nobody on 4 (`safety_reader.dart`). So the app says that we can miss one. The traps say little about "Tick all": the quick look already kept each of them out of the three groups.
+
+| Time | 2 processors, 2 GB, Android 11 | 4 processors, 4 GB, Android 16 |
+| --- | --- | --- |
+| The search | 24 min 9 s | 4 min |
+| The careful look at 135 images afterwards | 3 min 22 s | 3 min 16 s |
+| For each image | 1.5 s | 1.5 s |
+
+One image at a time, so two more processors change little. Before, the search itself gave this look to 8 images. With 1,000 such images it would take about 25 minutes on an emulator like these. A phone was not measured.
+
 ## Versions that were uploaded
 
 Each version in Google Play gets a line here when it is uploaded: its number (it is in the file's name), its commit (`git rev-list HEAD | tail -n <number> | head -1` gives it on `main`) and the Flutter it was built with. The nightly `update` run installs today's app over the last one in this list.

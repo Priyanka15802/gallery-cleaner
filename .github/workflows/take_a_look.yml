@@ -1,0 +1,101 @@
+name: take-a-look
+# B75: "Tick all" on Take a look takes only images that had the careful look for
+# people. Photos of people, the posters and traps of C48 and drawn cards, with
+# greetings that the search does not tick, on Android emulators with two and with
+# four processors. The photos are fetched on each machine and never uploaded.
+# When that look changes, by hand, or on a push to a branch claude/...-look-run.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "packages/engine/lib/src/scan/careful_look.dart"
+      - "packages/engine/lib/src/guards/**"
+      - "tool/take_a_look.py"
+      - ".github/workflows/take_a_look.yml"
+  push:
+    branches: ["claude/*-look-run"]
+  workflow_dispatch:
+
+concurrency:
+  group: take-a-look-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Maven Central refuses a machine that asks for too many files. ci.yml saves these on main.
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build the release app for the emulator
+        run: |
+          cd apps/engine_lab
+          # Maven Central sometimes answers "too many requests" for a minute.
+          for wait in 60 120 0; do
+            flutter build apk --release --target-platform android-x64 && exit 0
+            sleep "$wait"
+          done
+          exit 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: look-apk
+          path: apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        phone:
+          # As slow as we can make one: ML Kit is far slower with two processors.
+          - { api: 30, cores: 2, memory: 2048M }
+          - { api: 36, cores: 4, memory: 4096M }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: look-apk
+          path: out
+      - name: Fetch the photos and draw the cards
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python tool/take_a_look.py fetch out/look
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          LONGEST: 4800
+        with:
+          api-level: ${{ matrix.phone.api }}
+          target: google_apis
+          arch: x86_64
+          cores: ${{ matrix.phone.cores }}
+          ram-size: ${{ matrix.phone.memory }}
+          disk-size: 8G
+          script: bash tool/people_on_emulator.sh out/app-release.apk look
+      - if: always()
+        run: cat out/look/result.md >> "$GITHUB_STEP_SUMMARY" || true
