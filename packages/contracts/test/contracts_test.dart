@@ -361,6 +361,50 @@ void main() {
     });
   });
 
+  group("the person's own photos", () {
+    test('are looked at after a search, and never ticked', () async {
+      final e = engine();
+      expect(await e.lookAtOwnPhotos().toList(), isEmpty);
+      await e.scan().drain<void>();
+      expect((await e.alikeSummary()).groups, 0);
+      final looks = await e.lookAtOwnPhotos().toList();
+      expect(looks.first.done, 0);
+      expect(looks.last.done, looks.last.total);
+
+      final groups = await e.alikePhotos(limit: 1000);
+      final blurred = await e.blurredPhotos(limit: 1000);
+      final spare = groups.expand((g) => g.shots.skip(1)).toList();
+      final summary = await e.alikeSummary();
+      expect(groups.every((g) => g.shots.length > 1), isTrue);
+      expect(summary.groups, groups.length);
+      expect(summary.count, spare.length);
+      expect((await e.blurredSummary()).count, blurred.length);
+      for (final all in <List<OwnShot>>[
+        blurred,
+        groups.expand((g) => g.shots).toList(),
+      ]) {
+        expect(all.any((s) => s.finding.tickedInAdvance), isFalse);
+        expect(all.any((s) => s.goesWithOthers), isTrue);
+        expect(all.any((s) => !s.goesWithOthers), isTrue);
+      }
+    });
+
+    test('leave when they are moved or kept', () async {
+      final e = engine();
+      await e.scan().drain<void>();
+      await e.lookAtOwnPhotos().drain<void>();
+      final groups = await e.alikePhotos();
+      final blurred = await e.blurredPhotos();
+      final pair = groups.firstWhere((g) => g.shots.length == 2);
+      final moved = pair.shots.last.finding.item;
+      final result = await e.moveToBin(<String>[moved.id]);
+      expect(result.bytes, moved.bytes);
+      expect((await e.alikeSummary()).groups, groups.length - 1);
+      await e.keep(<String>[blurred.first.finding.item.id]);
+      expect((await e.blurredSummary()).count, blurred.length - 1);
+    });
+  });
+
   group('videos', () {
     test('are listed largest first, and are on no shelf', () async {
       final e = engine();
