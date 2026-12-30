@@ -10,6 +10,7 @@ export 'src/fake_store.dart';
 export 'src/looking_api.dart';
 export 'src/memory_api.dart';
 export 'src/models.dart';
+export 'src/news_api.dart';
 export 'src/overview_api.dart';
 export 'src/poster_api.dart';
 export 'src/reminder_api.dart';

@@ -9,6 +9,7 @@ import 'engine_api.dart';
 import 'looking_api.dart';
 import 'memory_api.dart';
 import 'models.dart';
+import 'news_api.dart';
 import 'overview_api.dart';
 import 'poster_api.dart';
 import 'screenshot_api.dart';
@@ -27,6 +28,7 @@ class FakeEngine
         VideoApi,
         ScreenshotApi,
         PosterApi,
+        NewsApi,
         YearApi,
         MemoryApi,
         BehindApi,
@@ -37,6 +39,7 @@ class FakeEngine
     int videoCount = 60,
     int screenshotCount = 90,
     int posterCount = 45,
+    int newsCount = 70,
     int seed = 7,
     PhotoAccess startAccess = PhotoAccess.notAsked,
     this.answer = PhotoAccess.full,
@@ -48,7 +51,8 @@ class FakeEngine
         _all = _makeFindings(count, seed),
         _allVideos = _makeVideos(videoCount, seed),
         _allScreenshots = _makeScreenshots(screenshotCount, seed),
-        _allPosters = _makePosters(posterCount, seed);
+        _allPosters = _makePosters(posterCount, seed),
+        _allNews = _makeNews(newsCount, seed);
 
   /// What the person picks when the system asks for photo access.
   final PhotoAccess answer;
@@ -78,6 +82,7 @@ class FakeEngine
   List<Finding> _allVideos;
   List<Finding> _allScreenshots;
   List<Finding> _allPosters;
+  List<Finding> _allNews;
   final Set<String> _passed = <String>{};
   int _scanned = 0;
   bool _listed = false;
@@ -102,6 +107,9 @@ class FakeEngine
 
   Iterable<Finding> get _visiblePosters =>
       _allPosters.where((f) => _scanned >= _all.length && _isInGallery(f));
+
+  Iterable<Finding> get _visibleNews =>
+      _allNews.where((f) => _scanned >= _all.length && _isInGallery(f));
 
   bool _isInGallery(Finding f) =>
       !_bin.contains(f.item.id) && !_gone.contains(f.item.id);
@@ -346,6 +354,19 @@ class FakeEngine
   }
 
   @override
+  Future<NewsSummary> newsSummary() async {
+    final offered = _visibleNews.where((f) => f.guards.isEmpty).toList();
+    return NewsSummary(count: offered.length, bytes: _sum(offered));
+  }
+
+  @override
+  Future<List<Finding>> news({int offset = 0, int limit = 120}) async {
+    final all = _visibleNews.where((f) => f.guards.isEmpty).toList()
+      ..sort((a, b) => a.item.addedAt.compareTo(b.item.addedAt));
+    return all.skip(offset).take(limit).toList();
+  }
+
+  @override
   Future<YearInForwards?> year(int year) async {
     if (_scanned < _all.length) return null;
     const kinds = <Shelf>{
@@ -439,7 +460,8 @@ class FakeEngine
       for (final f in _visible
           .followedBy(_visibleVideos)
           .followedBy(_visibleScreenshots)
-          .followedBy(_visiblePosters))
+          .followedBy(_visiblePosters)
+          .followedBy(_visibleNews))
         f.item.id,
     };
     final moved = ids.where(known.contains).toList();
@@ -486,6 +508,7 @@ class FakeEngine
     _allVideos = guarded(_allVideos);
     _allScreenshots = guarded(_allScreenshots);
     _allPosters = guarded(_allPosters);
+    _allNews = guarded(_allNews);
   }
 
   @override
@@ -524,6 +547,7 @@ class FakeEngine
             .followedBy(_allVideos)
             .followedBy(_allScreenshots)
             .followedBy(_allPosters)
+            .followedBy(_allNews)
             .where((f) => ids.contains(f.item.id)),
       );
 
@@ -620,6 +644,28 @@ class FakeEngine
         isBestCopy: isBest,
       );
     });
+  }
+
+  /// The newest one is older than 30 days. Spread over three years, so that
+  /// the page has years to show.
+  static List<Finding> _makeNews(int count, int seed) {
+    final random = Random(seed + 51);
+    final newest = DateTime(2026, 11, 20, 8);
+    return List<Finding>.generate(
+      count,
+      (i) => Finding(
+        item: MediaItem(
+          id: 'fake-news-$i',
+          source: MediaSource.whatsapp,
+          bytes: 60000 + random.nextInt(300000),
+          width: 1080,
+          height: 1350,
+          addedAt: newest.subtract(Duration(days: 13 * i)),
+        ),
+        shelf: Shelf.notSure,
+        confidence: 0,
+      ),
+    );
   }
 
   /// The newest one is older than 30 days.
