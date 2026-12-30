@@ -52,7 +52,7 @@ It films the app in about five minutes, from Welcome to the bin and back, and pu
 
 | Film | Where it goes |
 | --- | --- |
-| `tidymento_chat_…` | Send it in WhatsApp with the invitation. About 2.5 MB. |
+| `tidymento_chat_…` | Send it in WhatsApp with the invitation. About 3 MB. |
 | `tidymento_youtube_…` | Google Play takes only a YouTube address: upload it there first, public or unlisted, not for a certain age, with adverts turned off. Then paste the video's own address into the store listing of that language. |
 | `tidymento_app_store_…` | App Store Connect, App previews, for the large iPhone (886 by 1920). Apple shows a still picture where films do not play by themselves, taken at 5 seconds unless you choose. Choose the shelf, at 8 seconds. |
 
@@ -112,7 +112,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 **Do**
 - Pay for and open the two accounts, and create the product `pro_lifetime` in each.
 - Keep paying for tidymento.app every year (it is with Hostinger). The app and both stores link to it.
-- Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from the project's Library (`track-b/b67`, of 29 December) or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
+- Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from the project's Library (`track-b/b70/films`, of 30 December) or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
 - Put the wide films on YouTube, if Google Play should show one. Nobody else may publish them.
 - Take the picture of the Pro page for Apple, on a real iPhone.
 - Put the film for Google's form on YouTube as "unlisted", before a version in which the search goes on behind other apps. It is filmed (B57): see "Check first".
