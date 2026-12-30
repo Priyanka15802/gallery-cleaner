@@ -83,13 +83,21 @@ final class BlindTaps: Walk {
     let images = app.descendants(matching: .any).matching(
       NSPredicate(format: "label BEGINSWITH %@", beginning("imageFrom")))
     see(images.firstMatch)
-    if !button("reviewMove").isEnabled { tap(images.firstMatch) }
+    // The button says "Move to bin", or "Move 51 of 77" while more are ticked (B77).
+    let mover = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Move '")).firstMatch
+    if !see(mover).isEnabled { tap(images.firstMatch) }
     move()
     answer(["Delete", "Allow"])
     see(text("doneTitle"))
     settle(3)
     picture("done")
-    press("backToShelves")
+    if button("backToShelves").exists {
+      press("backToShelves")
+    } else {
+      // Done leads on to the rest, and the shelf lies below it.
+      swipeFromTheEdge()
+      swipeFromTheEdge()
+    }
     see(text("shelvesTitle"))
     settle(3)
   }

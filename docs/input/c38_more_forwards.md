@@ -143,3 +143,14 @@ Run 52416053595 of `cards` (29 Dec, about 5:50 am IST) read nothing and decided 
 | iPhone simulator | 483 of 950, 2 wrong | 465 of 950, 1 wrong |
 
 So part 4 cost 9 cards on Android and 18 on the iPhone, cards that came back with a broken word in Devanagari, and took away three of the four wrong ticks. That is the trade the task asks for. The one left is K0800, the Gujarati "જય માતાજી" that the iPhone's Hindi reader made into "४थ भाताछ". Words alone cannot tell that from a name. It waits for Track B's guard (`for_track_b.md`, C37's line).
+
+## Part 5: sayings of faith in Latin letters are held (C46, finding 1)
+
+C46's fourth look at safety (`docs/input/safety4.md`, finding 1) found that since C38 a saying of faith in Latin letters was ticked on Quotes: "uski kripa se sab hota hai", "upar wala sab dekh raha hai" and three more, none ticked before C38. Part 3 had made "aashirwad" and "dua" known words for birthday wishes, which also let them through. A greeting with "sabka malik ek" was ticked on Good morning even before C38.
+
+- **A plain saying with a word of faith is never ticked:** grace, prayer, blessings, the guru, "the One above" and the rest (kripa, prarthana, aashirwad, dua, rehmat, barkat, ibadat, jaap, maula, guru, prabhu, dharma, pooja, prayer, faith, blessing, almighty, divine and others), in Latin letters and in Devanagari. They are a list of their own for sayings, and not words of faith for every card, because "Bhagwan aapko khush rakhe" on a birthday card is a wish and stays ticked.
+- **"Sabka malik ek", "upar wala" and their spellings are words of faith,** so a good morning with them holds its tick.
+
+**Examples:** C46's test (`test/safety/safety4_faith_sayings_test.dart`, now in the package: six cases failed, all pass) and 15 new invented sayings of faith in `c38_sayings.csv` (set "faith"), 15 of 15 now unticked; 2 were ticked before (the English ones about prayer and faith).
+
+**Cost:** the three exams are unchanged (138 of 198, 123 of 174, 74 of 154; Kept safe 123, 64 and 26), and so are C37's cards on their true words (748 of 950). One of Track A's 24 invented sayings, "बड़ों का आशीर्वाद सबसे बड़ी पूँजी है", is held now because it names a blessing (19 instead of 20).
