@@ -33,6 +33,9 @@ class PassingPictures extends StatefulWidget {
   /// How long one stays, with its coming and going.
   static const Duration stay = Duration(milliseconds: 520);
 
+  /// One that the phone does not show within this time makes room for the next.
+  static const Duration patience = Duration(seconds: 5);
+
   @override
   State<PassingPictures> createState() => _PassingPicturesState();
 }
@@ -56,6 +59,9 @@ class _PassingPicturesState extends State<PassingPictures>
   int _asking = 0;
   int _next = 0;
   bool _still = true;
+
+  /// None passes twice: the search opens the newest ones too, a little later.
+  final Set<String> _taken = <String>{};
 
   /// A new one at most this often, while they move.
   static const Duration _between = Duration(milliseconds: 180);
@@ -86,11 +92,14 @@ class _PassingPicturesState extends State<PassingPictures>
   Future<void> _take(String id) async {
     if (_shown.length + _asking >= PassingPictures.most) return;
     if (!_still && _ticker.isActive && _now - _lastTaken < _between) return;
+    if (!_taken.add(id)) return;
     _lastTaken = _now;
     _asking++;
     Uint8List? bytes;
     try {
-      bytes = await AppScope.of(context).engine.thumbnail(id, size: 64);
+      bytes = await AppScope.of(context).engine
+          .thumbnail(id, size: 64)
+          .timeout(PassingPictures.patience, onTimeout: () => null);
     } on Exception {
       bytes = null;
     } finally {
@@ -119,6 +128,11 @@ class _PassingPicturesState extends State<PassingPictures>
   Widget build(BuildContext context) {
     _still = KitStill.of(context);
     if (_still && _ticker.isActive) _rest();
+    // The phone has just said that it is well: the first ones came before that
+    // and would stand there for good.
+    if (!_still && !_ticker.isActive && _shown.isNotEmpty) {
+      unawaited(_ticker.start());
+    }
     return IgnorePointer(
       child: ExcludeSemantics(
         child: LayoutBuilder(

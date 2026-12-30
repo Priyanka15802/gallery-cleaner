@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/brand.g.dart';
+import 'package:app/src/state/phone_tired.dart';
 import 'package:app/src/widgets/large_view.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -29,6 +30,9 @@ const int _framesPerSecond = 30;
 /// films that people see upright, so nothing there is scaled.
 const Size _app = Size(390, 780);
 const double _pixels = 2;
+
+/// How round the corners of the phone are.
+const double _corner = 18;
 
 const Key _filmed = Key('filmed');
 const KitColors _colors = KitColors.light;
@@ -98,15 +102,12 @@ enum _Cut {
 /// are made side by side.
 void films(String code) {
   late final StoreCards cards;
-  late final ui.Image icon;
+  late final ui.Image scene;
 
   setUpAll(() async {
     await loadStoreFonts();
     cards = await StoreCards.draw(code);
-    final codec = await ui.instantiateImageCodec(
-      File('../../brand/icons/icon_1024.png').readAsBytesSync(),
-    );
-    icon = (await codec.getNextFrame()).image;
+    scene = await loadPicture('$storeFolder/look/first.png');
     Directory(_folder).createSync(recursive: true);
   });
 
@@ -119,7 +120,7 @@ void films(String code) {
       // Tests draw every shadow as a hard black edge.
       debugDisableShadows = false;
       try {
-        await _film(tester, platform, code, cards, icon);
+        await _film(tester, platform, code, cards, scene);
       } finally {
         debugDisableShadows = true;
         debugDefaultTargetPlatformOverride = null;
@@ -134,7 +135,7 @@ Future<void> _film(
   TargetPlatform platform,
   String code,
   StoreCards cards,
-  ui.Image icon,
+  ui.Image scene,
 ) async {
   tester.view
     ..physicalSize = _app * _pixels
@@ -144,6 +145,11 @@ Future<void> _film(
   final words = filmWords(code);
   final onIPhone = platform == TargetPlatform.iOS;
 
+  // A phone that is cool and charged, or everything that moves would stand.
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    PhoneTired.phone,
+    (_) async => false,
+  );
   await tester.pumpWidget(
     RepaintBoundary(
       key: _filmed,
@@ -170,7 +176,7 @@ Future<void> _film(
   await camera.tap(button(text.welcomeButton));
 
   camera.say(words['search']!);
-  await camera.roll(1.4);
+  await camera.roll(2);
 
   // Said while it happens, so that nobody thinks a search is over in seconds.
   camera.say(words['skip']!);
@@ -222,7 +228,7 @@ Future<void> _film(
     await camera.roll(1.3);
   }
 
-  await camera.end(icon, words['end']!);
+  await camera.end(scene, words['end']!);
   await tester.runAsync(camera.close);
   debugPrint('$code: ${camera.seconds.toStringAsFixed(1)} seconds');
   // Apple takes 15 to 30 seconds. Shorter is watched to the end.
@@ -249,6 +255,8 @@ class _Camera {
   final List<_Cut> _cuts;
   final Map<_Cut, Process> _encoders = <_Cut, Process>{};
   final Map<(_Cut, String), ui.Image> _captions = <(_Cut, String), ui.Image>{};
+
+  final Map<_Cut, ui.Image> _grounds = <_Cut, ui.Image>{};
 
   int _count = 0;
   double get seconds => _count / _framesPerSecond;
@@ -359,13 +367,13 @@ class _Camera {
     }
   }
 
-  /// The icon, the name and the address.
-  Future<void> end(ui.Image icon, String small) async {
+  /// The camera, the name and the address.
+  Future<void> end(ui.Image scene, String small) async {
     final cards = <_Cut, ui.Image>{
       for (final cut in _cuts)
         cut: StoreCards.paint(
           cut.size,
-          (canvas, size) => _endCard(canvas, cut, icon, _code, small),
+          (canvas, size) => _endCard(canvas, cut, scene, _code, small),
         ),
     };
     const frames = 2.1 * _framesPerSecond;
@@ -410,7 +418,14 @@ class _Camera {
     ..filterQuality = FilterQuality.medium;
 
   void _draw(Canvas canvas, _Cut cut) {
-    canvas.drawRect(Offset.zero & cut.size, Paint()..color = _colors.primary);
+    canvas.drawImage(
+      _grounds[cut] ??= StoreCards.paint(
+        cut.size,
+        (canvas, size) => _ground(canvas, cut),
+      ),
+      Offset.zero,
+      Paint(),
+    );
     _drawWords(canvas, cut);
 
     final place = cut.phone;
@@ -422,7 +437,7 @@ class _Camera {
       ..clipRRect(
         RRect.fromRectAndRadius(
           Offset.zero & place.size,
-          Radius.circular(18 * scale),
+          Radius.circular(_corner * scale),
         ),
       )
       ..drawImageRect(
@@ -447,7 +462,8 @@ class _Camera {
           words,
           Offset.zero & size,
           largest: cut.largest,
-          color: _colors.onPrimary,
+          color: storeInk,
+          weight: FontWeight.w800,
           align: cut == _Cut.wide ? TextAlign.left : TextAlign.center,
         ),
       );
@@ -504,68 +520,72 @@ class _Camera {
   }
 }
 
+/// The gold behind the phone, with the phone's shadow on it.
+void _ground(Canvas canvas, _Cut cut) {
+  paintGold(canvas, cut.size);
+  final width = cut.phone.width;
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      cut.phone.shift(Offset(0, width * 0.02)),
+      Radius.circular(_corner * width / _app.width),
+    ),
+    Paint()
+      ..color = storeShade
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, width * 0.025),
+  );
+}
+
 void _endCard(
   Canvas canvas,
   _Cut cut,
-  ui.Image icon,
+  ui.Image scene,
   String code,
   String small,
 ) {
   final size = cut.size;
-  canvas.drawRect(Offset.zero & size, Paint()..color = _colors.primary);
+  paintGold(canvas, size);
   final wide = size.width > size.height;
-  final side = wide ? 380.0 : 420.0;
-  final top = wide ? 120.0 : 430.0;
-  final place = Rect.fromLTWH((size.width - side) / 2, top, side, side);
-  canvas
-    ..save()
-    ..clipRRect(RRect.fromRectAndRadius(place, Radius.circular(side * 0.22)))
-    ..drawImageRect(
-      icon,
-      Offset.zero & Size(icon.width.toDouble(), icon.height.toDouble()),
-      place,
-      Paint()..filterQuality = FilterQuality.medium,
-    )
-    ..restore();
+  final across = wide ? 760.0 : size.width * 1.05;
+  final top = wide ? 40.0 : 300.0;
+  paintScene(canvas, scene, Offset((size.width - across) / 2, top), across);
 
-  void line(String words, double y, double height, double largest, Color c) =>
-      writeInBox(
-        canvas,
-        words,
-        Rect.fromLTWH(size.width * 0.07, y, size.width * 0.86, height),
-        largest: largest,
-        color: c,
-      );
-  final below = place.bottom;
+  void line(
+    String words,
+    double y,
+    double height,
+    double largest, {
+    FontWeight? weight,
+  }) => writeInBox(
+    canvas,
+    words,
+    Rect.fromLTWH(size.width * 0.07, y, size.width * 0.86, height),
+    largest: largest,
+    color: storeInk,
+    weight: weight,
+  );
+  final below = top + across * scene.height / scene.width;
   line(
     code == 'en' ? Brand.name : Brand.nameHindi,
-    below + 30,
-    150,
-    110,
-    _colors.onPrimary,
+    below + 10,
+    170,
+    118,
+    weight: FontWeight.w800,
   );
   line(
     pictureWords(code)['feature']!.caption,
-    below + 180,
+    below + 185,
     wide ? 70 : 130,
     50,
-    _colors.primarySoft,
   );
   // Apple wants a preview to stay within the app.
   if (cut != _Cut.appStore) {
     line(
       Uri.parse(Brand.siteUrl).host,
-      below + (wide ? 265 : 330),
+      below + (wide ? 265 : 335),
       90,
       62,
-      _colors.onPrimary,
+      weight: FontWeight.w800,
     );
   }
-  line(
-    small,
-    size.height - (wide ? 130 : 260),
-    wide ? 90 : 170,
-    34,
-    _colors.primarySoft,
-  );
+  line(small, size.height - (wide ? 110 : 260), wide ? 80 : 170, 34);
 }

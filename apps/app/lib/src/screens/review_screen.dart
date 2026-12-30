@@ -20,10 +20,12 @@ import '../words.dart';
 import 'done_screen.dart';
 import 'swipe_screen.dart';
 
-/// One shelf, or the person's videos or screenshots, in a grid to tick.
+/// One shelf, or the person's videos, screenshots or posters, in a grid to
+/// tick.
 class ReviewScreen extends StatefulWidget {
   const ReviewScreen({required Shelf this.shelf, super.key})
     : screenshots = false,
+      posters = false,
       greetings = false,
       top = null;
 
@@ -32,12 +34,14 @@ class ReviewScreen extends StatefulWidget {
   const ReviewScreen.videos({this.top, super.key})
     : shelf = null,
       screenshots = false,
+      posters = false,
       greetings = false;
 
   /// Only the videos that look like greetings. Nothing is ticked in advance.
   const ReviewScreen.videoGreetings({super.key})
     : shelf = null,
       screenshots = false,
+      posters = false,
       greetings = true,
       top = null;
 
@@ -46,13 +50,24 @@ class ReviewScreen extends StatefulWidget {
   const ReviewScreen.screenshots({super.key})
     : shelf = null,
       screenshots = true,
+      posters = false,
       greetings = false,
       top = null;
 
-  /// Null for videos and screenshots.
+  /// Posters and announcements whose day has passed, by year. Only for an
+  /// engine that is also a [PosterApi].
+  const ReviewScreen.posters({super.key})
+    : shelf = null,
+      screenshots = false,
+      posters = true,
+      greetings = false,
+      top = null;
+
+  /// Null for videos, screenshots and posters.
   final Shelf? shelf;
 
   final bool screenshots;
+  final bool posters;
   final bool greetings;
 
   /// Stands above the grid. Only among all videos.
@@ -72,6 +87,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
     null when widget.screenshots => ReviewController.screenshots(
       AppScope.of(context).engine,
       AppScope.of(context).engine as ScreenshotApi,
+      binLog: AppScope.of(context).binLog,
+    ),
+    null when widget.posters => ReviewController.posters(
+      AppScope.of(context).engine,
+      AppScope.of(context).engine as PosterApi,
       binLog: AppScope.of(context).binLog,
     ),
     null when widget.greetings => ReviewController.videoGreetings(
@@ -388,12 +408,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
 }
 
 extension on ReviewController {
-  /// Clearing videos and screenshots is a part of Pro, like the Pro shelves.
+  /// Clearing videos, screenshots and posters is a part of Pro, like the Pro
+  /// shelves.
   bool get needsPro => shelf == null || proShelves.contains(shelf);
 
   String title(AppText text) => switch (shelf) {
     final Shelf shelf => text.shelf(shelf),
     null when isScreenshots => text.screenshotsTitle,
+    null when isPosters => text.postersTitle,
     null when isGreetings => text.videosGreetings,
     null => text.videosTitle,
   };
@@ -416,6 +438,8 @@ class _Top extends StatelessWidget {
         ? text.videosGreetingsNote
         : videos
         ? text.videosNote
+        : review.isPosters
+        ? text.postersNote
         : text.screenshotsNote;
     final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
     return Padding(
@@ -636,7 +660,11 @@ class _GroupHead extends StatelessWidget {
           Semantics(
             sortKey: const OrdinalSortKey(1),
             child: Text(
-              (group.year == null ? text.scanFound : text.screenshotsFound)(
+              (group.year == null
+                  ? text.scanFound
+                  : review.isPosters
+                  ? text.postersFound
+                  : text.screenshotsFound)(
                 count,
                 text.number(count),
                 text.size(bytes),
