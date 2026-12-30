@@ -6,6 +6,33 @@ import XCTest
 final class WalkTests: Walk {
   /// From the first start to the bin. The other tests need what this one allows
   /// and finds.
+  func testSwipe() {
+    app.launch()
+    see(text("welcomeLine"))
+    press("welcomeButton")
+    see(text("permissionTitle"))
+    press("permissionButton")
+    answer(["Allow Full Access"])
+    see(text("shelvesTitle"))
+    press("noticeOffer")
+    answer(["Allow"])
+    see(button("firstSee"), within: 900, enabled: true)
+    press("firstSee")
+    see(button("reviewMove"))
+    picture("shelf")
+    for turn in 1...4 {
+      swipeFromTheEdge()
+      if text("shelvesTitle").waitForExistence(timeout: 5) {
+        print("WALK PROBE went back at swipe \(turn)")
+        picture("back")
+        return
+      }
+      print("WALK PROBE swipe \(turn) stayed")
+    }
+    app.buttons["Back"].firstMatch.tap()
+    print("WALK PROBE the button goes back: \(text("shelvesTitle").waitForExistence(timeout: 10))")
+  }
+
   func testMoving() {
     app.launch()
     see(text("welcomeLine"))
