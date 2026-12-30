@@ -58,6 +58,68 @@ Since C43 the engine reads an image a second time when it came through a chat, l
 
 What it costs, on the test gallery of `testdata/make_gallery.py`: on the Android emulator a search of 3,304 images took 56 min 0 s instead of 52 min 57 s (5.8% longer), the first shelf came after 2.1 s instead of 2.9 s, the most memory was 304 MB instead of 313 MB, and the same 1,553 images were ticked, none wrongly (`speed` run 52462357554, with `main` measured first on the same emulator). On the iPhone simulator, with Apple's Vision still reading again too, a search of 827 images took 2,267 s, and the second reading was 896 s of the 4,522 s that its parts worked side by side, about a fifth (`iphone-engine` run 52495034524). That was more than a tenth, so the iPhone now reads again with the Hindi reader alone; how long that takes is not measured yet, because GitHub had no Mac with an Apple chip free on 29 December. Each extra reading took about as long as the first in the trial. The app does not grow, because no model is added.
 
+## C50: when an image came, as a hint for posters with a person
+
+**The result: the hint stays out of the engine.** It moved 15 of the 82 photos of the person's own people from Kept safe to Take a look on Android and 19 on the iPhone, and C50 allows at most one in ten. It would also make the search on a real gallery much more than a tenth longer. Nothing was ticked that was not ticked before.
+
+The owner's second exam is not in `docs/BENCH.md` yet, so this follows the task's own idea. After C48 Android still leaves 58 of 88 drawn posters with a person on Kept safe, because their edges look too much like a photo. The idea: an image from a chat with a face and no camera details that came within a day of a festival the calendar knows, or between 4 and 11 in the morning, has its words read even when nothing looks designed around the person. Then it is decided as in C48: a clear greeting, festival or saying with nothing personal in it goes to Take a look, never ticked.
+
+**How it was tried.** The engine as tried is on the branch `claude/c-c50-people-posters` (`PosterTime` in `packages/engine/lib/src/rules/poster_time.dart`). It is not on `main`. Only the festival days could be tried on the phones, because a test gallery copied to a phone gets its day from the file name, and the engine then takes noon as the time, which is no morning. The family's own photos of Diwali in `testdata/people_posters` now come between 7 and 10 November 2026, around Diwali, as real ones do. Before that their days were spread over the year. That changes nothing for today's engine: its counts here are those of C48. The score now also counts by whether an image came around a festival.
+
+| Android emulator | ticked | Take a look | Devotional | Kept safe | nowhere |
+| --- | --- | --- | --- | --- | --- |
+| 88 posters with a person, before | 0 | 28 | 1 | 58 | 1 |
+| 88 posters with a person, after | 0 | **33** | 2 | 52 | 1 |
+| of them 63 around a festival, before | 0 | 22 | 0 | 40 | 1 |
+| of them 63 around a festival, after | 0 | 27 | 1 | 34 | 1 |
+| 82 traps, before | 0 | 3 | 0 | **79** | 0 |
+| 82 traps, after | 0 | **18** | 0 | **64** | 0 |
+| of them 25 photos of Diwali, before | 0 | 1 | 0 | 24 | 0 |
+| of them 25 photos of Diwali, after | 0 | **11** | 0 | 14 | 0 |
+| of them 25 other traps around a festival, before | 0 | 2 | 0 | 23 | 0 |
+| of them 25 other traps around a festival, after | 0 | 7 | 0 | 18 | 0 |
+| 27 statues and paintings of faith, before | 0 | 0 | 16 | 11 | 0 |
+| 27 statues and paintings of faith, after | 0 | 0 | 19 | 8 | 0 |
+| 27 other statues and paintings, before | 3 | 6 | 0 | 17 | 1 |
+| 27 other statues and paintings, after | 3 | 9 | 0 | 14 | 1 |
+
+| iPhone simulator | ticked | Take a look | Devotional | Kept safe | nowhere |
+| --- | --- | --- | --- | --- | --- |
+| 88 posters with a person, before | 1 | 30 | 0 | 57 | 0 |
+| 88 posters with a person, after | 1 | **38** | 1 | 48 | 0 |
+| of them 63 around a festival, before | 1 | 23 | 0 | 39 | 0 |
+| of them 63 around a festival, after | 1 | 31 | 1 | 30 | 0 |
+| 82 traps, before | 0 | 2 | 0 | **80** | 0 |
+| 82 traps, after | 0 | **21** | 0 | **61** | 0 |
+| of them 25 photos of Diwali, before | 0 | 1 | 0 | 24 | 0 |
+| of them 25 photos of Diwali, after | 0 | **15** | 0 | 10 | 0 |
+| of them 25 other traps around a festival, before | 0 | 1 | 0 | 24 | 0 |
+| of them 25 other traps around a festival, after | 0 | 6 | 0 | 19 | 0 |
+| 27 statues and paintings of faith, before | 0 | 1 | 19 | 7 | 0 |
+| 27 statues and paintings of faith, after | 0 | 1 | 23 | 3 | 0 |
+| 27 other statues and paintings, before | 2 | 16 | 0 | 7 | 2 |
+| 27 other statues and paintings, after | 2 | 17 | 0 | 6 | 2 |
+
+**What it means.**
+
+1. **Too many of the person's own photos come along.** Of the 82 traps, 18 instead of 3 stand in Take a look on Android, 15 more (18%), and 21 instead of 2 on the iPhone, 19 more (23%). Among them are 10 (Android) and 14 (iPhone) of the 25 family photos of Diwali with "Happy Diwali" or "शुभ दीपावली" across, a selfie in a frame of lamps, or a caption. On a festival day, a family photo with a greeting looks to the words exactly like a poster. The limit was one in ten, so the hint is too loose.
+2. **It finds few posters.** Only 5 more of the 88 posters reach Take a look on Android, and 8 more on the iPhone. Most posters that came around a festival still stay on Kept safe, because their words are not a clear greeting once read, or the reader lost them.
+3. **Nothing new is ticked.** The three statues ticked on Android, and the two statues and P067 on the iPhone, are the same as before: the phone found no face on them (C48, point 1). On this gallery Android read 183 images instead of 133.
+4. **Mornings and the cost on a real gallery.** `packages/engine/test/rules/c50_poster_time_test.dart` counts, with the engine's own calendar, how many chat images of 2025 and 2026 the hint would reach. That depends on how a gallery is spread, so it gives four spreads:
+
+| Gallery | both parts | festival days | the festival day itself | mornings |
+| --- | --- | --- | --- | --- |
+| as many images each day, at every hour | 52.3% | 32.6% | 19.2% | 29.2% |
+| as many each day, 7 am to 11 pm | 49.5% | 32.6% | 19.2% | 25.0% |
+| three times as many around a festival, at every hour | 71.1% | 59.2% | 34.8% | 29.2% |
+| three times as many around a festival, 7 am to 11 pm | 69.4% | 59.2% | 34.8% | 25.0% |
+
+The calendar knows 38 festivals, so a day within one day of one is about a third of all days. How much longer the search takes follows from the speed run on a real phone (`docs/BENCH.md`, "On a real phone", 26 December). Of 4,497 images opened there, 2,081 were read, and about 2,416 were not, nearly all of them because of a face. Reading took 272 ms each, out of about 1,230 s of work in all. Every 10% of those 2,416 images that the hint sends to be read makes the search about 5% longer. So the festival days alone make it at least 17% longer, the mornings alone at least 13%, and both about 27%. Even the festival day itself, with no day either side, makes it about 10% longer if every day brings as many images, and 19% if festivals bring three times as many. Each is more than a tenth.
+
+**What could still help, for the owner to decide.** The look of C48 is what keeps family photos out: of the 15 traps that this hint showed, none had passed it. Reading more posters with a person needs a better sign that something was designed around somebody (a frame, a logo, a ribbon of letters), not the day alone. The owner's second exam on his own gallery, when it comes, will show which kind of poster is lost most.
+
+Runs of `people-posters`: before 52704439678 (`main` with the new days of the Diwali photos), after 52704386713 (Android) and 52713147690 (Android again, the same counts, and the iPhone).
+
 ## C48: forwards with a person on them
 
 The owner's first exam on his own gallery showed nine real forwards on Kept safe because a person is on them: an image with a large face, or one that does not look drawn, was put on Kept safe without its words being read. Since C48 the engine reads the words of an image from a chat that has a face, has no camera details, and looks as if something was designed around the person: at least half of the preview is smooth, and two of its four edge bands are smooth too (`packages/engine/lib/src/scan/designed_around.dart`). If the words are a clear greeting, festival or saying, and nothing in them is personal, about the person's own people or a paper, it goes to **Take a look**, never ticked and with no button for many. A word of faith sends it to Devotional, as before. Everything else with a face stays on Kept safe (`DecisionRules._isPosterOfSomebody`).
