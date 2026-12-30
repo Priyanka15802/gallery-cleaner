@@ -1198,8 +1198,8 @@ final class _Reading {
 
   /// "Upar wala sab dekh raha hai", "Sabka malik ek", "Uski marzi".
   static final RegExp _faithPhrase = RegExp(
-    r'(?:u|oo)p[ae]r ?wa+l[aeio]n?|sab ?ka ma+lik|the one above|'
-    r'(?:us|un|uss|unn)(?:ki|ke) (?:marzi|marji|mehar|meher|kirpa|kripa)|'
+    r'\b(?:u|oo)p[ae]r ?wa+l[aeio]n?\b|\bsab ?ka ma+lik\b|\bthe one above\b|'
+    r'\b(?:us|un|uss|unn)(?:ki|ke) (?:marzi|marji|mehar|meher|kirpa|kripa)\b|'
     'ऊपर ?वाल|सबका मालिक|सब का मालिक',
     caseSensitive: false,
   );
