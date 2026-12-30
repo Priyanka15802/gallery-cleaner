@@ -58,7 +58,7 @@ class _OwnPhotosRunPageState extends State<OwnPhotosRunPage> {
     // In turns, because a test phone is not equally fast all the time. While
     // somebody waits for the look, it has to stand back.
     final alone = <int>[], besides = <int>[];
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 3; i++) {
       alone.add(await _search());
       final search = _search();
       final heard = <int>[];
