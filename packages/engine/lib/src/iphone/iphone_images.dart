@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../alike/own_photo_source.dart';
 import '../guards/image_look.dart';
 import '../guards/safety_facts.dart';
 import '../guards/safety_messages.g.dart';
@@ -10,7 +11,7 @@ import 'iphone_words.dart';
 
 /// Opens images on an iPhone. Apple's Vision reads English and finds the faces,
 /// and our own reader adds Hindi, in one go.
-final class IphoneImages implements ImageSource {
+final class IphoneImages implements GivesPreviews {
   IphoneImages(this._photos);
 
   final IphoneApi _photos;
@@ -32,6 +33,18 @@ final class IphoneImages implements ImageSource {
   Future<OpenedImage?> open(String id) async {
     final reading = await _photos.read(id, _readingSide, ImageLook.previewSide);
     return reading == null ? null : openedImageFrom(reading);
+  }
+
+  @override
+  Future<PhotoPixels?> preview(String id, int side) async {
+    final reading = await _photos.read(id, _readingSide, side);
+    return reading == null
+        ? null
+        : (
+            rgba: reading.previewRgba,
+            width: reading.previewWidth,
+            height: reading.previewHeight,
+          );
   }
 
   /// The first look works on [_readingSide]. Someone far away is small there.

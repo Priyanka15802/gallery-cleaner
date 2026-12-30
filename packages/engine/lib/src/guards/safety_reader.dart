@@ -59,6 +59,17 @@ final class SafetyReader {
     }
   }
 
+  /// Only the preview, with a longer side of [side]. The quick search for faces
+  /// comes with it.
+  Future<SafetyRow?> readPreview(String uri, int side) async {
+    try {
+      return await _api.inspect(uri, side, _smallestFace, side);
+    } on PlatformException catch (error) {
+      if (error.code == 'channel-error') rethrow;
+      return null;
+    }
+  }
+
   /// Loads the models for both looks, with one picture and nothing else to look
   /// at. The first image of a search then need not wait for them.
   Future<void> warmUp(String uri) => Future.wait(<Future<void>>[

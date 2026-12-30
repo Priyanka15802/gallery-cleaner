@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:contracts/contracts.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../alike/own_photo_store.dart';
 import '../gallery/gallery_reader.dart';
 import '../guards/image_look.dart';
 import '../guards/safety_facts.dart';
@@ -219,6 +220,7 @@ final class ScanStore {
         onDowngrade: (db, _, _) => _startAgain(db),
         onOpen: (db) async {
           await VideoStore.create(db);
+          await OwnPhotoStore.create(db);
           await _createKeptLooks(db);
           await _createBroughtBack(db);
           await _createPlaces(db);
@@ -563,6 +565,7 @@ final class ScanStore {
   List<ImageFingerprint>? _keptLooks;
 
   late final VideoStore videos = VideoStore(_db);
+  late final OwnPhotoStore ownShots = OwnPhotoStore(_db);
 
   Future<void> close() => _db.close();
 
@@ -1337,6 +1340,7 @@ final class ScanStore {
     _wishesOnPapers.clear();
     await txn.delete('images');
     await txn.delete('prints');
+    await txn.delete('own_photos');
     await txn.delete('finished_search');
   });
 
@@ -1520,6 +1524,7 @@ final class ScanStore {
     'bin',
     'brought_back',
     'images',
+    'own_photos',
     'prints',
     'videos',
   ];
