@@ -158,6 +158,9 @@ final class WalkTests: Walk {
 
   func testTrial() {
     app.launch()
+    let idle = Double(ProcessInfo.processInfo.environment["WALK_IDLE"] ?? "0") ?? 0
+    see(button("welcomeButton"))
+    _ = app.staticTexts["never"].waitForExistence(timeout: idle)
     for (key, there) in [("welcomeButton", text("permissionTitle"))] {
       for turn in 1...4 {
         let one = find(button(key))
@@ -171,6 +174,7 @@ final class WalkTests: Walk {
         picture("lost")
       }
     }
+    _ = app.staticTexts["never"].waitForExistence(timeout: idle)
     for turn in 1...4 {
       let one = button("permissionButton")
       print("WALK \(Date()) tap \(turn) on permission, exists \(one.exists)")

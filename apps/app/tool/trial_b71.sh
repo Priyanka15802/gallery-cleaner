@@ -79,19 +79,20 @@ while [ "$(date +%s)" -lt "$end" ]; do
     xcrun simctl terminate "$phone" "$id" || true
   fi
   xcrun simctl spawn "$phone" log stream --level debug --style compact \
-    --predicate 'process == "Runner" AND eventMessage CONTAINS "B71"' >"$out/r$round.log" 2>&1 &
+    --predicate 'process == "Runner" AND eventMessage CONTAINS "B71 2"' >"$out/r$round.log" 2>&1 &
   log=$!
-  TEST_RUNNER_WALK_WORDS="$PWD/apps/app/lib/l10n/app_en.arb" TEST_RUNNER_WALK_PICTURES="$out" \
+  idle=$(((round % 2) * 40))
+  TEST_RUNNER_WALK_IDLE=$idle TEST_RUNNER_WALK_WORDS="$PWD/apps/app/lib/l10n/app_en.arb" TEST_RUNNER_WALK_PICTURES="$out" \
     TEST_RUNNER_WALK_PREFIX="r$round-$way-" \
     xcodebuild test-without-building "${same[@]/Runner.xcworkspace/apps/app/ios/Runner.xcworkspace}" \
     -destination "id=$phone" -parallel-testing-enabled NO -collect-test-diagnostics never \
     -only-testing:RunnerUITests/WalkTests/testTrial >"$out/r$round.txt" 2>&1 || true
   kill "$log" || true
   log=
-  echo "== round $round $way $(date +%T)"
+  echo "== round $round $way idle $idle $(date +%T)"
   grep -E "^WALK|^Test Case.*(passed|failed)|error:" "$out/r$round.txt" | cut -c1-220
   if grep -qE "^WALK LOST|error:" "$out/r$round.txt"; then
-    grep "B71" "$out/r$round.log" | cut -c1-330
+    grep "B71 2" "$out/r$round.log" | cut -c1-330
     grep -E "t = .*(Tap|Synth|interrupt|alert|Wait for)" "$out/r$round.txt" | cut -c1-200 | head -60
     file="$(ls "$out"/r$round-*lost*.png | head -1)"
     sips -s format jpeg -s formatOptions 50 -Z 600 "$file" --out /tmp/late.jpg >/dev/null &&
