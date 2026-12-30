@@ -149,7 +149,7 @@ void main() {
       expect(await after(tester, ScanStage.reading, some), null);
       await tester.pump(const Duration(seconds: 55));
       expect(scan.firstWin, null);
-      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(tick * 100);
       expect(scan.firstWin?.shelf, Shelf.goodMorning);
       expect(await after(tester, ScanStage.reading, few), null);
       expect(await after(tester, ScanStage.reading, some), Shelf.goodMorning);
@@ -496,6 +496,8 @@ void main() {
           await tester.pumpAndSettle();
         }
         expect(both, greaterThan(5));
+        // The careful look for people, which follows a search (B75).
+        await tester.pump(tick * 100);
       });
     }
   });

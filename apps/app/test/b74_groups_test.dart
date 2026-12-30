@@ -6,6 +6,7 @@ import 'package:app/src/routes.dart';
 import 'package:app/src/screens/review_screen.dart';
 import 'package:app/src/state/review_controller.dart';
 import 'package:app/src/state/swipe_session.dart';
+import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:engine/src/guards/image_look.dart';
 import 'package:engine/src/guards/safety_facts.dart';
@@ -38,6 +39,7 @@ void main() {
     );
     addTearDown(review.dispose);
     await review.load();
+    await pumpEventQueue();
     return review;
   }
 
@@ -164,8 +166,7 @@ void main() {
   });
 
   group('ticks', () {
-    test('"Tick all" is off until the owner says yes', () async {
-      expect(ReviewController.tickLookGroupsByDefault, isFalse);
+    test('without "Tick all" one tap ticks nothing', () async {
       final review = await open(LookPhone.mixed(70));
       expect(review.tickedCount, 0);
       expect(review.hasTickAll, isFalse);
@@ -240,6 +241,7 @@ void main() {
       Size size = const Size(400, 6000),
       double textScale = 1,
       Locale locale = const Locale('en'),
+      int? looked,
     }) async {
       tester.platformDispatcher.textScaleFactorTestValue = textScale;
       addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -250,7 +252,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         GalleryApp(
-          engine: LookPhone.mixed(70),
+          engine: LookPhone.mixed(70)..looked.value = looked,
           store: FakeStore(),
           locale: locale,
         ),
@@ -277,7 +279,7 @@ void main() {
     );
 
     testWidgets('every heading with its number, and no button', (tester) async {
-      await show(tester);
+      await show(tester, tickAll: false);
       double? above;
       for (final title in <String>[
         text.shelfGoodMorning,
@@ -324,13 +326,17 @@ void main() {
 
     for (final locale in AppText.supportedLocales) {
       testWidgets('switched on, no word is broken: $locale', (tester) async {
-        for (final (width, textScale) in <(double, double)>[
-          (360, 1),
-          (320, 1.3),
+        for (final (width, textScale, looked) in <(double, double, int?)>[
+          (360, 1, null),
+          (320, 1.3, null),
+          // While it still looks for people (B75).
+          (360, 1, 30),
+          (320, 1.3, 30),
           // The others break words elsewhere at double size, until somebody
           // has read them.
-          if (<String>{'en', 'hi', 'mr'}.contains(locale.languageCode))
-            (320, 2),
+          if (<String>{'en', 'hi', 'mr'}.contains(
+            locale.languageCode,
+          )) ...<(double, double, int?)>[(320, 2, null), (320, 2, 30)],
         ]) {
           await show(
             tester,
@@ -338,14 +344,24 @@ void main() {
             size: Size(width, 12000),
             textScale: textScale,
             locale: locale,
+            looked: looked,
           );
+          if (looked != null) {
+            expect(find.text(_soFar(locale)), findsWidgets);
+          }
           expect(tester.takeException(), isNull);
-          expect(cutWords(), isEmpty, reason: '$width, $textScale');
+          expect(cutWords(), isEmpty, reason: '$width, $textScale, $looked');
           await tester.pumpWidget(const SizedBox());
         }
       });
     }
   });
+}
+
+/// Of 30 that had the look in the mixed gallery, 7 or 8 are greetings.
+String _soFar(Locale locale) {
+  final text = lookupAppText(locale);
+  return text.notSureTickSoFar(text.number(8));
 }
 
 String _rules(String name) =>

@@ -738,17 +738,33 @@ class _GroupHead extends StatelessWidget {
   String _tickAll(AppText text) =>
       _isWhole ? text.screenshotsTickYear : text.reviewTickPicks;
 
-  /// Always as large as the larger of its two buttons, also when neither has
+  /// While the careful look for people goes on, one button says how many it can
+  /// tick so far, and stands still once something is ticked. Otherwise it would
+  /// change places with the other one under the finger.
+  bool get _countsSoFar => group.look != null && review.isLooking;
+
+  int? get _shown {
+    final isTicked = review.hasTicks(group);
+    if (_countsSoFar) {
+      return isTicked
+          ? 0
+          : review.canTickWhole(group)
+          ? 2
+          : null;
+    }
+    // A year, or all greetings, with some ticks can still be ticked as a whole.
+    if (review.canTickWhole(group)) return 1;
+    if (isTicked) return 0;
+    return review.hasPicks(group) ? 1 : null;
+  }
+
+  String _soFar(AppText text, int count) =>
+      text.notSureTickSoFar(text.number(count));
+
+  /// Always as large as the largest of its buttons, also when none of them has
   /// anything to do and none is shown.
   Widget _allTicks(AppText text, {required bool large}) => IndexedStack(
-    // A year, or all greetings, with some ticks can still be ticked as a whole.
-    index: review.canTickWhole(group)
-        ? 1
-        : review.hasTicks(group)
-        ? 0
-        : review.hasPicks(group)
-        ? 1
-        : null,
+    index: _shown,
     alignment: large && _named
         ? AlignmentDirectional.centerStart
         : AlignmentDirectional.centerEnd,
@@ -768,6 +784,22 @@ class _GroupHead extends StatelessWidget {
         onPressed: () =>
             _isWhole ? review.tickWhole(group) : review.tickPicks(group),
       ),
+      if (group.look?.mayTickWhole ?? false) ...<Widget>[
+        KitButton(
+          label: _soFar(text, review.countInOneTap(group)),
+          spoken: _spoken(text, _soFar(text, review.countInOneTap(group))),
+          kind: KitButtonKind.quiet,
+          wide: false,
+          onPressed: () => review.tickWhole(group),
+        ),
+        // Never shown. It keeps the place for the largest number.
+        KitButton(
+          label: _soFar(text, group.items.length),
+          kind: KitButtonKind.quiet,
+          wide: false,
+          onPressed: null,
+        ),
+      ],
     ],
   );
 }
