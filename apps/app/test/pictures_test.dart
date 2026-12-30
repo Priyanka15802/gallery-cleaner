@@ -42,6 +42,7 @@ const Set<String> _pictured = <String>{
   'review',
   'large_view',
   'review_not_sure',
+  'review_not_sure_groups',
   'swipe',
   'swipe_over',
   'confirm',
