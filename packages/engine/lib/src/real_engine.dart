@@ -64,6 +64,7 @@ class RealEngine
     @visibleForTesting PhoneApi? phone,
     @visibleForTesting Gallery? gallery,
     @visibleForTesting ImageSource? images,
+    @visibleForTesting ReadsAgain? readsAgain,
     @visibleForTesting PhoneBin? bin,
     @visibleForTesting PhoneVideos? videos,
     @visibleForTesting ImageSource? videoStills,
@@ -79,6 +80,7 @@ class RealEngine
          phone ?? PhoneApi(),
          gallery,
          images,
+         readsAgain,
          bin,
          videos,
          videoStills,
@@ -97,6 +99,7 @@ class RealEngine
     this._phone,
     Gallery? gallery,
     ImageSource? images,
+    ReadsAgain? readsAgain,
     PhoneBin? bin,
     PhoneVideos? videos,
     ImageSource? videoStills,
@@ -118,7 +121,8 @@ class RealEngine
           images ??
           (_isIphone ? IphoneImages(IphoneApi()) : _PhoneImages(_phone)),
       // C43: only with the phone's own images, never with those of a test.
-      _readsAgain = images == null ? readsAgainOnThisPhone() : null,
+      _readsAgain =
+          readsAgain ?? (images == null ? readsAgainOnThisPhone() : null),
       _phoneBin = bin ?? (_isIphone ? IphoneBin(IphoneApi()) : AndroidBin()),
       _videos =
           videos ??

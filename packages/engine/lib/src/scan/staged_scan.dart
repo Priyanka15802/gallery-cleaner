@@ -1014,6 +1014,7 @@ final class StagedScan {
         () => _measureInBackground(opened),
       );
       var text = opened.text;
+      var readings = const <AgainWords>[];
       var isKnown = false;
       // Reading takes far longer than everything else.
       if (text == null &&
@@ -1029,7 +1030,8 @@ final class StagedScan {
           isKnown = true;
         }
         if (known != null) {
-          text = known;
+          text = known.text;
+          readings = known.readings;
         } else {
           final words = await _words(store, id, safety, cut);
           if (words == null) return null;
@@ -1041,6 +1043,7 @@ final class StagedScan {
         id: id,
         text: text,
         safety: safety,
+        readings: readings,
         isFavourite: opened.row.isFavourite,
         fingerprint: fingerprint,
         bytes: opened.bytes,
@@ -1055,7 +1058,10 @@ final class StagedScan {
             !isKnown &&
             await store.isTickedGreeting(reading.after(look))) {
           // The words that gave the tick, also when a second reading found them.
-          _seen.add(fingerprint, preview, reading.text!);
+          _seen.add(fingerprint, preview, (
+            text: reading.text!,
+            readings: reading.readings,
+          ));
         }
       }
 
