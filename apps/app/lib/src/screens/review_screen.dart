@@ -316,7 +316,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
             ) ==
             true;
     if (!yes || !mounted) return;
-    _saidYes = true;
+    // Only a round that moved lets the next one go without our question: after a
+    // no in the phone's own box it comes again.
+    _saidYes = false;
     setState(() => _moving = true);
     // The search may have gone on while the question was open.
     final isStillSure = await _checkTicks();
@@ -357,6 +359,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       }
       return;
     }
+    _saidYes = true;
     KitTouch.done();
     unawaited(scope.scan.firstCleanDone());
     _movedSoFar.addAll(result.changedIds);

@@ -247,6 +247,9 @@ void main() {
     phone
       ..personSaysNo = false
       ..refuses = all.take(3).toSet();
+    // Nothing has moved yet, so our own question comes again.
+    await pressMove(tester, text);
+    expect(find.text(text.confirmTitle(11, '11')), findsOneWidget);
     await pressMove(tester, text);
     // The three stay without a tick, or they would be first in line again.
     expect(moveSome(text, 11, all.length - 11), findsOneWidget);
