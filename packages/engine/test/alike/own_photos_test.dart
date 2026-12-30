@@ -73,6 +73,20 @@ void main() {
 
   const second = Duration(seconds: 1), minute = Duration(minutes: 1);
 
+  test('a new search from the start forgets nothing of it', () async {
+    camera({
+      1: (sharp, Duration.zero),
+      2: (moved, second),
+      3: (poor, minute * 5),
+    });
+    final engine = await looked();
+    final found = await groups(engine);
+    expect(found, hasLength(1));
+    await engine.scan(fresh: true).drain<void>();
+    expect(await groups(engine), found);
+    expect(await poorOnes(engine), hasLength(1));
+  });
+
   test('shots of one moment stand together, the sharpest first', () async {
     camera({
       1: (soft, Duration.zero),

@@ -1336,12 +1336,12 @@ final class ScanStore {
     return <String>{for (final row in rows) row['id']! as String};
   }
 
-  /// Makes the next scan look at every image again.
+  /// Makes the next scan look at every image again. What is known about the
+  /// person's own photos stays, because no scan opens them.
   Future<void> forgetResults() => _db.transaction((txn) async {
     _wishesOnPapers.clear();
     await txn.delete('images');
     await txn.delete('prints');
-    await txn.delete('own_photos');
     await txn.delete('finished_search');
   });
 

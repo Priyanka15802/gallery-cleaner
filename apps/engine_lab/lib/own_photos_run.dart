@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
@@ -40,13 +41,10 @@ class _OwnPhotosRunPageState extends State<OwnPhotosRunPage> {
     if (mounted) setState(() => _status = text);
   }
 
-  Future<void> _search(String what) async {
+  Future<int> _search() async {
     final clock = Stopwatch()..start();
-    final end = await _engine.scan(fresh: true).last;
-    _say(
-      'own photos: search $what, ${end.total} images, '
-      '${clock.elapsedMilliseconds} ms',
-    );
+    await _engine.scan(fresh: true).last;
+    return clock.elapsedMilliseconds;
   }
 
   Future<void> _run() async {
@@ -56,34 +54,39 @@ class _OwnPhotosRunPageState extends State<OwnPhotosRunPage> {
         '${row.id}': row.name,
     };
     // The first one also loads the models.
-    await _search('to warm up');
-    await _search('alone');
-    // Somebody waits for the look all the time. It has to stand back.
+    _say('own photos: the first search took ${await _search()} ms');
+    // In turns, because a test phone is not equally fast all the time. While
+    // somebody waits for the look, it has to stand back.
+    final alone = <int>[], besides = <int>[];
+    for (var i = 0; i < 4; i++) {
+      alone.add(await _search());
+      final search = _search();
+      final heard = <int>[];
+      final waiting = _engine.lookAtOwnPhotos().listen(
+        (now) => heard.add(now.done),
+      );
+      besides.add(await search);
+      if (heard.isNotEmpty && heard.last > heard.first) {
+        _say('own photos: ${heard.last} opened during a search');
+      }
+      await waiting.cancel();
+    }
+    _say('own photos: searches alone $alone ms');
+    _say('own photos: searches while the look waits $besides ms');
+    OwnPhotosLook? first;
     var last = const OwnPhotosLook(done: 0, total: 0);
-    var isOver = false;
-    final looked = Completer<void>();
-    final search = _search('while the look waits');
-    _engine.lookAtOwnPhotos().listen(
-      (now) => last = now,
-      onError: looked.completeError,
-      onDone: () {
-        isOver = true;
-        looked.complete();
-      },
-    );
-    await search;
-    _say(
-      'own photos: ${last.done} looked at during that search'
-      '${isOver ? ', and it was over' : ''}',
-    );
     final clock = Stopwatch()..start();
-    await looked.future;
+    await _engine.lookAtOwnPhotos().forEach((now) {
+      first ??= now;
+      last = now;
+    });
     final took = clock.elapsedMilliseconds;
     _say(
       'own photos: ${last.done} of ${last.total} in $took ms, '
-      '${took ~/ (last.total == 0 ? 1 : last.total)} ms each',
+      '${took ~/ max(1, last.done - (first?.done ?? 0))} ms each',
     );
-    await _search('alone again');
+    // What was seen outlasts a new search.
+    await _search();
 
     final ticked = <String>{
       for (final shelf in Shelf.values)

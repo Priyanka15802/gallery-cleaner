@@ -215,6 +215,8 @@ def score(folder, said):
             wrong.append(f"a sharp photo is called poor: {names}")
         if kind == "blurred person" and shots[0]["poor"] and shots[0]["others"]:
             wrong.append(f"one tap takes a person: {names}")
+    if "opened during a search" in text:
+        wrong.append("own photos were opened during a search")
     ids = {}
     for name, row in rows.items():
         if row["group"] and name in notes:
