@@ -125,10 +125,15 @@ class _DoneScreenState extends State<DoneScreen> {
     if (mounted && pro) setState(() => _showPro = true);
     final BinResult(:changedIds, :failedIds) = widget.result;
     if (changedIds.isEmpty) return;
-    final due = await _rating.cleaned(
-      allWell:
-          failedIds.isEmpty && scan.progress?.stage != ScanStage.failed && !pro,
-    );
+    // A clean that goes on is counted once, at its end.
+    final due =
+        !widget.more &&
+        await _rating.cleaned(
+          allWell:
+              failedIds.isEmpty &&
+              scan.progress?.stage != ScanStage.failed &&
+              !pro,
+        );
     if (!mounted || pro) return;
     if (!due) {
       final photo = keptPhoto.take();

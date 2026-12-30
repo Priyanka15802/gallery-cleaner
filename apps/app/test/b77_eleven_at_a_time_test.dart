@@ -46,6 +46,7 @@ class _Phone extends PretendGallery {
 }
 
 late AppText text;
+late MemoryNotes notes;
 
 Future<void> start(
   WidgetTester tester,
@@ -58,7 +59,7 @@ Future<void> start(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   text = await AppText.delegate.load(const Locale('en'));
-  final notes = MemoryNotes();
+  notes = MemoryNotes();
   if (cleanedBefore) {
     await notes.write('first_clean_done', 'yes');
     await notes.write('pro_card_shown', 'yes');
@@ -168,6 +169,12 @@ void main() {
     expect(moveSome(text, 11, total - 51), findsOneWidget);
     await tap(tester, moveSome(text, 11, total - 51));
     expect(phone.asked.map((ids) => ids.length), <int>[51, 11]);
+
+    // Done comes twice, and the question for a rating counts one clean.
+    while (find.text(text.doneTitle).evaluate().isEmpty) {
+      await tap(tester, moveButton(text));
+    }
+    expect(await notes.read('cleans'), '1');
   });
 
   testWidgets('a first clean of screenshots counts as well', (tester) async {
