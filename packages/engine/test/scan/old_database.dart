@@ -10,6 +10,7 @@ Future<void> forgetScreenshots(Database db) async {
 /// before the others.
 Future<void> forgetArrivals(Database db) async {
   await db.execute('DROP INDEX IF EXISTS posters');
+  await db.execute('DROP INDEX IF EXISTS news');
   await db.execute('DROP INDEX screenshots');
   await db.execute('DROP INDEX on_shelf');
   await db.execute('ALTER TABLE images DROP COLUMN arrived_at');

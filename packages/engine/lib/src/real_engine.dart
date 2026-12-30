@@ -57,6 +57,7 @@ class RealEngine
         OverviewApi,
         ScreenshotApi,
         PosterApi,
+        NewsApi,
         SpaceApi,
         VideoApi,
         YearApi {
@@ -784,6 +785,18 @@ class RealEngine
   @override
   Future<List<Finding>> posters({int offset = 0, int limit = 120}) =>
       _read((store) => store.posters(offset: offset, limit: limit));
+
+  @override
+  Future<NewsSummary> newsSummary() => _read((store) => store.newsSummary());
+
+  @override
+  Future<List<Finding>> news({int offset = 0, int limit = 120}) =>
+      _read((store) => store.news(offset: offset, limit: limit));
+
+  /// Why this image is no news, tip or message, for the lab app. Not part of
+  /// the contract.
+  Future<String?> explainNews(String id) async =>
+      (await _store()).explainNews(id);
 
   /// Why this image is no poster, for the lab app. Not part of the contract.
   Future<String?> explainPoster(String id) async =>
