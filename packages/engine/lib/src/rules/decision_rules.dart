@@ -292,7 +292,43 @@ final class DecisionRules {
     if (_looksForwarded(facts) && read.words.length >= 2) {
       return _finding(facts, Shelf.notSure, _worthALook);
     }
+    if (_isUnreadCard(facts, read)) {
+      return _finding(
+        facts,
+        Shelf.notSure,
+        unreadCard,
+        reasons: <Reason>[if (!_isCard(facts)) Reason.designedCard],
+      );
+    }
     return null;
+  }
+
+  /// C45: the confidence of a card from a chat whose writing nobody could
+  /// read. Every other image on Take a look has [_worthALook] or more, so the
+  /// app can show these last, in a group of their own.
+  static const int unreadCard = 30;
+
+  /// C45: a drawn card from a chat with nobody on it, on which writing was
+  /// seen, but fewer than two words were read: Gujarati, Bengali, Tamil, Telugu
+  /// or Punjabi, or letters that the readers lose. Before, it stood on no
+  /// shelf, as if the app had not seen it. Never ticked. A page, a photo from
+  /// a camera and anything with a guard stay where they were.
+  static bool _isUnreadCard(ImageFacts facts, _Reading read) {
+    final safety = facts.safety;
+    if (safety == null ||
+        !_fromChat(facts.item.source) ||
+        safety.hasPeople ||
+        safety.hasCameraDetails == true ||
+        !safety.look.isSmooth ||
+        safety.look.isPage ||
+        _isPhoto(facts) ||
+        facts.looksKept ||
+        facts.wasBroughtBack ||
+        read.words.length >= 2) {
+      return false;
+    }
+    // Writing that could not be read, or one word.
+    return safety.seesUnreadWriting || read.words.length == 1;
   }
 
   Set<Guard> _guards(ImageFacts facts, _Reading read, _Topic? topic) {

@@ -96,6 +96,41 @@ The owner's first exam on his own gallery showed nine real forwards on Kept safe
 
 Runs of `people-posters`: before 52613312265 (on `main`), after 52600680145, each with both phones; speed 52601183762 (`main` against this change, with the real photos of people).
 
+## C45: cards that nobody could read
+
+Before C45, a forward whose words the phone could not read stood nowhere: the person never saw it, as if the app had not opened it. Since C45 an image from a chat that looks like a drawn card with nobody on it, and shows writing of which fewer than two words were read, goes to **Take a look** with `Reason.designedCard`, never ticked (`DecisionRules._isUnreadCard`). There it stands last, in a group of its own, "Cards with writing the app can't read", with no button for many (#321). A page, a photo, a face, a camera image or a download stays out, as before.
+
+Counted on C43's readings of the 1,500 drawn images, decided as the engine decides them on each phone (`packages/engine/test/rules/cards_engine_test.dart`):
+
+| 950 forwards | Android before | Android after | iPhone before | iPhone after |
+| --- | --- | --- | --- | --- |
+| ticked | 468 | 468 | 530 | 530 |
+| on their shelf, no tick | 39 | 39 | 36 | 36 |
+| Devotional | 10 | 10 | 6 | 6 |
+| Take a look | 339 | **380** | 282 | **373** |
+| Kept safe | 28 | 28 | 2 | 2 |
+| nowhere | 66 | **25** | 94 | **3** |
+
+| 550 that must not be ticked | Android before | Android after | iPhone before | iPhone after |
+| --- | --- | --- | --- | --- |
+| ticked | 1 | 1 | 0 | 0 |
+| another shelf, no tick | 1 | 1 | 1 | 1 |
+| Devotional | 34 | 34 | 37 | 37 |
+| Take a look | 268 | 270 | 273 | 280 |
+| Kept safe | 233 | 233 | 222 | 222 |
+| nowhere | 13 | 11 | 17 | 10 |
+
+The 550 are the 500 images that must not be picked and the 50 cards of faith. The one tick on Android is K0800, which C44 takes away.
+
+**What it means.**
+
+1. **Nothing that was ticked, on Kept safe or on Devotional has moved.** Only images that stood nowhere moved, and all of them into Take a look.
+2. **Take a look gets longer by 41 forwards on Android (12%) and by 91 on the iPhone (32%);** with everything else in it, from 607 to 650 images on Android (7%) and from 555 to 653 on the iPhone (18%). They are nearly all cards in Gujarati, Bengali, Tamil, Telugu and Punjabi, and they stand last, under their own heading, so the cards the app could read still come first.
+3. **What comes along:** 7 cards of faith in Telugu, Tamil, Punjabi and Hindi (2 on Android, 5 on the iPhone), which the phone could not read and which no rule can take to Devotional; and 2 personal Gujarati birthday messages on the iPhone, whose right place is Take a look anyway. No invitation, notice, prescription or bill moved. The 10 papers that still stand nowhere on each phone (notices of a housing society, two school timetables, a tiffin menu, one of them in Gujarati) had 9 to 23 words read, so this change leaves them alone; they should be in Take a look, which is a matter for the rules of papers. One personal message on Android (N0130) had nothing read and no writing seen. A page-like image does not count here, because the drawn gallery decides every image as a smooth card; on the phone, `ImageLook.isPage` keeps pages out.
+4. **Android still leaves 25 forwards nowhere:** on those its reader saw no writing at all (8 Telugu, 7 Hindi in Latin letters, 5 English, 2 Hindi, 2 Tamil, 1 Punjabi). With no writing seen, nothing says that they are cards, so they stay out.
+
+Runs: before 52590996420, after 52603258706 (both decide the readings of runs 52431417327 and 52463413407).
+
 ## C44: small marks that hold a tick back
 
 **First, a correction to the counts of C37 and C43.** Their test harness (`cards_test.dart`, `cards_trial_test.dart`) let Android hold a tick back for "writing it could not read", but Android's engine never does that: only the iPhone's reader says so. Decided as each phone's engine really decides (`packages/engine/test/rules/cards_engine_test.dart`), Android ticks 410 of the 950 forwards after the first reading and 468 after the second, not 358 and 413. And one card that must not be ticked was ticked on Android: K0800, a Gujarati card "જય માતાજી | સુપ્રભાત" (a word of faith and a good morning), which the inverted second reading read as broken letters and "सुप्रभात". The iPhone's counts were right: 454 and 530, with no wrong tick.
