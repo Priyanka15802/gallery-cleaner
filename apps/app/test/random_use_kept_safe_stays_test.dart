@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
 import 'support/visit.dart';
 
 void main() {
@@ -31,7 +32,7 @@ void main() {
       await tester.pumpWidget(
         GalleryApp(
           engine: phone,
-          store: FakeStore(),
+          store: FakeStore(start: ProStatus.pro),
           locale: const Locale('en'),
         ),
       );
@@ -61,13 +62,10 @@ void main() {
           await tester.pumpAndSettle();
         }
       }
-      await tester.tap(find.widgetWithText(KitButton, text.reviewMove).first);
+      await tester.tap(moveButton(text).first);
       await tester.pumpAndSettle();
       await tester.tap(
-        find.descendant(
-          of: find.byType(KitSheet),
-          matching: find.widgetWithText(KitButton, text.reviewMove),
-        ),
+        find.descendant(of: find.byType(KitSheet), matching: moveButton(text)),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text(text.backToShelves));

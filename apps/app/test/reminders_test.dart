@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/l10n/app_text.dart';
+import 'package:app/src/screens/pro_screen.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
 import 'package:contracts/contracts.dart';
@@ -133,35 +134,24 @@ void main() {
     expect(reminders.titles.single, text.reminderNoticeTitle);
   });
 
-  for (final pro in <ProStatus>[ProStatus.free, ProStatus.unknown]) {
-    testWidgets('lead to Pro without it: ${pro.name}', (tester) async {
-      final reminders = ToldReminders();
+  for (final pro in ProStatus.values) {
+    testWidgets('are there for everybody: ${pro.name}', (tester) async {
+      final reminders = FakeReminders();
       await open(tester, reminders: reminders, pro: pro);
-      expect(remindersSwitch, findsNothing);
-      expect(find.textContaining(text.remindersPro), findsOneWidget);
       await tap(tester, text.remindersTitle);
-      expect(find.text(text.proReminders), findsOneWidget);
-      expect(reminders.titles, isEmpty);
+      expect(isOn(tester), isTrue);
+      expect(find.byType(ProScreen), findsNothing);
     });
   }
 
-  testWidgets('can be turned off while the store is silent', (tester) async {
-    final reminders = ToldReminders(state: ReminderStatus.on);
-    await open(tester, reminders: reminders, pro: ProStatus.unknown);
-    expect(isOn(tester), isTrue);
-    await tap(tester, text.remindersTitle);
-    expect(reminders.state, ReminderStatus.off);
-  });
-
-  testWidgets('stop when the payment was given back', (tester) async {
+  testWidgets('stay when the payment was given back', (tester) async {
     final reminders = ToldReminders(state: ReminderStatus.on);
     final store = ToldStore(ProStatus.pro);
     await open(tester, reminders: reminders, store: store);
-    expect(reminders.state, ReminderStatus.on);
     store.say(ProStatus.free);
     await tester.pumpAndSettle();
-    expect(reminders.state, ReminderStatus.off);
-    expect(remindersSwitch, findsNothing);
+    expect(reminders.state, ReminderStatus.on);
+    expect(isOn(tester), isTrue);
   });
 
   testWidgets('say when the phone blocks them, and notice when it no longer '
@@ -235,8 +225,6 @@ void main() {
     await open(tester);
     expect(find.text(text.remindersTitle), findsNothing);
     expect(find.text(text.sourceTitle), findsOneWidget);
-    await open(tester, pro: ProStatus.free, route: '/pro');
-    expect(find.text(text.proReminders), findsNothing);
   });
 
   group('stop it at the source', () {

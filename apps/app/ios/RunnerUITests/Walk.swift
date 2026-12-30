@@ -26,13 +26,44 @@ class Walk: XCTestCase {
 
   // MARK: What a person does
 
-  /// The button at the bottom, then the same one in our own question.
+  /// The button at the bottom, then the one in our own question.
   func move() {
-    press("reviewMove")
+    tap(find(moveButton))
     see(button("cancel"))
     settle()
     picture("move-question")
     press("reviewMove")
+  }
+
+  /// "Move to bin", or "Move 11 of 342" while more are ticked than go in one move.
+  var moveButton: XCUIElement {
+    app.buttons.matching(
+      NSCompoundPredicate(orPredicateWithSubpredicates: [
+        said("reviewMove"), NSPredicate(format: "label LIKE %@", pattern("moveSome")),
+      ])
+    ).firstMatch
+  }
+
+  /// Says yes to the phone's question, and moves the rest that is ticked the same way:
+  /// one tap and one question for each round, until Done says that all of it is in the bin.
+  func answerUntilDone(_ names: [String]) {
+    answer(names)
+    for _ in 0..<40 {
+      let end = Date().addingTimeInterval(60)
+      while !text("doneTitle").exists && !moveButton.isEnabled && Date() < end { settle() }
+      if text("doneTitle").exists {
+        if !button("doneMore").exists { return }
+        settle(3)
+        picture("done-and-more")
+        press("doneMore")
+        see(moveButton, enabled: true)
+      }
+      settle()
+      picture("next-round")
+      tap(find(moveButton))
+      answer(names)
+    }
+    fail("The rounds do not end")
   }
 
   func openShelf(_ key: String) {

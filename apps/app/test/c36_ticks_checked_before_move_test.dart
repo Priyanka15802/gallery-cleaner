@@ -19,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
+
 /// The pretend engine, with one image that the search later takes off its
 /// ticked shelf and puts on Take a look.
 class _Phone extends PretendGallery {
@@ -85,7 +87,11 @@ void main() {
     final text = await AppText.delegate.load(const Locale('en'));
     final phone = _Phone();
     await tester.pumpWidget(
-      GalleryApp(engine: phone, store: FakeStore(), locale: const Locale('en')),
+      GalleryApp(
+        engine: phone,
+        store: FakeStore(start: ProStatus.pro),
+        locale: const Locale('en'),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(KitButton, text.welcomeButton));
@@ -120,7 +126,7 @@ void main() {
     );
 
     // The person did not tap it. They press Move and confirm.
-    final move = find.widgetWithText(KitButton, text.reviewMove);
+    final move = moveButton(text);
     await tester.tap(move.last);
     await tester.pumpAndSettle();
     await tester.tap(move.last);

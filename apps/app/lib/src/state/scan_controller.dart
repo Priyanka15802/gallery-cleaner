@@ -4,7 +4,6 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../l10n/app_text.dart';
-import '../words.dart';
 import 'phone_notes.dart';
 import 'places.dart';
 import 'search_behind.dart';
@@ -221,12 +220,12 @@ class ScanController extends ChangeNotifier {
   /// The person has moved images to the bin before.
   bool get afterFirstClean => _hasCleaned ?? false;
 
-  /// A free shelf that is ready for the first clean. It stays the same one
+  /// A shelf that is ready for the first clean. It stays the same one
   /// once it was offered, also after the scan.
   ShelfSummary? get firstWin => _found(_first);
 
   /// Where the person can begin when [firstWinWait] is over and too little is
-  /// picked for a [firstWin]: the fullest free shelf, picked or not. Only while
+  /// picked for a [firstWin]: the fullest shelf, picked or not. Only while
   /// the scan runs. Afterwards the shelves speak for themselves.
   ShelfSummary? get firstLook => _found(_look);
 
@@ -274,7 +273,8 @@ class ScanController extends ChangeNotifier {
     // The one that is offered already stays when another is just as full.
     var fullest = firstLook;
     for (final s in _shelves) {
-      if (!proShelves.contains(s.shelf) &&
+      // Nobody is led to clear images of faith first of all.
+      if (s.shelf != Shelf.devotional &&
           s.shelf != Shelf.protected &&
           s.count > (fullest?.count ?? 0)) {
         fullest = s;
@@ -291,10 +291,8 @@ class ScanController extends ChangeNotifier {
     if ((firstWin?.tickedCount ?? 0) >= firstWinLeast) return;
     _first = null;
     if (!isRunning) return;
-    // Only what can be cleared for free, or it would end at the Pro screen.
-    final free = _shelves.where((s) => !proShelves.contains(s.shelf));
     ShelfSummary? fullest;
-    for (final s in free) {
+    for (final s in _shelves) {
       if (s.shelf == Shelf.copies &&
           _progress?.stage == ScanStage.reading &&
           s.tickedCount >= firstWinLeast) {
@@ -479,6 +477,7 @@ class ScanController extends ChangeNotifier {
       foundCount: 0,
       foundBytes: 0,
     );
+    if (_hasCleaned == null) unawaited(_readCleaned());
     _notify();
   }
 
@@ -618,11 +617,11 @@ class ScanController extends ChangeNotifier {
       return before.length + found.indexOf(s);
     }
 
-    // What came in leads for someone who comes back: first what is ticked and
-    // free to clear, then the rest, those with the most new ones first.
+    // What came in leads for someone who comes back: first what is
+    // ticked, then the rest, those with the most new ones first.
     int rank(ShelfSummary s) => (news[s.shelf] ?? 0) == 0
         ? 2
-        : s.tickedCount > 0 && !proShelves.contains(s.shelf)
+        : s.tickedCount > 0
         ? 0
         : 1;
     int compare(ShelfSummary a, ShelfSummary b) {

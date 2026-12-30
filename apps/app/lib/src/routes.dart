@@ -34,16 +34,19 @@ abstract final class Routes {
   /// Takes a [Shelf].
   static const String review = '/review';
 
-  /// The person's videos, a part of Pro.
+  /// What is ticked on all shelves together.
+  static const String everything = '/everything';
+
+  /// The person's videos.
   static const String videos = '/videos';
 
-  /// The screenshots that are on no shelf. Clearing them is a part of Pro.
+  /// The screenshots that are on no shelf.
   static const String screenshots = '/screenshots';
 
-  /// The posters whose day has passed. Clearing them is a part of Pro.
+  /// The posters whose day has passed.
   static const String posters = '/posters';
 
-  /// Takes the [BinResult] of the move, or [MovedVideos].
+  /// Takes the [BinResult] of the move, or [Moved].
   static const String done = '/done';
   static const String bin = '/bin';
   static const String pro = '/pro';
@@ -74,9 +77,14 @@ abstract final class Routes {
     shelves => const ShelvesScreen(),
     review => ReviewScreen(shelf: to.arguments! as Shelf),
     done => switch (to.arguments) {
-      MovedVideos(:final result) => DoneScreen(result: result, videos: true),
+      Moved(:final result, :final videos, :final more) => DoneScreen(
+        result: result,
+        videos: videos,
+        more: more,
+      ),
       _ => DoneScreen(result: to.arguments! as BinResult),
     },
+    everything => const ReviewScreen.everything(),
     videos => const VideosScreen(),
     screenshots => const ReviewScreen.screenshots(),
     posters => const ReviewScreen.posters(),

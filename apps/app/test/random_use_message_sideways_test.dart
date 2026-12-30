@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
 import 'support/visit.dart';
 
 /// The phone's box stays open after the app stopped hearing from it, so the
@@ -59,9 +60,9 @@ void main() {
       );
       await tester.tap(shelf);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(KitButton, text.reviewMove));
+      await tester.tap(moveButton(text));
       await tester.pumpAndSettle();
-      final yes = find.widgetWithText(KitButton, text.reviewMove).last;
+      final yes = moveButton(text).last;
       await tester.ensureVisible(yes);
       await tester.pumpAndSettle();
       await tester.tap(yes);

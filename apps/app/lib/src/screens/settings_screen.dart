@@ -173,21 +173,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// A switch for people who have Pro, and the way to Pro for others. Whoever
-  /// has reminders can always turn them off, also while the store is silent.
   List<Widget> _reminders(AppText text) {
     final reminders = _app.reminders;
     if (!reminders.exist) return const <Widget>[];
-    if (!reminders.hasPro && reminders.state == ReminderStatus.off) {
-      return <Widget>[
-        _Row(
-          title: text.remindersTitle,
-          detail: '${text.remindersDetail} ${text.remindersPro}',
-          opens: true,
-          onTap: () => Navigator.of(context).pushNamed(Routes.pro),
-        ),
-      ];
-    }
     final blocked = reminders.state == ReminderStatus.blocked;
     return <Widget>[
       _Switch(

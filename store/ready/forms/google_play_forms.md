@@ -45,7 +45,7 @@ Written on 25 December 2026 from what the app does and from Google's help pages.
 
 The short notes:
 
-> No account is needed, and the whole app works offline. To try it, open https://tidymento.app/samples.html on the phone and save at least five of the made-up cards, and the last two, which are the same. Open the app, tap Start, then Continue, and allow all photos. Open a shelf, tap "Move to bin" and confirm. The bin at the top of the list brings images back. Pro is one permanent purchase, pro_lifetime. Every shelf can be opened without it.
+> No account is needed, and the whole app works offline. To try it, open https://tidymento.app/samples.html on the phone and save at least five of the made-up cards, and the last two, which are the same. Open the app, tap Start, then Continue, and allow all photos. Open a shelf, tap "Move to bin" and confirm. The bin at the top of the list brings images back. Pro is one permanent purchase, pro_lifetime. Without it every shelf can be opened and cleared, 11 images in one move and 51 in the very first one.
 
 ## Data safety
 
@@ -79,7 +79,7 @@ It does not ask for the internet, the advertising id, the place where a photo wa
 
 ## Photo and video permissions
 
-The app asks for `READ_MEDIA_IMAGES` when the person starts, and for `READ_MEDIA_VIDEO` only when the person opens Videos, a part of Pro. Both are for Android 13 and later. On Android 11 and 12, `READ_EXTERNAL_STORAGE` covers both, and the app still looks at videos only once Videos or "Where the space is" is opened. That page counts them and reads their sizes, and asks for no permission. Play Console asks for a reason for each.
+The app asks for `READ_MEDIA_IMAGES` when the person starts, and for `READ_MEDIA_VIDEO` only when the person opens Videos. Both are for Android 13 and later. On Android 11 and 12, `READ_EXTERNAL_STORAGE` covers both, and the app still looks at videos only once Videos or "Where the space is" is opened. That page counts them and reads their sizes, and asks for no permission. Play Console asks for a reason for each.
 
 For photos, paste this as the reason:
 

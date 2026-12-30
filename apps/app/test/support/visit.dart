@@ -16,6 +16,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 import 'look_phone.dart';
 import 'memory_phone.dart';
+import 'move.dart';
 import 'quiet_phone.dart';
 import 'space_phone.dart';
 import 'video_phone.dart';
@@ -266,10 +267,14 @@ Future<void> visitScreens(
     await tester.pump(slow);
   }
   await tapOn(button(text.firstSee));
-  await tapOn(button(text.reviewMove));
-  await tapOn(button(text.reviewMove).last);
+  await tapOn(moveButton(text));
+  await tapOn(moveButton(text).last);
   await onScreen('done_early');
-  await back();
+  // The rest of the shelf may wait below, still ticked.
+  tester
+      .state<NavigatorState>(navigator)
+      .popUntil((route) => route.settings.name == '/shelves');
+  await tester.pumpAndSettle();
   await onScreen('scan_after_first');
 
   // So few forwards that the first card offers what there is to look at.
@@ -329,9 +334,9 @@ Future<void> visitScreens(
   await onScreen('large_view_kept');
   await tapOn(button(text.swipeUndo));
   await back();
-  await tapOn(button(text.reviewMove));
+  await tapOn(moveButton(text));
   await onScreen('confirm');
-  await tapOn(button(text.reviewMove).last);
+  await tapOn(moveButton(text).last);
   await onScreen('done');
   // "Share a card" stands back for the card about Pro, which shows only once.
   await go('/done', tester.widget<DoneScreen>(find.byType(DoneScreen)).result);
@@ -348,6 +353,28 @@ Future<void> visitScreens(
   await tapOn(find.byType(ImageTile).first);
   await onScreen('bin_picked');
 
+  // After the first clean 11 go at a time, on a shelf and on all of them
+  // together. Whoever has Pro moves everything with one button.
+  await start(gallery());
+  await tapOn(button(text.welcomeButton));
+  await tapOn(find.widgetWithText(ShelfTile, text.shelf(Shelf.goodMorning)));
+  await tapOn(moveButton(text));
+  await tapOn(moveButton(text).last);
+  await tester.scrollUntilVisible(
+    button(text.doneMore),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tapOn(button(text.doneMore));
+  await onScreen('review_eleven');
+  await go('/everything');
+  await onScreen('everything');
+  await start(gallery(), store: FakeStore(start: ProStatus.pro));
+  await tapOn(button(text.welcomeButton));
+  await onScreen('shelves_pro');
+  await go('/everything');
+  await onScreen('everything_pro');
+
   // An own photo after a clean, and both ways out. Whoever has Pro sees no
   // card about it.
   for (final (name, way) in <(String, String)>[
@@ -357,8 +384,8 @@ Future<void> visitScreens(
     await start(MemoryPhone(own: 1), store: FakeStore(start: ProStatus.pro));
     await tapOn(button(text.welcomeButton));
     await tapOn(find.widgetWithText(ShelfTile, text.shelf(Shelf.goodMorning)));
-    await tapOn(button(text.reviewMove));
-    await tapOn(button(text.reviewMove).last);
+    await tapOn(moveButton(text));
+    await tapOn(moveButton(text).last);
     if (way == text.keptNotThis) await onScreen('done_kept');
     await tapOn(button(way));
     await onScreen(name);
@@ -417,7 +444,7 @@ Future<void> visitScreens(
   await go('/bin');
   await onScreen('bin_iphone');
 
-  // Videos, a part of Pro, with a question of their own when they are
+  // Videos, with a question of their own when they are
   // opened.
   Future<void> openVideos(VideoPhone phone, {StoreApi? store}) async {
     await start(phone, store: store);
@@ -449,9 +476,9 @@ Future<void> visitScreens(
   await onScreen('videos_greetings');
   tester.state<NavigatorState>(find.byType(Navigator)).pop();
   await tester.pumpAndSettle();
-  await tapOn(button(text.reviewMove));
+  await tapOn(moveButton(text));
   await onScreen('videos_confirm');
-  await tapOn(button(text.reviewMove).last);
+  await tapOn(moveButton(text).last);
   await onScreen('videos_done');
 
   // Screenshots and posters by year, with one year ticked, and one large.

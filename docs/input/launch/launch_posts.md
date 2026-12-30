@@ -35,7 +35,7 @@ You know all the good morning roses and festival wishes we send each other? I lo
 • Nothing goes to the bin until you tap. You can bring images back for 30 days.
 • Everything happens on your phone. No account, no adverts.
 
-Clearing good morning cards and exact copies is free. Pro is ₹199, one payment, no subscription.
+Every shelf is free to clear, 11 images at a time and 51 the first time. Pro takes everything in one go: ₹199, one payment, no subscription.
 
 Android: [Play link]
 iPhone: [App Store link]
@@ -74,7 +74,7 @@ Tidymento finds the good morning, festival and quote images in your gallery, sho
 
 Your camera photos, documents and bills are kept safe. Devotional images are never ticked for you. Everything stays on your phone.
 
-Free to start. Pro is ₹199 once, no subscription, no adverts.
+Free, 11 images at a time. Pro takes everything in one go: ₹199 once, no subscription, no adverts.
 Link in bio.
 
 #Tidymento #GalleryCleaner #MadeInIndia
@@ -124,7 +124,7 @@ Tidymento finds those forwarded images and sorts them into shelves: good morning
 • The person decides. The app shows why it picked each image, and nothing goes to the bin until they tap. Images can be brought back for 30 days.
 • Care before speed. Camera photos, faces, documents, bills, tickets and medical papers are set aside. Devotional images are never ticked in advance.
 
-It works in English and Hindi, with larger text for older parents. Clearing good morning cards and exact copies is free; Pro is one payment of ₹199, with no subscription.
+It works in English and Hindi, with larger text for older parents. Every shelf is free to clear, 11 images at a time; Pro takes everything in one go, for one payment of ₹199, with no subscription.
 
 Android: [Play link]
 iPhone: [App Store link]

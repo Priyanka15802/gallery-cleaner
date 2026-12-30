@@ -84,8 +84,7 @@ class _Engine extends FakeEngine {
     int offset = 0,
     int limit = 120,
     String? festivalKey,
-  }) async =>
-      shelf == Shelf.notSure
+  }) async => shelf == Shelf.notSure
       ? take.skip(offset).take(limit).toList()
       : const <Finding>[];
 }

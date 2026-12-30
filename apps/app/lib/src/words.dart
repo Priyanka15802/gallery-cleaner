@@ -193,11 +193,3 @@ extension Words on AppText {
     Guard.keptByUser => guardKeptByUser,
   };
 }
-
-/// Shelves that only Pro can clear. Everyone can look inside.
-const Set<Shelf> proShelves = <Shelf>{
-  Shelf.festivals,
-  Shelf.birthdays,
-  Shelf.quotes,
-  Shelf.devotional,
-};

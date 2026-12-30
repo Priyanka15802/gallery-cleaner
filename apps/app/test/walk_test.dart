@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
+
 const Locale english = Locale('en');
 const Locale hindi = Locale('hi');
 const Locale marathi = Locale('mr');
@@ -20,7 +22,11 @@ Future<AppText> open(
   Locale locale = english,
 }) async {
   await tester.pumpWidget(
-    GalleryApp(engine: engine, store: FakeStore(), locale: locale),
+    GalleryApp(
+      engine: engine,
+      store: FakeStore(start: ProStatus.pro),
+      locale: locale,
+    ),
   );
   await tester.pumpAndSettle();
   return AppText.delegate.load(locale);
@@ -53,8 +59,8 @@ Future<BinState> clear(
   Shelf shelf,
 ) async {
   await tap(tester, text.shelf(shelf));
-  await tap(tester, text.reviewMove);
-  await tester.tap(find.widgetWithText(KitButton, text.reviewMove).last);
+  await pressMove(tester, text);
+  await tester.tap(moveButton(text).last);
   await tester.pumpAndSettle();
   return engine.binState();
 }
@@ -133,13 +139,13 @@ void main() {
     for (final shelf in <Shelf>[Shelf.devotional, Shelf.notSure]) {
       await tap(tester, text.shelf(shelf));
       expect(find.textContaining(text.reviewPicked(0, '0')), findsOneWidget);
-      final move = find.widgetWithText(KitButton, text.reviewMove);
+      final move = moveButton(text);
       expect(tester.widget<KitButton>(move).onPressed, isNull);
       await tester.pageBack();
       await tester.pumpAndSettle();
     }
     await tap(tester, text.shelf(Shelf.protected));
-    expect(find.text(text.reviewMove), findsNothing);
+    expect(moveButton(text), findsNothing);
   });
 
   testWidgets('holding an image says why it is here', (tester) async {
@@ -149,33 +155,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(text.whyHere), findsOneWidget);
     expect(find.text(text.reasonGreetingText), findsOneWidget);
-  });
-
-  testWidgets('a Pro shelf opens Pro first and clears after buying', (
-    tester,
-  ) async {
-    final engine = gallery();
-    final text = await openShelves(tester, engine);
-    await tap(tester, text.shelf(Shelf.goodMorning));
-    expect(find.text(text.reviewProNote), findsNothing);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tap(tester, text.shelf(Shelf.quotes));
-    // Said before the person goes through the shelf.
-    expect(find.text(text.reviewProNote), findsOneWidget);
-    await tap(tester, text.reviewMove);
-    expect((await engine.binState()).count, 0);
-    await tap(tester, text.proBuy('₹199.00'));
-    expect(find.text(text.proOwned), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.text(text.reviewProNote), findsNothing);
-    await tap(tester, text.reviewMove);
-    expect(find.text(text.cancel), findsOneWidget);
-    await tap(tester, text.cancel);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.text(text.proBadge), findsNothing);
   });
 
   testWidgets('saying no in the phone\'s own box moves nothing', (

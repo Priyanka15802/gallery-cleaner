@@ -33,7 +33,7 @@ class SwipeSession {
     final finding = current;
     if (finding == null) return;
     _choices.add(forBin);
-    if (forBin) _review.setTicked(finding.item.id, true);
+    if (forBin) _review.setTicked(finding.item.id, true, swiped: true);
   }
 
   /// Takes back the last choice and says whether it was for the bin.

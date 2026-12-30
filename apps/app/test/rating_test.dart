@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'support/memory_phone.dart';
+import 'support/move.dart';
 
 /// A phone that cannot write anything down.
 class _Full implements PhoneNotes {
@@ -225,7 +226,7 @@ void main() {
       await tester.pumpWidget(
         GalleryApp(
           engine: MemoryPhone(own: 1),
-          store: FakeStore(),
+          store: FakeStore(start: ProStatus.pro),
           notes: notes,
           locale: const Locale('en'),
         ),
@@ -241,8 +242,8 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(tile);
         await tester.pumpAndSettle();
-        await tap(tester, text.reviewMove);
-        await tester.tap(button(text.reviewMove).last);
+        await pressMove(tester, text);
+        await tester.tap(moveButton(text).last);
         await tester.pumpAndSettle();
         expect(find.text(text.doneTitle), findsOneWidget);
         expect(
