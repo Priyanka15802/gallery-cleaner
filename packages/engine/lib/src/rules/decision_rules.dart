@@ -784,7 +784,11 @@ final class _Reading {
     var bestDistance = 1000;
     for (final match in _matches) {
       for (final hint in match.meaning.hints) {
-        if (!hint.isSaying && !has(Heading.wish)) continue;
+        // "Patang jaisi unchaai aapke jeevan mein rahe" wishes without the
+        // word, as a blessing (C38).
+        if (!hint.isSaying && !has(Heading.wish) && !has(Heading.blessing)) {
+          continue;
+        }
         final near = hint.festival.near(_day);
         if (near == null || near.distance >= bestDistance) continue;
         if (hint.year != null && hint.year != near.year) continue;
