@@ -1,6 +1,7 @@
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -31,6 +32,10 @@ void main() {
   }
   WidgetsFlutterBinding.ensureInitialized();
   addKitLicences();
+  GestureBinding.instance.pointerRouter.addGlobalRoute((event) {
+    if (event is! PointerMoveEvent) debugPrint('B71 ${DateTime.now()} $event');
+  });
+  debugPrint('B71 ${DateTime.now()} main');
   const isReal = _engine == 'real';
   runApp(
     GalleryApp(
