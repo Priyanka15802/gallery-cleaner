@@ -23,6 +23,26 @@ class PretendGallery extends FakeEngine {
     return _picture(id);
   }
 
+  /// Every third video that waits for the person looks like a greeting here.
+  @override
+  Future<List<Finding>> videos({int offset = 0, int limit = 120}) async =>
+      <Finding>[
+        for (final finding in await super.videos(offset: offset, limit: limit))
+          _looksLikeGreeting(finding)
+              ? Finding(
+                  item: finding.item,
+                  shelf: finding.shelf,
+                  confidence: finding.confidence,
+                  reasons: <Reason>[...finding.reasons, Reason.greetingText],
+                )
+              : finding,
+      ];
+
+  static bool _looksLikeGreeting(Finding finding) =>
+      finding.shelf == Shelf.notSure &&
+      finding.guards.isEmpty &&
+      int.parse(finding.item.id.split('-').last) % 3 == 0;
+
   static const int _width = 48;
   static const int _height = 60;
 

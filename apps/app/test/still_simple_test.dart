@@ -24,21 +24,21 @@ const Map<String, int> _words = <String, int>{
   'scan_notice': 116,
   'scan_notice_blocked': 116,
   'scan_stopped': 121,
-  'scan_over': 130,
+  'scan_over': 136,
   'scan_after_first': 106,
   'scan_few': 95,
   'scan_failed': 21,
   'done': 46,
   'done_early': 46,
   'videos_done': 33,
-  'nothing_found': 14,
-  'nothing_in_some': 19,
-  'shelves': 119,
-  'year_line': 119,
+  'nothing_found': 20,
+  'nothing_in_some': 25,
+  'shelves': 125,
+  'year_line': 125,
   'done_kept': 53,
   'done_rating': 44,
   // Back a day later, with what is new.
-  'shelves_news': 130,
+  'shelves_news': 136,
 };
 
 /// Everything that can be read on the screen, also below its edge.

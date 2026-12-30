@@ -56,6 +56,17 @@
   },
   "firstSee": "See them",
   "scanCharging": "If you leave, the search can go on while charging, or when you return.",
+  "scanListed": "{count, plural, =1{1 image} other{{number} images}} so far",
+  "@scanListed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "scanProgress": "{done} of {total}",
   "@scanProgress": {
     "placeholders": {
@@ -665,7 +676,7 @@
   "@videosAskTitle": {
     "description": "Title of the question for video access, shown only when the person opens Videos."
   },
-  "videosWhy": "To show your largest videos and the ones you have more than once, this app has to see your videos. Nothing leaves your phone.",
+  "videosWhy": "To show your largest videos, the ones you have more than once and the ones that look like greetings, this app has to see your videos. Nothing leaves your phone.",
   "@videosWhy": {
     "description": "Why the app asks for videos, before the phone asks."
   },
@@ -712,6 +723,29 @@
   "videosNote": "Only extra copies are ticked for you. Everything else waits for you to choose.",
   "@videosNote": {
     "description": "At the top of the videos: only an exact extra copy is ticked in advance."
+  },
+  "videosGreetings": "Look like greetings",
+  "@videosGreetings": {
+    "description": "A card at the top of Videos, and the title of the page it opens: videos that look like good mornings, festival cards, birthday wishes or quotes."
+  },
+  "videosGreetingsFound": "{count, plural, =1{1 video} other{{number} videos}}, {size}",
+  "@videosGreetingsFound": {
+    "description": "Under videosGreetings: how many and how large.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "videosGreetingsNote": "The app saw a few still pictures of each one, not the whole video. Nothing is ticked. Please look before you choose.",
+  "@videosGreetingsNote": {
+    "description": "At the top of that page. Says how little the app has seen of each video."
   },
   "videosHint": "Tap a video to tick or untick it. Hold it to see it larger.",
   "@videosHint": {
@@ -765,9 +799,9 @@
   "@reasonSameVideoAgain": {
     "description": "Why a video is here: it is an exact copy."
   },
-  "whyVideoNotSure": "The app does not look at what a video shows, so please decide yourself.",
+  "whyVideoNotSure": "The app looks at a few still pictures of a video at most, so please decide yourself.",
   "@whyVideoNotSure": {
-    "description": "Why a video that is not a copy is not ticked: the app does not look at what a video shows."
+    "description": "Why a video is not ticked: the app has seen a few still pictures of it, or none."
   },
   "screenshotsTitle": "Screenshots",
   "@screenshotsTitle": {
@@ -799,6 +833,33 @@
   "whyScreenshot": "This is a screenshot. We never tick these, because only you know which ones you still need.",
   "@whyScreenshot": {
     "description": "In the large view of a screenshot: why it is here and not ticked."
+  },
+  "postersTitle": "Posters and notices",
+  "@postersTitle": {
+    "description": "The row under the shelves, the page behind it and the Pro page: posters, notices and leaflets from chats whose day has passed."
+  },
+  "postersFound": "{count, plural, =1{1 poster} other{{number} posters}}, {size}",
+  "@postersFound": {
+    "description": "Under the name of the row, and under each year.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "postersNote": "Made for everybody, more than a month old, and with no date still to come that we could find. We leave out tickets, bills and invitations. We can still miss one, so please look before you choose.",
+  "@postersNote": {
+    "description": "At the top of the page with the posters, which stand by year."
+  },
+  "whyPoster": "This looks like a poster or a notice. We never tick these, because only you know which ones you still need.",
+  "@whyPoster": {
+    "description": "In the large view of a poster: why it is here and not ticked."
   },
   "binHoldsVideos": "{count, plural, =1{1 video is in the bin. Empty it to free {size}.} other{{number} videos are in the bin. Empty it to free {size}.}}",
   "@binHoldsVideos": {

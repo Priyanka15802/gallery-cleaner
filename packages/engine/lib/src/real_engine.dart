@@ -29,6 +29,7 @@ import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
 import 'scan/behind_messages.g.dart';
 import 'scan/condition_messages.g.dart';
+import 'scan/glimpses.dart';
 import 'scan/later_search_messages.g.dart';
 import 'scan/pace.dart';
 import 'scan/patience.dart';
@@ -191,11 +192,15 @@ class RealEngine
 
   /// Reads from the store. When the person erases everything in the middle of it,
   /// asks the new, empty one: the old one closes under the question.
+  ///
+  /// Without a search, what an update has left to judge is judged first. A search
+  /// does that itself, and shows how far it is.
   Future<T> _read<T>(Future<T> Function(ScanStore store) question) async {
     while (true) {
       final asked = _store();
       final store = await asked;
       try {
+        while (_scan == null && await store.judgeMore()) {}
         return await question(store);
       } on sqflite.DatabaseException {
         if (identical(asked, _opened)) rethrow;
@@ -385,6 +390,8 @@ class RealEngine
     }
     // Whoever stopped this scan, or started another, has told the phone.
     if (identical(_scan, scan)) await _later.searchIs(SearchState.running);
+    // Before the first word of the search: whoever hears it may at once ask to be
+    // told when it is done.
     if (identical(_scan, scan)) await _reminders.searchBegins(fresh: fresh);
     var state = SearchState.unfinished;
     try {
@@ -403,6 +410,7 @@ class RealEngine
         yield now;
       }
     } finally {
+      _glimpses.end(scan);
       if (identical(_scan, scan)) await _later.searchIs(state);
       // Again, because Stop may have come while the start was being noted.
       if (_scan == null) await _reminders.searchStopped();
@@ -415,17 +423,21 @@ class RealEngine
   StagedScan _newScan() {
     // Only one at a time. The earlier one says that it was cancelled.
     _scan?.stop();
-    return _scan = _scanOf(
+    late final StagedScan scan;
+    scan = _scanOf(
       _gallery,
       _times = ScanTimes(),
-      onOpening: _opening.add,
+      onOpening: _glimpses.opens,
+      onListed: (page) => _glimpses.add(scan, page),
     );
+    return _scan = scan;
   }
 
   StagedScan _scanOf(
     Gallery gallery,
     ScanTimes times, {
     void Function(String id)? onOpening,
+    void Function(List<GalleryImage> page)? onListed,
   }) => StagedScan(
     gallery: gallery,
     images: _images,
@@ -434,13 +446,14 @@ class RealEngine
     pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
     patience: Patience(step: _patienceStep),
     onOpening: onOpening,
+    onListed: onListed,
     readsAgain: _readsAgain,
   );
 
-  final StreamController<String> _opening = StreamController.broadcast();
+  final Glimpses _glimpses = Glimpses();
 
   @override
-  Stream<String> get lookingAt => _opening.stream;
+  Stream<String> get lookingAt => _glimpses.stream;
 
   /// The app waits for the search without it, and the phone ends that one by
   /// force when it takes too long (`LONGEST_WAIT` in `ClosedSearch.kt`). The

@@ -1,5 +1,5 @@
 Your photos stay on your phone. We never receive them, and we have no server for them to go to.
-Last changed on 29 December 2026.
+Last changed on 30 December 2026.
 # What the app looks at
 With your permission, the app looks at the images in your gallery. It uses:
 - the picture itself, to read the words on it, to notice people, and to find copies
@@ -11,12 +11,12 @@ behind: While you use other apps, while the screen is dark or after you close th
 # If you open your videos
 android: The app looks at your videos only when you open Videos or “Where the space is”. On “Where the space is”, it counts the videos from chats and adds up their sizes, if it may already see your videos.
 iphone: The app looks at your videos only when you open Videos.
-It then looks at the details your phone keeps about each video, such as its size, date, folder and file name, and whether it is a favourite, and compares videos with each other to find exact copies. It does not look at what a video shows: it reads no words and looks for no people in it.
+It then looks at the details your phone keeps about each video, such as its size, date, folder and file name, and whether it is a favourite, and compares videos with each other to find exact copies. Of the videos that came through a chat, it also opens a few still pictures, nine at most. It reads the words on them and looks for people, to show you which videos look like greetings. It does not play or listen to any video, and it does not look at what any other video shows. It can be wrong, so it never ticks one of these for you.
 android: Android 13 and later ask about videos apart from photos, and you can say no. On Android 11 and 12, your answer for photos also covers videos.
 iphone: On iPhone, your answer for photos also covers videos.
 All of this happens on your phone. No video, and nothing about one, leaves it.
 # What stays on your phone
-All of this work happens on your phone. The app keeps its own notes there: what it found and why, whether it saw people on an image and where their faces are, the words it read on your images, a very small copy of how each image looks (to find copies), which images you asked it to keep, which ones you moved to the bin or brought back, how often you moved some and when it asked for a rating, and your settings. For each screenshot, it notes whether to show it to you under “Screenshots”. When it sees that an image is a bill, a document, a ticket or a medical paper, it uses the words once, to decide that, and does not keep them. If it does not recognise such a paper, the words stay in its notes like those of any other image. “Erase this app's data” in Settings removes these notes and does not touch your photos.
+All of this work happens on your phone. The app keeps its own notes there: what it found and why, whether it saw people on an image and where their faces are, the words it read on your images, a very small copy of how each image looks (to find copies), which images you asked it to keep, which ones you moved to the bin or brought back, how often you moved some and when it asked for a rating, and your settings. For each screenshot, it notes whether to show it to you under “Screenshots”. For each poster or notice from a chat app, it notes from which day to show it to you under “Posters and notices”. For each video from a chat, it notes only whether it looks like a greeting, and of which kind. It keeps no still picture and no words of a video. When it sees that an image is a bill, a document, a ticket or a medical paper, it uses the words once, to decide that, and does not keep them. If it does not recognise such a paper, the words stay in its notes like those of any other image. “Erase this app's data” in Settings removes these notes and does not touch your photos.
 For your year in numbers, the app also notes the kind of each greeting or quote it moved to the bin and the day it came, for example a Diwali greeting on 8 November. It keeps this after the bin is emptied, so that the year stays right. No picture and no words of the image stay in this note, and nobody's name. “Erase this app's data” removes it too.
 android: The app's notes are left out of your phone's backups.
 iphone: If you back up to iCloud or a computer, that backup may include the app's notes. Your iPhone makes that backup, and we cannot see it.

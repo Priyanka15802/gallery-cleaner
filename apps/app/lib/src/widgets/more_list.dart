@@ -12,17 +12,19 @@ import '../state/year_back.dart';
 import '../words.dart';
 
 /// What stands under the shelves once a search is over: where the space
-/// is, videos, screenshots and the year. One quiet list, because the shelves
-/// matter more. Nothing at all when there is nothing to list.
+/// is, videos, screenshots, posters and the year. One quiet list, because the
+/// shelves matter more. Nothing at all when there is nothing to list.
 class MoreList extends StatefulWidget {
   const MoreList({
     required this.places,
     required this.screenshots,
+    required this.posters,
     required this.hasPro,
     required this.withYear,
     required this.onSpace,
     required this.onVideos,
     required this.onScreenshots,
+    required this.onPosters,
     required this.onYear,
     super.key,
   });
@@ -33,6 +35,9 @@ class MoreList extends StatefulWidget {
 
   /// Null when there are none, or not known.
   final Screenshots? screenshots;
+
+  /// Null when there are none, or not known.
+  final PosterSummary? posters;
   final bool hasPro;
 
   /// The search has seen everything, so that the year's numbers are right.
@@ -40,6 +45,7 @@ class MoreList extends StatefulWidget {
   final VoidCallback onSpace;
   final VoidCallback onVideos;
   final VoidCallback onScreenshots;
+  final VoidCallback onPosters;
   final ValueChanged<YearBack> onYear;
 
   @override
@@ -74,7 +80,6 @@ class _MoreListState extends State<MoreList> {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final colors = KitColors.of(context);
     final pro = widget.hasPro ? null : text.proBadge;
     final year = widget.withYear ? _year : null;
     final places = widget.places ?? const <MediaSource, Place>{};
@@ -91,6 +96,13 @@ class _MoreListState extends State<MoreList> {
           mark: pro,
           onTap: widget.onScreenshots,
         ),
+      if (widget.posters case final PosterSummary found)
+        MoreRow(
+          title: text.postersTitle,
+          detail: text.size(found.bytes),
+          mark: pro,
+          onTap: widget.onPosters,
+        ),
       if (year != null)
         MoreRow(
           title: text.yearTitleOf(year),
@@ -98,30 +110,41 @@ class _MoreListState extends State<MoreList> {
         ),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
-    return KitArrive(
-      child: Material(
-        color: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: KitShape.card,
-          side: BorderSide(color: colors.outlineSoft),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            for (final (i, row) in rows.indexed) ...<Widget>[
-              if (i > 0)
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: KitSpace.m,
-                  endIndent: KitSpace.m,
-                  color: colors.outlineSoft,
-                ),
-              row,
-            ],
+    return KitArrive(child: MoreCard(rows));
+  }
+}
+
+/// Lines like those of [MoreList] on one quiet card.
+class MoreCard extends StatelessWidget {
+  const MoreCard(this.rows, {super.key});
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = KitColors.of(context);
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: KitShape.card,
+        side: BorderSide(color: colors.outlineSoft),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final (i, row) in rows.indexed) ...<Widget>[
+            if (i > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: KitSpace.m,
+                endIndent: KitSpace.m,
+                color: colors.outlineSoft,
+              ),
+            row,
           ],
-        ),
+        ],
       ),
     );
   }

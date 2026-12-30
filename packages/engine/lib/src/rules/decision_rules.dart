@@ -365,6 +365,9 @@ final class DecisionRules {
   /// The most that an image can get which must not be ticked.
   static const int _justNoTick = Finding.tickFrom - 5;
 
+  /// Whether it came through a chat, such as WhatsApp.
+  static bool isFromChat(MediaSource source) => _fromChat(source);
+
   static bool _fromChat(MediaSource source) => switch (source) {
     MediaSource.whatsapp ||
     MediaSource.whatsappBusiness ||
@@ -394,11 +397,41 @@ final class DecisionRules {
     _Reading read,
     _Topic? topic,
   ) =>
-      topic != null &&
-      (topic.clear || topic.shelf == Shelf.quotes) &&
-      !read.isPersonal &&
-      !_isPhoto(facts) &&
-      !safety.isSafeWithoutWords;
+      (topic != null &&
+          (topic.clear || topic.shelf == Shelf.quotes) &&
+          !read.isPersonal &&
+          !_isPhoto(facts) &&
+          !safety.isSafeWithoutWords) ||
+      _isPosterOfSomebody(facts, safety, read, topic);
+
+  /// C48: a poster from a chat, with something designed around the people on
+  /// it, whose words are a clear greeting, festival or saying, or name faith.
+  /// The person may not know who is on it, a shopkeeper, a neighbour or a god,
+  /// but only they can tell. So it goes to Take a look, or to Devotional, and
+  /// is never ticked (`hasPeople`). A shop's name may stand on it. A birthday
+  /// or anniversary, a message, the person's own people or a paper are theirs:
+  /// Kept safe.
+  static bool _isPosterOfSomebody(
+    ImageFacts facts,
+    SafetyFacts safety,
+    _Reading read,
+    _Topic? topic,
+  ) {
+    if (topic == null ||
+        !safety.looksDesignedAround ||
+        !_fromChat(facts.item.source) ||
+        safety.hasCameraDetails == true ||
+        read.isPersonal ||
+        read.isAboutOwnPeople ||
+        read.guards.isNotEmpty) {
+      return false;
+    }
+    return switch (topic.shelf) {
+      Shelf.devotional => true,
+      Shelf.goodMorning || Shelf.festivals || Shelf.quotes => topic.clear,
+      _ => false,
+    };
+  }
 
   /// A card from a chat on which all writing was read.
   static bool _isPlainCardFromChat(ImageFacts facts) =>
