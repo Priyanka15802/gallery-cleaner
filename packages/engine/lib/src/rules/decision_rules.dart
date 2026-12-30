@@ -546,6 +546,8 @@ final class DecisionRules {
     final sure =
         topic.clear &&
         !read.hasBrokenWords &&
+        // A saying of faith, labelled as a quote or not (C49).
+        !(topic.shelf == Shelf.quotes && read.speaksOfFaith) &&
         !(topic.shelf == Shelf.festivals && read.isJoke) &&
         !(facts.safety?.hasUnreadWords ?? false);
     return _points(facts, read, topic).clamp(0, sure ? 99 : _justNoTick);
@@ -1089,8 +1091,7 @@ final class _Reading {
       return false;
     }
     if (_trailsOff.hasMatch(_raw) ||
-        words.any(_faith.contains) ||
-        _faithPhrase.hasMatch(_raw) ||
+        speaksOfFaith ||
         words.any(_spokenTo.contains) ||
         _calledTo.contains(words.first) ||
         _calledTo.contains(words.last)) {
@@ -1140,27 +1141,65 @@ final class _Reading {
   /// it says is not known.
   static final RegExp _trailsOff = RegExp(r'\.\.|…');
 
-  /// Grace, prayer, blessings, the guru, "the One above": a saying with any
-  /// of these is one of faith, which is never ticked, though most are not on
-  /// the list of words of faith, because a birthday wish has them too (C46,
-  /// finding 1 in `docs/input/safety4.md`).
+  /// A word of faith of any kind: on the list of words of faith, or one of
+  /// [_faith] or [_faithPhrase]. A saying with one is never ticked, whether a
+  /// heading says "quote" or not (C46, finding 1; C49).
+  late final bool speaksOfFaith =
+      has(Heading.god) ||
+      has(Heading.devotional) ||
+      has(Heading.faithTitle) ||
+      namesTheHoly ||
+      words.any(_faith.contains) ||
+      _faithPhrase.hasMatch(_raw);
+
+  /// Grace, prayer, blessings, the guru, "the One above", in the spellings
+  /// people use for Hindi, Punjabi, Urdu, Marathi and English in Latin letters
+  /// and in Devanagari, for every faith alike. Most are not on the list of
+  /// words of faith, because a birthday wish has them too ("Bhagwan aapko khush
+  /// rakhe"), so they hold only sayings (C46, finding 1 in
+  /// `docs/input/safety4.md`; C49). Some are names as well ("Ashish",
+  /// "Shraddha"): a saying with a name is not ticked either.
   static final Set<String> _faith = wordsIn(
-    'kripa krupa kirpa kirapa prarthana prarthna prarthanaa aashirwad ashirwad '
-    'aashirvad ashirvad aashirwaad ashirwaad aashish ashish dua duaa duaen '
-    'duayen duain rehmat rahmat barkat ibadat ibaadat jaap jap maula moula '
-    'guru gurudev gurujan prabhu ishwar parmatma paramatma bhagwan bhagwaan '
-    'rab waheguru allah khuda dharma dharm dharam bhakti bhakt pooja puja '
-    'satsang ardaas mannat '
+    // Grace, prayer, blessings, worship.
+    'kripa krupa kirpa kirapa kripaa krupaa kirpaa kurpa '
+    'prarthana prarthna prarthanaa prathna prathana prarthona prarthanao '
+    'aashirwad ashirwad aashirvad ashirvad aashirwaad ashirwaad aashirvaad '
+    'ashirvaad asheervad ashirbad aashirbad ashirbaad aashirbaad aashish ashish '
+    'aradhana aaradhana upasana pooja puja poojan pujan aarti arti '
+    'bhakti bhakt bhagat bhakton bhakto shraddha shradha saburi aastha astha '
+    'vrat upvas prasad prasaad punya paap moksha moksh '
+    'satsang kirtan bhajan jaap jap japa simran '
+    // God, gods and the holy, as Hindus, Muslims, Sikhs, Christians, Jains and
+    // Buddhists name them.
+    'bhagwan bhagwaan bhagvan bhagoban ishwar ishwor iswar eeshwar ishvar '
+    'parmatma paramatma parmeshwar parameshwar prabhu devta devtaon devata '
+    'deva devachi devacha devache thakur kadavul andavan devudu '
+    'ram raam hari krishna krishn kanha shiv shiva shankar bholenath mahadev '
+    'sai saibaba sant santon rishi muni '
+    'rab rabb rabba khuda khudaya maula moula mola allah ilahi parwardigar '
+    'maalik malik nabi rasool paigambar jannat imaan iman namaz namaaz roza '
+    'rozay quran shukr shukar rehmat rahmat rehmet barkat barakat barkatein '
+    'ibadat ibaadat ebadat dua duaa duaen duayen duain duaon duao duaaon '
+    'mannat '
+    'waheguru vaheguru gurbani ardaas ardas mehar meher langar '
+    'guru gurudev gurujan gurudeva '
+    'jinendra mahavir tirthankar navkar namokar jinvani '
+    'buddha buddham dhamma dharma dharm dharam sangha bodhi nirvana metta '
+    'god gods lord jesus christ yeshu yesu church bible amen angel angels '
     'prayer prayers pray prays praying prayed faith blessing blessings '
-    'blessed almighty divine heaven heavens grace '
-    'कृपा किरपा प्रार्थना आशीर्वाद आशीष दुआ दुआएं दुआएँ रहमत बरकत इबादत जाप '
-    'मौला गुरु गुरुदेव प्रभु ईश्वर परमात्मा भगवान रब वाहेगुरु अल्लाह खुदा '
-    'धर्म भक्ति भक्त पूजा सत्संग अरदास मन्नत',
+    'blessed almighty divine heaven heavens heavenly grace mercy sin sins '
+    'salvation saviour savior holy worship '
+    'कृपा किरपा प्रार्थना आशीर्वाद आशीष दुआ दुआएं दुआएँ दुआओं रहमत बरकत इबादत जाप '
+    'मौला गुरु गुरुदेव प्रभु ईश्वर परमात्मा परमेश्वर भगवान रब वाहेगुरु अल्लाह खुदा '
+    'धर्म भक्ति भक्त पूजा सत्संग अरदास मन्नत श्रद्धा सबुरी आस्था व्रत प्रसाद '
+    'पुण्य पाप मोक्ष देवता देवा देवाची साईं साई राम हरि कृष्ण शिव शंकर '
+    'नमाज रोजा जन्नत ईमान शुक्र मेहर सिमरन गुरबानी महावीर बुद्ध धम्म',
   ).toSet();
 
-  /// "Upar wala sab dekh raha hai", "Sabka malik ek".
+  /// "Upar wala sab dekh raha hai", "Sabka malik ek", "Uski marzi".
   static final RegExp _faithPhrase = RegExp(
-    r'\bupar ?wa+l[aei]\b|\bsab ?ka ma+lik\b|\bthe one above\b|'
+    r'(?:u|oo)p[ae]r ?wa+l[aeio]n?|sab ?ka ma+lik|the one above|'
+    r'(?:us|un|uss|unn)(?:ki|ke) (?:marzi|marji|mehar|meher|kirpa|kripa)|'
     'ऊपर ?वाल|सबका मालिक|सब का मालिक',
     caseSensitive: false,
   );
