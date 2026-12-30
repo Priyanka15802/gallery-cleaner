@@ -91,6 +91,8 @@ If there is room for more, or a reviewer asks why the photo picker is not enough
 
 Screenshots need no permission of their own: the phone counts them as photos. The app shows old ones by year and ticks none of them. It leaves out payments, tickets, papers, chats and anything it is not sure about.
 
+Posters and notices from chat apps, more than a month old and without a day still to come, stand by year in the same way, and none is ticked either.
+
 For videos, paste this:
 
 > Videos are part of the same core purpose: the app shows the person's videos largest first and finds exact copies among all videos on the phone, so that the person can move the ones they choose to the system bin. It also looks at a few still pictures of videos that came through a chat, to show which ones look like greetings. Finding copies means comparing every video with the others, so they cannot be picked in advance with the photo picker. The app asks for this permission only when the person opens Videos, and reads videos only on the phone.

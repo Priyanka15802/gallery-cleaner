@@ -17,7 +17,7 @@ print(found[-1])')"
 xcrun simctl bootstatus "$phone" -b
 xcrun simctl list devices booted
 
-if [ "${ONLY_PEOPLE:-}" != 1 ] && [ "${ONLY_MANY:-}" != 1 ]; then
+if [ "${ONLY_PEOPLE:-}" != 1 ] && [ "${ONLY_MANY:-}" != 1 ] && [ "${ONLY_GREETINGS:-}" != 1 ]; then
 # Plain names, because an iPhone gives forwards no telling name.
 photos="$(mktemp -d)"
 python3 - "$photos" "$out/labels.json" <<'PY'
@@ -98,6 +98,12 @@ if [ "${ONLY_PEOPLE:-}" = 1 ]; then
   find out/people -name '*.jpg' -print0 | sort -z | xargs -0 xcrun simctl addmedia "$phone"
   run people 5400
   python3 tool/people_photos.py score out/people "$out/people.txt"
+  exit
+fi
+if [ "${ONLY_GREETINGS:-}" = 1 ]; then
+  find out/greetings -name '*.mp4' -print0 | sort -z | xargs -0 -n 20 xcrun simctl addmedia "$phone"
+  run greetings 4800
+  python3 tool/video_greetings.py score out/greetings "$out/greetings.txt"
   exit
 fi
 # shellcheck source=tool/iphone_hard_cases.sh

@@ -11,6 +11,8 @@ final class VideoFacts {
     this.isKept = false,
     this.wasBroughtBack = false,
     this.contentKey,
+    this.greeting,
+    this.wasSeen = false,
   });
 
   final MediaItem item;
@@ -28,6 +30,17 @@ final class VideoFacts {
   /// Equal only for files with equal bytes. Null when nobody has compared it.
   final String? contentKey;
 
+  /// What kind of greeting it looks like on a few still pictures. Null when it
+  /// looks like none, or nobody has looked.
+  final Reason? greeting;
+
+  /// Those pictures have been looked at, or cannot be opened.
+  final bool wasSeen;
+
+  /// Whether its still pictures may be looked at. Never those of a video that
+  /// did not come through a chat, or that is kept safe anyway.
+  bool get mayBeSeen => _chats.contains(item.source) && guards.isEmpty;
+
   bool get isFromCamera => item.source == MediaSource.camera;
 
   List<Guard> get guards => <Guard>[
@@ -39,8 +52,9 @@ final class VideoFacts {
 
 /// Decides what to say about every video, the largest first.
 ///
-/// Nobody looks at what a video shows. So only an extra copy with exactly the
-/// same bytes can be ticked, and every other video is only shown.
+/// Of what a video shows, at most a few still pictures are known. So only an
+/// extra copy with exactly the same bytes can be ticked, and every other video
+/// is only shown, also one that looks like a greeting.
 List<Finding> videoFindings(List<VideoFacts> videos) {
   final byContent = <String, List<VideoFacts>>{};
   for (final video in videos) {
@@ -79,6 +93,7 @@ Finding _finding(VideoFacts video, String? best) {
         : 95,
     reasons: <Reason>[
       if (_chats.contains(item.source)) Reason.receivedOnChat,
+      if (guards.isEmpty) ?video.greeting,
       if (best != null) Reason.sameImageAgain,
     ],
     guards: guards,

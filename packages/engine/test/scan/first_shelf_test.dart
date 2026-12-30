@@ -157,10 +157,12 @@ void main() {
     };
     ScanProgress? last;
     final scan = engine.scan().listen((now) => last = now);
+    final ended = scan.asFuture<void>();
     await until(() => phone.opened.length > 4);
     await engine.cancelScan();
+    // It does not wait for the phone's next page.
+    await ended;
     secondPage.complete();
-    await scan.asFuture<void>();
     expect(last!.stage, ScanStage.cancelled);
 
     final end = await engine.scan().last;

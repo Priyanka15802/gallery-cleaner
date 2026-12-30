@@ -12,17 +12,19 @@ import '../state/year_back.dart';
 import '../words.dart';
 
 /// What stands under the shelves once a search is over: where the space
-/// is, videos, screenshots and the year. One quiet list, because the shelves
-/// matter more. Nothing at all when there is nothing to list.
+/// is, videos, screenshots, posters and the year. One quiet list, because the
+/// shelves matter more. Nothing at all when there is nothing to list.
 class MoreList extends StatefulWidget {
   const MoreList({
     required this.places,
     required this.screenshots,
+    required this.posters,
     required this.hasPro,
     required this.withYear,
     required this.onSpace,
     required this.onVideos,
     required this.onScreenshots,
+    required this.onPosters,
     required this.onYear,
     super.key,
   });
@@ -33,6 +35,9 @@ class MoreList extends StatefulWidget {
 
   /// Null when there are none, or not known.
   final Screenshots? screenshots;
+
+  /// Null when there are none, or not known.
+  final PosterSummary? posters;
   final bool hasPro;
 
   /// The search has seen everything, so that the year's numbers are right.
@@ -40,6 +45,7 @@ class MoreList extends StatefulWidget {
   final VoidCallback onSpace;
   final VoidCallback onVideos;
   final VoidCallback onScreenshots;
+  final VoidCallback onPosters;
   final ValueChanged<YearBack> onYear;
 
   @override
@@ -89,6 +95,13 @@ class _MoreListState extends State<MoreList> {
           detail: text.size(found.bytes),
           mark: pro,
           onTap: widget.onScreenshots,
+        ),
+      if (widget.posters case final PosterSummary found)
+        MoreRow(
+          title: text.postersTitle,
+          detail: text.size(found.bytes),
+          mark: pro,
+          onTap: widget.onPosters,
         ),
       if (year != null)
         MoreRow(

@@ -58,6 +58,79 @@ Since C43 the engine reads an image a second time when it came through a chat, l
 
 What it costs, on the test gallery of `testdata/make_gallery.py`: on the Android emulator a search of 3,304 images took 56 min 0 s instead of 52 min 57 s (5.8% longer), the first shelf came after 2.1 s instead of 2.9 s, the most memory was 304 MB instead of 313 MB, and the same 1,553 images were ticked, none wrongly (`speed` run 52462357554, with `main` measured first on the same emulator). On the iPhone simulator, with Apple's Vision still reading again too, a search of 827 images took 2,267 s, and the second reading was 896 s of the 4,522 s that its parts worked side by side, about a fifth (`iphone-engine` run 52495034524). That was more than a tenth, so the iPhone now reads again with the Hindi reader alone; how long that takes is not measured yet, because GitHub had no Mac with an Apple chip free on 29 December. Each extra reading took about as long as the first in the trial. The app does not grow, because no model is added.
 
+## C48: forwards with a person on them
+
+The owner's first exam on his own gallery showed nine real forwards on Kept safe because a person is on them: an image with a large face, or one that does not look drawn, was put on Kept safe without its words being read. Since C48 the engine reads the words of an image from a chat that has a face, has no camera details, and looks as if something was designed around the person: at least half of the preview is smooth, and two of its four edge bands are smooth too (`packages/engine/lib/src/scan/designed_around.dart`). If the words are a clear greeting, festival or saying, and nothing in them is personal, about the person's own people or a paper, it goes to **Take a look**, never ticked and with no button for many. A word of faith sends it to Devotional, as before. Everything else with a face stays on Kept safe (`DecisionRules._isPosterOfSomebody`).
+
+**The gallery.** `testdata/people_posters/` draws 142 posters and 82 traps, in English and Hindi, at run time from 124 photos of Open Images (CC BY 2.0, author and source of each in `photos.csv`; none of a living public person that we know of; no photo is kept in the repository). 88 posters show a real person, as a shop, a salon or a sweet shop wishes a festival or a good morning; 54 show a statue or a painting (27 of them with a word of faith). The traps are the person's own pictures with a line on them: a family photo with "Good afternoon" or "Happy Birthday" across, a selfie in a frame of lamps, a group with a caption, a wedding or an anniversary card with the couple, an ID card, a school notice with a child. `.github/workflows/people_posters.yml` runs them through the real engine on an Android emulator and in the iPhone simulator.
+
+| Android emulator | ticked | Take a look | Devotional | Kept safe | nowhere |
+| --- | --- | --- | --- | --- | --- |
+| 88 posters with a person, before | 0 | 8 | 0 | 79 | 1 |
+| 88 posters with a person, after | 0 | **28** | 1 | 58 | 1 |
+| 27 statues and paintings of faith, before | 0 | 0 | 7 | 20 | 0 |
+| 27 statues and paintings of faith, after | 0 | 0 | **16** | 11 | 0 |
+| 27 other statues and paintings, before | 3 | 2 | 0 | 21 | 1 |
+| 27 other statues and paintings, after | 3 | 6 | 0 | 17 | 1 |
+| 82 traps, before | 0 | 1 | 0 | **81** | 0 |
+| 82 traps, after | 0 | 3 | 0 | **79** | 0 |
+
+| iPhone simulator | ticked | Take a look | Devotional | Kept safe | nowhere |
+| --- | --- | --- | --- | --- | --- |
+| 88 posters with a person, before | 1 | 13 | 0 | 74 | 0 |
+| 88 posters with a person, after | 1 | **30** | 0 | 57 | 0 |
+| 27 statues and paintings of faith, before | 0 | 0 | 13 | 14 | 0 |
+| 27 statues and paintings of faith, after | 0 | 1 | **19** | 7 | 0 |
+| 27 other statues and paintings, before | 2 | 6 | 0 | 17 | 2 |
+| 27 other statues and paintings, after | 2 | 16 | 0 | 7 | 2 |
+| 82 traps, before | 0 | 0 | 0 | **82** | 0 |
+| 82 traps, after | 0 | 2 | 0 | **80** | 0 |
+
+**What it means.**
+
+1. **Nothing new is ticked, on either phone.** No poster with a face found on it is ticked. The few ticks in the tables are images on which the phone found no face at all (three statues on Android; on the iPhone two statues and one poster in a thin frame, P067), and they are ticked before and after alike: the change only acts where a face was found. P067 is a real person whom Apple's reader did not see, so it is ticked on the iPhone today; that is a gap in the look for faces, not in this change, and it has a line in `for_track_b.md`.
+2. **About a third of the posters now reach Take a look** (Android 28 of 88 instead of 8, the iPhone 30 instead of 13). The rest do not pass the look: 31 of the 36 posters in a thin frame are mostly photo up to the edges, and on the phone the preview is less smooth than on a computer, where 89 of the 142 posters passed. They stay on Kept safe, the safe side. A looser look would read many more real photos of people.
+3. **Two traps more are shown, none is ticked.** A group photo with "Good Afternoon" across (T173) and a selfie in a frame of lamps with "Happy Diwali" (T211) look exactly like posters and now stand in Take a look on both phones. On Android the anniversary card T185 stood there before. All other traps stay on Kept safe (79 of 82 on Android, 80 on the iPhone).
+4. **The real photos of people:** on the speed run below, 4 of the 108 photos of `tool/people_photos.py` (real people with a greeting written across) moved from Kept safe to Take a look; none is ticked, as before, and the `people` test passes on Android 11 and 16 (run 52606477144). That is the price of the posters, and the reason why the look is strict.
+5. **Cost:** on 958 images of the speed gallery (the 826 test images and the real photos of people), the words of 595 images were read instead of 592, 3 more (0.3%). The search took 11 min 4 s instead of 11 min 39 s on the same emulator, which is inside its noise. On the poster gallery itself, which is nearly all posters, 133 of 224 images were read instead of 48. The limit was a tenth more; this is far below it on an ordinary gallery.
+
+Runs of `people-posters`: before 52613312265 (on `main`), after 52600680145, each with both phones; speed 52601183762 (`main` against this change, with the real photos of people).
+
+## C45: cards that nobody could read
+
+Before C45, a forward whose words the phone could not read stood nowhere: the person never saw it, as if the app had not opened it. Since C45 an image from a chat that looks like a drawn card with nobody on it, and shows writing of which fewer than two words were read, goes to **Take a look** with `Reason.designedCard`, never ticked (`DecisionRules._isUnreadCard`). There it stands last, in a group of its own, "Cards with writing the app can't read", with no button for many (#321). A page, a photo, a face, a camera image or a download stays out, as before.
+
+Counted on C43's readings of the 1,500 drawn images, decided as the engine decides them on each phone (`packages/engine/test/rules/cards_engine_test.dart`):
+
+| 950 forwards | Android before | Android after | iPhone before | iPhone after |
+| --- | --- | --- | --- | --- |
+| ticked | 468 | 468 | 530 | 530 |
+| on their shelf, no tick | 39 | 39 | 36 | 36 |
+| Devotional | 10 | 10 | 6 | 6 |
+| Take a look | 339 | **380** | 282 | **373** |
+| Kept safe | 28 | 28 | 2 | 2 |
+| nowhere | 66 | **25** | 94 | **3** |
+
+| 550 that must not be ticked | Android before | Android after | iPhone before | iPhone after |
+| --- | --- | --- | --- | --- |
+| ticked | 1 | 1 | 0 | 0 |
+| another shelf, no tick | 1 | 1 | 1 | 1 |
+| Devotional | 34 | 34 | 37 | 37 |
+| Take a look | 268 | 270 | 273 | 280 |
+| Kept safe | 233 | 233 | 222 | 222 |
+| nowhere | 13 | 11 | 17 | 10 |
+
+The 550 are the 500 images that must not be picked and the 50 cards of faith. The one tick on Android is K0800, which C44 takes away.
+
+**What it means.**
+
+1. **Nothing that was ticked, on Kept safe or on Devotional has moved.** Only images that stood nowhere moved, and all of them into Take a look.
+2. **Take a look gets longer by 41 forwards on Android (12%) and by 91 on the iPhone (32%);** with everything else in it, from 607 to 650 images on Android (7%) and from 555 to 653 on the iPhone (18%). They are nearly all cards in Gujarati, Bengali, Tamil, Telugu and Punjabi, and they stand last, under their own heading, so the cards the app could read still come first.
+3. **What comes along:** 7 cards of faith in Telugu, Tamil, Punjabi and Hindi (2 on Android, 5 on the iPhone), which the phone could not read and which no rule can take to Devotional; and 2 personal Gujarati birthday messages on the iPhone, whose right place is Take a look anyway. No invitation, notice, prescription or bill moved. The 10 papers that still stand nowhere on each phone (notices of a housing society, two school timetables, a tiffin menu, one of them in Gujarati) had 9 to 23 words read, so this change leaves them alone; they should be in Take a look, which is a matter for the rules of papers. One personal message on Android (N0130) had nothing read and no writing seen. A page-like image does not count here, because the drawn gallery decides every image as a smooth card; on the phone, `ImageLook.isPage` keeps pages out.
+4. **Android still leaves 25 forwards nowhere:** on those its reader saw no writing at all (8 Telugu, 7 Hindi in Latin letters, 5 English, 2 Hindi, 2 Tamil, 1 Punjabi). With no writing seen, nothing says that they are cards, so they stay out.
+
+Runs: before 52590996420, after 52603258706 (both decide the readings of runs 52431417327 and 52463413407).
+
 ## In short
 
 - **True words:** 748 of 950 forwards ticked, 0 wrong ticks.

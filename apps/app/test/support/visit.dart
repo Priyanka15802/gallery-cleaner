@@ -448,32 +448,37 @@ Future<void> visitScreens(
   await tapOn(button(text.reviewMove).last);
   await onScreen('videos_done');
 
-  // Screenshots by year, with one year ticked, and one of them large.
-  await start(gallery());
-  await tapOn(button(text.welcomeButton));
-  await tapOn(find.widgetWithText(MoreRow, text.screenshotsTitle));
-  await onScreen('screenshots');
-  while (button(text.screenshotsTickYear).evaluate().isEmpty) {
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+  // Screenshots and posters by year, with one year ticked, and one large.
+  for (final (name, title) in <(String, String)>[
+    ('screenshots', text.screenshotsTitle),
+    ('posters', text.postersTitle),
+  ]) {
+    await start(gallery());
+    await tapOn(button(text.welcomeButton));
+    await tapOn(find.widgetWithText(MoreRow, title));
+    await onScreen(name);
+    while (button(text.screenshotsTickYear).evaluate().isEmpty) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+    await tapOn(button(text.screenshotsTickYear).first);
+    // Back up, where the page says its name.
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
     await tester.pumpAndSettle();
-  }
-  await tapOn(button(text.screenshotsTickYear).first);
-  // Back up, where the page says its name.
-  tester
-      .state<ScrollableState>(find.byType(Scrollable).first)
-      .position
-      .jumpTo(0);
-  await tester.pumpAndSettle();
-  await onScreen('screenshots_year');
-  while (find.byType(ImageTile).evaluate().isEmpty) {
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await onScreen('${name}_year');
+    while (find.byType(ImageTile).evaluate().isEmpty) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.byType(ImageTile).first);
     await tester.pumpAndSettle();
+    await tester.longPress(find.byType(ImageTile).first);
+    await tester.pumpAndSettle();
+    await onScreen('${name}_large');
   }
-  await tester.ensureVisible(find.byType(ImageTile).first);
-  await tester.pumpAndSettle();
-  await tester.longPress(find.byType(ImageTile).first);
-  await tester.pumpAndSettle();
-  await onScreen('screenshots_large');
 
   // Where the space is, from the first card or the list under the shelves.
   await start(SpacePhone());

@@ -11,10 +11,10 @@ final class PhotoReader {
   /// With [onProcessor] it leaves the graphics chip alone, which only the app on the
   /// screen may use. That is slower.
   func read(
-    _ asset: PHAsset, side: Int, previewSide: Int, onProcessor: Bool
+    _ asset: PHAsset, still: Still.Place?, side: Int, previewSide: Int, onProcessor: Bool
   ) async throws -> PhotoReading? {
     let isFavourite = asset.isFavorite
-    return try await open(asset, side: side) { file, small in
+    return try await open(asset, still: still, side: side) { file, small in
       try Self.look(
         file: file, small: small, isFavourite: isFavourite,
         side: side, previewSide: previewSide, onProcessor: onProcessor)
@@ -24,9 +24,9 @@ final class PhotoReader {
   /// The second look, before an image is ticked. It wants only people, on a larger
   /// picture, and also finds those whose face cannot be seen.
   func findPeople(
-    _ asset: PHAsset, side: Int, part: Double, onProcessor: Bool
+    _ asset: PHAsset, still: Still.Place?, side: Int, part: Double, onProcessor: Bool
   ) async throws -> FoundPeople? {
-    try await open(asset, side: side) { file, small in
+    try await open(asset, still: still, side: side) { file, small in
       let enough = file.map { Self.sideForPeople($0, side: side) } ?? side
       guard let image = Self.picture(file: file, small: small, side: enough) else { return nil }
       let whole = CGRect(x: 0, y: 0, width: image.width, height: image.height)
@@ -118,13 +118,15 @@ final class PhotoReader {
     return Int((Double(side) * long / measure).rounded())
   }
 
-  /// Gives [look] the file, or a smaller copy when the file is not on the phone.
+  /// Gives [look] the file, or a smaller copy when the file is not on the phone. Of a video,
+  /// it gives the [still] picture in place of that copy.
   func open<T>(
-    _ asset: PHAsset, side: Int, look: @escaping (Data?, UIImage?) throws -> T?
+    _ asset: PHAsset, still: Still.Place? = nil, side: Int,
+    look: @escaping (Data?, UIImage?) throws -> T?
   ) async throws -> T? {
     var data = Data()
     var isOnPhone = false
-    if let resource = asset.currentFile {
+    if still == nil, let resource = asset.currentFile {
       switch await resource.readOnPhone({ data.append($0) }) {
       case .whole: isOnPhone = true
       case .failed: break
@@ -132,7 +134,12 @@ final class PhotoReader {
       }
     }
     // Damaged when the file is here and cannot be opened.
-    let small = isOnPhone ? nil : await asset.imageOnPhone(side: side)
+    let small: UIImage?
+    if let still {
+      small = await asset.still(still, side: side)
+    } else {
+      small = isOnPhone ? nil : await asset.imageOnPhone(side: side)
+    }
     if !isOnPhone && small == nil { return nil }
     let file = isOnPhone ? data : nil
 
