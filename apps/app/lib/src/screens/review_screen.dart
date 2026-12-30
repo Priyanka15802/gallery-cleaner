@@ -820,7 +820,7 @@ class _GroupHead extends StatelessWidget {
               final name = _name(context, text);
               if (large ||
                   button != null &&
-                      group.look != null &&
+                      (group.look != null || group.shelf != null) &&
                       !_wordsFit(context, text, space.maxWidth / 2)) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
