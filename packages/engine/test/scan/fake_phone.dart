@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:engine/src/alike/own_photo_source.dart';
 import 'package:engine/src/bin/phone_bin.dart';
 import 'package:engine/src/gallery/gallery_reader.dart';
 import 'package:engine/src/guards/safety_facts.dart';
@@ -149,29 +150,32 @@ class FakePhone extends PhoneApi {
   /// What the phone's calendar says.
   DateTime today = DateTime(2026, 12, 29, 9);
 
-  RealEngine engine() => _engine(later);
+  RealEngine engine({OwnPhotoSource? ownPhotos}) =>
+      _engine(later, ownPhotos: ownPhotos);
 
   /// The one that the phone starts while the app is closed.
   RealEngine closedEngine() => _engine(NothingLater());
 
-  RealEngine _engine(LaterSearchApi later) => RealEngine(
-    later: later,
-    phone: this,
-    gallery: GalleryReader(this, emptyWaits: emptyWaits),
-    images: _Opener(this),
-    bin: AndroidBin(bin),
-    videos: AndroidVideos(videos, 2),
-    videoStills: stills,
-    databases: databaseFactoryFfiNoIsolate,
-    reminders: reminders,
-    condition: condition,
-    behind: behind,
-    askEvery: const Duration(milliseconds: 5),
-    ownPhotoWithin: ownPhotoWithin,
-    patienceStep: patienceStep,
-    loadRules: () async => readRuleBook(),
-    now: () => today,
-  );
+  RealEngine _engine(LaterSearchApi later, {OwnPhotoSource? ownPhotos}) =>
+      RealEngine(
+        later: later,
+        phone: this,
+        gallery: GalleryReader(this, emptyWaits: emptyWaits),
+        images: _Opener(this),
+        bin: AndroidBin(bin),
+        videos: AndroidVideos(videos, 2),
+        videoStills: stills,
+        ownPhotos: ownPhotos,
+        databases: databaseFactoryFfiNoIsolate,
+        reminders: reminders,
+        condition: condition,
+        behind: behind,
+        askEvery: const Duration(milliseconds: 5),
+        ownPhotoWithin: ownPhotoWithin,
+        patienceStep: patienceStep,
+        loadRules: () async => readRuleBook(),
+        now: () => today,
+      );
 
   void throwAway() => folder.deleteSync(recursive: true);
 
