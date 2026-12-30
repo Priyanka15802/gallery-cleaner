@@ -384,3 +384,29 @@ Each version in Google Play gets a line here when it is uploaded: its number (it
 | Day | Number | Commit | Flutter |
 | --- | --- | --- | --- |
 | 25 Dec 2026 | not uploaded, the first one to compare with (A44) | `7f55d28` | 3.50.3 |
+
+## The person's own photos (B78)
+
+30 December 2026, workflow `own-photos`: 348 photos from a pretend camera, made from free ones, and 70 forwards beside them, on two emulators. Repeat it with a push to a branch `claude/...-own-photos-engine`.
+
+| | API 30, two processors | API 36, four processors |
+| --- | --- | --- |
+| Search from the start, alone | 216, 217 and 216 s | 15, 12 and 11 s |
+| The same while a page waits for the look at own photos | 210, 217 and 216 s | 16, 12 and 11 s |
+| Own photos opened during a search | none | none |
+| The look afterwards, for each photo | 1,069 ms | 290 ms |
+| Shots of one moment put together | 52 of 58 groups | 51 of 58 groups |
+| Traps put together, of 89 | 0 | 0 |
+| Ticked in advance | 0 | 0 |
+
+So the search does not become slower, and 1,000 own photos take about 18 minutes on a slow phone, only while the app is open. A photo with other shots beside it, or a blurred one, takes longer than a photo that stands alone. On this machine the comparison of two shots was also tried on 6,158 pairs, among them about 5,600 traps, and joined no trap.
+
+How sure somebody has to be on a blurred photo was measured with the model for whole people alone, on 60 free photos with people and 60 without, each blurred in three ways and once made dark:
+
+| Whole photo, part of it | With a person, seen (180 blurred) | Nobody there, taken for a person | With a person, seen (60 dark) |
+| --- | --- | --- | --- |
+| 0.05, 0.15 | 179 | 155 | 60 |
+| **0.1, 0.2** | 171 | 120 | 50 |
+| 0.25, 0.4 (elsewhere) | 147 | 56 | 34 |
+
+The one tap for a year takes only photos on which nobody was seen, so it is shy, and it can still miss somebody. The page says so.

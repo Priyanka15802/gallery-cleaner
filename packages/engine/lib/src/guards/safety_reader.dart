@@ -42,9 +42,12 @@ final class SafetyReader {
   static const double _somebodyInPart = 0.4;
 
   /// On a blurred or dark photo both looks are less sure. Nothing is lost there
-  /// but the tick that comes with a whole year, so far less is enough (B78).
-  static const double _perhapsSomebody = 0.05;
-  static const double _perhapsInPart = 0.15;
+  /// but the tick that comes with a whole year, so less is enough (B78). Of 180
+  /// free photos of people, made blurred, this misses 9 and the limits above 33.
+  /// It takes 120 of 180 others for people as well, and half of these limits
+  /// would take 155.
+  static const double _perhapsSomebody = 0.1;
+  static const double _perhapsInPart = 0.2;
 
   /// Made small, a blurred face has edges again.
   static const int _poorSide = 400;
