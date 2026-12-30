@@ -59,6 +59,15 @@ One round is Move, the phone's own question, and the next ones are ticked: about
 7. The same on Android and iPhone, and in every country. Only the price differs: ₹199 in India, about 7.99 US dollars abroad, each time once. On the iPhone every move has Apple's own question, so there too one round is Move and one tap.
 8. We say "free, 11 at a time", never only "free". [Google wants](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en) the store page to say clearly what costs money.
 
+## More categories
+
+The owner's thought of 12:21 pm: with more categories each one wants its own taps, so whoever can pay will pay at once. True, if a new category **finds images that nobody has found yet**. Splitting what is there adds nothing: 1,000 images are 91 moves of 11 in one category, 96 in six and 96 in twelve. It would only make the app longer, and people would notice why.
+
+So three that find more: photos that look alike, blurred or dark photos (B78), and news, tips and messages from chats (C51). And the strongest reason to pay is one button for all of them together: "Clear all 1,240 in one go".
+
+- In about 3 billion photos on more than 6 million Android phones, 22 in 100 were copies or of poor quality, 6 in 100 blurred or dark ([Avast 2019, quoted here](https://r2.community.samsung.com/t5/Others/22-of-the-Photos-You-Stored-Are-Bad-Avast-Study/td-p/2505363)). A camera photo is also far larger than a forward.
+- Among the messages that went round most in 164 WhatsApp groups of an Indian village, 23 in 100 were news, 22 inspiration and information, and 3.5 good mornings ([arXiv 2407.08172](https://arxiv.org/html/2407.08172v2)).
+
 ## What it may cost
 
 Fewer people out of 100 may buy, because nobody has to. At 1.4 buyers in 100 installs, 1 lakh installs bring about ₹2.0 lakh. If only 1.0 buy, it takes 40 in 100 more installs for the same; if 0.7, twice as many. The app counts nothing, so only Play Console will tell: installs, buyers, stars. After the first big festival we look. Fewer than 1 buyer in 100: then the offer changes, by a smaller first clean or more things that only Pro has, never by a stricter limit for those who are already there.
