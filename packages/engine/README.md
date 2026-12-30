@@ -120,7 +120,7 @@ The app asks when a shelf is opened. So the engine opens one photo at a time and
 
 ## Videos
 
-`RealEngine` lists videos on their own, the largest first and never on a shelf. `videoFindings` decides. Nobody looks at what a video shows, so only an extra file with exactly the same bytes is ticked. Every other video is only shown.
+`RealEngine` lists videos on their own, the largest first and never on a shelf. `videoFindings` decides. Only an extra file with exactly the same bytes is ticked. Every other video is only shown. Of a video that came through a chat, `VideoLook` also reads a few still pictures with the readers and rules for images. If all of them say it is a greeting, the video gets a reason such as `greetingText`, and is still not ticked. `tool/video_greetings.py` draws the videos that test this.
 
 - Videos have their own permission from Android 13 on, `READ_MEDIA_VIDEO`. An app that shows videos adds it to its own manifest, as `engine_lab` does. The engine leaves it out, because Google Play wants a reason for it. Ask for it when the person opens their videos.
 - `VideoScan` compares only files of equal size, and reads each of them whole. The answer is saved in `scan.db` and used until the file changes.

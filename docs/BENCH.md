@@ -332,6 +332,25 @@ Of his own 27, one was in Take a look, 16 on Kept safe and 10 nowhere. Why the 2
 
 What it says: nothing of his own was picked, and that must stay so. But only 4 of 24 real forwards were ticked, and 12 could be seen on a shelf that offers them. The largest single reason is a person on the picture, which none of our drawn cards has (C48). It is one week on one phone, so more exams have to confirm it.
 
+## The greetings among the videos (B69), 30 December 2026
+
+Emulators and a simulator, NOT phones. 76 drawn videos of 480 x 848: 18 greetings and 58 traps. `tool/video_greetings.py` draws them, and fetches the photos of people only for the run.
+
+| | Android 11, 2 processors | Android 16, 4 processors | iPhone simulator, Apple chip |
+| --- | --- | --- | --- |
+| Traps among the greetings | 0 of 58 | 0 of 58 | 2 of 55, see below |
+| Greetings found | 16 of 18 | 16 of 18 | 18 of 18 |
+| Time for each video | 10,650 ms | 3,249 ms | 7,197 ms |
+| Half of them within | 3,786 ms | 1,096 ms | 5,065 ms |
+| 9 of 10 within | 36,105 ms | 11,341 ms | 14,579 ms |
+| The slowest | 37,512 ms | 14,226 ms | 17,840 ms |
+| All once more, nothing new | 25 ms | 9 ms | 791 ms |
+| Memory of the app (PSS) | 219 MB | 222 MB | not measured |
+
+The iPhone's numbers are from the version before the last change. Its two wrong ones were cards with a photo of somebody, a fifth and three tenths as wide as the card, on which nobody was found; Android 11 had one of them too. Since then a small photo on a card is enough to leave the video out (`photo_inside.dart`), and three more such traps were added. The next run on a Mac has to show it there: GitHub had none free.
+
+The slow ones are the greetings, because a video that would be one is read at eight places. A photo or a film is left out after the first look. What Android missed was misread, a dot too many in a Hindi word for example.
+
 ## Versions that were uploaded
 
 Each version in Google Play gets a line here when it is uploaded: its number (it is in the file's name), its commit (`git rev-list HEAD | tail -n <number> | head -1` gives it on `main`) and the Flutter it was built with. The nightly `update` run installs today's app over the last one in this list.

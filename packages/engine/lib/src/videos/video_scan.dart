@@ -4,21 +4,46 @@ import 'package:flutter/services.dart';
 
 import '../gallery/gallery_reader.dart';
 import '../gallery/photo_access.dart';
+import '../scan/pace.dart';
 import '../scan/patience.dart';
 import '../scan/without_values.dart';
 import 'phone_videos.dart';
 import 'video_findings.dart';
+import 'video_look.dart';
 import 'video_store.dart';
 
-/// Lists the videos, then compares the ones of equal size.
+/// Lists the videos, then compares the ones of equal size, then looks at a few
+/// still pictures of those that came through a chat.
 ///
-/// Comparing reads whole files, so each answer is saved at once and is not
-/// asked for again until the file changes.
+/// Comparing reads whole files, and looking takes seconds, so each answer is
+/// saved at once and is not asked for again until the file changes.
 final class VideoScan {
-  VideoScan(this.phone, this.patience);
+  VideoScan(
+    this.phone,
+    this.patience, {
+    this.look,
+    this.pace,
+    this.mustWait = _never,
+    this.wait = const Duration(seconds: 2),
+  });
 
   final PhoneVideos phone;
   final Patience patience;
+
+  /// Null where nobody looks at what a video shows.
+  final Future<VideoLook> Function()? look;
+
+  /// Spares a phone that is warm or nearly empty.
+  final PaceKeeper? pace;
+
+  /// While this is true no video is opened, because a search for images is at
+  /// work and must not become slower.
+  final bool Function() mustWait;
+  static bool _never() => false;
+
+  /// How often [mustWait] is asked.
+  final Duration wait;
+
   bool _stopped = false;
 
   /// Ends the run after the video that is being read now, or a few seconds
@@ -26,6 +51,7 @@ final class VideoScan {
   void stop() {
     _stopped = true;
     patience.stop();
+    pace?.stop();
   }
 
   Stream<ScanProgress> run(Future<VideoStore> Function() open) async* {
@@ -52,6 +78,11 @@ final class VideoScan {
           await store.saveContentKey(video.id, key);
         }
       }
+      if (look case final look? when !_stopped) {
+        await for (final now in _lookForGreetings(store, look)) {
+          yield now;
+        }
+      }
       yield _stopped
           ? await _state(
               store,
@@ -76,6 +107,70 @@ final class VideoScan {
       _stopped = true;
     }
   }
+
+  /// The list and its copies are known from the first answer on.
+  Stream<ScanProgress> _lookForGreetings(
+    VideoStore store,
+    Future<VideoLook> Function() open,
+  ) async* {
+    var unseen = _unseen(await store.all());
+    if (unseen.isEmpty) return;
+    final tried = <String>{};
+    VideoLook? looks;
+    while (!_stopped && unseen.isNotEmpty) {
+      yield await _state(store, ScanStage.reading, unseen.length);
+      if (_stopped) return;
+      if (mustWait()) {
+        await Future<void>.delayed(wait);
+        continue;
+      }
+      final now = await pace?.now() ?? Pace.full;
+      if (now.isRest) {
+        await pace!.pause();
+        continue;
+      }
+      final video = unseen.first.item;
+      tried.add(video.id);
+      final work = Stopwatch()..start();
+      await _lookAt(store, looks ??= await open(), video);
+      if (now == Pace.gentle) await pace!.pause(work.elapsed);
+      // One look can settle several copies.
+      unseen = _unseen(await store.all())
+          .where((video) => !tried.contains(video.item.id))
+          .toList();
+    }
+  }
+
+  Future<void> _lookAt(
+    VideoStore store,
+    VideoLook look,
+    MediaItem video,
+  ) async {
+    await store.startLook(video.id);
+    try {
+      final seen = await look.lookAt(video);
+      if (seen != null) {
+        await store.saveLook(video.id, seen.greeting);
+      } else if (_stopped) {
+        await store.giveBackLook(video.id);
+      }
+    } on NoAnswer {
+      if (_stopped) await store.giveBackLook(video.id);
+    } on PlatformException catch (error) {
+      if (error.code == 'channel-error' || !canReadWith(await phone.access())) {
+        await store.giveBackLook(video.id);
+        rethrow;
+      }
+    }
+  }
+
+  /// The largest first, because they matter most.
+  static List<VideoFacts> _unseen(List<VideoFacts> videos) =>
+      videos.where((video) => video.mayBeSeen && !video.wasSeen).toList()
+        ..sort((a, b) {
+          final bytes = b.item.bytes.compareTo(a.item.bytes);
+          return bytes != 0 ? bytes : a.item.id.compareTo(b.item.id);
+        });
 
   /// Null when the file could not be read. The others go on without it, and the
   /// next run asks again.
