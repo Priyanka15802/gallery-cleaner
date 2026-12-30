@@ -20,9 +20,7 @@ class WelcomeScreen extends StatelessWidget {
   final bool erased;
 
   Future<void> _start(BuildContext context) async {
-    debugPrint('B71 ${DateTime.now()} start pressed');
     final access = await AppScope.of(context).engine.access();
-    debugPrint('B71 ${DateTime.now()} access is $access, ${context.mounted}');
     if (!context.mounted) return;
     final canRead =
         access == PhotoAccess.full || access == PhotoAccess.selectedOnly;

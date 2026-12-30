@@ -156,37 +156,6 @@ final class WalkTests: Walk {
     picture(name)
   }
 
-  func testTrial() {
-    app.launch()
-    for (key, there) in [("welcomeButton", text("permissionTitle"))] {
-      for turn in 1...4 {
-        let one = find(button(key))
-        print("WALK \(Date()) tap \(turn) on \(key) \(one.frame) hittable \(one.isHittable)")
-        one.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        if there.waitForExistence(timeout: 25) {
-          print("WALK \(Date()) \(key) worked at tap \(turn)")
-          break
-        }
-        print("WALK LOST \(key)")
-        picture("lost")
-      }
-    }
-    for turn in 1...4 {
-      let one = button("permissionButton")
-      print("WALK \(Date()) tap \(turn) on permission, exists \(one.exists)")
-      tap(find(one))
-      if answered(["Allow Full Access"], picture: nil, within: 60) {
-        print("WALK \(Date()) question answered at tap \(turn)")
-        see(text("shelvesTitle"))
-        return
-      }
-      print("WALK LOST permission, enabled \(one.exists && one.isEnabled)")
-      picture("lost")
-      if one.exists && !one.isEnabled && answered(["Allow Full Access"], picture: nil, within: 60) { return }
-    }
-    fail("never")
-  }
-
   /// Opened anew after testMoving, with everything found still there.
   func testTheOtherScreens() {
     app.launch()

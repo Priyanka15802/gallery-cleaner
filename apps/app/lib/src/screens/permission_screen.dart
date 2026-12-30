@@ -51,12 +51,10 @@ class _PermissionScreenState extends State<PermissionScreen> {
   }
 
   Future<void> _ask() async {
-    debugPrint('B71 ${DateTime.now()} continue pressed');
     setState(() => _asking = true);
     try {
       _take(await _engine.requestAccess());
     } finally {
-      debugPrint('B71 ${DateTime.now()} answered');
       if (mounted) setState(() => _asking = false);
     }
   }

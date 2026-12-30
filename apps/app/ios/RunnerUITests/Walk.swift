@@ -105,7 +105,7 @@ class Walk: XCTestCase {
   }
 
   /// False when the question does not come in time.
-  func answered(_ names: [String], picture name: String?, within: Double) -> Bool {
+  private func answered(_ names: [String], picture name: String?, within: Double) -> Bool {
     let end = Date().addingTimeInterval(within)
     while Date() < end {
       for place in [app, homeScreen] {
