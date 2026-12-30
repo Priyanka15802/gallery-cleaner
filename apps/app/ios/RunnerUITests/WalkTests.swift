@@ -10,11 +10,9 @@ final class WalkTests: Walk {
     app.launch()
     see(text("welcomeLine"))
     picture("welcome")
-    press("welcomeButton")
-    see(text("permissionTitle"))
+    start()
     picture("before-the-question")
-    press("permissionButton")
-    answer(["Allow Full Access"], picture: "photos-question")
+    askForPhotos(["Allow Full Access"], picture: "photos-question")
 
     see(text("shelvesTitle"))
     picture("search-begins")
@@ -94,9 +92,8 @@ final class WalkTests: Walk {
   /// On a phone that has only its owner's own photos.
   func testNoForwards() {
     app.launch()
-    press("welcomeButton")
-    press("permissionButton")
-    answer(["Allow Full Access"])
+    start()
+    askForPhotos(["Allow Full Access"])
     see(text("nothingFound"), within: 600)
     picture("nothing-found")
     app.swipeUp()
@@ -108,9 +105,8 @@ final class WalkTests: Walk {
   /// and the app's own button must lead to where all can be allowed.
   func testSomePhotos() {
     app.launch()
-    press("welcomeButton")
-    press("permissionButton")
-    answer(["Limit Access…", "Limit Access...", "Limit Access"])
+    start()
+    askForPhotos(["Limit Access…", "Limit Access...", "Limit Access"])
     settle(5)
     picture("choose-photos")
     let photos = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'"))

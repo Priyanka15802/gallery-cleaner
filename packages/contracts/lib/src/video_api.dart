@@ -23,8 +23,10 @@ abstract interface class VideoApi {
   Future<VideoSummary> videoSummary();
 
   /// Largest first. An exact copy is on [Shelf.copies], a guarded video on
-  /// [Shelf.protected], and every other one on [Shelf.notSure], because the
-  /// engine does not look at what a video shows. So only an exact copy can be
-  /// ticked in advance, and never the best one.
+  /// [Shelf.protected], and every other one on [Shelf.notSure], also one
+  /// that looks like a greeting on a few still pictures. That one has
+  /// [Reason.greetingText], [Reason.festivalText], [Reason.birthdayText] or
+  /// [Reason.quoteText]. Only an exact copy can be ticked in advance, and never
+  /// the best one.
   Future<List<Finding>> videos({int offset = 0, int limit = 120});
 }

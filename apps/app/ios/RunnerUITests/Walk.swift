@@ -48,11 +48,12 @@ class Walk: XCTestCase {
     settle()
   }
 
-  /// From the left edge to the right, until the screen with these words is
-  /// back. A finger may slip once, but not twice.
+  /// From the left edge to the right, until the screen with these words is back.
+  /// About one swipe in ten does nothing on a simulator, sometimes two in a row, also
+  /// in older versions of the app (B71). Three in a row are a failure.
   func swipeBack(to key: String) {
     let there = text(key)
-    for turn in 1...2 {
+    for turn in 1...3 {
       swipeFromTheEdge()
       if there.waitForExistence(timeout: 5) { return }
       print("WALK swipe \(turn) did not go back to \(key)")
@@ -67,10 +68,48 @@ class Walk: XCTestCase {
     settle()
   }
 
+  /// From Welcome to the page that explains the question about photos.
+  func start() {
+    press("welcomeButton")
+    if text("permissionTitle").waitForExistence(timeout: 30) { return }
+    tapAgain("welcomeButton")
+    see(text("permissionTitle"))
+  }
+
+  /// Taps Continue and answers the phone's question about photos. A slow simulator
+  /// that was just erased sometimes never shows it, although the app has asked (B71).
+  /// The script looks for the line that says so, and tries once more.
+  func askForPhotos(_ names: [String], picture name: String? = nil) {
+    press("permissionButton")
+    if answered(names, picture: name, within: 30) { return }
+    // While the app waits for the phone's answer, the button rests.
+    if button("permissionButton").exists && button("permissionButton").isEnabled {
+      tapAgain("permissionButton")
+    }
+    if answered(names, picture: name, within: 120) { return }
+    print("WALK no question about photos")
+    fail("No button \(names)", homeScreen.debugDescription)
+  }
+
+  /// On a phone that was just erased, iOS takes the first tap away again when it comes
+  /// late: the app hears "cancelled" a tenth of a second after the finger (B71). The
+  /// next one works, so a second one that does nothing is a failure.
+  private func tapAgain(_ key: String) {
+    print("WALK the tap on \(key) did nothing")
+    press(key)
+  }
+
   /// The question belongs to the system, and which process shows it differs
   /// between versions of iOS.
   func answer(_ names: [String], picture name: String? = nil) {
-    let end = Date().addingTimeInterval(120)
+    if !answered(names, picture: name, within: 120) {
+      fail("No button \(names)", homeScreen.debugDescription)
+    }
+  }
+
+  /// False when the question does not come in time.
+  private func answered(_ names: [String], picture name: String?, within: Double) -> Bool {
+    let end = Date().addingTimeInterval(within)
     while Date() < end {
       for place in [app, homeScreen] {
         for label in names where place.buttons[label].exists {
@@ -78,12 +117,12 @@ class Walk: XCTestCase {
           if let name { picture(name) }
           place.buttons[label].tap()
           settle()
-          return
+          return true
         }
       }
       Thread.sleep(forTimeInterval: 0.5)
     }
-    fail("No button \(names)", homeScreen.debugDescription)
+    return false
   }
 
   // MARK: What is on the screen
