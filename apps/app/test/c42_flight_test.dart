@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
+
 /// C42 (2): after the phone's yes, the moved images fly into the lens, and
 /// Done is there at once with its words and buttons. On a tired phone Done
 /// comes as before.
@@ -50,8 +52,8 @@ void main() {
       tester,
       find.widgetWithText(ShelfTile, text.shelf(Shelf.goodMorning)),
     );
-    await press(tester, button(text.reviewMove).last);
-    await tester.tap(button(text.reviewMove).last);
+    await press(tester, moveButton(text).last);
+    await tester.tap(moveButton(text).last);
   }
 
   testWidgets('the moved images fly into the lens, behind Done', (

@@ -21,6 +21,7 @@
 
 | # | Now |
 |---|---|
+| P4, T11, T19, T34, F1 | Out of date since 30 December (B77): every shelf is free to clear, 11 images in one move and 51 in the very first one, reminders are free, and Pro moves everything in one go. The numbers stand in `one_move.dart`, and a test checks them. Say "free, 11 at a time", never only "free". |
 | F1, F2, P6 | True since A14 (#68, texts in #76). Not tried on a real iPhone. |
 | F3 | Done. Since 26 December (B32) support@tidymento.app stands in the app (Settings and the policy), in the store forms and on the website. Since 29 December (B64) the owner's name, Nitin Vijay Pandit, stands there too. The website keeps `noindex` until the day of the launch (B58). |
 | F4 | #76 had already corrected the line. The App Store answers were read again beside the iPhone code: only the sentence in P7 was out of date. The last look, on a real iPhone, stays in "Check first". |

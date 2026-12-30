@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:app/l10n/app_text.dart';
+import 'package:app/src/words.dart';
+import 'package:app/src/state/one_move.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/state/kept_photo.dart';
 import 'package:app/src/state/phone_notes.dart';
@@ -12,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'support/memory_phone.dart';
+import 'support/move.dart';
 import 'support/quiet_phone.dart';
 import 'support/visit.dart';
 
@@ -75,9 +78,7 @@ void main() {
     await tester.pumpAndSettle();
     navigator.pushNamed('/review', arguments: shelf).ignore();
     await tester.pumpAndSettle();
-    await tap(tester, button(text.reviewMove));
-    await tap(tester, button(text.reviewMove).last);
-    expect(find.text(text.doneTitle), findsOneWidget);
+    await moveUntilDone(tester, text);
   }
 
   Future<MemoryPhone> cleaned(WidgetTester tester, [MemoryPhone? own]) async {
@@ -106,12 +107,18 @@ void main() {
   testWidgets('it never stands beside the card about Pro', (tester) async {
     notes = MemoryNotes();
     await cleaned(tester);
-    expect(find.text(text.doneProTitle), findsOneWidget);
+    expect(
+      find.text(text.doneProTitle(text.number(OneMove.free))),
+      findsOneWidget,
+    );
     expect(card, findsNothing);
     expect(find.byType(PhotosStayDrawing), findsOneWidget);
     // Nobody saw it, so it can come after the next clean.
     await clean(tester, Shelf.copies);
-    expect(find.text(text.doneProTitle), findsNothing);
+    expect(
+      find.text(text.doneProTitle(text.number(OneMove.free))),
+      findsNothing,
+    );
     expect(card, findsOneWidget);
   });
 
@@ -267,8 +274,8 @@ void main() {
     expect(phone.asked, hasLength(1));
 
     // Whatever takes this long is there in time while the person looks.
-    await tap(tester, button(text.reviewMove));
-    await tap(tester, button(text.reviewMove).last);
+    await tap(tester, moveButton(text));
+    await tap(tester, moveButton(text).last);
     expect(navigator.canPop(), isTrue);
     expect(card, findsOneWidget);
     expect(phone.asked, hasLength(1));
@@ -289,8 +296,8 @@ void main() {
     expect(phone.asked, hasLength(1));
     found.complete();
     await tester.pumpAndSettle();
-    await tap(tester, button(text.reviewMove));
-    await tap(tester, button(text.reviewMove).last);
+    await tap(tester, moveButton(text));
+    await tap(tester, moveButton(text).last);
     expect(card, findsOneWidget);
   });
 
@@ -303,10 +310,10 @@ void main() {
         .pushNamed('/review', arguments: Shelf.goodMorning)
         .ignore();
     await tester.pumpAndSettle();
-    await tap(tester, button(text.reviewMove));
+    await tap(tester, moveButton(text));
     await tap(tester, button(text.cancel));
-    await tap(tester, button(text.reviewMove));
-    await tap(tester, button(text.reviewMove).last);
+    await tap(tester, moveButton(text));
+    await tap(tester, moveButton(text).last);
     expect(card, findsOneWidget);
     expect(phone.asked, hasLength(1));
   });

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'support/ear.dart';
+import 'support/move.dart';
 import 'support/visit.dart';
 
 /// What a screen reader says by itself when something changes, and what it
@@ -106,11 +107,13 @@ void main() {
   ) async {
     final spoken = tester.ensureSemantics();
     await open(tester, Routes.review, Shelf.goodMorning);
-    await tap(tester, find.widgetWithText(KitButton, text.reviewMove));
+    await tap(tester, moveButton(text));
     // The space above the question closes it, and says so.
     expect(stops(tester).map((stop) => stop.words), contains('Close'));
-    await tap(tester, find.widgetWithText(KitButton, text.reviewMove).last);
-    await tap(tester, find.widgetWithText(KitButton, text.backToShelves));
+    await tap(tester, moveButton(text).last);
+    await tap(tester, find.widgetWithText(KitButton, text.doneMore));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tap(tester, find.widgetWithText(TextButton, text.binTitle));
     expect(live(tester), isNot(contains(text.binRestoreAll)));
     await tap(tester, find.byType(ImageTile).first);

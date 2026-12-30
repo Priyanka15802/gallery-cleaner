@@ -25,7 +25,7 @@ final class WalkTests: Walk {
     picture("first-card")
     press("firstSee")
     // Take a look has nothing ticked, so the button may rest.
-    see(button("reviewMove"))
+    see(moveButton)
     picture("first-shelf")
 
     // As every iPhone app goes back.
@@ -54,7 +54,7 @@ final class WalkTests: Walk {
     picture("said-no")
     settle(6)
     move()
-    answer(["Delete", "Allow"])
+    answerUntilDone(["Delete", "Allow"])
     see(text("doneTitle"))
     settle(3)
     picture("done")
@@ -78,7 +78,7 @@ final class WalkTests: Walk {
     openShelf("shelfCopies")
     picture("copies")
     move()
-    answer(["Delete", "Allow"])
+    answerUntilDone(["Delete", "Allow"])
     see(text("doneTitle"))
     settle(3)
     picture("done-again")
@@ -196,11 +196,6 @@ final class WalkTests: Walk {
     openShelf("shelfBirthdays")
     settle()
     picture("birthdays")
-    press("reviewMove")
-    see(text("proOnce"))
-    settle(3)
-    picture("pro")
-    swipeBack(to: "reviewMove")
     swipeBack(to: "shelvesTitle")
     openShelf("shelfProtected")
     settle()
@@ -214,6 +209,11 @@ final class WalkTests: Walk {
     press("settingsTitle")
     see(text("settingsLanguage"))
     picture("settings")
+    press("proTitle")
+    see(text("proOnce"))
+    settle(3)
+    picture("pro")
+    swipeBack(to: "settingsTextSize")
     for (row, name) in [
       ("sourceTitle", "at-the-source"), ("howTitle", "how-it-works"), ("privacyTitle", "privacy"),
     ] {

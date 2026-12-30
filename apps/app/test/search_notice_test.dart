@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'support/ear.dart';
+import 'support/move.dart';
 import 'support/visit.dart';
 
 /// Writes down what the phone is asked and told, and can fail.
@@ -216,8 +217,8 @@ void main() {
     await wait(tester, 30);
     await tap(tester, text.noticeOffer);
     await tap(tester, text.firstSee);
-    await tap(tester, text.reviewMove);
-    await tester.tap(button(text.reviewMove).last);
+    await pressMove(tester, text);
+    await tester.tap(moveButton(text).last);
     await tester.pumpAndSettle();
     expect(find.text(text.doneTitle), findsOneWidget);
     expect(button(text.noticeOffer), findsNothing);

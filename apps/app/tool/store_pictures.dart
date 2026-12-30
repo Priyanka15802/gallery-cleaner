@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import '../test/support/move.dart';
 import 'store_cards.dart';
 import 'store_drawing.dart';
 import 'store_texts.dart';
@@ -160,7 +161,7 @@ Future<void> _screenshots(
             startAccess: access,
             behavesLikeIPhone: phone.platform == TargetPlatform.iOS,
           ),
-          store: FakeStore(),
+          store: StoreWithoutPrice(),
           locale: locale,
         ),
       ),
@@ -208,7 +209,7 @@ Future<void> _screenshots(
   await take('why');
   await back();
 
-  await tapOn(button(text.reviewMove));
+  await tapOn(moveButton(text));
   await take('confirm');
 
   expect(taken, storeScreens.toSet());

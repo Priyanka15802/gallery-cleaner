@@ -549,3 +549,10 @@ void _ticket(Canvas canvas, Size size) {
   );
   canvas.restore();
 }
+
+/// The price differs by country and may change, so no store picture and no film
+/// shows one. The app then says "All 342 at once with Pro".
+class StoreWithoutPrice extends FakeStore {
+  @override
+  Future<ProOffer?> offer() async => null;
+}

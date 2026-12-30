@@ -4,6 +4,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
+import '../state/one_move.dart';
 import '../widgets/page_body.dart';
 import '../words.dart';
 
@@ -72,7 +73,6 @@ class _ProScreenState extends State<ProScreen> {
   Widget _buildOffer(BuildContext context, AsyncSnapshot<ProOffer?> offer) {
     final text = AppText.of(context);
     final colours = KitColors.of(context);
-    final scope = AppScope.of(context);
     final waiting = offer.connectionState != ConnectionState.done;
     final price = waiting ? null : offer.data?.priceText;
     final note =
@@ -110,10 +110,9 @@ class _ProScreenState extends State<ProScreen> {
           ),
         ),
         for (final what in <String>[
-          for (final shelf in proShelves) text.shelf(shelf),
-          if (scope.engine is VideoApi) text.videosTitle,
-          if (scope.engine is ScreenshotApi) text.proScreenshots,
-          if (scope.engine is PosterApi) text.postersTitle,
+          text.proAll,
+          text.proAllShelves,
+          text.proLater,
         ])
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,13 +131,9 @@ class _ProScreenState extends State<ProScreen> {
               ),
             ],
           ),
-        if (scope.reminders.exist)
-          Text(
-            text.proReminders,
-            style: KitType.body.copyWith(color: colours.text),
-          ),
+        Text(text.proOnce, style: KitType.body.copyWith(color: colours.text)),
         Text(
-          text.proOnce,
+          text.proFree(text.number(OneMove.free)),
           style: KitType.body.copyWith(color: colours.textMuted),
         ),
       ],

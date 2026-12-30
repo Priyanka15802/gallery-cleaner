@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
 import 'support/video_phone.dart';
 import 'support/visit.dart';
 
@@ -88,7 +89,7 @@ void main() {
   testWidgets('a page without videos offers nothing to move', (tester) async {
     await open(tester, Routes.videos, phone: _NoVideos());
     expect(find.text(text.videosNone), findsOneWidget);
-    expect(find.widgetWithText(KitButton, text.reviewMove), findsNothing);
+    expect(moveButton(text), findsNothing);
   });
 
   testWidgets('on a small phone, Move stands beside the count', (tester) async {
@@ -98,9 +99,7 @@ void main() {
       to: Shelf.goodMorning,
       size: const Size(320, 640),
     );
-    final button = tester.getRect(
-      find.widgetWithText(KitButton, text.reviewMove),
-    );
+    final button = tester.getRect(moveButton(text));
     final count = tester.getRect(find.textContaining('images ticked').last);
     expect(count.right, lessThan(button.left));
     expect(button.right, 320 - KitSpace.screen);
@@ -129,6 +128,8 @@ void main() {
         size: const Size(320, 640),
         scale: scale,
       );
+      await tester.ensureVisible(find.byType(ImageTile).first);
+      await tester.pumpAndSettle();
       await tester.longPress(find.byType(ImageTile).first);
       await tester.pumpAndSettle();
       final why = tester.getRect(find.text(text.whyHere));

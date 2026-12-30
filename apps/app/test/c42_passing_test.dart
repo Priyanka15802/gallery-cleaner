@@ -48,9 +48,9 @@ void main() {
     matching: find.byType(Image),
   );
 
-  bool shelfThere(WidgetTester tester) => AppScope.of(
-    tester.element(find.byType(MaterialApp).first),
-  ).scan.shelves.any((s) => s.count > 0);
+  bool shelfThere(WidgetTester tester) =>
+      AppScope.of(tester.element(find.byType(MaterialApp).first)).scan.shelves
+          .any((s) => s.count > 0);
 
   testWidgets('pass by until the first shelf, small and unnamed', (
     tester,

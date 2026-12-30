@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
+
 /// The pretend engine, which can take images off their shelf.
 class _Phone extends PretendGallery {
   _Phone()
@@ -167,7 +169,7 @@ void main() {
       await tester.pumpWidget(
         GalleryApp(
           engine: phone,
-          store: FakeStore(),
+          store: FakeStore(start: ProStatus.pro),
           locale: const Locale('en'),
         ),
       );
@@ -192,7 +194,7 @@ void main() {
     Finder count(int n) => find.text(text.reviewPicked(n, text.number(n)));
 
     Future<void> pressMove(WidgetTester tester) async {
-      await tester.tap(find.widgetWithText(KitButton, text.reviewMove).last);
+      await tester.tap(moveButton(text).last);
       await tester.pumpAndSettle();
     }
 

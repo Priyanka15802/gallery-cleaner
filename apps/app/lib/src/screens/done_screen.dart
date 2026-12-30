@@ -8,6 +8,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
+import '../state/one_move.dart';
 import '../state/rating_question.dart';
 import '../state/kept_photo.dart';
 import '../widgets/bin_panel.dart';
@@ -17,22 +18,36 @@ import '../widgets/lens_flight.dart';
 import '../widgets/rating_card.dart';
 import '../widgets/share_card.dart';
 import '../widgets/thumbnail.dart';
+import '../words.dart';
 
-/// What [Routes.done] takes after videos were moved, instead of the
-/// [BinResult] alone.
-final class MovedVideos {
-  const MovedVideos(this.result);
-
-  final BinResult result;
-}
-
-class DoneScreen extends StatefulWidget {
-  const DoneScreen({required this.result, this.videos = false, super.key});
+/// What [Routes.done] takes when there is more to say than the [BinResult].
+final class Moved {
+  const Moved(this.result, {this.videos = false, this.more = false});
 
   final BinResult result;
 
   /// What was moved are videos.
   final bool videos;
+
+  /// Others are still ticked on the shelf below, which waits for the person.
+  final bool more;
+}
+
+class DoneScreen extends StatefulWidget {
+  const DoneScreen({
+    required this.result,
+    this.videos = false,
+    this.more = false,
+    super.key,
+  });
+
+  final BinResult result;
+
+  /// What was moved are videos.
+  final bool videos;
+
+  /// The way back leads to those that are still ticked.
+  final bool more;
 
   @override
   State<DoneScreen> createState() => _DoneScreenState();
@@ -133,7 +148,7 @@ class _DoneScreenState extends State<DoneScreen> {
     if (await _rating.asking()) await PhoneShop.ask();
   }
 
-  /// The Pro card appears once, after the first free clean, and never again.
+  /// The Pro card appears once, after the first clean, and never again.
   Future<bool> _checkPro() async {
     final scope = AppScope.of(context);
     try {
@@ -192,7 +207,7 @@ class _DoneScreenState extends State<DoneScreen> {
         ],
       ),
       lastAction: KitButton(
-        label: text.backToShelves,
+        label: widget.more ? text.doneMore : text.backToShelves,
         kind: KitButtonKind.quiet,
         onPressed: () => Navigator.of(context).pop(),
       ),
@@ -257,9 +272,14 @@ class _ProCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: KitSpace.xs,
         children: <Widget>[
-          KitHeading(child: Text(text.doneProTitle, style: KitType.label)),
+          KitHeading(
+            child: Text(
+              text.doneProTitle(text.number(OneMove.free)),
+              style: KitType.label,
+            ),
+          ),
           Text(
-            text.proOnce,
+            text.doneProAll,
             style: KitType.small.copyWith(color: colors.textMuted),
           ),
           KitButton(

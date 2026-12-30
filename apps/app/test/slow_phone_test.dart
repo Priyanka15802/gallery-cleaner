@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-
 /// B72: on a phone as slow as the owner's, something is to be seen from the
 /// first second on: the lens turns, a number grows, and their own pictures pass
 /// by. Also when everything stands still.

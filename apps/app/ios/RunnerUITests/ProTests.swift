@@ -19,12 +19,19 @@ final class ProTests: Walk {
     session.clearTransactions()
   }
 
-  /// From a Pro shelf, with Apple's own payment sheet: first no, then yes. Then
-  /// the shelf can be cleared, Pro outlives a restart, and a refund ends it.
+  /// From the line with the price on a shelf, with Apple's own payment sheet: first no,
+  /// then yes. Then the whole shelf goes in one move, Pro outlives a restart, and a refund
+  /// ends it.
   func testBuying() throws {
     openTheShelves()
-    openShelf("shelfBirthdays")
-    press("reviewMove")
+    openShelf("shelfGoodMorning")
+    see(moveButton, enabled: true)
+    XCTAssertTrue(moveButton.label.hasPrefix("Move 51 of "), moveButton.label)
+    let allAtOnce = NSPredicate(format: "label LIKE %@", pattern("moveAllFor"))
+    let line = see(app.buttons.matching(allAtOnce).firstMatch, enabled: true)
+    XCTAssertTrue(line.label.contains("₹199"), line.label)
+    picture("eleven-at-a-time")
+    tap(line)
     seeThePrice()
     picture("pro")
 
@@ -46,7 +53,7 @@ final class ProTests: Walk {
     swipeBack(to: "reviewMove")
     press("reviewMove")
     see(button("cancel"))
-    picture("a-pro-shelf-can-be-cleared")
+    picture("everything-in-one-go")
 
     app.terminate()
     openPro()

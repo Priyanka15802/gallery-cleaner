@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
-import 'package:app/src/screens/review_screen.dart';
 import 'package:app/src/screens/videos_screen.dart';
 import 'package:app/src/state/review_controller.dart';
 import 'package:app/src/widgets/more_list.dart';
@@ -12,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
 import 'support/video_phone.dart';
 
 /// A phone that goes on looking for greetings after the list is complete.
@@ -138,14 +138,14 @@ void main() {
     expect(find.text(picked(0)), findsOneWidget);
     await tap(tester, find.widgetWithText(KitButton, text.screenshotsTickYear));
     expect(find.text(picked(all.length)), findsOneWidget);
-    await tap(tester, find.widgetWithText(KitButton, text.reviewMove));
+    await tap(tester, moveButton(text));
     // The same question as on every shelf. Nothing has moved yet.
     expect(
       find.text(text.videosConfirmTitle(all.length, text.number(all.length))),
       findsOneWidget,
     );
     expect((await phone.binState()).count, 0);
-    await tap(tester, find.widgetWithText(KitButton, text.reviewMove));
+    await tap(tester, moveButton(text));
     expect((await phone.binState()).count, all.length);
 
     // The list behind no longer shows them, and the card is gone.
@@ -216,15 +216,5 @@ void main() {
       ..untickAll(review.groups.single)
       ..tickPicks(review.groups.single);
     expect(review.tickedCount, 0);
-  });
-
-  testWidgets('without Pro, everyone can look and nothing moves', (
-    tester,
-  ) async {
-    final phone = VideoPhone(videoState: PhotoAccess.full);
-    await openVideos(tester, phone, store: FakeStore());
-    await tap(tester, card);
-    expect(find.text(text.reviewProNote), findsOneWidget);
-    expect(find.byType(ReviewScreen), findsOneWidget);
   });
 }

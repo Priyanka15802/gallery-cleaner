@@ -614,15 +614,15 @@ For testers in the south, say "Happy Pongal and Sankranti" / "पोंगल �
 
 ### Wed 27 Jan — After Republic Day: one post
 
-**Step (10 min):** If the app is out on at least one phone, post one status and send it to one group. People forward many Republic Day greetings, and they land on the Festivals shelf. Clearing that shelf needs Pro, so the post says so. If neither phone is out, skip it.
+**Step (10 min):** If the app is out on at least one phone, post one status and send it to one group. People forward many Republic Day greetings, and they land on the Festivals shelf. Clearing it is free, 11 images at a time, and the post says so. If neither phone is out, skip it.
 **To:** WhatsApp status; one family or office group.
 **Words (new on 25 December; claims from `docs/PRODUCT.md` and the store texts only):**
 - EN:
-  > Lots of Republic Day wishes in your gallery? 🇮🇳 Tidymento looks for forwarded greetings, shows why it picked each one, and moves them to the bin only when you tap. Clearing good morning cards and copies is free; festival greetings are part of Pro, ₹199 once, no subscription. Nothing leaves your phone.
+  > Lots of Republic Day wishes in your gallery? 🇮🇳 Tidymento looks for forwarded greetings, shows why it picked each one, and moves them to the bin only when you tap. Free, 11 images at a time; Pro takes them all in one go, ₹199 once, no subscription. Nothing leaves your phone.
   > iPhone: [App Store link]
   > Android: coming to Play Store after Google's test.
 - HI:
-  > गैलरी में गणतंत्र दिवस की ढेर सारी शुभकामनाएँ? 🇮🇳 टाइडीमेंटो फ़ॉरवर्ड की गई शुभकामनाएँ ढूँढता है, हर तस्वीर क्यों चुनी यह बताता है, और आपके कहने पर ही उन्हें बिन में डालता है। सुप्रभात वाली तस्वीरें और एक जैसी कॉपी हटाना मुफ़्त है; त्योहार वाली तस्वीरें प्रो में हैं, बस एक बार ₹199, कोई सब्सक्रिप्शन नहीं। कुछ भी फ़ोन से बाहर नहीं जाता।
+  > गैलरी में गणतंत्र दिवस की ढेर सारी शुभकामनाएँ? 🇮🇳 टाइडीमेंटो फ़ॉरवर्ड की गई शुभकामनाएँ ढूँढता है, हर तस्वीर क्यों चुनी यह बताता है, और आपके कहने पर ही उन्हें बिन में डालता है। मुफ़्त, एक बार में 11 तस्वीरें; प्रो से सब एक साथ, बस एक बार ₹199, कोई सब्सक्रिप्शन नहीं। कुछ भी फ़ोन से बाहर नहीं जाता।
   > iPhone: [App Store link]
   > Android: Google का टेस्ट पूरा होने के बाद Play Store पर।
 

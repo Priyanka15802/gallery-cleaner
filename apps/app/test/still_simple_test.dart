@@ -1,4 +1,6 @@
 import 'package:app/l10n/app_text.dart';
+import 'package:app/src/words.dart';
+import 'package:app/src/state/one_move.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/app_scope.dart';
 import 'package:app/src/state/phone_notes.dart';
@@ -28,8 +30,9 @@ const Map<String, int> _words = <String, int>{
   'scan_after_first': 106,
   'scan_few': 95,
   'scan_failed': 21,
-  'done': 46,
-  'done_early': 46,
+  // The card says how it goes on after the first clean (B77).
+  'done': 53,
+  'done_early': 53,
   'videos_done': 33,
   'nothing_found': 20,
   'nothing_in_some': 25,
@@ -100,7 +103,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final asks = <String, Finder>{
-      'pro': find.text(text.doneProTitle),
+      'pro': find.text(text.doneProTitle(text.number(OneMove.free))),
       'rating': find.byType(RatingCard),
       'photo': find.byType(KeptPhotoCard),
     };
