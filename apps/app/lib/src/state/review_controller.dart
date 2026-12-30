@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
@@ -59,7 +61,12 @@ class ReviewController extends ChangeNotifier {
     this.binLog,
     bool tickLookGroups = tickLookGroupsByDefault,
   }) : _engine = engine,
-       _ticksLookGroups = tickLookGroups && shelf == Shelf.notSure,
+       _looks = tickLookGroups && shelf == Shelf.notSure
+           ? switch (engine) {
+               final CarefulLookApi looks => looks,
+               _ => null,
+             }
+           : null,
        isVideos = false,
        isPosters = false,
        isGreetings = false,
@@ -73,7 +80,7 @@ class ReviewController extends ChangeNotifier {
       isVideos = true,
       isPosters = false,
       isGreetings = false,
-      _ticksLookGroups = false,
+      _looks = null,
       _fetch = ((offset, limit) => videos.videos(offset: offset, limit: limit));
 
   /// Only the videos that look like greetings. None is ever ticked without a
@@ -83,7 +90,7 @@ class ReviewController extends ChangeNotifier {
       isVideos = true,
       isPosters = false,
       isGreetings = true,
-      _ticksLookGroups = false,
+      _looks = null,
       _fetch = ((offset, limit) async =>
           (await greetingVideos(videos)).skip(offset).take(limit).toList());
 
@@ -113,7 +120,7 @@ class ReviewController extends ChangeNotifier {
        isVideos = false,
        isPosters = false,
        isGreetings = false,
-       _ticksLookGroups = false,
+       _looks = null,
        _fetch = ((offset, limit) =>
            screenshots.screenshots(offset: offset, limit: limit));
 
@@ -124,13 +131,13 @@ class ReviewController extends ChangeNotifier {
       isVideos = false,
       isPosters = true,
       isGreetings = false,
-      _ticksLookGroups = false,
+      _looks = null,
       _fetch = ((offset, limit) =>
           posters.posters(offset: offset, limit: limit));
 
-  /// "Tick all" for the surer groups on Take a look. Off until the owner says
-  /// yes (B74); this is the only place to change then.
-  static const bool tickLookGroupsByDefault = false;
+  /// "Tick all" for the surer groups on Take a look. The owner said yes to it on
+  /// 30 December, but never for images with a person (B75).
+  static const bool tickLookGroupsByDefault = true;
 
   static const int _page = 500;
   static const int _everything = 1 << 30;
@@ -153,7 +160,19 @@ class ReviewController extends ChangeNotifier {
   /// Only the videos that look like greetings.
   final bool isGreetings;
 
-  final bool _ticksLookGroups;
+  /// Says which images on Take a look one tap may tick. Null where no group
+  /// there has such a button, also with an engine that cannot say it.
+  final CarefulLookApi? _looks;
+  StreamSubscription<CarefulLook>? _looking;
+
+  /// Those on which the careful look has found nobody. Only these are ticked
+  /// together with others.
+  Set<String> _passed = const <String>{};
+
+  /// That look is still going on, so a group may have more to tick soon.
+  bool get isLooking => _looking != null;
+
+  bool get _ticksLookGroups => _looks != null;
 
   /// Nothing here is ticked in advance, and one tap ticks a whole group.
   bool get _isAllByHand => isByYear || isGreetings || _ticksLookGroups;
@@ -221,6 +240,24 @@ class ReviewController extends ChangeNotifier {
   int get tickedBytes => _tickedBytes;
   List<String> get tickedIds => List<String>.unmodifiable(_ticked);
 
+  /// Goes on for as long as this shelf is open, or until every image had it.
+  void _lookCarefully() {
+    if (_looking != null || _items.isEmpty) return;
+    _looking = _looks?.lookCarefully().listen(
+      (now) {
+        if (setEquals(now.passed, _passed)) return;
+        _passed = now.passed;
+        _ticks.value++;
+      },
+      // Those that did not have it are then left out.
+      onError: (Object _) {},
+      onDone: () {
+        _looking = null;
+        if (!_disposed) _ticks.value++;
+      },
+    );
+  }
+
   Future<void> load() async {
     _loading = true;
     _failed = false;
@@ -249,7 +286,7 @@ class ReviewController extends ChangeNotifier {
           notifyListeners();
           _ticks.value++;
         }
-        if (!_loading) return;
+        if (!_loading) return _lookCarefully();
         offset += _page;
       }
     } on Exception {
@@ -371,15 +408,22 @@ class ReviewController extends ChangeNotifier {
 
   /// What one tap on a year, or on all greetings, ticks: all but the ones that
   /// are kept safe, and the ones that the person once brought back. Those need
-  /// their own tap.
+  /// their own tap. On Take a look also all that had no careful look for people,
+  /// or on which it found somebody.
   Iterable<Finding> _inOneTap(ReviewGroup group) => group.items.where(
     (f) =>
         canTick(f) &&
         f.guards.isEmpty &&
         _staysInOneTap(f) &&
+        (!_ticksLookGroups || _passed.contains(f.item.id)) &&
         !_broughtBack.contains(f.item.id) &&
         !_takenBack.contains(f.item.id),
   );
+
+  /// How many images one tap on [group] would tick now.
+  int countInOneTap(ReviewGroup group) => _mayTickWhole(group)
+      ? _inOneTap(group).where((f) => !_ticked.contains(f.item.id)).length
+      : 0;
 
   /// On Take a look, whether the engine still puts [finding] where one tap may
   /// tick it, and nothing on it looks like a message to this person.
@@ -548,6 +592,7 @@ class ReviewController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_looking?.cancel());
     _ticks.dispose();
     super.dispose();
   }

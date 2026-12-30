@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:app/src/pretend_gallery.dart';
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 
 /// An image on Take a look, with what the engine says about it.
 Finding onTakeALook(
@@ -51,6 +54,49 @@ class LookPhone extends PretendGallery {
       ]);
 
   List<Finding> images;
+
+  /// Where the careful look for people finds somebody.
+  final Set<String> withSomebody = <String>{};
+
+  /// How many images have had that look so far. Null for all of them.
+  final ValueNotifier<int?> looked = ValueNotifier<int?>(null);
+
+  /// How many screens and searches wait for it now.
+  int listeners = 0;
+
+  CarefulLook get _look {
+    final mine = <String>[
+      for (final f in images)
+        if (f.confidence > 40 && f.confidence != 50) f.item.id,
+    ];
+    final had = mine.take(looked.value ?? mine.length);
+    return CarefulLook(
+      passed: had.toSet().difference(withSomebody),
+      waiting: mine.length - had.length,
+    );
+  }
+
+  @override
+  Stream<CarefulLook> lookCarefully() {
+    late final StreamController<CarefulLook> out;
+    void tell() {
+      out.add(_look);
+      if (looked.value == null) out.close();
+    }
+
+    out = StreamController<CarefulLook>(
+      onListen: () {
+        listeners++;
+        looked.addListener(tell);
+        tell();
+      },
+      onCancel: () {
+        listeners--;
+        looked.removeListener(tell);
+      },
+    );
+    return out.stream;
+  }
 
   @override
   Future<List<Finding>> findings(

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'behind_api.dart';
+import 'careful_look_api.dart';
 import 'engine_api.dart';
 import 'looking_api.dart';
 import 'memory_api.dart';
@@ -29,7 +30,8 @@ class FakeEngine
         YearApi,
         MemoryApi,
         BehindApi,
-        LookingApi {
+        LookingApi,
+        CarefulLookApi {
   FakeEngine({
     int count = 1200,
     int videoCount = 60,
@@ -76,6 +78,7 @@ class FakeEngine
   List<Finding> _allVideos;
   List<Finding> _allScreenshots;
   List<Finding> _allPosters;
+  final Set<String> _passed = <String>{};
   int _scanned = 0;
   bool _listed = false;
   bool _videosScanned = false;
@@ -243,6 +246,28 @@ class FakeEngine
         .toList()
       ..sort((a, b) => b.item.addedAt.compareTo(a.item.addedAt));
     return items.skip(offset).take(limit).toList();
+  }
+
+  /// Ten images with each [tick]. Nobody is found on any of them, but those with
+  /// a confidence of 40 or less, or of 50, do not get this look: they may be
+  /// for the person, or show somebody.
+  @override
+  Stream<CarefulLook> lookCarefully() async* {
+    List<String> waiting() => <String>[
+          for (final f in _visible)
+            if (f.shelf == Shelf.notSure &&
+                f.confidence > 40 &&
+                f.confidence != 50 &&
+                !_passed.contains(f.item.id))
+              f.item.id,
+        ];
+    while (true) {
+      final left = waiting();
+      yield CarefulLook(passed: Set.of(_passed), waiting: left.length);
+      if (left.isEmpty) return;
+      await Future<void>.delayed(tick);
+      _passed.addAll(left.take(10));
+    }
   }
 
   @override
@@ -469,6 +494,7 @@ class FakeEngine
     _listed = false;
     _videosScanned = false;
     _stop = false;
+    _passed.clear();
   }
 
   ScanProgress _progress(ScanStage stage) {
