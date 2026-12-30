@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
+
 const Duration tick = Duration(milliseconds: 100);
 
 /// A pretend phone on which the person can change the access in the settings.
@@ -289,7 +291,7 @@ void main() {
       await tester.pump();
       await tester.tap(shelf);
       await pumpSteps(tester, 6);
-      expect(find.text(text.reviewMove), findsOneWidget);
+      expect(moveButton(text), findsOneWidget);
       await pumpSteps(tester, 70);
     });
 
@@ -362,39 +364,44 @@ void main() {
   });
 
   group('the reveal', () {
-    testWidgets('shows the measured count and size, and no way to clear all', (
-      tester,
-    ) async {
-      final phone = Phone(startAccess: PhotoAccess.full);
-      await open(tester, phone);
-      await press(tester, text.welcomeButton);
-      final shelves = await phone.shelves();
-      final count = shelves.fold(0, (n, s) => n + s.tickedCount);
-      final bytes = shelves.fold(0, (n, s) => n + s.tickedBytes);
-      expect(find.text(text.number(count)), findsOneWidget);
-      expect(
-        find.text(text.scanPicked(count, text.size(bytes))),
-        findsOneWidget,
-      );
-      expect(find.byType(KitButton), findsNothing);
-      // Every shelf, then one list with what is not a shelf.
-      expect(find.byType(ShelfTile), findsNWidgets(shelves.length));
-      final tiles = tester.widgetList<ShelfTile>(find.byType(ShelfTile));
-      expect(tiles.last.title, text.shelfProtected);
-      expect(
-        <String>[
-          for (final row in tester.widgetList<MoreRow>(find.byType(MoreRow)))
-            row.title,
-        ],
-        <String>[
-          text.spaceTitle,
-          text.videosTitle,
-          text.screenshotsTitle,
-          text.postersTitle,
-          text.yearTitle('2026'),
-        ],
-      );
-    });
+    testWidgets(
+      'shows the measured count and size, and one way to look through all of it',
+      (tester) async {
+        final phone = Phone(startAccess: PhotoAccess.full);
+        await open(tester, phone);
+        await press(tester, text.welcomeButton);
+        final shelves = await phone.shelves();
+        final count = shelves.fold(0, (n, s) => n + s.tickedCount);
+        final bytes = shelves.fold(0, (n, s) => n + s.tickedBytes);
+        expect(find.text(text.number(count)), findsOneWidget);
+        expect(
+          find.text(text.scanPicked(count, text.size(bytes))),
+          findsOneWidget,
+        );
+        // It says nothing about moving, because without Pro only some move.
+        expect(
+          tester.widget<KitButton>(find.byType(KitButton)).label,
+          text.allSee(text.number(count)),
+        );
+        // Every shelf, then one list with what is not a shelf.
+        expect(find.byType(ShelfTile), findsNWidgets(shelves.length));
+        final tiles = tester.widgetList<ShelfTile>(find.byType(ShelfTile));
+        expect(tiles.last.title, text.shelfProtected);
+        expect(
+          <String>[
+            for (final row in tester.widgetList<MoreRow>(find.byType(MoreRow)))
+              row.title,
+          ],
+          <String>[
+            text.spaceTitle,
+            text.videosTitle,
+            text.screenshotsTitle,
+            text.postersTitle,
+            text.yearTitle('2026'),
+          ],
+        );
+      },
+    );
 
     for (final access in <PhotoAccess>[
       PhotoAccess.full,

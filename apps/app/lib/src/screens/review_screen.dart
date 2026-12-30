@@ -10,6 +10,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
+import '../state/one_move.dart';
 import '../state/review_controller.dart';
 import '../state/scan_controller.dart';
 import '../state/swipe_session.dart';
@@ -26,8 +27,10 @@ class ReviewScreen extends StatefulWidget {
   const ReviewScreen({
     required Shelf this.shelf,
     this.tickLookGroups = ReviewController.tickLookGroupsByDefault,
+    this.priceSquare = priceSquareByDefault,
     super.key,
-  }) : screenshots = false,
+  }) : everything = false,
+       screenshots = false,
        posters = false,
        greetings = false,
        top = null;
@@ -39,7 +42,9 @@ class ReviewScreen extends StatefulWidget {
       tickLookGroups = false,
       screenshots = false,
       posters = false,
-      greetings = false;
+      greetings = false,
+      everything = false,
+      priceSquare = priceSquareByDefault;
 
   /// Only the videos that look like greetings. Nothing is ticked in advance.
   const ReviewScreen.videoGreetings({super.key})
@@ -48,6 +53,8 @@ class ReviewScreen extends StatefulWidget {
       screenshots = false,
       posters = false,
       greetings = true,
+      everything = false,
+      priceSquare = priceSquareByDefault,
       top = null;
 
   /// The screenshots that are on no shelf, by year. Only for an engine that is
@@ -58,6 +65,8 @@ class ReviewScreen extends StatefulWidget {
       screenshots = true,
       posters = false,
       greetings = false,
+      everything = false,
+      priceSquare = priceSquareByDefault,
       top = null;
 
   /// Posters and announcements whose day has passed, by year. Only for an
@@ -68,10 +77,32 @@ class ReviewScreen extends StatefulWidget {
       screenshots = false,
       posters = true,
       greetings = false,
+      everything = false,
+      priceSquare = priceSquareByDefault,
       top = null;
 
-  /// Null for videos, screenshots and posters.
+  /// What is ticked on all shelves together, to look through before it moves.
+  const ReviewScreen.everything({super.key})
+    : shelf = null,
+      tickLookGroups = false,
+      everything = true,
+      priceSquare = priceSquareByDefault,
+      screenshots = false,
+      posters = false,
+      greetings = false,
+      top = null;
+
+  /// Whether the way to everything at once is the twelfth square of the grid
+  /// instead of the line under the button. The owner sees both as pictures
+  /// (B77); this is the only place to change.
+  static const bool priceSquareByDefault = false;
+
+  final bool priceSquare;
+
+  /// Null for videos, screenshots, posters and all shelves together.
   final Shelf? shelf;
+
+  final bool everything;
 
   /// Whether the surer groups on Take a look have "Tick all".
   final bool tickLookGroups;
@@ -95,6 +126,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
       binLog: AppScope.of(context).binLog,
       tickLookGroups: widget.tickLookGroups,
     ),
+    null when widget.everything => ReviewController.everything(
+      AppScope.of(context).engine,
+      binLog: AppScope.of(context).binLog,
+    ),
     null when widget.screenshots => ReviewController.screenshots(
       AppScope.of(context).engine,
       AppScope.of(context).engine as ScreenshotApi,
@@ -117,7 +152,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
     ),
   };
 
-  bool get _needsPro => _review.needsPro;
+  /// Null until the store has answered.
+  ProStatus? _status;
+  late final StreamSubscription<ProStatus> _watching;
+
+  /// Asked for once, and only when a price is needed.
+  String? _price;
+  bool _askedPrice = false;
+
+  /// What has moved in rounds and was not on Done yet.
+  final List<String> _movedSoFar = <String>[];
+  final List<String> _failedSoFar = <String>[];
+  int _bytesSoFar = 0;
+
+  /// The person has said yes to the first round here. For the next ones the
+  /// phone's own question is enough.
+  bool _saidYes = false;
 
   /// From the first press until everything is decided.
   bool _asking = false;
@@ -135,12 +185,41 @@ class _ReviewScreenState extends State<ReviewScreen> {
     super.initState();
     _stage = _scan.progress?.stage;
     _scan.addListener(_onSearch);
+    _watching = AppScope.of(context).store.status().listen((status) {
+      if (!mounted) return;
+      setState(() => _status = status);
+      unawaited(_askPrice());
+    });
     unawaited(_open());
+  }
+
+  /// The most that goes in one move here, or null for everything.
+  int? get _limit => OneMove.limit(
+    _status ?? ProStatus.unknown,
+    isFirst: _scan.beforeFirstClean,
+  );
+
+  Future<void> _askPrice() async {
+    if (_askedPrice ||
+        _status == null ||
+        _status == ProStatus.pro ||
+        _review.itemCount <= OneMove.free) {
+      return;
+    }
+    _askedPrice = true;
+    final store = AppScope.of(context).store;
+    try {
+      final offer = await store.offer();
+      if (mounted) setState(() => _price = offer?.priceText);
+    } on Exception {
+      // The line then stands there without a price.
+    }
   }
 
   @override
   void dispose() {
     _scan.removeListener(_onSearch);
+    unawaited(_watching.cancel());
     _review.dispose();
     super.dispose();
   }
@@ -150,6 +229,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     await _review.load();
     // The search may have moved on while the shelf was read.
     if (mounted) _onSearch();
+    if (mounted) unawaited(_askPrice());
     // Done has one of the person's own photos. It is looked for now, so that
     // the phone has as long as the person looks through the shelf.
     if (mounted && _review.canPick && !_review.isEmpty) await photo.prepare();
@@ -188,49 +268,55 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final scope = AppScope.of(context);
     final text = AppText.of(context);
     final navigator = Navigator.of(context);
-    if (_needsPro && await scope.store.status().first != ProStatus.pro) {
-      if (mounted) unawaited(navigator.pushNamed(Routes.pro));
-      return;
-    }
+    _status ??= await scope.store.status().first;
     if (!mounted) return;
+    final isFirst = _scan.beforeFirstClean;
+    final limit = _limit;
     // The person is asked only about ticks that still hold.
     final isSure = await _checkTicks();
     if (!mounted) return;
-    final asked = _review.tickedIds;
+    final asked = _review.nextMove(limit);
     if (!isSure || asked.isEmpty) {
       _say(text.moveCancelled);
       return;
     }
     final videos = _review.isVideos;
     final notMoved = videos ? text.videosNotMoved : text.someFailed;
-    final yes = await showKitSheet<bool>(
-      context,
-      title: (videos ? text.videosConfirmTitle : text.confirmTitle)(
-        asked.length,
-        text.number(asked.length),
-      ),
-      message: <String>[
-        text.confirmBody(asked.length),
-        // Apple does not tell apps which images are in a shared library.
-        if (defaultTargetPlatform == TargetPlatform.iOS) text.confirmShared,
-      ].join('\n\n'),
-      child: Text(
-        text.confirmSize(text.size(_review.tickedBytes)),
-        style: KitType.label,
-      ),
-      actions: (context) => <Widget>[
-        KitButton(
-          label: text.reviewMove,
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-        KitButton(
-          label: text.cancel,
-          kind: KitButtonKind.quiet,
-          onPressed: () => Navigator.of(context).pop(false),
-        ),
-      ],
-    );
-    if (yes != true || !mounted) return;
+    final isNextRound = _saidYes && limit != null && asked.length <= limit;
+    final yes =
+        isNextRound ||
+        await showKitSheet<bool>(
+              context,
+              title: (videos ? text.videosConfirmTitle : text.confirmTitle)(
+                asked.length,
+                text.number(asked.length),
+              ),
+              message: <String>[
+                text.confirmBody(asked.length),
+                if (asked.length < _review.tickedCount) text.confirmRest,
+                // Apple does not tell apps which images are in a shared library.
+                if (defaultTargetPlatform == TargetPlatform.iOS)
+                  text.confirmShared,
+              ].join('\n\n'),
+              child: Text(
+                text.confirmSize(text.size(_review.bytesOf(asked))),
+                style: KitType.label,
+              ),
+              actions: (context) => <Widget>[
+                KitButton(
+                  label: text.reviewMove,
+                  onPressed: () => Navigator.of(context).pop(true),
+                ),
+                KitButton(
+                  label: text.cancel,
+                  kind: KitButtonKind.quiet,
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
+              ],
+            ) ==
+            true;
+    if (!yes || !mounted) return;
+    _saidYes = true;
     setState(() => _moving = true);
     // The search may have gone on while the question was open.
     final isStillSure = await _checkTicks();
@@ -272,16 +358,50 @@ class _ReviewScreenState extends State<ReviewScreen> {
       return;
     }
     KitTouch.done();
+    unawaited(scope.scan.firstCleanDone());
+    _movedSoFar.addAll(result.changedIds);
+    _failedSoFar.addAll(result.failedIds);
+    _bytesSoFar += result.bytes;
+    final gone = <String>{...result.changedIds, ...result.failedIds};
+    final more = _review.tickedIds.any((id) => !gone.contains(id));
+    void after() =>
+        _review.afterMove(moved: result.changedIds, failed: result.failedIds);
+    // The next ones are ready here, and one tap goes on. Only the first clean
+    // stops at Done, which says how it goes on from there.
+    if (more && !isFirst) {
+      after();
+      if (result.failedIds.isNotEmpty) {
+        final failed = result.failedIds.length;
+        _say(notMoved(failed, text.number(failed)));
+      }
+      return;
+    }
+    final all = BinResult(
+      changedIds: List<String>.of(_movedSoFar),
+      failedIds: List<String>.of(_failedSoFar),
+      bytes: _bytesSoFar,
+    );
+    _movedSoFar.clear();
+    _failedSoFar.clear();
+    _bytesSoFar = 0;
     // The moved images will fly from here into the lens on Done (C42).
     if (!KitStill.of(context)) {
       LensFlight.prepare(LensFlight.placesOf(context, result.changedIds));
     }
-    // The first clean is one of forwards.
-    if (_review.shelf != null) unawaited(scope.scan.firstCleanDone());
+    if (more) {
+      unawaited(
+        navigator.pushNamed(
+          Routes.done,
+          arguments: Moved(all, videos: videos, more: true),
+        ),
+      );
+      after();
+      return;
+    }
     unawaited(
       navigator.pushReplacementNamed(
         Routes.done,
-        arguments: videos ? MovedVideos(result) : result,
+        arguments: videos ? Moved(all, videos: true) : all,
       ),
     );
   }
@@ -331,6 +451,34 @@ class _ReviewScreenState extends State<ReviewScreen> {
     await _review.keep(session.keptIds);
     if (move == true && mounted) await _move();
   }
+
+  void _openPro() => unawaited(Navigator.of(context).pushNamed(Routes.pro));
+
+  /// "All 342 at once", with the price once the store has said it.
+  String _allAtOnce(AppText text, String total) => switch (_price) {
+    final String price => text.moveAllFor(total, price),
+    null => text.moveAllPro(total),
+  };
+
+  bool _hasSquare(ReviewGroup group) =>
+      widget.priceSquare &&
+      _status != null &&
+      _status != ProStatus.pro &&
+      _review.canPick &&
+      identical(group, _review.groups.first) &&
+      group.items.length > OneMove.free;
+
+  /// The twelfth square of the grid: after eleven images the way to all.
+  Widget _square() => ListenableBuilder(
+    listenable: _review.ticks,
+    builder: (context, _) {
+      final text = AppText.of(context);
+      return _PriceSquare(
+        _allAtOnce(text, text.number(_review.tickedCount)),
+        onTap: _openPro,
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -388,13 +536,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           mainAxisSpacing: KitSpace.xs,
                           crossAxisSpacing: KitSpace.xs,
                         ),
-                    itemCount: group.items.length,
-                    itemBuilder: (context, i) => _ReviewTile(
-                      group.items[i],
-                      key: ValueKey<String>(group.items[i].item.id),
-                      review: _review,
-                      onEnlarge: _enlarge,
-                    ),
+                    itemCount: group.items.length + (_hasSquare(group) ? 1 : 0),
+                    itemBuilder: (context, i) {
+                      if (_hasSquare(group)) {
+                        if (i == OneMove.free) return _square();
+                        if (i > OneMove.free) i--;
+                      }
+                      return _ReviewTile(
+                        group.items[i],
+                        key: ValueKey<String>(group.items[i].item.id),
+                        review: _review,
+                        onEnlarge: _enlarge,
+                      );
+                    },
                   ),
                 ),
               ],
@@ -411,7 +565,17 @@ class _ReviewScreenState extends State<ReviewScreen> {
               // An empty shelf has nothing to tick or move.
               builder: (context, _) => _review.isEmpty && !_review.isLoading
                   ? const SizedBox.shrink()
-                  : _MoveBar(_review, moving: _moving, onMove: _move),
+                  : _MoveBar(
+                      _review,
+                      moving: _moving,
+                      onMove: _move,
+                      limit: _limit,
+                      // Nothing is offered before it is known who has Pro.
+                      all: widget.priceSquare || _status == null
+                          ? null
+                          : _allAtOnce,
+                      onAll: _openPro,
+                    ),
             )
           : null,
     );
@@ -419,12 +583,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
 }
 
 extension on ReviewController {
-  /// Clearing videos, screenshots and posters is a part of Pro, like the Pro
-  /// shelves.
-  bool get needsPro => shelf == null || proShelves.contains(shelf);
-
   String title(AppText text) => switch (shelf) {
     final Shelf shelf => text.shelf(shelf),
+    null when isEverything => text.allTitle,
     null when isScreenshots => text.screenshotsTitle,
     null when isPosters => text.postersTitle,
     null when isGreetings => text.videosGreetings,
@@ -445,6 +606,8 @@ class _Top extends StatelessWidget {
     final videos = review.isVideos;
     final note = shelf != null
         ? text.shelfNote(shelf)
+        : review.isEverything
+        ? text.allNote
         : review.isGreetings
         ? text.videosGreetingsNote
         : videos
@@ -473,7 +636,6 @@ class _Top extends StatelessWidget {
             Text(note, style: KitType.label),
           if (shelf == Shelf.notSure && review.hasTickAll)
             Text(text.notSureTickNote, style: KitType.body),
-          if (review.needsPro && !review.isEmpty) const _ProNote(),
           if (review.hasFailed && review.isEmpty)
             CalmNote(
               icon: Icons.refresh_rounded,
@@ -515,26 +677,6 @@ class _Top extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Said before anyone goes through a whole shelf, not after "Move to bin".
-class _ProNote extends StatefulWidget {
-  const _ProNote();
-
-  @override
-  State<_ProNote> createState() => _ProNoteState();
-}
-
-class _ProNoteState extends State<_ProNote> {
-  late final Stream<ProStatus> _status = AppScope.of(context).store.status();
-
-  @override
-  Widget build(BuildContext context) => StreamBuilder<ProStatus>(
-    stream: _status,
-    builder: (context, status) => status.hasData && status.data != ProStatus.pro
-        ? Text(AppText.of(context).reviewProNote, style: KitType.body)
-        : const SizedBox.shrink(),
-  );
 }
 
 /// The way into [SwipeScreen]. It rests while nothing is undecided, but stays
@@ -594,6 +736,7 @@ class _GroupHead extends StatelessWidget {
 
   bool get _named =>
       review.shelf == Shelf.festivals ||
+      group.shelf != null ||
       group.year != null ||
       switch (group.look) {
         null => false,
@@ -609,6 +752,7 @@ class _GroupHead extends StatelessWidget {
     LookGroup.person => text.reviewPerhapsPerson,
     LookGroup.rest => text.reviewOthers,
     LookGroup.unread => text.reviewUnreadCards,
+    null when group.shelf != null => text.shelf(group.shelf!),
     null =>
       group.year == null ? text.festival(group.festivalKey) : '${group.year}',
   };
@@ -907,11 +1051,34 @@ class _Sign extends StatelessWidget {
 
 /// How many are ticked, how large they are, and the one button.
 class _MoveBar extends StatelessWidget {
-  const _MoveBar(this.review, {required this.moving, required this.onMove});
+  const _MoveBar(
+    this.review, {
+    required this.moving,
+    required this.onMove,
+    required this.limit,
+    required this.all,
+    required this.onAll,
+  });
 
   final ReviewController review;
   final bool moving;
   final VoidCallback onMove;
+
+  /// The most that goes in one move, or null for everything.
+  final int? limit;
+
+  /// The quiet line about moving them all at once. Null without one.
+  final String Function(AppText text, String total)? all;
+  final VoidCallback onAll;
+
+  /// More can be ticked here than goes in one move.
+  bool get _isLimited => limit != null && review.itemCount > limit!;
+
+  /// The longest words that the button can have here.
+  String _longest(AppText text) {
+    final most = text.number(review.itemCount).replaceAll(_digit, '8');
+    return text.moveSome(most, most);
+  }
 
   static final RegExp _digit = RegExp('[0-9]');
 
@@ -921,6 +1088,9 @@ class _MoveBar extends StatelessWidget {
 
   /// Up to this much smaller, the count looks no different.
   static const double _least = 0.9;
+
+  /// "Move 11 of 342" is longer and names the count itself.
+  static const double _leastBesideSome = 0.7;
 
   /// Whether the button fits beside the count, whatever is ticked.
   bool _fits(BuildContext context, double room) {
@@ -946,8 +1116,14 @@ class _MoveBar extends StatelessWidget {
       width(_picked(text, 0)),
       width(_picked(text, review.itemCount).replaceAll(_digit, '8')),
     );
-    final button = width(text.reviewMove) + 2 * KitSpace.l;
-    return count * _least + KitSpace.m + button <= room;
+    final button =
+        math.max(
+          width(text.reviewMove),
+          _isLimited ? width(_longest(text)) : 0,
+        ) +
+        2 * KitSpace.l;
+    final least = _isLimited ? _leastBesideSome : _least;
+    return count * least + KitSpace.m + button <= room;
   }
 
   Widget _count(BuildContext context, String picked, String? size) => Column(
@@ -987,6 +1163,7 @@ class _MoveBar extends StatelessWidget {
             builder: (context, _) => LayoutBuilder(
               builder: (context, room) {
                 final count = review.tickedCount;
+                final next = review.countInMove(limit);
                 // On a phone on its side the button stands beside the count, or
                 // the bar leaves no room for a message above it.
                 final below =
@@ -1024,12 +1201,21 @@ class _MoveBar extends StatelessWidget {
                       ],
                     );
                 final button = KitButton(
-                  label: text.reviewMove,
+                  label: next < count
+                      ? text.moveSome(text.number(next), text.number(count))
+                      : text.reviewMove,
+                  // As large whatever is ticked.
+                  room: <String>[
+                    if (_isLimited) ...<String>[
+                      text.reviewMove,
+                      _longest(text),
+                    ],
+                  ],
                   wide: below,
                   busy: moving,
                   onPressed: review.isLoading || count == 0 ? null : onMove,
                 );
-                return below
+                final bar = below
                     ? Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1051,6 +1237,32 @@ class _MoveBar extends StatelessWidget {
                           button,
                         ],
                       );
+                final all = this.all;
+                if (all == null || !_isLimited) return bar;
+                final most = text
+                    .number(review.itemCount)
+                    .replaceAll(_digit, '8');
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    bar,
+                    // It keeps its room, so that a tap never moves the images.
+                    Visibility(
+                      visible: next < count,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: KitButton(
+                        label: all(text, text.number(count)),
+                        room: <String>[all(text, most)],
+                        kind: KitButtonKind.quiet,
+                        low: true,
+                        onPressed: moving ? null : onAll,
+                      ),
+                    ),
+                  ],
+                );
               },
             ),
           ),
@@ -1058,4 +1270,44 @@ class _MoveBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The way to everything at once, as the twelfth square of the grid.
+class _PriceSquare extends StatelessWidget {
+  const _PriceSquare(this.words, {required this.onTap});
+
+  final String words;
+  final VoidCallback onTap;
+
+  /// The gold of the icon, and letters that can be read on it.
+  static const Color _gold = Color(0xFFFFC02F);
+  static const Color _onGold = Color(0xFF3A2400);
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: Material(
+      color: _gold,
+      borderRadius: KitShape.picture,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(KitSpace.s),
+          child: Center(
+            child: Text(
+              words,
+              textAlign: TextAlign.center,
+              style: KitType.small.copyWith(
+                color: _onGold,
+                fontWeight: FontWeight.w600,
+              ),
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.2),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

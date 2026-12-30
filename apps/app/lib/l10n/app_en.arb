@@ -139,7 +139,6 @@
   "shelfDevotional": "Devotional",
   "shelfNotSure": "Take a look",
   "shelfProtected": "Kept safe",
-  "proBadge": "Pro",
   "devotionalNote": "We never tick these for you.",
   "notSureNote": "We are not sure about these, so nothing is ticked.",
   "protectedNote": "These look important, so we leave them alone.",
@@ -158,21 +157,37 @@
   "reviewMove": "Move to bin",
   "reviewHint": "Tap an image to tick or untick it. Hold it to see it larger.",
   "reviewHintProtected": "Tap an image to see why we keep it safe.",
-  "reviewProNote": "You can look at everything here for free. Moving it to the bin is part of Pro.",
   "reviewUntickAll": "Untick all",
   "reviewTickPicks": "Tick our picks",
   "reviewUnreadCards": "Cards with writing the app can't read",
-  "@reviewUnreadCards": {"description": "Heading of the last group on Take a look: drawn cards from chats whose writing could not be read, such as Tamil or Telugu (C45)."},
+  "@reviewUnreadCards": {
+    "description": "Heading of the last group on Take a look: drawn cards from chats whose writing could not be read, such as Tamil or Telugu (C45)."
+  },
   "reviewWishes": "Festivals and wishes",
-  "@reviewWishes": {"description": "Heading of a group on Take a look: cards for festivals, birthdays and anniversaries."},
+  "@reviewWishes": {
+    "description": "Heading of a group on Take a look: cards for festivals, birthdays and anniversaries."
+  },
   "reviewPerhapsPerson": "Perhaps with a person",
-  "@reviewPerhapsPerson": {"description": "Heading of a group on Take a look: images with words of a greeting or a saying on which the app may have seen a person, perhaps a drawn one."},
+  "@reviewPerhapsPerson": {
+    "description": "Heading of a group on Take a look: images with words of a greeting or a saying on which the app may have seen a person, perhaps a drawn one."
+  },
   "reviewOthers": "Other images",
-  "@reviewOthers": {"description": "Heading of a group on Take a look, below the others: everything else."},
+  "@reviewOthers": {
+    "description": "Heading of a group on Take a look, below the others: everything else."
+  },
   "notSureTickNote": "“Tick all” leaves out images where we saw a person. We can miss one, so please look before you choose.",
   "notSureTickSoFar": "Tick {count} so far",
-  "@notSureTickSoFar": {"description": "Button of a group on Take a look while the app still looks for people. count: how many images it can tick by now.", "placeholders": {"count": {"type": "String"}}},
-  "@notSureTickNote": {"description": "On Take a look, only where a group has a button that ticks all of it. It names the button screenshotsTickYear."},
+  "@notSureTickSoFar": {
+    "description": "Button of a group on Take a look while the app still looks for people. count: how many images it can tick by now.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notSureTickNote": {
+    "description": "On Take a look, only where a group has a button that ticks all of it. It names the button screenshotsTickYear."
+  },
   "reviewTickOne": "Tick this image",
   "reviewUntickOne": "Untick this image",
   "reviewKeep": "Always keep",
@@ -297,7 +312,7 @@
     }
   },
   "doneTitle": "Done",
-  "doneProTitle": "More shelves with Pro",
+  "doneProTitle": "From now on, {number} images at a time",
   "doneProButton": "See Pro",
   "binHolds": "{count, plural, =1{1 image is in the bin. Empty it to free {size}.} other{{number} images are in the bin. Empty it to free {size}.}}",
   "@binHolds": {
@@ -391,7 +406,7 @@
     }
   },
   "proTitle": "Pro",
-  "proWhat": "Clear these too:",
+  "proWhat": "Everything in one go:",
   "proOnce": "One payment. No subscription, no adverts.",
   "proBuy": "Get Pro for {price}",
   "@proBuy": {
@@ -442,7 +457,6 @@
   "howNotice": "If you tap “Tell me when it's done”, your phone can show one notice when that search finishes while the app is not open. If none comes, open the app to see how far it is.",
   "remindersTitle": "Festival reminders",
   "remindersDetail": "A quiet notice may come after a festival, two a month at most.",
-  "remindersPro": "Part of Pro.",
   "remindersBlocked": "Your phone does not let this app show notices. Allow them in your phone's settings.",
   "remindersFailed": "That did not work. Please try again.",
   "reminderNoticeTitle": "After the festival",
@@ -473,8 +487,6 @@
   "sourceGroupAndroid": "Tap “Media visibility”, choose “No” and tap “OK”.",
   "sourceGroupIphone": "Tap “Save to Photos” and choose “Never”.",
   "sourceNote": "Images you already have stay where they are. WhatsApp changes its menus now and then, so a name may look a little different on your phone.",
-  "proScreenshots": "Old screenshots, by year",
-  "proReminders": "It also adds festival reminders.",
   "howTitle": "How it works",
   "howLookTitle": "It looks through your photos on your phone",
   "howLook": "It checks where an image came from, reads the words on it, and finds copies of the same image. Nothing leaves your phone.",
@@ -492,7 +504,9 @@
   "privacyContact": "{name} makes this app in India. For a question or a complaint about privacy, write to:",
   "@privacyContact": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "privacyOnline": "The same policy on our website",
@@ -1009,5 +1023,74 @@
     }
   },
   "ratingYes": "Rate",
-  "ratingNo": "Not now"
+  "ratingNo": "Not now",
+  "moveSome": "Move {count} of {total}",
+  "@moveSome": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveAllFor": "All {total} at once: {price}, one payment",
+  "@moveAllFor": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "moveAllPro": "All {total} at once with Pro",
+  "@moveAllPro": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmRest": "The rest stays ticked.",
+  "@doneProTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "doneProAll": "With Pro, everything in one go. One payment.",
+  "doneMore": "Carry on with the rest",
+  "proAll": "Everything that is ticked moves at once.",
+  "proAllShelves": "One button for the ticked images of all shelves.",
+  "proLater": "Yours for good, also for every shelf that comes later.",
+  "proFree": "Without Pro you can clear everything too: {number} at a time, as often as you like.",
+  "@proFree": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "allTitle": "All shelves together",
+  "allNote": "Everything we have ticked for you, shelf by shelf. Please look through it first.",
+  "allMove": "Move all {number} to the bin",
+  "@allMove": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "allSee": "See all {number} together",
+  "@allSee": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

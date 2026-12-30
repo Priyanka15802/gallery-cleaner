@@ -7,23 +7,17 @@ import '../../l10n/app_text.dart';
 import 'scan_controller.dart';
 import 'search_notice_controller.dart';
 
-/// Keeps festival reminders in step with what the person chose, the language,
-/// Pro, and the phone's own settings.
+/// Keeps festival reminders in step with what the person chose, the language
+/// and the phone's own settings. They are for everybody.
 class ReminderController extends ChangeNotifier {
-  ReminderController(this._phone, StoreApi store) {
+  ReminderController(this._phone) {
     if (_phone == null) return;
-    _watching = store.status().listen((pro) {
-      _pro = pro;
-      notifyListeners();
-      unawaited(_inTurn(_agree));
-    });
     // Notices can be allowed or blocked in the phone's settings.
     _lifecycle = AppLifecycleListener(onResume: refresh);
     refresh();
   }
 
   final ReminderApi? _phone;
-  StreamSubscription<ProStatus>? _watching;
   AppLifecycleListener? _lifecycle;
   bool _gone = false;
 
@@ -33,12 +27,9 @@ class ReminderController extends ChangeNotifier {
 
   AppText? _text;
   String? _spoken;
-  ProStatus _pro = ProStatus.unknown;
 
   /// False when this build has no reminders. Then nothing offers them.
   bool get exist => _phone != null;
-
-  bool get hasPro => _pro == ProStatus.pro;
 
   ReminderStatus _state = ReminderStatus.off;
   ReminderStatus get state => _state;
@@ -95,11 +86,7 @@ class ReminderController extends ChangeNotifier {
   }
 
   Future<void> _agree() async {
-    if (_state == ReminderStatus.off) return;
-    if (_pro == ProStatus.free) {
-      // The payment was given back. "Unknown" is not a reason.
-      await _turnOff();
-    } else if (_state == ReminderStatus.on &&
+    if (_state == ReminderStatus.on &&
         _text != null &&
         _spoken != _text!.localeName) {
       await _turnOn();
@@ -130,7 +117,6 @@ class ReminderController extends ChangeNotifier {
   @override
   void dispose() {
     _gone = true;
-    unawaited(_watching?.cancel());
     _lifecycle?.dispose();
     super.dispose();
   }

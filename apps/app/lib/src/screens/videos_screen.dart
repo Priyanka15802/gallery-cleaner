@@ -14,7 +14,7 @@ import '../widgets/page_body.dart';
 import '../words.dart';
 import 'review_screen.dart';
 
-/// The person's videos, a part of Pro.
+/// The person's videos.
 ///
 /// Android 13 and later keep videos apart from photos, so this screen asks on
 /// its own, and only once the person has opened it. It says why first, like

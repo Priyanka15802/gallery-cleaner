@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
+
 /// An engine that hands over the wrong kind of item as an own photo.
 class _Wrong extends PretendGallery {
   _Wrong(this.source, {this.video = false})
@@ -79,8 +81,8 @@ void main() {
           .pushNamed('/review', arguments: Shelf.goodMorning)
           .ignore();
       await tester.pumpAndSettle();
-      await tap(button(text.reviewMove));
-      await tap(button(text.reviewMove).last);
+      await tap(moveButton(text));
+      await tap(moveButton(text).last);
       expect(find.text(text.doneTitle), findsOneWidget);
 
       expect(find.byType(KeptPhotoCard), findsNothing);

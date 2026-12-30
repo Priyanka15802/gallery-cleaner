@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
 import 'support/quiet_phone.dart';
 import 'support/space_phone.dart';
 import 'support/video_phone.dart';
@@ -218,7 +219,7 @@ void main() {
       await tester.tap(shelf);
       await tester.pumpAndSettle();
       for (var i = 0; i < 2; i++) {
-        await tester.tap(find.widgetWithText(KitButton, text.reviewMove).last);
+        await tester.tap(moveButton(text).last);
         await tester.pumpAndSettle();
       }
       expect(find.text(text.doneTitle), findsOneWidget);

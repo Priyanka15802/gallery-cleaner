@@ -41,6 +41,7 @@
 import 'dart:math';
 
 import 'package:app/l10n/app_text.dart';
+import 'package:app/src/state/one_move.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/app_scope.dart';
 import 'package:app/src/screens/review_screen.dart';
@@ -332,6 +333,10 @@ class Walk {
   );
   final PhoneNotes notes = MemoryNotes();
 
+  /// The shelves on which the person has said yes once.
+  final Expando<bool> saidYes = Expando<bool>();
+  bool bought = false;
+
   /// What the person touched, on each open shelf.
   final Expando<Set<String>> touched = Expando<Set<String>>();
 
@@ -380,6 +385,10 @@ class Walk {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     if (setup.iPhone) debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     try {
+      final purchases = store.status().listen(
+        (status) => bought = status == ProStatus.pro,
+      );
+      addTearDown(purchases.cancel);
       await _start();
       for (step = 1; step <= steps; step++) {
         store.nextOutcome = _outcomes[random.nextInt(_outcomes.length)];
@@ -1024,17 +1033,26 @@ class Walk {
         problems.add('question: a question to move with no shelf behind it');
         gate = const Gate(Allowed.move);
       } else {
-        final seen = _visibleTicks(review);
-        final n = seen.length;
+        final next = _next(review);
+        final n = next.length;
         final title = (review.isVideos
             ? text.videosConfirmTitle
             : text.confirmTitle)(n, text.number(n));
         if (sheet.title != title) {
           problems.add(
-            'question: it asks "${sheet.title}", but $n are ticked in sight',
+            'question: it asks "${sheet.title}", but $n are the next in sight',
           );
         }
-        gate = Gate(Allowed.move, ids: seen.keys.toSet());
+        gate = Gate(Allowed.move, ids: next);
+        saidYes[review] = true;
+      }
+    } else if (_above<ReviewScreen>(target) != null &&
+        (widget.label == text.reviewMove || _some(text, widget.label))) {
+      // After the first yes on a shelf, the phone's own question is enough for
+      // the next round (B77).
+      final review = _reviewAround(target);
+      if (review != null && (saidYes[review] ?? false)) {
+        gate = Gate(Allowed.move, ids: _next(review));
       }
     } else if (widget.label == text.binRestoreAll) {
       gate = const Gate(Allowed.restore);
@@ -1057,6 +1075,26 @@ class Walk {
       }
     }
     return gate;
+  }
+
+  static bool _some(AppText text, String label) => RegExp(
+    '^${RegExp.escape(text.moveSome('NUMBER', 'NUMBER')).replaceAll('NUMBER', '[0-9,]+')}\$',
+  ).hasMatch(label);
+
+  /// What the next move takes: the first of the ticks in sight, as many as the
+  /// person may move at once.
+  Set<String> _next(ReviewController review) {
+    final limit = setup.pro || bought
+        ? null
+        : (_scan?.beforeFirstClean ?? false)
+        ? OneMove.first
+        : OneMove.free;
+    final next = review.nextMove(limit);
+    final seen = _visibleTicks(review);
+    if (limit == null && next.length != seen.length) {
+      fail('Pro moves ${next.length} of ${seen.length}');
+    }
+    return next.where(seen.containsKey).toSet();
   }
 
   // Looking -------------------------------------------------------------------
@@ -1087,6 +1125,8 @@ class Walk {
           ? 'Screenshots'
           : review.isPosters
           ? 'Posters'
+          : review.isEverything
+          ? text.allTitle
           : text.shelf(review.shelf!);
       for (final id in review.tickedIds) {
         final finding = shown[id];

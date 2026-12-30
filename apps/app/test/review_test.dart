@@ -1,4 +1,5 @@
 import 'package:app/l10n/app_text.dart';
+import 'package:app/src/state/one_move.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/state/bin_log.dart';
@@ -11,6 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
+
+import 'support/move.dart';
 
 const Locale english = Locale('en');
 const Locale hindi = Locale('hi');
@@ -98,7 +101,8 @@ class Phone extends PretendGallery {
 
 late AppText text;
 
-/// Starts the app and goes to the shelves.
+/// Starts the app and goes to the shelves. With Pro, unless [store] says
+/// otherwise, so that one move takes everything (B77 has a test of its own).
 Future<void> start(
   WidgetTester tester,
   Phone phone, {
@@ -118,7 +122,7 @@ Future<void> start(
     GalleryApp(
       key: UniqueKey(),
       engine: phone,
-      store: store ?? FakeStore(),
+      store: store ?? FakeStore(start: ProStatus.pro),
       notes: notes,
       locale: locale,
     ),
@@ -152,8 +156,8 @@ Future<void> openShelf(WidgetTester tester, Shelf shelf) async {
 }
 
 Future<void> move(WidgetTester tester) async {
-  await press(tester, text.reviewMove);
-  await press(tester, text.reviewMove);
+  await pressMove(tester, text);
+  await pressMove(tester, text);
 }
 
 /// Large text can push the first images below the lower edge.
@@ -204,10 +208,10 @@ void main() {
         check();
         await openShelf(tester, Shelf.goodMorning);
         check();
-        await press(tester, text.reviewMove);
+        await pressMove(tester, text);
         expect(find.text(text.cancel), findsOneWidget);
         check();
-        await press(tester, text.reviewMove);
+        await pressMove(tester, text);
         final bin = await phone.binState();
         expect(bin.count, greaterThan(0));
         final holds = text.binHolds(
@@ -286,10 +290,7 @@ void main() {
         await openShelf(tester, shelf);
         expect(find.text(picked(0)), findsOneWidget);
         expect(find.text(text.reviewTickPicks), findsNothing);
-        expect(
-          tester.widget<KitButton>(button(text.reviewMove)).onPressed,
-          isNull,
-        );
+        expect(tester.widget<KitButton>(moveButton(text)).onPressed, isNull);
         for (final tile in tester.widgetList<ImageTile>(
           find.byType(ImageTile),
         )) {
@@ -300,7 +301,7 @@ void main() {
       }
       await openShelf(tester, Shelf.protected);
       expect(find.byType(ImageTile), findsWidgets);
-      expect(find.text(text.reviewMove), findsNothing);
+      expect(moveButton(text), findsNothing);
       await tester.tap(find.byType(ImageTile).first);
       await tester.pumpAndSettle();
       expect(find.text(text.whyHere), findsOneWidget);
@@ -366,7 +367,7 @@ void main() {
     await press(tester, text.reviewTickPicks);
     expect(find.text(picked(items.length)), findsOneWidget);
 
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
     expect(
       find.text(text.confirmTitle(items.length, text.number(items.length))),
       findsOneWidget,
@@ -382,7 +383,7 @@ void main() {
   ) async {
     await start(tester, Phone());
     await openShelf(tester, Shelf.goodMorning);
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
     final isIphone = defaultTargetPlatform == TargetPlatform.iOS;
     expect(
       find.textContaining(text.confirmShared),
@@ -845,20 +846,27 @@ void main() {
     );
   });
 
-  testWidgets('the Pro card shows once, after the first free clean', (
-    tester,
-  ) async {
+  testWidgets('the Pro card shows once, after the first clean', (tester) async {
     final phone = Phone();
     final notes = MemoryNotes();
-    await start(tester, phone, notes: notes);
+    await start(tester, phone, notes: notes, store: FakeStore());
     await openShelf(tester, Shelf.goodMorning);
     await move(tester);
-    expect(find.text(text.doneProTitle), findsOneWidget);
-    await press(tester, text.backToShelves);
+    expect(
+      find.text(text.doneProTitle(text.number(OneMove.free))),
+      findsOneWidget,
+    );
+    await press(tester, text.doneMore);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await openShelf(tester, Shelf.copies);
     await move(tester);
+    await moveUntilDone(tester, text);
     expect(find.text(text.doneTitle), findsOneWidget);
-    expect(find.text(text.doneProTitle), findsNothing);
+    expect(
+      find.text(text.doneProTitle(text.number(OneMove.free))),
+      findsNothing,
+    );
   });
 
   testWidgets('a person with Pro never sees the Pro card', (tester) async {
@@ -866,7 +874,10 @@ void main() {
     await openShelf(tester, Shelf.goodMorning);
     await move(tester);
     expect(find.text(text.doneTitle), findsOneWidget);
-    expect(find.text(text.doneProTitle), findsNothing);
+    expect(
+      find.text(text.doneProTitle(text.number(OneMove.free))),
+      findsNothing,
+    );
   });
 
   for (final locale in <Locale>[english, hindi, marathi]) {

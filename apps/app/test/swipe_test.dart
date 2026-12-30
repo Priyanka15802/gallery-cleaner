@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
+
 /// Remembers what it was asked to keep and to move.
 class WatchedPhone extends PretendGallery {
   WatchedPhone() : super(count: 120, tick: Duration.zero);
@@ -204,10 +206,10 @@ void main() {
     expect(find.text(place(items.length - 1)), findsOneWidget);
     await press(tester, text.swipeKeep);
 
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
     expect(find.text(text.confirmTitle(2, '2')), findsOneWidget);
     expect(phone.moved, isEmpty);
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
     expect(phone.moved, <String>[items[0].item.id, items[1].item.id]);
     expect(phone.kept, hasLength(kept));
     expect(find.text(text.doneTitle), findsOneWidget);
@@ -218,7 +220,7 @@ void main() {
     for (var i = 0; i < items.length; i++) {
       await press(tester, text.swipeKeep);
     }
-    expect(button(text.reviewMove), findsNothing);
+    expect(moveButton(text), findsNothing);
     await press(tester, text.swipeSeeAll);
     expect(button(text.swipeStart), findsNothing);
   });

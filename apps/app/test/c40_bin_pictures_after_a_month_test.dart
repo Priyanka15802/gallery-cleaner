@@ -26,6 +26,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
+
 /// The pretend engine, with images that leave the phone in other ways.
 class _Phone extends PretendGallery {
   _Phone()
@@ -87,7 +89,7 @@ void main() {
     await tester.pumpWidget(
       GalleryApp(
         engine: phone,
-        store: FakeStore(),
+        store: FakeStore(start: ProStatus.pro),
         notes: notes,
         locale: const Locale('en'),
       ),
@@ -113,7 +115,7 @@ void main() {
     phone.deletedElsewhere.add(ticked.last);
 
     // Move, and Move in the question.
-    final move = find.widgetWithText(KitButton, text.reviewMove);
+    final move = moveButton(text);
     await tester.tap(move.last);
     await tester.pumpAndSettle();
     await tester.tap(move.last);

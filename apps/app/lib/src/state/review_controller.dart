@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -32,9 +33,22 @@ enum LookGroup {
 
 /// Images shown together under one heading, or a whole shelf.
 class ReviewGroup {
-  ReviewGroup(this.festivalKey) : year = null, look = null;
-  ReviewGroup.ofYear(int this.year) : festivalKey = null, look = null;
-  ReviewGroup.ofLook(LookGroup this.look) : festivalKey = null, year = null;
+  ReviewGroup(this.festivalKey) : year = null, look = null, shelf = null;
+  ReviewGroup.ofYear(int this.year)
+    : festivalKey = null,
+      look = null,
+      shelf = null;
+  ReviewGroup.ofLook(LookGroup this.look)
+    : festivalKey = null,
+      year = null,
+      shelf = null;
+  ReviewGroup.ofShelf(Shelf this.shelf)
+    : festivalKey = null,
+      year = null,
+      look = null;
+
+  /// Null everywhere but where the ticked images of all shelves stand together.
+  final Shelf? shelf;
 
   /// Null on every shelf but Take a look.
   final LookGroup? look;
@@ -70,6 +84,7 @@ class ReviewController extends ChangeNotifier {
        isVideos = false,
        isPosters = false,
        isGreetings = false,
+       isEverything = false,
        _fetch = ((offset, limit) =>
            engine.findings(shelf, offset: offset, limit: limit));
 
@@ -80,6 +95,7 @@ class ReviewController extends ChangeNotifier {
       isVideos = true,
       isPosters = false,
       isGreetings = false,
+      isEverything = false,
       _looks = null,
       _fetch = ((offset, limit) => videos.videos(offset: offset, limit: limit));
 
@@ -90,6 +106,7 @@ class ReviewController extends ChangeNotifier {
       isVideos = true,
       isPosters = false,
       isGreetings = true,
+      isEverything = false,
       _looks = null,
       _fetch = ((offset, limit) async =>
           (await greetingVideos(videos)).skip(offset).take(limit).toList());
@@ -120,6 +137,7 @@ class ReviewController extends ChangeNotifier {
        isVideos = false,
        isPosters = false,
        isGreetings = false,
+       isEverything = false,
        _looks = null,
        _fetch = ((offset, limit) =>
            screenshots.screenshots(offset: offset, limit: limit));
@@ -131,9 +149,39 @@ class ReviewController extends ChangeNotifier {
       isVideos = false,
       isPosters = true,
       isGreetings = false,
+      isEverything = false,
       _looks = null,
       _fetch = ((offset, limit) =>
           posters.posters(offset: offset, limit: limit));
+
+  /// What is ticked in advance on all shelves together, shelf by shelf (B77).
+  ReviewController.everything(this._engine, {this.binLog})
+    : shelf = null,
+      isVideos = false,
+      isPosters = false,
+      isGreetings = false,
+      isEverything = true,
+      _looks = null,
+      _fetch = _picksOf(_engine);
+
+  static Future<List<Finding>> Function(int, int) _picksOf(EngineApi engine) {
+    var picks = const <Finding>[];
+    return (offset, limit) async {
+      // The later pages belong to the same answer as the first.
+      if (offset == 0) {
+        picks = <Finding>[
+          for (final ShelfSummary(:shelf, :tickedCount)
+              in await engine.shelves())
+            if (tickedCount > 0)
+              ...(await engine.findings(
+                shelf,
+                limit: _everything,
+              )).where((f) => f.tickedInAdvance),
+        ];
+      }
+      return picks.skip(offset).take(limit).toList();
+    };
+  }
 
   /// "Tick all" for the surer groups on Take a look. The owner said yes to it on
   /// 30 December, but never for images with a person (B75).
@@ -145,14 +193,19 @@ class ReviewController extends ChangeNotifier {
   final EngineApi _engine;
   final Future<List<Finding>> Function(int offset, int limit) _fetch;
 
-  /// Null for videos, screenshots and posters, which are on no shelf.
+  /// Null for videos, screenshots and posters, which are on no shelf, and for
+  /// all shelves together.
   final Shelf? shelf;
 
   final bool isVideos;
 
   final bool isPosters;
 
-  bool get isScreenshots => shelf == null && !isVideos && !isPosters;
+  /// The ticked images of all shelves.
+  final bool isEverything;
+
+  bool get isScreenshots =>
+      shelf == null && !isVideos && !isPosters && !isEverything;
 
   /// Shown by year, and never ticked in advance.
   bool get isByYear => isScreenshots || isPosters;
@@ -197,6 +250,10 @@ class ReviewController extends ChangeNotifier {
   /// Ticked with a tap of its own. Only the person takes such a tick away.
   final Set<String> _byHand = <String>{};
 
+  /// Decided one by one in a swipe. These go in one move, however many there
+  /// are: the person has given their time already.
+  final Set<String> _swiped = <String>{};
+
   /// What the engine would no longer offer, as of the last [checkTicks].
   Set<String> _takenBack = const <String>{};
   int _checks = 0;
@@ -238,7 +295,59 @@ class ReviewController extends ChangeNotifier {
   bool isTicked(String id) => _ticked.contains(id);
   int get tickedCount => _ticked.length;
   int get tickedBytes => _tickedBytes;
+
   List<String> get tickedIds => List<String>.unmodifiable(_ticked);
+
+  /// How many go in one move when [limit] is the most, or all with null. What
+  /// was swiped away comes on top.
+  int countInMove(int? limit) => limit == null
+      ? tickedCount
+      : _swiped.length + math.min(limit, tickedCount - _swiped.length);
+
+  /// The next ones to move, in the order in which they stand here.
+  List<String> nextMove(int? limit) {
+    var left = limit ?? tickedCount;
+    return <String>[
+      for (final group in _groups)
+        for (final Finding(item: MediaItem(:id)) in group.items)
+          if (_swiped.contains(id) || _ticked.contains(id) && left-- > 0) id,
+    ];
+  }
+
+  int bytesOf(Iterable<String> ids) =>
+      ids.fold(0, (sum, id) => sum + (_items[id]?.item.bytes ?? 0));
+
+  /// After a move that leaves others ticked: the [moved] ones are gone from
+  /// here. The [failed] ones stay without a tick, or they would be first in
+  /// line again and hold up all that follow.
+  void afterMove({
+    required Iterable<String> moved,
+    required Iterable<String> failed,
+  }) {
+    for (final id in failed) {
+      if (_items.containsKey(id)) _set(id, false);
+    }
+    final gone = moved.where(_items.containsKey).toSet();
+    for (final id in gone) {
+      _set(id, false);
+      _items.remove(id);
+    }
+    if (shelf == Shelf.copies) {
+      // How often each one is there has changed.
+      _groups = _grouped();
+    } else {
+      // The headings stay as they are, also of a group that has become small.
+      for (final group in _groups) {
+        group.items.removeWhere((f) => gone.contains(f.item.id));
+      }
+      _groups = <ReviewGroup>[
+        for (final group in _groups)
+          if (group.items.isNotEmpty) group,
+      ];
+    }
+    notifyListeners();
+    _ticks.value++;
+  }
 
   /// Goes on for as long as this shelf is open, or until every image had it.
   void _lookCarefully() {
@@ -330,11 +439,12 @@ class ReviewController extends ChangeNotifier {
   void toggle(String id) => setTicked(id, !_ticked.contains(id));
 
   /// The person's own choice about one image.
-  void setTicked(String id, bool ticked) {
+  void setTicked(String id, bool ticked, {bool swiped = false}) {
     final finding = _items[id];
     if (finding == null || !canTick(finding)) return;
     _choose(id, ticked);
     if (ticked) _byHand.add(id);
+    if (ticked && swiped) _swiped.add(id);
     _ticks.value++;
   }
 
@@ -458,7 +568,10 @@ class ReviewController extends ChangeNotifier {
   }
 
   void _set(String id, bool ticked) {
-    if (!ticked) _byHand.remove(id);
+    if (!ticked) {
+      _byHand.remove(id);
+      _swiped.remove(id);
+    }
     if (!(ticked ? _ticked.add(id) : _ticked.remove(id))) return;
     final bytes = _items[id]!.item.bytes;
     _tickedBytes += ticked ? bytes : -bytes;
@@ -546,6 +659,19 @@ class ReviewController extends ChangeNotifier {
       // Images without a known festival come last.
       final other = groups.remove(null);
       return <ReviewGroup>[...groups.values, ?other];
+    }
+    if (isEverything) {
+      final shelves = <Shelf, ReviewGroup>{};
+      for (final finding in _items.values) {
+        shelves
+            .putIfAbsent(
+              finding.shelf,
+              () => ReviewGroup.ofShelf(finding.shelf),
+            )
+            .items
+            .add(finding);
+      }
+      return shelves.values.toList();
     }
     if (isByYear) {
       final years = <int, ReviewGroup>{};

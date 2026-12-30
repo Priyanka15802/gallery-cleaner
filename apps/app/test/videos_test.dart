@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:app/l10n/app_text.dart';
+import 'package:app/src/state/one_move.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/screens/pro_screen.dart';
 import 'package:app/src/screens/videos_screen.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
 import 'support/video_phone.dart';
 
 late AppText text;
@@ -220,7 +222,13 @@ void main() {
     await openVideos(tester);
     final all = await allVideos(phone);
     await scrollToGrid(tester);
+    while (!shownVideos(tester).any((v) => v.$2)) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -100));
+      await tester.pumpAndSettle();
+    }
     final ticked = shownVideos(tester).firstWhere((v) => v.$2).$1;
+    await tester.ensureVisible(find.byKey(ValueKey<String>(ticked)));
+    await tester.pumpAndSettle();
     await tester.longPress(find.byKey(ValueKey<String>(ticked)));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -236,23 +244,19 @@ void main() {
     );
   });
 
-  testWidgets('without Pro, Move opens the Pro screen and moves nothing', (
-    tester,
-  ) async {
+  testWidgets('without Pro they move too', (tester) async {
     final phone = VideoPhone(videoState: PhotoAccess.full);
     await start(tester, phone);
-    // Without Pro, Videos is marked like a Pro shelf.
-    expect(
-      find.descendant(of: videosTile, matching: find.text(text.proBadge)),
-      findsOneWidget,
-    );
     await openVideos(tester);
-    expect(find.text(text.reviewProNote), findsOneWidget);
-    await press(tester, text.reviewMove);
-    expect(find.byType(ProScreen), findsOneWidget);
-    expect(find.text(text.videosTitle), findsOneWidget);
-    expect(find.text(text.cancel), findsNothing);
-    expect((await phone.binState()).count, 0);
+    final count = (await allVideos(phone)).values
+        .where((f) => f.tickedInAdvance)
+        .length;
+    expect(count, lessThanOrEqualTo(OneMove.first));
+    await pressMove(tester, text);
+    await pressMove(tester, text);
+    expect(find.byType(ProScreen), findsNothing);
+    expect((await phone.binState()).count, count);
+    expect(find.text(text.doneTitle), findsOneWidget);
   });
 
   testWidgets('with Pro, the question shows count and size, and they move', (
@@ -260,10 +264,6 @@ void main() {
   ) async {
     final phone = VideoPhone(videoState: PhotoAccess.full);
     await start(tester, phone, store: FakeStore(start: ProStatus.pro));
-    expect(
-      find.descendant(of: videosTile, matching: find.text(text.proBadge)),
-      findsNothing,
-    );
     await openVideos(tester);
     final picks = (await allVideos(phone)).values
         .where((f) => f.tickedInAdvance)
@@ -271,14 +271,14 @@ void main() {
     final count = picks.length;
     final bytes = picks.fold(0, (sum, f) => sum + f.item.bytes);
 
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
     expect(
       find.text(text.videosConfirmTitle(count, text.number(count))),
       findsOneWidget,
     );
     expect(find.text(text.confirmBody(count)), findsOneWidget);
     expect(find.text(text.confirmSize(text.size(bytes))), findsOneWidget);
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
 
     final bin = await phone.binState();
     expect(bin.count, count);
@@ -302,8 +302,8 @@ void main() {
     final phone = VideoPhone(videoState: PhotoAccess.full);
     await start(tester, phone, store: FakeStore(start: ProStatus.pro));
     await openVideos(tester);
-    await press(tester, text.reviewMove);
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
+    await pressMove(tester, text);
     final videos = (await phone.binState()).count;
     // Then images, from a shelf.
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -313,8 +313,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(shelf);
     await tester.pumpAndSettle();
-    await press(tester, text.reviewMove);
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
+    await pressMove(tester, text);
     final bin = await phone.binState();
     expect(bin.count, greaterThan(videos));
     expect(

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
 import 'support/visit.dart';
 
 /// Finds exactly what a test tells it to.
@@ -122,11 +123,11 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('a free shelf with 50, and it stays that one', (tester) async {
+    testWidgets('a shelf with 50, and it stays that one', (tester) async {
       await begin(tester);
       Future<Shelf?> found(int morning, int copies) =>
           after(tester, ScanStage.reading, <Shelf, int>{
-            Shelf.festivals: 900,
+            Shelf.festivals: 49,
             Shelf.goodMorning: morning,
             Shelf.copies: copies,
           });
@@ -140,12 +141,10 @@ void main() {
       expect(scan.firstWin?.shelf, Shelf.goodMorning);
     });
 
-    testWidgets('after a minute the fullest free shelf from 10 on', (
-      tester,
-    ) async {
+    testWidgets('after a minute the fullest shelf from 10 on', (tester) async {
       await begin(tester);
-      const few = <Shelf, int>{Shelf.quotes: 40, Shelf.goodMorning: 9};
-      const some = <Shelf, int>{Shelf.quotes: 40, Shelf.goodMorning: 10};
+      const few = <Shelf, int>{Shelf.quotes: 9, Shelf.goodMorning: 9};
+      const some = <Shelf, int>{Shelf.quotes: 9, Shelf.goodMorning: 10};
       expect(await after(tester, ScanStage.reading, some), null);
       await tester.pump(const Duration(seconds: 55));
       expect(scan.firstWin, null);
@@ -157,12 +156,12 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('with too few, after a minute the fullest free shelf to see', (
+    testWidgets('with too few, after a minute the fullest shelf to see', (
       tester,
     ) async {
       await begin(tester);
       const few = <Shelf, int>{
-        Shelf.festivals: 900,
+        Shelf.festivals: 5,
         Shelf.protected: 0,
         Shelf.copies: 9,
         Shelf.notSure: 0,
@@ -190,14 +189,14 @@ void main() {
       expect(scan.firstLook, null);
     });
 
-    testWidgets('nothing to see in Pro shelves, what is kept safe, or after '
+    testWidgets('never led to images of faith, to what is kept safe, or after '
         'the first clean', (tester) async {
       await begin(tester);
-      const none = <Shelf, int>{Shelf.quotes: 9, Shelf.protected: 0};
+      const none = <Shelf, int>{Shelf.devotional: 9, Shelf.protected: 0};
       await after(tester, ScanStage.reading, none);
       await tester.pump(firstWinWaitLeft);
       expect(scan.firstLook, null);
-      const one = <Shelf, int>{Shelf.quotes: 9, Shelf.goodMorning: 0};
+      const one = <Shelf, int>{Shelf.devotional: 9, Shelf.goodMorning: 0};
       await after(tester, ScanStage.reading, one);
       expect(scan.firstLook?.shelf, Shelf.goodMorning);
       await scan.firstCleanDone();
@@ -294,15 +293,14 @@ void main() {
           s.shelf ==
           tester.widget<FirstWin>(find.byType(FirstWin)).ready!.shelf,
     );
-    expect(proShelves, isNot(contains(shelf.shelf)));
     final count = shelf.tickedCount;
     expect(find.text(text.firstReady(text.number(count))), findsOneWidget);
 
     await tester.tap(button(text.firstSee));
     await tester.pumpAndSettle();
-    await tester.tap(button(text.reviewMove));
+    await tester.tap(moveButton(text));
     await tester.pumpAndSettle();
-    await tester.tap(button(text.reviewMove).last);
+    await tester.tap(moveButton(text).last);
     await tester.pumpAndSettle();
     expect((await phone.binState()).count, greaterThanOrEqualTo(count));
     expect(find.text(text.doneTitle), findsOneWidget);
@@ -398,9 +396,9 @@ void main() {
     expect(find.text(text.scanNothingMoves), findsOneWidget);
     await tester.tap(button(text.firstSee));
     await tester.pumpAndSettle();
-    await tester.tap(button(text.reviewMove));
+    await tester.tap(moveButton(text));
     await tester.pumpAndSettle();
-    await tester.tap(button(text.reviewMove).last);
+    await tester.tap(moveButton(text).last);
     await tester.pumpAndSettle();
     expect((await phone.binState()).count, greaterThan(0));
   });

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/move.dart';
 import 'support/quiet_phone.dart';
 
 void main() {
@@ -117,9 +118,9 @@ void main() {
         final phone = QuietPhone(count: 300)..personSaysNo = saysNo;
         await open(tester, phone);
         await tap(tester, find.text(text.shelf(Shelf.goodMorning)));
-        await tap(tester, find.text(text.reviewMove));
+        await tap(tester, moveButton(text));
         expect(felt, isEmpty);
-        await tap(tester, find.text(text.reviewMove).last);
+        await tap(tester, moveButton(text).last);
         expect(felt, <String>[
           if (!saysNo) 'HapticFeedbackType.successNotification',
         ]);

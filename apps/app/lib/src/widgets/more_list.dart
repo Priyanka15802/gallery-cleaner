@@ -19,7 +19,6 @@ class MoreList extends StatefulWidget {
     required this.places,
     required this.screenshots,
     required this.posters,
-    required this.hasPro,
     required this.withYear,
     required this.onSpace,
     required this.onVideos,
@@ -38,7 +37,6 @@ class MoreList extends StatefulWidget {
 
   /// Null when there are none, or not known.
   final PosterSummary? posters;
-  final bool hasPro;
 
   /// The search has seen everything, so that the year's numbers are right.
   final bool withYear;
@@ -80,7 +78,6 @@ class _MoreListState extends State<MoreList> {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final pro = widget.hasPro ? null : text.proBadge;
     final year = widget.withYear ? _year : null;
     final places = widget.places ?? const <MediaSource, Place>{};
     final rows = <Widget>[
@@ -88,19 +85,17 @@ class _MoreListState extends State<MoreList> {
         MoreRow(title: text.spaceTitle, onTap: widget.onSpace),
       // Opening it asks for the videos, never before.
       if (AppScope.of(context).engine is VideoApi)
-        MoreRow(title: text.videosTitle, mark: pro, onTap: widget.onVideos),
+        MoreRow(title: text.videosTitle, onTap: widget.onVideos),
       if (widget.screenshots case final Screenshots found)
         MoreRow(
           title: text.screenshotsTitle,
           detail: text.size(found.bytes),
-          mark: pro,
           onTap: widget.onScreenshots,
         ),
       if (widget.posters case final PosterSummary found)
         MoreRow(
           title: text.postersTitle,
           detail: text.size(found.bytes),
-          mark: pro,
           onTap: widget.onPosters,
         ),
       if (year != null)
@@ -156,21 +151,16 @@ class MoreRow extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.detail,
-    this.mark,
     super.key,
   });
 
   final String title;
   final String? detail;
-
-  /// The name of the paid version, in quiet letters.
-  final String? mark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = KitColors.of(context);
-    final large = KitType.isLarge(context);
     final quiet = KitType.small.copyWith(color: colors.textMuted);
     return MergeSemantics(
       child: Semantics(
@@ -197,12 +187,9 @@ class MoreRow extends StatelessWidget {
                         ),
                         if (detail case final String detail)
                           Text(detail, style: quiet),
-                        // Large words need the whole width.
-                        if (large && mark != null) Text(mark!, style: quiet),
                       ],
                     ),
                   ),
-                  if (!large && mark != null) Text(mark!, style: quiet),
                   Icon(Icons.chevron_right_rounded, color: colors.primary),
                 ],
               ),

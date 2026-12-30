@@ -1,7 +1,6 @@
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/pretend_gallery.dart';
-import 'package:app/src/screens/pro_screen.dart';
 import 'package:app/src/state/review_controller.dart';
 import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
@@ -9,6 +8,8 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
+
+import 'support/move.dart';
 
 late AppText text;
 
@@ -78,7 +79,6 @@ void main() {
     Finder inRow(String words) =>
         find.descendant(of: row, matching: find.text(words));
     expect(inRow(text.size(summary.bytes)), findsOneWidget);
-    expect(inRow(text.proBadge), findsOneWidget);
     // Under the shelves and Screenshots.
     final above = find.widgetWithText(MoreRow, text.screenshotsTitle);
     expect(
@@ -100,7 +100,6 @@ void main() {
     await start(tester, phone);
     await open(tester);
     expect(find.text(text.postersNote), findsOneWidget);
-    expect(find.text(text.reviewProNote), findsOneWidget);
     expect(ticked(tester), 0);
     final all = await phone.posters(limit: 1000);
     final first = all.first.item.addedAt.year;
@@ -110,7 +109,7 @@ void main() {
       tester.getTopLeft(find.text('$first')).dy,
       lessThan(tester.getTopLeft(find.text('$last')).dy),
     );
-    expect(tester.widget<KitButton>(button(text.reviewMove)).onPressed, isNull);
+    expect(tester.widget<KitButton>(moveButton(text)).onPressed, isNull);
   });
 
   testWidgets('one tap ticks a year and only that year, one unticks it', (
@@ -151,32 +150,18 @@ void main() {
     expect(button(text.reviewTickOne), findsOneWidget);
   });
 
-  testWidgets('without Pro, Move opens the Pro screen and moves nothing', (
+  testWidgets('they move without Pro, and the row says what is left', (
     tester,
   ) async {
     final phone = usual();
     await start(tester, phone);
-    await open(tester);
-    await tester.tap(find.byType(ImageTile).first);
-    await tester.pumpAndSettle();
-    await press(tester, text.reviewMove);
-    expect(find.byType(ProScreen), findsOneWidget);
-    expect(find.text(text.postersTitle), findsOneWidget);
-    expect((await phone.binState()).count, 0);
-  });
-
-  testWidgets('with Pro they move, and the row says what is left', (
-    tester,
-  ) async {
-    final phone = usual();
-    await start(tester, phone, store: FakeStore(start: ProStatus.pro));
     final before = (await phone.posterSummary()).count;
     await open(tester);
     await tester.tap(find.byType(ImageTile).first);
     await tester.pumpAndSettle();
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
     expect(find.text(text.confirmTitle(1, text.number(1))), findsOneWidget);
-    await press(tester, text.reviewMove);
+    await pressMove(tester, text);
     expect((await phone.binState()).count, 1);
     await press(tester, text.backToShelves);
     final left = await phone.posterSummary();

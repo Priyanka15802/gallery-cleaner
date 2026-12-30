@@ -16,6 +16,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 import 'look_phone.dart';
 import 'memory_phone.dart';
+import 'move.dart';
 import 'quiet_phone.dart';
 import 'space_phone.dart';
 import 'video_phone.dart';
@@ -266,9 +267,11 @@ Future<void> visitScreens(
     await tester.pump(slow);
   }
   await tapOn(button(text.firstSee));
-  await tapOn(button(text.reviewMove));
-  await tapOn(button(text.reviewMove).last);
+  await tapOn(moveButton(text));
+  await tapOn(moveButton(text).last);
   await onScreen('done_early');
+  // The rest of the shelf waits below, still ticked.
+  await back();
   await back();
   await onScreen('scan_after_first');
 
@@ -329,9 +332,9 @@ Future<void> visitScreens(
   await onScreen('large_view_kept');
   await tapOn(button(text.swipeUndo));
   await back();
-  await tapOn(button(text.reviewMove));
+  await tapOn(moveButton(text));
   await onScreen('confirm');
-  await tapOn(button(text.reviewMove).last);
+  await tapOn(moveButton(text).last);
   await onScreen('done');
   // "Share a card" stands back for the card about Pro, which shows only once.
   await go('/done', tester.widget<DoneScreen>(find.byType(DoneScreen)).result);
@@ -357,8 +360,8 @@ Future<void> visitScreens(
     await start(MemoryPhone(own: 1), store: FakeStore(start: ProStatus.pro));
     await tapOn(button(text.welcomeButton));
     await tapOn(find.widgetWithText(ShelfTile, text.shelf(Shelf.goodMorning)));
-    await tapOn(button(text.reviewMove));
-    await tapOn(button(text.reviewMove).last);
+    await tapOn(moveButton(text));
+    await tapOn(moveButton(text).last);
     if (way == text.keptNotThis) await onScreen('done_kept');
     await tapOn(button(way));
     await onScreen(name);
@@ -449,9 +452,9 @@ Future<void> visitScreens(
   await onScreen('videos_greetings');
   tester.state<NavigatorState>(find.byType(Navigator)).pop();
   await tester.pumpAndSettle();
-  await tapOn(button(text.reviewMove));
+  await tapOn(moveButton(text));
   await onScreen('videos_confirm');
-  await tapOn(button(text.reviewMove).last);
+  await tapOn(moveButton(text).last);
   await onScreen('videos_done');
 
   // Screenshots and posters by year, with one year ticked, and one large.

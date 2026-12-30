@@ -34,7 +34,6 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
   /// The lens of the search, for the pictures that pass into it.
   final GlobalKey _lens = GlobalKey(debugLabel: 'lens');
   late final AppLifecycleListener _lifecycle;
-  late final Stream<ProStatus> _pro = AppScope.of(context).store.status();
 
   /// Null until the phone has answered.
   PhotoAccess? _access;
@@ -206,6 +205,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                     onContinue: _continue,
                     onOpen: (shelf) => _open(Routes.review, shelf),
                     onSpace: () => _open(Routes.space),
+                    onEverything: () => _open(Routes.everything),
                   ),
                   if (onlySome)
                     _OnlySomeNote(
@@ -225,10 +225,8 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                   ? 0
                   : KitSpace.m,
             ),
-            StreamBuilder<ProStatus>(
-              stream: _pro,
-              builder: (context, pro) {
-                final hasPro = pro.data == ProStatus.pro;
+            Builder(
+              builder: (context) {
                 final shelfWidth = two ? _shelfWidth(context, width) : width;
                 // One parent for all, so that no shelf arrives a second time
                 // when the phone is turned.
@@ -240,9 +238,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                       SizedBox(
                         key: ValueKey<Shelf>(shelf.shelf),
                         width: shelfWidth,
-                        child: KitArrive(
-                          child: _tile(text, shelf, hasPro: hasPro),
-                        ),
+                        child: KitArrive(child: _tile(text, shelf)),
                       ),
                     // Once the search is over, so that it does not move down
                     // while shelves arrive.
@@ -256,7 +252,6 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           places: onlySome ? null : _scan.places,
                           screenshots: _scan.screenshots,
                           posters: _scan.posters,
-                          hasPro: hasPro,
                           withYear:
                               !onlySome &&
                               _scan.progress?.stage == ScanStage.done,
@@ -277,11 +272,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
     );
   }
 
-  Widget _tile(
-    AppText text,
-    ShelfSummary shelf, {
-    required bool hasPro,
-  }) => KitCountUp(
+  Widget _tile(AppText text, ShelfSummary shelf) => KitCountUp(
     shelf.count,
     builder: (context, count) => ShelfTile(
       title: text.shelf(shelf.shelf),
@@ -296,7 +287,6 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
         0 => null,
         final int news => text.shelfNews(text.number(news)),
       },
-      mark: !hasPro && proShelves.contains(shelf.shelf) ? text.proBadge : null,
       pictures: <Widget>[
         for (final id in _pictures(context, _scan, shelf))
           Thumbnail(id, key: ValueKey<String>(id)),
@@ -324,6 +314,7 @@ class _Header extends StatelessWidget {
     required this.onContinue,
     required this.onOpen,
     required this.onSpace,
+    required this.onEverything,
   });
 
   final ScanController scan;
@@ -334,6 +325,7 @@ class _Header extends StatelessWidget {
   final VoidCallback onContinue;
   final ValueChanged<Shelf> onOpen;
   final VoidCallback onSpace;
+  final VoidCallback onEverything;
 
   @override
   Widget build(BuildContext context) {
@@ -348,9 +340,7 @@ class _Header extends StatelessWidget {
     final shown =
         first ??
         look ??
-        scan.shelves
-            .where((s) => s.tickedCount > 0 && !proShelves.contains(s.shelf))
-            .firstOrNull;
+        scan.shelves.where((s) => s.tickedCount > 0).firstOrNull;
     final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -426,6 +416,13 @@ class _Header extends StatelessWidget {
             child: scan.pickedCount > 0
                 ? Text(text.scanNothingMoves, style: muted)
                 : Text(text.scanNothingPicked, style: KitType.heading),
+          ),
+        // With one shelf there is nothing to put together.
+        if (!running && scan.shelves.where((s) => s.tickedCount > 0).length > 1)
+          _Everything(
+            count: scan.pickedCount,
+            besideFirst: first != null,
+            onOpen: onEverything,
           ),
       ],
     );
@@ -663,6 +660,47 @@ class _Picked extends StatelessWidget {
     }
     return _Large(count, picked);
   }
+}
+
+/// The way to what is ticked on all shelves together (B77). It says "move" only
+/// to whoever has Pro, because everybody else moves a part of them there.
+class _Everything extends StatefulWidget {
+  const _Everything({
+    required this.count,
+    required this.besideFirst,
+    required this.onOpen,
+  });
+
+  final int count;
+
+  /// The first images to clear stand above, with a button of their own. One
+  /// main button is enough then, unless the person has Pro.
+  final bool besideFirst;
+  final VoidCallback onOpen;
+
+  @override
+  State<_Everything> createState() => _EverythingState();
+}
+
+class _EverythingState extends State<_Everything> {
+  late final Stream<ProStatus> _pro = AppScope.of(context).store.status();
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<ProStatus>(
+    stream: _pro,
+    builder: (context, pro) {
+      final hasPro = pro.data == ProStatus.pro;
+      if (!hasPro && widget.besideFirst) return const SizedBox.shrink();
+      final text = AppText.of(context);
+      return KitButton(
+        label: (hasPro ? text.allMove : text.allSee)(text.number(widget.count)),
+        kind: hasPro && !widget.besideFirst
+            ? KitButtonKind.primary
+            : KitButtonKind.secondary,
+        onPressed: widget.onOpen,
+      );
+    },
+  );
 }
 
 /// One number that matters most, and what it counts.

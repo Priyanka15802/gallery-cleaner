@@ -74,7 +74,6 @@ class _GalleryAppState extends State<GalleryApp> {
 
   late final ReminderController _reminders = ReminderController(
     widget.reminders,
-    widget.store,
   );
 
   late final SearchNoticeController _notice = SearchNoticeController(
