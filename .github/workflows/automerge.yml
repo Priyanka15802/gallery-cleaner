@@ -4,7 +4,7 @@ name: automerge
 on:
   workflow_run:
     # Whichever ends last does the merge.
-    workflows: [ci, bin, text, walk, release, hard, closed, behind, people, update, upload, trial, exam]
+    workflows: [ci, bin, text, walk, release, hard, closed, behind, people, greetings, update, upload, trial, exam]
     types: [completed]
 
 permissions:
