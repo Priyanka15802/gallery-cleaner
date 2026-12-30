@@ -154,3 +154,20 @@ C46's fourth look at safety (`docs/input/safety4.md`, finding 1) found that sinc
 **Examples:** C46's test (`test/safety/safety4_faith_sayings_test.dart`, now in the package: six cases failed, all pass) and 15 new invented sayings of faith in `c38_sayings.csv` (set "faith"), 15 of 15 now unticked; 2 were ticked before (the English ones about prayer and faith).
 
 **Cost:** the three exams are unchanged (138 of 198, 123 of 174, 74 of 154; Kept safe 123, 64 and 26), and so are C37's cards on their true words (748 of 950). One of Track A's 24 invented sayings, "बड़ों का आशीर्वाद सबसे बड़ी पूँजी है", is held now because it names a blessing (19 instead of 20).
+
+## Part 5: Sankranti cards that wish without the word
+
+Part 5 of the earlier plan (the sayings of faith) became C49 (#344), which holds every saying with a word of faith. This part is what C37's list (`cards_result.md`, point 7) left for C38 in the four main languages, after C49 and C50.
+
+- **A Sankranti card that names no festival but blesses** ("Patang jaisi unchaai aapke jeevan mein rahe", "May your kites fly high") found no festival, because a word such as kites or patang hinted at Sankranti only beside a wish ("Happy", "शुभकामनाएं"). A blessing without that word ("May your", "आपके जीवन में") now counts as a wish for these hints. A caption, an offer or a message with the same words still names somebody, a price or a place and is not ticked.
+- **"सुंदर सकाळ" is left as it is.** Track A left "Beautiful Morning" off the greetings on purpose in A50, because people write it on their own photos, and सुंदर सकाळ is the same words in Marathi.
+- **Marathi with inflected words** ("पतंगासारखे उंच उडा") stays unticked: the words are not known.
+
+**New invented examples, written first** (`test/rules/c38_sankranti.csv`): 6 cards and 5 captions, offers and messages, all dated 14 January.
+
+| Set | Before | After |
+| --- | --- | --- |
+| Sankranti cards ticked | 3 of 6 | 5 of 6 |
+| captions, offers and messages ticked | 0 of 5 | 0 of 5 |
+
+Exams: forwards ticked unchanged (138 of 198, 123 of 174, 74 of 154); on their shelf 318 to 320 of 400 and 231 to 232 of 300; Kept safe unchanged. C37's cards on their true words: 748 of 950, unchanged.
