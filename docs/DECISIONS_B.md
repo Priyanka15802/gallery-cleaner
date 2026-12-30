@@ -300,3 +300,5 @@ One line each: date, what was chosen, why, how to undo it.
 - 30 Dec, B77: the store pictures and the films show the line without a price, because it differs by country and Google wants none in pictures. Undo: `StoreWithoutPrice`.
 - 30 Dec, B77: festival reminders no longer look at the store at all, so they also stay on after a refund. Undo: `reminder_controller.dart`.
 - 30 Dec, B77: Done may have 53 words after the first clean instead of 52, for "Carry on with the rest". Undo: `still_simple_test.dart`.
+- 30 Dec, C51 (Claude Duet): news, tips and messages from chats have a page and a row of their own under Posters and notices, built from the same page. The row is there only when the engine found some, and says how large they are. It adds three words to Your forwards once a search is over, only on phones that have them; nothing was taken away for it, because every other row leads somewhere else. Undo: `newsTips` in `more_list.dart`.
+- 30 Dec, C51: the page says what it holds ("cuttings, tips, messages to pass on and jokes") and what it leaves out, and never that a message is true or false. Its heading names no party, faith or opinion. Undo: `newsNote`.

@@ -83,6 +83,9 @@ const Set<String> _pictured = <String>{
   'posters',
   'posters_year',
   'posters_large',
+  'news',
+  'news_year',
+  'news_large',
 };
 
 void main() {
