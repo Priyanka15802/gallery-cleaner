@@ -229,6 +229,18 @@ void main() {
       expect(find.text(text.shelvesTitle), findsOneWidget);
     });
 
+    testWidgets('no answer from the phone: Continue asks again', (
+      tester,
+    ) async {
+      final phone = Phone(answer: PhotoAccess.notAsked);
+      await answerQuestion(tester, phone);
+      expect(phone.scans, 0);
+      phone.changed = PhotoAccess.full;
+      await press(tester, text.permissionButton);
+      expect(phone.asked, 2);
+      expect(find.text(text.shelvesTitle), findsOneWidget);
+    });
+
     testWidgets('blocked: the settings, and on by itself after them', (
       tester,
     ) async {
