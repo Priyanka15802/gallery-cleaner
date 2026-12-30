@@ -485,6 +485,7 @@ class ScanController extends ChangeNotifier {
   /// Starts, or continues a scan that was stopped.
   void start() {
     if (isRunning) return;
+    unawaited(_stopLooking());
     if (_isStopped) unawaited(_writeStopped(stopped: false));
     _isStopped = false;
     _isOutOfDate = false;
@@ -552,6 +553,7 @@ class ScanController extends ChangeNotifier {
     // A scan that still runs would write its results again.
     await _cancel();
     if (isRunning) await _ended?.future;
+    await _stopLooking();
     await _engine.wipeAppData();
     if (_disposed) return;
     // Answers from before the erasing no longer count.
@@ -731,6 +733,29 @@ class ScanController extends ChangeNotifier {
   Future<void> _showResult() async {
     if (_progress?.stage == ScanStage.done) await _noteVisit();
     await refresh();
+    if (!isRunning && _progress?.stage == ScanStage.done) _lookCarefully();
+  }
+
+  StreamSubscription<CarefulLook>? _looking;
+
+  /// Once a search is over, the images on Take a look get the careful look for
+  /// people, so that "Tick all" is ready when the person opens that shelf (B75).
+  /// Until the next search, and quietly: no screen shows it.
+  void _lookCarefully() {
+    final engine = _engine;
+    if (_disposed || _looking != null || engine is! CarefulLookApi) return;
+    _looking = (engine as CarefulLookApi).lookCarefully().listen(
+      (_) {},
+      // The shelf asks again when it is opened.
+      onError: (Object _) {},
+      onDone: () => _looking = null,
+    );
+  }
+
+  Future<void> _stopLooking() async {
+    final looking = _looking;
+    _looking = null;
+    await looking?.cancel();
   }
 
   void _notify() {
@@ -746,6 +771,7 @@ class ScanController extends ChangeNotifier {
     // Not cancelScan, which is the person's Stop. Without a listener the engine
     // stops as well, and the phone may finish the search while it charges.
     unawaited(_running?.cancel());
+    unawaited(_stopLooking());
     super.dispose();
   }
 }
