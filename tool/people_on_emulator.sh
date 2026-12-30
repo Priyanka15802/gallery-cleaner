@@ -3,7 +3,9 @@
 # the release build of engine_lab. Fails when one is ticked.
 # With "posters", the drawn posters of tool/posters.py instead. Fails when anything
 # else stands beside them.
-# Usage: people_on_emulator.sh <engine_lab.apk> [people|posters]
+# With "look", the images of tool/take_a_look.py. Fails when "Tick all" would take one
+# on which our careful look finds a person.
+# Usage: people_on_emulator.sh <engine_lab.apk> [people|posters|look]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 apk="${1:?apk missing}"
@@ -49,7 +51,7 @@ owner="$(adb shell stat -c %u "/data/user/0/$app" | tr -d '\r')"
 adb shell "mkdir -p $files; touch $files/$what-run; chown -R $owner:$owner $files; restorecon -R $files"
 adb logcat -c
 adb shell am start -W -n "$app/.MainActivity" >/dev/null
-end=$((SECONDS + 1500))
+end=$((SECONDS + ${LONGEST:-1500}))
 until adb logcat -d -s flutter | tr -d '\r' | sed -n 's/.*PEOPLE_RUN //p' >"$log" && grep -q '^finished' "$log"; do
   ! grep -q '^failed' "$log" || fail "The run failed."
   [ "$SECONDS" -lt "$end" ] || fail "It did not finish in time."
@@ -59,5 +61,6 @@ adb shell dumpsys meminfo "$app" | grep -E "(Java Heap|Native Heap|Code|Private 
 grep -v '^{' "$log"
 case "$what" in
   posters) python3 tool/posters.py score out/posters "$log" ;;
+  look) python3 tool/take_a_look.py score out/look "$log" ;;
   *) python3 tool/people_photos.py score out/people "$log" ;;
 esac

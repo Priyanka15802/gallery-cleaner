@@ -28,6 +28,7 @@ import 'rules/decision_rules.dart';
 import 'rules/load_rule_book.dart';
 import 'rules/rule_book.dart';
 import 'scan/behind_messages.g.dart';
+import 'scan/careful_look.dart';
 import 'scan/condition_messages.g.dart';
 import 'scan/glimpses.dart';
 import 'scan/later_search_messages.g.dart';
@@ -49,6 +50,7 @@ import 'videos/video_scan.dart';
 class RealEngine
     implements
         BehindApi,
+        CarefulLookApi,
         EngineApi,
         LookingApi,
         MemoryApi,
@@ -486,6 +488,24 @@ class RealEngine
   @override
   Stream<String> get lookingAt => _glimpses.stream;
 
+  CarefulLooker? _looker;
+
+  @override
+  Stream<CarefulLook> lookCarefully() {
+    var looker = _looker;
+    if (looker == null || looker.isOver) {
+      looker = _looker = CarefulLooker(
+        // Without a search, what an update has left to judge is judged first.
+        store: () => _read((store) async => store),
+        images: _images,
+        canRead: () async => canReadWith(await access()),
+        pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
+        patience: Patience(step: _patienceStep),
+      );
+    }
+    return looker.listen();
+  }
+
   /// The app waits for the search without it, and the phone ends that one by
   /// force when it takes too long (`LONGEST_WAIT` in `ClosedSearch.kt`). The
   /// database must be closed before: a change to it that is under way at that
@@ -842,6 +862,7 @@ class RealEngine
 
   @override
   Future<void> wipeAppData() {
+    _looker?.stop();
     _videoScan?.stop();
     final stopped = _stopScan();
     final before = _opened;

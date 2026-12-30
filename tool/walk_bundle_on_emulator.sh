@@ -55,7 +55,8 @@ answer() {
 }
 # From the button at the bottom, through the app's own question, to that of the phone.
 ask_to_move() {
-  tap "$(words reviewMove)"
+  # "Move to bin", or "Move 51 of 77" while more are ticked than go in one move (B77).
+  tap "Move *"
   wait_for "the app's own question" 20 shows "$(words cancel)"
   sleep 1
   tap "$(words reviewMove)"
@@ -98,6 +99,10 @@ picks="$(db "SELECT count(*) FROM images WHERE ticked = 1 AND shelf = 'goodMorni
 tap "$(words shelfGoodMorning)"
 wait_for "$picks ticks" 30 shows "$(words reviewPicked "$picks")"
 picture good-morning
+# The first clean takes up to 51 in one move without Pro, and the button says so.
+now="$(look && on_screen all | sed -n 's/.*Move \([0-9]*\) of [0-9]*.*/\1/p' | head -1)"
+now="${now:-$picks}"
+echo "$picks are ticked, and $now go in the first move"
 ask_to_move
 wait_for "the phone's question" 60 answer no
 wait_for "the app to come back" 30 app_is_in_front
@@ -105,14 +110,20 @@ wait_for "$picks ticks after No" 30 shows "$(words reviewPicked "$picks")"
 [ "$(in_phones_bin)" = 0 ] || fail "Something was moved after No."
 sleep 5 # What the app says about it lies over the button for a moment.
 ask_to_move
-wait_for "$picks in the bin" 120 after_yes in_bin "$picks"
+wait_for "$now in the bin" 120 after_yes in_bin "$now"
 wait_for "the app to come back" 30 app_is_in_front
-wait_for "the app to say so" 30 shows "$(words binHolds "$picks")"
-[ "$(in_phones_bin)" = "$picks" ] || fail "The phone has $(in_phones_bin) images in its bin and not $picks."
+wait_for "the app to say so" 30 shows "$(words binHolds "$now")"
+[ "$(in_phones_bin)" = "$now" ] || fail "The phone has $(in_phones_bin) images in its bin and not $now."
 picture moved
 
 echo "== All come back"
-tap "$(words backToShelves)"
+if shows "$(words backToShelves)"; then
+  tap "$(words backToShelves)"
+else
+  # Done leads on to the rest, and the shelf lies below it.
+  back
+  back
+fi
 tap "$(words binTitle)"
 tap "$(words binRestoreAll)"
 wait_for "an empty bin" 120 after_yes in_bin 0
