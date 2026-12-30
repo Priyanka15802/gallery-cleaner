@@ -300,3 +300,10 @@ One line each: date, what was chosen, why, how to undo it.
 - 30 Dec, B77: the store pictures and the films show the line without a price, because it differs by country and Google wants none in pictures. Undo: `StoreWithoutPrice`.
 - 30 Dec, B77: festival reminders no longer look at the store at all, so they also stay on after a refund. Undo: `reminder_controller.dart`.
 - 30 Dec, B77: Done may have 53 words after the first clean instead of 52, for "Carry on with the rest". Undo: `still_simple_test.dart`.
+- 30 Dec, B78: "Kept safe" stands under "Your own photos" once a search is over, because the photos from the camera are in it. While the search runs there are no headings and it stays where it was. Undo: `isOwn` in `shelves_screen.dart`.
+- 30 Dec, B78: where the space is, posters and the year stand under "From chats", and the second list holds Videos, Screenshots and the two new lines. These two are last, because they can go when nothing was found, and nothing below them then moves. Undo: `MoreList` and `OwnList`.
+- 30 Dec, B78: the look at own photos starts by itself when a search is over and goes on only while the app is open. The lines say "Still looking" until something is there. A page that is open never grows, unless it was empty. Undo: `_lookAtOwnPhotos` in `scan_controller.dart`.
+- 30 Dec, B78: the photo that we would keep is four times as large as the others and says so on itself. When a person moves it, the next sharpest one takes its place, and a moment with one photo left goes from the page. Undo: `_Moment` in `review_screen.dart`.
+- 30 Dec, B78: before a move the ticks are compared with the engine again. If another photo has become the sharpest meanwhile, it loses a tick that came from "Tick the others". Undo: `goesInOneTap`.
+- 30 Dec, B78: Your forwards may have 14 words more after a search, for two headings and two lines. The owner asked for them. Undo: `still_simple_test.dart`.
+- 30 Dec, B78: "The app never ticks or moves these" on the page about space is now "never ticks these for you", because a person can now move their own spare shots. The store texts say only that the app never ticks them, and that stays true.
