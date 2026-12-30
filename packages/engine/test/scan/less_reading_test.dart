@@ -6,6 +6,7 @@ import 'package:contracts/contracts.dart';
 import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/guards/safety_messages.g.dart';
 import 'package:engine/src/real_engine.dart';
+import 'package:engine/src/scan/second_reading.dart';
 import 'package:engine/src/scan/staged_scan.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,7 @@ void main() {
     Future<(_Drawn, Map<String, Finding>)> scan(
       List<_Card> cards, {
       Set<int> afterFirstLook = const <int>{},
+      ReadsAgain? readsAgain,
     }) async {
       final images = {
         for (final (i, card) in cards.indexed)
@@ -55,10 +57,19 @@ void main() {
         later: FakeLater(),
         phone: phone,
         images: drawn,
+        readsAgain: readsAgain,
         databases: databaseFactoryFfiNoIsolate,
         loadRules: () async => readRuleBook(),
       );
       expect((await engine.scan().last).stage, ScanStage.done);
+      final db = await databaseFactoryFfiNoIsolate.openDatabase(
+        '${phone.folder.path}/scan.db',
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      for (final row in await db.query('images')) {
+        drawn.readings[row['id']! as String] = row['readings'] as String?;
+      }
+      await db.close();
       return (drawn, await found(engine));
     }
 
@@ -107,6 +118,32 @@ void main() {
       }
       expect(all['${between + 2}']!.tickedInAdvance, isTrue);
     });
+
+    test(
+      'of a card that a second reading ticked has all readings too',
+      () async {
+        const broken = 'Gx0d Mxrn1ng\nHxve a lxv';
+        const between = 10;
+        final (phone, all) = await scan(
+          [
+            _Card(broken),
+            for (var i = 0; i < between; i++)
+              _Card('Good Night\n${wishes[i]}', hue: 60.0 + 27 * i),
+            _Card(broken, width: 540),
+          ],
+          afterFirstLook: {between + 2},
+          readsAgain: _ReadsAgain(lines),
+        );
+        const copy = between + 2;
+        expect(phone.read, isNot(contains(copy)));
+        // The other one is the copy that stays.
+        expect(all['1']!.tickedInAdvance, isTrue);
+        expect(all['$copy']!.shelf, Shelf.goodMorning);
+        expect(phone.readings['1'], contains('Mxrn1ng'));
+        expect(phone.readings['$copy'], phone.readings['1']);
+        expect(phone.readings['2'], isNull);
+      },
+    );
 
     for (final added in [
       'Ravi',
@@ -417,6 +454,18 @@ abstract final class _Hue {
   }
 }
 
+/// Reads the same words on every card.
+class _ReadsAgain implements ReadsAgain {
+  _ReadsAgain(this.text);
+
+  final String text;
+
+  @override
+  List<Future<AgainWords?> Function()> readingsOf(String id) => [
+    () async => (text: text, seesUnread: false, hasUnread: false),
+  ];
+}
+
 class _Drawn implements ImageSource {
   _Drawn(this.cards, this.afterFirstLook);
 
@@ -425,6 +474,9 @@ class _Drawn implements ImageSource {
   final Completer<void> _firstLook = Completer<void>();
   final List<int> read = <int>[];
   final List<int> closer = <int>[];
+
+  /// Every reading that was saved of an image with a second one.
+  final Map<String, String?> readings = <String, String?>{};
 
   @override
   Future<String?> contentKey(String id) async => id;

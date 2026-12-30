@@ -21,6 +21,20 @@ tap_it() {
   sleep 1
 }
 tap() { wait_for "\"$1\" on the screen" 60 tap_it find "$1"; }
+# scroll <up|down>: towards that end of the page.
+scroll() {
+  local width height
+  IFS=x read -r width height <<<"$(adb shell wm size | tail -1 | tr -d '\r' | sed 's/.*: //')"
+  if [ "$1" = down ]; then
+    adb shell input swipe $((width / 2)) $((height * 7 / 10)) $((width / 2)) $((height * 3 / 10)) 400
+  else
+    adb shell input swipe $((width / 2)) $((height * 3 / 10)) $((width / 2)) $((height * 7 / 10)) 400
+  fi
+  sleep 1
+}
+# tap_below <button>: the same for one that may stand further down the page.
+tap_below() { wait_for "\"$1\" further down" 90 tap_or_scroll "$1"; }
+tap_or_scroll() { tap_it find "$1" && return 0; scroll down; return 1; }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1; }
 app_is_in_front() { adb shell dumpsys window | grep mCurrentFocus | grep "$app/" >/dev/null; }
 # Presses yes if the phone itself asks something. The app must have asked for it.

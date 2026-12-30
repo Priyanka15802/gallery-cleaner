@@ -100,22 +100,77 @@ final class SecondReading {
         .where((facts) => _ticks(facts.afterLooks()) && !_sawUnread(facts))
         .firstOrNull;
     if (ticked == null) return null;
-    final all = ImageFacts(
+    return holdingOf(<ImageFacts>[first, ...again]) == null ? ticked : null;
+  }
+
+  /// The first of [readings], or all their words together, that holds a tick.
+  /// Null when nothing does.
+  ImageFacts? holdingOf(List<ImageFacts> readings) => <ImageFacts>[
+    ...readings,
+    _together(readings),
+  ].where((facts) => holds(facts) || holds(facts.afterLooks())).firstOrNull;
+
+  /// What the rules say of [facts], whose words a second reading found, when
+  /// [readings] are all the readings of that image, the first one first. The
+  /// others only ever hold a tick, or show that it is a paper or about faith.
+  /// They never give one. So better rules can still find in them what today's
+  /// did not (C46, finding 3 in `docs/input/safety4.md`). [by] is the reading
+  /// that decided.
+  ({Finding? finding, ImageFacts by}) judge(
+    ImageFacts facts,
+    List<AgainWords> readings,
+  ) {
+    final own = (finding: rules.decide(facts), by: facts);
+    if (readings.isEmpty) return own;
+    final others = <ImageFacts>[
+      for (final words in readings) withWords(facts, words),
+    ];
+    final all = <({Finding? finding, ImageFacts by})>[
+      own,
+      for (final other in <ImageFacts>[...others, _together(others)])
+        (finding: rules.decide(other), by: other),
+    ];
+    // Before anything else, because no word of a paper may stay saved.
+    final paper = all.where((one) => isPaper(one.finding)).firstOrNull;
+    if (paper != null) return paper;
+    final finding = own.finding;
+    if (finding == null || !finding.tickedInAdvance) return own;
+    for (final one in all) {
+      final shelf = one.finding?.shelf;
+      if (shelf == Shelf.protected || shelf == Shelf.devotional) return one;
+    }
+    final holding = holdingOf(others);
+    if (holding == null) return own;
+    return (
+      finding: Finding(
+        item: finding.item,
+        shelf: finding.shelf,
+        confidence: Finding.tickFrom - 5,
+        reasons: finding.reasons,
+        guards: finding.guards,
+        copyGroup: finding.copyGroup,
+        isBestCopy: finding.isBestCopy,
+        festivalKey: finding.festivalKey,
+      ),
+      by: holding,
+    );
+  }
+
+  static bool isPaper(Finding? finding) =>
+      finding?.guards.any(DecisionRules.papers.contains) ?? false;
+
+  /// The words of all [readings], with what the first one could not read.
+  static ImageFacts _together(List<ImageFacts> readings) {
+    final first = readings.first;
+    return ImageFacts(
       item: first.item,
-      text: <String>[
-        first.text ?? '',
-        for (final facts in again) facts.text ?? '',
-      ].join('\n'),
+      text: <String>[for (final facts in readings) facts.text ?? ''].join('\n'),
       designed: first.designed,
       repeat: first.repeat,
       safety: first.safety,
       looksKept: first.looksKept,
       wasBroughtBack: first.wasBroughtBack,
     );
-    bool holdsEver(ImageFacts facts) =>
-        holds(facts) || holds(facts.afterLooks());
-    if (<ImageFacts>[first, ...again, all].any(holdsEver)) return null;
-    return ticked;
   }
 
   /// [facts] with the words of a second reading, and with what that reading

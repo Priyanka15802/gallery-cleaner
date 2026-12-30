@@ -23,6 +23,9 @@ import 'year_count.dart';
 /// An image's place among its copies.
 typedef CopyPlace = ({String group, bool isBest, bool sameBytes});
 
+/// What the rules say of an image, and the reading that decided it.
+typedef _Judged = ({Finding? finding, ImageFacts by});
+
 /// Enough to recognise a file, also when the phone has numbered it anew.
 typedef SavedFile = ({String id, String name, int bytes});
 
@@ -33,6 +36,7 @@ final class ImageReading {
     required this.text,
     required this.safety,
     required this.isFavourite,
+    this.readings = const <AgainWords>[],
     this.fingerprint,
     this.bytes,
     this.contentKey,
@@ -43,6 +47,10 @@ final class ImageReading {
   /// Null when it was not read, because the image is safe without it.
   final String? text;
   final SafetyFacts safety;
+
+  /// When [text] is what a second reading found: every reading, also that one,
+  /// the first one first. Empty otherwise. See [SecondReading.judge].
+  final List<AgainWords> readings;
   final bool isFavourite;
   final ImageFingerprint? fingerprint;
 
@@ -55,6 +63,7 @@ final class ImageReading {
     id: id,
     text: text,
     safety: safety.after(look),
+    readings: readings,
     isFavourite: isFavourite,
     fingerprint: fingerprint,
     bytes: bytes,
@@ -214,6 +223,7 @@ final class ScanStore {
           await _createBroughtBack(db);
           await _createPlaces(db);
           await _createYear(db);
+          await _addReadings(db);
           await db.execute(
             'CREATE INDEX IF NOT EXISTS posters ON images '
             '(poster_from, arrived_at, id, bytes, shelf)',
@@ -256,6 +266,14 @@ final class ScanStore {
     await db.execute(
       'ALTER TABLE images ADD COLUMN offered INTEGER NOT NULL DEFAULT 0',
     );
+  }
+
+  /// Every reading of an image that got its words from a second one, beside
+  /// `words`. Has no part in [version], because what was read before has none.
+  static Future<void> _addReadings(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(images)');
+    if (columns.any((column) => column['name'] == 'readings')) return;
+    await db.execute('ALTER TABLE images ADD COLUMN readings TEXT');
   }
 
   /// The words of what was read are judged again, and nothing is opened for it.
@@ -968,7 +986,7 @@ final class ScanStore {
           'finished': 1,
           'tries': 0,
           'favourite': reading.isFavourite ? 1 : 0,
-          ..._notes(item, reading.text, reading.safety),
+          ..._notes(item, reading.text, reading.safety, reading.readings),
           'bytes': ?reading.bytes,
           'content_key': ?reading.contentKey,
         },
@@ -1090,6 +1108,14 @@ final class ScanStore {
       id: reading.id,
       text: words.text,
       safety: SecondReading.withUnread(reading.safety, words),
+      readings: <AgainWords>[
+        (
+          text: text,
+          seesUnread: reading.safety.seesUnreadWriting,
+          hasUnread: reading.safety.hasUnreadWords,
+        ),
+        ...read,
+      ],
       isFavourite: reading.isFavourite,
       fingerprint: reading.fingerprint,
       bytes: reading.bytes,
@@ -1192,7 +1218,7 @@ final class ScanStore {
   ) async {
     final rows = await txn.rawQuery('''
       SELECT ${_itemColumns.map((c) => 'i.$c').join(', ')},
-        seen.id AS seen, seen.words, seen.safety
+        seen.id AS seen, seen.words, seen.safety, seen.readings
       FROM images seen
       JOIN images i ON i.content_key = seen.content_key
       WHERE seen.id IN (${_marks(opened)}) AND i.finished = 0''', opened);
@@ -1215,6 +1241,7 @@ final class ScanStore {
                 item,
                 row['words'] as String?,
                 _safetyFromJson(safety, const <Guard>[]),
+                _readingsFromJson(row['readings'] as String?),
               ),
           },
           where: 'id = ?',
@@ -1764,7 +1791,11 @@ final class ScanStore {
             row,
             looksKept: row['equals_kept'] == 1 || likeKept.contains(id),
           );
-          tally.add(facts, _rules.explain(facts), paper: _wishesOnPapers[id]);
+          tally.add(
+            facts,
+            _explain(_judge(facts, row)),
+            paper: _wishesOnPapers[id],
+          );
         }
       });
     }
@@ -1787,12 +1818,12 @@ final class ScanStore {
             row,
             looksKept: row['equals_kept'] == 1 || likeKept.contains(id),
           );
-          final finding = _rules.decide(facts);
+          final judged = _judge(facts, row);
           result[id] = (
-            finding: finding,
-            reasons: finding?.tickedInAdvance ?? false
+            finding: judged.finding,
+            reasons: judged.finding?.tickedInAdvance ?? false
                 ? const <String>{}
-                : _whyNoTick(facts, finding),
+                : _whyNoTick(judged),
           );
         }
       });
@@ -1800,11 +1831,30 @@ final class ScanStore {
     return result;
   }
 
+  _Judged _judge(ImageFacts facts, Map<String, Object?> row) =>
+      SecondReading(_rules)
+          .judge(facts, _readingsFromJson(row['readings'] as String?));
+
+  Explanation _explain(_Judged judged) {
+    final seen = _rules.explain(judged.by);
+    if (!seen.isTicked || (judged.finding?.tickedInAdvance ?? false)) {
+      return seen;
+    }
+    // The rules would tick this reading, but it names faith.
+    return Explanation(
+      wordCount: seen.wordCount,
+      kinds: seen.kinds,
+      isTicked: false,
+      reasons: const <WhyNot>{WhyNot.faith},
+    );
+  }
+
   /// Never empty. The rules explain only images on which they know some words.
-  Set<String> _whyNoTick(ImageFacts facts, Finding? finding) {
+  Set<String> _whyNoTick(_Judged judged) {
+    final (:finding, by: facts) = judged;
     final safety = facts.safety;
     if (safety == null) return const <String>{'it could not be opened'};
-    final explained = _rules.explain(facts);
+    final explained = _explain(judged);
     final guards = finding?.guards ?? const <Guard>[];
     final reasons = <WhyNot>{
       ...explained.reasons,
@@ -1980,6 +2030,11 @@ final class ScanStore {
 
   // Deciding.
 
+  /// An image that got a second reading was ticked for a greeting or the like,
+  /// so it is no poster. Its other readings may show a paper, and no word of
+  /// that may stay saved.
+  static bool _mayBePoster(List<AgainWords> readings) => readings.isEmpty;
+
   /// What may be written down about an image that was read. We need to know
   /// that it is a bill, not what is written on it. So this is decided before
   /// anything is saved: what the database never held, no file of it can show.
@@ -1987,21 +2042,31 @@ final class ScanStore {
     MediaItem item,
     String? text,
     SafetyFacts safety,
+    List<AgainWords> readings,
   ) {
-    final facts = ImageFacts(item: item, text: text, safety: safety);
-    final finding = text == null ? null : _rules.decide(facts);
+    final judged = text == null
+        ? null
+        : SecondReading(
+            _rules,
+          ).judge(ImageFacts(item: item, text: text, safety: safety), readings);
+    final finding = judged?.finding;
     final guards = finding?.guards ?? const <Guard>[];
     // A poster speaks to everybody, so its words may be saved.
     final isPaper =
-        guards.any(DecisionRules.papers.contains) &&
-        !_posters.needsLook(facts, finding) &&
-        _posters.standsFrom(facts, finding) == null;
+        judged != null &&
+        SecondReading.isPaper(finding) &&
+        !(_mayBePoster(readings) &&
+            (_posters.needsLook(judged.by, finding) ||
+                _posters.standsFrom(judged.by, finding) != null));
     if (isPaper) {
-      final seen = _rules.explain(facts);
+      final seen = _rules.explain(judged.by);
       if (seen.kinds.isNotEmpty) _wishesOnPapers[item.id] = seen;
     }
     return <String, Object?>{
       'words': isPaper ? null : text,
+      'readings': isPaper || readings.isEmpty
+          ? null
+          : _readingsToJson(readings),
       'safety': _safetyToJson(isPaper ? SafetyFacts(guards: guards) : safety),
     };
   }
@@ -2024,8 +2089,8 @@ final class ScanStore {
     List<String> ids,
   ) => db.rawQuery('''
         SELECT ${_itemColumns.map((c) => 'i.$c').join(', ')},
-          i.favourite, i.own_album, i.words, i.safety, i.copy_group, i.best_copy,
-          i.same_bytes, best.words AS best_words, best.safety AS best_safety,
+          i.favourite, i.own_album, i.words, i.readings, i.safety, i.copy_group,
+          i.best_copy, i.same_bytes, best.words AS best_words, best.safety AS best_safety,
           i.best_copy = 1 AND EXISTS (SELECT 1 FROM images c
             WHERE c.copy_group = i.copy_group
               AND c.second_look = $_waitsForBest) AS is_wanted,
@@ -2148,8 +2213,11 @@ final class ScanStore {
     required bool looksKept,
   }) {
     final facts = _facts(row, looksKept: looksKept);
-    final decided = _rules.decide(facts);
-    final posterFrom = _posters.standsFrom(facts, decided);
+    final (finding: decided, :by) = _judge(facts, row);
+    final mayBePoster = _mayBePoster(
+      _readingsFromJson(row['readings'] as String?),
+    );
+    final posterFrom = mayBePoster ? _posters.standsFrom(facts, decided) : null;
     // Until its day has passed it stays where the rules put it.
     final isPoster = posterFrom != null && !posterFrom.isAfter(_now());
     final finding = isPoster ? null : decided;
@@ -2164,20 +2232,26 @@ final class ScanStore {
       'ticked': (finding?.tickedInAdvance ?? false) ? 1 : 0,
       'offered': decided == null && _rules.isOldScreenshot(facts) ? 1 : 0,
       'poster_from': posterFrom?.millisecondsSinceEpoch,
-      'second_look': switch (_rules.lookNeeded(facts)) {
+      // No look can give the tick that another reading holds.
+      'second_look': switch (identical(by, facts)
+          ? _rules.lookNeeded(facts)
+          : LookNeeded.none) {
         LookNeeded.own => _isWaiting,
         LookNeeded.ofBest => _waitsForBest,
         LookNeeded.none =>
-          _posters.needsLook(facts, decided) ||
+          mayBePoster && _posters.needsLook(facts, decided) ||
                   row['is_wanted'] == 1 && saved != null && !_wasLookedAt(saved)
               ? _isWaiting
               : 0,
       },
       // Better rules can see a paper where older ones saw none.
-      if (saved != null &&
-          text != null &&
-          (finding?.guards.any(DecisionRules.papers.contains) ?? false))
-        ..._notes(facts.item, text, _safetyFromJson(saved, const <Guard>[])),
+      if (saved != null && text != null && SecondReading.isPaper(finding))
+        ..._notes(
+          facts.item,
+          text,
+          _safetyFromJson(saved, const <Guard>[]),
+          _readingsFromJson(row['readings'] as String?),
+        ),
     };
   }
 
@@ -2227,6 +2301,21 @@ final class ScanStore {
   static List<T> _named<T extends Enum>(List<T> values, Object? names) => <T>[
     for (final name in (names as String? ?? '').split(' '))
       if (name.isNotEmpty) values.byName(name),
+  ];
+
+  static String _readingsToJson(List<AgainWords> readings) => jsonEncode([
+    for (final one in readings) [one.text, one.seesUnread, one.hasUnread],
+  ]);
+
+  static List<AgainWords> _readingsFromJson(String? json) => <AgainWords>[
+    if (json != null)
+      for (final one in jsonDecode(json) as List<Object?>)
+        if (one case [
+          final String text,
+          final bool seesUnread,
+          final bool hasUnread,
+        ])
+          (text: text, seesUnread: seesUnread, hasUnread: hasUnread),
   ];
 
   static String _safetyToJson(SafetyFacts safety) => jsonEncode({
