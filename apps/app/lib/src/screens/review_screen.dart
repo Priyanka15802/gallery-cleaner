@@ -32,6 +32,7 @@ class ReviewScreen extends StatefulWidget {
   }) : everything = false,
        screenshots = false,
        posters = false,
+       news = false,
        greetings = false,
        top = null;
 
@@ -42,6 +43,7 @@ class ReviewScreen extends StatefulWidget {
       tickLookGroups = false,
       screenshots = false,
       posters = false,
+      news = false,
       greetings = false,
       everything = false,
       priceSquare = priceSquareByDefault;
@@ -52,6 +54,7 @@ class ReviewScreen extends StatefulWidget {
       tickLookGroups = false,
       screenshots = false,
       posters = false,
+      news = false,
       greetings = true,
       everything = false,
       priceSquare = priceSquareByDefault,
@@ -64,6 +67,7 @@ class ReviewScreen extends StatefulWidget {
       tickLookGroups = false,
       screenshots = true,
       posters = false,
+      news = false,
       greetings = false,
       everything = false,
       priceSquare = priceSquareByDefault,
@@ -76,6 +80,20 @@ class ReviewScreen extends StatefulWidget {
       tickLookGroups = false,
       screenshots = false,
       posters = true,
+      news = false,
+      greetings = false,
+      everything = false,
+      priceSquare = priceSquareByDefault,
+      top = null;
+
+  /// News, tips and messages from chats that came more than a month ago, by
+  /// year (C51). Only for an engine that is also a [NewsApi].
+  const ReviewScreen.news({super.key})
+    : shelf = null,
+      tickLookGroups = false,
+      screenshots = false,
+      posters = false,
+      news = true,
       greetings = false,
       everything = false,
       priceSquare = priceSquareByDefault,
@@ -89,6 +107,7 @@ class ReviewScreen extends StatefulWidget {
       priceSquare = priceSquareByDefault,
       screenshots = false,
       posters = false,
+      news = false,
       greetings = false,
       top = null;
 
@@ -99,7 +118,7 @@ class ReviewScreen extends StatefulWidget {
 
   final bool priceSquare;
 
-  /// Null for videos, screenshots, posters and all shelves together.
+  /// Null for videos, screenshots, posters, news and all shelves together.
   final Shelf? shelf;
 
   final bool everything;
@@ -109,6 +128,7 @@ class ReviewScreen extends StatefulWidget {
 
   final bool screenshots;
   final bool posters;
+  final bool news;
   final bool greetings;
 
   /// Stands above the grid. Only among all videos.
@@ -138,6 +158,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
     null when widget.posters => ReviewController.posters(
       AppScope.of(context).engine,
       AppScope.of(context).engine as PosterApi,
+      binLog: AppScope.of(context).binLog,
+    ),
+    null when widget.news => ReviewController.news(
+      AppScope.of(context).engine,
+      AppScope.of(context).engine as NewsApi,
       binLog: AppScope.of(context).binLog,
     ),
     null when widget.greetings => ReviewController.videoGreetings(
@@ -620,6 +645,7 @@ extension on ReviewController {
     null when isEverything => text.allTitle,
     null when isScreenshots => text.screenshotsTitle,
     null when isPosters => text.postersTitle,
+    null when isNews => text.newsTitle,
     null when isGreetings => text.videosGreetings,
     null => text.videosTitle,
   };
@@ -646,6 +672,8 @@ class _Top extends StatelessWidget {
         ? text.videosNote
         : review.isPosters
         ? text.postersNote
+        : review.isNews
+        ? text.newsNote
         : text.screenshotsNote;
     final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
     return Padding(
@@ -889,6 +917,8 @@ class _GroupHead extends StatelessWidget {
                   ? text.scanFound
                   : review.isPosters
                   ? text.postersFound
+                  : review.isNews
+                  ? text.scanFound
                   : text.screenshotsFound)(
                 count,
                 text.number(count),

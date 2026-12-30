@@ -885,6 +885,18 @@
   "@whyPoster": {
     "description": "In the large view of a poster: why it is here and not ticked."
   },
+  "newsTitle": "News, tips and messages",
+  "@newsTitle": {
+    "description": "The row under the shelves and the page behind it: news cuttings, health and home tips, messages to pass on and long jokes from chats, more than a month old (C51). It names no party, faith or opinion."
+  },
+  "newsNote": "Cuttings, tips, messages to pass on and jokes from chats, more than a month old. We leave out whatever names you or your family, papers, bills, tickets and letters. We can still miss one, so please look before you choose.",
+  "@newsNote": {
+    "description": "At the top of the page with news, tips and messages, which stand by year. Never says that a message is true or false."
+  },
+  "whyNews": "This looks like news, a tip or a message that goes round in chats. We never tick these, because only you know which ones you still need.",
+  "@whyNews": {
+    "description": "In the large view of an image among news, tips and messages: why it is here and not ticked."
+  },
   "binHoldsVideos": "{count, plural, =1{1 video is in the bin. Empty it to free {size}.} other{{number} videos are in the bin. Empty it to free {size}.}}",
   "@binHoldsVideos": {
     "description": "Like binHolds, when everything this app put in the bin is a video. Space is free only after emptying.",

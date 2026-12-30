@@ -46,6 +46,9 @@ abstract final class Routes {
   /// The posters whose day has passed.
   static const String posters = '/posters';
 
+  /// News, tips and messages from chats (C51).
+  static const String news = '/news';
+
   /// Takes the [BinResult] of the move, or [Moved].
   static const String done = '/done';
   static const String bin = '/bin';
@@ -88,6 +91,7 @@ abstract final class Routes {
     videos => const VideosScreen(),
     screenshots => const ReviewScreen.screenshots(),
     posters => const ReviewScreen.posters(),
+    news => const ReviewScreen.news(),
     bin => const BinScreen(),
     pro => const ProScreen(),
     settings => const SettingsScreen(),
