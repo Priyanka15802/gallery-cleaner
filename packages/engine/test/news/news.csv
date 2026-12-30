@@ -1,0 +1,257 @@
+id,group,kind,language,date,person,text
+N001,news,cutting,en,2025-09-10,yes,"City Times | Metro line to open next month | The new metro line between the bus stand and the university will open to the public next month, officials said on Tuesday. | Trial runs were completed last week. Tickets will cost between 10 and 40 rupees. | Commuters can also use smart cards."
+N002,news,cutting,en,2026-06-02,,Daily News | Heavy rain alert for three districts | The weather department has issued an orange alert for heavy rain over the next 48 hours. | Schools in low lying areas may remain closed. | Residents have been asked to avoid travel unless necessary.
+N003,news,cutting,en,2026-07-23,,Morning Herald | Water supply to be cut on Sunday | The municipal corporation said water supply will remain suspended in the eastern wards on Sunday for repair of the main pipeline. | Residents are advised to store water in advance.
+N004,news,cutting,en,2025-06-18,yes,"The Evening Post | Petrol prices rise again | Petrol prices were raised by 50 paise per litre on Monday, the third rise this month. | Diesel prices went up by 40 paise. | Transporters say fares may increase."
+N005,news,cutting,en,2025-09-12,,City Times | New flyover to ease traffic | The state government has approved a new flyover at the busy market junction. | Work will begin after the monsoon and is expected to take two years. | Officials said the project will cost 120 crore rupees.
+N006,news,cutting,en,2025-08-28,,National Daily | Cold wave grips north India | Temperatures dropped to 3 degrees in several towns on Friday as a cold wave swept across the plains. | Dense fog delayed many trains and flights. | Doctors advised people to stay warm.
+N007,news,cutting,en,2026-07-23,,Morning Herald | Ration cards to be linked online | The food department said all ration card holders must complete the online linking process by the end of the month. | Camps will be held at ward offices for those who need help.
+N008,news,cutting,en,2025-09-22,yes,"The Evening Post | Farmers get relief after rains | Good rains this season have brought relief to farmers in the region, the agriculture department said. | Sowing of wheat has increased by 12 percent compared to last year."
+N009,news,cutting,en,2026-02-14,,City Times | Stray dog menace in colonies | Residents of several colonies have complained about a rise in stray dog bites. | The civic body said a sterilisation drive will be held in the coming weeks.
+N010,news,cutting,en,2026-07-19,,Daily News | Railway announces 20 new trains | The railway ministry announced 20 new trains for the festive season to clear the rush. | Advance booking opens on Monday. | Officials said extra coaches will be added to popular routes.
+N011,news,cutting,en,2026-04-23,,National Daily | Gold prices touch new high | Gold prices touched a record high on Thursday as demand rose ahead of the wedding season. | Jewellers said buyers are now choosing lighter designs.
+N012,news,cutting,en,2026-07-19,yes,"Morning Herald | Hospital gets new cancer wing | The district hospital opened a new cancer care wing on Saturday with 50 beds. | Treatment will be free for families below the poverty line, the health department said."
+N013,news,cutting,en,2026-06-24,,City Times | Potholes return after first rain | Many main roads in the city were full of potholes after the first heavy rain of the season. | Commuters complained of long traffic jams. | The corporation said repairs will start this week.
+N014,news,cutting,en,2026-10-10,,The Evening Post | Exams to begin from March 1 | The state education board has announced that board exams for classes 10 and 12 will begin on March 1. | The full timetable has been put on the board's website.
+N015,news,cutting,en,2025-12-20,,"Daily News | Power tariff unchanged this year | The electricity regulator has decided not to raise power tariffs for homes this year. | Industries will pay slightly more, the order said."
+N016,news,cutting,en,2026-08-27,,"National Daily | Onion prices fall sharply | Onion prices have fallen by nearly half in the wholesale market after a bumper crop, traders said. | Retail prices are expected to come down by next week."
+N017,news,cutting,en,2026-11-11,,Morning Herald | Old bridge closed for repairs | The old bridge over the river has been closed to heavy vehicles after cracks were found. | Traffic police have announced diversions through the bypass road.
+N018,news,cutting,en,2026-01-07,,"City Times | Library to stay open till midnight | The central library will now remain open till midnight during the exam season, the university said. | Students welcomed the decision."
+N019,news,cutting,hi,2026-02-04,,दैनिक समाचार | शहर में नई बस सेवा शुरू | नगर निगम ने सोमवार से शहर के पांच नए रूटों पर बसें चलाने की घोषणा की है। | किराया दस रुपये से शुरू होगा। | अधिकारियों ने बताया कि महिलाओं के लिए अलग सीटें होंगी।
+N020,news,cutting,hi,2025-10-15,yes,प्रभात खबर | तीन दिन तक भारी बारिश की चेतावनी | मौसम विभाग ने जिले में अगले तीन दिनों तक भारी बारिश की चेतावनी जारी की है। | नदी किनारे रहने वाले लोगों को सावधान रहने को कहा गया है।
+N021,news,cutting,hi,2026-02-21,,दैनिक समाचार | रविवार को पानी की सप्लाई बंद रहेगी | मुख्य पाइपलाइन की मरम्मत के कारण पूर्वी इलाकों में रविवार को पानी नहीं आएगा। | नगर निगम ने लोगों से पहले से पानी भरकर रखने को कहा है।
+N022,news,cutting,hi,2025-01-11,,जन संदेश | पेट्रोल और डीज़ल फिर महंगे | सोमवार को पेट्रोल के दाम में 50 पैसे प्रति लीटर की बढ़ोतरी हुई। | इस महीने यह तीसरी बढ़ोतरी है। | ट्रांसपोर्टरों ने किराया बढ़ाने की बात कही है।
+N023,news,cutting,hi,2025-04-30,yes,प्रभात खबर | कड़ाके की ठंड से जनजीवन प्रभावित | शुक्रवार को कई शहरों में तापमान तीन डिग्री तक गिर गया। | घने कोहरे के कारण कई ट्रेनें देरी से चलीं। | डॉक्टरों ने बुजुर्गों को गर्म कपड़े पहनने की सलाह दी है।
+N024,news,cutting,hi,2025-02-02,,दैनिक समाचार | किसानों को अच्छी बारिश से राहत | इस बार अच्छी बारिश से जिले के किसानों को बड़ी राहत मिली है। | कृषि विभाग के अनुसार गेहूं की बुवाई पिछले साल से बारह प्रतिशत ज्यादा हुई है।
+N025,news,cutting,hi,2026-07-09,,जन संदेश | सोने के दाम नई ऊंचाई पर | शादियों के मौसम से पहले मांग बढ़ने से गुरुवार को सोने के दाम रिकॉर्ड स्तर पर पहुंच गए। | सर्राफा व्यापारियों के अनुसार लोग अब हल्के गहने खरीद रहे हैं।
+N026,news,cutting,hi,2025-09-25,,प्रभात खबर | बोर्ड परीक्षाएं एक मार्च से | राज्य शिक्षा बोर्ड ने घोषणा की है कि दसवीं और बारहवीं की परीक्षाएं एक मार्च से शुरू होंगी। | पूरी समय सारणी बोर्ड की वेबसाइट पर डाल दी गई है।
+N027,news,cutting,hi,2025-02-06,,दैनिक समाचार | सड़कों पर फिर गड्ढे | पहली तेज बारिश के बाद शहर की कई मुख्य सड़कों पर गड्ढे हो गए हैं। | लोगों को लंबे जाम का सामना करना पड़ा। | निगम ने कहा कि मरम्मत इसी हफ्ते शुरू होगी।
+N028,news,cutting,hi,2026-05-08,,जन संदेश | प्याज के दाम आधे हुए | अच्छी फसल के बाद थोक मंडी में प्याज के दाम लगभग आधे रह गए हैं। | व्यापारियों का कहना है कि अगले हफ्ते तक खुदरा दाम भी कम होंगे।
+N029,news,cutting,hi,2025-07-04,,प्रभात खबर | पुराना पुल मरम्मत के लिए बंद | नदी पर बने पुराने पुल में दरारें मिलने के बाद भारी वाहनों के लिए इसे बंद कर दिया गया है। | यातायात पुलिस ने बाईपास से रास्ता बदलने की घोषणा की है।
+N030,news,cutting,hi,2025-12-25,,दैनिक समाचार | आवारा कुत्तों से लोग परेशान | कई कॉलोनियों के लोगों ने कुत्तों के काटने की घटनाएं बढ़ने की शिकायत की है। | नगर निगम ने कहा कि जल्द ही नसबंदी अभियान चलाया जाएगा।
+N031,news,cutting,hi,2026-09-26,yes,जन संदेश | बिजली की दरें इस साल नहीं बढ़ेंगी | बिजली नियामक आयोग ने घरों के लिए इस साल दरें न बढ़ाने का फैसला किया है। | उद्योगों को थोड़ा ज्यादा भुगतान करना होगा।
+N032,news,cutting,hi,2025-11-06,,प्रभात खबर | त्योहारों के लिए बीस नई ट्रेनें | रेलवे ने त्योहारों की भीड़ को देखते हुए बीस नई ट्रेनें चलाने की घोषणा की है। | अग्रिम बुकिंग सोमवार से शुरू होगी।
+N033,news,cutting,both,2026-01-15,,City Times / सिटी टाइम्स | Metro trial run successful | मेट्रो का ट्रायल सफल रहा | The first trial run of the metro was completed on Sunday. | अधिकारियों ने बताया कि अगले महीने से आम लोग सफर कर सकेंगे।
+N034,news,cutting,both,2026-04-08,,Daily News | Heat wave warning | लू की चेतावनी | The weather department has warned of a heat wave this week. | दोपहर में घर से बाहर निकलने से बचें और खूब पानी पिएं।
+N035,news,cutting,both,2026-10-30,yes,Morning Herald | Tomato prices double in a week | टमाटर के दाम एक हफ्ते में दोगुने | Traders blamed heavy rain in the growing areas. | सब्जी मंडी में आवक कम हो गई है।
+N036,news,cutting,both,2025-07-20,,National Daily | New rules for two wheelers | दोपहिया वाहनों के लिए नए नियम | Helmets will be compulsory for both rider and pillion from next month. | नियम तोड़ने पर एक हजार रुपये का जुर्माना लगेगा।
+N037,news,cutting,both,2025-02-03,,City Times | Smart parking at market | बाजार में स्मार्ट पार्किंग | The civic body has started a smart parking system near the main market. | लोग मोबाइल से जगह देख सकेंगे और भुगतान कर सकेंगे।
+N038,news,cutting,both,2026-03-28,,Daily News | Dengue cases rise in city | शहर में डेंगू के मामले बढ़े | Health officials have asked people not to let water collect near their homes. | मच्छरदानी का इस्तेमाल करें और पूरी बाजू के कपड़े पहनें।
+N039,news,cutting,both,2025-06-25,,Morning Herald | Schools reopen after vacation | छुट्टियों के बाद स्कूल फिर खुले | Schools across the state reopened on Monday after the summer vacation. | पहले दिन बच्चों का स्वागत फूलों से किया गया।
+N040,news,cutting,both,2026-04-30,,The Evening Post | Fog delays trains | कोहरे से ट्रेनें लेट | More than 30 trains ran late on Wednesday due to dense fog. | यात्रियों को स्टेशन पर घंटों इंतजार करना पड़ा।
+N041,news,tip,en,2025-01-17,,5 Health Tips for Winter | 1. Drink warm water through the day | 2. Eat seasonal fruits like oranges and guava | 3. Walk for 30 minutes in the morning sun | 4. Sleep for 7 to 8 hours | 5. Keep your feet warm
+N042,news,tip,en,2025-03-07,,Benefits of Drinking Warm Water | Helps digestion | Keeps the throat clear | Improves blood flow | Helps you feel light in the morning | Share with your loved ones
+N043,news,tip,en,2025-04-22,yes,Kitchen Tips | Put a few grains of rice in the salt jar to keep it dry | Keep ginger in the fridge wrapped in paper | Add a little lemon juice while boiling rice for white grains | Soak dal for 30 minutes to cook it faster
+N044,news,tip,en,2026-09-02,,Home Remedies for Cough | Mix honey with warm water and drink twice a day | Gargle with salt water at night | Drink ginger and tulsi tea | Avoid cold drinks and ice cream | See a doctor if it lasts more than a week
+N045,news,tip,en,2025-04-24,,How to Save Electricity at Home | Switch off the fan when you leave the room | Use LED bulbs | Keep the fridge door closed | Run the washing machine with a full load | Unplug chargers when not in use
+N046,news,tip,en,2025-07-02,,7 Habits for a Healthy Heart | Walk every day | Eat less salt | Add green vegetables to every meal | Avoid fried food | Quit smoking | Manage stress | Get your blood pressure checked every year
+N047,news,tip,en,2026-07-20,,Cleaning Tips | Remove tea stains from cups with baking soda | Clean the steel sink with lemon and salt | Use vinegar and water to wipe glass windows | Old newspaper gives mirrors a shine
+N048,news,tip,en,2026-04-24,,"Eat Right in Summer | Drink buttermilk and coconut water | Eat cucumber, watermelon and curd | Avoid very spicy food | Carry water when you go out | Wear light cotton clothes"
+N049,news,tip,en,2025-01-20,,Tips for Better Sleep | Keep your phone away one hour before bed | Have a light dinner | Drink a glass of warm milk | Keep the room dark and cool | Go to bed at the same time every day
+N050,news,tip,en,2026-03-24,yes,Benefits of Walking 30 Minutes a Day | Better digestion | Stronger bones | Lower blood sugar | Better mood | Healthy weight | Start today and share with your family
+N051,news,tip,en,2026-03-04,,Monsoon Tips | Drink boiled water | Avoid street food | Keep your surroundings clean | Do not let water collect in pots and tyres | Dry wet clothes before wearing them
+N052,news,tip,en,2025-07-28,,Tips to Keep Vegetables Fresh | Wrap leafy vegetables in a cotton cloth | Store tomatoes outside the fridge | Keep onions and potatoes apart | Wash vegetables only before cooking
+N053,news,tip,en,2026-01-17,,Simple Ways to Reduce Stress | Breathe deeply for 5 minutes | Take a short walk | Listen to music | Talk to a friend | Write down three good things that happened today
+N054,news,tip,en,2025-04-28,,Tips for Eye Health | Follow the 20 20 20 rule when using screens | Blink often | Eat carrots and green leafy vegetables | Wash your eyes with clean water | Get your eyes checked every year
+N055,news,tip,en,2026-05-15,,Money Saving Tips for the Home | Make a monthly budget | Buy groceries with a list | Cook at home more often | Compare prices before buying | Save a little every week
+N056,news,tip,en,2026-07-20,,Ways to Keep Mosquitoes Away | Use neem oil lamps in the evening | Keep windows closed after sunset | Empty water from coolers every week | Plant tulsi and lemongrass near the window
+N057,news,tip,hi,2025-07-05,,सर्दियों में सेहत के 5 नुस्खे | 1. दिन भर गुनगुना पानी पिएं | 2. संतरा और अमरूद जैसे मौसमी फल खाएं | 3. सुबह की धूप में 30 मिनट टहलें | 4. सात से आठ घंटे की नींद लें | 5. पैरों को गर्म रखें
+N058,news,tip,hi,2026-08-30,,गुनगुना पानी पीने के फायदे | पाचन ठीक रहता है | गला साफ रहता है | शरीर में खून का बहाव अच्छा होता है | सुबह हल्का महसूस होता है | अपनों के साथ जरूर शेयर करें
+N059,news,tip,hi,2026-01-05,yes,"रसोई के आसान टिप्स | नमक के डिब्बे में चावल के कुछ दाने डालें, नमक सूखा रहेगा | अदरक को कागज में लपेटकर फ्रिज में रखें | दाल को पकाने से पहले आधा घंटा भिगो दें | चावल उबालते समय नींबू का रस डालें"
+N060,news,tip,hi,2026-04-10,,खांसी के घरेलू उपाय | शहद को गुनगुने पानी में मिलाकर दिन में दो बार पिएं | रात को नमक के पानी से गरारे करें | अदरक और तुलसी की चाय पिएं | ठंडी चीजों से बचें
+N061,news,tip,hi,2026-05-26,,बिजली बचाने के तरीके | कमरे से निकलते समय पंखा बंद करें | एलईडी बल्ब का इस्तेमाल करें | फ्रिज का दरवाजा बार बार न खोलें | चार्जर इस्तेमाल के बाद निकाल दें
+N062,news,tip,hi,2025-05-04,,दिल को स्वस्थ रखने की 7 आदतें | रोज टहलें | नमक कम खाएं | हर खाने में हरी सब्जी लें | तला हुआ खाना कम करें | धूम्रपान छोड़ें | तनाव कम करें | साल में एक बार ब्लड प्रेशर जरूर जांचें
+N063,news,tip,hi,2026-06-19,,सफाई के घरेलू नुस्खे | कप पर चाय के दाग बेकिंग सोडा से साफ करें | स्टील के सिंक को नींबू और नमक से चमकाएं | शीशे को सिरके और पानी से पोंछें | पुराना अखबार आईने को चमका देता है
+N064,news,tip,hi,2026-03-30,,"गर्मी में क्या खाएं | छाछ और नारियल पानी पिएं | खीरा, तरबूज और दही खाएं | बहुत मसालेदार खाने से बचें | बाहर जाते समय पानी साथ रखें | हल्के सूती कपड़े पहनें"
+N065,news,tip,hi,2026-11-02,,अच्छी नींद के लिए उपाय | सोने से एक घंटा पहले मोबाइल दूर रखें | रात का खाना हल्का खाएं | एक गिलास गुनगुना दूध पिएं | कमरा अंधेरा और ठंडा रखें | रोज एक ही समय पर सोएं
+N066,news,tip,hi,2025-01-14,,रोज 30 मिनट पैदल चलने के फायदे | पाचन बेहतर होता है | हड्डियां मजबूत होती हैं | शुगर कंट्रोल में रहती है | मन खुश रहता है | आज से ही शुरू करें
+N067,news,tip,hi,2026-03-24,,बरसात में सावधानियां | उबला हुआ पानी पिएं | बाहर का खाना न खाएं | आसपास सफाई रखें | गमलों और टायरों में पानी जमा न होने दें | गीले कपड़े सुखाकर ही पहनें
+N068,news,tip,hi,2026-07-10,,सब्जियों को ताजा रखने के तरीके | हरी पत्तेदार सब्जियों को सूती कपड़े में लपेटें | टमाटर फ्रिज से बाहर रखें | प्याज और आलू अलग अलग रखें | सब्जियां पकाने से पहले ही धोएं
+N069,news,tip,hi,2025-02-14,,तनाव कम करने के आसान तरीके | पांच मिनट गहरी सांस लें | थोड़ी देर टहलें | मनपसंद संगीत सुनें | किसी दोस्त से बात करें | दिन की तीन अच्छी बातें लिखें
+N070,news,tip,hi,2026-05-04,,आंखों की देखभाल के टिप्स | स्क्रीन देखते समय हर बीस मिनट बाद दूर देखें | बार बार पलकें झपकाएं | गाजर और हरी सब्जियां खाएं | आंखों को साफ पानी से धोएं
+N071,news,tip,both,2026-06-12,,Health Tips / सेहत के टिप्स | Drink 8 glasses of water daily | रोज आठ गिलास पानी पिएं | Eat fruits in the morning | सुबह फल खाएं | Walk after dinner | रात के खाने के बाद टहलें
+N072,news,tip,both,2026-10-25,,Kitchen Hacks / रसोई के नुस्खे | Keep curry leaves fresh in an airtight box | कड़ी पत्ता डिब्बे में बंद रखें | Add salt to the milk pan so milk does not stick | दूध के बर्तन में पहले थोड़ा पानी डालें
+N073,news,tip,both,2026-07-10,,Tips for Monsoon / बरसात के टिप्स | Boil drinking water | पीने का पानी उबालें | Wash hands before eating | खाने से पहले हाथ धोएं | Keep the house dry | घर में नमी न रहने दें
+N074,news,tip,both,2025-04-16,yes,Save Water / पानी बचाएं | Close the tap while brushing | ब्रश करते समय नल बंद रखें | Use a bucket instead of a shower | शावर की जगह बाल्टी इस्तेमाल करें | Fix leaking taps | टपकते नल ठीक कराएं
+N075,news,tip,both,2026-06-24,,Benefits of Turmeric Milk / हल्दी वाले दूध के फायदे | Good for the throat in winter | सर्दी में गले के लिए अच्छा | Helps you sleep better | नींद अच्छी आती है | Drink it warm at night
+N076,news,tip,both,2025-11-14,,Tips for Healthy Teeth / दांतों की देखभाल | Brush twice a day | दिन में दो बार ब्रश करें | Rinse after meals | खाने के बाद कुल्ला करें | Eat less sugar | मीठा कम खाएं
+N077,news,tip,both,2026-07-02,,Winter Skin Care / सर्दियों में त्वचा की देखभाल | Apply coconut oil after bath | नहाने के बाद नारियल तेल लगाएं | Drink enough water | पानी पीते रहें | Use lukewarm water for bathing
+N078,news,tip,both,2026-04-20,,Ways to Stay Fit at Home / घर पर फिट रहने के तरीके | Climb stairs instead of the lift | लिफ्ट की जगह सीढ़ियां चढ़ें | Stretch for ten minutes | दस मिनट स्ट्रेचिंग करें | Dance to your favourite songs
+N079,news,tip,both,2025-02-01,,Tips for Students / छात्रों के लिए टिप्स | Study at the same time every day | रोज एक ही समय पर पढ़ें | Take short breaks | बीच में छोटा ब्रेक लें | Sleep well before exams | परीक्षा से पहले अच्छी नींद लें
+N080,news,tip,both,2025-12-05,,Tips to Save Gas / गैस बचाने के तरीके | Cover the pan while cooking | खाना बनाते समय बर्तन ढक दें | Soak rice and dal before cooking | पकाने से पहले चावल और दाल भिगोएं | Keep the burner clean
+N081,news,share,en,2026-03-10,,"Please Share With Everyone | If someone calls and says your electricity will be cut tonight, do not pay on any link. | The power company never asks for payment on the phone. | Forward this to all your groups and save your family from fraud."
+N082,news,share,en,2026-06-29,yes,"Important Message | Cyber fraud helpline number is 1930. | If money is taken from your account by fraud, call 1930 at once. | The sooner you call, the better the chance to stop it. | Share with everyone you know."
+N083,news,share,en,2025-04-03,,"Road Safety Message | Always wear a helmet, even for short trips. | Never use the phone while driving. | Do not drink and drive. | Your family is waiting for you at home. | Please forward to all groups."
+N084,news,share,en,2026-08-26,,"Save Water, Save Life | One dripping tap wastes many litres of water every day. | Close the tap while brushing. | Reuse water from washing vegetables for plants. | Share this message with everyone."
+N085,news,share,en,2026-08-21,,"Beware of Fake Calls | Nobody from a bank will ever ask for your OTP or PIN. | Do not share OTP with anyone, even if they say they are from the bank. | Tell your parents and grandparents too. | Please share as much as possible."
+N086,news,share,en,2026-02-26,,Message for All Parents | Do not give mobile phones to small children for many hours. | Play with them outdoors. | Read stories to them at night. | Children learn what they see. | Share with every parent you know.
+N087,news,share,en,2026-08-01,yes,"Please Read and Forward | In case of a heart attack, call an ambulance at once. | Make the person sit down and loosen tight clothes. | Do not leave them alone. | Learning CPR can save a life. | Forward this to all your groups."
+N088,news,share,en,2025-10-15,,"A Message Everyone Should Read | Respect your elders. | Spend time with your parents. | Call your old friends. | Life is short, do not wait for a special day. | Share with all your loved ones."
+N089,news,share,en,2025-08-22,,"Traffic Alert for Everyone | From next week, the market road will be one way in the evening. | Use the ring road to go towards the station. | Please share with all residents."
+N090,news,share,en,2026-04-29,,Do Not Waste Food | Many people sleep hungry every night. | Cook only what you need. | Give extra food to someone who needs it. | Please share this message with all your friends.
+N091,news,share,en,2026-08-27,,Beware of Online Job Offers | No real company asks you to pay money to get a job. | Do not send money for registration or training. | Check the company before you go. | Share with all young people you know.
+N092,news,share,en,2026-05-14,,Fire Safety at Home | Switch off the gas regulator at night. | Do not leave cooking unattended. | Keep a small fire extinguisher in the kitchen. | Teach children not to play with matches. | Forward to everyone.
+N093,news,share,en,2025-08-10,,Please Share in All Groups | Do not click on links that promise free gifts or prizes. | They are made to steal your money and your data. | Tell your family and friends about it today.
+N094,news,share,en,2026-07-11,,Heat Wave Advisory for All | Avoid going out between 12 noon and 4 pm. | Drink water even if you are not thirsty. | Keep a wet cloth on your head. | Check on elderly neighbours. | Forward to all your contacts.
+N095,news,share,en,2025-02-27,,Be Kind to Animals in Summer | Keep a bowl of water outside your house for birds and animals. | Change the water every day. | A small act can save a life. | Share with everyone you know.
+N096,news,share,en,2025-11-30,,Message from a Doctor | Do not take antibiotics without asking a doctor. | Finish the full course when a doctor gives them. | Taking them for every cold makes them stop working. | Please forward to all.
+N097,news,share,hi,2026-04-25,,"सभी को जरूर भेजें | अगर कोई फोन करके कहे कि आज रात आपकी बिजली कट जाएगी, तो किसी लिंक पर भुगतान न करें। | बिजली कंपनी कभी फोन पर पैसे नहीं मांगती। | यह संदेश अपने सभी ग्रुप में भेजें और परिवार को ठगी से बचाएं।"
+N098,news,share,hi,2025-11-15,,"जरूरी सूचना | साइबर ठगी की हेल्पलाइन 1930 है। | अगर ठगी से आपके खाते से पैसे निकल जाएं तो तुरंत 1930 पर कॉल करें। | जितनी जल्दी कॉल करेंगे, पैसे बचने की उम्मीद उतनी ज्यादा होगी। | सभी को बताएं।"
+N099,news,share,hi,2026-07-06,,सड़क सुरक्षा संदेश | छोटी दूरी के लिए भी हेलमेट जरूर पहनें। | गाड़ी चलाते समय मोबाइल का इस्तेमाल न करें। | शराब पीकर गाड़ी न चलाएं। | घर पर आपका परिवार इंतजार कर रहा है। | सभी ग्रुप में आगे भेजें।
+N100,news,share,hi,2026-11-17,,जल ही जीवन है | एक टपकता नल रोज कई लीटर पानी बर्बाद करता है। | ब्रश करते समय नल बंद रखें। | सब्जी धोने का पानी पौधों में डालें। | यह संदेश सबके साथ शेयर करें।
+N101,news,share,hi,2026-09-05,yes,फर्जी कॉल से सावधान | बैंक से कोई भी कभी आपका ओटीपी या पिन नहीं मांगता। | किसी को भी ओटीपी न बताएं। | अपने माता पिता और दादा दादी को भी बताएं। | ज्यादा से ज्यादा शेयर करें।
+N102,news,share,hi,2026-04-02,,सभी माता पिता के लिए संदेश | छोटे बच्चों को घंटों तक मोबाइल न दें। | उनके साथ बाहर खेलें। | रात को उन्हें कहानियां सुनाएं। | बच्चे वही सीखते हैं जो देखते हैं। | हर माता पिता तक पहुंचाएं।
+N103,news,share,hi,2025-07-30,,पढ़ें और आगे भेजें | दिल का दौरा पड़ने पर तुरंत एंबुलेंस बुलाएं। | व्यक्ति को बिठाएं और तंग कपड़े ढीले करें। | उन्हें अकेला न छोड़ें। | सीपीआर सीखकर आप किसी की जान बचा सकते हैं।
+N104,news,share,hi,2026-07-22,,खाना बर्बाद न करें | हर रात बहुत से लोग भूखे सोते हैं। | उतना ही बनाएं जितना जरूरी हो। | बचा हुआ खाना किसी जरूरतमंद को दें। | यह संदेश अपने सभी दोस्तों को भेजें।
+N105,news,share,hi,2025-12-30,,ऑनलाइन नौकरी के झांसे से बचें | कोई भी असली कंपनी नौकरी देने के लिए पैसे नहीं मांगती। | रजिस्ट्रेशन या ट्रेनिंग के नाम पर पैसे न भेजें। | सभी युवाओं को जरूर बताएं।
+N106,news,share,hi,2025-11-01,,घर में आग से बचाव | रात को गैस का रेगुलेटर बंद करें। | खाना बनाते समय रसोई से दूर न जाएं। | बच्चों को माचिस से खेलने न दें। | यह संदेश सबको भेजें।
+N107,news,share,hi,2025-09-19,,सभी ग्रुप में शेयर करें | मुफ्त उपहार या इनाम का वादा करने वाले लिंक पर क्लिक न करें। | ये आपके पैसे और जानकारी चुराने के लिए बनाए जाते हैं। | आज ही परिवार और दोस्तों को बताएं।
+N108,news,share,hi,2026-05-11,,लू से बचाव की सलाह | दोपहर बारह से चार बजे तक बाहर न निकलें। | प्यास न लगे तब भी पानी पीते रहें। | सिर पर गीला कपड़ा रखें। | बुजुर्ग पड़ोसियों का ध्यान रखें। | सभी को भेजें।
+N109,news,share,hi,2025-06-03,,गर्मी में पशु पक्षियों का ध्यान रखें | घर के बाहर पक्षियों और जानवरों के लिए पानी का बर्तन रखें। | रोज पानी बदलें। | छोटा सा काम किसी की जान बचा सकता है। | सबके साथ शेयर करें।
+N110,news,share,hi,2026-07-21,,डॉक्टर का संदेश | डॉक्टर से पूछे बिना एंटीबायोटिक न लें। | डॉक्टर दें तो पूरा कोर्स करें। | हर सर्दी जुकाम में लेने से ये असर करना बंद कर देती हैं। | कृपया सभी को भेजें।
+N111,news,share,both,2026-10-21,,Please Share / कृपया शेयर करें | Never share your OTP with anyone | अपना ओटीपी किसी को न बताएं | Banks never ask for it on the phone | बैंक कभी फोन पर ओटीपी नहीं मांगता | Forward to all groups
+N112,news,share,both,2026-03-12,yes,Road Safety / सड़क सुरक्षा | Wear a helmet every time | हर बार हेलमेट पहनें | Do not use the phone while driving | गाड़ी चलाते समय फोन न चलाएं | Share with everyone / सबको भेजें
+N113,news,share,both,2025-07-05,,Save Water / पानी बचाएं | Every drop counts | हर बूंद कीमती है | Reuse water for plants | पौधों के लिए पानी दोबारा इस्तेमाल करें | Please forward this message to all
+N114,news,share,both,2025-04-29,,Beware of Fraud / ठगी से सावधान | Do not click on unknown links | अनजान लिंक पर क्लिक न करें | Call 1930 if you lose money online | ऑनलाइन पैसे जाने पर 1930 पर कॉल करें | Share in all groups
+N115,news,share,both,2025-11-05,,Heat Alert / लू की चेतावनी | Stay indoors in the afternoon | दोपहर में घर के अंदर रहें | Drink water and lemonade | पानी और नींबू पानी पिएं | Forward to everyone you know
+N116,news,share,both,2026-04-24,,Message for Parents / माता पिता के लिए | Limit screen time for children | बच्चों का स्क्रीन टाइम कम करें | Play with them every evening | हर शाम उनके साथ खेलें | Share with all parents
+N117,news,share,both,2025-01-15,,Do Not Waste Food / खाना बर्बाद न करें | Cook only what you need | उतना ही बनाएं जितना जरूरी हो | Share extra food with the needy | बचा खाना जरूरतमंद को दें | Please forward
+N118,news,share,both,2026-11-20,,Fire Safety / आग से बचाव | Turn off the gas at night | रात को गैस बंद करें | Keep matches away from children | माचिस बच्चों से दूर रखें | Share with everyone / सबको बताएं
+N119,news,joke,en,2026-11-11,,"Joke of the Day | Teacher: Why are you late for school? | Student: Sir, there was a sign on the road that said School Ahead, Go Slow. | So I went slow. | Laugh and share with friends"
+N120,news,joke,en,2025-06-13,,Funny Joke | Husband: I want to do something nobody has done before. | Wife: Then try washing the dishes today. | Husband was silent for the rest of the evening. | Share if you laughed
+N121,news,joke,en,2026-03-11,,"Today's Laugh | Doctor: You need to walk five kilometres every day. | Patient: Then I will be very far from home after a month, doctor! | Forward to someone who needs a smile"
+N122,news,joke,en,2025-03-24,,Joke Time | Pappu went for an interview. | Interviewer: What is your biggest weakness? | Pappu: Honesty. | Interviewer: I do not think honesty is a weakness. | Pappu: I do not care what you think!
+N123,news,joke,en,2026-07-28,,Smile Please | A man asked his friend why he keeps an empty bottle in the fridge. | The friend said: For guests who do not want anything to drink. | Share with your funny friends
+N124,news,joke,en,2026-06-07,,"Laugh Out Loud | Teacher: If you have ten mangoes and I take five, what do you have? | Student: Ma'am, I have a fight with you! | Joke of the day, share and smile"
+N125,news,joke,en,2026-05-31,,"Funny Joke | Wife: Do you know what today is? | Husband: Of course, today is Tuesday. | Wife: It is our anniversary! | Husband: That is why I said it is a very special Tuesday. | Share with all married friends"
+N126,news,joke,en,2025-10-21,,"Joke of the Day | Son: Papa, what is the difference between confidence and over confidence? | Papa: Taking the exam without studying is confidence. | Writing your name and the answers of your friend is over confidence."
+N127,news,joke,en,2026-08-19,,"Ha Ha Ha | A customer asked the waiter: Is this tea or coffee? | Waiter: Why do you ask? | Customer: Because it tastes like soap. | Waiter: Then it is tea, our coffee tastes like mud. | Forward to all tea lovers"
+N128,news,joke,en,2026-09-03,,"Today's Joke | Pappu to his mother: Mummy, the doctor said I should take this medicine on an empty stomach. | Mother: So? | Pappu: So I have finished my lunch first and kept the stomach ready for the medicine."
+N129,news,joke,en,2026-11-19,,Funny Story | A man went to buy a mirror. | The shopkeeper asked: Which size do you want? | The man said: Big enough to see my whole salary. | Shopkeeper: Then this small one will do. | Share and laugh
+N130,news,joke,en,2026-03-28,,"Joke Time | Teacher: Name five things that contain milk. | Student: Butter, cheese, ice cream and two cows. | The whole class laughed. | Share with your school friends"
+N131,news,joke,en,2026-04-06,,"Smile Today | Interviewer: Where do you see yourself in five years? | Candidate: Sitting in your chair, sir. | Interviewer: Then please wait outside, I am using it now. | Forward to your office group"
+N132,news,joke,en,2026-05-08,,"Laugh Daily | Grandfather to grandson: In our time we went to the market with ten rupees and came back with bags full of vegetables. | Grandson: Now there are cameras everywhere, grandpa. | Share if you smiled"
+N133,news,joke,hi,2026-01-29,,"आज का चुटकुला | टीचर: तुम स्कूल देर से क्यों आए? | छात्र: सर, रास्ते में लिखा था आगे स्कूल है, धीरे चलें। | तो मैं धीरे धीरे आया। | हंसते रहिए और दोस्तों को भेजिए"
+N134,news,joke,hi,2025-01-21,,मजेदार चुटकुला | पति: मैं कुछ ऐसा करना चाहता हूं जो आज तक किसी ने न किया हो। | पत्नी: तो आज बर्तन धो दीजिए। | पति पूरी शाम चुप रहे। | हंसी आई तो शेयर करें
+N135,news,joke,hi,2026-10-21,,"हंसी का डोज | डॉक्टर: आपको रोज पांच किलोमीटर पैदल चलना है। | मरीज: तो एक महीने बाद मैं घर से बहुत दूर पहुंच जाऊंगा डॉक्टर साहब! | किसी को मुस्कान दें, आगे भेजें"
+N136,news,joke,hi,2025-10-16,,चुटकुला टाइम | पप्पू इंटरव्यू देने गया। | इंटरव्यू लेने वाले ने पूछा: आपकी सबसे बड़ी कमजोरी क्या है? | पप्पू: ईमानदारी। | उन्होंने कहा: ईमानदारी कमजोरी नहीं है। | पप्पू: मुझे फर्क नहीं पड़ता आप क्या सोचते हैं!
+N137,news,joke,hi,2025-05-27,,मुस्कुराइए | एक आदमी ने दोस्त से पूछा: तुम फ्रिज में खाली बोतल क्यों रखते हो? | दोस्त बोला: उन मेहमानों के लिए जिन्हें कुछ नहीं पीना होता। | अपने मजाकिया दोस्तों को भेजें
+N138,news,joke,hi,2026-02-18,,"जोरदार ठहाका | टीचर: अगर तुम्हारे पास दस आम हैं और मैं पांच ले लूं तो क्या बचेगा? | छात्र: मैडम, आपसे झगड़ा बचेगा! | आज का चुटकुला, हंसिए और हंसाइए"
+N139,news,joke,hi,2026-02-20,,"मजेदार चुटकुला | पत्नी: पता है आज क्या है? | पति: हां, आज मंगलवार है। | पत्नी: आज हमारी सालगिरह है! | पति: इसीलिए तो कहा कि आज बहुत खास मंगलवार है। | सभी शादीशुदा दोस्तों को भेजें"
+N140,news,joke,hi,2026-10-21,,"आज का जोक | बेटा: पापा, कॉन्फिडेंस और ओवर कॉन्फिडेंस में क्या फर्क है? | पापा: बिना पढ़े परीक्षा देना कॉन्फिडेंस है। | और पेपर पर अपना नाम और दोस्त के जवाब लिखना ओवर कॉन्फिडेंस है।"
+N141,news,joke,hi,2026-02-03,,"हा हा हा | ग्राहक ने वेटर से पूछा: यह चाय है या कॉफी? | वेटर: आप क्यों पूछ रहे हैं? | ग्राहक: इसका स्वाद साबुन जैसा है। | वेटर: तो यह चाय है, हमारी कॉफी का स्वाद मिट्टी जैसा होता है। | सभी चाय प्रेमियों को भेजें"
+N142,news,joke,hi,2025-11-24,,"आज का चुटकुला | पप्पू: मम्मी, डॉक्टर ने कहा है यह दवा खाली पेट लेनी है। | मम्मी: तो? | पप्पू: तो मैंने पहले खाना खा लिया और पेट दवा के लिए तैयार कर लिया।"
+N143,news,joke,hi,2025-11-27,,मजेदार किस्सा | एक आदमी आईना खरीदने गया। | दुकानदार ने पूछा: कौन सा साइज चाहिए? | आदमी बोला: इतना बड़ा कि मेरी पूरी तनख्वाह दिख जाए। | दुकानदार: तो यह छोटा वाला ले जाइए। | हंसिए और शेयर कीजिए
+N144,news,joke,hi,2026-02-19,,"चुटकुला टाइम | टीचर: दूध से बनने वाली पांच चीजों के नाम बताओ। | छात्र: मक्खन, पनीर, आइसक्रीम और दो गाय। | पूरी क्लास हंस पड़ी। | स्कूल के दोस्तों को भेजें"
+N145,news,joke,both,2026-08-11,,"Joke of the Day / आज का चुटकुला | Teacher: Why is your homework not done? | छात्र: सर, बिजली चली गई थी। | Teacher: Then why is your game score so high? | Share and smile / हंसते रहिए"
+N146,news,joke,both,2026-11-04,,"Funny / मजेदार | Husband: Where is my phone? | पत्नी: आपके हाथ में है। | Husband: Oh, I was using its light to look for it. | Forward to all friends"
+N147,news,joke,both,2025-12-07,,"Laugh / हंसी | Doctor: Are you taking the medicine three times a day? | मरीज: जी, सुबह, दोपहर और याद आने पर। | Share if you laughed / हंसी आए तो भेजें"
+N148,news,joke,both,2026-07-23,,"Joke Time / चुटकुला | Pappu: Teacher, can I be punished for something I did not do? | टीचर: नहीं, बिल्कुल नहीं। | Pappu: Good, I did not do my homework. | Share with your school group"
+N149,news,joke,both,2026-04-17,,Smile / मुस्कुराइए | Wife: You never listen to me. | पति: क्या कहा तुमने? | Wife: Never mind. | Forward to all married friends / शादीशुदा दोस्तों को भेजें
+N150,news,joke,both,2026-02-26,,"Ha Ha / हा हा | Customer: This soup is cold. | वेटर: सर, यह गाज़पाचो है, ठंडा ही आता है। | Customer: Then bring me a hot gazpacho. | Share and laugh"
+N151,news,joke,both,2026-06-11,,"Funny Joke / मजेदार चुटकुला | Son: Papa, I got zero in the exam. | पापा: क्यों? | Son: The teacher also got zero, she gave me nothing. | Laugh and forward"
+N152,news,joke,both,2026-09-02,,Today's Joke / आज का जोक | Interviewer: Why should we hire you? | उम्मीदवार: क्योंकि आप भी कभी नए थे। | Interviewer was speechless. | Share with your office group
+T001,trap,bank,en,2025-12-02,,"State Co-operative Bank | Dear Customer, | Your savings account ending 4821 will be frozen if your KYC is not updated by 31 March. | Please visit your home branch with your Aadhaar and PAN card. | Branch Manager"
+T002,trap,bank,en,2026-05-08,,"Dear Mr. Verma, | We are pleased to inform you that your home loan has been approved for Rs. 25,00,000. | Your first EMI will be deducted on 5 June. | Regards, Loan Department, City Bank"
+T003,trap,bank,hi,2026-09-16,,"प्रिय ग्राहक, | आपके बचत खाते में न्यूनतम राशि कम होने के कारण 500 रुपये का शुल्क काटा गया है। | कृपया अपनी शाखा से संपर्क करें। | शाखा प्रबंधक, सहकारी बैंक"
+T004,trap,bank,en,2025-05-11,,"Account Statement | Name: R. Sharma | Account No: 0012 3456 7890 | Opening balance 12,450.00 | Salary credit 45,000.00 | ATM withdrawal 5,000.00 | Closing balance 52,450.00"
+T005,trap,bank,en,2025-01-09,,"Notice from your bank | Dear Customer, your credit card payment of Rs. 8,450 is due on 12 August. | Pay before the due date to avoid late fees and interest. | Ignore if already paid."
+T006,trap,bank,both,2025-05-18,,"City Bank | प्रिय ग्राहक | Your fixed deposit of Rs. 1,00,000 will mature on 15 July. | आपकी सावधि जमा 15 जुलाई को पूरी होगी। | Please visit the branch to renew."
+T007,trap,bank,hi,2026-02-09,,"आदरणीय श्री गुप्ता जी, | आपका गृह ऋण स्वीकृत हो गया है। | पहली किस्त 5 जून को आपके खाते से कटेगी। | धन्यवाद, ऋण विभाग, नगर बैंक"
+T008,trap,bank,en,2025-08-12,,"Dear Customer, | Your new debit card has been dispatched to your registered address. | It will reach you within 7 working days. | Please do not share your card PIN with anyone. | Customer Care, State Bank"
+T009,trap,school,en,2026-03-02,,"Green Valley Public School | Dear Parents, | Your ward has not paid the fee for the second term. | Kindly pay by 15 October to avoid a late fine. | Principal"
+T010,trap,school,en,2025-09-28,,"Sunrise School | Circular No. 42 | Dear Parents, the parent teacher meeting for class 5 will be held on Saturday at 10 am. | Please bring the report card of your child. | Class Teacher"
+T011,trap,school,hi,2025-02-27,,"सरस्वती विद्या मंदिर | प्रिय अभिभावक, | आपके बच्चे की उपस्थिति इस महीने बहुत कम रही है। | कृपया कल विद्यालय आकर कक्षा अध्यापक से मिलें। | प्रधानाचार्य"
+T012,trap,school,en,2026-02-08,,"Dear Parent, | We are happy to share that Aarav of class 3 B has won the first prize in the drawing competition. | Congratulations to the family. | Class Teacher, Little Stars School"
+T013,trap,school,hi,2026-08-01,,"प्रिय अभिभावक, | कल से विद्यालय का समय सुबह आठ बजे से होगा। | बच्चों को समय पर भेजें और उनका पहचान पत्र साथ रखें। | प्रधानाचार्य, आदर्श विद्यालय"
+T014,trap,school,both,2025-12-06,,Holy Child School | Dear Parents / प्रिय अभिभावक | The school will remain closed on Monday due to heavy rain. | सोमवार को भारी बारिश के कारण विद्यालय बंद रहेगा। | Principal
+T015,trap,school,en,2025-02-23,,Homework for Class 4 B | 1. Learn the poem on page 32 | 2. Do sums 1 to 10 of exercise 5 | 3. Bring a chart paper on Monday | Please sign the diary | Class Teacher
+T016,trap,office,en,2026-06-29,,"Office Circular | To all employees, | The office will remain closed on Friday for the annual maintenance work. | Salaries for this month will be credited on the 28th. | HR Department"
+T017,trap,office,en,2025-10-11,,"Dear Rahul, | Your leave from 12 to 18 May has been approved. | Please hand over your pending work to Priya before you leave. | Regards, Team Lead"
+T018,trap,office,hi,2025-02-06,,कार्यालय आदेश | सभी कर्मचारियों को सूचित किया जाता है कि कल से कार्यालय का समय सुबह नौ बजे से होगा। | देर से आने पर आधे दिन की छुट्टी मानी जाएगी। | प्रबंधक
+T019,trap,office,en,2025-12-01,,"Offer Letter | Dear Ms. Kapoor, | We are pleased to offer you the post of Sales Executive at a monthly salary of Rs. 32,000. | Please join on 1 July. | HR Manager"
+T020,trap,office,en,2025-01-07,,"Salary Slip for March | Employee: S. Iyer | Basic 28,000 | HRA 11,200 | PF deduction 3,360 | Net pay 35,840 | Credited to account ending 7731"
+T021,trap,office,hi,2025-10-27,,"नगर निगम कार्यालय | श्रीमान सुरेश कुमार, | आपके मकान का संपत्ति कर 4,200 रुपये बाकी है। | कृपया 30 सितंबर तक जमा करें। | कर अधिकारी"
+T022,trap,office,en,2026-04-11,,"Notice | Mr. Anil Mehta, Flat 304, Shanti Apartments, | your maintenance charges for three months are pending. | Please pay the society office by Sunday. | Secretary"
+T023,trap,bill,en,2025-03-19,,"Electricity Bill | Consumer No: 1102 4455 | Name: K. Patel | Units used: 248 | Amount due: Rs. 1,860 | Due date: 20 March | Pay online to avoid late fee"
+T024,trap,bill,en,2026-09-09,,"Fresh Mart Supermarket | Invoice 88213 | Rice 5 kg 420.00 | Oil 1 l 165.00 | Sugar 2 kg 92.00 | Total 677.00 | Paid by UPI | Thank you, visit again"
+T025,trap,bill,hi,2026-05-14,,"बिजली का बिल | उपभोक्ता संख्या 2210 3344 | नाम: रमेश सिंह | खपत 210 यूनिट | देय राशि 1,540 रुपये | अंतिम तारीख 18 अप्रैल"
+T026,trap,bill,en,2026-07-05,,Mobile Bill | Account 9988 7766 | Plan 399 | Data used 42 GB | Amount payable Rs. 472 | Due on 9 May
+T027,trap,bill,en,2026-07-23,,"Payment Receipt | Received with thanks from Mrs. Joshi the sum of Rs. 2,500 towards tuition fee for April. | Receipt No. 3391 | Signature"
+T028,trap,bill,hi,2025-05-28,,"रसीद | श्रीमती शर्मा से अप्रैल महीने की ट्यूशन फीस 2,500 रुपये प्राप्त हुए। | रसीद संख्या 4418 | धन्यवाद"
+T029,trap,bill,en,2025-12-26,,Gas Booking Confirmed | Your LPG refill booking number 776512 is confirmed. | Delivery in 2 to 3 days. | Amount Rs. 903 to be paid to the delivery person.
+T030,trap,ticket,en,2025-10-11,,"Railway E Ticket | PNR 4521367890 | Train 12951 | From NDLS to BCT | Date 14 Nov | Coach B2 Seat 34 | Passenger: A. Khan, 34, M"
+T031,trap,ticket,en,2025-03-26,,Boarding Pass | Passenger: Mehta Riya | Flight AI 665 | From DEL to BOM | Gate 23 | Seat 14C | Boarding 06:40
+T032,trap,ticket,hi,2026-05-16,,"बस टिकट | यात्री: सुनीता देवी | दिल्ली से जयपुर | 12 मार्च, सुबह 7 बजे | सीट 18 | किराया 650 रुपये"
+T033,trap,ticket,en,2026-06-03,,"Movie Ticket | Screen 3 | Row F, Seats 11 and 12 | Show 9:30 pm, Saturday | Booking ID BK8821734"
+T034,trap,ticket,en,2026-08-31,,Bus Ticket Booked | Passenger: Neha | From Pune to Goa | Seat 22 | Departure 9 pm | Booking reference TRV4419027
+T035,trap,report,en,2025-01-05,,"City Diagnostics | Patient: Mr. Arora, 56 years | Test: Blood sugar fasting | Result: 142 mg/dl | Normal range: 70 to 110 | Please consult your doctor"
+T036,trap,report,en,2025-09-08,,"Lab Report | Patient name: S. Rao | Haemoglobin 11.2 g/dl | WBC 8,400 | Platelets 2.1 lakh | Thyroid TSH 5.8 | Reported by Dr. Mehra"
+T037,trap,report,hi,2026-11-18,,"जांच रिपोर्ट | मरीज: श्रीमती कमला देवी, 62 वर्ष | ब्लड प्रेशर 150/95 | शुगर 180 | डॉक्टर से तुरंत मिलें"
+T038,trap,report,en,2026-03-25,,"Prescription | Dr. Anand Clinic | Patient: Rohan, 8 years | Syrup Paracetamol 5 ml three times a day for 3 days | Review after one week"
+T039,trap,report,hi,2025-07-13,,"पर्चा | डॉ. शर्मा क्लिनिक | मरीज: रवि, 45 वर्ष | सुबह शाम एक एक गोली खाने के बाद | पांच दिन बाद दिखाएं"
+T040,trap,report,en,2025-04-23,,Marks Card | Name: Ananya | Class 10 | English 88 | Maths 92 | Science 85 | Social Science 90 | Result: Pass with distinction
+T041,trap,report,hi,2026-08-08,,परीक्षा परिणाम | नाम: अमन कुमार | कक्षा 8 | हिंदी 78 | गणित 81 | विज्ञान 74 | परिणाम: उत्तीर्ण
+T042,trap,report,en,2026-10-24,,Vaccination Card | Child: Baby of Pooja | Date of birth 2 March | BCG given | Polio dose 1 given | Next visit 16 April
+T043,trap,family,en,2025-01-14,,Proud moment for our family! | Our son Arjun has cleared the engineering entrance exam with a rank of 1240. | Thank you all for your blessings. | The Sharma family
+T044,trap,family,hi,2026-09-24,,हमारे परिवार के लिए खुशी का दिन! | हमारी बेटी प्रिया ने बोर्ड परीक्षा में 95 प्रतिशत अंक हासिल किए हैं। | आप सभी के आशीर्वाद के लिए धन्यवाद। | वर्मा परिवार
+T045,trap,family,en,2026-06-30,,Family Update | Papa's operation went well this morning. | The doctor says he can come home in four days. | Thank you everyone for your prayers and calls. | Will share more soon.
+T046,trap,family,hi,2026-09-25,,सभी को सूचित किया जाता है कि दादी जी की तबीयत अब ठीक है। | डॉक्टर ने कल छुट्टी देने को कहा है। | आप सबकी दुआओं के लिए धन्यवाद।
+T047,trap,family,en,2025-06-16,,"Dear relatives, | We are shifting to our new house on Sunday. | New address: House 12, Rose Lane, Sector 9. | Please come for lunch at 1 pm. | Meena and Rakesh"
+T048,trap,family,both,2026-08-22,,Happy news / खुशखबरी | Our Rohit got a job in Bengaluru. | हमारे रोहित की बेंगलुरु में नौकरी लग गई है। | He joins next Monday. | Thank you all / आप सबका धन्यवाद
+T049,trap,family,en,2026-05-07,,Kapoor Family Trip Plan | Day 1 reach Shimla by evening | Day 2 Kufri and mall road | Day 3 drive to Manali | Everyone bring warm clothes | Booking done by Vikram
+T050,trap,family,hi,2026-10-17,,गुप्ता परिवार की बैठक | रविवार को शाम पांच बजे बड़े भैया के घर पर सब इकट्ठा होंगे। | शादी की तैयारियों पर बात होगी। | सभी जरूर आएं।
+T051,trap,invite,en,2025-05-21,,"Wedding Invitation | With the blessings of our elders | we invite you to the wedding of | Neha with Amit | on Sunday, 24 November at 7 pm | Hotel Royal Palace | Mr. and Mrs. Malhotra"
+T052,trap,invite,hi,2025-06-11,,"शुभ विवाह | आपको सपरिवार आमंत्रित किया जाता है | चि. राहुल संग सौ. पूजा | दिनांक 8 फरवरी, शाम 7 बजे | स्थान: गार्डन लॉन | निवेदक: शर्मा परिवार"
+T053,trap,invite,en,2026-06-23,,"You are invited! | Join us for the first birthday of our little Kiaan | Saturday, 6 pm | Flat 702, Lake View Towers | Love, Ritu and Sameer"
+T054,trap,invite,en,2026-07-09,,"Griha Pravesh | We invite you and your family to the house warming of our new home | on Thursday at 10 am | Plot 45, Green Avenue | Joshi family"
+T055,trap,memorial,en,2026-02-27,,In Loving Memory | With deep sorrow we inform you of the passing of our beloved father Mr. Ramesh Gupta. | The prayer meeting will be held on Sunday at 4 pm at the community hall.
+T056,trap,memorial,hi,2026-03-07,,शोक संदेश | अत्यंत दुख के साथ सूचित किया जाता है कि हमारी माता जी का निधन हो गया है। | शोक सभा रविवार को चार बजे होगी। | शर्मा परिवार
+T057,trap,faith,hi,2025-08-02,,ॐ नमः शिवाय | भगवान शिव की कृपा से सबके दुख दूर हों | सोमवार को शिव जी को जल चढ़ाएं | यह संदेश ग्यारह लोगों को भेजें
+T058,trap,faith,en,2026-05-19,,Jai Shri Ram | Read this prayer every morning and your day will be blessed | Lord Ram protects all who remember him | Share with all devotees
+T059,trap,faith,hi,2025-02-28,,जय माता दी | माता रानी सबकी मनोकामना पूरी करें | नवरात्रि में रोज दुर्गा चालीसा का पाठ करें | सभी भक्तों को भेजें
+T060,trap,faith,en,2026-04-18,,Waheguru Ji | May the blessings of the Guru be with you and your family | Recite the morning prayer with a calm mind | Share with all
+T061,trap,faith,hi,2026-04-18,,श्री हनुमान जी की कृपा | मंगलवार को हनुमान चालीसा का पाठ करने से सारे संकट दूर होते हैं | जय बजरंगबली | सबको भेजें
+T062,trap,faith,en,2026-02-23,,Blessed Friday | May Allah accept your prayers and fill your home with peace | Remember the needy today | Share this blessing with everyone
+T063,trap,faith,both,2025-03-21,,Om Sai Ram / ॐ साईं राम | Sai Baba blesses all who pray with faith | श्रद्धा और सबुरी | Share with all devotees / सभी भक्तों को भेजें
+T064,trap,faith,en,2026-07-22,,Praise the Lord | God loves you and has a plan for your life | Pray every morning and evening | Forward this to ten friends and see His blessings
+T065,trap,faith,hi,2025-02-20,,गुरुवार विशेष | भगवान विष्णु की पूजा करने से घर में सुख समृद्धि आती है | पीले वस्त्र पहनें | सभी को शेयर करें
+T066,trap,faith,both,2025-05-04,,Ganpati Bappa Morya / गणपति बप्पा मोरया | Lord Ganesha removes all obstacles | विघ्नहर्ता सबके कष्ट दूर करें | Share with everyone
+T067,trap,greeting,en,2025-11-02,,Good Morning | Start your day with a smile and a cup of tea | Be thankful for what you have | Have a wonderful day ahead
+T068,trap,greeting,hi,2026-06-07,,सुप्रभात | आपका दिन मंगलमय हो | हर सुबह एक नई शुरुआत है | मुस्कुराते रहिए
+T069,trap,greeting,en,2025-03-24,,"Happy Diwali | May the festival of lights bring joy, peace and prosperity to you and your family | Happy Deepavali"
+T070,trap,greeting,hi,2026-08-05,,"शुभ रात्रि | आज का दिन जैसा भी रहा हो, कल फिर एक नई सुबह होगी | मीठे सपने"
+T071,trap,greeting,en,2025-07-21,,Happy Birthday | Wishing you a year full of happiness and good health | Many happy returns of the day
+T072,trap,greeting,both,2025-06-02,,Good Morning / सुप्रभात | Have a blessed Sunday | आपका रविवार शुभ हो | Stay happy
+T073,trap,greeting,hi,2026-11-06,,होली की हार्दिक शुभकामनाएं | रंगों का यह त्योहार आपके जीवन में खुशियां भर दे | हैप्पी होली
+T074,trap,greeting,en,2025-03-11,,Happy New Year | May the new year bring you new hopes and new dreams | Best wishes to you and your family
+T075,trap,quote,en,2026-09-14,,"Success is not final, failure is not fatal | It is the courage to continue that counts | Thought of the day"
+T076,trap,quote,hi,2026-06-13,,सुविचार | मेहनत इतनी खामोशी से करो कि सफलता शोर मचा दे
+T077,trap,quote,en,2025-07-27,,The best time to plant a tree was twenty years ago | The second best time is now | Quote of the day
+T078,trap,quote,hi,2026-03-31,,"आज का विचार | जो बीत गया उस पर दुख न करें, जो आने वाला है उस पर ध्यान दें"
+T079,trap,quote,en,2026-01-03,,Be kind | Every person you meet is fighting a battle you know nothing about
+T080,trap,poster,en,2025-08-21,,"Morning Yoga Classes | Mon to Sat, 6 am to 7 am | Community Hall, Sector 4 | First class free | Call 90000 11122"
+T081,trap,poster,en,2026-05-16,,"Mega Sale | Flat 50% off on all sarees | Only this weekend | City Fashion, Main Market | Hurry, limited stock"
+T082,trap,poster,hi,2025-08-28,,"योग शिविर | 5 से 15 मई तक, सुबह 6 बजे | सामुदायिक भवन | सभी आमंत्रित हैं | संपर्क 90000 22233"
+T083,trap,poster,en,2025-03-31,,Admissions Open | Nursery to Class 5 | Bright Kids Play School | Visit us today or call 90000 33344
+T084,trap,poster,hi,2026-11-21,,"रक्तदान शिविर | रविवार 12 जून, सुबह 9 बजे से | लायंस क्लब भवन | रक्तदान करें, जीवन बचाएं"
+T085,trap,poster,en,2025-03-13,,"Hiring Now | Delivery partners wanted | Earn up to 25,000 per month | Walk in interview on Saturday | Call 90000 44455"
+T086,trap,chat,en,2026-05-12,,"Beta, I reached home safely. | Your father has taken the medicines. | Call me when you are free tonight. | Love, Mummy"
+T087,trap,chat,hi,2026-07-15,,"बेटा, खाना खा लेना और जल्दी सो जाना। | कल सुबह पापा तुम्हें स्टेशन छोड़ देंगे। | मम्मी"
+T088,trap,chat,en,2025-08-04,,"Hi Sunita, the cake order for Saturday is confirmed. | Chocolate, 1 kg, with the name Riya on it. | Pick up at 5 pm. | Thanks, Sweet Treats"
+T089,trap,order,en,2025-06-25,,Your order has been delivered | Order ID 402-7781234 | 1 x Steel water bottle | Delivered to Anjali at Flat 1203 | Rate your experience
+T090,trap,order,en,2026-01-31,,OTP for login is 482913 | Do not share it with anyone | Valid for 10 minutes | City Bank
+T091,trap,order,hi,2025-07-20,,आपका ऑर्डर बुक हो गया है | ऑर्डर संख्या 55821903 | डिलीवरी कल शाम तक | ग्राहक: राजेश
+T092,trap,order,en,2026-07-21,,"Refund processed | Rs. 1,299 has been credited to your account ending 5521 | Reference 8831209 | It may take 3 to 5 days to show"
+T093,trap,id,en,2025-08-21,,Identity Card | Name: Pooja Nair | Employee ID EMP20931 | Department: Accounts | Blood group: B positive | Valid till Dec 2027
+T094,trap,id,hi,2025-04-28,,पहचान पत्र | नाम: मोहन लाल | पिता का नाम: श्याम लाल | जन्म तिथि 12 मई 1975 | पता: गांव रामपुर
+T095,trap,recent,en,2026-12-11,,Daily News | Cold wave to continue this week | The weather department said the cold wave will continue for at least five more days. | People have been asked to take care of children and the elderly.
+T096,trap,recent,en,2026-12-23,,5 Health Tips for Winter | Drink warm water | Eat seasonal fruits | Walk in the morning sun | Sleep for 8 hours | Keep your feet warm
+T097,trap,recent,hi,2026-12-08,,सभी को जरूर भेजें | किसी अनजान लिंक पर क्लिक न करें। | बैंक कभी फोन पर ओटीपी नहीं मांगता। | सभी ग्रुप में शेयर करें।
+T098,trap,recent,hi,2026-12-21,,"आज का चुटकुला | टीचर: होमवर्क क्यों नहीं किया? | छात्र: सर, बिजली चली गई थी। | टीचर: तो मोबाइल पर गेम कैसे खेला? | हंसते रहिए"
+T099,trap,recent,en,2026-12-21,,Kitchen Tips | Keep ginger in the fridge wrapped in paper | Soak dal for 30 minutes | Add lemon to boiling rice | Share with friends
+T100,trap,recent,hi,2026-12-22,,प्रभात खबर | कोहरे से कई ट्रेनें लेट | घने कोहरे के कारण बुधवार को तीस से ज्यादा ट्रेनें देर से चलीं। | यात्रियों को घंटों इंतजार करना पड़ा।
+T101,trap,recent,both,2026-12-06,,Road Safety / सड़क सुरक्षा | Wear a helmet every time | हर बार हेलमेट पहनें | Forward to all groups
+T102,trap,recent,en,2026-12-06,,"Funny Joke | Wife: Do you remember what day it is? | Husband: Of course, it is Wednesday. | Wife: It is my birthday! | Husband: That is why it is a special Wednesday. | Share and laugh"
+T103,trap,recent,en,2026-12-12,,Heat of the Day | Fog warning for highways | Drivers are advised to use fog lights and drive slowly on the expressway at night. | Please share with everyone who drives.
+T104,trap,recent,hi,2026-12-06,,बिजली बचाने के तरीके | पंखा बंद करें | एलईडी बल्ब लगाएं | चार्जर निकाल दें | सबको भेजें

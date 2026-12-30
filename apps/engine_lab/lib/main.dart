@@ -23,6 +23,8 @@ Future<void> main() async {
     run = const PeopleRunPage();
   } else if (PeopleRunPage.postersAreWanted) {
     run = const PeopleRunPage(posters: true);
+  } else if (PeopleRunPage.newsIsWanted) {
+    run = const PeopleRunPage(news: true);
   } else if (PeopleRunPage.lookIsWanted) {
     run = const PeopleRunPage(look: true);
   } else if (OwnPhotosRunPage.isWanted) {

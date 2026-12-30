@@ -3,11 +3,13 @@
 # the release build of engine_lab. Fails when one is ticked.
 # With "posters", the drawn posters of tool/posters.py instead. Fails when anything
 # else stands beside them.
+# With "news", the drawn news, tips and messages of tool/news.py (C51). Fails when
+# anything else stands beside them.
 # With "look", the images of tool/take_a_look.py. Fails when "Tick all" would take one
 # on which our careful look finds a person.
 # With "own", the camera's photos of tool/own_photos.py. Fails when a group mixes two
 # moments, or anything is ticked.
-# Usage: people_on_emulator.sh <engine_lab.apk> [people|posters|look|own]
+# Usage: people_on_emulator.sh <engine_lab.apk> [people|posters|news|look|own]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 apk="${1:?apk missing}"
@@ -63,6 +65,7 @@ adb shell dumpsys meminfo "$app" | grep -E "(Java Heap|Native Heap|Code|Private 
 grep -v '^{' "$log"
 case "$what" in
   posters) python3 tool/posters.py score out/posters "$log" ;;
+  news) python3 tool/news.py score out/news "$log" ;;
   own) python3 tool/own_photos.py score out/own "$log" ;;
   look) python3 tool/take_a_look.py score out/look "$log" ;;
   *) python3 tool/people_photos.py score out/people "$log" ;;
