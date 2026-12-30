@@ -374,6 +374,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
         final failed = result.failedIds.length;
         _say(notMoved(failed, text.number(failed)));
       }
+      // The second half of a double tap must not begin the next round.
+      await Future<void>.delayed(_betweenRounds);
       return;
     }
     final all = BinResult(
@@ -463,6 +465,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
   /// Nothing is offered before it is known who has Pro.
   bool get _hasLine =>
       !widget.priceSquare && _status != null && _status != ProStatus.pro;
+
+  static const Duration _betweenRounds = Duration(milliseconds: 400);
 
   /// Where a line more below the button would leave the images no height: a
   /// phone on its side, and a small one with large letters. It stands above

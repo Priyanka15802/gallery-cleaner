@@ -134,6 +134,22 @@ void main() {
     expect(phone.asked.length, (total / 11).ceil());
   });
 
+  testWidgets('a double tap moves eleven, not twice eleven', (tester) async {
+    final phone = _Phone();
+    await start(tester, phone);
+    await go(tester, Routes.review, Shelf.goodMorning);
+    final total = (await phone.ticked(Shelf.goodMorning)).length;
+    await tap(tester, moveSome(text, 11, total));
+    await tap(tester, moveButton(text).last);
+    final spot = tester.getCenter(moveButton(text));
+    await tester.tapAt(spot);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tapAt(spot);
+    await tester.pumpAndSettle();
+    expect(phone.asked.map((ids) => ids.length), <int>[11, 11]);
+    expect(moveSome(text, 11, total - 22), findsOneWidget);
+  });
+
   testWidgets('the very first clean takes 51, says how it goes on, and leads '
       'back to the rest', (tester) async {
     final phone = _Phone();

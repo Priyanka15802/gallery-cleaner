@@ -388,7 +388,8 @@ class Walk {
       final purchases = store.status().listen(
         (status) => bought = status == ProStatus.pro,
       );
-      addTearDown(purchases.cancel);
+      // Not waited for: this test's own time stands still by then.
+      addTearDown(() => purchases.cancel().ignore());
       await _start();
       for (step = 1; step <= steps; step++) {
         store.nextOutcome = _outcomes[random.nextInt(_outcomes.length)];
