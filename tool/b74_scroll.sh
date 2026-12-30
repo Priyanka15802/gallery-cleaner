@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 sleep 30
-id="$(sed -n 's/.*applicationId = "\(.*\)".*/\1/p' apps/app/android/app/build.gradle.kts | head -1)"
+id="$(python3 -c 'import json; print(json.load(open("brand/brand.json"))["appId"])')"
 for turn in 1 2 3 4; do
   for name in before after; do
     adb uninstall "$id" >/dev/null 2>&1 || true
