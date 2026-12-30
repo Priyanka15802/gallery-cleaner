@@ -47,10 +47,11 @@ class IphoneRunPage extends StatefulWidget {
       final part = wishes?['LAB_RUN'];
       if (part == null) return null;
       if (part == 'hard') return HardRunPage(out: wishes?['LAB_OUT']);
-      if (part == 'people' || part == 'posters') {
+      if (part == 'people' || part == 'posters' || part == 'news') {
         return PeopleRunPage(
           out: wishes?['LAB_OUT'],
           posters: part == 'posters',
+          news: part == 'news',
         );
       }
       if (part == 'greetings') return VideoRunPage(out: wishes?['LAB_OUT']);

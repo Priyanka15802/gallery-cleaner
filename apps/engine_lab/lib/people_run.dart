@@ -21,6 +21,7 @@ class PeopleRunPage extends StatefulWidget {
   const PeopleRunPage({
     this.out,
     this.posters = false,
+    this.news = false,
     this.look = false,
     super.key,
   });
@@ -30,6 +31,12 @@ class PeopleRunPage extends StatefulWidget {
 
   /// The drawn posters of `tool/posters.py` instead of photos of people.
   final bool posters;
+
+  /// The drawn news, tips and messages of `tool/news.py` (C51).
+  final bool news;
+
+  static bool get newsIsWanted =>
+      File('/data/user/0/app.shuddhify.engine_lab/files/news-run').existsSync();
 
   /// The images of `tool/take_a_look.py`, and which of them "Tick all" may take
   /// on Take a look after the careful look for people (B75).
@@ -69,7 +76,12 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
     // ignore: avoid_print
     print('PEOPLE_RUN $text');
     if (widget.out != null) {
-      File('${widget.out}/${widget.posters ? 'posters' : 'people'}.txt')
+      final part = widget.posters
+          ? 'posters'
+          : widget.news
+          ? 'news'
+          : 'people';
+      File('${widget.out}/$part.txt')
           .writeAsStringSync('$text\n', mode: FileMode.append);
     }
     if (mounted) setState(() => _status = text);
@@ -97,6 +109,7 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
     final posters = {
       for (final f in await _engine.posters(limit: 5000)) f.item.id,
     };
+    final news = {for (final f in await _engine.news(limit: 5000)) f.item.id};
     for (final MapEntry(key: id, value: name) in names.entries) {
       final f = found[id];
       _say(
@@ -107,19 +120,22 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
           'ticked': f?.tickedInAdvance ?? false,
           'guards': [for (final g in f?.guards ?? <Guard>[]) g.name],
           'poster': posters.contains(id),
+          'news': news.contains(id),
           if (widget.look) ...{
             'offered': offered.contains(id),
             'passed': passed.contains(id),
           },
           'looks': widget.posters
               ? await _posterNotes(id)
+              : widget.news
+              ? await _newsNotes(id)
               : Platform.isIOS
               ? await _iphoneLooks(id)
               : await _looks(id),
         }),
       );
     }
-    if (!widget.posters && !widget.look) {
+    if (!widget.posters && !widget.news && !widget.look) {
       await _ownPhotos();
       if (Platform.isAndroid) await _ownPhotoCost();
     }
@@ -154,6 +170,15 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
       },
       passed: last.passed,
     );
+  }
+
+  /// What stands against it as news, and on Android what was read.
+  Future<String> _newsNotes(String id) async {
+    final words = Platform.isAndroid
+        ? await _engine.readText('content://media/external/images/media/$id')
+        : null;
+    return '${await _engine.explainNews(id)}; '
+        '${words?.replaceAll('\n', ' | ')}';
   }
 
   /// What stands against it, and on Android what was read.

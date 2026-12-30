@@ -17,7 +17,7 @@ print(found[-1])')"
 xcrun simctl bootstatus "$phone" -b
 xcrun simctl list devices booted
 
-if [ "${ONLY_PEOPLE:-}" != 1 ] && [ "${ONLY_POSTERS:-}" != 1 ] && [ "${ONLY_MANY:-}" != 1 ] && [ "${ONLY_GREETINGS:-}" != 1 ]; then
+if [ "${ONLY_PEOPLE:-}" != 1 ] && [ "${ONLY_POSTERS:-}" != 1 ] && [ "${ONLY_NEWS:-}" != 1 ] && [ "${ONLY_MANY:-}" != 1 ] && [ "${ONLY_GREETINGS:-}" != 1 ]; then
 # Plain names, because an iPhone gives forwards no telling name.
 photos="$(mktemp -d)"
 python3 - "$photos" "$out/labels.json" <<'PY'
@@ -104,6 +104,12 @@ if [ "${ONLY_POSTERS:-}" = 1 ]; then
   find out/posters -name '*.jpg' -print0 | sort -z | xargs -0 xcrun simctl addmedia "$phone"
   run posters 5400
   python3 tool/posters.py score out/posters "$out/posters.txt"
+  exit
+fi
+if [ "${ONLY_NEWS:-}" = 1 ]; then
+  find out/news -name '*.jpg' -print0 | sort -z | xargs -0 xcrun simctl addmedia "$phone"
+  run news 5400
+  python3 tool/news.py score out/news "$out/news.txt"
   exit
 fi
 if [ "${ONLY_GREETINGS:-}" = 1 ]; then
