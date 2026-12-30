@@ -113,9 +113,9 @@ class _OwnPhotosRunPageState extends State<OwnPhotosRunPage> {
       for (final MapEntry(key: id, value: name) in names.entries)
         _about(name, inGroup[id], poor[id], isTicked: ticked.contains(id)),
     ];
-    // The system log loses lines when many come at once, and cuts long ones.
-    for (var i = 0; i < rows.length; i += 10) {
-      _say(jsonEncode({'rows': rows.sublist(i, min(i + 10, rows.length))}));
+    // The system log loses lines when many come at once, and cuts them after 1,000 letters.
+    for (var i = 0; i < rows.length; i += 6) {
+      _say(jsonEncode({'rows': rows.sublist(i, min(i + 6, rows.length))}));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     _say('finished');
