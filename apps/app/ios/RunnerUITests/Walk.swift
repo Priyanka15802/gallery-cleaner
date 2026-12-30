@@ -48,11 +48,12 @@ class Walk: XCTestCase {
     settle()
   }
 
-  /// From the left edge to the right, until the screen with these words is
-  /// back. A finger may slip once, but not twice.
+  /// From the left edge to the right, until the screen with these words is back.
+  /// About one swipe in ten does nothing on a simulator, sometimes two in a row, also
+  /// in older versions of the app (B71). Three in a row are a failure.
   func swipeBack(to key: String) {
     let there = text(key)
-    for turn in 1...2 {
+    for turn in 1...3 {
       swipeFromTheEdge()
       if there.waitForExistence(timeout: 5) { return }
       print("WALK swipe \(turn) did not go back to \(key)")
