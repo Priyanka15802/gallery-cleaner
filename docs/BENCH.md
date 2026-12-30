@@ -338,18 +338,19 @@ Emulators and a simulator, NOT phones. 76 drawn videos of 480 x 848: 18 greeting
 
 | | Android 11, 2 processors | Android 16, 4 processors | iPhone simulator, Apple chip |
 | --- | --- | --- | --- |
-| Traps among the greetings | 0 of 58 | 0 of 58 | 2 of 55, see below |
-| Greetings found | 16 of 18 | 16 of 18 | 18 of 18 |
-| Time for each video | 10,650 ms | 3,249 ms | 7,197 ms |
-| Half of them within | 3,786 ms | 1,096 ms | 5,065 ms |
-| 9 of 10 within | 36,105 ms | 11,341 ms | 14,579 ms |
-| The slowest | 37,512 ms | 14,226 ms | 17,840 ms |
-| All once more, nothing new | 25 ms | 9 ms | 791 ms |
-| Memory of the app (PSS) | 219 MB | 222 MB | not measured |
+| Traps among the greetings | 0 of 58 | 0 of 58 | 0 of 58 |
+| Greetings found | 17 of 18 | 16 of 18 | 16 of 18 |
+| Time for each video | 11,510 ms | 6,019 ms | 9,586 ms |
+| Half of them within | 5,587 ms | 1,928 ms | 6,632 ms |
+| 9 of 10 within | 36,185 ms | 22,051 ms | 23,687 ms |
+| The slowest | 37,928 ms | 23,409 ms | 31,955 ms |
+| All once more, nothing new | 22 ms | 17 ms | 1,405 ms |
 
-The iPhone's numbers are from the version before the last change. Its two wrong ones were cards with a photo of somebody, a fifth and three tenths as wide as the card, on which nobody was found; Android 11 had one of them too. Since then a small photo on a card is enough to leave the video out (`photo_inside.dart`), and three more such traps were added. The next run on a Mac has to show it there: GitHub had none free.
+Android's numbers are from the version that merged first (#312), the iPhone's from the one after it. GitHub's machines differ from run to run: the same videos took 3,249 ms each on Android 16 an hour earlier. The app took about 220 MB of memory on Android.
 
-The slow ones are the greetings, because a video that would be one is read at eight places. A photo or a film is left out after the first look. What Android missed was misread, a dot too many in a Hindi word for example.
+Two cards with a photo of somebody, a fifth and three tenths as wide as the card, came through at first, because nobody was found on them. Since then a small photo on a card is enough to leave the video out (`photo_inside.dart`). Its first form took large letters for a photo on the iPhone, whose small pictures are sharper, and left only 11 greetings of 18.
+
+The slow ones are the greetings, because a video that would be one is read at eight places. A photo or a film is left out after the first look. What was missed on Android was misread, a dot too many in a Hindi word for example.
 
 ## Versions that were uploaded
 
