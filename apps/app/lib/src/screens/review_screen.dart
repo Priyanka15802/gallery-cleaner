@@ -597,7 +597,7 @@ class _GroupHead extends StatelessWidget {
       group.year != null ||
       switch (group.look) {
         null => false,
-        // Alone, or before the last group, it is simply this shelf.
+        // With nothing surer above it, it is simply this shelf.
         LookGroup.rest => !identical(review.groups.first, group),
         _ => true,
       };
@@ -645,7 +645,10 @@ class _GroupHead extends StatelessWidget {
                 );
               }
               final name = _name(context, text);
-              if (large) {
+              if (large ||
+                  button != null &&
+                      group.look != null &&
+                      !_wordsFit(context, text, space.maxWidth / 2)) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[name, ?button],
@@ -667,6 +670,23 @@ class _GroupHead extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Whether each word of the title fits beside the button, which takes up to
+  /// [half] of the line. Otherwise the button goes below, whatever is ticked.
+  bool _wordsFit(BuildContext context, AppText text, double half) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: _title(text),
+        style: DefaultTextStyle.of(context).style.merge(KitType.heading),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    final widest = painter.minIntrinsicWidth;
+    painter.dispose();
+    return widest <= half - KitSpace.s;
   }
 
   Widget _name(BuildContext context, AppText text) {
