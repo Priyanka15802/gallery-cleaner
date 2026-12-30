@@ -5,6 +5,7 @@ import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
 
 import 'bin_log.dart';
+import 'own_pile.dart';
 
 /// What the app believes about an image on Take a look (B74), in the order in
 /// which the groups stand there: the surest first.
@@ -33,19 +34,35 @@ enum LookGroup {
 
 /// Images shown together under one heading, or a whole shelf.
 class ReviewGroup {
-  ReviewGroup(this.festivalKey) : year = null, look = null, shelf = null;
+  ReviewGroup(this.festivalKey)
+    : year = null,
+      look = null,
+      shelf = null,
+      isMoment = false;
   ReviewGroup.ofYear(int this.year)
     : festivalKey = null,
       look = null,
-      shelf = null;
+      shelf = null,
+      isMoment = false;
   ReviewGroup.ofLook(LookGroup this.look)
     : festivalKey = null,
       year = null,
-      shelf = null;
+      shelf = null,
+      isMoment = false;
   ReviewGroup.ofShelf(Shelf this.shelf)
     : festivalKey = null,
       year = null,
-      look = null;
+      look = null,
+      isMoment = false;
+  ReviewGroup.ofMoment()
+    : festivalKey = null,
+      year = null,
+      look = null,
+      shelf = null,
+      isMoment = true;
+
+  /// Several of the person's own shots of one moment, the sharpest first.
+  final bool isMoment;
 
   /// Null everywhere but where the ticked images of all shelves stand together.
   final Shelf? shelf;
@@ -81,6 +98,7 @@ class ReviewController extends ChangeNotifier {
                _ => null,
              }
            : null,
+       _own = null,
        isVideos = false,
        isPosters = false,
        isNews = false,
@@ -99,6 +117,7 @@ class ReviewController extends ChangeNotifier {
       isGreetings = false,
       isEverything = false,
       _looks = null,
+      _own = null,
       _fetch = ((offset, limit) => videos.videos(offset: offset, limit: limit));
 
   /// Only the videos that look like greetings. None is ever ticked without a
@@ -111,6 +130,7 @@ class ReviewController extends ChangeNotifier {
       isGreetings = true,
       isEverything = false,
       _looks = null,
+      _own = null,
       _fetch = ((offset, limit) async =>
           (await greetingVideos(videos)).skip(offset).take(limit).toList());
 
@@ -143,6 +163,7 @@ class ReviewController extends ChangeNotifier {
        isGreetings = false,
        isEverything = false,
        _looks = null,
+       _own = null,
        _fetch = ((offset, limit) =>
            screenshots.screenshots(offset: offset, limit: limit));
 
@@ -156,8 +177,23 @@ class ReviewController extends ChangeNotifier {
       isGreetings = false,
       isEverything = false,
       _looks = null,
+      _own = null,
       _fetch = ((offset, limit) =>
           posters.posters(offset: offset, limit: limit));
+
+  /// The person's own photos: several shots of one moment, or the blurred and
+  /// dark ones by year (B78). None is ever ticked without a tap, whatever the
+  /// engine says.
+  ReviewController.own(this._engine, OwnPile own, {this.binLog})
+    : shelf = null,
+      isVideos = false,
+      isPosters = false,
+      isNews = false,
+      isGreetings = false,
+      isEverything = false,
+      _looks = null,
+      _own = own,
+      _fetch = own.read;
 
   /// News, tips and messages from chats that came more than a month ago, by
   /// year and the oldest first (C51). None is ever ticked without a tap,
@@ -170,6 +206,7 @@ class ReviewController extends ChangeNotifier {
       isGreetings = false,
       isEverything = false,
       _looks = null,
+      _own = null,
       _fetch = ((offset, limit) => news.news(offset: offset, limit: limit));
 
   /// What is ticked in advance on all shelves together, shelf by shelf (B77).
@@ -181,6 +218,7 @@ class ReviewController extends ChangeNotifier {
       isGreetings = false,
       isEverything = true,
       _looks = null,
+      _own = null,
       _fetch = _picksOf(_engine);
 
   static Future<List<Finding>> Function(int, int) _picksOf(EngineApi engine) {
@@ -227,10 +265,26 @@ class ReviewController extends ChangeNotifier {
   final bool isEverything;
 
   bool get isScreenshots =>
-      shelf == null && !isVideos && !isPosters && !isNews && !isEverything;
+      shelf == null &&
+      !isVideos &&
+      !isPosters &&
+      !isNews &&
+      !isEverything &&
+      !isOwn;
+
+  /// Null everywhere but among the person's own photos.
+  final OwnPile? _own;
+
+  bool get isOwn => _own != null;
+
+  /// Several shots of one moment, group by group.
+  bool get isAlike => _own?.isAlike ?? false;
+
+  /// The blurred and dark ones among the person's own photos.
+  bool get isBlurred => isOwn && !isAlike;
 
   /// Shown by year, and never ticked in advance.
-  bool get isByYear => isScreenshots || isPosters || isNews;
+  bool get isByYear => isScreenshots || isPosters || isNews || isBlurred;
 
   /// Only the videos that look like greetings.
   final bool isGreetings;
@@ -250,7 +304,8 @@ class ReviewController extends ChangeNotifier {
   bool get _ticksLookGroups => _looks != null;
 
   /// Nothing here is ticked in advance, and one tap ticks a whole group.
-  bool get _isAllByHand => isByYear || isGreetings || _ticksLookGroups;
+  bool get _isAllByHand =>
+      isByYear || isAlike || isGreetings || _ticksLookGroups;
 
   /// Whether any group here has a button that ticks all of it.
   bool get hasTickAll => _groups.any(_mayTickWhole);
@@ -354,7 +409,21 @@ class ReviewController extends ChangeNotifier {
       _set(id, false);
       _items.remove(id);
     }
-    if (shelf == Shelf.copies) {
+    if (isAlike) {
+      // One that is left alone has nothing beside it any more.
+      _own?.forget(gone);
+      final left = <String>{
+        for (final group in _groups)
+          if (group.items.where((f) => !gone.contains(f.item.id)) case final few
+              when few.length < 2)
+            ...few.map((f) => f.item.id),
+      };
+      for (final id in left) {
+        _set(id, false);
+        _items.remove(id);
+      }
+      _groups = _grouped();
+    } else if (shelf == Shelf.copies) {
       // How often each one is there has changed.
       _groups = _grouped();
     } else {
@@ -443,7 +512,9 @@ class ReviewController extends ChangeNotifier {
     // All at once: between two pages an image could move up and be missed.
     final now = <String>{
       for (final finding in await _fetch(0, _everything))
-        if (_isAllByHand
+        if (isOwn
+            ? _own!.goesInOneTap(finding.item.id)
+            : _isAllByHand
             ? finding.guards.isEmpty && _staysInOneTap(finding)
             : finding.tickedInAdvance)
           finding.item.id,
@@ -545,7 +616,10 @@ class ReviewController extends ChangeNotifier {
   Iterable<Finding> _inOneTap(ReviewGroup group) => group.items.where(
     (f) =>
         canTick(f) &&
-        f.guards.isEmpty &&
+        // Each of them has the camera's guard. The engine says which may go.
+        (_own?.goesInOneTap(f.item.id) ?? f.guards.isEmpty) &&
+        !f.guards.contains(Guard.keptByUser) &&
+        !(isAlike && identical(f, group.items.first)) &&
         _staysInOneTap(f) &&
         (!_ticksLookGroups || _passed.contains(f.item.id)) &&
         !_broughtBack.contains(f.item.id) &&
@@ -694,6 +768,16 @@ class ReviewController extends ChangeNotifier {
             .add(finding);
       }
       return shelves.values.toList();
+    }
+    if (isAlike) {
+      final moments = <String?, ReviewGroup>{};
+      for (final finding in _items.values) {
+        moments
+            .putIfAbsent(finding.copyGroup, ReviewGroup.ofMoment)
+            .items
+            .add(finding);
+      }
+      return moments.values.toList();
     }
     if (isByYear) {
       final years = <int, ReviewGroup>{};

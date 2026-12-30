@@ -79,11 +79,10 @@ void main() {
     Finder inRow(String words) =>
         find.descendant(of: row, matching: find.text(words));
     expect(inRow(text.size(summary.bytes)), findsOneWidget);
-    // Under the shelves and Screenshots.
-    final above = find.widgetWithText(MoreRow, text.screenshotsTitle);
+    // They come from chats, so they stand above the person's own.
     expect(
-      tester.getTopLeft(row).dy,
-      greaterThanOrEqualTo(tester.getBottomLeft(above).dy),
+      tester.getBottomLeft(row).dy,
+      lessThan(tester.getTopLeft(find.text(text.ownTitle)).dy),
     );
   });
 

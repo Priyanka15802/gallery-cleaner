@@ -149,6 +149,8 @@ extension Words on AppText {
     Finding finding, {
     bool asScreenshot = false,
     bool asPoster = false,
+    bool asAlike = false,
+    bool asBlurred = false,
     bool asNews = false,
   }) {
     final video = finding.item.isVideo;
@@ -163,6 +165,10 @@ extension Words on AppText {
         whyScreenshot
       else if (asPoster)
         whyPoster
+      else if (asAlike)
+        whyAlike
+      else if (asBlurred)
+        whyBlurred
       else if (asNews)
         whyNews
       else if (finding.shelf == Shelf.notSure ||

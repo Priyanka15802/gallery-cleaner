@@ -46,6 +46,12 @@ abstract final class Routes {
   /// The posters whose day has passed.
   static const String posters = '/posters';
 
+  /// Several shots of one moment, from the person's own camera.
+  static const String alike = '/alike';
+
+  /// The person's own photos that are blurred or dark.
+  static const String blurred = '/blurred';
+
   /// News, tips and messages from chats (C51).
   static const String news = '/news';
 
@@ -91,6 +97,8 @@ abstract final class Routes {
     videos => const VideosScreen(),
     screenshots => const ReviewScreen.screenshots(),
     posters => const ReviewScreen.posters(),
+    alike => const ReviewScreen.alike(),
+    blurred => const ReviewScreen.blurred(),
     news => const ReviewScreen.news(),
     bin => const BinScreen(),
     pro => const ProScreen(),

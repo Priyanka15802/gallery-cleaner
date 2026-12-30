@@ -394,11 +394,13 @@ void main() {
           ],
           <String>[
             text.spaceTitle,
-            text.videosTitle,
-            text.screenshotsTitle,
             text.postersTitle,
             text.newsTitle,
             text.yearTitle('2026'),
+            text.videosTitle,
+            text.screenshotsTitle,
+            text.alikeTitle,
+            text.blurredTitle,
           ],
         );
       },

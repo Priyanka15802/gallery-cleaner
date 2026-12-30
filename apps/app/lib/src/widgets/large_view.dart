@@ -92,6 +92,8 @@ class LargeView extends StatelessWidget {
                 finding,
                 asScreenshot: review.isScreenshots,
                 asPoster: review.isPosters,
+                asAlike: review.isAlike,
+                asBlurred: review.isBlurred,
                 asNews: review.isNews,
               ))
                 Padding(

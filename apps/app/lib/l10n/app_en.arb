@@ -858,6 +858,62 @@
   "@whyScreenshot": {
     "description": "In the large view of a screenshot: why it is here and not ticked."
   },
+  "fromChats": "From chats",
+  "@fromChats": {
+    "description": "Heading on Your forwards, above the shelves with what came in chats."
+  },
+  "ownTitle": "Your own photos",
+  "@ownTitle": {
+    "description": "Heading on Your forwards, above what is the person's own: kept safe, videos, screenshots, photos that look alike, blurred photos."
+  },
+  "ownLooking": "Still looking",
+  "@ownLooking": {
+    "description": "Below the name of a line while the app has found none yet, but still looks. Two or three short words."
+  },
+  "ownLookingFar": "Still looking: {done} of {total} photos so far. Open this page again later for more.",
+  "@ownLookingFar": {
+    "description": "On the page while the look at the person's photos goes on.",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "alikeTitle": "Photos that look alike",
+  "@alikeTitle": {
+    "description": "Several shots of one moment from the person's own camera: the line on Your forwards and the page behind it."
+  },
+  "alikeNote": "Several shots of one moment, the sharpest first. Nothing is ticked for you. We can be wrong, so please look before you choose.",
+  "@alikeNote": {
+    "description": "At the top of that page."
+  },
+  "alikeKeep": "We would keep this one",
+  "@alikeKeep": {
+    "description": "On the sharpest photo of a group, in small letters on the picture."
+  },
+  "alikeTickOthers": "Tick the others",
+  "@alikeTickOthers": {
+    "description": "Button beside a group: ticks all but the sharpest one, and no favourites."
+  },
+  "whyAlike": "You took more than one photo of this moment. We never tick these for you.",
+  "@whyAlike": {
+    "description": "In the large view of such a photo: why it is here and not ticked."
+  },
+  "blurredTitle": "Blurred or dark photos",
+  "@blurredTitle": {
+    "description": "Photos from the person's own camera: the line on Your forwards and the page behind it."
+  },
+  "blurredNote": "Photos from your camera that are hard to make out. Nothing is ticked for you, and \"Tick all\" leaves out those on which we find a person. We can miss someone, so please look before you choose.",
+  "@blurredNote": {
+    "description": "At the top of that page. The words in quotes are the button screenshotsTickYear."
+  },
+  "whyBlurred": "This photo looks blurred or very dark to us. We never tick these for you.",
+  "@whyBlurred": {
+    "description": "In the large view of such a photo: why it is here and not ticked."
+  },
   "postersTitle": "Posters and notices",
   "@postersTitle": {
     "description": "The row under the shelves, the page behind it and the Pro page: posters, notices and leaflets from chats whose day has passed."
@@ -938,7 +994,7 @@
   "spaceScreenshots": "Screenshots",
   "spaceDownloads": "Downloads",
   "spaceCamera": "Your camera",
-  "spaceCameraNote": "The app never ticks or moves these.",
+  "spaceCameraNote": "The app never ticks these for you.",
   "@spaceCameraNote": {
     "description": "Below the number of photos from the phone's own camera."
   },

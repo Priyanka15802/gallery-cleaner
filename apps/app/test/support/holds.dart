@@ -36,8 +36,12 @@ void everyScreenHolds(
         // look at what is on the screen.
         tester.view.physicalSize = Size(
           look.size.width,
-          // All shelves together are the longest page.
-          look.textScale > 2 || name.startsWith('everything') ? 14000 : 6000,
+          // These two are the longest pages.
+          name.startsWith('alike')
+              ? 20000
+              : look.textScale > 2 || name.startsWith('everything')
+              ? 14000
+              : 6000,
         );
         await tester.pump();
         note(name, tester.takeException());

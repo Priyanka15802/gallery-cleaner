@@ -515,6 +515,33 @@ Future<void> visitScreens(
     await onScreen('${name}_large');
   }
 
+  // The person's own photos: a group with its others ticked, a year of blurred
+  // ones ticked, and one of each large (B78).
+  for (final (name, title, all) in <(String, String, String)>[
+    ('alike', text.alikeTitle, text.alikeTickOthers),
+    ('blurred', text.blurredTitle, text.screenshotsTickYear),
+  ]) {
+    await start(gallery());
+    await tapOn(button(text.welcomeButton));
+    await tapOn(find.widgetWithText(MoreRow, title));
+    await onScreen(name);
+    while (button(all).evaluate().isEmpty) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+    await tapOn(button(all).first);
+    await onScreen('${name}_ticked');
+    while (find.byType(ImageTile).evaluate().isEmpty) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.byType(ImageTile).first);
+    await tester.pumpAndSettle();
+    await tester.longPress(find.byType(ImageTile).first);
+    await tester.pumpAndSettle();
+    await onScreen('${name}_large');
+  }
+
   // Where the space is, from the first card or the list under the shelves.
   await start(SpacePhone());
   await go('/space');
