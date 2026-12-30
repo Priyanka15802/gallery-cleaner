@@ -1126,6 +1126,10 @@ class Walk {
           ? 'Screenshots'
           : review.isPosters
           ? 'Posters'
+          : review.isAlike
+          ? text.alikeTitle
+          : review.isBlurred
+          ? text.blurredTitle
           : review.isEverything
           ? text.allTitle
           : text.shelf(review.shelf!);
@@ -1137,6 +1141,8 @@ class Walk {
         }
         final mayPick =
             !review.isByYear &&
+            !review.isOwn &&
+            !review.isGreetings &&
             finding.tickedInAdvance &&
             !phone.broughtBack.contains(id);
         if (!mayPick && !mine.contains(id)) {
@@ -1211,6 +1217,8 @@ class Walk {
     ReviewController(isVideos: true) => 'videos',
     ReviewController(isScreenshots: true) => 'screenshots',
     ReviewController(isPosters: true) => 'posters',
+    ReviewController(isAlike: true) => 'alike',
+    ReviewController(isBlurred: true) => 'blurred',
     ReviewController(:final shelf?) => shelf.name,
     _ => 'a shelf',
   };
@@ -1225,23 +1233,37 @@ class Walk {
       if (creator is! DebugCreator) continue;
       final element = creator.element;
       Element? tile;
-      String? wholeYear;
+      String? wholeGroup;
       ReviewController? review;
       void look(Element e) {
         final widget = e.widget;
         if (widget is ImageTile) tile ??= e;
-        if (widget is KitButton && widget.label == _text.screenshotsTickYear) {
-          wholeYear = widget.spoken;
+        if (widget is KitButton &&
+            (widget.label == _text.screenshotsTickYear ||
+                widget.label == _text.alikeTickOthers)) {
+          wholeGroup = widget.spoken ?? '';
         }
-        // One tap for all screenshots or posters of a year, without what is kept safe.
-        if (widget is ReviewScreen && wholeYear != null) {
+        // One tap for a whole year, for all videos that look like greetings, or
+        // for the shots beside the best one. Without what is kept safe, and
+        // among the person's own photos without favourites and people.
+        if (widget is ReviewScreen && wholeGroup != null) {
           final around = _reviewIn(e);
           if (around != null) {
             (touched[around] ??= <String>{}).addAll(<String>[
               for (final group in around.groups)
-                if (wholeYear!.endsWith(' ${group.year}'))
-                  for (final finding in group.items)
-                    if (finding.guards.isEmpty) finding.item.id,
+                if (around.isGreetings ||
+                    wholeGroup!.endsWith(
+                      group.isMoment
+                          ? ' ${_text.date(group.items.first.item.addedAt)}'
+                          : ' ${group.year}',
+                    ))
+                  for (final finding in group.items.skip(
+                    group.isMoment ? 1 : 0,
+                  ))
+                    if (finding.guards.every(
+                      (g) => around.isOwn && g == Guard.takenWithCamera,
+                    ))
+                      finding.item.id,
             ]);
           }
         }

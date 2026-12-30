@@ -155,10 +155,14 @@ void main() {
   testWidgets('one line under the shelves opens the page', (tester) async {
     await open(tester, YearPhone());
     expect(find.text('Your 2026 in forwards'), findsOneWidget);
-    final shelves = find.byType(ShelfTile);
+    // Below the shelves with what came in chats, above the person's own.
     expect(
       tester.getTopLeft(line).dy,
-      greaterThan(tester.getBottomLeft(shelves.last).dy),
+      greaterThan(tester.getBottomLeft(find.byType(ShelfTile).first).dy),
+    );
+    expect(
+      tester.getBottomLeft(line).dy,
+      lessThan(tester.getTopLeft(find.text('Your own photos')).dy),
     );
     await openYear(tester);
     for (final words in <String>[
@@ -203,7 +207,7 @@ void main() {
     await open(tester, phone);
     await tester.pump(const Duration(seconds: 20));
     expect(line, findsNothing);
-    for (var i = 0; i < 60; i++) {
+    for (var i = 0; i < 90; i++) {
       await tester.pump(const Duration(seconds: 5));
     }
     await tester.pumpAndSettle();

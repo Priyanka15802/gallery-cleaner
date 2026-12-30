@@ -529,6 +529,10 @@ Future<void> visitScreens(
     }
     await tapOn(button(all).first);
     await onScreen('${name}_ticked');
+    while (find.byType(ImageTile).evaluate().isEmpty) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(find.byType(ImageTile).first);
     await tester.pumpAndSettle();
     await tester.longPress(find.byType(ImageTile).first);
