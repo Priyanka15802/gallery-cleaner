@@ -1126,6 +1126,8 @@ class Walk {
           ? 'Screenshots'
           : review.isPosters
           ? 'Posters'
+          : review.isNews
+          ? text.newsTitle
           : review.isAlike
           ? text.alikeTitle
           : review.isBlurred
@@ -1217,6 +1219,7 @@ class Walk {
     ReviewController(isVideos: true) => 'videos',
     ReviewController(isScreenshots: true) => 'screenshots',
     ReviewController(isPosters: true) => 'posters',
+    ReviewController(isNews: true) => 'news',
     ReviewController(isAlike: true) => 'alike',
     ReviewController(isBlurred: true) => 'blurred',
     ReviewController(:final shelf?) => shelf.name,
