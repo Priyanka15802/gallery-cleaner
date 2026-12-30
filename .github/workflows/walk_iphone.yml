@@ -45,6 +45,7 @@ jobs:
         include:
           - {mac: macos-26, part: 1}
           - {mac: macos-26, part: 2}
+          - {mac: macos-26-intel, part: 3}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 75
     steps:
