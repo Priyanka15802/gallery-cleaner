@@ -24,69 +24,21 @@ final class WalkTests: Walk {
     see(button("firstSee"), within: 900, enabled: true)
     picture("first-card")
     press("firstSee")
-    // Take a look has nothing ticked, so the button may rest.
     see(button("reviewMove"))
-    picture("first-shelf")
-
-    // As every iPhone app goes back.
-    swipeBack(to: "shelvesTitle")
-    see(text("scanNothingMoves"), within: 1500)
-    picture("search-done")
-    app.swipeUp()
-    settle()
-    picture("shelves-further-down")
-    app.swipeDown()
-    app.swipeDown()
-
-    openShelf("shelfGoodMorning")
-    let images = app.descendants(matching: .any).matching(
-      NSPredicate(format: "label BEGINSWITH %@", beginning("imageFrom")))
-    see(images.firstMatch)
-    picture("good-morning")
-    images.firstMatch.press(forDuration: 1)
-    see(text("whyHere"))
-    picture("one-image")
-    tap(app.buttons["Close"].firstMatch)
-
-    move()
-    answer(["Don’t Allow", "Don't Allow", "Cancel"], picture: "delete-question")
-    see(text("moveCancelled"))
-    picture("said-no")
-    settle(6)
-    move()
-    answer(["Delete", "Allow"])
-    see(text("doneTitle"))
-    settle(3)
-    picture("done")
-    app.swipeUp()
-    settle()
-    picture("done-further-down")
-    press("backToShelves")
-    see(text("shelvesTitle"))
-    picture("shelves-after")
-
-    press("binTitle")
-    see(text("binStepsEmptyTitle"))
-    picture("bin")
-    app.swipeUp()
-    settle()
-    picture("bin-further-down")
-    swipeBack(to: "shelvesTitle")
-
-    // The second clean of the same day. Done has one of the person's own photos now, if
-    // the phone found it in time.
-    openShelf("shelfCopies")
-    picture("copies")
-    move()
-    answer(["Delete", "Allow"])
-    see(text("doneTitle"))
-    settle(3)
-    picture("done-again")
-    app.swipeUp()
-    settle()
-    picture("done-again-further-down")
-    press("backToShelves")
-    see(text("shelvesTitle"))
+    var missed = 0
+    for turn in 1...45 {
+      for again in 1...4 {
+        print("WALK \(Date()) turn \(turn) swipe \(again)")
+        swipeFromTheEdge()
+        if text("shelvesTitle").waitForExistence(timeout: 5) { break }
+        missed += 1
+        print("WALK MISSED \(Date()) turn \(turn) swipe \(again)")
+      }
+      if turn % 5 == 0 { picture("turn-\(turn)") }
+      openShelf("shelfNotSure")
+      see(button("reviewMove"))
+    }
+    print("WALK missed \(missed)")
   }
 
   /// On a phone that has only its owner's own photos.

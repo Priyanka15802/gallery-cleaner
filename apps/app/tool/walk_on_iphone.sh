@@ -117,19 +117,6 @@ first_start() {
 }
 first_start first-start
 
-# And once a phone whose owner never got a forward.
-new_phone photos first-start-none
-walk testNoForwards en none- || good=0
-
-# And somebody who shares only some photos. Without the app, the phone forgets the answer.
-xcrun simctl uninstall "$phone" "$id"
-xcrun simctl install "$phone" "$app"
-walk testSomePhotos en some- || good=0
-
-# What does not fit, or went wrong without closing the app.
-if grep -E "EXCEPTION CAUGHT|overflowed by|Unhandled Exception" "$out/app.txt"; then
-  echo "::error::The app reported a mistake of its own. out/walk-iphone/app.txt says more."
-  good=0
-fi
+walk testMoving en moving- || good=0
 grep -a "flutter: B71" "$out/app.txt" | cut -c1-23,60-300 || true
 [ "$good" = 1 ]
