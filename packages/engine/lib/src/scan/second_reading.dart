@@ -82,8 +82,17 @@ final class SecondReading {
 
   /// The reading of [again] that gives the image its tick, or null when the
   /// first reading stands: none of them is ticked, or something holds it.
+  ///
+  /// The scan asks for it before the careful look for people, and the rules
+  /// tick nothing before that look. So a reading counts as ticked when it would
+  /// be ticked after a look that finds nobody, as in [isWanted]; the look still
+  /// comes afterwards and decides on the words chosen here (C46, finding 4 in
+  /// `docs/input/safety4.md`). What holds a tick holds it before the look and
+  /// after.
   ImageFacts? choose(ImageFacts first, List<ImageFacts> again) {
-    final ticked = again.where(_ticks).firstOrNull;
+    final ticked = again
+        .where((facts) => _ticks(facts.afterLooks()))
+        .firstOrNull;
     if (ticked == null) return null;
     final all = ImageFacts(
       item: first.item,
@@ -97,7 +106,9 @@ final class SecondReading {
       looksKept: first.looksKept,
       wasBroughtBack: first.wasBroughtBack,
     );
-    if (<ImageFacts>[first, ...again, all].any(holds)) return null;
+    bool holdsEver(ImageFacts facts) =>
+        holds(facts) || holds(facts.afterLooks());
+    if (<ImageFacts>[first, ...again, all].any(holdsEver)) return null;
     return ticked;
   }
 
