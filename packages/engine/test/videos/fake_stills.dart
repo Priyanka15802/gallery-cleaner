@@ -111,12 +111,12 @@ class FakeStills implements ImageSource {
 Uint8List _drawingWith(Uint8List? photo, int seed) {
   final rgba = drawing(seed);
   if (photo == null) return rgba;
-  for (var y = 20; y < 40; y++) {
+  for (var y = 16; y < 48; y++) {
     rgba.setRange(
-      (y * 64 + 20) * 4,
-      (y * 64 + 40) * 4,
+      (y * 64 + 16) * 4,
+      (y * 64 + 48) * 4,
       photo,
-      (y * 64 + 20) * 4,
+      (y * 64 + 16) * 4,
     );
   }
   return rgba;
