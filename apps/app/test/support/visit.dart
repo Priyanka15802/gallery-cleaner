@@ -270,9 +270,11 @@ Future<void> visitScreens(
   await tapOn(moveButton(text));
   await tapOn(moveButton(text).last);
   await onScreen('done_early');
-  // The rest of the shelf waits below, still ticked.
-  await back();
-  await back();
+  // The rest of the shelf may wait below, still ticked.
+  tester
+      .state<NavigatorState>(navigator)
+      .popUntil((route) => route.settings.name == '/shelves');
+  await tester.pumpAndSettle();
   await onScreen('scan_after_first');
 
   // So few forwards that the first card offers what there is to look at.

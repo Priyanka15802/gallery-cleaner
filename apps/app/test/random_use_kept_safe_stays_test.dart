@@ -32,7 +32,7 @@ void main() {
       await tester.pumpWidget(
         GalleryApp(
           engine: phone,
-          store: FakeStore(),
+          store: FakeStore(start: ProStatus.pro),
           locale: const Locale('en'),
         ),
       );

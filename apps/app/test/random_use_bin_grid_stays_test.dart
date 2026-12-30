@@ -38,7 +38,7 @@ void main() {
             startAccess: PhotoAccess.full,
             tick: Duration.zero,
           ),
-          store: FakeStore(),
+          store: FakeStore(start: ProStatus.pro),
           locale: Locale(code),
         ),
       );

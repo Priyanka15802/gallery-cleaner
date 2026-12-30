@@ -111,7 +111,9 @@ void main() {
     // The space above the question closes it, and says so.
     expect(stops(tester).map((stop) => stop.words), contains('Close'));
     await tap(tester, moveButton(text).last);
-    await tap(tester, find.widgetWithText(KitButton, text.backToShelves));
+    await tap(tester, find.widgetWithText(KitButton, text.doneMore));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tap(tester, find.widgetWithText(TextButton, text.binTitle));
     expect(live(tester), isNot(contains(text.binRestoreAll)));
     await tap(tester, find.byType(ImageTile).first);

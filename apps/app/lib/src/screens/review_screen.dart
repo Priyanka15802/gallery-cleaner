@@ -460,6 +460,17 @@ class _ReviewScreenState extends State<ReviewScreen> {
     null => text.moveAllPro(total),
   };
 
+  /// Nothing is offered before it is known who has Pro.
+  bool get _hasLine =>
+      !widget.priceSquare && _status != null && _status != ProStatus.pro;
+
+  /// Where a line more below the button would leave the images no height: a
+  /// phone on its side, and a small one with large letters. It stands above
+  /// the images there.
+  static bool _isLow(BuildContext context) =>
+      KitSpace.isSideways(context) ||
+      KitType.isLarge(context) && MediaQuery.sizeOf(context).height < 700;
+
   bool _hasSquare(ReviewGroup group) =>
       widget.priceSquare &&
       _status != null &&
@@ -510,6 +521,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   child: _Top(_review),
                 ),
               ),
+              if (_limit case final int limit
+                  when _hasLine &&
+                      _isLow(context) &&
+                      _review.canPick &&
+                      _review.itemCount > limit)
+                SliverToBoxAdapter(
+                  child: KitPageWidth(
+                    alignment: AlignmentDirectional.topStart,
+                    child: _AllAtOnce(
+                      _review,
+                      limit: limit,
+                      words: _allAtOnce,
+                      onTap: _openPro,
+                    ),
+                  ),
+                ),
               if (widget.top case final Widget top when !_review.isEmpty)
                 SliverToBoxAdapter(
                   child: KitPageWidth(
@@ -571,9 +598,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       onMove: _move,
                       limit: _limit,
                       // Nothing is offered before it is known who has Pro.
-                      all: widget.priceSquare || _status == null
-                          ? null
-                          : _allAtOnce,
+                      all: _hasLine && !_isLow(context) ? _allAtOnce : null,
                       onAll: _openPro,
                     ),
             )
@@ -1049,6 +1074,47 @@ class _Sign extends StatelessWidget {
   );
 }
 
+/// The one quiet line about moving everything at once. It keeps its room, so
+/// that a tap never moves the images.
+class _AllAtOnce extends StatelessWidget {
+  const _AllAtOnce(
+    this.review, {
+    required this.limit,
+    required this.words,
+    required this.onTap,
+  });
+
+  final ReviewController review;
+  final int limit;
+  final String Function(AppText text, String total) words;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final most = text.number(review.itemCount).replaceAll(RegExp('[0-9]'), '8');
+    return ListenableBuilder(
+      listenable: review.ticks,
+      builder: (context, _) {
+        final count = review.tickedCount;
+        return Visibility(
+          visible: review.countInMove(limit) < count,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: KitButton(
+            label: words(text, text.number(count)),
+            room: <String>[words(text, most)],
+            kind: KitButtonKind.quiet,
+            low: true,
+            onPressed: onTap,
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// How many are ticked, how large they are, and the one button.
 class _MoveBar extends StatelessWidget {
   const _MoveBar(
@@ -1239,27 +1305,16 @@ class _MoveBar extends StatelessWidget {
                       );
                 final all = this.all;
                 if (all == null || !_isLimited) return bar;
-                final most = text
-                    .number(review.itemCount)
-                    .replaceAll(_digit, '8');
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     bar,
-                    // It keeps its room, so that a tap never moves the images.
-                    Visibility(
-                      visible: next < count,
-                      maintainSize: true,
-                      maintainAnimation: true,
-                      maintainState: true,
-                      child: KitButton(
-                        label: all(text, text.number(count)),
-                        room: <String>[all(text, most)],
-                        kind: KitButtonKind.quiet,
-                        low: true,
-                        onPressed: moving ? null : onAll,
-                      ),
+                    _AllAtOnce(
+                      review,
+                      limit: limit!,
+                      words: all,
+                      onTap: moving ? null : onAll,
                     ),
                   ],
                 );
