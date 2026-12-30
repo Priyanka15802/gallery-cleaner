@@ -150,13 +150,15 @@ search_ends old en
 picture old-shelves
 
 echo "== One image is kept"
-tap "$(words old en shelfNotSure)"
+# The last shelf. A card above the shelves can push it below the screen.
+tap_below "$(words old en shelfNotSure)"
 tap "$(words old en swipeStart)"
 tap "$(words old en swipeKeep)"
 back
 wait_for "the image to be kept" 30 says 'SELECT count(*) FROM kept;' 1
 kept="$(list kept)"
 back
+scroll up
 
 echo "== Ten go to the bin"
 tap "$(words old en shelfGoodMorning)"
