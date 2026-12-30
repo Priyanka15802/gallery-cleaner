@@ -102,9 +102,10 @@ void main() {
   ) async {
     await show(tester, Routes.privacy);
     final contact = find.text(Brand.supportEmail);
+    // The policy has grown past 50 steps of 300 (C51).
     await tester.scrollUntilVisible(
       contact,
-      300,
+      500,
       scrollable: find.byType(Scrollable).last,
     );
     expect(contact, findsOneWidget);

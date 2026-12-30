@@ -372,6 +372,23 @@ class ScanController extends ChangeNotifier {
     }
   }
 
+  /// News, tips and messages from chats that came more than a month ago (C51).
+  /// Null whenever [screenshots] would be.
+  NewsSummary? _newsTips;
+  NewsSummary? get newsTips => _newsTips;
+
+  Future<NewsSummary?> _readNewsTips() async {
+    if (isRunning || _progress?.stage != ScanStage.done) return null;
+    if (_engine is! NewsApi) return null;
+    try {
+      final summary = await (_engine as NewsApi).newsSummary();
+      return summary.count == 0 ? null : summary;
+    } on Exception {
+      // The shelves then do without.
+      return null;
+    }
+  }
+
   Future<Screenshots?> _readScreenshots() async {
     if (isRunning || _progress?.stage != ScanStage.done) return null;
     if (_engine is! ScreenshotApi) return null;
@@ -492,6 +509,7 @@ class ScanController extends ChangeNotifier {
     _isStopping = false;
     _screenshots = null;
     _posters = null;
+    _newsTips = null;
     _ended = Completer<void>();
     _untilLess = Timer(firstWinWait, () {
       _lessIsEnough = true;
@@ -571,6 +589,7 @@ class ScanController extends ChangeNotifier {
     _isListed = _wasListed = false;
     _screenshots = null;
     _posters = null;
+    _newsTips = null;
     _before = null;
     _last = null;
     _news = const <Shelf, int>{};
@@ -586,6 +605,7 @@ class ScanController extends ChangeNotifier {
     // Together with the shelves, so that nothing below moves later.
     final screenshots = await _readScreenshots();
     final posters = await _readPosters();
+    final newsTips = await _readNewsTips();
     final places = isRunning ? null : await _placesNow();
     final news = await _readNews(found);
     // An older answer never replaces a newer one. A slow answer still counts,
@@ -596,6 +616,7 @@ class ScanController extends ChangeNotifier {
     // A search may have begun in the meantime.
     _screenshots = isRunning ? null : screenshots;
     _posters = isRunning ? null : posters;
+    _newsTips = isRunning ? null : newsTips;
     if (!isRunning) {
       _places = places;
       _news = news;

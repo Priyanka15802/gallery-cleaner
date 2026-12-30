@@ -7,6 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 
+import 'alike/own_photo_findings.dart';
+import 'alike/own_photo_look.dart';
+import 'alike/own_photo_source.dart';
+import 'alike/own_photo_store.dart';
 import 'bin/bin.dart';
 import 'bin/phone_bin.dart';
 import 'exam/own_exam.dart';
@@ -55,6 +59,7 @@ class RealEngine
         LookingApi,
         MemoryApi,
         OverviewApi,
+        OwnPhotosApi,
         ScreenshotApi,
         PosterApi,
         NewsApi,
@@ -72,6 +77,7 @@ class RealEngine
     @visibleForTesting PhoneBin? bin,
     @visibleForTesting PhoneVideos? videos,
     @visibleForTesting ImageSource? videoStills,
+    @visibleForTesting OwnPhotoSource? ownPhotos,
     @visibleForTesting sqflite.DatabaseFactory? databases,
     @visibleForTesting RealReminders? reminders,
     @visibleForTesting ConditionApi? condition,
@@ -89,6 +95,7 @@ class RealEngine
          bin,
          videos,
          videoStills,
+         ownPhotos,
          databases,
          reminders,
          loadRules,
@@ -109,6 +116,7 @@ class RealEngine
     PhoneBin? bin,
     PhoneVideos? videos,
     ImageSource? videoStills,
+    this._ownPhotos,
     this._databases,
     RealReminders? reminders,
     this._loadRules,
@@ -158,6 +166,9 @@ class RealEngine
 
   /// Opens still pictures of videos, by [stillOf].
   final ImageSource? _videoStills;
+
+  /// Null when [_images] has to do.
+  final OwnPhotoSource? _ownPhotos;
   final sqflite.DatabaseFactory? _databases;
   final RealReminders _reminders;
   final Future<RuleBook> Function() _loadRules;
@@ -506,6 +517,76 @@ class RealEngine
     }
     return looker.listen();
   }
+
+  OwnPhotoLooker? _ownLooker;
+
+  /// Null only for the images of a test that knows nothing about these.
+  OwnPhotoSource? get _ownSource => switch (_images) {
+    _ when _ownPhotos != null => _ownPhotos,
+    final GivesPreviews images => PhoneOwnPhotos(images),
+    _ => null,
+  };
+
+  @override
+  Stream<OwnPhotosLook> lookAtOwnPhotos() async* {
+    final source = _ownSource;
+    if (source == null || !canReadWith(await access())) return;
+    var looker = _ownLooker;
+    if (looker == null || looker.isOver) {
+      looker = _ownLooker = OwnPhotoLooker(
+        store: () => _read((store) async => store.ownShots),
+        photos: source,
+        rules: () async => (await _store()).rules,
+        isIphone: _isIphone,
+        canRead: () async => canReadWith(await access()),
+        mustWait: () => _searches > 0,
+        wait: _askEvery,
+        pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
+        patience: Patience(step: _patienceStep),
+      );
+    }
+    yield* looker.listen();
+  }
+
+  Future<List<OwnPhotoFacts>> _ownPhotosFound() => _read(
+    (store) => store.ownShots.all(isIphone: _isIphone, onlyFound: true),
+  );
+
+  @override
+  Future<AlikeSummary> alikeSummary() async {
+    final groups = alikeGroups(await _ownPhotosFound());
+    final others = <OwnShot>[
+      for (final group in groups) ...group.shots.skip(1),
+    ];
+    return AlikeSummary(
+      groups: groups.length,
+      count: others.length,
+      bytes: _bytesOf(others),
+    );
+  }
+
+  static int _bytesOf(List<OwnShot> shots) =>
+      shots.fold(0, (sum, shot) => sum + shot.finding.item.bytes);
+
+  @override
+  Future<List<AlikeGroup>> alikePhotos({
+    int offset = 0,
+    int limit = 60,
+  }) async =>
+      alikeGroups(await _ownPhotosFound()).skip(offset).take(limit).toList();
+
+  @override
+  Future<BlurredSummary> blurredSummary() async {
+    final poor = poorPhotos(await _ownPhotosFound());
+    return BlurredSummary(count: poor.length, bytes: _bytesOf(poor));
+  }
+
+  @override
+  Future<List<OwnShot>> blurredPhotos({
+    int offset = 0,
+    int limit = 120,
+  }) async =>
+      poorPhotos(await _ownPhotosFound()).skip(offset).take(limit).toList();
 
   /// The app waits for the search without it, and the phone ends that one by
   /// force when it takes too long (`LONGEST_WAIT` in `ClosedSearch.kt`). The
@@ -876,6 +957,7 @@ class RealEngine
   @override
   Future<void> wipeAppData() {
     _looker?.stop();
+    _ownLooker?.stop();
     _videoScan?.stop();
     final stopped = _stopScan();
     final before = _opened;
@@ -912,7 +994,7 @@ final class _StopButton implements StopButtonApi {
 }
 
 /// Opens images on an Android phone.
-final class _PhoneImages implements ImageSource, LoadsModels {
+final class _PhoneImages implements GivesPreviews, LoadsModels {
   _PhoneImages(this._phone, [this._collection = 'images']);
 
   final PhoneApi _phone;
@@ -962,6 +1044,22 @@ final class _PhoneImages implements ImageSource, LoadsModels {
   @override
   Future<CloserLook?> lookCloser(String id) =>
       _safety.lookCloser(_address(id, _collection));
+
+  @override
+  Future<CloserLook?> lookAtPoor(String id) =>
+      _safety.lookAtPoor(_address(id, _collection));
+
+  @override
+  Future<PhotoPixels?> preview(String id, int side) async {
+    final row = await _safety.readPreview(_address(id, _collection), side);
+    return row == null
+        ? null
+        : (
+            rgba: row.previewRgba,
+            width: row.previewWidth,
+            height: row.previewHeight,
+          );
+  }
 
   /// With a drawn picture that has a line in each of the two scripts, because
   /// the reader loads its second half only when it sees writing.

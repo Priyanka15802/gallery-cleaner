@@ -92,6 +92,7 @@ class LargeView extends StatelessWidget {
                 finding,
                 asScreenshot: review.isScreenshots,
                 asPoster: review.isPosters,
+                asNews: review.isNews,
               ))
                 Padding(
                   padding: const EdgeInsets.only(top: KitSpace.s),

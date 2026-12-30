@@ -83,6 +83,7 @@ class ReviewController extends ChangeNotifier {
            : null,
        isVideos = false,
        isPosters = false,
+       isNews = false,
        isGreetings = false,
        isEverything = false,
        _fetch = ((offset, limit) =>
@@ -94,6 +95,7 @@ class ReviewController extends ChangeNotifier {
     : shelf = null,
       isVideos = true,
       isPosters = false,
+      isNews = false,
       isGreetings = false,
       isEverything = false,
       _looks = null,
@@ -105,6 +107,7 @@ class ReviewController extends ChangeNotifier {
     : shelf = null,
       isVideos = true,
       isPosters = false,
+      isNews = false,
       isGreetings = true,
       isEverything = false,
       _looks = null,
@@ -136,6 +139,7 @@ class ReviewController extends ChangeNotifier {
   }) : shelf = null,
        isVideos = false,
        isPosters = false,
+       isNews = false,
        isGreetings = false,
        isEverything = false,
        _looks = null,
@@ -148,17 +152,32 @@ class ReviewController extends ChangeNotifier {
     : shelf = null,
       isVideos = false,
       isPosters = true,
+      isNews = false,
       isGreetings = false,
       isEverything = false,
       _looks = null,
       _fetch = ((offset, limit) =>
           posters.posters(offset: offset, limit: limit));
 
+  /// News, tips and messages from chats that came more than a month ago, by
+  /// year and the oldest first (C51). None is ever ticked without a tap,
+  /// whatever the engine says.
+  ReviewController.news(this._engine, NewsApi news, {this.binLog})
+    : shelf = null,
+      isVideos = false,
+      isPosters = false,
+      isNews = true,
+      isGreetings = false,
+      isEverything = false,
+      _looks = null,
+      _fetch = ((offset, limit) => news.news(offset: offset, limit: limit));
+
   /// What is ticked in advance on all shelves together, shelf by shelf (B77).
   ReviewController.everything(this._engine, {this.binLog})
     : shelf = null,
       isVideos = false,
       isPosters = false,
+      isNews = false,
       isGreetings = false,
       isEverything = true,
       _looks = null,
@@ -193,7 +212,7 @@ class ReviewController extends ChangeNotifier {
   final EngineApi _engine;
   final Future<List<Finding>> Function(int offset, int limit) _fetch;
 
-  /// Null for videos, screenshots and posters, which are on no shelf, and for
+  /// Null for videos, screenshots, posters and news, which are on no shelf, and for
   /// all shelves together.
   final Shelf? shelf;
 
@@ -201,14 +220,17 @@ class ReviewController extends ChangeNotifier {
 
   final bool isPosters;
 
+  /// News, tips and messages from chats (C51).
+  final bool isNews;
+
   /// The ticked images of all shelves.
   final bool isEverything;
 
   bool get isScreenshots =>
-      shelf == null && !isVideos && !isPosters && !isEverything;
+      shelf == null && !isVideos && !isPosters && !isNews && !isEverything;
 
   /// Shown by year, and never ticked in advance.
-  bool get isByYear => isScreenshots || isPosters;
+  bool get isByYear => isScreenshots || isPosters || isNews;
 
   /// Only the videos that look like greetings.
   final bool isGreetings;

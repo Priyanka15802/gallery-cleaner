@@ -397,6 +397,7 @@ void main() {
             text.videosTitle,
             text.screenshotsTitle,
             text.postersTitle,
+            text.newsTitle,
             text.yearTitle('2026'),
           ],
         );

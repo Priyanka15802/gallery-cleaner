@@ -481,10 +481,12 @@ Future<void> visitScreens(
   await tapOn(moveButton(text).last);
   await onScreen('videos_done');
 
-  // Screenshots and posters by year, with one year ticked, and one large.
+  // Screenshots, posters and news by year, with one year ticked, and one
+  // large.
   for (final (name, title) in <(String, String)>[
     ('screenshots', text.screenshotsTitle),
     ('posters', text.postersTitle),
+    ('news', text.newsTitle),
   ]) {
     await start(gallery());
     await tapOn(button(text.welcomeButton));

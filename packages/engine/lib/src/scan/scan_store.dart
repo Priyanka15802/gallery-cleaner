@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:contracts/contracts.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../alike/own_photo_store.dart';
 import '../gallery/gallery_reader.dart';
 import '../guards/image_look.dart';
 import '../guards/safety_facts.dart';
@@ -227,6 +228,7 @@ final class ScanStore {
         onDowngrade: (db, _, _) => _startAgain(db),
         onOpen: (db) async {
           await VideoStore.create(db);
+          await OwnPhotoStore.create(db);
           await _createKeptLooks(db);
           await _createBroughtBack(db);
           await _createPlaces(db);
@@ -589,6 +591,7 @@ final class ScanStore {
   List<ImageFingerprint>? _keptLooks;
 
   late final VideoStore videos = VideoStore(_db);
+  late final OwnPhotoStore ownShots = OwnPhotoStore(_db);
 
   Future<void> close() => _db.close();
 
@@ -1361,7 +1364,8 @@ final class ScanStore {
     return <String>{for (final row in rows) row['id']! as String};
   }
 
-  /// Makes the next scan look at every image again.
+  /// Makes the next scan look at every image again. What is known about the
+  /// person's own photos stays, because no scan opens them.
   Future<void> forgetResults() => _db.transaction((txn) async {
     _wishesOnPapers.clear();
     await txn.delete('images');
@@ -1549,6 +1553,7 @@ final class ScanStore {
     'bin',
     'brought_back',
     'images',
+    'own_photos',
     'prints',
     'videos',
   ];

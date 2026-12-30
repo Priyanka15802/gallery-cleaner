@@ -252,6 +252,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           places: onlySome ? null : _scan.places,
                           screenshots: _scan.screenshots,
                           posters: _scan.posters,
+                          newsTips: _scan.newsTips,
                           withYear:
                               !onlySome &&
                               _scan.progress?.stage == ScanStage.done,
@@ -259,6 +260,7 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           onVideos: () => _open(Routes.videos),
                           onScreenshots: () => _open(Routes.screenshots),
                           onPosters: () => _open(Routes.posters),
+                          onNewsTips: () => _open(Routes.news),
                           onYear: (year) => _open(Routes.year, year),
                         ),
                       ),

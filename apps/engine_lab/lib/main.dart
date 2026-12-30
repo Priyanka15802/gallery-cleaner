@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'hard_run.dart';
 import 'iphone_run.dart';
 import 'lab_page.dart';
+import 'own_photos_run.dart';
 import 'people_run.dart';
 import 'speed_page.dart';
 import 'text_run.dart';
@@ -26,6 +27,8 @@ Future<void> main() async {
     run = const PeopleRunPage(news: true);
   } else if (PeopleRunPage.lookIsWanted) {
     run = const PeopleRunPage(look: true);
+  } else if (OwnPhotosRunPage.isWanted) {
+    run = const OwnPhotosRunPage();
   } else if (VideoRunPage.isWanted) {
     run = const VideoRunPage();
   } else if (SpeedPage.isWanted) {

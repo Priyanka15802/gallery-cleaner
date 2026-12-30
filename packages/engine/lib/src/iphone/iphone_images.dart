@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../alike/own_photo_source.dart';
 import '../guards/image_look.dart';
 import '../guards/safety_facts.dart';
 import '../guards/safety_messages.g.dart';
@@ -10,7 +11,7 @@ import 'iphone_words.dart';
 
 /// Opens images on an iPhone. Apple's Vision reads English and finds the faces,
 /// and our own reader adds Hindi, in one go.
-final class IphoneImages implements ImageSource {
+final class IphoneImages implements GivesPreviews {
   IphoneImages(this._photos);
 
   final IphoneApi _photos;
@@ -34,6 +35,18 @@ final class IphoneImages implements ImageSource {
     return reading == null ? null : openedImageFrom(reading);
   }
 
+  @override
+  Future<PhotoPixels?> preview(String id, int side) async {
+    final reading = await _photos.read(id, _readingSide, side);
+    return reading == null
+        ? null
+        : (
+            rgba: reading.previewRgba,
+            width: reading.previewWidth,
+            height: reading.previewHeight,
+          );
+  }
+
   /// The first look works on [_readingSide]. Someone far away is small there.
   static const int _closerSide = 2400;
 
@@ -42,8 +55,20 @@ final class IphoneImages implements ImageSource {
   static const double _closerPart = 0.5;
 
   @override
-  Future<CloserLook?> lookCloser(String id) async {
-    final people = await _photos.findPeople(id, _closerSide, _closerPart);
+  Future<CloserLook?> lookCloser(String id) => _look(id, _closerSide);
+
+  /// Made small, a blurred person has edges again.
+  @override
+  Future<CloserLook?> lookAtPoor(String id) async {
+    final small = await _look(id, 400);
+    if (small == null || small.showsPerson || small.faces.isNotEmpty) {
+      return small;
+    }
+    return _look(id, _closerSide);
+  }
+
+  Future<CloserLook?> _look(String id, int side) async {
+    final people = await _photos.findPeople(id, side, _closerPart);
     if (people == null) return null;
     return CloserLook(
       faces: people.faces.map(_faceBox).toList(),
