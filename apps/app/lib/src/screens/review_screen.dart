@@ -23,16 +23,20 @@ import 'swipe_screen.dart';
 /// One shelf, or the person's videos, screenshots or posters, in a grid to
 /// tick.
 class ReviewScreen extends StatefulWidget {
-  const ReviewScreen({required Shelf this.shelf, super.key})
-    : screenshots = false,
-      posters = false,
-      greetings = false,
-      top = null;
+  const ReviewScreen({
+    required Shelf this.shelf,
+    this.tickLookGroups = ReviewController.tickLookGroupsByDefault,
+    super.key,
+  }) : screenshots = false,
+       posters = false,
+       greetings = false,
+       top = null;
 
   /// The person's videos, largest first. Only for an engine that is also a
   /// [VideoApi], once the person has let the app see them.
   const ReviewScreen.videos({this.top, super.key})
     : shelf = null,
+      tickLookGroups = false,
       screenshots = false,
       posters = false,
       greetings = false;
@@ -40,6 +44,7 @@ class ReviewScreen extends StatefulWidget {
   /// Only the videos that look like greetings. Nothing is ticked in advance.
   const ReviewScreen.videoGreetings({super.key})
     : shelf = null,
+      tickLookGroups = false,
       screenshots = false,
       posters = false,
       greetings = true,
@@ -49,6 +54,7 @@ class ReviewScreen extends StatefulWidget {
   /// also a [ScreenshotApi].
   const ReviewScreen.screenshots({super.key})
     : shelf = null,
+      tickLookGroups = false,
       screenshots = true,
       posters = false,
       greetings = false,
@@ -58,6 +64,7 @@ class ReviewScreen extends StatefulWidget {
   /// engine that is also a [PosterApi].
   const ReviewScreen.posters({super.key})
     : shelf = null,
+      tickLookGroups = false,
       screenshots = false,
       posters = true,
       greetings = false,
@@ -65,6 +72,9 @@ class ReviewScreen extends StatefulWidget {
 
   /// Null for videos, screenshots and posters.
   final Shelf? shelf;
+
+  /// Whether the surer groups on Take a look have "Tick all".
+  final bool tickLookGroups;
 
   final bool screenshots;
   final bool posters;
@@ -83,6 +93,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       AppScope.of(context).engine,
       shelf,
       binLog: AppScope.of(context).binLog,
+      tickLookGroups: widget.tickLookGroups,
     ),
     null when widget.screenshots => ReviewController.screenshots(
       AppScope.of(context).engine,
@@ -460,6 +471,8 @@ class _Top extends StatelessWidget {
             ),
           if (note != null && !(shelf == null && review.isEmpty))
             Text(note, style: KitType.label),
+          if (shelf == Shelf.notSure && review.hasTickAll)
+            Text(text.notSureTickNote, style: KitType.body),
           if (review.needsPro && !review.isEmpty) const _ProNote(),
           if (review.hasFailed && review.isEmpty)
             CalmNote(
@@ -568,7 +581,7 @@ class _OneByOne extends StatelessWidget {
   }
 }
 
-/// The festival's name or the year, where there is one, and one button for all
+/// The festival's name, the year or what the app believes, where there is one, and one button for all
 /// its ticks.
 ///
 /// Its height is the same whatever is ticked. Otherwise the images below would
@@ -580,12 +593,31 @@ class _GroupHead extends StatelessWidget {
   final ReviewController review;
 
   bool get _named =>
-      review.shelf == Shelf.festivals || group.year != null || group.isUnread;
+      review.shelf == Shelf.festivals ||
+      group.year != null ||
+      switch (group.look) {
+        null => false,
+        // Alone, or before the last group, it is simply this shelf.
+        LookGroup.rest => !identical(review.groups.first, group),
+        _ => true,
+      };
 
-  String _title(AppText text) => switch (group.year) {
-    final int year => '$year',
-    null when group.isUnread => text.reviewUnreadCards,
-    null => text.festival(group.festivalKey),
+  String _title(AppText text) => switch (group.look) {
+    LookGroup.greetings => text.shelfGoodMorning,
+    LookGroup.wishes => text.reviewWishes,
+    LookGroup.sayings => text.shelfQuotes,
+    LookGroup.person => text.reviewPerhapsPerson,
+    LookGroup.rest => text.reviewOthers,
+    LookGroup.unread => text.reviewUnreadCards,
+    null =>
+      group.year == null ? text.festival(group.festivalKey) : '${group.year}',
+  };
+
+  /// No button for many where somebody may be on the images, or where nobody
+  /// could read the writing.
+  bool get _hasButton => switch (group.look) {
+    LookGroup.person || LookGroup.unread => false,
+    _ => group.items.any(review.canTick),
   };
 
   @override
@@ -604,10 +636,7 @@ class _GroupHead extends StatelessWidget {
           ),
           child: LayoutBuilder(
             builder: (context, space) {
-              // No button for many where nobody could read the writing.
-              final button = !group.isUnread && group.items.any(review.canTick)
-                  ? _allTicks(text, large: large)
-                  : null;
+              final button = _hasButton ? _allTicks(text, large: large) : null;
               if (!_named) {
                 return Align(
                   alignment: AlignmentDirectional.centerEnd,
@@ -683,7 +712,8 @@ class _GroupHead extends StatelessWidget {
   String? _spoken(AppText text, String label) =>
       _named ? '$label. ${_title(text)}' : null;
 
-  bool get _isWhole => group.year != null || review.isGreetings;
+  bool get _isWhole =>
+      group.year != null || review.isGreetings || group.look != null;
 
   String _tickAll(AppText text) =>
       _isWhole ? text.screenshotsTickYear : text.reviewTickPicks;
