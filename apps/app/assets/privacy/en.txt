@@ -21,7 +21,7 @@ For your year in numbers, the app also notes the kind of each greeting or quote 
 android: The app's notes are left out of your phone's backups.
 iphone: If you back up to iCloud or a computer, that backup may include the app's notes. Your iPhone makes that backup, and we cannot see it.
 # If you turn on festival reminders
-Reminders are a part of Pro. They are off until you turn them on in Settings, and you can turn them off there at any time.
+Reminders are off until you turn them on in Settings, and you can turn them off there at any time.
 android: The app then counts, once a day while your phone is charging, how many new images have come in on chat apps. It does not open them for this. After a festival it may show you a quiet notice with that number. All of this stays on your phone.
 iphone: The app counts no new images for reminders. It plans its notices from a calendar of festivals. All of this stays on your phone.
 notice: # If you tap “Tell me when it's done”

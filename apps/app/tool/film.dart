@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'film_gallery.dart';
+import '../test/support/move.dart';
 import 'store_cards.dart';
 import 'store_drawing.dart';
 import 'store_texts.dart';
@@ -155,7 +156,7 @@ Future<void> _film(
       key: _filmed,
       child: GalleryApp(
         engine: FilmGallery(cards, behavesLikeIPhone: onIPhone),
-        store: FakeStore(),
+        store: StoreWithoutPrice(),
         locale: Locale(code),
       ),
     ),
@@ -194,7 +195,7 @@ Future<void> _film(
   await camera.hold(images.at(4));
 
   camera.say(words['why']!);
-  await camera.roll(1.7);
+  await camera.roll(1.5);
   await camera.tap(
     find.descendant(
       of: find.byType(LargeView),
@@ -206,16 +207,23 @@ Future<void> _film(
   await camera.roll(0.6);
   await camera.tap(images.at(4));
   await camera.roll(0.5);
-  await camera.tap(button(text.reviewMove));
+  await camera.tap(moveButton(text));
 
   camera.say(words['confirm']!);
   await camera.roll(1.9);
-  await camera.tap(button(text.reviewMove).last);
+  await camera.tap(moveButton(text).last);
 
   camera.say(words['done']!);
-  await camera.roll(1.4);
-  await camera.tap(button(text.backToShelves));
-  await camera.roll(0.2);
+  await camera.roll(1.3);
+  // The first clean takes 51, and the rest waits on the shelf below Done.
+  while (find
+      .widgetWithText(TextButton, text.binTitle)
+      .hitTestable()
+      .evaluate()
+      .isEmpty) {
+    await camera.tap(find.byType(BackButton));
+    await camera.roll(0.1);
+  }
   await camera.tap(find.widgetWithText(TextButton, text.binTitle));
 
   if (onIPhone) {

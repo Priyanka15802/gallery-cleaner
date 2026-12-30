@@ -47,13 +47,13 @@
 - **Proof:** `apps/app/lib/src/state/review_controller.dart:116-121` (tap to untick); `review_screen.dart:91-114`; `review_screen.dart:216` ("Go one by one" is only on "Take a look"), `review_controller.dart` `load` (ticks again on every open); `app_en.arb:103-110`; `packages/engine/lib/src/scan/scan_store.dart:1028-1031` (favourite, own album or folder → Kept safe), `:263-270` (a changed favourite is decided again), `shelves_screen.dart:42` (the app looks again when the shelves open); `packages/engine/lib/src/rules/decision_rules.dart:111-129` (camera and face guards).
 - **Website: yes.** Add it.
 
-## 5. Why can't I move the festival images? It opens the Pro page.
+## 5. Why do only 11 go at a time?
 
-- **Hindi:** त्योहार वाली फोटो बिन में क्यों नहीं जा रहीं? प्रो का पेज खुल जाता है।
-- **EN:** Everyone can open every shelf and see everything in it, but moving festivals, birthdays and anniversaries, quotes and shayari, devotional images and videos to the bin is part of Pro. Good morning and good night, exact copies and "Take a look" are free to move. Pro is one payment, not a subscription.
-- **HI:** हर कोई हर शेल्फ़ खोलकर सब कुछ देख सकता है, पर त्योहार, जन्मदिन और सालगिरह, सुविचार और शायरी, भक्ति वाली तस्वीरें और वीडियो बिन में डालना प्रो में मिलता है। सुप्रभात और शुभ रात्रि, एक जैसी कॉपी और “आप देख लीजिए” वाली तस्वीरें बिन में डालना मुफ़्त है। प्रो के लिए बस एक बार पैसे देने हैं, कोई सब्सक्रिप्शन नहीं।
-- **Proof:** `apps/app/lib/src/words.dart:124-129` (Pro shelves); `review_screen.dart:47-48`, `:83-86` (the Pro check happens only on "Move to bin"); `app_en.arb:98`; `apps/app/lib/src/store/pro_counter.dart:10`, `:62` (one non-consumable product).
-- **Website: yes.** Covered by "What is free, and what does Pro add?", which matches `main`.
+- **Hindi:** एक बार में सिर्फ़ 11 तस्वीरें ही क्यों जाती हैं?
+- **EN:** Without Pro up to 11 images go to the bin in one move, and up to 51 in the very first one. The others stay ticked, and the next 11 go with one more tap, as often as you like. Images you choose one by one, by swiping, have no limit. With Pro everything goes in one move; it is one payment, not a subscription.
+- **HI:** प्रो के बिना एक बार में 11 तक तस्वीरें बिन में जाती हैं, और सबसे पहली बार 51 तक। बाक़ी चुनी हुई रहती हैं, और अगली 11 एक और बार दबाने पर जाती हैं, जितनी बार चाहें। एक-एक करके देखते हुए चुनी तस्वीरों की कोई सीमा नहीं है। प्रो से सब एक ही बार में जाती हैं; इसके लिए बस एक बार पैसे देने हैं, कोई सब्सक्रिप्शन नहीं।
+- **Proof:** `apps/app/lib/src/state/one_move.dart` (the two numbers); `nextMove` in `review_controller.dart`; `moveSome` in `app_en.arb` (B77, 30 December).
+- **Website: yes.** Covered by "What is free, and what does Pro add?".
 
 ## 6. I paid for Pro but it is not showing / it is gone.
 
@@ -140,8 +140,8 @@
 ## 16. Why are the Devotional images not ticked?
 
 - **Hindi:** भक्ति वाली फोटो अपने आप क्यों नहीं चुनी गईं?
-- **EN:** Many people keep images of faith with love, so the app gathers them from every religion on one shelf and never ticks them for you. You can open the shelf and tick the ones you choose; moving them to the bin is part of Pro. A good morning or festival card with a devotional picture can still be on a ticked shelf, so look before you move.
-- **HI:** बहुत लोग भक्ति की तस्वीरें प्यार से सँभालकर रखते हैं, इसलिए ऐप हर धर्म की ऐसी तस्वीरें एक शेल्फ़ में इकट्ठी करता है और उन्हें अपने आप कभी नहीं चुनता। आप शेल्फ़ खोलकर अपनी पसंद की तस्वीरें ख़ुद चुन सकते हैं, उन्हें बिन में डालना प्रो में मिलता है। धार्मिक तस्वीर वाला सुप्रभात या त्योहार का कार्ड किसी चुनी हुई शेल्फ़ में भी आ सकता है, इसलिए बिन में डालने से पहले देख लें।
+- **EN:** Many people keep images of faith with love, so the app gathers them from every religion on one shelf and never ticks them for you. You can open the shelf and tick the ones you choose. A good morning or festival card with a devotional picture can still be on a ticked shelf, so look before you move.
+- **HI:** बहुत लोग भक्ति की तस्वीरें प्यार से सँभालकर रखते हैं, इसलिए ऐप हर धर्म की ऐसी तस्वीरें एक शेल्फ़ में इकट्ठी करता है और उन्हें अपने आप कभी नहीं चुनता। आप शेल्फ़ खोलकर अपनी पसंद की तस्वीरें ख़ुद चुन सकते हैं। धार्मिक तस्वीर वाला सुप्रभात या त्योहार का कार्ड किसी चुनी हुई शेल्फ़ में भी आ सकता है, इसलिए बिन में डालने से पहले देख लें।
 - **Proof:** `models.dart:125-127`; `decision_rules.dart:139-140`; `app_en.arb:80`; `words.dart:128`; `decision_rules.dart:200-260` (the shelf comes from the words, so a picture of faith with only "Good morning" on it goes to good morning).
 - **Website: yes.** Already there ("What about devotional images?") and matches `main`.
 
@@ -164,9 +164,9 @@
 ## 19. What is "Take a look"? Why is nothing ticked there?
 
 - **Hindi:** “आप देख लीजिए” वाली शेल्फ़ क्या है? उसमें कुछ चुना क्यों नहीं है?
-- **EN:** These are images the app is not sure about, for example a card with someone's name on it or a message written for a group, so it never ticks them. Look through them and tick only what you want to go. Moving them to the bin is free.
-- **HI:** इनके बारे में ऐप को पक्का नहीं पता, जैसे किसी का नाम लिखा कार्ड या किसी ग्रुप के लिए लिखा संदेश, इसलिए ऐप इन्हें अपने आप कभी नहीं चुनता। इन्हें देखकर सिर्फ़ वही चुनें जो आप हटाना चाहते हैं। इन्हें बिन में डालना मुफ़्त है।
-- **Proof:** `models.dart:126`; `decision_rules.dart:133-137`, `:155-160`, `:492-502` (written for this person or group), `:552-553` (a card with a name); `app_en.arb:81`, `:161`; `words.dart:124-129` ("Take a look" is not a Pro shelf).
+- **EN:** These are images the app is not sure about, for example a card with someone's name on it or a message written for a group, so it never ticks them. Look through them and tick only what you want to go.
+- **HI:** इनके बारे में ऐप को पक्का नहीं पता, जैसे किसी का नाम लिखा कार्ड या किसी ग्रुप के लिए लिखा संदेश, इसलिए ऐप इन्हें अपने आप कभी नहीं चुनता। इन्हें देखकर सिर्फ़ वही चुनें जो आप हटाना चाहते हैं।
+- **Proof:** `models.dart:126`; `decision_rules.dart:133-137`, `:155-160`, `:492-502` (written for this person or group), `:552-553` (a card with a name); `app_en.arb:81`, `:161`;
 - **Website: yes.** Add it. Today it is only named in the free list.
 
 ## 20. I have an iPhone. Why can't I bring images back or free the space inside the app?
@@ -185,11 +185,11 @@
 - **Proof:** `apps/app/lib/src/state/app_settings.dart:12-16` (en, hi, mr only), `:27-31` (×1.25, ×1.5); `settings_screen.dart:207-237`; `app_en.arb:341`, `:344`, `:346-347`.
 - **Website: yes.** Already there ("Which languages does it speak?") and matches `main`. Add the text size line.
 
-## 22. Can it remove videos too? Why is that Pro?
+## 22. Can it remove videos too?
 
-- **Hindi:** वीडियो भी हटा सकते हैं क्या? इसके लिए प्रो क्यों चाहिए?
-- **EN:** When the search has finished, a Videos tile appears at the end of the shelves; it shows your videos largest first, and the app looks at them only once you open it. The app does not look at what a video shows, so it ticks only an extra copy of exactly the same video. Looking is free, and moving videos to the bin is part of Pro.
-- **HI:** खोज पूरी होने पर शेल्फ़ के आख़िर में “वीडियो” आता है; उसमें आपके वीडियो सबसे बड़े पहले दिखते हैं, और ऐप वीडियो तभी देखता है जब आप उसे खोलते हैं। ऐप यह नहीं देखता कि वीडियो में क्या है, इसलिए सिर्फ़ बिल्कुल एक जैसे वीडियो की दूसरी कॉपी अपने आप चुनी जाती है। देखना मुफ़्त है, वीडियो बिन में डालना प्रो में मिलता है।
+- **Hindi:** वीडियो भी हटा सकते हैं क्या?
+- **EN:** When the search has finished, a Videos tile appears at the end of the shelves; it shows your videos largest first, and the app looks at them only once you open it. The app does not look at what a video shows, so it ticks only an extra copy of exactly the same video. Moving them to the bin works as on every other shelf.
+- **HI:** खोज पूरी होने पर शेल्फ़ के आख़िर में “वीडियो” आता है; उसमें आपके वीडियो सबसे बड़े पहले दिखते हैं, और ऐप वीडियो तभी देखता है जब आप उसे खोलते हैं। ऐप यह नहीं देखता कि वीडियो में क्या है, इसलिए सिर्फ़ बिल्कुल एक जैसे वीडियो की दूसरी कॉपी अपने आप चुनी जाती है। उन्हें बिन में डालना बाक़ी शेल्फ़ जैसा ही है।
 - **Proof:** `shelves_screen.dart:204-219`; `packages/engine/lib/src/videos/video_findings.dart:36-39`, `:58`; `app_en.arb:452`, `:504`, `:560`; `review_screen.dart:47-48`; `packages/engine/lib/src/real_engine.dart:74-75` (iPhone videos, A14, not yet tried on a real iPhone).
 - **Website: yes.** Covered by "What is free, and what does Pro add?", which matches `main`.
 
@@ -213,8 +213,8 @@
 ## 25. How do festival reminders work? Will I get many notifications?
 
 - **Hindi:** त्योहार के बाद याद दिलाने वाले नोटिफिकेशन कैसे आते हैं? बहुत ज़्यादा तो नहीं आएँगे?
-- **EN:** Festival reminders are part of Pro, stay off until you turn them on in Settings, and can be turned off there at any time; only then does the phone ask about notices. You get one quiet notice after a festival, two a month at most. On Android the app counts new chat images once a day while charging and stays silent if few came in; on iPhone it plans the notices from a festival calendar.
-- **HI:** त्योहार के बाद याद दिलाना प्रो में मिलता है, यह तब तक बंद रहता है जब तक आप सेटिंग में इसे चालू न करें, और वहीं से कभी भी बंद हो सकता है; सूचना की अनुमति फ़ोन तभी माँगता है। त्योहार के बाद एक शांत सूचना आती है, महीने में ज़्यादा से ज़्यादा दो। एंड्रॉइड पर ऐप फ़ोन चार्ज होते समय दिन में एक बार चैट की नई तस्वीरें गिनता है, और कम आई हों तो कुछ नहीं कहता; आईफ़ोन पर सूचनाएँ त्योहारों के कैलेंडर से तय होती हैं।
+- **EN:** Festival reminders are free, stay off until you turn them on in Settings, and can be turned off there at any time; only then does the phone ask about notices. You get one quiet notice after a festival, two a month at most. On Android the app counts new chat images once a day while charging and stays silent if few came in; on iPhone it plans the notices from a festival calendar.
+- **HI:** त्योहार के बाद याद दिलाना मुफ़्त है, यह तब तक बंद रहता है जब तक आप सेटिंग में इसे चालू न करें, और वहीं से कभी भी बंद हो सकता है; सूचना की अनुमति फ़ोन तभी माँगता है। त्योहार के बाद एक शांत सूचना आती है, महीने में ज़्यादा से ज़्यादा दो। एंड्रॉइड पर ऐप फ़ोन चार्ज होते समय दिन में एक बार चैट की नई तस्वीरें गिनता है, और कम आई हों तो कुछ नहीं कहता; आईफ़ोन पर सूचनाएँ त्योहारों के कैलेंडर से तय होती हैं।
 - **Proof:** `settings_screen.dart:148-170`, `:243`; `apps/app/lib/src/state/reminder_controller.dart:90-101`; `packages/engine/lib/src/reminders/real_reminders.dart:62` (fewer than 20 new images: no notice), `:102` (asks to allow notices when turned on); `packages/engine/lib/src/reminders/notice_calendar.dart:13-18`; `packages/engine/android/src/main/kotlin/app/shuddhify/engine/Reminders.kt:96-97`, `:110` (low importance); `packages/engine/ios/engine/Sources/engine/Reminders.swift:9`; `app_en.arb:352-354`.
 - **Website: yes.** Covered by "What is free, and what does Pro add?", which matches `main`.
 

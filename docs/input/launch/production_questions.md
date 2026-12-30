@@ -46,9 +46,9 @@ The options are not on the help page. Pick the one that matches the tally.
 
 Draft, true today (the features):
 
-> Tidymento finds forwarded images in the phone's gallery (good-morning cards, festival and quote cards, and copies of the same image), shows why each one was picked, and moves them to the phone's bin only when the person taps. The main features are: the search and its shelves; "Why is this here?" on each image; "Go one by one", to decide on one image at a time; Move to bin; and bringing images back from the bin inside the app. Settings has language (English, Hindi, Marathi), text size and "Write to us". Videos, festival reminders and clearing the festival, birthday, quote and devotional shelves are part of Pro, a one-time purchase; testers were not asked to buy it, so they could see those shelves but not clear them.
+> Tidymento finds forwarded images in the phone's gallery (good-morning cards, festival and quote cards, and copies of the same image), shows why each one was picked, and moves them to the phone's bin only when the person taps. The main features are: the search and its shelves; "Why is this here?" on each image; "Go one by one", to decide on one image at a time; Move to bin; and bringing images back from the bin inside the app. Settings has language (English, Hindi, Marathi), text size and "Write to us". Every shelf can be cleared for free, 11 images in one move and up to 51 in the very first one. Pro, a one-time purchase, moves everything that is ticked in one go; testers were not asked to buy it.
 
-> We expect a person to open the app when the phone's storage is full, let the first search run, which can take a while on a large gallery, clear the free shelves (good morning and copies) the same day, and come back after a festival.
+> We expect a person to open the app when the phone's storage is full, let the first search run, which can take a while on a large gallery, clear the first shelves the same day, and come back after a festival.
 
 Gaps:
 
@@ -91,7 +91,7 @@ No gap. The ages and phone price come from `docs/PRODUCT.md`; they describe who 
 
 Draft, true today:
 
-> Forwarded greetings fill people's galleries and are slow to remove by hand, and they sit among photos that matter. Tidymento finds them, puts them on shelves, and says in words why each one was picked. Nothing moves until the person taps, and the system bin keeps images for 30 days, so they can be brought back. The app is built to keep photos taken with the camera, favourites, photos of people, documents, bills, tickets and medical papers safe and leave them unticked, and it never ticks devotional images in advance. Everything happens on the phone: the app has no internet permission, no account, no ads and no analytics, and collects no data. Good-morning cards and copies can be cleared for free; Pro is one payment, with no subscription.
+> Forwarded greetings fill people's galleries and are slow to remove by hand, and they sit among photos that matter. Tidymento finds them, puts them on shelves, and says in words why each one was picked. Nothing moves until the person taps, and the system bin keeps images for 30 days, so they can be brought back. The app is built to keep photos taken with the camera, favourites, photos of people, documents, bills, tickets and medical papers safe and leave them unticked, and it never ticks devotional images in advance. Everything happens on the phone: the app has no internet permission, no account, no ads and no analytics, and collects no data. Every shelf can be cleared for free, 11 images at a time; Pro takes everything in one go, for one payment, with no subscription.
 
 No gap. "Built to keep … safe" is chosen on purpose: `docs/input/a29_outside.md` (C26) found ways in which a photo of people can still be ticked, so do not write "never" about those until Track A has closed them. The price is ₹199, if you add one. Leave out any number the app has not measured.
 

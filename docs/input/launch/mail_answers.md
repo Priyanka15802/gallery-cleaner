@@ -74,7 +74,7 @@ Checked against: `apps/app/lib/src/screens/shelves_screen.dart:132-133` (`Screen
 
 ## 4. I paid and Pro is not there
 
-**Likely mail:** "I paid for Pro but the festival shelf still opens the Pro page."
+**Likely mail:** "I paid for Pro but the button still says Move 11."
 
 **English**
 

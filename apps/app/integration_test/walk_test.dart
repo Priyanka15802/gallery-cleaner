@@ -5,6 +5,7 @@ import 'package:app/main.dart' as app;
 import 'package:app/src/app_scope.dart';
 import 'package:app/src/routes.dart';
 import 'package:app/src/state/app_settings.dart';
+import 'package:app/src/state/one_move.dart';
 import 'package:app/src/state/year_back.dart';
 import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/widgets/kept_photo_card.dart';
@@ -120,10 +121,33 @@ void _wholeWay() {
     expect((await engine.binState()).count, 0);
     expect(find.text(first.picked), findsOneWidget);
 
-    // "Yes" moves all of them, and nothing is called free yet.
+    // "Yes" moves all of them, and nothing is called free yet. The first clean takes
+    // up to 51, and Done says how it goes on: 11 at a time, with the phone's own
+    // question each time and none of ours.
     _answerWith(yes: true);
     await walk.move();
-    await walk.see(find.text(first.inBin));
+    if (first.ids.length > OneMove.first) {
+      await walk.see(find.text(text.doneMore));
+      await walk.picture('done-and-more');
+      expect((await engine.binState()).count, OneMove.first);
+      await walk.press(text.doneMore);
+      for (
+        var left = first.ids.length - OneMove.first;
+        left > 0;
+        left -= OneMove.free
+      ) {
+        await walk.see(find.text(text.reviewPicked(left, text.number(left))));
+        if (left == first.ids.length - OneMove.first) {
+          await walk.picture('eleven-at-a-time');
+        }
+        _answerWith(yes: true);
+        await walk.press(_moveLabel(text, left, limit: OneMove.free));
+      }
+      await walk.see(find.text(text.doneTitle));
+      expect(find.text(text.doneMore), findsNothing);
+    } else {
+      await walk.see(find.text(first.inBin));
+    }
     await walk.picture('done');
     // One of the person's own photos, if the phone found it while the shelf was
     // open. Nobody can buy Pro here, so its card does not take the place.
@@ -226,9 +250,19 @@ class _Walk {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  /// The button at the bottom, then the same one in our own question.
+  /// The button at the bottom, then the one in our own question.
   Future<void> move({String? picture}) async {
-    await press(text.reviewMove);
+    // "Move 51 of 77" while more are ticked than go in one move.
+    final button = find.descendant(
+      of: find.byType(KitButton),
+      matching: find.byWidgetPredicate(
+        (w) => w is Text && _isMove(text, w.data ?? ''),
+      ),
+    );
+    await see(button.hitTestable());
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(button.hitTestable().first);
+    await tester.pump(const Duration(milliseconds: 500));
     await see(find.text(text.cancel).hitTestable());
     if (picture != null) await this.picture(picture);
     await press(text.reviewMove);
@@ -343,6 +377,7 @@ class _Walk {
       (Routes.space, null, 'space'),
       if (year != null) (Routes.year, year, 'year'),
       (Routes.bin, null, 'bin'),
+      (Routes.everything, null, 'all-shelves'),
       (Routes.pro, null, 'pro'),
       (Routes.settings, null, 'settings'),
       (Routes.source, null, 'at-the-source'),
@@ -416,6 +451,16 @@ class _Picks {
   String get picked => text.reviewPicked(ids.length, text.number(ids.length));
   String get inBin => text.binHolds(ids.length, text.number(ids.length), size);
 }
+
+String _moveLabel(AppText text, int ticked, {required int limit}) =>
+    ticked > limit
+    ? text.moveSome(text.number(limit), text.number(ticked))
+    : text.reviewMove;
+
+bool _isMove(AppText text, String label) =>
+    label == text.reviewMove ||
+    RegExp(RegExp.escape(text.moveSome('#', '#')).replaceAll('#', r'[\d,]+'))
+        .hasMatch(label);
 
 Future<Set<String>> _shown(RealEngine engine) async => <String>{
   for (final shelf in Shelf.values)

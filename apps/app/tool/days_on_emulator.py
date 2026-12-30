@@ -321,19 +321,33 @@ def clear(shelf):
     nodes = show(shelf)
     ticked = find(nodes, "reviewPicked")
     say(f"{shelf}: {ticked[0].words if ticked else 'no count'}")
-    move = find(nodes, "reviewMove")
+    move = move_button(nodes)
     if not move or (ticked and "Nothing" in ticked[0].words):
         say("nothing to move")
         back()
         return
     # A person looks at them for a while. The own photo is looked for meanwhile.
     time.sleep(12)
+    more = "of" in move[0].words.split()
+    if more and pro:
+        broken(f"{today}: with Pro the button says {move[0].words}")
     tap(move[0])
     wait("cancel")
     if cleans == 0:
         picture("question")
     tap(find(look(), "reviewMove")[0])
-    wait("doneTitle", seconds=120)
+    before = ticked[0].words if ticked else None
+    if cleans == 0:
+        wait("doneTitle", seconds=120)
+        if find(look(), "doneMore"):
+            time.sleep(1.5)
+            show("done-and-more")
+            swipe(1100, 500)
+            show("done-and-more-further-down")
+            press("doneMore", scroll=True)
+            before = None
+    rounds = 1 + the_rest(before)
+    say(f"{shelf}: {rounds} moves")
     time.sleep(1.5)
     cleans += 1
     nodes = show("done")
@@ -355,11 +369,39 @@ def clear(shelf):
         if today in own_photo_on:
             broken(f"{today}: an own photo twice on one day")
         own_photo_on.add(today)
-    if "doneProTitle" in seen and (pro or cleans > 1):
+    if "doneProTitle" in seen and (pro or cleans > 1 or rounds > 1):
         broken(f"{today}: the card for Pro after clean {cleans}")
     press("backToShelves", scroll=True)
     time.sleep(1.5)
     show("shelves-after")
+
+
+def move_button(nodes):
+    """Move to bin, or "Move 11 of 342" while more are ticked than go in one move."""
+    return [n for n in find(nodes, "moveSome") if n.can_tap] or find(nodes, "reviewMove")
+
+
+def the_rest(before):
+    """The next ones, one tap and the phone's own question each time, until Done says that all
+    of them are in the bin. Returns how many moves that took."""
+    rounds = 0
+    end = time.time() + 600
+    while time.time() < end:
+        nodes = look()
+        if answer(nodes):
+            continue
+        if find(nodes, "doneTitle") and not find(nodes, "doneMore"):
+            return rounds
+        ticked = find(nodes, "reviewPicked")
+        # Only when the last ones are gone from the screen.
+        if ticked and ticked[0].words != before and (move := move_button(nodes)):
+            before = ticked[0].words
+            rounds += 1
+            if rounds == 1:
+                picture("next-round")
+            tap(move[0])
+        time.sleep(0.5)
+    raise SystemExit(f"The moves on {today} do not end.")
 
 
 def bin_page():
@@ -404,7 +446,7 @@ def live():
     clear("shelfGoodMorning")
     if pro:
         clear("shelfFestivals")
-        remind_me()
+    remind_me()
     leave()
 
     def day(date, *does, hour=19):
@@ -482,9 +524,7 @@ def live():
     say(f"reminders: {[(str(d), t) for d, t in told]}")
     if asked != 1:
         broken(f"The question for a rating came {asked} times")
-    if not pro and told:
-        broken("A reminder without Pro")
-    if pro and [str(d) for d, _ in told] != ["2027-01-18", "2027-01-27"]:
+    if [str(d) for d, _ in told] != ["2027-01-18", "2027-01-27"]:
         broken("The reminders did not come on 18 and 27 January")
 
 

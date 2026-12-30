@@ -353,6 +353,28 @@ Future<void> visitScreens(
   await tapOn(find.byType(ImageTile).first);
   await onScreen('bin_picked');
 
+  // After the first clean 11 go at a time, on a shelf and on all of them
+  // together. Whoever has Pro moves everything with one button.
+  await start(gallery());
+  await tapOn(button(text.welcomeButton));
+  await tapOn(find.widgetWithText(ShelfTile, text.shelf(Shelf.goodMorning)));
+  await tapOn(moveButton(text));
+  await tapOn(moveButton(text).last);
+  await tester.scrollUntilVisible(
+    button(text.doneMore),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tapOn(button(text.doneMore));
+  await onScreen('review_eleven');
+  await go('/everything');
+  await onScreen('everything');
+  await start(gallery(), store: FakeStore(start: ProStatus.pro));
+  await tapOn(button(text.welcomeButton));
+  await onScreen('shelves_pro');
+  await go('/everything');
+  await onScreen('everything_pro');
+
   // An own photo after a clean, and both ways out. Whoever has Pro sees no
   // card about it.
   for (final (name, way) in <(String, String)>[
@@ -422,7 +444,7 @@ Future<void> visitScreens(
   await go('/bin');
   await onScreen('bin_iphone');
 
-  // Videos, a part of Pro, with a question of their own when they are
+  // Videos, with a question of their own when they are
   // opened.
   Future<void> openVideos(VideoPhone phone, {StoreApi? store}) async {
     await start(phone, store: store);
