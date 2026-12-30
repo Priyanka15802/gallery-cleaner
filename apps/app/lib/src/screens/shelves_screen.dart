@@ -228,21 +228,33 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
             Builder(
               builder: (context) {
                 final shelfWidth = two ? _shelfWidth(context, width) : width;
+                final isOver = _scan.progress != null && !_scan.isRunning;
+                Widget heading(String words) => SizedBox(
+                  key: ValueKey<String>(words),
+                  width: width,
+                  child: KitHeading(child: Text(words, style: KitType.heading)),
+                );
+                Widget tile(ShelfSummary shelf) => SizedBox(
+                  key: ValueKey<Shelf>(shelf.shelf),
+                  width: shelfWidth,
+                  child: KitArrive(child: _tile(text, shelf)),
+                );
+                // Photos from the camera are among those that are kept safe, so
+                // once the search is over they stand with the person's own.
+                bool isOwn(ShelfSummary s) =>
+                    isOver && s.shelf == Shelf.protected;
                 // One parent for all, so that no shelf arrives a second time
                 // when the phone is turned.
                 return Wrap(
                   spacing: _gap,
                   runSpacing: _gap,
                   children: <Widget>[
+                    if (isOver && _scan.hasForwards) heading(text.fromChats),
                     for (final shelf in _scan.shelves)
-                      SizedBox(
-                        key: ValueKey<Shelf>(shelf.shelf),
-                        width: shelfWidth,
-                        child: KitArrive(child: _tile(text, shelf)),
-                      ),
+                      if (!isOwn(shelf)) tile(shelf),
                     // Once the search is over, so that it does not move down
                     // while shelves arrive.
-                    if (_scan.progress != null && !_scan.isRunning)
+                    if (isOver) ...<Widget>[
                       SizedBox(
                         key: const ValueKey<String>('more'),
                         width: shelfWidth,
@@ -250,18 +262,32 @@ class _ShelvesScreenState extends State<ShelvesScreen> {
                           // Of only some photos, the numbers would say nothing
                           // about the phone or a year.
                           places: onlySome ? null : _scan.places,
-                          screenshots: _scan.screenshots,
                           posters: _scan.posters,
                           withYear:
                               !onlySome &&
                               _scan.progress?.stage == ScanStage.done,
                           onSpace: () => _open(Routes.space),
-                          onVideos: () => _open(Routes.videos),
-                          onScreenshots: () => _open(Routes.screenshots),
                           onPosters: () => _open(Routes.posters),
                           onYear: (year) => _open(Routes.year, year),
                         ),
                       ),
+                      heading(text.ownTitle),
+                      for (final shelf in _scan.shelves)
+                        if (isOwn(shelf)) tile(shelf),
+                      SizedBox(
+                        key: const ValueKey<String>('own'),
+                        width: shelfWidth,
+                        child: OwnList(
+                          screenshots: _scan.screenshots,
+                          photos: _scan.ownPhotos,
+                          look: _scan.ownLook,
+                          onVideos: () => _open(Routes.videos),
+                          onScreenshots: () => _open(Routes.screenshots),
+                          onAlike: () => _open(Routes.alike),
+                          onBlurred: () => _open(Routes.blurred),
+                        ),
+                      ),
+                    ],
                   ],
                 );
               },

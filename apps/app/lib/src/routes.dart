@@ -46,6 +46,12 @@ abstract final class Routes {
   /// The posters whose day has passed.
   static const String posters = '/posters';
 
+  /// Several shots of one moment, from the person's own camera.
+  static const String alike = '/alike';
+
+  /// The person's own photos that are blurred or dark.
+  static const String blurred = '/blurred';
+
   /// Takes the [BinResult] of the move, or [Moved].
   static const String done = '/done';
   static const String bin = '/bin';
@@ -88,6 +94,8 @@ abstract final class Routes {
     videos => const VideosScreen(),
     screenshots => const ReviewScreen.screenshots(),
     posters => const ReviewScreen.posters(),
+    alike => const ReviewScreen.alike(),
+    blurred => const ReviewScreen.blurred(),
     bin => const BinScreen(),
     pro => const ProScreen(),
     settings => const SettingsScreen(),

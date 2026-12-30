@@ -11,18 +11,15 @@ import '../state/scan_controller.dart';
 import '../state/year_back.dart';
 import '../words.dart';
 
-/// What stands under the shelves once a search is over: where the space
-/// is, videos, screenshots, posters and the year. One quiet list, because the
-/// shelves matter more. Nothing at all when there is nothing to list.
+/// What stands under the shelves once a search is over: posters, where the
+/// space is and the year. One quiet list, because the shelves matter more.
+/// Nothing at all when there is nothing to list.
 class MoreList extends StatefulWidget {
   const MoreList({
     required this.places,
-    required this.screenshots,
     required this.posters,
     required this.withYear,
     required this.onSpace,
-    required this.onVideos,
-    required this.onScreenshots,
     required this.onPosters,
     required this.onYear,
     super.key,
@@ -33,16 +30,11 @@ class MoreList extends StatefulWidget {
   final Map<MediaSource, Place>? places;
 
   /// Null when there are none, or not known.
-  final Screenshots? screenshots;
-
-  /// Null when there are none, or not known.
   final PosterSummary? posters;
 
   /// The search has seen everything, so that the year's numbers are right.
   final bool withYear;
   final VoidCallback onSpace;
-  final VoidCallback onVideos;
-  final VoidCallback onScreenshots;
   final VoidCallback onPosters;
   final ValueChanged<YearBack> onYear;
 
@@ -81,28 +73,79 @@ class _MoreListState extends State<MoreList> {
     final year = widget.withYear ? _year : null;
     final places = widget.places ?? const <MediaSource, Place>{};
     final rows = <Widget>[
-      if (addUp(places.values).count > 0)
-        MoreRow(title: text.spaceTitle, onTap: widget.onSpace),
-      // Opening it asks for the videos, never before.
-      if (AppScope.of(context).engine is VideoApi)
-        MoreRow(title: text.videosTitle, onTap: widget.onVideos),
-      if (widget.screenshots case final Screenshots found)
-        MoreRow(
-          title: text.screenshotsTitle,
-          detail: text.size(found.bytes),
-          onTap: widget.onScreenshots,
-        ),
       if (widget.posters case final PosterSummary found)
         MoreRow(
           title: text.postersTitle,
           detail: text.size(found.bytes),
           onTap: widget.onPosters,
         ),
+      if (addUp(places.values).count > 0)
+        MoreRow(title: text.spaceTitle, onTap: widget.onSpace),
       if (year != null)
         MoreRow(
           title: text.yearTitleOf(year),
           onTap: () => widget.onYear(year),
         ),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return KitArrive(child: MoreCard(rows));
+  }
+}
+
+/// The person's own photos and videos, below everything from chats (B78).
+/// Nothing in them is ticked in advance but an extra copy of a video.
+class OwnList extends StatelessWidget {
+  const OwnList({
+    required this.screenshots,
+    required this.photos,
+    required this.look,
+    required this.onVideos,
+    required this.onScreenshots,
+    required this.onAlike,
+    required this.onBlurred,
+    super.key,
+  });
+
+  /// Null when there are none, or not known.
+  final Screenshots? screenshots;
+
+  /// Null when not known.
+  final OwnPhotos? photos;
+
+  /// Null once every photo was seen.
+  final OwnPhotosLook? look;
+  final VoidCallback onVideos;
+  final VoidCallback onScreenshots;
+  final VoidCallback onAlike;
+  final VoidCallback onBlurred;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    // The look finds more and more. So its two lines are the last, and nothing
+    // below them moves when one of them goes because there was nothing.
+    MoreRow? found(String title, int count, int bytes, VoidCallback onTap) =>
+        count == 0 && look == null
+        ? null
+        : MoreRow(
+            title: title,
+            detail: count == 0 ? text.ownLooking : text.size(bytes),
+            onTap: onTap,
+          );
+    final rows = <Widget>[
+      // Opening it asks for the videos, never before.
+      if (AppScope.of(context).engine is VideoApi)
+        MoreRow(title: text.videosTitle, onTap: onVideos),
+      if (screenshots case final Screenshots found)
+        MoreRow(
+          title: text.screenshotsTitle,
+          detail: text.size(found.bytes),
+          onTap: onScreenshots,
+        ),
+      if (photos case (:final alike, :final blurred)) ...<Widget>[
+        ?found(text.alikeTitle, alike.count, alike.bytes, onAlike),
+        ?found(text.blurredTitle, blurred.count, blurred.bytes, onBlurred),
+      ],
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
     return KitArrive(child: MoreCard(rows));

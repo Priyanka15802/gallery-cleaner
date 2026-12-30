@@ -12,6 +12,9 @@ import 'search_behind.dart';
 /// oldest is.
 typedef Screenshots = ({int count, int bytes, DateTime oldest});
 
+/// What was found among the person's own photos so far (B78).
+typedef OwnPhotos = ({AlikeSummary alike, BlurredSummary blurred});
+
 /// Runs the scan and keeps the shelves up to date while it works.
 class ScanController extends ChangeNotifier {
   ScanController(this._engine, this._notes, {this.now = DateTime.now}) {
@@ -372,6 +375,77 @@ class ScanController extends ChangeNotifier {
     }
   }
 
+  /// Null until a search has finished, and with an engine that does not know
+  /// them.
+  OwnPhotos? _ownPhotos;
+  OwnPhotos? get ownPhotos => _ownPhotos;
+
+  /// Whether any was found so far.
+  bool hasOwn({required bool alike}) => switch (_ownPhotos) {
+    final own? => (alike ? own.alike.count : own.blurred.count) > 0,
+    null => false,
+  };
+
+  StreamSubscription<OwnPhotosLook>? _ownLooking;
+  OwnPhotosLook? _ownLook;
+
+  /// How far the look at the person's own photos is. Null when it is over, and
+  /// when it could not begin.
+  OwnPhotosLook? get ownLook => switch (_ownLook) {
+    final look? when _ownLooking != null && look.done < look.total => look,
+    _ => null,
+  };
+
+  Future<OwnPhotos?> _readOwnPhotos() async {
+    if (isRunning || _progress?.stage != ScanStage.done) return null;
+    if (_engine is! OwnPhotosApi) return null;
+    final api = _engine as OwnPhotosApi;
+    try {
+      return (
+        alike: await api.alikeSummary(),
+        blurred: await api.blurredSummary(),
+      );
+    } on Exception {
+      // The shelves then do without.
+      return null;
+    }
+  }
+
+  /// Once a search is over, and until all of them were seen. The engine makes
+  /// room for the next search by itself.
+  void _lookAtOwnPhotos() {
+    if (_ownLooking != null || _ownPhotos == null) return;
+    var isReading = false;
+    _ownLooking = (_engine as OwnPhotosApi).lookAtOwnPhotos().listen(
+      (look) async {
+        _ownLook = look;
+        if (isReading) return;
+        isReading = true;
+        final found = await _readOwnPhotos();
+        isReading = false;
+        if (_disposed || found == null) return;
+        _ownPhotos = found;
+        _notify();
+      },
+      // Those that were not seen are then not offered.
+      onError: (Object _) {},
+      onDone: () async {
+        _ownLooking = null;
+        final found = await _readOwnPhotos();
+        if (_disposed || found == null) return;
+        _ownPhotos = found;
+        _notify();
+      },
+    );
+  }
+
+  void _stopOwnLook() {
+    unawaited(_ownLooking?.cancel());
+    _ownLooking = null;
+    _ownLook = null;
+    _ownPhotos = null;
+  }
+
   Future<Screenshots?> _readScreenshots() async {
     if (isRunning || _progress?.stage != ScanStage.done) return null;
     if (_engine is! ScreenshotApi) return null;
@@ -492,6 +566,7 @@ class ScanController extends ChangeNotifier {
     _isStopping = false;
     _screenshots = null;
     _posters = null;
+    _stopOwnLook();
     _ended = Completer<void>();
     _untilLess = Timer(firstWinWait, () {
       _lessIsEnough = true;
@@ -571,6 +646,7 @@ class ScanController extends ChangeNotifier {
     _isListed = _wasListed = false;
     _screenshots = null;
     _posters = null;
+    _stopOwnLook();
     _before = null;
     _last = null;
     _news = const <Shelf, int>{};
@@ -586,6 +662,7 @@ class ScanController extends ChangeNotifier {
     // Together with the shelves, so that nothing below moves later.
     final screenshots = await _readScreenshots();
     final posters = await _readPosters();
+    final own = await _readOwnPhotos();
     final places = isRunning ? null : await _placesNow();
     final news = await _readNews(found);
     // An older answer never replaces a newer one. A slow answer still counts,
@@ -596,6 +673,7 @@ class ScanController extends ChangeNotifier {
     // A search may have begun in the meantime.
     _screenshots = isRunning ? null : screenshots;
     _posters = isRunning ? null : posters;
+    _ownPhotos = isRunning ? null : own;
     if (!isRunning) {
       _places = places;
       _news = news;
@@ -603,6 +681,7 @@ class ScanController extends ChangeNotifier {
     _chooseFirst();
     _notify();
     unawaited(_renewPictures());
+    _lookAtOwnPhotos();
   }
 
   List<ShelfSummary> _inOrder(List<ShelfSummary> found, Map<Shelf, int> news) {
@@ -770,6 +849,7 @@ class ScanController extends ChangeNotifier {
     // Not cancelScan, which is the person's Stop. Without a listener the engine
     // stops as well, and the phone may finish the search while it charges.
     unawaited(_running?.cancel());
+    unawaited(_ownLooking?.cancel());
     unawaited(_stopLooking());
     super.dispose();
   }

@@ -149,6 +149,8 @@ extension Words on AppText {
     Finding finding, {
     bool asScreenshot = false,
     bool asPoster = false,
+    bool asAlike = false,
+    bool asBlurred = false,
   }) {
     final video = finding.item.isVideo;
     return <String>[
@@ -162,6 +164,10 @@ extension Words on AppText {
         whyScreenshot
       else if (asPoster)
         whyPoster
+      else if (asAlike)
+        whyAlike
+      else if (asBlurred)
+        whyBlurred
       else if (finding.shelf == Shelf.notSure ||
           finding.guards.isEmpty && finding.confidence < Finding.tickFrom)
         // The engine sees a few still pictures of a video at most, so it cannot

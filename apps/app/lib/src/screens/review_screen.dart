@@ -11,6 +11,7 @@ import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
 import '../state/one_move.dart';
+import '../state/own_pile.dart';
 import '../state/review_controller.dart';
 import '../state/scan_controller.dart';
 import '../state/swipe_session.dart';
@@ -33,6 +34,7 @@ class ReviewScreen extends StatefulWidget {
        screenshots = false,
        posters = false,
        greetings = false,
+       own = null,
        top = null;
 
   /// The person's videos, largest first. Only for an engine that is also a
@@ -44,6 +46,7 @@ class ReviewScreen extends StatefulWidget {
       posters = false,
       greetings = false,
       everything = false,
+      own = null,
       priceSquare = priceSquareByDefault;
 
   /// Only the videos that look like greetings. Nothing is ticked in advance.
@@ -54,6 +57,7 @@ class ReviewScreen extends StatefulWidget {
       posters = false,
       greetings = true,
       everything = false,
+      own = null,
       priceSquare = priceSquareByDefault,
       top = null;
 
@@ -66,6 +70,7 @@ class ReviewScreen extends StatefulWidget {
       posters = false,
       greetings = false,
       everything = false,
+      own = null,
       priceSquare = priceSquareByDefault,
       top = null;
 
@@ -78,6 +83,7 @@ class ReviewScreen extends StatefulWidget {
       posters = true,
       greetings = false,
       everything = false,
+      own = null,
       priceSquare = priceSquareByDefault,
       top = null;
 
@@ -86,10 +92,36 @@ class ReviewScreen extends StatefulWidget {
     : shelf = null,
       tickLookGroups = false,
       everything = true,
+      own = null,
       priceSquare = priceSquareByDefault,
       screenshots = false,
       posters = false,
       greetings = false,
+      top = null;
+
+  /// Several shots of one moment, from the person's own camera. Only for an
+  /// engine that is also an [OwnPhotosApi], as the next one.
+  const ReviewScreen.alike({super.key})
+    : shelf = null,
+      tickLookGroups = false,
+      screenshots = false,
+      posters = false,
+      greetings = false,
+      everything = false,
+      own = OwnPile.alike,
+      priceSquare = priceSquareByDefault,
+      top = null;
+
+  /// The person's own photos that are blurred or dark, by year.
+  const ReviewScreen.blurred({super.key})
+    : shelf = null,
+      tickLookGroups = false,
+      screenshots = false,
+      posters = false,
+      greetings = false,
+      everything = false,
+      own = OwnPile.blurred,
+      priceSquare = priceSquareByDefault,
       top = null;
 
   /// Whether the way to everything at once is the twelfth square of the grid
@@ -111,6 +143,9 @@ class ReviewScreen extends StatefulWidget {
   final bool posters;
   final bool greetings;
 
+  /// Null everywhere but among the person's own photos.
+  final OwnPile Function(OwnPhotosApi photos)? own;
+
   /// Stands above the grid. Only among all videos.
   final Widget? top;
 
@@ -128,6 +163,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
     ),
     null when widget.everything => ReviewController.everything(
       AppScope.of(context).engine,
+      binLog: AppScope.of(context).binLog,
+    ),
+    null when widget.own != null => ReviewController.own(
+      AppScope.of(context).engine,
+      widget.own!(AppScope.of(context).engine as OwnPhotosApi),
       binLog: AppScope.of(context).binLog,
     ),
     null when widget.screenshots => ReviewController.screenshots(
@@ -237,6 +277,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   /// The search has moved on and may have taken some ticks back.
   void _onSearch() {
+    // Nothing was found yet when this page was opened.
+    if (_review.isOwn &&
+        _review.isEmpty &&
+        !_review.isLoading &&
+        !_review.hasFailed &&
+        (_scan.hasOwn(alike: _review.isAlike))) {
+      unawaited(_review.load());
+      return;
+    }
     final stage = _scan.progress?.stage;
     if (stage == _stage || _review.isLoading) return;
     _stage = stage;
@@ -525,7 +574,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   alignment: _review.isEmpty
                       ? Alignment.topCenter
                       : AlignmentDirectional.topStart,
-                  child: _Top(_review),
+                  child: _Top(_review, scan: _scan),
                 ),
               ),
               if (_limit case final int limit
@@ -558,34 +607,51 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     child: _OneByOne(_review, onStart: _swipe),
                   ),
                 ),
-              for (final group in _review.groups) ...<Widget>[
-                if (_review.canPick)
-                  SliverToBoxAdapter(child: _GroupHead(group, review: _review)),
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: KitSpace.xs),
-                  sliver: SliverGrid.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 140,
-                          mainAxisSpacing: KitSpace.xs,
-                          crossAxisSpacing: KitSpace.xs,
-                        ),
-                    itemCount: group.items.length + (_hasSquare(group) ? 1 : 0),
-                    itemBuilder: (context, i) {
-                      if (_hasSquare(group)) {
-                        if (i == OneMove.free) return _square();
-                        if (i > OneMove.free) i--;
-                      }
-                      return _ReviewTile(
-                        group.items[i],
-                        key: ValueKey<String>(group.items[i].item.id),
-                        review: _review,
-                        onEnlarge: _enlarge,
-                      );
-                    },
+              if (_review.isAlike)
+                // There can be thousands, so each is built when it is near.
+                SliverList.builder(
+                  itemCount: _review.groups.length,
+                  itemBuilder: (context, i) => _Moment(
+                    _review.groups[i],
+                    key: ObjectKey(_review.groups[i].items.first),
+                    review: _review,
+                    onEnlarge: _enlarge,
                   ),
-                ),
-              ],
+                )
+              else
+                for (final group in _review.groups) ...<Widget>[
+                  if (_review.canPick)
+                    SliverToBoxAdapter(
+                      child: _GroupHead(group, review: _review),
+                    ),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: KitSpace.xs,
+                    ),
+                    sliver: SliverGrid.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 140,
+                            mainAxisSpacing: KitSpace.xs,
+                            crossAxisSpacing: KitSpace.xs,
+                          ),
+                      itemCount:
+                          group.items.length + (_hasSquare(group) ? 1 : 0),
+                      itemBuilder: (context, i) {
+                        if (_hasSquare(group)) {
+                          if (i == OneMove.free) return _square();
+                          if (i > OneMove.free) i--;
+                        }
+                        return _ReviewTile(
+                          group.items[i],
+                          key: ValueKey<String>(group.items[i].item.id),
+                          review: _review,
+                          onEnlarge: _enlarge,
+                        );
+                      },
+                    ),
+                  ),
+                ],
               SliverToBoxAdapter(
                 child: SizedBox(height: KitSpace.pageEnd(context)),
               ),
@@ -620,6 +686,8 @@ extension on ReviewController {
     null when isEverything => text.allTitle,
     null when isScreenshots => text.screenshotsTitle,
     null when isPosters => text.postersTitle,
+    null when isAlike => text.alikeTitle,
+    null when isBlurred => text.blurredTitle,
     null when isGreetings => text.videosGreetings,
     null => text.videosTitle,
   };
@@ -627,9 +695,10 @@ extension on ReviewController {
 
 /// What this shelf is about and how to use it, or why it is empty.
 class _Top extends StatelessWidget {
-  const _Top(this.review);
+  const _Top(this.review, {required this.scan});
 
   final ReviewController review;
+  final ScanController scan;
 
   @override
   Widget build(BuildContext context) {
@@ -646,6 +715,10 @@ class _Top extends StatelessWidget {
         ? text.videosNote
         : review.isPosters
         ? text.postersNote
+        : review.isAlike
+        ? text.alikeNote
+        : review.isBlurred
+        ? text.blurredNote
         : text.screenshotsNote;
     final muted = KitType.body.copyWith(color: KitColors.of(context).textMuted);
     return Padding(
@@ -666,6 +739,7 @@ class _Top extends StatelessWidget {
             ),
           if (note != null && !(shelf == null && review.isEmpty))
             Text(note, style: KitType.label),
+          if (review.isOwn) _StillLooking(scan),
           if (shelf == Shelf.notSure && review.hasTickAll)
             Text(text.notSureTickNote, style: KitType.body),
           if (review.hasFailed && review.isEmpty)
@@ -709,6 +783,29 @@ class _Top extends StatelessWidget {
       ),
     );
   }
+}
+
+/// How far the look at the person's own photos is. The page itself never grows
+/// under a finger.
+class _StillLooking extends StatelessWidget {
+  const _StillLooking(this.scan);
+
+  final ScanController scan;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: scan,
+    builder: (context, _) {
+      final text = AppText.of(context);
+      return switch (scan.ownLook) {
+        null => const SizedBox.shrink(),
+        OwnPhotosLook(:final done, :final total) => Text(
+          text.ownLookingFar(text.number(done), text.number(total)),
+          style: KitType.body,
+        ),
+      };
+    },
+  );
 }
 
 /// The way into [SwipeScreen]. It rests while nothing is undecided, but stays
@@ -770,6 +867,7 @@ class _GroupHead extends StatelessWidget {
       review.shelf == Shelf.festivals ||
       group.shelf != null ||
       group.year != null ||
+      group.isMoment ||
       switch (group.look) {
         null => false,
         // With nothing surer above it, it is simply this shelf.
@@ -785,6 +883,7 @@ class _GroupHead extends StatelessWidget {
     LookGroup.rest => text.reviewOthers,
     LookGroup.unread => text.reviewUnreadCards,
     null when group.shelf != null => text.shelf(group.shelf!),
+    null when group.isMoment => text.date(group.items.first.item.addedAt),
     null =>
       group.year == null ? text.festival(group.festivalKey) : '${group.year}',
   };
@@ -823,7 +922,9 @@ class _GroupHead extends StatelessWidget {
               final name = _name(context, text);
               if (large ||
                   button != null &&
-                      (group.look != null || group.shelf != null) &&
+                      (group.look != null ||
+                          group.shelf != null ||
+                          group.isMoment) &&
                       !_wordsFit(context, text, space.maxWidth / 2)) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -885,7 +986,7 @@ class _GroupHead extends StatelessWidget {
           Semantics(
             sortKey: const OrdinalSortKey(1),
             child: Text(
-              (group.year == null
+              (group.year == null || review.isBlurred
                   ? text.scanFound
                   : review.isPosters
                   ? text.postersFound
@@ -909,10 +1010,16 @@ class _GroupHead extends StatelessWidget {
       _named ? '$label. ${_title(text)}' : null;
 
   bool get _isWhole =>
-      group.year != null || review.isGreetings || group.look != null;
+      group.year != null ||
+      group.isMoment ||
+      review.isGreetings ||
+      group.look != null;
 
-  String _tickAll(AppText text) =>
-      _isWhole ? text.screenshotsTickYear : text.reviewTickPicks;
+  String _tickAll(AppText text) => group.isMoment
+      ? text.alikeTickOthers
+      : _isWhole
+      ? text.screenshotsTickYear
+      : text.reviewTickPicks;
 
   /// While the careful look for people goes on, one button says how many it can
   /// tick so far, and stands still once something is ticked. Otherwise it would
@@ -980,13 +1087,89 @@ class _GroupHead extends StatelessWidget {
   );
 }
 
+/// Several shots of one moment. The sharpest one is large, and says that we
+/// would keep it.
+class _Moment extends StatelessWidget {
+  const _Moment(
+    this.group, {
+    required this.review,
+    required this.onEnlarge,
+    super.key,
+  });
+
+  final ReviewGroup group;
+  final ReviewController review;
+  final ValueChanged<Finding> onEnlarge;
+
+  static const double _gap = KitSpace.xs;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(Finding finding, double side, {bool keep = false}) =>
+        SizedBox.square(
+          dimension: side,
+          child: _ReviewTile(
+            finding,
+            key: ValueKey<String>(finding.item.id),
+            review: review,
+            keep: keep,
+            onEnlarge: onEnlarge,
+          ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _GroupHead(group, review: review),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: KitSpace.xs),
+          child: LayoutBuilder(
+            builder: (context, room) {
+              // As many as in the grids of the other pages.
+              final columns = math.max(3, (room.maxWidth / 140).ceil());
+              final side = ((room.maxWidth + _gap) / columns - _gap)
+                  .floorToDouble();
+              final [first, ...others] = group.items;
+              final beside = 2 * (columns - 2);
+              Widget some(Iterable<Finding> those) => Wrap(
+                spacing: _gap,
+                runSpacing: _gap,
+                children: <Widget>[for (final one in those) tile(one, side)],
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: _gap,
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: _gap,
+                    children: <Widget>[
+                      tile(first, 2 * side + _gap, keep: true),
+                      Expanded(child: some(others.take(beside))),
+                    ],
+                  ),
+                  if (others.length > beside) some(others.skip(beside)),
+                ],
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: KitSpace.m),
+      ],
+    );
+  }
+}
+
 class _ReviewTile extends StatelessWidget {
   const _ReviewTile(
     this.finding, {
     required this.review,
     required this.onEnlarge,
+    this.keep = false,
     super.key,
   });
+
+  /// The one of its moment that we would keep.
+  final bool keep;
 
   final Finding finding;
   final ReviewController review;
@@ -996,20 +1179,27 @@ class _ReviewTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final id = finding.item.id;
-    final stays = finding.guards.isNotEmpty || finding.isBestCopy;
+    // The camera's guard says nothing where all are from the camera.
+    final guards = review.isOwn
+        ? finding.guards.where((g) => g != Guard.takenWithCamera)
+        : finding.guards;
+    final stays = guards.isNotEmpty || finding.isBestCopy || keep;
     final video = finding.item.isVideo;
     final times = review.timesHere(finding);
     // Videos are shown largest first, so their size matters.
     final sign = video
         ? text.size(finding.item.bytes)
         : times == null
-        ? null
+        ? keep
+              ? text.alikeKeep
+              : null
         : text.reviewTimes(text.number(times));
     final label = <String>[
       text.spoken(finding.item),
-      ?sign,
+      if (!keep) ?sign,
       if (finding.isBestCopy) text.whyBestCopy,
-      for (final guard in finding.guards) text.guard(guard),
+      if (keep) text.alikeKeep,
+      for (final guard in guards) text.guard(guard),
     ].join('. ');
     final picture = sign == null
         ? Thumbnail(id)
