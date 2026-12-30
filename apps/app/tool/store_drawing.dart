@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +17,59 @@ Future<void> loadStoreFonts() async {
   final icons = FontLoader('MaterialIcons')
     ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
   await Future.wait(<Future<void>>[anek.load(), icons.load()]);
+}
+
+/// The gold of the icon, from the middle to the edge, and the letters on it.
+const List<Color> _gold = <Color>[
+  Color(0xFFFFD766),
+  Color(0xFFFFC02F),
+  Color(0xFFF5A41C),
+];
+const Color storeInk = Color(0xFF3A1D00);
+const Color storeShade = Color(0x59461C00);
+
+Future<ui.Image> loadPicture(String path) async {
+  final codec = await ui.instantiateImageCodec(File(path).readAsBytesSync());
+  return (await codec.getNextFrame()).image;
+}
+
+void paintGold(Canvas canvas, Size size) => canvas.drawRect(
+  Offset.zero & size,
+  Paint()
+    ..shader = ui.Gradient.radial(
+      size.center(Offset.zero),
+      size.longestSide * 0.7,
+      _gold,
+      const <double>[0, 0.5, 1],
+    ),
+);
+
+/// The camera and its cards as wide as [width], with a soft shadow.
+void paintScene(Canvas canvas, ui.Image scene, Offset at, double width) {
+  final from =
+      Offset.zero & Size(scene.width.toDouble(), scene.height.toDouble());
+  final to = at & Size(width, width * scene.height / scene.width);
+  final blur = width * 0.011;
+  canvas
+    ..drawImageRect(
+      scene,
+      from,
+      to.shift(Offset(0, width * 0.019)),
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..colorFilter = const ColorFilter.mode(storeShade, BlendMode.srcIn)
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: blur,
+          sigmaY: blur,
+          tileMode: TileMode.decal,
+        ),
+    )
+    ..drawImageRect(
+      scene,
+      from,
+      to,
+      Paint()..filterQuality = FilterQuality.medium,
+    );
 }
 
 /// Words in the middle of [box], smaller when they would not fit, so that a
