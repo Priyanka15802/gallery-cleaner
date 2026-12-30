@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'look_phone.dart';
 import 'memory_phone.dart';
 import 'quiet_phone.dart';
 import 'space_phone.dart';
@@ -396,6 +397,11 @@ Future<void> visitScreens(
     await tapOn(button(text.swipeKeep));
   }
   await onScreen('swipe_over');
+
+  // The same shelf with every kind of image, in its groups.
+  await start(LookPhone.mixed(40));
+  await go('/review', Shelf.notSure);
+  await onScreen('review_not_sure_groups');
 
   // On an iPhone the bin shows steps instead of buttons.
   final iPhone = FakeEngine(
