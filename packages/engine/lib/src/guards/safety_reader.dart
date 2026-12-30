@@ -41,6 +41,17 @@ final class SafetyReader {
   /// 4. Of 443 drawn cards this takes the tick from one, and 0.25 from 11.
   static const double _somebodyInPart = 0.4;
 
+  /// On a blurred or dark photo both looks are less sure. Nothing is lost there
+  /// but the tick that comes with a whole year, so less is enough (B78). Of 180
+  /// free photos of people, made blurred, this misses 9 and the limits above 33.
+  /// It takes 120 of 180 others for people as well, and half of these limits
+  /// would take 155.
+  static const double _perhapsSomebody = 0.1;
+  static const double _perhapsInPart = 0.2;
+
+  /// Made small, a blurred face has edges again.
+  static const int _poorSide = 400;
+
   /// Null when the image is gone, damaged, or could not be looked at. The rules
   /// tick nothing without these facts. The preview in the answer also suits
   /// `ImageFingerprint`.
@@ -59,6 +70,17 @@ final class SafetyReader {
     }
   }
 
+  /// Only the preview, with a longer side of [side]. The quick search for faces
+  /// comes with it.
+  Future<SafetyRow?> readPreview(String uri, int side) async {
+    try {
+      return await _api.inspect(uri, side, _smallestFace, side);
+    } on PlatformException catch (error) {
+      if (error.code == 'channel-error') rethrow;
+      return null;
+    }
+  }
+
   /// Loads the models for both looks, with one picture and nothing else to look
   /// at. The first image of a search then need not wait for them.
   Future<void> warmUp(String uri) => Future.wait(<Future<void>>[
@@ -70,11 +92,39 @@ final class SafetyReader {
   /// Looks for people once more: for faces with ML Kit's accurate mode, and for
   /// whole people with a model of its own. Null when it could
   /// not be done: that must never pass for "nobody there".
-  Future<CloserLook?> lookCloser(String uri) async {
+  Future<CloserLook?> lookCloser(String uri) => _look(
+    uri,
+    side: _closerSide,
+    somebody: _surelySomebody,
+    inPart: _somebodyInPart,
+  );
+
+  /// The same for a blurred or dark photo. It rather finds one too many.
+  Future<CloserLook?> lookAtPoor(String uri) async {
+    for (final side in <int>[_poorSide, _closerSide]) {
+      final look = await _look(
+        uri,
+        side: side,
+        somebody: _perhapsSomebody,
+        inPart: _perhapsInPart,
+      );
+      if (look == null || look.showsPerson || look.faces.isNotEmpty) {
+        return look;
+      }
+    }
+    return const CloserLook();
+  }
+
+  Future<CloserLook?> _look(
+    String uri, {
+    required int side,
+    required double somebody,
+    required double inPart,
+  }) async {
     try {
       final people = await _api.findPeople(
         uri,
-        _closerSide,
+        side,
         _closerSmallestFace,
         _facePart,
         _personPart,
@@ -82,9 +132,7 @@ final class SafetyReader {
       if (people == null) return null;
       return CloserLook(
         faces: people.faces,
-        showsPerson:
-            people.person >= _surelySomebody ||
-            people.personInPart >= _somebodyInPart,
+        showsPerson: people.person >= somebody || people.personInPart >= inPart,
       );
     } on PlatformException catch (error) {
       if (error.code == 'channel-error') rethrow;
