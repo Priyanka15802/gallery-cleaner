@@ -394,12 +394,12 @@ Each version in Google Play gets a line here when it is uploaded: its number (it
 | Search from the start, alone | 216, 217 and 216 s | 15, 12 and 11 s |
 | The same while a page waits for the look at own photos | 210, 217 and 216 s | 16, 12 and 11 s |
 | Own photos opened during a search | none | none |
-| The look afterwards, for each photo | 1,069 ms | 290 ms |
+| The look afterwards, for each photo | 1,069 and 1,210 ms | 290 and 231 ms |
 | Shots of one moment put together | 52 of 58 groups | 51 of 58 groups |
 | Traps put together, of 89 | 0 | 0 |
 | Ticked in advance | 0 | 0 |
 
-So the search does not become slower, and 1,000 own photos take about 18 minutes on a slow phone, only while the app is open. A photo with other shots beside it, or a blurred one, takes longer than a photo that stands alone. On this machine the comparison of two shots was also tried on 6,158 pairs, among them about 5,600 traps, and joined no trap.
+So the search does not become slower, and 1,000 own photos take about 20 minutes on a phone as slow as that, only while the app is open. A photo with other shots beside it, or a blurred one, takes longer than a photo that stands alone. On this machine the comparison of two shots was also tried on 6,158 pairs, among them about 5,600 traps, and joined no trap.
 
 How sure somebody has to be on a blurred photo was measured with the model for whole people alone, on 60 free photos with people and 60 without, each blurred in three ways and once made dark:
 
