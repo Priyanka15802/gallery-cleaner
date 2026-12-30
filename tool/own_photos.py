@@ -186,8 +186,7 @@ def score(folder, said):
     rows = {}
     for line in text.splitlines():
         if line.startswith("{"):
-            row = json.loads(line)
-            rows[row["name"]] = row
+            rows.update((row["name"], row) for row in json.loads(line)["rows"])
     if missing := notes.keys() - rows.keys():
         sys.exit(f"::error::The app said nothing about {len(missing)} photos, such as {min(missing)}.")
     sets, wrong = {}, []

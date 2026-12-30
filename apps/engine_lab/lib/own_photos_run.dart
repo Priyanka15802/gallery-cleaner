@@ -109,23 +109,36 @@ class _OwnPhotosRunPageState extends State<OwnPhotosRunPage> {
       'own photos: ${alike.groups} groups with ${alike.count} more photos, '
       '${blurred.count} blurred or dark',
     );
-    for (final MapEntry(key: id, value: name) in names.entries) {
-      final (key, at, shot) = inGroup[id] ?? (null, null, null);
-      _say(
-        jsonEncode({
-          'name': name,
-          'group': key,
-          'place': at,
-          'poor': poor.containsKey(id),
-          'others': (shot ?? poor[id])?.goesWithOthers ?? false,
-          'ticked':
-              ticked.contains(id) ||
-              (shot?.finding.tickedInAdvance ?? false) ||
-              (poor[id]?.finding.tickedInAdvance ?? false),
-        }),
-      );
+    final rows = <Map<String, Object?>>[
+      for (final MapEntry(key: id, value: name) in names.entries)
+        _about(name, inGroup[id], poor[id], isTicked: ticked.contains(id)),
+    ];
+    // The system log loses lines when many come at once, and cuts long ones.
+    for (var i = 0; i < rows.length; i += 10) {
+      _say(jsonEncode({'rows': rows.sublist(i, min(i + 10, rows.length))}));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     _say('finished');
+  }
+
+  static Map<String, Object?> _about(
+    String name,
+    (String, int, OwnShot)? inGroup,
+    OwnShot? poor, {
+    required bool isTicked,
+  }) {
+    final shot = inGroup?.$3 ?? poor;
+    return {
+      'name': name,
+      'group': inGroup?.$1,
+      'place': inGroup?.$2,
+      'poor': poor != null,
+      'others': shot?.goesWithOthers ?? false,
+      'ticked':
+          isTicked ||
+          (inGroup?.$3.finding.tickedInAdvance ?? false) ||
+          (poor?.finding.tickedInAdvance ?? false),
+    };
   }
 
   @override
