@@ -1,0 +1,100 @@
+name: own-photos
+# B78: photos that look alike, and blurred ones. A camera's folder with shots of one
+# moment and traps that only look like one, on Android emulators with two and with
+# four processors. The photos are fetched on each machine and never uploaded.
+# When that look changes, or by hand.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "packages/engine/lib/src/alike/**"
+      - "apps/engine_lab/lib/own_photos_run.dart"
+      - "tool/own_photos.*"
+      - ".github/workflows/own_photos.yml"
+  push:
+    branches: ["claude/*-own-photos-engine"]
+  workflow_dispatch:
+
+concurrency:
+  group: own-photos-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Maven Central refuses a machine that asks for too many files. ci.yml saves these on main.
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: apk-gradle-${{ hashFiles('apps/*/pubspec.lock', 'apps/*/android/**/*.kts', 'packages/engine/android/*.kts') }}
+          restore-keys: apk-gradle-
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build the release app for the emulator
+        run: |
+          cd apps/engine_lab
+          # Maven Central sometimes answers "too many requests" for a minute.
+          for wait in 60 120 0; do
+            flutter build apk --release --target-platform android-x64 && exit 0
+            sleep "$wait"
+          done
+          exit 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: own-apk
+          path: apps/engine_lab/build/app/outputs/flutter-apk/app-release.apk
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        phone:
+          # As slow as we can make one: ML Kit is far slower with two processors.
+          - { api: 30, cores: 2, memory: 2048M }
+          - { api: 36, cores: 4, memory: 4096M }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: own-apk
+          path: out
+      - name: Fetch the photos
+        run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python tool/own_photos.py fetch out/own
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          LONGEST: 2400
+        with:
+          api-level: ${{ matrix.phone.api }}
+          target: google_apis
+          arch: x86_64
+          cores: ${{ matrix.phone.cores }}
+          ram-size: ${{ matrix.phone.memory }}
+          disk-size: 8G
+          script: bash tool/people_on_emulator.sh out/app-release.apk own
+      - if: always()
+        run: cat out/own/result.md >> "$GITHUB_STEP_SUMMARY" || true

@@ -5,7 +5,9 @@
 # else stands beside them.
 # With "look", the images of tool/take_a_look.py. Fails when "Tick all" would take one
 # on which our careful look finds a person.
-# Usage: people_on_emulator.sh <engine_lab.apk> [people|posters|look]
+# With "own", the camera's photos of tool/own_photos.py. Fails when a group mixes two
+# moments, or anything is ticked.
+# Usage: people_on_emulator.sh <engine_lab.apk> [people|posters|look|own]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 apk="${1:?apk missing}"
@@ -61,6 +63,7 @@ adb shell dumpsys meminfo "$app" | grep -E "(Java Heap|Native Heap|Code|Private 
 grep -v '^{' "$log"
 case "$what" in
   posters) python3 tool/posters.py score out/posters "$log" ;;
+  own) python3 tool/own_photos.py score out/own "$log" ;;
   look) python3 tool/take_a_look.py score out/look "$log" ;;
   *) python3 tool/people_photos.py score out/people "$log" ;;
 esac

@@ -107,6 +107,11 @@ def fetch(folder):
             ImageDraw.Draw(table).text((180, y), " ".join(words)[:52], font=font, fill=(20, 20, 20))
         return table
 
+    savers, saving = ThreadPoolExecutor(4), []
+
+    def write(shot, path, exif):
+        shot.resize(CAMERA, Image.Resampling.BILINEAR).save(path, quality=88, exif=exif)
+
     notes, clock = {}, datetime.datetime(2026, 6, 1, 8, 0, 0)
 
     def save(kind, *shots):
@@ -120,7 +125,7 @@ def fetch(folder):
             exif[0x010F], exif[0x0110] = "Testphone", "Testphone One"
             exif.get_ifd(0x8769).update({0x9003: f"{taken:%Y:%m:%d %H:%M:%S}", 0x829A: 1 / 120})
             name = f"IMG_{taken:%Y%m%d_%H%M%S}.jpg"
-            shot.resize(CAMERA, Image.Resampling.BILINEAR).save(target / name, quality=88, exif=exif)
+            saving.append(savers.submit(write, shot, target / name, exif))
             notes[name] = {"kind": kind, "set": f"{clock:%H%M%S}-{len(notes) - at}", "place": at}
             names.append(name)
 
@@ -162,8 +167,15 @@ def fetch(folder):
         save("blurred person", whole.filter(ImageFilter.GaussianBlur(9)))
     for _ in range(6):
         save("dark", ImageEnhance.Brightness(next(places)).enhance(0.06))
+    # The search for forwards is timed on these.
+    forwards = pathlib.Path(folder, "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images")
+    forwards.mkdir(parents=True)
+    for at, photo in enumerate(shot for those in kinds.values() for shot in those):
+        photo.save(forwards / f"IMG-20260501-WA{at:04}.jpg", quality=85)
     for place in places:
         save("sharp", place)
+    for one in saving:
+        one.result()
     pathlib.Path(folder, "notes.json").write_text(json.dumps(notes))
     print(f"{len(notes)} photos from {len(rows)}")
 
@@ -214,8 +226,6 @@ def score(folder, said):
     lines.append(f"\n{traps} traps, {len(wrong)} mistakes")
     pathlib.Path(folder, "result.md").write_text("\n".join(lines + [f"- {w}" for w in wrong]) + "\n")
     print("\n".join(lines))
-    # Somebody whom no look can find on a blurred photo is the known gap. It is counted here, and
-    # the numbers stand in docs/BENCH.md.
     if wrong:
         sys.exit("::error::" + "; ".join(wrong)[:3000])
     if counts["moment"][1] < 0.6 * counts["moment"][0] or counts["blurred"][2] < 0.5 * counts["blurred"][0]:
