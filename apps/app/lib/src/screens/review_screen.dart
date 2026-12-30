@@ -1106,12 +1106,19 @@ class _AllAtOnce extends StatelessWidget {
           maintainSize: true,
           maintainAnimation: true,
           maintainState: true,
-          child: KitButton(
-            label: words(text, text.number(count)),
-            room: <String>[words(text, most)],
-            kind: KitButtonKind.quiet,
-            low: true,
-            onPressed: onTap,
+          // Not as wide as a tablet.
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: KitSpace.page),
+              child: KitButton(
+                label: words(text, text.number(count)),
+                room: <String>[words(text, most)],
+                kind: KitButtonKind.quiet,
+                low: true,
+                onPressed: onTap,
+              ),
+            ),
           ),
         );
       },
