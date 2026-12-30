@@ -1143,12 +1143,86 @@ final class ScanStore {
     return ToOpen._(tries.keys, tries);
   }
 
+  /// What the rules give words that may be a message for this person.
+  static const int _perhapsPersonal = 40;
+
+  /// The greetings, wishes and sayings on Take a look with nobody on them so
+  /// far, whose words are surely for everybody. The app may offer to tick all of
+  /// these at once, but only after a careful look for people (B75). The search
+  /// asks for none, because no look gives them a tick in advance.
+  static final String _wantsCarefulLook =
+      """
+      i.shelf = '${Shelf.notSure.name}' AND i.confidence > $_perhapsPersonal
+      AND i.guards = '' AND i.safety IS NOT NULL AND i.second_look <> $_toJudge
+      AND (${<Reason>[Reason.greetingText, Reason.festivalText, Reason.birthdayText, Reason.quoteText].map((r) => "i.reasons LIKE '%${r.name}%'").join(' OR ')})
+      AND i.reasons NOT LIKE '%${Reason.devotionalText.name}%'
+      AND i.safety NOT LIKE '%"person":true%'
+      AND i.safety NOT LIKE '%"faces":[[%'
+      AND i.id NOT IN (SELECT id FROM bin WHERE moved = 1)""";
+
+  /// How far the careful look on Take a look is: who has passed it, how many
+  /// wait, and which images to open for them, the newest first. A smaller copy
+  /// can hide people that are plain to see on the copy that stays, so it waits
+  /// for a look at that one too. Those in [without] could not be looked at.
+  Future<({Set<String> passed, int waiting, ToOpen toLook})> carefulLook({
+    Set<String> without = const <String>{},
+  }) async {
+    if (_owedTries.isNotEmpty) await giveBackTries();
+    final rows = await _db.rawQuery("""
+      SELECT i.id, i.tries, i.safety LIKE '%"twice":true%' AS twice,
+        i.copy_group IS NOT NULL AND i.best_copy = 0 AND i.same_bytes = 0
+          AS by_best,
+        best.id AS best, best.tries AS best_tries,
+        best.safety LIKE '%"twice":true%' AS best_twice
+      FROM images i LEFT JOIN images best ON best.id = i.copy_group
+      WHERE $_wantsCarefulLook
+      ORDER BY i.arrived_at DESC, i.id DESC""");
+    final passed = <String>{};
+    final tries = <String, int>{};
+    var waiting = 0;
+    bool canLook(String id, int before) =>
+        before < _maxTries && !without.contains(id);
+    for (final row in rows) {
+      final id = row['id']! as String;
+      final best = row['best'] as String?;
+      final isLooked = row['twice'] == 1;
+      final isBestLooked = row['by_best'] != 1 || row['best_twice'] == 1;
+      if (isLooked && isBestLooked) {
+        passed.add(id);
+        continue;
+      }
+      final ownTries = row['tries']! as int;
+      final bestTries = row['best_tries'] as int? ?? _maxTries;
+      if (!isLooked && !canLook(id, ownTries) ||
+          // Null when nobody has opened it, as with a photo from the camera.
+          !isBestLooked &&
+              (best == null ||
+                  row['best_twice'] == null ||
+                  !canLook(best, bestTries))) {
+        continue;
+      }
+      waiting++;
+      if (!isLooked) tries[id] = ownTries;
+      if (!isBestLooked) tries[best!] = bestTries;
+    }
+    return (
+      passed: passed,
+      waiting: waiting,
+      toLook: ToOpen._(tries.keys, tries),
+    );
+  }
+
   /// Saves what the second look found, also for equal files. [notTried] were
-  /// announced but not looked at. Returns everything that is settled now.
+  /// announced but not looked at. Returns everything that is settled now. Only
+  /// images that wait for it, unless [alsoUnasked].
   Future<Set<String>> saveLooks(
     Map<String, CloserLook> looks, {
     List<String> notTried = const <String>[],
+    bool alsoUnasked = false,
   }) async {
+    final isMeant = alsoUnasked
+        ? """safety NOT LIKE '%"twice":true%'"""
+        : 'second_look = $_isWaiting';
     final settled = await _db.transaction((txn) async {
       final ids = <String>{};
       final batch = txn.batch();
@@ -1156,7 +1230,7 @@ final class ScanStore {
         final rows = await txn.rawQuery(
           '''
           SELECT id, safety FROM images
-          WHERE second_look = $_isWaiting AND safety IS NOT NULL AND (id = ?1 OR
+          WHERE $isMeant AND safety IS NOT NULL AND (id = ?1 OR
             content_key = (SELECT content_key FROM images WHERE id = ?1))''',
           [id],
         );

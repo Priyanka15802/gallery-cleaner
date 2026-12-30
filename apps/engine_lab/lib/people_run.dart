@@ -18,13 +18,25 @@ import 'own_photo_cost.dart';
 /// where it went and what both looks for people see.
 /// `tool/people_photos.py` makes the photos and judges the answers.
 class PeopleRunPage extends StatefulWidget {
-  const PeopleRunPage({this.out, this.posters = false, super.key});
+  const PeopleRunPage({
+    this.out,
+    this.posters = false,
+    this.look = false,
+    super.key,
+  });
 
   /// A folder on the computer, in the iPhone simulator only.
   final String? out;
 
   /// The drawn posters of `tool/posters.py` instead of photos of people.
   final bool posters;
+
+  /// The images of `tool/take_a_look.py`, and which of them "Tick all" may take
+  /// on Take a look after the careful look for people (B75).
+  final bool look;
+
+  static bool get lookIsWanted =>
+      File('/data/user/0/app.shuddhify.engine_lab/files/look-run').existsSync();
 
   static bool get postersAreWanted =>
       File('/data/user/0/app.shuddhify.engine_lab/files/posters-run')
@@ -79,6 +91,9 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
         for (final f in await _engine.findings(shelf, limit: 5000))
           f.item.id: f,
     };
+    var offered = const <String>{};
+    var passed = const <String>{};
+    if (widget.look) (:offered, :passed) = await _lookCarefully();
     final posters = {
       for (final f in await _engine.posters(limit: 5000)) f.item.id,
     };
@@ -92,6 +107,10 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
           'ticked': f?.tickedInAdvance ?? false,
           'guards': [for (final g in f?.guards ?? <Guard>[]) g.name],
           'poster': posters.contains(id),
+          if (widget.look) ...{
+            'offered': offered.contains(id),
+            'passed': passed.contains(id),
+          },
           'looks': widget.posters
               ? await _posterNotes(id)
               : Platform.isIOS
@@ -100,11 +119,41 @@ class _PeopleRunPageState extends State<PeopleRunPage> {
         }),
       );
     }
-    if (!widget.posters) {
+    if (!widget.posters && !widget.look) {
       await _ownPhotos();
       if (Platform.isAndroid) await _ownPhotoCost();
     }
     _say('finished');
+  }
+
+  /// Who waited, and who passed.
+  Future<({Set<String> offered, Set<String> passed})> _lookCarefully() async {
+    Future<Map<String, Finding>> shelf() async => {
+      for (final f in await _engine.findings(Shelf.notSure, limit: 5000))
+        f.item.id: f,
+    };
+    final before = await shelf();
+    final clock = Stopwatch()..start();
+    var first = 0;
+    var last = const CarefulLook(passed: {}, waiting: 0);
+    await for (final now in _engine.lookCarefully()) {
+      if (first == 0) first = now.waiting + now.passed.length;
+      last = now;
+    }
+    _say(
+      'careful look: $first images waited, ${last.passed.length} passed, '
+      '${last.waiting} left, ${clock.elapsedMilliseconds} ms',
+    );
+    final after = await shelf();
+    return (
+      offered: {
+        ...last.passed,
+        // Now they are where people go, or on another shelf.
+        for (final MapEntry(key: id, value: f) in before.entries)
+          if (after[id]?.confidence != f.confidence) id,
+      },
+      passed: last.passed,
+    );
   }
 
   /// What stands against it, and on Android what was read.
