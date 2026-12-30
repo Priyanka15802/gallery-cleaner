@@ -152,7 +152,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SpaceScreen), findsNothing);
     expect((await phone.binState()).count, 0);
-    for (var i = 0; i < 40; i++) {
+    // Also until the look at the person's own photos is over.
+    for (var i = 0; i < 70; i++) {
       await tester.pump(const Duration(seconds: 5));
     }
     await tester.pumpAndSettle();

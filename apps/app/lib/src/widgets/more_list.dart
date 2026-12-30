@@ -11,8 +11,8 @@ import '../state/scan_controller.dart';
 import '../state/year_back.dart';
 import '../words.dart';
 
-/// What stands under the shelves once a search is over: posters, where the
-/// space is and the year. One quiet list, because the shelves matter more.
+/// What stands under the shelves once a search is over: where the
+/// space is, posters and the year. One quiet list, because the shelves matter more.
 /// Nothing at all when there is nothing to list.
 class MoreList extends StatefulWidget {
   const MoreList({
@@ -73,14 +73,14 @@ class _MoreListState extends State<MoreList> {
     final year = widget.withYear ? _year : null;
     final places = widget.places ?? const <MediaSource, Place>{};
     final rows = <Widget>[
+      if (addUp(places.values).count > 0)
+        MoreRow(title: text.spaceTitle, onTap: widget.onSpace),
       if (widget.posters case final PosterSummary found)
         MoreRow(
           title: text.postersTitle,
           detail: text.size(found.bytes),
           onTap: widget.onPosters,
         ),
-      if (addUp(places.values).count > 0)
-        MoreRow(title: text.spaceTitle, onTap: widget.onSpace),
       if (year != null)
         MoreRow(
           title: text.yearTitleOf(year),

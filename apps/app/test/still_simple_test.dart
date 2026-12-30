@@ -26,22 +26,23 @@ const Map<String, int> _words = <String, int>{
   'scan_notice': 116,
   'scan_notice_blocked': 116,
   'scan_stopped': 121,
-  'scan_over': 136,
+  // Two headings and two lines more once the search is over (B78).
+  'scan_over': 146,
   'scan_after_first': 106,
   'scan_few': 95,
-  'scan_failed': 21,
+  'scan_failed': 23,
   // The card says how it goes on after the first clean (B77).
   'done': 53,
   'done_early': 53,
   'videos_done': 33,
-  'nothing_found': 20,
-  'nothing_in_some': 25,
-  'shelves': 125,
-  'year_line': 125,
+  'nothing_found': 32,
+  'nothing_in_some': 37,
+  'shelves': 139,
+  'year_line': 139,
   'done_kept': 53,
   'done_rating': 44,
   // Back a day later, with what is new.
-  'shelves_news': 136,
+  'shelves_news': 150,
 };
 
 /// Everything that can be read on the screen, also below its edge.
