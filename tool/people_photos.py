@@ -25,7 +25,8 @@ CHAT = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images"
 GREETINGS = ["Good Afternoon", "Good Morning", "सुप्रभात", "Good Night"]
 
 
-def fetch(folder):
+def fetch(folder, below=None, with_own=True):
+    """[below] is a second line under each greeting, for tool/take_a_look.py."""
     from PIL import Image, ImageDraw, ImageFont
 
     def download(number):
@@ -44,6 +45,11 @@ def fetch(folder):
         ImageDraw.Draw(photo).text(
             (photo.width / 2, photo.height * 0.97), words, font=font, fill="white",
             stroke_width=photo.width // 200, stroke_fill="black", anchor="md")
+        if below:
+            font = ImageFont.truetype(ROOT / "testdata/fonts/NotoSans-Bold.ttf", photo.width // 20)
+            ImageDraw.Draw(photo).text(
+                (photo.width / 2, photo.height * 0.02), below, font=font, fill="white",
+                stroke_width=photo.width // 300, stroke_fill="black", anchor="ma")
         return photo
 
     def join(photo, kind, others):
@@ -86,7 +92,8 @@ def fetch(folder):
             photo = join(photo, row["kind"], others)
         save(greet(photo, GREETINGS[at % len(GREETINGS)]), row["id"], row["kind"])
     pathlib.Path(folder, "notes.json").write_text(json.dumps(notes))
-    own_photos(folder, rows, download)
+    if with_own:
+        own_photos(folder, rows, download)
     print(f"{len(notes)} images from {len(rows)} photos")
 
 
