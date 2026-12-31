@@ -36,7 +36,7 @@ Each finding was a failing test first. They stand in the packages' own tests now
 
 ## How the mends work, and what they cost
 
-- **Asking the phone (1, 7).** Just before each move the engine asks the phone about every image on that page and about the copies that stay. What left the gallery or was edited is taken out of our notes until the next search. It costs one more question for each 500 images. How long that takes on a slow phone with thousands of images on a shelf is not known.
+- **Asking the phone (1, 7).** Just before each move the engine asks the phone about every image on that page and about the copies that stay. What left the gallery or was edited is taken out of our notes until the next search. It costs one more question for each 500 images. For 781 images it took 65 to 104 ms on three test phones. How long it takes on a slow real phone with thousands is not known.
 - **What a shot shows (2).** Two shots were compared only where they overlap. Now each shot of a moment carries which part of the scene it shows. One tap takes it only when the first shot of the moment and the one that stays both show all of it, but for a strip of a thirtieth of the photo. The shot still stands in its group and can be ticked by itself. Of 58 pairs of free photos that stand together, one tap still takes 56. A judge broke the first version of this mend, and the second held.
 - All own photos are looked at once more after the update, because the old look did not note this.
 
@@ -45,6 +45,7 @@ Each finding was a failing test first. They stand in the packages' own tests now
 - **Somebody small in the middle of the scene can be missed.** On 60 pairs of free photos for each height, one with a person pasted in and one without, the two were still taken for one moment 9 times when the person was 1/13 of the photo's height, 2 times at 1/8, 2 times at 1/6, and never at 1/4. Those that we looked at were slim figures before something busy, such as a wheel or a fence. A stricter comparison would lose most real groups. The page says "We can be wrong, so please look before you choose."
 - **The sharpest shot is not always the best one.** Closed eyes are not seen. The page says the same sentence, and nothing is ticked in advance.
 - **If "Tick the others" comes first and the person then ticks the large one too,** every shot goes. Each tick was their own tap, and the picture says "We would keep this one".
+- **A tick set by hand stays, also when the shot that stays is then deleted in another app.** Somebody who ticks the second shot themselves, because the first one stays, can lose both. The same holds for copies. The person's own tap has counted since C36. For the owner to decide. Read in the code, not tried.
 - **A keyboard connected to the phone** can still change a tick between the press on Move and the phone's question (8). Read in the code, not tried.
 - **A shot that was put into an album on an iPhone since the last search** can still go with the others until the next search.
 - **A last shot whose brothers were deleted before the app was installed, or that got a new number from the phone,** can stand among the blurred ones. Nobody can know.
