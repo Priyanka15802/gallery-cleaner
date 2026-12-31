@@ -4,7 +4,10 @@ name: automerge
 on:
   workflow_run:
     # Whichever ends last does the merge.
-    workflows: [ci, bin, text, walk, release, hard, closed, behind, people, greetings, update, upload, trial, exam]
+    # Every workflow that runs on pull requests has to be here, except `iphone`,
+    # which holds nothing up while it waits. One that is missing and ends last
+    # leaves a green pull request open.
+    workflows: [ci, bin, text, walk, release, hard, closed, behind, people, greetings, update, upload, trial, exam, news, own-photos, posters, reminders, take-a-look]
     types: [completed]
 
 permissions:
