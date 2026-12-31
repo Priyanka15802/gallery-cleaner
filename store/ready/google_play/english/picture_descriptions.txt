@@ -7,14 +7,17 @@ The list of shelves, such as good morning cards, festivals and exact copies, eac
 2_review.png
 A shelf of good morning cards. Some are ticked, and a button moves the ticked ones to the bin.
 
-3_why.png
+3_alike.png
+Photos that look alike: several shots of one moment side by side, the sharpest first with the words “We would keep this one”.
+
+4_why.png
 One good morning card, shown large, with the reasons why it is on this shelf.
 
-4_safe.png
-The Kept safe shelf, with photos, bills, tickets and documents that the app leaves alone.
+5_safe.png
+The Kept safe shelf, with photos, bills, tickets and documents that the app never ticks.
 
-5_confirm.png
+6_confirm.png
 The question before images move to the bin. It shows how many there are and their size, and says they can come back for 30 days.
 
-6_private.png
+7_private.png
 The page that explains why the app has to see your photos and says that nothing leaves your phone.

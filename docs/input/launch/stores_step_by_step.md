@@ -118,13 +118,22 @@ Sources: [Create and set up your app](https://support.google.com/googleplay/andr
 42. Full description: paste `store/ready/google_play/english/full_description.txt`.
 43. App icon: upload `store/ready/google_play/icon_512.png`.
 44. Feature graphic: upload `store/ready/google_play/english/feature_graphic.png`. Alt text: the line under `feature_graphic.png` in `store/ready/google_play/english/picture_descriptions.txt`.
-45. Phone screenshots: upload `1_shelves.png`, `2_review.png`, `3_why.png`, `4_safe.png`, `5_confirm.png` and `6_private.png` from `store/ready/google_play/english/`, in that order.
+45. Phone screenshots: upload `1_shelves.png`, `2_review.png`, `3_alike.png`, `4_why.png`, `5_safe.png`, `6_confirm.png` and `7_private.png` from `store/ready/google_play/english/`, in that order.
 46. For each screenshot, paste its alt text: the line under its file name in `store/ready/google_play/english/picture_descriptions.txt`.
 47. Click **Save**.
 48. Only after somebody who speaks Hindi at home has read it (otherwise skip steps 48 to 51, and the Hindi parts of steps 80 and 91): add Hindi (hi-IN) as a store listing language. Google's page says "You can also add localized graphic assets for your store listing pages" but does not name the button; look on the store listing page for the option to manage translations and add your own.
 49. In Hindi, paste `store/ready/google_play/hindi/title.txt`, `short_description.txt` and `full_description.txt`.
-50. In Hindi, upload `store/ready/google_play/hindi/feature_graphic.png` and the six screenshots from the same folder, in number order, with the alt texts from `store/ready/google_play/hindi/picture_descriptions.txt`.
+50. In Hindi, upload `store/ready/google_play/hindi/feature_graphic.png` and the seven screenshots from the same folder, in number order, with the alt texts from `store/ready/google_play/hindi/picture_descriptions.txt`.
 51. Click **Save**.
+
+**If the full description in Play Console has no line "Photos that look alike",** you pasted the older texts. Then paste these again (English; Hindi the same way, once it is read):
+
+- **a.** Full description (step 42).
+- **b.** Screenshots (step 45): take away `1_shelves.png` and `4_safe.png`, upload `1_shelves.png`, `3_alike.png` and `5_safe.png` from the new folder, and drag them to the first, third and fifth place. The other four are the same pictures as before. Then paste the texts of these three (step 46).
+- **c.** Sign-in details (step 54): the notes for Google's reviewers.
+- **d.** Photo and video permissions (step 83): the reason for photos.
+
+Everything else is unchanged: name, short description, icon, wide picture, data safety and all other forms.
 
 ## 5. App content
 
