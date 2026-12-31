@@ -141,7 +141,7 @@
   "shelfProtected": "Kept safe",
   "devotionalNote": "We never tick these for you.",
   "notSureNote": "We are not sure about these, so nothing is ticked.",
-  "protectedNote": "These look important, so we never tick them for you.",
+  "protectedNote": "These look important, so we never tick them.",
   "copiesNote": "The largest copy of each image stays.",
   "reviewPicked": "{count, plural, =0{Nothing ticked} =1{1 image ticked} other{{number} images ticked}}",
   "@reviewPicked": {
