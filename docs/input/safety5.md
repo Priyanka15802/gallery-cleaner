@@ -23,6 +23,7 @@ File 0.1.0 (368) still has all of these faults, so the first file for Google nee
 | 11 | In the first search after an update, posters stood on their page before today's rules had judged them | "Tick all" could take one that is no poster by today's rules | #368 |
 | 12 | After a wrong date on the phone, a poster was on no page any more | It cannot be found in the app. Nothing is lost | #368 |
 | 13 | When all 11 images of a round had been deleted elsewhere, they stayed first in line | Nothing else could move. Nothing is lost | #371 |
+| 14 | After "Erase this app's data" or a new installation, the last shot of a moment, with the others still in the phone's bin, was an ordinary blurred photo to the app (Track C, `safety5_track_c.md`, 3) | "Tick all" could take it, and nothing is left of the moment | #376, on Android |
 
 ## Where the tests are
 
@@ -33,6 +34,7 @@ Each finding was a failing test first. They stand in the packages' own tests now
 - 3: `apps/app/test/own_photos_test.dart`
 - 5, 6, 11, 12: `packages/engine/test/safety/safety5_one_tap_test.dart`, `apps/app/test/safety5_person_on_poster_test.dart`
 - 8, 13: `apps/app/test/safety5_rounds_test.dart`
+- 14: `packages/engine/test/alike/own_photos_test.dart`, group "C52", and `apps/engine_lab/integration_test/bin_test.dart` for the phone's side
 
 ## How the mends work, and what they cost
 
@@ -48,7 +50,9 @@ Each finding was a failing test first. They stand in the packages' own tests now
 - **A tick set by hand stays, also when the shot that stays is then deleted in another app.** Somebody who ticks the second shot themselves, because the first one stays, can lose both. The same holds for copies. The person's own tap has counted since C36. For the owner to decide. Read in the code, not tried.
 - **A keyboard connected to the phone** can still change a tick between the press on Move and the phone's question (8). Read in the code, not tried.
 - **A shot that was put into an album on an iPhone since the last search** can still go with the others until the next search.
-- **A last shot whose brothers were deleted before the app was installed, or that got a new number from the phone,** can stand among the blurred ones. Nobody can know.
+- **A last shot whose brothers left the phone's bin before the app was installed, or that got a new number from the phone,** can stand among the blurred ones. Nobody can know.
+- **On an iPhone, 14 stays.** It lets no app look into Recently Deleted, and a note that outlives "Erase this app's data" would break the promise that everything is erased.
+- **A phone whose gallery has a bin of its own** does not show Android what is in it, so 14 is mended only for what lies in Android's bin. Everything that this app moves is there.
 - **Of several equal greetings one stays, and the next search ticks it as a greeting of its own.** It is a forwarded greeting like any single one, never an own photo. For the owner to decide.
 - **After "Go one by one" the button says only "Move to bin"** when 100 are ticked and 11 go. The question that follows says the number.
 - **A wrong date on the phone** can make a new poster look older than a month. WhatsApp refuses to run with one.
