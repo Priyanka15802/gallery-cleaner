@@ -23,7 +23,7 @@ File 0.1.0 (368) still has all of these faults, so the first file for Google nee
 | 11 | In the first search after an update, posters stood on their page before today's rules had judged them | "Tick all" could take one that is no poster by today's rules | #368 |
 | 12 | After a wrong date on the phone, a poster was on no page any more | It cannot be found in the app. Nothing is lost | #368 |
 | 13 | When all 11 images of a round had been deleted elsewhere, they stayed first in line | Nothing else could move. Nothing is lost | #371 |
-| 14 | After "Erase this app's data" or a new installation, the last shot of a moment, with the others still in the phone's bin, was an ordinary blurred photo to the app (Track C, `safety5_track_c.md`, 3) | "Tick all" could take it, and nothing is left of the moment | #376, on Android |
+| 14 | After "Erase this app's data" or a new installation, the last shot of a moment, with the others still in the phone's bin, was an ordinary blurred photo to the app (Track C, `safety5_track_c.md`, 3) | "Tick all" could take it, and nothing is left of the moment | #367, on Android |
 | 15 | Some sayings of faith were ticked in advance on Quotes: "Praying together stays together". The spelling was put right first ("praying" became "paying", "dharma" became "Sharma"), and about 40 words, such as "devotion" and "miracle", were on no list | An image of faith is in the bin without a tap of its own. It breaks a promise | #377 |
 | 16 | "Tick all" on Take a look took a saying of faith under a heading: "Suvichar: Prarthana mein bahut shakti hoti hai" (Track C, 1) | The same | #377 |
 | 17 | A prayer with "share this with everyone" stood on News, and "Tick all" for its year took it (Track C, 2) | The same | #377 |
