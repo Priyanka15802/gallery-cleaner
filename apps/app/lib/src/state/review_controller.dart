@@ -619,12 +619,18 @@ class ReviewController extends ChangeNotifier {
         // Each of them has the camera's guard. The engine says which may go.
         (_own?.goesInOneTap(f.item.id) ?? f.guards.isEmpty) &&
         !f.guards.contains(Guard.keptByUser) &&
-        !(isAlike && identical(f, group.items.first)) &&
+        !(isAlike && _wouldLeaveNone(group, f)) &&
         _staysInOneTap(f) &&
         (!_ticksLookGroups || _passed.contains(f.item.id)) &&
         !_broughtBack.contains(f.item.id) &&
         !_takenBack.contains(f.item.id),
   );
+
+  /// The sharpest shot of a moment stays. When the person has ticked that one,
+  /// "the others" would be all that is left, so each then needs its own tap.
+  bool _wouldLeaveNone(ReviewGroup group, Finding finding) =>
+      identical(finding, group.items.first) ||
+      _ticked.contains(group.items.first.item.id);
 
   /// How many images one tap on [group] would tick now.
   int countInOneTap(ReviewGroup group) => _mayTickWhole(group)
