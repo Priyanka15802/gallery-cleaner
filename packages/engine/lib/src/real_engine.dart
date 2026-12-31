@@ -760,8 +760,10 @@ class RealEngine
   }
 
   @override
-  Future<List<Finding>> videos({int offset = 0, int limit = 120}) async =>
-      (await _videoFindings()).skip(offset).take(limit).toList();
+  Future<List<Finding>> videos({int offset = 0, int limit = 120}) => _upToDate(
+    limit,
+    () async => (await _videoFindings()).skip(offset).take(limit).toList(),
+  );
 
   @override
   Future<Map<MediaSource, int>> imagesBySource() async => <MediaSource, int>{
@@ -858,22 +860,29 @@ class RealEngine
 
   @override
   Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) =>
-      _read((store) => store.screenshots(offset: offset, limit: limit));
+      _upToDate(
+        limit,
+        () => _read((store) => store.screenshots(offset: offset, limit: limit)),
+      );
 
   @override
   Future<PosterSummary> posterSummary() =>
       _read((store) => store.posterSummary());
 
   @override
-  Future<List<Finding>> posters({int offset = 0, int limit = 120}) =>
-      _read((store) => store.posters(offset: offset, limit: limit));
+  Future<List<Finding>> posters({int offset = 0, int limit = 120}) => _upToDate(
+    limit,
+    () => _read((store) => store.posters(offset: offset, limit: limit)),
+  );
 
   @override
   Future<NewsSummary> newsSummary() => _read((store) => store.newsSummary());
 
   @override
-  Future<List<Finding>> news({int offset = 0, int limit = 120}) =>
-      _read((store) => store.news(offset: offset, limit: limit));
+  Future<List<Finding>> news({int offset = 0, int limit = 120}) => _upToDate(
+    limit,
+    () => _read((store) => store.news(offset: offset, limit: limit)),
+  );
 
   /// Why this image is no news, tip or message, for the lab app. Not part of
   /// the contract.
@@ -917,14 +926,36 @@ class RealEngine
     int offset = 0,
     int limit = 120,
     String? festivalKey,
-  }) => _read(
-    (store) => store.findings(
-      shelf,
-      offset: offset,
-      limit: limit,
-      festivalKey: festivalKey,
+  }) => _upToDate(
+    limit,
+    () => _read(
+      (store) => store.findings(
+        shelf,
+        offset: offset,
+        limit: limit,
+        festivalKey: festivalKey,
+      ),
     ),
   );
+
+  /// Whoever asks for more than this wants all there is. The app does so just
+  /// before each move, to see which ticks still hold.
+  static const int _all = 1000000;
+
+  /// What [read] finds. When all is asked for, the phone first says what has
+  /// become of it in other apps since the last search, also of the copies that
+  /// stay.
+  Future<List<Finding>> _upToDate(
+    int limit,
+    Future<List<Finding>> Function() read,
+  ) async {
+    final found = await read();
+    if (limit < _all || found.isEmpty) return found;
+    final hasChanged = await _bin.hearOf(<String>{
+      for (final Finding(:item, :copyGroup) in found) ...{item.id, ?copyGroup},
+    });
+    return hasChanged ? read() : found;
+  }
 
   @override
   Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
