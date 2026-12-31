@@ -404,11 +404,14 @@ final class ScanStore {
 
   /// Judging a large gallery again takes a slow phone half a minute, and nobody
   /// should wait for that before a screen. So the search does it, with
-  /// [judgeMore]. Until then none of these has a tick or is offered.
+  /// [judgeMore]. Until then none of these has a tick or is offered, also not
+  /// among the posters or the news.
   Future<void> _holdBack() => _db.rawUpdate(
     '''
-    UPDATE images SET ticked = 0, offered = 0, confidence = min(confidence, ?)
-    WHERE second_look = $_toJudge AND (ticked = 1 OR offered = 1)''',
+    UPDATE images SET ticked = 0, offered = 0, confidence = min(confidence, ?),
+      poster_from = NULL, news_from = NULL
+    WHERE second_look = $_toJudge AND (ticked = 1 OR offered = 1
+      OR poster_from IS NOT NULL OR news_from IS NOT NULL)''',
     // A finding is ticked by how sure it is, not by the column.
     [Finding.tickFrom - 5],
   );
@@ -1239,6 +1242,7 @@ final class ScanStore {
   /// asks for none, because no look gives them a tick in advance.
   static final String _wantsCarefulLook =
       """
+      NOT ${_isIn('brought_back', 'i')} AND
       i.shelf = '${Shelf.notSure.name}' AND i.confidence > $_perhapsPersonal
       AND i.guards = '' AND i.safety IS NOT NULL AND i.second_look <> $_toJudge
       AND (${<Reason>[Reason.greetingText, Reason.festivalText, Reason.birthdayText, Reason.quoteText].map((r) => "i.reasons LIKE '%${r.name}%'").join(' OR ')})
@@ -1250,7 +1254,8 @@ final class ScanStore {
   /// How far the careful look on Take a look is: who has passed it, how many
   /// wait, and which images to open for them, the newest first. A smaller copy
   /// can hide people that are plain to see on the copy that stays, so it waits
-  /// for a look at that one too. Those in [without] could not be looked at.
+  /// for a look at that one too. Those in [without] could not be looked at. One
+  /// that the person took out of the bin never passes: only they tick it again.
   Future<({Set<String> passed, int waiting, ToOpen toLook})> carefulLook({
     Set<String> without = const <String>{},
   }) async {
@@ -2102,6 +2107,26 @@ final class ScanStore {
 
   // Old screenshots.
 
+  /// What [_onNoShelf] needs.
+  static final List<String> _noShelfColumns = <String>[
+    ..._itemColumns,
+    '$_showsPeople AS shows_people',
+    '${_isIn('brought_back', 'images')} AS was_brought_back',
+  ];
+
+  /// A screenshot, a poster, or news. It is never ticked in advance. The guards
+  /// say what one tap on a whole year leaves out: one with a person on it, and
+  /// one that the person took out of the bin. The person can still tick it.
+  static Finding _onNoShelf(Map<String, Object?> row) => Finding(
+    item: _item(row),
+    shelf: Shelf.notSure,
+    confidence: 0,
+    guards: <Guard>[
+      if (row['shows_people'] == 1) Guard.faceInPhoto,
+      if (row['was_brought_back'] == 1) Guard.keptByUser,
+    ],
+  );
+
   static final String _isScreenshot =
       "source = '${MediaSource.screenshot.name}' AND $_notInBin";
 
@@ -2128,14 +2153,13 @@ final class ScanStore {
   }) async => <Finding>[
     for (final row in await _db.query(
       'images',
-      columns: _itemColumns,
+      columns: _noShelfColumns,
       where: 'offered = 1 AND $_isScreenshot',
       orderBy: 'arrived_at, id',
       offset: offset,
       limit: limit,
     ))
-      // On no shelf. This one is never ticked in advance.
-      Finding(item: _item(row), shelf: Shelf.notSure, confidence: 0),
+      _onNoShelf(row),
   ];
 
   // Posters.
@@ -2158,14 +2182,13 @@ final class ScanStore {
   }) async => <Finding>[
     for (final row in await _db.query(
       'images',
-      columns: _itemColumns,
+      columns: _noShelfColumns,
       where: _isPoster,
       orderBy: 'arrived_at, id',
       offset: offset,
       limit: limit,
     ))
-      // On no shelf. This one is never ticked in advance.
-      Finding(item: _item(row), shelf: Shelf.notSure, confidence: 0),
+      _onNoShelf(row),
   ];
 
   /// Why this one is no poster, for the lab app. Null for an image that nobody
@@ -2195,14 +2218,13 @@ final class ScanStore {
       <Finding>[
         for (final row in await _db.query(
           'images',
-          columns: _itemColumns,
+          columns: _noShelfColumns,
           where: _isNews,
           orderBy: 'arrived_at, id',
           offset: offset,
           limit: limit,
         ))
-          // On no shelf. This one is never ticked in advance.
-          Finding(item: _item(row), shelf: Shelf.notSure, confidence: 0),
+          _onNoShelf(row),
       ];
 
   /// Why this one is no news, tip or message, for the lab app. Null for an
@@ -2216,13 +2238,17 @@ final class ScanStore {
 
   /// Lets the posters, news, tips and messages whose day has passed leave the
   /// shelf where they waited. Only a few on any day, so nobody waits for it.
+  /// Those whose day is still to come go back there: the phone had a wrong date
+  /// for a while.
   Future<void> letPostersGo() async {
     final now = _now().millisecondsSinceEpoch;
     final due = await _db.query(
       'images',
       columns: ['id'],
-      where: '(poster_from <= ? OR news_from <= ?) AND shelf IS NOT NULL',
-      whereArgs: [now, now],
+      where:
+          '(poster_from <= ? OR news_from <= ?) AND shelf IS NOT NULL OR '
+          '(poster_from > ? OR news_from > ?) AND shelf IS NULL',
+      whereArgs: [now, now, now, now],
     );
     for (final part in _parts([for (final row in due) row['id']! as String])) {
       await _db.transaction((txn) => _decide(txn, part));
