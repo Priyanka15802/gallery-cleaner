@@ -55,7 +55,7 @@ On iPhone the same permission covers videos, so they need no sentence of their o
 
 If a reviewer asks why all photos and not a few:
 
-> The app manages and maintains the person's whole photo library, like a gallery app. Forwarded images are spread among all other images, and a copy can only be found by comparing images with each other. With a photo picker the person would have to find and pick every forward first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.
+> The app manages and maintains the person's whole photo library, like a gallery app. Forwarded images are spread among all other images, and a copy, or a second shot of the same moment, can only be found by comparing images with each other. With a photo picker the person would have to find and pick each one first, which is the work the app is for. Images are read only on the phone. People can also share only some photos, and the app then looks at just those.
 
 ## Age rating
 
