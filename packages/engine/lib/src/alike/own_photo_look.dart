@@ -30,6 +30,7 @@ final class OwnPhotoLooker {
     required this.rules,
     required this.isIphone,
     required this.canRead,
+    required this.seesEverything,
     required this.mustWait,
     required this.pace,
     required this.patience,
@@ -42,6 +43,10 @@ final class OwnPhotoLooker {
   final Future<DecisionRules> Function() rules;
   final bool isIphone;
   final Future<bool> Function() canRead;
+
+  /// Whether the phone shows us every photo. If not, one that is not listed has
+  /// not left the gallery.
+  final Future<bool> Function() seesEverything;
 
   /// While this is true no photo is opened.
   final bool Function() mustWait;
@@ -98,7 +103,7 @@ final class OwnPhotoLooker {
         await _waitForSearch();
         if (!_isWanted) break;
         final notes = await store();
-        await notes.tidy();
+        if (await seesEverything()) await notes.tidy();
         final all = await notes.all(isIphone: isIphone);
         var done = all.where((p) => p.isDone || p.isGivenUp).length;
         _tell(done, all.length, atOnce: true);
@@ -188,18 +193,19 @@ final class OwnPhotoLooker {
       if (pace.latest == Pace.gentle) await pace.pause(work.elapsed);
     }
     final groups = moments.groups;
+    final frames = <String, Frame>{for (final group in groups) ...group};
     final alone = seen.keys.toSet().difference(<String>{
-      for (final group in groups) ...group,
+      for (final group in groups) ...group.keys,
     });
     final checked = <String, SeenPhoto>{};
     final papers = <String>{};
     for (final group in groups) {
       if (!_isWanted) return false;
-      final best = group.reduce(
+      final best = group.keys.reduce(
         (a, b) => seen[b]!.sharpness > seen[a]!.sharpness ? b : a,
       );
       // A paper that was photographed twice. The other shots show the same.
-      if (await _mayMatter(best)) papers.addAll(group);
+      if (await _mayMatter(best)) papers.addAll(group.keys);
     }
     for (final MapEntry(key: id, value: one) in seen.entries) {
       if (!_isWanted) return false;
@@ -216,8 +222,8 @@ final class OwnPhotoLooker {
     if (_isOver) return false;
     await notes.save(checked.values.toList(), <String, String>{
       for (final group in groups)
-        for (final id in group) id: group.first,
-    });
+        for (final id in group.keys) id: group.keys.first,
+    }, frames);
     return true;
   }
 
@@ -347,17 +353,18 @@ List<List<OwnPhotoFacts>> runsToOpen(List<OwnPhotoFacts> photos) {
 /// Puts shots together while they come, in the order in which they were taken.
 final class _Moments {
   final List<_Moment> _open = <_Moment>[];
-  final List<List<String>> _closed = <List<String>>[];
+  final List<Map<String, Frame>> _closed = <Map<String, Frame>>[];
 
-  Iterable<List<String>> get groups => <List<String>>[
+  /// The shots of each moment, and what part of it each of them shows.
+  Iterable<Map<String, Frame>> get groups => <Map<String, Frame>>[
     ..._closed,
-    for (final moment in _open) moment.ids,
-  ].where((ids) => ids.length > 1);
+    for (final moment in _open) moment.shots,
+  ].where((shots) => shots.length > 1);
 
   Future<void> add(String id, DateTime at, MomentPrint print) async {
     _open.removeWhere((moment) {
       if (at.difference(moment.began) <= oneMoment) return false;
-      _closed.add(moment.ids);
+      _closed.add(moment.shots);
       return true;
     });
     // The first shot as well as the latest: a chain of small changes could join
@@ -365,34 +372,39 @@ final class _Moments {
     final others = <(MomentPrint, MomentPrint)>[
       for (final moment in _open.reversed) (moment.first, moment.latest),
     ];
-    final found = others.isEmpty ? -1 : await _findIn(others, print);
-    if (found < 0) {
+    final found = others.isEmpty ? null : await _findIn(others, print);
+    if (found == null) {
       _open.add(_Moment(id, at, print));
     } else {
-      _open.reversed.elementAt(found)
-        ..ids.add(id)
+      final (:place, :frame) = found;
+      _open.reversed.elementAt(place)
+        ..shots[id] = frame
         ..latest = print;
     }
   }
 
-  static Future<int> _findIn(
+  static Future<({int place, Frame frame})?> _findIn(
     List<(MomentPrint, MomentPrint)> others,
     MomentPrint print,
-  ) => Isolate.run(
-    () => others.indexWhere((moment) {
-      final (first, latest) = moment;
-      return first.looksLike(print) &&
-          (identical(first, latest) || latest.looksLike(print));
-    }),
-  );
+  ) => Isolate.run(() {
+    for (final (place, (first, latest)) in others.indexed) {
+      final frame = first.frameOf(print);
+      if (frame != null &&
+          (identical(first, latest) || latest.looksLike(print))) {
+        return (place: place, frame: frame);
+      }
+    }
+    return null;
+  });
 }
 
 final class _Moment {
   _Moment(String id, this.began, this.first)
-    : ids = <String>[id],
+    : shots = <String, Frame>{id: first.frame},
       latest = first;
 
-  final List<String> ids;
+  /// In the order in which they were taken.
+  final Map<String, Frame> shots;
   final DateTime began;
   final MomentPrint first;
   MomentPrint latest;

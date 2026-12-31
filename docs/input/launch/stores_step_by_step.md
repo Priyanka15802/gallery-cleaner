@@ -133,6 +133,8 @@ Sources: [Create and set up your app](https://support.google.com/googleplay/andr
 - **c.** Sign-in details (step 54): the notes for Google's reviewers.
 - **d.** Photo and video permissions (step 83): the reason for photos.
 
+**If that text has no line "Look for moved images in the app's Bin",** paste **a** and **c** again (since 1 January).
+
 Everything else is unchanged: name, short description, icon, wide picture, data safety and all other forms.
 
 ## 5. App content

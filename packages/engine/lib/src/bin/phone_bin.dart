@@ -1,7 +1,22 @@
+import 'package:contracts/contracts.dart';
+
+import '../gallery/media_source.dart';
 import 'bin_messages.g.dart';
 
 /// An image as the phone sees it now.
 typedef FileInBin = ({String id, String name, int bytes, bool inBin});
+
+/// A photo from the phone's own camera that is in the bin, whoever put it there.
+typedef PhotoInside = ({String id, String name, DateTime addedAt});
+
+/// An image or a video as the last listing had it.
+typedef ListedFile = ({
+  String id,
+  String name,
+  int bytes,
+  DateTime changedAt,
+  bool isFavourite,
+});
 
 /// The phone's side of the bin. Android and iPhone each have their own.
 ///
@@ -18,6 +33,13 @@ abstract interface class PhoneBin {
 
   /// Leaves out images that are gone or not shared with us.
   Future<List<FileInBin>> look(List<String> ids);
+
+  /// Which of [known] are in the gallery now, as they were when we last listed
+  /// them, and whether each is a favourite. Leaves out those that were edited.
+  Future<Map<String, bool>> stillThere(List<ListedFile> known);
+
+  /// Empty where [isOpenToApps] is false.
+  Future<List<PhotoInside>> cameraPhotosInside();
 
   Future<BinAnswer> moveIn(List<String> ids);
 
@@ -43,6 +65,35 @@ final class AndroidBin implements PhoneBin {
     for (final row in await _api.look(_numbers(ids)))
       (id: '${row.id}', name: row.name, bytes: row.bytes, inBin: row.inBin),
   ];
+
+  @override
+  Future<Map<String, bool>> stillThere(List<ListedFile> known) async {
+    final files = <String, ListedFile>{for (final file in known) file.id: file};
+    return <String, bool>{
+      for (final row in await _api.look(_numbers(files.keys.toList())))
+        if (files['${row.id}'] case final file?
+            when !row.inBin && row.name == file.name && row.bytes == file.bytes)
+          file.id: row.isFavourite,
+    };
+  }
+
+  @override
+  Future<List<PhotoInside>> cameraPhotosInside() async => <PhotoInside>[
+    for (final row in await _api.allInside())
+      if (row.name.replaceFirst(_inBin, '') case final name
+          when mediaSourceOf(folder: row.folder, name: name) ==
+              MediaSource.camera)
+        (
+          id: '${row.id}',
+          name: name,
+          addedAt: DateTime.fromMillisecondsSinceEpoch(
+            row.addedAtSeconds * Duration.millisecondsPerSecond,
+          ),
+        ),
+  ];
+
+  /// Some phones show the name that the file has while it is in the bin.
+  static final RegExp _inBin = RegExp(r'^\.trashed-\d+-');
 
   @override
   Future<BinAnswer> moveIn(List<String> ids) => _api.moveIn(_numbers(ids));

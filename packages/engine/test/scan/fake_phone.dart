@@ -100,6 +100,9 @@ class FakePhone extends PhoneApi {
   final FakeCondition condition = FakeCondition();
   final FakeBehind behind = FakeBehind();
   bool granted = true;
+
+  /// The person shares only some photos.
+  bool isPartly = false;
   bool asked = true;
 
   /// So many times the phone lists nothing, although it has images.
@@ -190,8 +193,8 @@ class FakePhone extends PhoneApi {
 
   @override
   Future<PermissionFacts> permissionFacts() async => PermissionFacts(
-    all: granted,
-    selected: false,
+    all: granted && !isPartly,
+    selected: granted && isPartly,
     asked: asked,
     refused: false,
     wouldExplain: false,

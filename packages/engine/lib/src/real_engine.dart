@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 
+import 'alike/moment_taken.dart';
 import 'alike/own_photo_findings.dart';
 import 'alike/own_photo_look.dart';
 import 'alike/own_photo_source.dart';
@@ -539,6 +540,7 @@ class RealEngine
         rules: () async => (await _store()).rules,
         isIphone: _isIphone,
         canRead: () async => canReadWith(await access()),
+        seesEverything: () async => await access() == PhotoAccess.full,
         mustWait: () => _searches > 0,
         wait: _askEvery,
         pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
@@ -551,6 +553,20 @@ class RealEngine
   Future<List<OwnPhotoFacts>> _ownPhotosFound() => _read(
     (store) => store.ownShots.all(isIphone: _isIphone, onlyFound: true),
   );
+
+  /// As [_upToDate], for the photos that are [shown] on one page.
+  Future<List<OwnPhotoFacts>> _ownPhotosNow(
+    int limit,
+    bool Function(OwnPhotoFacts photo) shown,
+  ) async {
+    final found = await _ownPhotosFound();
+    if (limit < _all) return found;
+    final hasChanged = await _bin.hearOf(<String>{
+      for (final photo in found)
+        if (shown(photo)) photo.item.id,
+    });
+    return hasChanged ? _ownPhotosFound() : found;
+  }
 
   @override
   Future<AlikeSummary> alikeSummary() async {
@@ -573,7 +589,10 @@ class RealEngine
     int offset = 0,
     int limit = 60,
   }) async =>
-      alikeGroups(await _ownPhotosFound()).skip(offset).take(limit).toList();
+      alikeGroups(await _ownPhotosNow(limit, (photo) => photo.moment != null))
+          .skip(offset)
+          .take(limit)
+          .toList();
 
   @override
   Future<BlurredSummary> blurredSummary() async {
@@ -585,8 +604,38 @@ class RealEngine
   Future<List<OwnShot>> blurredPhotos({
     int offset = 0,
     int limit = 120,
-  }) async =>
-      poorPhotos(await _ownPhotosFound()).skip(offset).take(limit).toList();
+  }) async => poorPhotos(
+    await _ownPhotosNow(limit, (photo) => photo.moment == null),
+    inBin: await _takenInBin(),
+  ).skip(offset).take(limit).toList();
+
+  /// When the camera photos in the phone's bin were taken. Leaves out those that
+  /// we moved ourselves, because of them we know whether they had others beside
+  /// them. Null when the phone does not say.
+  Future<List<MomentTaken>?> _takenInBin() async {
+    final List<PhotoInside> inside;
+    try {
+      inside = await _phoneBin.cameraPhotosInside();
+    } on PlatformException {
+      return null;
+    }
+    if (inside.isEmpty) return const <MomentTaken>[];
+    final ours = <String>{
+      for (final note in await _read((store) => store.binNotes()))
+        if (note.moved) note.file.id,
+    };
+    return <MomentTaken>[
+      for (final photo in inside)
+        if (!ours.contains(photo.id))
+          ?momentTaken(
+            name: photo.name,
+            addedAt: photo.addedAt,
+            // Going into the bin may count as a change.
+            changedAt: photo.addedAt,
+            isCrowded: false,
+          ),
+    ];
+  }
 
   /// The app waits for the search without it, and the phone ends that one by
   /// force when it takes too long (`LONGEST_WAIT` in `ClosedSearch.kt`). The
@@ -759,8 +808,10 @@ class RealEngine
   }
 
   @override
-  Future<List<Finding>> videos({int offset = 0, int limit = 120}) async =>
-      (await _videoFindings()).skip(offset).take(limit).toList();
+  Future<List<Finding>> videos({int offset = 0, int limit = 120}) => _upToDate(
+    limit,
+    () async => (await _videoFindings()).skip(offset).take(limit).toList(),
+  );
 
   @override
   Future<Map<MediaSource, int>> imagesBySource() async => <MediaSource, int>{
@@ -857,22 +908,29 @@ class RealEngine
 
   @override
   Future<List<Finding>> screenshots({int offset = 0, int limit = 120}) =>
-      _read((store) => store.screenshots(offset: offset, limit: limit));
+      _upToDate(
+        limit,
+        () => _read((store) => store.screenshots(offset: offset, limit: limit)),
+      );
 
   @override
   Future<PosterSummary> posterSummary() =>
       _read((store) => store.posterSummary());
 
   @override
-  Future<List<Finding>> posters({int offset = 0, int limit = 120}) =>
-      _read((store) => store.posters(offset: offset, limit: limit));
+  Future<List<Finding>> posters({int offset = 0, int limit = 120}) => _upToDate(
+    limit,
+    () => _read((store) => store.posters(offset: offset, limit: limit)),
+  );
 
   @override
   Future<NewsSummary> newsSummary() => _read((store) => store.newsSummary());
 
   @override
-  Future<List<Finding>> news({int offset = 0, int limit = 120}) =>
-      _read((store) => store.news(offset: offset, limit: limit));
+  Future<List<Finding>> news({int offset = 0, int limit = 120}) => _upToDate(
+    limit,
+    () => _read((store) => store.news(offset: offset, limit: limit)),
+  );
 
   /// Why this image is no news, tip or message, for the lab app. Not part of
   /// the contract.
@@ -916,14 +974,36 @@ class RealEngine
     int offset = 0,
     int limit = 120,
     String? festivalKey,
-  }) => _read(
-    (store) => store.findings(
-      shelf,
-      offset: offset,
-      limit: limit,
-      festivalKey: festivalKey,
+  }) => _upToDate(
+    limit,
+    () => _read(
+      (store) => store.findings(
+        shelf,
+        offset: offset,
+        limit: limit,
+        festivalKey: festivalKey,
+      ),
     ),
   );
+
+  /// Whoever asks for more than this wants all there is. The app does so just
+  /// before each move, to see which ticks still hold.
+  static const int _all = 1000000;
+
+  /// What [read] finds. When all is asked for, the phone first says what has
+  /// become of it in other apps since the last search, also of the copies that
+  /// stay.
+  Future<List<Finding>> _upToDate(
+    int limit,
+    Future<List<Finding>> Function() read,
+  ) async {
+    final found = await read();
+    if (limit < _all || found.isEmpty) return found;
+    final hasChanged = await _bin.hearOf(<String>{
+      for (final Finding(:item, :copyGroup) in found) ...{item.id, ?copyGroup},
+    });
+    return hasChanged ? read() : found;
+  }
 
   @override
   Future<Uint8List?> thumbnail(String id, {int size = 256}) async {

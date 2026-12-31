@@ -1,6 +1,33 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+/// Which part of a scene a photo shows. All frames of one moment are measured in
+/// the pixels of its first shot. A shot is laid only over that one and the latest,
+/// so [isCompared] says whether the first one shows all of it.
+typedef Frame = ({
+  double left,
+  double top,
+  double right,
+  double bottom,
+  bool isCompared,
+});
+
+/// Whether [frame] shows nothing at its edges that [other], of the same moment,
+/// does not show too. Two shots can both reach further than the first, and then
+/// nobody has compared what they show there. So that counts as something more.
+bool isWithin(Frame frame, Frame other) =>
+    frame.isCompared && _reachesNoFurther(frame, other);
+
+/// But for a strip of a thirtieth of the photo. Somebody may stand in a wider
+/// one.
+bool _reachesNoFurther(Frame frame, Frame other) {
+  const strip = MomentPrint.previewSide / 32;
+  return frame.left >= other.left - strip &&
+      frame.top >= other.top - strip &&
+      frame.right <= other.right + strip &&
+      frame.bottom <= other.bottom + strip;
+}
+
 /// What one of the person's own photos looks like, to tell whether another shot
 /// shows the same moment.
 ///
@@ -118,11 +145,23 @@ final class MomentPrint {
   /// True when both are shots of one moment, held a little differently. Mostly
   /// false when somebody has moved: rather one group too few than two people in
   /// one.
-  bool looksLike(MomentPrint other) {
+  bool looksLike(MomentPrint other) => frameOf(other) != null;
+
+  Frame get frame => (
+    left: 0,
+    top: 0,
+    right: width.toDouble(),
+    bottom: height.toDouble(),
+    isCompared: true,
+  );
+
+  /// What [other] shows, in the pixels of this photo. Null when they do not look
+  /// alike. What is outside of this photo was not compared.
+  Frame? frameOf(MomentPrint other) {
     final shape = width / height, otherShape = other.width / other.height;
-    if ((shape - otherShape).abs() > 0.03 * shape) return false;
+    if ((shape - otherShape).abs() > 0.03 * shape) return null;
     final move = _moveTo(other);
-    if (move == null) return false;
+    if (move == null) return null;
 
     // How far a square may be out of the other photo. More than that, and
     // nobody knows what is there.
@@ -140,11 +179,23 @@ final class MomentPrint {
           // A part of it is outside of the other photo.
           unseen++;
         } else {
-          return false;
+          return null;
         }
       }
     }
-    return seen > 3 * unseen;
+    if (seen <= 3 * unseen) return null;
+    // The middle of each side. The photo may be turned a little.
+    final w = other.width.toDouble(), h = other.height.toDouble();
+    Frame shown({required bool isCompared}) => (
+      left: move.back(0, h / 2).$1,
+      top: move.back(w / 2, 0).$2,
+      right: move.back(w, h / 2).$1,
+      bottom: move.back(w / 2, h).$2,
+      isCompared: isCompared,
+    );
+    return shown(
+      isCompared: _reachesNoFurther(shown(isCompared: false), frame),
+    );
   }
 
   /// Whether the square at [x] and [y] is on the other photo, close to [toX] and
@@ -291,6 +342,13 @@ final class _Move {
 
   (double, double) at(double x, double y) =>
       (_a * x - _b * y + _x, _b * x + _a * y + _y);
+
+  /// Where a place on the other photo is on this one.
+  (double, double) back(double x, double y) {
+    final c = 1 + _a, s = _b, size = c * c + s * s;
+    final dx = x - _x, dy = y - _y;
+    return ((c * dx + s * dy) / size, (c * dy - s * dx) / size);
+  }
 
   /// The one that most of [points] agree on. Null when fewer than half do.
   static _Move? through(

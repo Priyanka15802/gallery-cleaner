@@ -237,7 +237,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
   /// phone's own question is enough.
   bool _saidYes = false;
 
-  /// From the first press until everything is decided.
+  /// From the first press until everything is decided. No tick changes
+  /// meanwhile: the phone may already have been asked about that image, and its
+  /// question takes a moment to appear (B81).
   bool _asking = false;
 
   /// The phone is at work.
@@ -332,7 +334,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   Future<void> _move() async {
     if (_asking) return;
-    _asking = true;
+    setState(() => _asking = true);
     try {
       await _moveTicked();
     } finally {
@@ -433,6 +435,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
       } else {
         KitTouch.failed();
         _say(notMoved(failed, text.number(failed)));
+        // They may be gone for good, and would then be first in line for ever.
+        if (_review.tickedIds.any((id) => !open.contains(id))) {
+          _review.afterMove(moved: const <String>[], failed: open);
+        }
       }
       return;
     }
@@ -593,97 +599,100 @@ class _ReviewScreenState extends State<ReviewScreen> {
         bottom: false,
         child: ListenableBuilder(
           listenable: _review,
-          builder: (context, _) => CustomScrollView(
-            slivers: <Widget>[
-              SliverToBoxAdapter(
-                child: KitPageWidth(
-                  // Words start where the images do. A shelf without images
-                  // has its note in the middle.
-                  alignment: _review.isEmpty
-                      ? Alignment.topCenter
-                      : AlignmentDirectional.topStart,
-                  child: _Top(_review, scan: _scan),
-                ),
-              ),
-              if (_limit case final int limit
-                  when _hasLine &&
-                      _isLow(context) &&
-                      _review.canPick &&
-                      _review.itemCount > limit)
+          builder: (context, _) => AbsorbPointer(
+            absorbing: _asking,
+            child: CustomScrollView(
+              slivers: <Widget>[
                 SliverToBoxAdapter(
                   child: KitPageWidth(
-                    alignment: AlignmentDirectional.topStart,
-                    child: _AllAtOnce(
-                      _review,
-                      limit: limit,
-                      words: _allAtOnce,
-                      onTap: _openPro,
-                    ),
+                    // Words start where the images do. A shelf without images
+                    // has its note in the middle.
+                    alignment: _review.isEmpty
+                        ? Alignment.topCenter
+                        : AlignmentDirectional.topStart,
+                    child: _Top(_review, scan: _scan),
                   ),
                 ),
-              if (widget.top case final Widget top when !_review.isEmpty)
+                if (_limit case final int limit
+                    when _hasLine &&
+                        _isLow(context) &&
+                        _review.canPick &&
+                        _review.itemCount > limit)
+                  SliverToBoxAdapter(
+                    child: KitPageWidth(
+                      alignment: AlignmentDirectional.topStart,
+                      child: _AllAtOnce(
+                        _review,
+                        limit: limit,
+                        words: _allAtOnce,
+                        onTap: _openPro,
+                      ),
+                    ),
+                  ),
+                if (widget.top case final Widget top when !_review.isEmpty)
+                  SliverToBoxAdapter(
+                    child: KitPageWidth(
+                      alignment: AlignmentDirectional.topStart,
+                      child: top,
+                    ),
+                  ),
+                if (widget.shelf == Shelf.notSure && !_review.isLoading)
+                  SliverToBoxAdapter(
+                    child: KitPageWidth(
+                      alignment: AlignmentDirectional.topStart,
+                      child: _OneByOne(_review, onStart: _swipe),
+                    ),
+                  ),
+                if (_review.isAlike)
+                  // There can be thousands, so each is built when it is near.
+                  SliverList.builder(
+                    itemCount: _review.groups.length,
+                    itemBuilder: (context, i) => _Moment(
+                      _review.groups[i],
+                      key: ObjectKey(_review.groups[i].items.first),
+                      review: _review,
+                      onEnlarge: _enlarge,
+                    ),
+                  )
+                else
+                  for (final group in _review.groups) ...<Widget>[
+                    if (_review.canPick)
+                      SliverToBoxAdapter(
+                        child: _GroupHead(group, review: _review),
+                      ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: KitSpace.xs,
+                      ),
+                      sliver: SliverGrid.builder(
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 140,
+                              mainAxisSpacing: KitSpace.xs,
+                              crossAxisSpacing: KitSpace.xs,
+                            ),
+                        itemCount:
+                            group.items.length + (_hasSquare(group) ? 1 : 0),
+                        itemBuilder: (context, i) {
+                          if (_hasSquare(group)) {
+                            if (i == OneMove.free) return _square();
+                            if (i > OneMove.free) i--;
+                          }
+                          return _ReviewTile(
+                            group.items[i],
+                            key: ValueKey<String>(group.items[i].item.id),
+                            review: _review,
+                            onEnlarge: _enlarge,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 SliverToBoxAdapter(
-                  child: KitPageWidth(
-                    alignment: AlignmentDirectional.topStart,
-                    child: top,
-                  ),
+                  child: SizedBox(height: KitSpace.pageEnd(context)),
                 ),
-              if (widget.shelf == Shelf.notSure && !_review.isLoading)
-                SliverToBoxAdapter(
-                  child: KitPageWidth(
-                    alignment: AlignmentDirectional.topStart,
-                    child: _OneByOne(_review, onStart: _swipe),
-                  ),
-                ),
-              if (_review.isAlike)
-                // There can be thousands, so each is built when it is near.
-                SliverList.builder(
-                  itemCount: _review.groups.length,
-                  itemBuilder: (context, i) => _Moment(
-                    _review.groups[i],
-                    key: ObjectKey(_review.groups[i].items.first),
-                    review: _review,
-                    onEnlarge: _enlarge,
-                  ),
-                )
-              else
-                for (final group in _review.groups) ...<Widget>[
-                  if (_review.canPick)
-                    SliverToBoxAdapter(
-                      child: _GroupHead(group, review: _review),
-                    ),
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: KitSpace.xs,
-                    ),
-                    sliver: SliverGrid.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 140,
-                            mainAxisSpacing: KitSpace.xs,
-                            crossAxisSpacing: KitSpace.xs,
-                          ),
-                      itemCount:
-                          group.items.length + (_hasSquare(group) ? 1 : 0),
-                      itemBuilder: (context, i) {
-                        if (_hasSquare(group)) {
-                          if (i == OneMove.free) return _square();
-                          if (i > OneMove.free) i--;
-                        }
-                        return _ReviewTile(
-                          group.items[i],
-                          key: ValueKey<String>(group.items[i].item.id),
-                          review: _review,
-                          onEnlarge: _enlarge,
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              SliverToBoxAdapter(
-                child: SizedBox(height: KitSpace.pageEnd(context)),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1232,7 +1241,8 @@ class _ReviewTile extends StatelessWidget {
       if (!keep) ?sign,
       if (finding.isBestCopy) text.whyBestCopy,
       if (keep) text.alikeKeep,
-      for (final guard in guards) text.guard(guard),
+      for (final guard in guards)
+        text.guardThere(guard, onPrint: review.isPosters || review.isNews),
     ].join('. ');
     final picture = sign == null
         ? Thumbnail(id)

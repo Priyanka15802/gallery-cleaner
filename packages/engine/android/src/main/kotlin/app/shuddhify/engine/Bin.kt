@@ -52,7 +52,30 @@ internal class Bin(
                     name = it.getString(1).orEmpty(),
                     bytes = it.getLong(2),
                     inBin = it.getInt(3) == 1,
+                    isFavourite = it.getInt(5) == 1,
                 )
+            }
+        }
+
+    override suspend fun allInside(): List<InsideRow> =
+        withContext(Dispatchers.IO) {
+            val query = Bundle().apply { putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_ONLY) }
+            val cursor =
+                resolver.query(images, INSIDE_COLUMNS, query, null)
+                    ?: throw IOException("The phone's image library did not answer.")
+            cursor.use {
+                buildList {
+                    while (it.moveToNext()) {
+                        add(
+                            InsideRow(
+                                id = it.getLong(0),
+                                folder = it.getString(1).orEmpty(),
+                                name = it.getString(2).orEmpty(),
+                                addedAtSeconds = it.getLong(3),
+                            ),
+                        )
+                    }
+                }
             }
         }
 
@@ -149,6 +172,14 @@ internal class Bin(
         const val IMAGE = MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE
         const val VIDEO = MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
 
+        val INSIDE_COLUMNS =
+            arrayOf(
+                MediaStore.Images.Media._ID,
+                MediaStore.Images.Media.RELATIVE_PATH,
+                MediaStore.Images.Media.DISPLAY_NAME,
+                MediaStore.Images.Media.DATE_ADDED,
+            )
+
         val COLUMNS =
             arrayOf(
                 MediaStore.Files.FileColumns._ID,
@@ -156,6 +187,7 @@ internal class Bin(
                 MediaStore.Files.FileColumns.SIZE,
                 MediaStore.Files.FileColumns.IS_TRASHED,
                 MediaStore.Files.FileColumns.MEDIA_TYPE,
+                MediaStore.Files.FileColumns.IS_FAVORITE,
             )
     }
 }

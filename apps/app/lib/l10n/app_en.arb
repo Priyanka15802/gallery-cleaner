@@ -348,6 +348,10 @@
   "binUnconfirmed": "Some of these may be from a move that the phone did not confirm.",
   "binEmptyNote": "Emptying the bin deletes these images for good. They cannot be brought back.",
   "binHintPick": "To bring back only some, tap them.",
+  "binOnlyHere": "Bring things back from here. Your gallery's own bin may not show them.",
+  "@binOnlyHere": {
+    "description": "Android only, on the Bin screen, under the line that says how much is in the bin (one or many images or videos)."
+  },
   "binFailed": "That did not work. Your images are where they were.",
   "binUnknown": "The app could not look into the bin.",
   "binImage": "Image {place} of {total} in the bin",
@@ -498,6 +502,10 @@
   "howChoose": "Tap an image to tick or untick it. Hold it to see it larger and to read why it is there. Nothing moves until you say so.",
   "howBinTitle": "Images go to the bin first",
   "howBin": "You can bring them back for 30 days. They still take up space until the bin is emptied.",
+  "howBinHere": "Look for them in this app's Bin. Your gallery's own bin may not show them. Before you remove this app, bring back what you want, because afterwards it can't.",
+  "@howBinHere": {
+    "description": "Android only. Follows howBin in the same paragraph."
+  },
   "howBehind": "While you use other apps, the search can go on. Your phone may then show its progress in a quiet notice. It comes only for a search that you started, and “Stop” on it stops the search.",
   "privacyTitle": "Privacy policy",
   "privacyWho": "Who is responsible",
@@ -854,7 +862,7 @@
   "@screenshotsTickYear": {
     "description": "Button beside a year, for all screenshots of that year."
   },
-  "whyScreenshot": "This is a screenshot. We never tick these, because only you know which ones you still need.",
+  "whyScreenshot": "This is a screenshot. We never tick these for you, because only you know which ones you still need.",
   "@whyScreenshot": {
     "description": "In the large view of a screenshot: why it is here and not ticked."
   },
@@ -937,7 +945,7 @@
   "@postersNote": {
     "description": "At the top of the page with the posters, which stand by year."
   },
-  "whyPoster": "This looks like a poster or a notice. We never tick these, because only you know which ones you still need.",
+  "whyPoster": "This looks like a poster or a notice. We never tick these for you, because only you know which ones you still need.",
   "@whyPoster": {
     "description": "In the large view of a poster: why it is here and not ticked."
   },
@@ -949,7 +957,7 @@
   "@newsNote": {
     "description": "At the top of the page with news, tips and messages, which stand by year. Never says that a message is true or false."
   },
-  "whyNews": "This looks like news, a tip or a message that goes round in chats. We never tick these, because only you know which ones you still need.",
+  "whyNews": "This looks like news, a tip or a message that goes round in chats. We never tick these for you, because only you know which ones you still need.",
   "@whyNews": {
     "description": "In the large view of an image among news, tips and messages: why it is here and not ticked."
   },

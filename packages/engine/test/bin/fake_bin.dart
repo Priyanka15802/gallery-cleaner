@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:engine/src/bin/bin_messages.g.dart';
+import 'package:flutter/services.dart';
 
 import '../scan/fake_phone.dart';
 
@@ -33,8 +34,26 @@ class FakeBin extends BinApi {
           name: image.name ?? 'image-$id.jpg',
           bytes: image.bytes,
           inBin: inside.contains(id),
+          isFavourite: image.isFavourite,
         ),
   ];
+
+  /// The phone does not say what is in its bin.
+  bool isSilent = false;
+
+  @override
+  Future<List<InsideRow>> allInside() async => isSilent
+      ? throw PlatformException(code: 'IOException')
+      : <InsideRow>[
+          for (final id in inside)
+            InsideRow(
+              id: id,
+              folder: images[id]!.folder,
+              name: '.trashed-1785000000-${images[id]!.name}',
+              addedAtSeconds:
+                  images[id]!.addedAt.millisecondsSinceEpoch ~/ 1000,
+            ),
+        ];
 
   @override
   Future<BinAnswer> moveIn(List<int> ids) => _ask(ids, inside.add);

@@ -255,6 +255,297 @@ void main() {
     });
   });
 
+  group('C52, a fifth look at safety', () {
+    FakeImage shotAt(Duration after, {String? name, int bytes = 5000}) =>
+        FakeImage(
+          folder: 'DCIM/Camera/',
+          name: name ?? nameAt(day.add(after)),
+          bytes: bytes,
+          addedAt: day.add(after),
+          changedAt: day.add(after).millisecondsSinceEpoch ~/ 1000,
+        );
+
+    Future<Set<String>> inOneTap(RealEngine engine) async => {
+      for (final group in await engine.alikePhotos())
+        for (final shot in group.shots.skip(1))
+          if (shot.goesWithOthers) shot.finding.item.id,
+    };
+
+    test('one tap leaves out a shot that shows more at an edge', () async {
+      // The camera has turned a little to the right, where somebody stands.
+      camera({
+        1: (sharp, Duration.zero),
+        2: (blurred(photo(1, moveX: 50), 2, 2), second),
+        3: (moved, second * 2),
+      });
+      final engine = await looked();
+      final shots = (await engine.alikePhotos()).single.shots;
+      expect(shots, hasLength(3));
+      final [first, other, last] = [for (final s in shots) s.finding.item.id];
+      expect(last, '2');
+      expect(await inOneTap(engine), {other});
+      // Whichever stays, the same rule holds for the next one.
+      await engine.moveToBin([first]);
+      expect(await inOneTap(engine), isEmpty);
+    });
+
+    for (final order in const <List<int>>[
+      [1, 2, 3, 4],
+      [1, 4, 3, 2],
+    ]) {
+      test(
+        'also when the one we keep reaches as far, taken as $order',
+        () async {
+          final turned = photo(1, moveX: 50);
+          final guest = (
+            rgba: Uint8List.fromList(turned.rgba),
+            width: turned.width,
+            height: turned.height,
+          );
+          // Stands where the first shot shows nothing.
+          for (var y = 130; y < 384; y++) {
+            for (var x = 466; x < 508; x++) {
+              guest.rgba.setAll(
+                (y * 512 + x) * 4,
+                (y ~/ 12).isEven ? const [210, 30, 95] : const [40, 30, 180],
+              );
+            }
+          }
+          final shown = <int, PhotoPixels>{
+            1: soft,
+            2: turned,
+            3: soft,
+            4: blurred(guest, 2, 2),
+          };
+          camera({
+            for (final (place, id) in order.indexed)
+              id: (shown[id]!, second * place),
+          });
+          final engine = await looked();
+          final found = (await groups(engine)).single;
+          expect(found.first, '2');
+          expect(found, contains('4'));
+          // The other two show more at the left.
+          expect(await inOneTap(engine), isEmpty);
+        },
+      );
+    }
+
+    test(
+      'two that are left and no longer look alike are not offered as blurred',
+      () async {
+        camera({
+          1: (photo(6), Duration.zero),
+          2: (photo(6, moveX: -36), second),
+          3: (photo(6), second * 2),
+          4: (photo(6, moveX: 36), second * 3),
+        });
+        final engine = await looked();
+        expect(await groups(engine), hasLength(1));
+        await engine.moveToBin(['1', '3']);
+        phone.images[9] = shotAt(second * 9);
+        photos.small[9] = photos.files[9] = photo(5);
+        // What is on them this time stands for two that were close enough to a
+        // third one, and are not to each other.
+        for (final id in [2, 4]) {
+          photos.small[id] = photos.files[id] = blurred(
+            photo(id == 2 ? 6 : 7),
+            12,
+            12,
+          );
+        }
+        await engine.scan().drain<void>();
+        await engine.lookAtOwnPhotos().drain<void>();
+        expect(await groups(engine), isEmpty);
+        expect((await poorOnes(engine)).keys, isEmpty);
+      },
+    );
+
+    test(
+      'a last shot does not join others that it does not look like',
+      () async {
+        camera({1: (sharp, Duration.zero), 2: (sharp, second)});
+        final engine = await looked();
+        expect(await groups(engine), hasLength(1));
+        // The first was changed in place, and a new one looks like that.
+        final before = phone.images[1]!;
+        phone.images[1] = shotAt(Duration.zero, name: before.name)
+          ..changedAt = before.changedAt + 20;
+        phone.images[3] = shotAt(second * 3);
+        for (final id in [1, 3]) {
+          photos.small[id] = photos.files[id] = other;
+        }
+        await engine.scan().drain<void>();
+        await engine.lookAtOwnPhotos().drain<void>();
+        expect((await groups(engine)).single, unorderedEquals(['1', '3']));
+      },
+    );
+
+    test('a list that shows only some photos has nothing forgotten', () async {
+      camera({
+        1: (poor, Duration.zero),
+        2: (poor, second),
+        4: (sharp, minute * 30),
+      });
+      final engine = await looked();
+      final last = (await groups(engine)).single.first;
+      await engine.moveToBin([last == '1' ? '2' : '1']);
+      // The person lets the app see one photo only, and then all again.
+      final hidden = phone.images.remove(int.parse(last))!;
+      phone.isPartly = true;
+      await engine.scan().drain<void>();
+      await engine.lookAtOwnPhotos().drain<void>();
+      phone.images[int.parse(last)] = hidden;
+      phone.isPartly = false;
+      await engine.scan().drain<void>();
+      await engine.lookAtOwnPhotos().drain<void>();
+      expect(await poorOnes(engine), isEmpty);
+    });
+
+    group('after "Erase this app\'s data", with others still in the bin,', () {
+      Future<RealEngine> erased() async {
+        camera({
+          1: (poor, Duration.zero),
+          2: (poor, second),
+          3: (poor, second * 2),
+          4: (dark, minute * 30),
+        });
+        final engine = await looked();
+        final shots = (await groups(engine)).single;
+        await engine.moveToBin(shots.skip(1).toList());
+        expect(await poorOnes(engine), {'4': true});
+        await engine.wipeAppData();
+        await engine.scan().drain<void>();
+        await engine.lookAtOwnPhotos().drain<void>();
+        return engine;
+      }
+
+      test('the last shot goes with no others', () async {
+        final engine = await erased();
+        final found = await poorOnes(engine);
+        expect(found, hasLength(2));
+        expect(found.remove('4'), isTrue);
+        expect(found.values, [false]);
+      });
+
+      test('nothing does when the phone does not say what is there', () async {
+        final engine = await erased();
+        phone.bin.isSilent = true;
+        expect((await poorOnes(engine)).values, [false, false]);
+      });
+    });
+
+    test('what we moved ourselves holds back nothing beside it', () async {
+      camera({1: (poor, Duration.zero), 2: (dark, second * 5)});
+      final engine = await looked();
+      expect(await poorOnes(engine), {'1': true, '2': true});
+      await engine.moveToBin(['1']);
+      expect(await poorOnes(engine), {'2': true});
+    });
+
+    // Before each move the app asks for all of them again.
+    const everything = 1 << 30;
+
+    for (final how in const ['deleted', 'moved to the bin', 'edited']) {
+      test('no shot goes with others once the one that stays was $how in '
+          'another app', () async {
+        camera({
+          1: (sharp, Duration.zero),
+          2: (soft, second),
+          3: (soft, second * 2),
+        });
+        final engine = await looked();
+        expect((await groups(engine)).single.first, '1');
+        expect(await inOneTap(engine), {'2', '3'});
+        switch (how) {
+          case 'deleted':
+            phone.images.remove(1);
+          case 'moved to the bin':
+            phone.bin.inside.add(1);
+          case _:
+            final name = phone.images[1]!.name;
+            phone.images[1] = shotAt(Duration.zero, name: name, bytes: 700);
+        }
+        final left = (await engine.alikePhotos(limit: everything)).single.shots;
+        // Now one of these stays.
+        expect({for (final s in left) s.finding.item.id}, {'2', '3'});
+      });
+    }
+
+    test('nothing is offered once only one is left after that', () async {
+      camera({1: (sharp, Duration.zero), 2: (soft, second)});
+      final engine = await looked();
+      phone.images.remove(1);
+      expect(await engine.alikePhotos(limit: everything), isEmpty);
+      expect(await engine.blurredPhotos(limit: everything), isEmpty);
+    });
+
+    test(
+      'a favourite of another app goes with no others, on both pages',
+      () async {
+        camera({
+          1: (sharp, Duration.zero),
+          2: (soft, second),
+          3: (dark, minute * 20),
+          4: (dark, minute * 40),
+        });
+        final engine = await looked();
+        expect(await inOneTap(engine), {'2'});
+        expect(await poorOnes(engine), {'3': true, '4': true});
+        phone.images[2]!.isFavourite = true;
+        phone.images[3]!.isFavourite = true;
+        await engine.alikePhotos(limit: everything);
+        expect(await inOneTap(engine), isEmpty);
+        final now = await engine.blurredPhotos(limit: everything);
+        expect(
+          {for (final s in now) s.finding.item.id: s.goesWithOthers},
+          {'3': false, '4': true},
+        );
+      },
+    );
+
+    test(
+      'after an update all are looked at again, and a last shot stays one',
+      () async {
+        camera({
+          1: (poor, Duration.zero),
+          2: (poor, second),
+          3: (sharp, minute * 20),
+          4: (sharp, minute * 20 + second),
+        });
+        final engine = await looked();
+        final last = (await groups(engine)).last.first;
+        await engine.moveToBin([last == '1' ? '2' : '1']);
+        // As the first build with these pages left it.
+        final db = await databaseFactoryFfiNoIsolate.openDatabase(
+          '${phone.folder.path}/scan.db',
+        );
+        await db.execute('ALTER TABLE own_photos DROP COLUMN frame');
+        await db.execute('UPDATE own_photos SET seen_by = 1');
+        await db.close();
+        final updated = open();
+        await updated.scan().drain<void>();
+        expect(await groups(updated), isEmpty);
+        await updated.lookAtOwnPhotos().drain<void>();
+        expect((await groups(updated)).single, unorderedEquals(['3', '4']));
+        expect(await inOneTap(updated), hasLength(1));
+        expect(await poorOnes(updated), isEmpty);
+      },
+    );
+
+    test('the raw file of a shot stands beside nothing', () async {
+      camera({1: (sharp, Duration.zero), 2: (sharp, second * 5)});
+      phone.images[3] = shotAt(
+        Duration.zero,
+        name: phone.images[1]!.name!.replaceAll('.jpg', '.dng'),
+      );
+      photos.small[3] = photos.files[3] = sharp;
+      final engine = await looked();
+      expect((await groups(engine)).single, unorderedEquals(['1', '2']));
+      expect(await poorOnes(engine), isEmpty);
+    });
+  });
+
   test('a small copy of the phone that is soft proves nothing', () async {
     camera({1: (sharp, Duration.zero)});
     photos.small[1] = poor;

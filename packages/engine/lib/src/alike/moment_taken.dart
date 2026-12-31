@@ -54,7 +54,20 @@ bool isEdited({
   required bool listKnowsEdits,
 }) => listKnowsEdits
     ? changedAt.isAfter(addedAt)
-    : _editedName.hasMatch(name) || changedAt.difference(addedAt) > _saving;
+    : _editedName.hasMatch(name) || changedAt.difference(addedAt) > _working;
+
+/// So long the camera itself may work on it. An edit saved in the same file
+/// can follow soon after, so this is shorter than [_saving].
+const Duration _working = Duration(seconds: 30);
+
+/// What the sensor saw, which some cameras save beside the photo. It is no
+/// second shot, and whoever has it wants it.
+bool isRaw(String name) => _rawName.hasMatch(name);
+
+final RegExp _rawName = RegExp(
+  r'\.(dng|raw|arw|cr[23]|nef|orf|rw2|raf|pef|srw)$',
+  caseSensitive: false,
+);
 
 final RegExp _editedName = RegExp(
   r'edit|collage|snapseed|~\d|\(\d+\)|-0\d\.',
