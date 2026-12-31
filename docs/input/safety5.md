@@ -10,13 +10,13 @@ File 0.1.0 (368) still has all of these faults, so the first file for Google nee
 
 | # | What could happen | Harm | Mended in |
 | --- | --- | --- | --- |
-| 1 | The copy or the shot that stays was deleted, moved to the bin or edited in another app while ours was open. The others stayed ticked, and Move took them. Also among videos | The last copies of an image, or every shot of a moment, are in the bin | #366, and @@NOW@@ for own photos |
+| 1 | The copy or the shot that stays was deleted, moved to the bin or edited in another app while ours was open. The others stayed ticked, and Move took them. Also among videos | The last copies of an image, or every shot of a moment, are in the bin | #366, and #367 for own photos |
 | 2 | "Tick the others" took a shot with somebody at its edge who is on no other shot | The only photo of that person is in the bin | #367 |
 | 3 | After ticking the sharpest shot by hand, "Tick the others" ticked all that was left | Every shot of the moment is in the bin | #370 |
 | 4 | The last shot of a moment could still be offered as a blurred one, where "Tick all" takes it: when two were left that no longer look alike, and when the person had shared only some photos for a while | Nothing is left of a moment of which we had said "We would keep this one" | #367 |
 | 5 | "Tick all" on posters, old screenshots, Take a look and video greetings took an image that the person had brought back from the bin in the phone's gallery. On an iPhone that is the only way back | It goes to the bin a second time | #368 |
 | 6 | "Tick all" on a year of posters or news took those with a person on them, against the owner's "never for images with a person" | A poster with somebody dear on it is in the bin | #368, #369 |
-| 7 | An image that was made a favourite in another app stayed ticked until the next search | A favourite is in the bin | #366, and @@NOW@@ for own photos |
+| 7 | An image that was made a favourite in another app stayed ticked until the next search | A favourite is in the bin | #366, and #367 for own photos |
 | 8 | In a next round our question does not come. A tick taken off between the press on Move and the phone's question did not count | One image goes that the person had just kept | #371 |
 | 9 | After the first photo of a moment was edited in place, a last shot could join a group that it does not look like | It could be ticked together with others | #367 |
 | 10 | The raw file that some cameras save beside a photo counted as a second shot. An edit within two minutes of taking a photo was not known as an edit | One tap takes a file that somebody wants | #367 |
