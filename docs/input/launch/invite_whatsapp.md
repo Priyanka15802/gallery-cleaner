@@ -10,7 +10,7 @@ Send one person at a time, not to a group, so nobody's Gmail address is seen by 
 
 Hi! 🙏 I have made an app called Tidymento, and I need your help for 14 days.
 
-It finds the forwarded images in your gallery (good morning, festival and quote cards, and repeats) and shows why each one was picked. It moves them to your phone's bin only when you tap.
+It finds the forwarded images in your gallery (good morning, festival and quote cards, and repeats) and shows why each one was picked. It moves them to your phone's bin only when you tap. It also shows photos you took of the same moment side by side, and blurred ones. It never ticks those for you.
 
 • Everything happens on your phone. Nothing leaves it.
 • Nothing is deleted without your tap. The bin keeps images for 30 days, so you can bring them back.
@@ -33,7 +33,7 @@ Thank you!
 
 नमस्ते! 🙏 मैंने टाइडीमेंटो नाम का एक ऐप बनाया है। 14 दिन के लिए आपकी मदद चाहिए।
 
-यह आपकी गैलरी में आए फ़ॉरवर्ड ढूँढता है (सुप्रभात, त्योहार और सुविचार वाली तस्वीरें, और एक जैसी कॉपी) और बताता है कि हर तस्वीर क्यों चुनी गई। आप टैप करें, तभी यह उन्हें फ़ोन के बिन में डालता है।
+यह आपकी गैलरी में आए फ़ॉरवर्ड ढूँढता है (सुप्रभात, त्योहार और सुविचार वाली तस्वीरें, और एक जैसी कॉपी) और बताता है कि हर तस्वीर क्यों चुनी गई। आप टैप करें, तभी यह उन्हें फ़ोन के बिन में डालता है। यह आपकी एक ही पल की कई फ़ोटो साथ-साथ दिखाता है, और धुंधली फ़ोटो भी। इन्हें यह अपने आप कभी नहीं चुनता।
 
 • सब कुछ आपके फ़ोन पर ही होता है। कुछ भी बाहर नहीं जाता।
 • आपके टैप के बिना कुछ नहीं हटता। बिन में तस्वीरें 30 दिन तक रहती हैं, तब तक आप उन्हें वापस ला सकते हैं।

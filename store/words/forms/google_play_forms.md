@@ -61,7 +61,7 @@ If a form asks about work in the background, there are two kinds, both only whil
 
 ## What the file asks for
 
-Read out of the file for the first upload, 0.1.0 (306), on 29 December 2026. It asks for these and for nothing else:
+Read out of the file for the first upload, 0.1.0 (306), on 29 December 2026, and compared again with 0.1.0 (363) on 31 December 2026: nothing new. It asks for these and for nothing else:
 
 | Permission | Why | Which form |
 | --- | --- | --- |
@@ -91,7 +91,9 @@ If there is room for more, or a reviewer asks why the photo picker is not enough
 
 Screenshots need no permission of their own: the phone counts them as photos. The app shows old ones by year and ticks none of them. It leaves out payments, tickets, papers, chats and anything it is not sure about.
 
-Posters and notices from chat apps, more than a month old and without a day still to come, stand by year in the same way, and none is ticked either.
+Posters and notices from chat apps, more than a month old and without a day still to come, stand by year in the same way, and none is ticked either. So do news, tips and messages from chat apps that are more than a month old.
+
+The app also shows two kinds of the person's own camera photos, and needs no other permission for them: several shots of one moment (“Photos that look alike”), and photos that are blurred or dark (“Blurred or dark photos”). It looks for them after a search, only while it is open, and never ticks one of them by itself.
 
 For videos, paste this:
 

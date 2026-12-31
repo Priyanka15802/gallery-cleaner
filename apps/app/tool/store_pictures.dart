@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:app/l10n/app_text.dart';
 import 'package:app/src/app.dart';
 import 'package:app/src/brand.g.dart';
+import 'package:app/src/widgets/more_list.dart';
 import 'package:app/src/words.dart';
 import 'package:contracts/contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -194,6 +195,13 @@ Future<void> _screenshots(
 
   await tapOn(shelf(Shelf.protected));
   await take('safe');
+  await back();
+
+  await tapOn(find.widgetWithText(MoreRow, text.alikeTitle));
+  // One tap for one group, so that the picture shows what stays.
+  await tester.tap(find.text(text.alikeTickOthers).first);
+  await tester.pumpAndSettle();
+  await take('alike');
   await back();
 
   await tapOn(shelf(Shelf.goodMorning));

@@ -21,6 +21,11 @@ import 'fake_phone.dart';
 void main() {
   const morning = 'Good morning, have a lovely day';
 
+  /// The clock below is the real one. A machine that is busy with other work
+  /// needed 1.14 seconds once instead of less than one, so it gets two more
+  /// goes. An engine that waits for the phone fails all three.
+  const busy = 2;
+
   /// What is slow on each of these phones.
   const phones = {
     'its notes take 20 seconds to open': (20, 0, 0, 0),
@@ -89,7 +94,7 @@ void main() {
         grows: true,
         camera: {for (var id = 1; id <= 3000; id += 2) '$id'},
       );
-    });
+    }, retry: busy);
 
     test('iPhone: $what', () async {
       final folder = Directory.systemTemp.createTempSync('slow');
@@ -121,7 +126,7 @@ void main() {
         grows: notes == 0,
         camera: {for (var n = 1; n < 3000; n += 2) 'p$n'},
       );
-    });
+    }, retry: busy);
   }
 
   test('after an update the old finds come back step by step, without a tick '

@@ -23,6 +23,9 @@ class StoreGallery extends FakeEngine {
 
   @override
   Future<Uint8List?> thumbnail(String id, {int size = 256}) async {
+    if (id.split('-') case ['fake', 'alike', final group, final shot]) {
+      return _cards.shot(int.parse(group), int.parse(shot));
+    }
     if (!_known.containsKey(id)) {
       for (final shelf in Shelf.values) {
         for (final finding in await findings(shelf, limit: _count)) {
@@ -33,15 +36,24 @@ class StoreGallery extends FakeEngine {
     final finding = _known[id];
     return finding == null ? null : _cards.of(finding);
   }
+
+  /// Without the newest group, which has only two shots and leaves half of the
+  /// picture for the stores empty.
+  @override
+  Future<List<AlikeGroup>> alikePhotos({int offset = 0, int limit = 60}) =>
+      super.alikePhotos(offset: offset + 1, limit: limit);
 }
 
 typedef CardDrawing = void Function(Canvas canvas, Size size);
 
 /// All pictures, drawn once.
 class StoreCards {
-  StoreCards._(this._pictures);
+  StoreCards._(this._pictures, this._shots);
 
   final Map<(Shelf, int, int), Uint8List> _pictures;
+
+  /// The person's own photos: several shots of each scene, the sharpest first.
+  final List<List<Uint8List>> _shots;
 
   static const double _width = 540;
 
@@ -60,8 +72,22 @@ class StoreCards {
         }
       }
     }
-    return StoreCards._(pictures);
+    final shots = <List<Uint8List>>[
+      for (final scene in <CardDrawing>[_boat, _cat, _flowerPot, _hills])
+        <Uint8List>[
+          for (final shake in _shakes)
+            (await paint(
+              // As the pretend engine's photos, 4,000 by 3,000.
+              const Size(1080, 810),
+              _shaken(scene, shake),
+            ).toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List(),
+        ],
+    ];
+    return StoreCards._(pictures, shots);
   }
+
+  Uint8List shot(int group, int shot) =>
+      _shots[group % _shots.length][shot % _shakes.length];
 
   Uint8List of(Finding finding) {
     final shelf = finding.shelf;
@@ -484,6 +510,176 @@ void _garden(Canvas canvas, Size size) {
   ]) {
     canvas.drawCircle(Offset(w * x, h * y), w * 0.17, _fill(0xFF3F7D4E));
   }
+}
+
+/// How a hand moves between two shots: to the side, up, turned, and how blurred
+/// the photo gets.
+typedef _Shake = ({double x, double y, double turn, double blur});
+
+const List<_Shake> _shakes = <_Shake>[
+  (x: 0, y: 0, turn: 0, blur: 0),
+  (x: 0.05, y: 0.02, turn: 0.03, blur: 14),
+  (x: -0.05, y: 0.04, turn: -0.04, blur: 20),
+  (x: 0.03, y: -0.04, turn: 0.05, blur: 16),
+  (x: -0.03, y: -0.02, turn: -0.02, blur: 22),
+];
+
+CardDrawing _shaken(CardDrawing scene, _Shake shake) => (canvas, size) {
+  canvas
+    ..saveLayer(
+      null,
+      Paint()
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: shake.blur,
+          sigmaY: shake.blur * 0.4,
+          tileMode: TileMode.clamp,
+        ),
+    )
+    ..translate(size.width * (0.5 + shake.x), size.height * (0.5 + shake.y))
+    ..rotate(shake.turn)
+    // Larger, so that no edge of the drawing comes into sight.
+    ..scale(shake.blur == 0 ? 1 : 1.2)
+    ..translate(-size.width / 2, -size.height / 2);
+  scene(canvas, size);
+  canvas.restore();
+};
+
+/// A sailing boat on the sea in the evening.
+void _boat(Canvas canvas, Size size) {
+  _sea(canvas, size);
+  final w = size.width;
+  final h = size.height;
+  canvas
+    ..drawPath(
+      Path()
+        ..moveTo(w * 0.56, h * 0.2)
+        ..lineTo(w * 0.56, h * 0.6)
+        ..lineTo(w * 0.72, h * 0.6)
+        ..close(),
+      _fill(0xFFFFFFFF),
+    )
+    ..drawPath(
+      Path()
+        ..moveTo(w * 0.54, h * 0.27)
+        ..lineTo(w * 0.54, h * 0.6)
+        ..lineTo(w * 0.43, h * 0.6)
+        ..close(),
+      _fill(0xFFF0386B),
+    )
+    ..drawPath(
+      Path()
+        ..moveTo(w * 0.4, h * 0.63)
+        ..lineTo(w * 0.74, h * 0.63)
+        ..lineTo(w * 0.68, h * 0.72)
+        ..lineTo(w * 0.46, h * 0.72)
+        ..close(),
+      _fill(0xFF7A3E22),
+    );
+}
+
+/// A cat that sits by a window.
+void _cat(Canvas canvas, Size size) {
+  final w = size.width;
+  final h = size.height;
+  final fur = _fill(0xFFE58A3C);
+  final stripe = Paint()
+    ..color = const Color(0xFFB9622A)
+    ..strokeWidth = w * 0.012
+    ..strokeCap = StrokeCap.round;
+  canvas
+    ..drawRect(Offset.zero & size, _fill(0xFFF4E3C8))
+    ..drawRect(
+      Rect.fromLTRB(w * 0.1, h * 0.06, w * 0.9, h * 0.72),
+      _fill(0xFFFFFFFF),
+    )
+    ..drawRect(
+      Rect.fromLTRB(w * 0.13, h * 0.1, w * 0.485, h * 0.7),
+      _fill(0xFFA9DBEE),
+    )
+    ..drawRect(
+      Rect.fromLTRB(w * 0.515, h * 0.1, w * 0.87, h * 0.7),
+      _fill(0xFFA9DBEE),
+    )
+    ..drawRect(Rect.fromLTRB(0, h * 0.82, w, h), _fill(0xFFB98352))
+    // The tail, the body, and the head with its ears.
+    ..drawPath(
+      Path()
+        ..moveTo(w * 0.58, h * 0.79)
+        ..quadraticBezierTo(w * 0.78, h * 0.84, w * 0.76, h * 0.6),
+      Paint()
+        ..color = fur.color
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = w * 0.045,
+    )
+    ..drawOval(Rect.fromLTRB(w * 0.36, h * 0.42, w * 0.64, h * 0.86), fur);
+  for (final side in const <double>[-1, 1]) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(w * (0.5 + side * 0.11), h * 0.33)
+        ..lineTo(w * (0.5 + side * 0.105), h * 0.14)
+        ..lineTo(w * (0.5 + side * 0.02), h * 0.25)
+        ..close(),
+      fur,
+    );
+  }
+  canvas
+    ..drawCircle(Offset(w * 0.5, h * 0.36), w * 0.12, fur)
+    ..drawOval(
+      Rect.fromLTRB(w * 0.44, h * 0.56, w * 0.56, h * 0.85),
+      _fill(0xFFFBE9D3),
+    );
+  for (final x in const <double>[0.465, 0.5, 0.535]) {
+    canvas.drawLine(Offset(w * x, h * 0.22), Offset(w * x, h * 0.27), stripe);
+  }
+  for (final x in const <double>[0.455, 0.545]) {
+    canvas
+      ..drawCircle(Offset(w * x, h * 0.35), w * 0.02, _fill(0xFFFFFFFF))
+      ..drawCircle(Offset(w * x, h * 0.35), w * 0.012, _fill(0xFF10262E));
+  }
+  canvas.drawCircle(Offset(w * 0.5, h * 0.41), w * 0.011, _fill(0xFFB3154F));
+}
+
+/// Marigolds in a pot.
+void _flowerPot(Canvas canvas, Size size) {
+  final w = size.width;
+  final h = size.height;
+  final stem = Paint()
+    ..color = const Color(0xFF3F7D4E)
+    ..strokeWidth = w * 0.014;
+  canvas
+    ..drawRect(Offset.zero & size, _fill(0xFFD9ECDD))
+    ..drawRect(Rect.fromLTRB(0, h * 0.8, w, h), _fill(0xFFC9A27A));
+  for (final (x, y, r) in const <(double, double, double)>[
+    (0.34, 0.33, 0.085),
+    (0.66, 0.31, 0.085),
+    (0.5, 0.2, 0.1),
+  ]) {
+    final middle = Offset(w * x, h * y);
+    canvas.drawLine(middle, Offset(w * 0.5, h * 0.64), stem);
+    for (final (ring, color) in const <(double, int)>[
+      (1, 0xFFF08A1D),
+      (0.68, 0xFFFFA62B),
+      (0.36, 0xFFFFC531),
+    ]) {
+      for (var i = 0; i < 12; i++) {
+        canvas.drawCircle(
+          middle + Offset.fromDirection(i * pi / 6, w * r * ring * 0.75),
+          w * r * 0.27,
+          _fill(color),
+        );
+      }
+    }
+  }
+  canvas.drawPath(
+    Path()
+      ..moveTo(w * 0.36, h * 0.6)
+      ..lineTo(w * 0.64, h * 0.6)
+      ..lineTo(w * 0.59, h * 0.88)
+      ..lineTo(w * 0.41, h * 0.88)
+      ..close(),
+    _fill(0xFFB5532F),
+  );
 }
 
 /// A sheet of paper with grey bars in place of words.

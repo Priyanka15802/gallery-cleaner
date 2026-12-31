@@ -14,11 +14,13 @@ const Map<String, String> storeLanguages = <String, String>{
 };
 
 /// The screenshots, in the order in which a store shows them. The first two say
-/// what the app does. Then comes what other cleaners do not show: the reasons,
-/// and what is set aside.
+/// what the app does. The third is the reason why many people install a gallery
+/// app (B79). Then comes what other cleaners do not show: the reasons, and what
+/// is set aside.
 const List<String> storeScreens = <String>[
   'shelves',
   'review',
+  'alike',
   'why',
   'safe',
   'confirm',

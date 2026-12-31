@@ -30,7 +30,8 @@ You know all the good morning roses and festival wishes we send each other? I lo
 
 • It finds forwarded images: good morning, festivals, birthdays, quotes and shayari, and exact copies.
 • It shows why it picked each one.
-• Photos from your camera, documents, bills and tickets are kept safe.
+• Documents, bills and tickets are kept safe, and photos from your camera are never ticked for you.
+• It also puts photos you took of the same moment side by side, so that you can choose which one to keep.
 • Devotional images are never ticked for you.
 • Nothing goes to the bin until you tap. You can bring images back for 30 days.
 • Everything happens on your phone. No account, no adverts.
@@ -50,12 +51,13 @@ And please keep sending good morning! 😄
 
 • यह फ़ॉरवर्ड की गई तस्वीरें ढूँढता है: सुप्रभात, त्योहार, जन्मदिन, सुविचार और शायरी, और एक जैसी कॉपी।
 • हर तस्वीर क्यों चुनी, यह भी बताता है।
-• कैमरे से ली गई फ़ोटो, दस्तावेज़, बिल और टिकट सुरक्षित रहते हैं।
+• दस्तावेज़, बिल और टिकट सुरक्षित रखता है, और कैमरे से ली गई फ़ोटो यह अपने आप कभी नहीं चुनता।
+• एक ही पल की कई फ़ोटो साथ-साथ दिखाता है, ताकि आप चुन सकें कि कौन-सी रखनी है।
 • भक्ति वाली तस्वीरें यह अपने आप कभी नहीं चुनता।
 • आपके टैप के बिना कुछ भी बिन में नहीं जाता। 30 दिन तक तस्वीरें वापस ला सकते हैं।
 • सब कुछ आपके फ़ोन पर ही होता है। न कोई अकाउंट, न विज्ञापन।
 
-सुप्रभात वाली तस्वीरें और एक जैसी कॉपी हटाना मुफ़्त है। प्रो ₹199 का है, एक बार का भुगतान, कोई सब्सक्रिप्शन नहीं।
+हर शेल्फ़ की तस्वीरें बिन में डालना मुफ़्त है, एक बार में 11 और पहली बार 51। प्रो से सब कुछ एक साथ: ₹199, एक बार का भुगतान, कोई सब्सक्रिप्शन नहीं।
 
 Android: [Play link]
 iPhone: [App Store link]
@@ -72,7 +74,7 @@ Clear the forwards. Keep the memories. 🌅
 
 Tidymento finds the good morning, festival and quote images in your gallery, shows why each one was picked, and moves them to the bin only when you tap.
 
-Your camera photos, documents and bills are kept safe. Devotional images are never ticked for you. Everything stays on your phone.
+Documents and bills are kept safe. Your camera photos and devotional images are never ticked for you. Everything stays on your phone.
 
 Free, 11 images at a time. Pro takes everything in one go: ₹199 once, no subscription, no adverts.
 Link in bio.
@@ -85,9 +87,9 @@ Link in bio.
 
 टाइडीमेंटो आपकी गैलरी में सुप्रभात, त्योहार और सुविचार वाली तस्वीरें ढूँढता है, हर तस्वीर क्यों चुनी यह बताता है, और आपके टैप करने पर ही उन्हें बिन में डालता है।
 
-कैमरे से ली गई फ़ोटो, दस्तावेज़ और बिल सुरक्षित रहते हैं। भक्ति वाली तस्वीरें यह अपने आप कभी नहीं चुनता। सब कुछ आपके फ़ोन पर ही रहता है।
+दस्तावेज़ और बिल सुरक्षित रहते हैं। कैमरे से ली गई फ़ोटो और भक्ति वाली तस्वीरें यह अपने आप कभी नहीं चुनता। सब कुछ आपके फ़ोन पर ही रहता है।
 
-शुरुआत मुफ़्त। प्रो सिर्फ़ एक बार ₹199, न सब्सक्रिप्शन, न विज्ञापन।
+मुफ़्त, एक बार में 11 तस्वीरें। प्रो से सब एक साथ: सिर्फ़ एक बार ₹199, न सब्सक्रिप्शन, न विज्ञापन।
 लिंक बायो में।
 
 #टाइडीमेंटो #Tidymento #MadeInIndia
@@ -122,7 +124,7 @@ Tidymento finds those forwarded images and sorts them into shelves: good morning
 
 • Privacy. Everything happens on the phone. On Android the app does not even have permission to use the internet. No account, no adverts, no trackers.
 • The person decides. The app shows why it picked each image, and nothing goes to the bin until they tap. Images can be brought back for 30 days.
-• Care before speed. Camera photos, faces, documents, bills, tickets and medical papers are set aside. Devotional images are never ticked in advance.
+• Care before speed. Camera photos, faces, documents, bills, tickets and medical papers are set aside. Camera photos and devotional images are never ticked in advance.
 
 It works in English and Hindi, with larger text for older parents. Every shelf is free to clear, 11 images at a time; Pro takes everything in one go, for one payment of ₹199, with no subscription.
 
@@ -141,9 +143,9 @@ I would be glad to hear what you think.
 
 • निजता। सब कुछ फ़ोन पर ही होता है। Android पर इस ऐप के पास इंटरनेट चलाने की अनुमति ही नहीं है। न अकाउंट, न विज्ञापन, न ट्रैकर।
 • फ़ैसला आपका। ऐप बताता है कि हर तस्वीर क्यों चुनी, और आपके टैप के बिना कुछ भी बिन में नहीं जाता। 30 दिन तक तस्वीरें वापस लाई जा सकती हैं।
-• जल्दी से पहले सावधानी। कैमरे की फ़ोटो, चेहरे वाली फ़ोटो, दस्तावेज़, बिल, टिकट और इलाज के काग़ज़ अलग रखे जाते हैं। भक्ति वाली तस्वीरें पहले से कभी नहीं चुनी जातीं।
+• जल्दी से पहले सावधानी। कैमरे की फ़ोटो, चेहरे वाली फ़ोटो, दस्तावेज़, बिल, टिकट और इलाज के काग़ज़ अलग रखे जाते हैं। कैमरे की फ़ोटो और भक्ति वाली तस्वीरें पहले से कभी नहीं चुनी जातीं।
 
-यह हिंदी और English दोनों में है, और बड़े अक्षरों में भी पढ़ा जा सकता है। सुप्रभात वाली तस्वीरें और एक जैसी कॉपी हटाना मुफ़्त है; प्रो एक बार का ₹199 का भुगतान है, कोई सब्सक्रिप्शन नहीं।
+यह हिंदी और English दोनों में है, और बड़े अक्षरों में भी पढ़ा जा सकता है। हर शेल्फ़ की तस्वीरें बिन में डालना मुफ़्त है, एक बार में 11; प्रो से सब कुछ एक साथ, एक बार के ₹199 में, कोई सब्सक्रिप्शन नहीं।
 
 Android: [Play link]
 iPhone: [App Store link]

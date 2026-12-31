@@ -2,11 +2,11 @@ No adverts. Every shelf is free to clear, 11 images at a time. With Pro everythi
 
 Good morning messages arrive every day. After a while they fill your gallery, together with festival wishes and quotes.
 
-Tidymento finds those forwards, shows why each one was picked, and moves them to your phone's bin only when you tap. You can bring them back for 30 days, until you empty the bin. It is built never to tick a photo you took with your phone's camera.
+Tidymento finds those forwards, shows why each one was picked, and moves them to your phone's bin only when you tap. You can bring them back for 30 days, until you empty the bin. It is built never to tick a photo from your phone's camera by itself.
 
 Nothing leaves your phone. The app does not even have permission to use the internet.
 
-It is made for Indian and desi families, at home and around the world. It knows good morning and सुप्रभात, Diwali and Eid, Holi and Christmas, suvichar and shayari. It sorts what it finds into shelves, so you can look through them together and keep what matters to you.
+It is made for Indian and desi families, at home and around the world. It knows good morning and सुप्रभात, Diwali and Eid, Holi and Christmas, suvichar and shayari. It sorts what it finds into shelves, so you can look through them together and keep what matters to you. It also puts photos you took of the same moment side by side, so that you can choose which one to keep.
 
 HOW IT WORKS
 • Let the app see your photos. You can also share only some of them.
@@ -15,7 +15,7 @@ HOW IT WORKS
 • Move the ticked images to the bin. Your phone asks you once more.
 • Empty the bin when you are ready. Images in the bin still take up space until then.
 
-THE SHELVES
+FROM CHATS
 • Good morning and good night
 • Exact copies. The largest copy of each image stays. Copies the app is less sure about are not ticked.
 • Festivals, grouped by festival and year
@@ -23,12 +23,17 @@ THE SHELVES
 • Quotes and shayari
 • Devotional. Many people keep these with love, so we never tick them for you.
 • Take a look. The app is not sure about these, such as a photo of friends with a greeting written on it, so nothing is ticked.
+• Posters and notices, and news, tips and messages. They came more than a month ago and stand by year. We never tick them for you.
+
+YOUR OWN PHOTOS
 • Kept safe
 • Videos, largest first. Only an extra copy of exactly the same video is ticked for you.
 • Screenshots, by year and the oldest first. We never tick them for you. The app leaves out payments, tickets, papers, chats and anything it is not sure about.
+• Photos that look alike. Several shots of one moment, the sharpest first. Nothing is ticked for you, and one tap ticks the others.
+• Blurred or dark photos, by year. We never tick them for you.
 
 IMPORTANT IMAGES ARE SET ASIDE
-Photos from your camera, favourites, real photos with a face, documents, bills, tickets and medical papers go to "Kept safe". No app gets every image right, so please look before you move anything.
+Photos from your camera, favourites, real photos with a face, documents, bills, tickets and medical papers go to "Kept safe". Some of your camera photos can also be on the last two pages above, and there only you choose. No app gets every image right, so please look before you move anything.
 
 PRIVATE
 • Everything happens on your phone.

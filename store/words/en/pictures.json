@@ -7,6 +7,10 @@
     "caption": "You choose which ones go to the bin",
     "alt": "A shelf of good morning cards. Some are ticked, and a button moves the ticked ones to the bin."
   },
+  "alike": {
+    "caption": "Photos that look alike, the sharpest first",
+    "alt": "Photos that look alike: several shots of one moment side by side, the sharpest first with the words “We would keep this one”."
+  },
   "why": {
     "caption": "See why each image was picked",
     "alt": "One good morning card, shown large, with the reasons why it is on this shelf."
@@ -17,7 +21,7 @@
   },
   "safe": {
     "caption": "Important images are set aside",
-    "alt": "The Kept safe shelf, with photos, bills, tickets and documents that the app leaves alone."
+    "alt": "The Kept safe shelf, with photos, bills, tickets and documents that the app never ticks."
   },
   "private": {
     "caption": "Nothing leaves your phone",
