@@ -227,6 +227,26 @@ void main() {
       expect(it.tickedIds, <String>['c']);
     });
 
+    test('never takes the rest when the sharpest is ticked already', () async {
+      final it = review(<AlikeGroup>[
+        AlikeGroup(
+          key: 'm',
+          shots: <OwnShot>[_shot('a'), _shot('b'), _shot('c')],
+        ),
+      ]);
+      await it.load();
+      final moment = it.groups.single;
+      it
+        ..toggle('a')
+        ..tickWhole(moment);
+      expect(it.tickedIds, <String>['a']);
+      expect(it.canTickWhole(moment), isFalse);
+      it
+        ..toggle('a')
+        ..tickWhole(moment);
+      expect(it.tickedIds, <String>['b', 'c']);
+    });
+
     test('leaves out one that the person has just kept', () async {
       final it = review(<AlikeGroup>[
         AlikeGroup(

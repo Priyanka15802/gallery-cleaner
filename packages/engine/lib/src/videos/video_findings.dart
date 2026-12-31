@@ -93,7 +93,8 @@ Finding _finding(VideoFacts video, String? best) {
         : 95,
     reasons: <Reason>[
       if (_chats.contains(item.source)) Reason.receivedOnChat,
-      if (guards.isEmpty) ?video.greeting,
+      // One tap ticks all greetings, but never one that came back from the bin.
+      if (guards.isEmpty && !video.wasBroughtBack) ?video.greeting,
       if (best != null) Reason.sameImageAgain,
     ],
     guards: guards,
