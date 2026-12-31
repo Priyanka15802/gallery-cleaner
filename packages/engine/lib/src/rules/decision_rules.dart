@@ -226,6 +226,10 @@ final class DecisionRules {
   /// Part of a number on a card, a bill or a car.
   static final RegExp _longNumber = RegExp('[0-9०-९]{4}');
 
+  /// Whether [text] has a word of faith of any kind.
+  bool speaksOfFaith(String text) =>
+      _Reading(book, text, DateTime(2026)).speaksOfFaith;
+
   Finding? _decide(ImageFacts facts) {
     final text = facts.text ?? '';
     final read = _Reading(book, text, facts.item.addedAt);
@@ -240,17 +244,23 @@ final class DecisionRules {
 
     final reasons = <Reason>[?topic?.reason];
     final sure = topic == null ? 0 : _confidence(facts, read, topic);
+    // On Take a look one tap can tick all sayings, but never one of faith (B81).
+    final unsure = <Reason>[
+      ...reasons,
+      if (topic?.shelf == Shelf.quotes && read.speaksOfFaith)
+        Reason.devotionalText,
+    ];
 
     // Perhaps a card with a stock photo or a drawn child, perhaps two friends
     // with a greeting written across. Only the person can tell.
     if ((safety?.hasPeople ?? false) &&
         topic?.shelf != Shelf.devotional &&
         (topic != null || facts.repeat != null)) {
-      return _finding(facts, Shelf.notSure, 50, reasons: reasons);
+      return _finding(facts, Shelf.notSure, 50, reasons: unsure);
     }
     if (read.isPersonal) {
       if (topic == null && !_looksForwarded(facts)) return _repeat(facts);
-      return _finding(facts, Shelf.notSure, 40, reasons: reasons);
+      return _finding(facts, Shelf.notSure, 40, reasons: unsure);
     }
     if (topic != null && topic.shelf == Shelf.devotional) {
       return _finding(facts, Shelf.devotional, max(sure, 50), reasons: reasons);
@@ -287,7 +297,7 @@ final class DecisionRules {
       return _finding(facts, topic.shelf, sure, reasons: reasons);
     }
     if (sure >= _worthALook) {
-      return _finding(facts, Shelf.notSure, sure, reasons: reasons);
+      return _finding(facts, Shelf.notSure, sure, reasons: unsure);
     }
     if (_looksForwarded(facts) && read.words.length >= 2) {
       return _finding(facts, Shelf.notSure, _worthALook);
