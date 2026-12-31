@@ -29,7 +29,7 @@ Java is the free tool that signs the file. This one comes from Eclipse Adoptium.
 
 ## 2. Download the app
 
-**Look at the number first.** [The page of the file](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows it in the title, for example "0.1.0, number 368". **It must be 368 or higher.** In the files below that, the one photo that the app promises to keep among photos that look alike could also be offered, and sometimes ticked, under "Blurred or dark photos". That is mended since 31 December (#361). Is the number lower? Then wait for the next file, or ask Claude for one. Have you signed a lower one already? Do not upload it. Your key stays the same: do parts 2 and 3 again.
+**Wait with this part: the file for Google is not ready yet (31 December).** [The page of the file](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows a number in its title, for example "0.1.0, number 368". **368 and every number below it are not for Google.** A safety check on 31 December found ways in which they can cost somebody the last good copy of an image. They are being mended (B81). This place will then name the number that you need. A higher number on the page is not enough before that, because it may hold only some of the mends. Have you signed 368 or a lower one already? Do not upload it. Your key stays the same: do parts 2 and 3 again with the new file.
 
 1. Click [first-upload.zip](https://github.com/Priyanka15802/gallery-cleaner/releases/download/first-upload/first-upload.zip). If your browser asks whether to allow downloads from GitHub, allow it.
 2. Open the Downloads folder. There should be a folder named `first-upload`. If you see only `first-upload.zip`, double-click it, and the folder appears.
