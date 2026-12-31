@@ -4,7 +4,7 @@
 
 ## Summary
 
-Nothing is ticked in advance that should not be, nothing moves without a tap on Move and the phone's own question, and nothing is deleted. But in several ways a tap on "Tick the others", "Tick all" or Move took more than the person could know, and two of them could cost the last copy or the only good shot. All of these are mended. Everything was tried on pretend phones and emulators, nothing on a real phone.
+No photo from the camera is ticked in advance, nothing moves without a tap on Move and the phone's own question, and nothing is deleted. But some sayings of faith were ticked in advance (15), and in several ways a tap on "Tick the others", "Tick all" or Move took more than the person could know, and two of them could cost the last copy or the only good shot. All of these are mended. Everything was tried on pretend phones and emulators, nothing on a real phone.
 
 File 0.1.0 (368) still has all of these faults, so the first file for Google needs a higher number.
 
@@ -24,6 +24,10 @@ File 0.1.0 (368) still has all of these faults, so the first file for Google nee
 | 12 | After a wrong date on the phone, a poster was on no page any more | It cannot be found in the app. Nothing is lost | #368 |
 | 13 | When all 11 images of a round had been deleted elsewhere, they stayed first in line | Nothing else could move. Nothing is lost | #371 |
 | 14 | After "Erase this app's data" or a new installation, the last shot of a moment, with the others still in the phone's bin, was an ordinary blurred photo to the app (Track C, `safety5_track_c.md`, 3) | "Tick all" could take it, and nothing is left of the moment | #376, on Android |
+| 15 | Some sayings of faith were ticked in advance on Quotes: "Praying together stays together". The spelling was put right first ("praying" became "paying", "dharma" became "Sharma"), and about 40 words, such as "devotion" and "miracle", were on no list | An image of faith is in the bin without a tap of its own. It breaks a promise | #377 |
+| 16 | "Tick all" on Take a look took a saying of faith under a heading: "Suvichar: Prarthana mein bahut shakti hoti hai" (Track C, 1) | The same | #377 |
+| 17 | A prayer with "share this with everyone" stood on News, and "Tick all" for its year took it (Track C, 2) | The same | #377 |
+| 18 | A tick from "Tick all" on Take a look stayed after a search had found the image changed (Track C, 4) | An image on which nobody has looked for people is in the bin | #380 |
 
 ## Where the tests are
 
@@ -35,6 +39,8 @@ Each finding was a failing test first. They stand in the packages' own tests now
 - 5, 6, 11, 12: `packages/engine/test/safety/safety5_one_tap_test.dart`, `apps/app/test/safety5_person_on_poster_test.dart`
 - 8, 13: `apps/app/test/safety5_rounds_test.dart`
 - 14: `packages/engine/test/alike/own_photos_test.dart`, group "C52", and `apps/engine_lab/integration_test/bin_test.dart` for the phone's side
+- 15, 16, 17: `packages/engine/test/safety/safety5_faith_test.dart`
+- 18: `apps/app/test/safety5_careful_ticks_test.dart`
 
 ## How the mends work, and what they cost
 
@@ -54,6 +60,8 @@ Each finding was a failing test first. They stand in the packages' own tests now
 - **On an iPhone, 14 stays.** It lets no app look into Recently Deleted, and a note that outlives "Erase this app's data" would break the promise that everything is erased.
 - **A phone whose gallery has a bin of its own** does not show Android what is in it, so 14 is mended only for what lies in Android's bin. Everything that this app moves is there.
 - **Of several equal greetings one stays, and the next search ticks it as a greeting of its own.** It is a forwarded greeting like any single one, never an own photo. For the owner to decide.
+- **Words of faith that no list has** are still not known. "Soul" and "eternal" are left out on purpose, because many plain sayings have them. A greeting with such a word ("Good morning, God bless you") is ticked as before (C49).
+- **While a hot phone makes the careful look pause,** what 18 asks can be a little old. The search pauses then as well. Read in the code, not tried.
 - **After "Go one by one" the button says only "Move to bin"** when 100 are ticked and 11 go. The question that follows says the number.
 - **A wrong date on the phone** can make a new poster look older than a month. WhatsApp refuses to run with one.
 - **A tick that the person took off comes back after the app was closed.** Decided on 30 December (C46).
