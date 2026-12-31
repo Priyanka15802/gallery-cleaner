@@ -45,6 +45,7 @@ Each finding was a failing test first. They stand in the packages' own tests now
 ## How the mends work, and what they cost
 
 - **Asking the phone (1, 7).** Just before each move the engine asks the phone about every image on that page and about the copies that stay. What left the gallery or was edited is taken out of our notes until the next search. It costs one more question for each 500 images. For 781 images it took 65 to 104 ms on three test phones. How long it takes on a slow real phone with thousands is not known.
+- **Asking for the bin (14).** On Android 11, 16 and 17 the emulators showed the app what another app, since removed, had moved to the bin ([run 53022299646](https://github.com/Priyanka15802/gallery-cleaner/actions/runs/53022299646)).
 - **What a shot shows (2).** Two shots were compared only where they overlap. Now each shot of a moment carries which part of the scene it shows. One tap takes it only when the first shot of the moment and the one that stays both show all of it, but for a strip of a thirtieth of the photo. The shot still stands in its group and can be ticked by itself. Of 58 pairs of free photos that stand together, one tap still takes 56. A judge broke the first version of this mend, and the second held.
 - All own photos are looked at once more after the update, because the old look did not note this.
 
