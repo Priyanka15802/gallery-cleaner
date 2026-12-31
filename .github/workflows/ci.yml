@@ -27,9 +27,16 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: bash tool/track_guard.sh "origin/$BASE"
 
+  # In parts side by side. As one job it took up to 25 minutes on 30 December,
+  # and then its limit stopped it.
   check:
+    name: check (${{ matrix.part }})
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [engine, app, rest]
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -41,7 +48,7 @@ jobs:
           python3 -m venv /tmp/pillow
           /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
           /tmp/pillow/bin/python testdata/make_gallery.py
-      - run: bash tool/each_package.sh
+      - run: bash tool/each_package.sh ${{ matrix.part }}
 
   android:
     needs: check

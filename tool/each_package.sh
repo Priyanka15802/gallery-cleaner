@@ -1,7 +1,23 @@
 #!/usr/bin/env bash
 # Gets packages, analyzes and tests every Dart or Flutter project that exists.
+# On GitHub the parts run side by side, because together they took 25 minutes:
+#   bash tool/each_package.sh engine | app | rest
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+
+part="${1:-all}"
+case "$part" in
+  all | engine | app | rest) ;;
+  *) echo "::error::Say engine, app or rest, or nothing for all of them."; exit 2 ;;
+esac
+
+wanted() {
+  case "$1" in
+    packages/engine) [ "$part" = all ] || [ "$part" = engine ] ;;
+    apps/app) [ "$part" = all ] || [ "$part" = app ] ;;
+    *) [ "$part" = all ] || [ "$part" = rest ] ;;
+  esac
+}
 
 check() {
   cd "$1" || return 1
@@ -20,6 +36,7 @@ failed=0
 found=0
 while IFS= read -r spec; do
   dir="$(dirname "$spec")"
+  wanted "$dir" || continue
   found=1
   echo "::group::$dir"
   if ( check "$dir" ); then
