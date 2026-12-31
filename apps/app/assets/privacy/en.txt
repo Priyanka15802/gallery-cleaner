@@ -1,5 +1,5 @@
 Your photos stay on your phone. We never receive them, and we have no server for them to go to.
-Last changed on 30 December 2026.
+Last changed on 1 January 2027.
 # What the app looks at
 With your permission, the app looks at the images in your gallery. It uses:
 - the picture itself, to read the words on it, to notice people, and to find copies
@@ -11,7 +11,7 @@ behind: While you use other apps, while the screen is dark or after you close th
 # If you open your videos
 android: The app looks at your videos only when you open Videos or “Where the space is”. On “Where the space is”, it counts the videos from chats and adds up their sizes, if it may already see your videos.
 iphone: The app looks at your videos only when you open Videos.
-It then looks at the details your phone keeps about each video, such as its size, date, folder and file name, and whether it is a favourite, and compares videos with each other to find exact copies. Of the videos that came through a chat, it also opens a few still pictures, nine at most. It reads the words on them and looks for people, to show you which videos look like greetings. It does not play or listen to any video, and it does not look at what any other video shows. It can be wrong, so it never ticks one of these for you.
+It then looks at the details your phone keeps about each video, such as its size, date, folder and file name, and whether it is a favourite, and compares videos with each other to find exact copies. Of the videos that came through a chat, it also opens a few still pictures, nine at most. It reads the words on them and looks for people, to show you which videos look like greetings. It does not play or listen to any video, and it does not look at what any other video shows. It can be wrong, so it never ticks a video because it looks like a greeting. Only an extra copy of exactly the same video is ticked for you, and never a video from your camera.
 android: Android 13 and later ask about videos apart from photos, and you can say no. On Android 11 and 12, your answer for photos also covers videos.
 iphone: On iPhone, your answer for photos also covers videos.
 All of this happens on your phone. No video, and nothing about one, leaves it.
