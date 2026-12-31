@@ -402,6 +402,47 @@ void main() {
       expect(await poorOnes(engine), isEmpty);
     });
 
+    group('after "Erase this app\'s data", with others still in the bin,', () {
+      Future<RealEngine> erased() async {
+        camera({
+          1: (poor, Duration.zero),
+          2: (poor, second),
+          3: (poor, second * 2),
+          4: (dark, minute * 30),
+        });
+        final engine = await looked();
+        final shots = (await groups(engine)).single;
+        await engine.moveToBin(shots.skip(1).toList());
+        expect(await poorOnes(engine), {'4': true});
+        await engine.wipeAppData();
+        await engine.scan().drain<void>();
+        await engine.lookAtOwnPhotos().drain<void>();
+        return engine;
+      }
+
+      test('the last shot goes with no others', () async {
+        final engine = await erased();
+        final found = await poorOnes(engine);
+        expect(found, hasLength(2));
+        expect(found.remove('4'), isTrue);
+        expect(found.values, [false]);
+      });
+
+      test('nothing does when the phone does not say what is there', () async {
+        final engine = await erased();
+        phone.bin.isSilent = true;
+        expect((await poorOnes(engine)).values, [false, false]);
+      });
+    });
+
+    test('what we moved ourselves holds back nothing beside it', () async {
+      camera({1: (poor, Duration.zero), 2: (dark, second * 5)});
+      final engine = await looked();
+      expect(await poorOnes(engine), {'1': true, '2': true});
+      await engine.moveToBin(['1']);
+      expect(await poorOnes(engine), {'2': true});
+    });
+
     // Before each move the app asks for all of them again.
     const everything = 1 << 30;
 

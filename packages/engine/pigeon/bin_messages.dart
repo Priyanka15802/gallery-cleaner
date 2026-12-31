@@ -40,6 +40,21 @@ class BinRow {
   final bool isFavourite;
 }
 
+/// An image in the phone's bin, whoever put it there.
+class InsideRow {
+  InsideRow({
+    required this.id,
+    required this.folder,
+    required this.name,
+    required this.addedAtSeconds,
+  });
+
+  final int id;
+  final String folder;
+  final String name;
+  final int addedAtSeconds;
+}
+
 /// The phone asks the person each time, once for the whole list, and has
 /// finished before the answer arrives. It may still leave some images as they
 /// were, so [look] at them afterwards.
@@ -48,6 +63,11 @@ abstract class BinApi {
   /// Leaves out images that are gone or not shared with us.
   @async
   List<BinRow> look(List<int> ids);
+
+  /// Every image in the bin that the phone lets us see, also those that other
+  /// apps moved there.
+  @async
+  List<InsideRow> allInside();
 
   @async
   BinAnswer moveIn(List<int> ids);

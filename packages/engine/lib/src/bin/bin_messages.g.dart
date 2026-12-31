@@ -171,6 +171,66 @@ class BinRow {
   }
 }
 
+/// An image in the phone's bin, whoever put it there.
+class InsideRow {
+  InsideRow({
+    required this.id,
+    required this.folder,
+    required this.name,
+    required this.addedAtSeconds,
+  });
+
+  int id;
+
+  String folder;
+
+  String name;
+
+  int addedAtSeconds;
+
+  List<Object?> _toList() {
+    return <Object?>[id, folder, name, addedAtSeconds];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static InsideRow decode(Object result) {
+    result as List<Object?>;
+    return InsideRow(
+      id: result[0]! as int,
+      folder: result[1]! as String,
+      name: result[2]! as String,
+      addedAtSeconds: result[3]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! InsideRow || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(folder, other.folder) &&
+        _deepEquals(name, other.name) &&
+        _deepEquals(addedAtSeconds, other.addedAtSeconds);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'InsideRow(id: $id, folder: $folder, name: $name, addedAtSeconds: $addedAtSeconds)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -183,6 +243,9 @@ class _PigeonCodec extends StandardMessageCodec {
       writeValue(buffer, value.index);
     } else if (value is BinRow) {
       buffer.putUint8(130);
+      writeValue(buffer, value.encode());
+    } else if (value is InsideRow) {
+      buffer.putUint8(131);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -197,6 +260,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : BinAnswer.values[value];
       case 130:
         return BinRow.decode(readValue(buffer)!);
+      case 131:
+        return InsideRow.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -240,6 +305,26 @@ class BinApi {
       isNullValid: false,
     );
     return (pigeonVar_replyValue! as List<Object?>).cast<BinRow>();
+  }
+
+  /// Every image in the bin that the phone lets us see, also those that other
+  /// apps moved there.
+  Future<List<InsideRow>> allInside() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.engine.BinApi.allInside$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<InsideRow>();
   }
 
   Future<BinAnswer> moveIn(List<int> ids) async {

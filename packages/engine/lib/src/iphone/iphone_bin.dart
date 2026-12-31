@@ -39,6 +39,9 @@ final class IphoneBin implements PhoneBin {
       };
 
   @override
+  Future<List<PhotoInside>> cameraPhotosInside() async => const <PhotoInside>[];
+
+  @override
   Future<BinAnswer> moveIn(List<String> ids) async =>
       await _photos.moveToRecentlyDeleted(ids) == null
       ? BinAnswer.no
