@@ -69,6 +69,31 @@ void main() {
     });
   }
 
+  /// The rule book takes some of these for another word that is written badly.
+  test('a labelled saying with any word of faith is not ticked', () {
+    final ticked = <String>[
+      for (final word
+          in 'praying dharma rahmat kripaa kirapa devotee devotion faithful '
+                  'godly holiness sacred worshipped spiritual bless miracles '
+                  'religion religious mosque mandir temple christian muslim '
+                  'islam hindus sikh geeta radha sita durga saraswati sadhana '
+                  'aatma swarg karma देवाची गुरबानी आत्मा स्वर्ग साधना '
+                  'प्रार्थनाएं कर्म मंदिर'
+              .split(' '))
+        for (final saying in <String>[
+          'Quote of the day: Never stop, $word and hard work make you strong',
+          'Quote of the day: Praying together stays together',
+        ])
+          if (rules.decide(card(saying))?.tickedInAdvance ?? false) saying,
+    ];
+    expect(ticked, isEmpty);
+    // The same without one is ticked.
+    final plain = rules.decide(
+      card('Quote of the day: Never stop, hard work makes you strong'),
+    );
+    expect(plain?.tickedInAdvance, isTrue);
+  });
+
   test('"Tick all" takes no saying of faith, also after an update', () async {
     final arrived = DateTime.now().subtract(const Duration(days: 60));
     final phone = FakePhone(<int, FakeImage>{
