@@ -32,6 +32,24 @@ void main() {
       }
     });
 
+    test('says what each of them shows', () {
+      for (var seed = 1; seed <= 5; seed++) {
+        final first = printOf(photo(seed));
+        // The camera has moved by 40 of 512 pixels, the print has half as many.
+        final right = first.frameOf(printOf(photo(seed, moveX: 40)))!;
+        expect(right.left, closeTo(20, 1.5));
+        expect(right.right, closeTo(276, 1.5));
+        expect(right.top, closeTo(0, 1.5));
+        expect(isWithin(right, first.frame), isFalse);
+        expect(isWithin(first.frame, right), isFalse);
+        final up = first.frameOf(printOf(photo(seed, moveY: -30)))!;
+        expect(up.top, closeTo(-15, 1.5));
+        expect(isWithin(up, first.frame), isFalse);
+        final close = first.frameOf(printOf(photo(seed, moveX: 8, turn: 0.02)));
+        expect(isWithin(close!, first.frame), isTrue);
+      }
+    });
+
     test('never another picture, or another shape', () {
       for (var seed = 1; seed <= 10; seed++) {
         expect(alike(photo(seed), photo(seed + 20)), isFalse);
@@ -154,6 +172,8 @@ void main() {
       expect(edited('PXL_20261223_101530123.MP.jpg'), isFalse);
       expect(edited('2026-12-23-10-15-30.jpg'), isFalse);
       expect(edited('IMG_1.jpg', later: const Duration(seconds: 20)), isFalse);
+      // Turned black and white right after it was taken.
+      expect(edited('IMG_1.jpg', later: const Duration(seconds: 50)), isTrue);
       expect(edited('IMG_1.jpg', later: const Duration(hours: 1)), isTrue);
       expect(edited('PXL_20261223_101530123-EDIT.jpg'), isTrue);
       expect(edited('PXL_20261223_101530123~2.jpg'), isTrue);

@@ -1,5 +1,6 @@
 import 'package:contracts/contracts.dart';
 
+import 'moment_print.dart';
 import 'own_photo_store.dart';
 
 /// Shots of one moment, the newest moment first. Never one that may be a paper,
@@ -8,7 +9,8 @@ List<AlikeGroup> alikeGroups(List<OwnPhotoFacts> photos) {
   final groups = <String, List<OwnPhotoFacts>>{};
   for (final photo in photos) {
     final moment = photo.moment;
-    if (moment == null || photo.isKept || photo.mayMatter) continue;
+    if (moment == null || photo.taken == null) continue;
+    if (photo.isKept || photo.mayMatter) continue;
     (groups[moment] ??= <OwnPhotoFacts>[]).add(photo);
   }
   final moments =
@@ -26,7 +28,7 @@ List<AlikeGroup> alikeGroups(List<OwnPhotoFacts> photos) {
       AlikeGroup(
         key: shots.first.moment!,
         shots: <OwnShot>[
-          for (final photo in shots) _shot(photo, inGroup: true),
+          for (final photo in shots) _shot(photo, first: shots.first),
         ],
       ),
   ];
@@ -48,7 +50,7 @@ List<OwnShot> poorPhotos(List<OwnPhotoFacts> photos) {
         final byTime = a.item.addedAt.compareTo(b.item.addedAt);
         return byTime != 0 ? byTime : a.item.id.compareTo(b.item.id);
       });
-  return <OwnShot>[for (final photo in poor) _shot(photo, inGroup: false)];
+  return <OwnShot>[for (final photo in poor) _shot(photo)];
 }
 
 int _sharpestFirst(OwnPhotoFacts a, OwnPhotoFacts b) {
@@ -63,7 +65,8 @@ int _sharpestFirst(OwnPhotoFacts a, OwnPhotoFacts b) {
 }
 
 /// On no shelf, and with a confidence of zero it is never ticked in advance.
-OwnShot _shot(OwnPhotoFacts photo, {required bool inGroup}) => OwnShot(
+/// [first] is the shot of its moment that we would keep.
+OwnShot _shot(OwnPhotoFacts photo, {OwnPhotoFacts? first}) => OwnShot(
   finding: Finding(
     item: photo.item,
     shelf: Shelf.notSure,
@@ -73,12 +76,18 @@ OwnShot _shot(OwnPhotoFacts photo, {required bool inGroup}) => OwnShot(
       if (photo.isFavourite) Guard.favourite,
       if (photo.hasPerson ?? false) Guard.faceInPhoto,
     ],
-    copyGroup: inGroup ? photo.moment : null,
+    copyGroup: first == null ? null : photo.moment,
   ),
   goesWithOthers:
       !photo.isFavourite &&
       !photo.isLeftAlone &&
       // The only photo of somebody can be a blurred one. In a group the
-      // sharpest one stays.
-      (inGroup || photo.hasPerson == false),
+      // sharpest one stays, but somebody may stand at an edge that is not on it.
+      (first == null ? photo.hasPerson == false : _showsNoMore(photo, first)),
 );
+
+bool _showsNoMore(OwnPhotoFacts photo, OwnPhotoFacts first) =>
+    switch ((photo.frame, first.frame)) {
+      (final own?, final kept?) => isWithin(own, kept),
+      _ => false,
+    };

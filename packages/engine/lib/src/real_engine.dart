@@ -539,6 +539,7 @@ class RealEngine
         rules: () async => (await _store()).rules,
         isIphone: _isIphone,
         canRead: () async => canReadWith(await access()),
+        seesEverything: () async => await access() == PhotoAccess.full,
         mustWait: () => _searches > 0,
         wait: _askEvery,
         pace: PaceKeeper(_condition, isIphone: _isIphone, every: _askEvery),
