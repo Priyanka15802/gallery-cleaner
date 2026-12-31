@@ -32,20 +32,17 @@ List<AlikeGroup> alikeGroups(List<OwnPhotoFacts> photos) {
   ];
 }
 
-/// Blurred or dark photos that have no other shot beside them, the oldest first.
+/// Blurred or dark photos that never had another shot beside them, the oldest
+/// first. The last one of a moment is not among them, wherever the others went:
+/// it is the one that we said we would keep, and nothing else is left of it.
 List<OwnShot> poorPhotos(List<OwnPhotoFacts> photos) {
-  final beside = <String?, int>{};
-  for (final photo in photos) {
-    if (photo.isKept || photo.mayMatter) continue;
-    beside[photo.moment] = (beside[photo.moment] ?? 0) + 1;
-  }
   final poor =
       <OwnPhotoFacts>[
         for (final photo in photos)
           if (photo.poor != PoorPhoto.no &&
               !photo.isKept &&
               !photo.mayMatter &&
-              (photo.moment == null || beside[photo.moment] == 1))
+              photo.moment == null)
             photo,
       ]..sort((a, b) {
         final byTime = a.item.addedAt.compareTo(b.item.addedAt);
