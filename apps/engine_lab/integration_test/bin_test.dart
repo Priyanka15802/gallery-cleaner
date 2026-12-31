@@ -1,5 +1,6 @@
 import 'package:contracts/contracts.dart';
 import 'package:engine/engine.dart';
+import 'package:engine/src/bin/bin_messages.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -14,6 +15,13 @@ void main() {
     final engine = RealEngine();
     answerWith(yes: true);
     expect(await engine.requestAccess(), PhotoAccess.full);
+
+    // `closed_screen` moved these, and that app was then taken off the phone.
+    final earlier = await BinApi().allInside();
+    say('in the bin from before: ${[for (final r in earlier) r.name]}');
+    expect(earlier, isNotEmpty);
+    expect(earlier.map((r) => r.folder), everyElement(isNotEmpty));
+    expect(earlier.map((r) => r.addedAtSeconds), everyElement(isPositive));
 
     await _scan(engine);
 
@@ -47,6 +55,9 @@ void main() {
     expect(moved.failedIds, isEmpty);
     expect(moved.bytes, bytes);
     final inside = await engine.binState();
+    expect([
+      for (final row in await BinApi().allInside()) '${row.id}',
+    ], containsAll(ids));
     expect((inside.count, inside.bytes), (100, bytes));
     expect(await _shown(engine), isNot(contains(isIn(ids))));
 

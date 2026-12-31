@@ -398,6 +398,9 @@ class _ClosedBin implements PhoneBin {
       _open.stillThere(known);
 
   @override
+  Future<List<PhotoInside>> cameraPhotosInside() async => const <PhotoInside>[];
+
+  @override
   Future<BinAnswer> moveIn(List<String> ids) => _open.moveIn(ids);
 
   @override

@@ -256,6 +256,59 @@ data class BinRow (
     return "BinRow(id=$id, name=$name, bytes=$bytes, inBin=$inBin, isFavourite=$isFavourite)"
   }
 }
+
+/**
+ * An image in the phone's bin, whoever put it there.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class InsideRow (
+  val id: Long,
+  val folder: String,
+  val name: String,
+  val addedAtSeconds: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): InsideRow {
+      val id = pigeonVar_list[0] as Long
+      val folder = pigeonVar_list[1] as String
+      val name = pigeonVar_list[2] as String
+      val addedAtSeconds = pigeonVar_list[3] as Long
+      return InsideRow(id, folder, name, addedAtSeconds)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      folder,
+      name,
+      addedAtSeconds,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as InsideRow
+    return BinMessagesPigeonUtils.deepEquals(this.id, other.id) && BinMessagesPigeonUtils.deepEquals(this.folder, other.folder) && BinMessagesPigeonUtils.deepEquals(this.name, other.name) && BinMessagesPigeonUtils.deepEquals(this.addedAtSeconds, other.addedAtSeconds)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + BinMessagesPigeonUtils.deepHash(this.id)
+    result = 31 * result + BinMessagesPigeonUtils.deepHash(this.folder)
+    result = 31 * result + BinMessagesPigeonUtils.deepHash(this.name)
+    result = 31 * result + BinMessagesPigeonUtils.deepHash(this.addedAtSeconds)
+    return result
+  }
+  override fun toString(): String {
+    return "InsideRow(id=$id, folder=$folder, name=$name, addedAtSeconds=$addedAtSeconds)"
+  }
+}
 private open class BinMessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -269,6 +322,11 @@ private open class BinMessagesPigeonCodec : StandardMessageCodec() {
           BinRow.fromList(it)
         }
       }
+      131.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          InsideRow.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -280,6 +338,10 @@ private open class BinMessagesPigeonCodec : StandardMessageCodec() {
       }
       is BinRow -> {
         stream.write(130)
+        writeValue(stream, value.toList())
+      }
+      is InsideRow -> {
+        stream.write(131)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -298,6 +360,11 @@ private open class BinMessagesPigeonCodec : StandardMessageCodec() {
 interface BinApi {
   /** Leaves out images that are gone or not shared with us. */
   suspend fun look(ids: List<Long>): List<BinRow>
+  /**
+   * Every image in the bin that the phone lets us see, also those that other
+   * apps moved there.
+   */
+  suspend fun allInside(): List<InsideRow>
   suspend fun moveIn(ids: List<Long>): BinAnswer
   suspend fun bringBack(ids: List<Long>): BinAnswer
   suspend fun deleteForGood(ids: List<Long>): BinAnswer
@@ -320,6 +387,23 @@ interface BinApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 listOf(api.look(idsArg))
+              } catch (exception: Throwable) {
+                BinMessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.engine.BinApi.allInside$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.allInside())
               } catch (exception: Throwable) {
                 BinMessagesPigeonUtils.wrapError(exception)
               }
