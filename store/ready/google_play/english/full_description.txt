@@ -2,7 +2,7 @@ No adverts. Every shelf is free to clear, 11 images at a time. With Pro everythi
 
 Good morning messages arrive every day. After a while they fill your gallery, together with festival wishes and quotes.
 
-Tidymento finds those forwards, shows why each one was picked, and moves them to your phone's bin only when you tap. You can bring them back for 30 days, until you empty the bin. It is built never to tick a photo from your phone's camera by itself.
+Tidymento finds those forwards, shows why each one was picked, and moves them to the bin only when you tap. You can bring them back in the app for 30 days, until you empty the bin. It is built never to tick a photo from your phone's camera by itself.
 
 Nothing leaves your phone. The app does not even have permission to use the internet.
 
@@ -44,6 +44,7 @@ Everyone can open and clear every shelf: up to 11 images in one move, up to 51 i
 
 GOOD TO KNOW
 • A chat and your gallery often share one file. If you move an image to the bin, it may no longer open in the chat, for example in WhatsApp. Your messages stay.
+• Look for moved images in the app's Bin. Your gallery's own bin may not show them. Bring back what you want before you remove the app.
 • The app reads words in English and in Devanagari, the script of Hindi.
 • The app is in English, Hindi and Marathi, and you can make the text larger.
 • It needs Android 11 or later.

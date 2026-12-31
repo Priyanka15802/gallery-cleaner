@@ -5,6 +5,7 @@ import 'package:app/src/pretend_gallery.dart';
 import 'package:app/src/state/app_settings.dart';
 import 'package:app/src/state/phone_notes.dart';
 import 'package:contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -289,6 +290,30 @@ void main() {
     expect(find.byType(LicensePage), findsOneWidget);
   });
 
+  testWidgets(
+    "How it works names the app's Bin on Android only",
+    (tester) async {
+      await start(tester);
+      await openSettings(tester);
+      await tap(tester, find.text(text.howTitle));
+      await tester.scrollUntilVisible(
+        find.textContaining(text.howBin),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(
+        find.textContaining(text.howBinHere),
+        defaultTargetPlatform == TargetPlatform.android
+            ? findsOneWidget
+            : findsNothing,
+      );
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
   for (final language in <String>['en', 'hi', 'mr']) {
     testWidgets('nothing is cut off at double text size in $language', (
       tester,
@@ -300,7 +325,7 @@ void main() {
       await tap(tester, button(text.cancel));
       await tap(tester, find.text(text.howTitle));
       await tester.scrollUntilVisible(
-        find.text(text.howBin),
+        find.text('${text.howBin} ${text.howBinHere}'),
         300,
         scrollable: find.byType(Scrollable).last,
       );
