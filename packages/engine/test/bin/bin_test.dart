@@ -394,6 +394,10 @@ class _ClosedBin implements PhoneBin {
   ];
 
   @override
+  Future<Map<String, bool>> stillThere(List<ListedFile> known) =>
+      _open.stillThere(known);
+
+  @override
   Future<BinAnswer> moveIn(List<String> ids) => _open.moveIn(ids);
 
   @override

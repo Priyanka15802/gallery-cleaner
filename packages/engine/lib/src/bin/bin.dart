@@ -50,12 +50,19 @@ final class Bin {
     return result;
   }
 
+  /// What [hearOf] took out of our notes, as the person last saw it here. They
+  /// may have ticked it before, and it must not move as something else.
+  final Map<String, SavedFile> _dropped = <String, SavedFile>{};
+
   Future<BinResult> moveIn(List<String> ids) => _inTurn(() async {
     final store = await this.store();
     final outcome = _Outcome();
     final wanted = ids.toSet().toList();
     for (final batch in _batches(wanted)) {
-      final known = await store.files(batch);
+      final known = <String, SavedFile>{
+        for (final id in batch) id: ?_dropped[id],
+        ...await store.files(batch),
+      };
       final ready = <SavedFile>[
         for (final file in await phone.look(batch))
           // A phone can number its images anew. Then this is another image
@@ -165,6 +172,41 @@ final class Bin {
   /// Brings our notes in line with the phone: the person may have emptied the
   /// bin or brought images back in another app.
   Future<void> settle() => _inTurn(() async => await _settle(await store()));
+
+  /// Learns what the person did to these in another app since the last search:
+  /// one may have left the gallery, look different, or be a favourite now.
+  /// Without this, a copy would stay ticked although the one that stays is gone.
+  /// True when our notes have changed.
+  Future<bool> hearOf(Iterable<String> ids) async {
+    final store = await this.store();
+    final known = await store.listed(ids.toList());
+    if (known.isEmpty) return false;
+    final now = await phone.stillThere(known);
+    // More likely the phone does not let us see any than that all are gone. It
+    // then moves none of them either.
+    if (now.isEmpty) return false;
+    final left = <String, SavedFile>{
+      for (final (:id, :name, :bytes, changedAt: _, isFavourite: _) in known)
+        if (!now.containsKey(id)) id: (id: id, name: name, bytes: bytes),
+    };
+    final gone = left.keys.toSet();
+    final favourites = <String>[
+      for (final file in known)
+        if (!file.isFavourite && (now[file.id] ?? false)) file.id,
+    ];
+    if (gone.isEmpty && favourites.isEmpty) return false;
+    if (gone.isNotEmpty) {
+      _dropped.addAll(left);
+      final notes = await store.binNotes();
+      // We asked to move this ourselves, and it may be in our bin by now.
+      if (notes.any((note) => gone.contains(note.file.id))) await settle();
+      await store.noteLeft(<String>[
+        for (final file in await store.listed(gone.toList())) file.id,
+      ]);
+    }
+    await store.noteFavourites(favourites);
+    return true;
+  }
 
   Future<({List<SavedFile> seen, List<SavedFile> unseen})> _settle(
     ScanStore store,
