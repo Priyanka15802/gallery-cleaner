@@ -503,8 +503,10 @@ class ReviewController extends ChangeNotifier {
 
   /// Reads the shelf again and takes away every tick that the engine no longer
   /// gives, unless the person made it with a tap of its own. The search can
-  /// learn more about an image while its shelf is open. No tick is ever added,
-  /// and the images stay where they are.
+  /// learn more about an image while its shelf is open. On Take a look a tick
+  /// from "Tick all" also goes when the image no longer has a careful look on
+  /// which nobody was found. No tick is ever added, and the images stay where
+  /// they are.
   ///
   /// Throws when the engine cannot answer. The ticks are then as they were.
   Future<void> checkTicks() async {
@@ -519,14 +521,31 @@ class ReviewController extends ChangeNotifier {
             : finding.tickedInAdvance)
           finding.item.id,
     };
+    final passed = await _passedNow();
     // An older answer never replaces a newer one.
     if (_disposed || number < _checked) return;
     _checked = number;
+    _passed = passed;
     _takenBack = _items.keys.where((id) => !now.contains(id)).toSet();
-    for (final id in _ticked.difference(_byHand).intersection(_takenBack)) {
-      _set(id, false);
+    for (final id in _ticked.difference(_byHand)) {
+      if (_takenBack.contains(id) || _ticksLookGroups && !passed.contains(id)) {
+        _set(id, false);
+      }
     }
     _ticks.value++;
+  }
+
+  /// Asks again on which images nobody was found: the look that this shelf
+  /// listened to may be over, and a search can have found an image changed since.
+  Future<Set<String>> _passedNow() async {
+    final looks = _looks;
+    if (looks == null) return _passed;
+    // It tells at once how far it is. More is not needed here.
+    final now = await looks.lookCarefully().firstWhere(
+      (_) => true,
+      orElse: () => CarefulLook(passed: _passed, waiting: 0),
+    );
+    return now.passed;
   }
 
   void toggle(String id) => setTicked(id, !_ticked.contains(id));

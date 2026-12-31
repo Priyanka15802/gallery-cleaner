@@ -145,7 +145,8 @@ final class NewsRules {
     final words = wordsIn(text);
     if (_never.findIn(words).isNotEmpty ||
         _forOne.any((pattern) => pattern.hasMatch(text)) ||
-        _hasLongNumber(text)) {
+        _hasLongNumber(text) ||
+        rules.speaksOfFaith(text)) {
       return true;
     }
     final book = rules.book;
@@ -193,6 +194,7 @@ final class NewsRules {
       for (final m in rules.book.find(read))
         if (m.meaning.headings.any(_faith.contains))
           'faith or wish ${read.sublist(m.start, m.end)}',
+      if (rules.speaksOfFaith(text)) 'speaks of faith',
       if (_posters.standsFrom(facts, finding) != null) 'a poster',
       if (_isEvent(text)) 'an event',
     ].join('; ');

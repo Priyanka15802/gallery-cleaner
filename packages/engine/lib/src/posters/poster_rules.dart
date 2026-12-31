@@ -131,7 +131,8 @@ final class PosterRules {
     final words = wordsIn(text);
     if (_never.findIn(words).isNotEmpty ||
         _codes.any((code) => code.hasMatch(text)) ||
-        _hasLongNumber(text)) {
+        _hasLongNumber(text) ||
+        rules.speaksOfFaith(text)) {
       return true;
     }
     final book = rules.book;
@@ -177,6 +178,7 @@ final class PosterRules {
         if (m.meaning.headings.any(_greets.contains) &&
             !_alsoOnPosters.has(read.sublist(m.start, m.end)))
           'greets ${read.sublist(m.start, m.end)}',
+      if (rules.speaksOfFaith(text)) 'speaks of faith',
     ].join('; ');
   }
 
