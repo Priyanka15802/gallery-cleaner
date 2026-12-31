@@ -237,18 +237,26 @@ final class OwnPhotoStore {
 
   static Frame? _frameFrom(String? text) {
     if (text == null) return null;
-    final [left, top, right, bottom] = <double>[
+    final [left, top, right, bottom, compared] = <double>[
       for (final side in text.split(' ')) double.parse(side),
     ];
-    return (left: left, top: top, right: right, bottom: bottom);
+    return (
+      left: left,
+      top: top,
+      right: right,
+      bottom: bottom,
+      isCompared: compared == 1,
+    );
   }
 
   static String? _asText(Frame? frame) => switch (frame) {
     null => null,
-    (:final left, :final top, :final right, :final bottom) => <String>[
-      for (final side in <double>[left, top, right, bottom])
-        side.toStringAsFixed(1),
-    ].join(' '),
+    (:final left, :final top, :final right, :final bottom, :final isCompared) =>
+      <String>[
+        for (final side in <double>[left, top, right, bottom])
+          side.toStringAsFixed(1),
+        isCompared ? '1' : '0',
+      ].join(' '),
   };
 
   /// Before a photo is opened. One that closes the app is then left alone after

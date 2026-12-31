@@ -289,6 +289,48 @@ void main() {
       expect(await inOneTap(engine), isEmpty);
     });
 
+    for (final order in const <List<int>>[
+      [1, 2, 3, 4],
+      [1, 4, 3, 2],
+    ]) {
+      test(
+        'also when the one we keep reaches as far, taken as $order',
+        () async {
+          final turned = photo(1, moveX: 50);
+          final guest = (
+            rgba: Uint8List.fromList(turned.rgba),
+            width: turned.width,
+            height: turned.height,
+          );
+          // Stands where the first shot shows nothing.
+          for (var y = 130; y < 384; y++) {
+            for (var x = 466; x < 508; x++) {
+              guest.rgba.setAll(
+                (y * 512 + x) * 4,
+                (y ~/ 12).isEven ? const [210, 30, 95] : const [40, 30, 180],
+              );
+            }
+          }
+          final shown = <int, PhotoPixels>{
+            1: soft,
+            2: turned,
+            3: soft,
+            4: blurred(guest, 2, 2),
+          };
+          camera({
+            for (final (place, id) in order.indexed)
+              id: (shown[id]!, second * place),
+          });
+          final engine = await looked();
+          final found = (await groups(engine)).single;
+          expect(found.first, '2');
+          expect(found, contains('4'));
+          // The other two show more at the left.
+        expect(await inOneTap(engine), isEmpty);
+        },
+      );
+    }
+
     test(
       'two that are left and no longer look alike are not offered as blurred',
       () async {

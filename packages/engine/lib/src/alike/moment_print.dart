@@ -2,12 +2,25 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// Which part of a scene a photo shows. All frames of one moment are measured in
-/// the pixels of its first shot.
-typedef Frame = ({double left, double top, double right, double bottom});
+/// the pixels of its first shot. A shot is laid only over that one and the latest,
+/// so [isCompared] says whether the first one shows all of it.
+typedef Frame = ({
+  double left,
+  double top,
+  double right,
+  double bottom,
+  bool isCompared,
+});
 
-/// Whether [frame] shows nothing at its edges that [other] does not show too, but
-/// for a strip of a thirtieth of the photo. Somebody may stand in a wider one.
-bool isWithin(Frame frame, Frame other) {
+/// Whether [frame] shows nothing at its edges that [other], of the same moment,
+/// does not show too. Two shots can both reach further than the first, and then
+/// nobody has compared what they show there. So that counts as something more.
+bool isWithin(Frame frame, Frame other) =>
+    frame.isCompared && _reachesNoFurther(frame, other);
+
+/// But for a strip of a thirtieth of the photo. Somebody may stand in a wider
+/// one.
+bool _reachesNoFurther(Frame frame, Frame other) {
   const strip = MomentPrint.previewSide / 32;
   return frame.left >= other.left - strip &&
       frame.top >= other.top - strip &&
@@ -134,8 +147,13 @@ final class MomentPrint {
   /// one.
   bool looksLike(MomentPrint other) => frameOf(other) != null;
 
-  Frame get frame =>
-      (left: 0, top: 0, right: width.toDouble(), bottom: height.toDouble());
+  Frame get frame => (
+    left: 0,
+    top: 0,
+    right: width.toDouble(),
+    bottom: height.toDouble(),
+    isCompared: true,
+  );
 
   /// What [other] shows, in the pixels of this photo. Null when they do not look
   /// alike. What is outside of this photo was not compared.
@@ -168,11 +186,15 @@ final class MomentPrint {
     if (seen <= 3 * unseen) return null;
     // The middle of each side. The photo may be turned a little.
     final w = other.width.toDouble(), h = other.height.toDouble();
-    return (
+    Frame shown({required bool isCompared}) => (
       left: move.back(0, h / 2).$1,
       top: move.back(w / 2, 0).$2,
       right: move.back(w, h / 2).$1,
       bottom: move.back(w / 2, h).$2,
+      isCompared: isCompared,
+    );
+    return shown(
+      isCompared: _reachesNoFurther(shown(isCompared: false), frame),
     );
   }
 
