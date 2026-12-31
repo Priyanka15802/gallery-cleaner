@@ -338,6 +338,42 @@ void main() {
     });
   });
 
+  for (final how in <String>['left', 'was edited']) {
+    test('no copy stays ticked once the one that stays $how in Photos, and no '
+        'name is asked for again', () async {
+      final photos = FakePhotos([
+        for (final id in ['a', 'b', 'c']) photo(id),
+      ]);
+      for (final id in ['a', 'b', 'c']) {
+        photos.readings[id] = reading('Good Morning', file: file(1000, 1));
+      }
+      final engine = engineOn(photos);
+      await engine.scan().drain<void>();
+      Future<List<Finding>> all() =>
+          engine.findings(Shelf.goodMorning, limit: 1 << 30);
+      final before = await all();
+      expect(before, hasLength(3));
+      photos.named.clear();
+      expect(await all(), hasLength(3));
+      expect(photos.named, isEmpty);
+
+      final best = before.singleWhere((f) => f.isBestCopy).item.id;
+      if (how == 'left') {
+        photos.gone.add(best);
+      } else {
+        photos.photos[photos.photos.indexWhere((p) => p.id == best)] = photo(
+          best,
+          changed: 900,
+        );
+      }
+      final now = await all();
+      expect(now, hasLength(2));
+      expect(now.where((f) => f.isBestCopy), isEmpty);
+      // They are only greetings now, and the next search finds them as copies.
+      expect(now.every((f) => f.copyGroup == null), isTrue);
+    });
+  }
+
   test('an image that may not be deleted has failed', () async {
     final photos = FakePhotos([photo('a'), photo('b')])..locked.add('b');
     final engine = engineOn(photos);

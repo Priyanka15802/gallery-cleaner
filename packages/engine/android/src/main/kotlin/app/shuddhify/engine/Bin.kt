@@ -52,6 +52,7 @@ internal class Bin(
                     name = it.getString(1).orEmpty(),
                     bytes = it.getLong(2),
                     inBin = it.getInt(3) == 1,
+                    isFavourite = it.getInt(5) == 1,
                 )
             }
         }
@@ -156,6 +157,7 @@ internal class Bin(
                 MediaStore.Files.FileColumns.SIZE,
                 MediaStore.Files.FileColumns.IS_TRASHED,
                 MediaStore.Files.FileColumns.MEDIA_TYPE,
+                MediaStore.Files.FileColumns.IS_FAVORITE,
             )
     }
 }
