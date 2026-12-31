@@ -553,6 +553,20 @@ class RealEngine
     (store) => store.ownShots.all(isIphone: _isIphone, onlyFound: true),
   );
 
+  /// As [_upToDate], for the photos that are [shown] on one page.
+  Future<List<OwnPhotoFacts>> _ownPhotosNow(
+    int limit,
+    bool Function(OwnPhotoFacts photo) shown,
+  ) async {
+    final found = await _ownPhotosFound();
+    if (limit < _all) return found;
+    final hasChanged = await _bin.hearOf(<String>{
+      for (final photo in found)
+        if (shown(photo)) photo.item.id,
+    });
+    return hasChanged ? _ownPhotosFound() : found;
+  }
+
   @override
   Future<AlikeSummary> alikeSummary() async {
     final groups = alikeGroups(await _ownPhotosFound());
@@ -574,7 +588,10 @@ class RealEngine
     int offset = 0,
     int limit = 60,
   }) async =>
-      alikeGroups(await _ownPhotosFound()).skip(offset).take(limit).toList();
+      alikeGroups(await _ownPhotosNow(limit, (photo) => photo.moment != null))
+          .skip(offset)
+          .take(limit)
+          .toList();
 
   @override
   Future<BlurredSummary> blurredSummary() async {
@@ -587,7 +604,10 @@ class RealEngine
     int offset = 0,
     int limit = 120,
   }) async =>
-      poorPhotos(await _ownPhotosFound()).skip(offset).take(limit).toList();
+      poorPhotos(await _ownPhotosNow(limit, (photo) => photo.moment == null))
+          .skip(offset)
+          .take(limit)
+          .toList();
 
   /// The app waits for the search without it, and the phone ends that one by
   /// force when it takes too long (`LONGEST_WAIT` in `ClosedSearch.kt`). The

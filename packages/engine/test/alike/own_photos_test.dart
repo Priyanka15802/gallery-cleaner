@@ -326,7 +326,7 @@ void main() {
           expect(found.first, '2');
           expect(found, contains('4'));
           // The other two show more at the left.
-        expect(await inOneTap(engine), isEmpty);
+          expect(await inOneTap(engine), isEmpty);
         },
       );
     }
@@ -401,6 +401,67 @@ void main() {
       await engine.lookAtOwnPhotos().drain<void>();
       expect(await poorOnes(engine), isEmpty);
     });
+
+    // Before each move the app asks for all of them again.
+    const everything = 1 << 30;
+
+    for (final how in const ['deleted', 'moved to the bin', 'edited']) {
+      test('no shot goes with others once the one that stays was $how in '
+          'another app', () async {
+        camera({
+          1: (sharp, Duration.zero),
+          2: (soft, second),
+          3: (soft, second * 2),
+        });
+        final engine = await looked();
+        expect((await groups(engine)).single.first, '1');
+        expect(await inOneTap(engine), {'2', '3'});
+        switch (how) {
+          case 'deleted':
+            phone.images.remove(1);
+          case 'moved to the bin':
+            phone.bin.inside.add(1);
+          case _:
+            final name = phone.images[1]!.name;
+            phone.images[1] = shotAt(Duration.zero, name: name, bytes: 700);
+        }
+        final left = (await engine.alikePhotos(limit: everything)).single.shots;
+        // Now one of these stays.
+        expect({for (final s in left) s.finding.item.id}, {'2', '3'});
+      });
+    }
+
+    test('nothing is offered once only one is left after that', () async {
+      camera({1: (sharp, Duration.zero), 2: (soft, second)});
+      final engine = await looked();
+      phone.images.remove(1);
+      expect(await engine.alikePhotos(limit: everything), isEmpty);
+      expect(await engine.blurredPhotos(limit: everything), isEmpty);
+    });
+
+    test(
+      'a favourite of another app goes with no others, on both pages',
+      () async {
+        camera({
+          1: (sharp, Duration.zero),
+          2: (soft, second),
+          3: (dark, minute * 20),
+          4: (dark, minute * 40),
+        });
+        final engine = await looked();
+        expect(await inOneTap(engine), {'2'});
+        expect(await poorOnes(engine), {'3': true, '4': true});
+        phone.images[2]!.isFavourite = true;
+        phone.images[3]!.isFavourite = true;
+        await engine.alikePhotos(limit: everything);
+        expect(await inOneTap(engine), isEmpty);
+        final now = await engine.blurredPhotos(limit: everything);
+        expect(
+          {for (final s in now) s.finding.item.id: s.goesWithOthers},
+          {'3': false, '4': true},
+        );
+      },
+    );
 
     test(
       'after an update all are looked at again, and a last shot stays one',
