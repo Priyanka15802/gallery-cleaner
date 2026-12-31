@@ -312,3 +312,5 @@ One line each: date, what was chosen, why, how to undo it.
 - 31 Dec, B79: the new store picture stands third, before the reasons, because it is why many people install a gallery app. The others only move one number further. Undo: `storeScreens` in `store_texts.dart`.
 - 31 Dec, B79: the picture leaves out the newest pretend moment, which has only two shots and leaves half of it empty, and "Tick the others" is tapped once, so that it shows what stays. Undo: `StoreGallery.alikePhotos` and `store_pictures.dart`.
 - 31 Dec, B79: in Hindi and Marathi the App Store text has no sentence on shots of one moment near the top, because it would pass 4,000 letters. The list below names them.
+- 31 Dec, B81: from the press on Move until everything is decided, the images take no taps, and the page does not scroll. Undo: `AbsorbPointer` in `review_screen.dart`.
+- 31 Dec, B81: when the phone moves none of the images of a round and others are still ticked, those of the round lose their ticks. When nothing else is ticked, all keep them, because a second try may work. Undo: `afterMove` under `changedIds.isEmpty` in `review_screen.dart`.
