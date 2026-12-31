@@ -17,12 +17,12 @@ File 0.1.0 (368) still has all of these faults, so the first file for Google nee
 | 5 | "Tick all" on posters, old screenshots, Take a look and video greetings took an image that the person had brought back from the bin in the phone's gallery. On an iPhone that is the only way back | It goes to the bin a second time | #368 |
 | 6 | "Tick all" on a year of posters or news took those with a person on them, against the owner's "never for images with a person" | A poster with somebody dear on it is in the bin | #368, #369 |
 | 7 | An image that was made a favourite in another app stayed ticked until the next search | A favourite is in the bin | #366, and @@NOW@@ for own photos |
-| 8 | In a next round our question does not come. A tick taken off between the press on Move and the phone's question did not count | One image goes that the person had just kept | @@SCREEN@@ |
+| 8 | In a next round our question does not come. A tick taken off between the press on Move and the phone's question did not count | One image goes that the person had just kept | #371 |
 | 9 | After the first photo of a moment was edited in place, a last shot could join a group that it does not look like | It could be ticked together with others | #367 |
 | 10 | The raw file that some cameras save beside a photo counted as a second shot. An edit within two minutes of taking a photo was not known as an edit | One tap takes a file that somebody wants | #367 |
 | 11 | In the first search after an update, posters stood on their page before today's rules had judged them | "Tick all" could take one that is no poster by today's rules | #368 |
 | 12 | After a wrong date on the phone, a poster was on no page any more | It cannot be found in the app. Nothing is lost | #368 |
-| 13 | When all 11 images of a round had been deleted elsewhere, they stayed first in line | Nothing else could move. Nothing is lost | @@SCREEN@@ |
+| 13 | When all 11 images of a round had been deleted elsewhere, they stayed first in line | Nothing else could move. Nothing is lost | #371 |
 
 ## Where the tests are
 
@@ -45,6 +45,7 @@ Each finding was a failing test first. They stand in the packages' own tests now
 - **Somebody small in the middle of the scene can be missed.** On 60 pairs of free photos for each height, one with a person pasted in and one without, the two were still taken for one moment 9 times when the person was 1/13 of the photo's height, 2 times at 1/8, 2 times at 1/6, and never at 1/4. Those that we looked at were slim figures before something busy, such as a wheel or a fence. A stricter comparison would lose most real groups. The page says "We can be wrong, so please look before you choose."
 - **The sharpest shot is not always the best one.** Closed eyes are not seen. The page says the same sentence, and nothing is ticked in advance.
 - **If "Tick the others" comes first and the person then ticks the large one too,** every shot goes. Each tick was their own tap, and the picture says "We would keep this one".
+- **A keyboard connected to the phone** can still change a tick between the press on Move and the phone's question (8). Read in the code, not tried.
 - **A shot that was put into an album on an iPhone since the last search** can still go with the others until the next search.
 - **A last shot whose brothers were deleted before the app was installed, or that got a new number from the phone,** can stand among the blurred ones. Nobody can know.
 - **Of several equal greetings one stays, and the next search ticks it as a greeting of its own.** It is a forwarded greeting like any single one, never an own photo. For the owner to decide.
