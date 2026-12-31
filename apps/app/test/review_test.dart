@@ -221,9 +221,15 @@ void main() {
         );
         expect(find.text(holds), findsOneWidget);
         check();
+        // Not on Done, and not on an iPhone, where Photos shows them.
+        expect(find.text(text.binOnlyHere), findsNothing);
         await press(tester, text.backToShelves);
         await openBin(tester);
         expect(find.text(holds), findsOneWidget);
+        expect(
+          find.text(text.binOnlyHere),
+          bin.canRestoreInApp ? findsOneWidget : findsNothing,
+        );
         check();
 
         if (!bin.canEmptyInApp) return;
@@ -622,6 +628,7 @@ void main() {
       final moved = (await phone.binState()).count;
       await press(tester, text.backToShelves);
       await openBin(tester);
+      await toImages(tester);
       await tester.tap(find.byType(ImageTile).at(0));
       await tester.tap(find.byType(ImageTile).at(1));
       await tester.pumpAndSettle();
@@ -766,7 +773,7 @@ void main() {
         await start(tester, phone, notes: notes);
         await openBin(tester);
         expect(find.text(text.binUnconfirmed), findsOneWidget);
-        expect(find.byType(ImageTile), findsWidgets);
+        await toImages(tester);
         await press(tester, text.binRestoreAll);
         expect((await phone.binState()).count, 0);
         expect(await notes.read('asked_to_move'), isNull);
@@ -815,6 +822,7 @@ void main() {
     await move(tester);
     await press(tester, text.backToShelves);
     await openBin(tester);
+    await toImages(tester);
     await tester.tap(find.byType(ImageTile).first);
     await tester.pumpAndSettle();
     await press(tester, text.binRestoreSome(1, '1'));

@@ -7,7 +7,7 @@ To try it:
 2. Open the app, tap Start, then Continue, and allow all photos. The app also works with only some photos.
 3. Open a shelf. Tap an image to tick or untick it. Hold it to see why it is there.
 4. Tap "Move to bin" and confirm. Android asks once more. The images are in the bin for 30 days.
-5. Open the bin at the top of the list of shelves to bring images back or to empty it.
+5. Open the bin at the top of the list of shelves to bring images back or to empty it. The phone's own gallery may not show them in its bin.
 
 What is free: everything can be opened, seen and cleared, 11 images in one move, as often as the person likes, and up to 51 in the very first move. The button says it, for example "Move 11 of 342". The next ones stay ticked. Swiping one by one has no limit. Festival reminders are free too.
 What Pro adds: everything that is ticked goes in one move, on one shelf or on all of them with the button "Move all … to the bin" on the list of shelves. It is one permanent purchase, pro_lifetime. To see the Pro page, tap "Pro" in Settings, or the line with the price on a shelf where more are ticked than go in one move, for example "All 342 at once".

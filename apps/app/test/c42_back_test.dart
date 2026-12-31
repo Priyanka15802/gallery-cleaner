@@ -10,9 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'support/visit.dart' show loadFonts;
+
 /// C42 (3): images brought back come out of a lens turning the other way and
 /// fly up into the gallery. The words are there at once.
 void main() {
+  // With the test's wide letters only the first row would fit.
+  setUpAll(loadFonts);
+
   late AppText text;
   late PretendGallery phone;
 
