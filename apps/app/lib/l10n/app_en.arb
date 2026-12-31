@@ -854,7 +854,7 @@
   "@screenshotsTickYear": {
     "description": "Button beside a year, for all screenshots of that year."
   },
-  "whyScreenshot": "This is a screenshot. We never tick these, because only you know which ones you still need.",
+  "whyScreenshot": "This is a screenshot. We never tick these for you, because only you know which ones you still need.",
   "@whyScreenshot": {
     "description": "In the large view of a screenshot: why it is here and not ticked."
   },
@@ -937,7 +937,7 @@
   "@postersNote": {
     "description": "At the top of the page with the posters, which stand by year."
   },
-  "whyPoster": "This looks like a poster or a notice. We never tick these, because only you know which ones you still need.",
+  "whyPoster": "This looks like a poster or a notice. We never tick these for you, because only you know which ones you still need.",
   "@whyPoster": {
     "description": "In the large view of a poster: why it is here and not ticked."
   },
@@ -949,7 +949,7 @@
   "@newsNote": {
     "description": "At the top of the page with news, tips and messages, which stand by year. Never says that a message is true or false."
   },
-  "whyNews": "This looks like news, a tip or a message that goes round in chats. We never tick these, because only you know which ones you still need.",
+  "whyNews": "This looks like news, a tip or a message that goes round in chats. We never tick these for you, because only you know which ones you still need.",
   "@whyNews": {
     "description": "In the large view of an image among news, tips and messages: why it is here and not ticked."
   },
