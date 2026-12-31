@@ -3,6 +3,8 @@ name: update
 # as it was: over the last version that was uploaded, and over the last test build. Every
 # night, and when a part changes that remembers something.
 on:
+  push:
+    branches: ["claude/b81-old-builds-run"]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
@@ -29,7 +31,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       matrix:
-        version: [uploaded, newest, today]
+        version: [n306, n355, n363, today]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,7 +40,7 @@ jobs:
         run: |
           read -r commit flutter <<<"$(bash tool/build_for_update.sh which '${{ matrix.version }}')"
           echo "flutter=$flutter" >>"$GITHUB_OUTPUT"
-        if: matrix.version == 'uploaded'
+        if: matrix.version != 'today'
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -73,7 +75,7 @@ jobs:
       matrix:
         # The oldest Android we support, and the newest that the other checks run on.
         api: [30, 36]
-        old: [uploaded, newest]
+        old: [n306, n355, n363]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

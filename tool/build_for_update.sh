@@ -15,6 +15,11 @@ pick() {
       | awk -F'|' '$4 ~ /`[0-9a-f]+`/ { gsub(/[` ]/, "", $4); gsub(/ /, "", $5); last = $4 " " $5 } END { print last }'
     return
   fi
+  case "$1" in
+    n306) echo "97502b0 3.50.3"; return ;;
+    n355) echo "a14277f 3.50.3"; return ;;
+    n363) echo "9be3db8 3.50.3"; return ;;
+  esac
   commit="$(git rev-parse -q --verify 'refs/tags/nightly^{commit}' || true)"
   # The nightly run may have moved its page to this very change already.
   if [ -z "$commit" ] || [ "$commit" = "$(git rev-parse HEAD)" ] || ! git merge-base --is-ancestor "$commit" HEAD; then
