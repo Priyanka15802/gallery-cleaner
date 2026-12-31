@@ -33,6 +33,7 @@ class FakeBin extends BinApi {
           name: image.name ?? 'image-$id.jpg',
           bytes: image.bytes,
           inBin: inside.contains(id),
+          isFavourite: image.isFavourite,
         ),
   ];
 

@@ -23,6 +23,21 @@ final class IphoneBin implements PhoneBin {
       (id: row.id, name: row.name ?? '', bytes: row.bytes ?? 0, inBin: false),
   ];
 
+  /// Says when each was changed, so that the phone looks up the names of the
+  /// others only: that takes nearly all the time.
+  @override
+  Future<Map<String, bool>> stillThere(List<ListedFile> known) async =>
+      <String, bool>{
+        for (final row in await _photos.images(
+          <String>[for (final file in known) file.id],
+          <String, int>{
+            for (final file in known)
+              file.id: file.changedAt.millisecondsSinceEpoch ~/ 1000,
+          },
+        ))
+          if (row.isUnchanged) row.id: row.isFavourite,
+      };
+
   @override
   Future<BinAnswer> moveIn(List<String> ids) async =>
       await _photos.moveToRecentlyDeleted(ids) == null

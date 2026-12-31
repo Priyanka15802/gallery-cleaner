@@ -6,6 +6,7 @@ import 'package:contracts/contracts.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../alike/own_photo_store.dart';
+import '../bin/phone_bin.dart' show ListedFile;
 import '../gallery/gallery_reader.dart';
 import '../guards/image_look.dart';
 import '../guards/safety_facts.dart';
@@ -737,6 +738,60 @@ final class ScanStore {
       'DELETE FROM prints WHERE id NOT IN (SELECT id FROM images)',
     );
   });
+
+  /// What the last listing said about those of [ids] that are in the gallery, as
+  /// far as we know.
+  Future<List<ListedFile>> listed(List<String> ids) async => <ListedFile>[
+    for (final table in ['videos', 'images'])
+      for (final part in _parts(ids))
+        for (final row in await _db.query(
+          table,
+          columns: ['id', 'name', 'bytes', 'changed_at', 'favourite'],
+          where: 'id IN (${_marks(part)}) AND $_notInBin',
+          whereArgs: part,
+        ))
+          (
+            id: row['id']! as String,
+            name: row['name']! as String,
+            bytes: row['bytes']! as int,
+            changedAt: DateTime.fromMillisecondsSinceEpoch(
+              row['changed_at']! as int,
+            ),
+            isFavourite: row['favourite'] == 1,
+          ),
+  ];
+
+  /// These have left the gallery in another app, or were edited there. The next
+  /// search finds what is left of them, as after [removeUnlisted].
+  Future<void> noteLeft(List<String> ids) => _db.transaction((txn) async {
+    await _noteCrowdedMinutes(txn);
+    for (final part in _parts(ids)) {
+      for (final table in ['videos', 'images', 'prints']) {
+        await txn.delete(
+          table,
+          where: 'id IN (${_marks(part)})',
+          whereArgs: part,
+        );
+      }
+    }
+    await _dropBrokenGroups(txn);
+  });
+
+  /// The person has made these their favourites since the last search.
+  Future<void> noteFavourites(List<String> ids) async {
+    if (ids.isEmpty) return;
+    await _db.transaction((txn) async {
+      for (final part in _parts(ids)) {
+        for (final table in ['videos', 'images']) {
+          await txn.rawUpdate(
+            'UPDATE $table SET favourite = 1 WHERE id IN (${_marks(part)})',
+            part,
+          );
+        }
+      }
+      await _decide(txn, ids);
+    });
+  }
 
   // Copies.
 
