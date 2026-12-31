@@ -29,6 +29,8 @@ Java is the free tool that signs the file. This one comes from Eclipse Adoptium.
 
 ## 2. Download the app
 
+**Look at the number first.** [The page of the file](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows it in the title, for example "0.1.0, number 368". **It must be 368 or higher.** In the files below that, the one photo that the app promises to keep among photos that look alike could also be offered, and sometimes ticked, under "Blurred or dark photos". That is mended since 31 December (#361). Is the number lower? Then wait for the next file, or ask Claude for one. Have you signed a lower one already? Do not upload it. Your key stays the same: do parts 2 and 3 again.
+
 1. Click [first-upload.zip](https://github.com/Priyanka15802/gallery-cleaner/releases/download/first-upload/first-upload.zip). If your browser asks whether to allow downloads from GitHub, allow it.
 2. Open the Downloads folder. There should be a folder named `first-upload`. If you see only `first-upload.zip`, double-click it, and the folder appears.
 3. Is there an older `first-upload` folder from another day, so that the new one is called `first-upload 2`? Move the older one somewhere else and rename the new one to `first-upload`.
