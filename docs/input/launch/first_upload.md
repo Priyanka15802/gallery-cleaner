@@ -102,6 +102,7 @@ Java and the key are there already. Do only parts 2, 3 and 5. It asks for the pa
 | `The token does not fit` or `That is not a token` | Paste the line again and make a new token. Under **Repository access**, `gallery-cleaner` must be chosen, and under **Permissions**, **Actions** must say **Read-only**. |
 | `Is the password right?` | It is the password of the key, not that of your Mac. Paste the line and try again. |
 | `The two are different` or `shorter than 12 characters` | No key was made. Paste the line and try again. |
+| The Play Store on your phone cannot install the app | The test build from GitHub is still there. It has the same id and another signature. Hold its icon, tap **Uninstall**, and try again (part 6b, g). Your images stay where they are. |
 | Google says that the version code was used already | You have uploaded this file before. Click **Add from library** and choose it there. For a newer version, see "The next version". |
 | Google says that the file is signed with the wrong key | You have used another key for the first upload. Stop, and ask Track A before you make a new one. |
 | Anything else | Copy the text of the window into the project conversation. Your password and the token are not in it. |

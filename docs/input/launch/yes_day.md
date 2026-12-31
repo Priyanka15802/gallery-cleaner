@@ -20,7 +20,7 @@ The minutes are our estimate. Nobody has walked this in Play Console yet.
 | 15 to 25 | Is there a newer file than the one you signed? Then download and sign again. The old one is good too. | `first_upload.md`, parts 2 and 3 |
 | 25 to 40 | Give the file to Google, for the internal test | `first_upload.md`, part 5 |
 | 40 to 50 | Start the test, and name yourself as the tester, with the addresses of both phones | `stores_step_by_step.md`, part 6b, d to f |
-| 50 to 60 | Open the link on the phone and install | Part 6b, g |
+| 50 to 60 | Remove the test build from GitHub from that phone, open the link there and install | Part 6b, g |
 
 **What can take longer, and is no fault:** Google says that the first link can need several hours. If Play Console wants the form about photos and videos before it starts the test, do step 83; the texts are ready. If it refuses the file, send Claude its words.
 
