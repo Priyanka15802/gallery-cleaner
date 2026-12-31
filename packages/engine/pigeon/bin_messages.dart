@@ -30,12 +30,14 @@ class BinRow {
     required this.name,
     required this.bytes,
     required this.inBin,
+    required this.isFavourite,
   });
 
   final int id;
   final String name;
   final int bytes;
   final bool inBin;
+  final bool isFavourite;
 }
 
 /// The phone asks the person each time, once for the whole list, and has

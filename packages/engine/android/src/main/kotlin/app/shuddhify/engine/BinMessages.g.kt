@@ -209,7 +209,8 @@ data class BinRow (
   val id: Long,
   val name: String,
   val bytes: Long,
-  val inBin: Boolean
+  val inBin: Boolean,
+  val isFavourite: Boolean
 )
  {
   companion object {
@@ -218,7 +219,8 @@ data class BinRow (
       val name = pigeonVar_list[1] as String
       val bytes = pigeonVar_list[2] as Long
       val inBin = pigeonVar_list[3] as Boolean
-      return BinRow(id, name, bytes, inBin)
+      val isFavourite = pigeonVar_list[4] as Boolean
+      return BinRow(id, name, bytes, inBin, isFavourite)
     }
   }
   fun toList(): List<Any?> {
@@ -227,6 +229,7 @@ data class BinRow (
       name,
       bytes,
       inBin,
+      isFavourite,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -237,7 +240,7 @@ data class BinRow (
       return true
     }
     val other = other as BinRow
-    return BinMessagesPigeonUtils.deepEquals(this.id, other.id) && BinMessagesPigeonUtils.deepEquals(this.name, other.name) && BinMessagesPigeonUtils.deepEquals(this.bytes, other.bytes) && BinMessagesPigeonUtils.deepEquals(this.inBin, other.inBin)
+    return BinMessagesPigeonUtils.deepEquals(this.id, other.id) && BinMessagesPigeonUtils.deepEquals(this.name, other.name) && BinMessagesPigeonUtils.deepEquals(this.bytes, other.bytes) && BinMessagesPigeonUtils.deepEquals(this.inBin, other.inBin) && BinMessagesPigeonUtils.deepEquals(this.isFavourite, other.isFavourite)
   }
 
   override fun hashCode(): Int {
@@ -246,10 +249,11 @@ data class BinRow (
     result = 31 * result + BinMessagesPigeonUtils.deepHash(this.name)
     result = 31 * result + BinMessagesPigeonUtils.deepHash(this.bytes)
     result = 31 * result + BinMessagesPigeonUtils.deepHash(this.inBin)
+    result = 31 * result + BinMessagesPigeonUtils.deepHash(this.isFavourite)
     return result
   }
   override fun toString(): String {
-    return "BinRow(id=$id, name=$name, bytes=$bytes, inBin=$inBin)"
+    return "BinRow(id=$id, name=$name, bytes=$bytes, inBin=$inBin, isFavourite=$isFavourite)"
   }
 }
 private open class BinMessagesPigeonCodec : StandardMessageCodec() {

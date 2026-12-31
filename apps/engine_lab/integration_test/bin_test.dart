@@ -21,6 +21,15 @@ void main() {
     expect(await engine.findings(Shelf.goodMorning), isNotEmpty);
     expect(await engine.findings(Shelf.festivals), isNotEmpty);
 
+    // Asked for whole shelves, the engine compares its notes with the phone. In
+    // no other app has anything changed, so every image is still there.
+    final all = await _shown(engine);
+    final compared = await timed(
+      'compare ${all.length} with the phone',
+      () => _shown(engine, limit: 1 << 30),
+    );
+    expect(compared, all);
+
     final chosen = await _choose(engine, 100);
     final ids = <String>[for (final f in chosen) f.item.id];
     final bytes = chosen.fold(0, (sum, f) => sum + f.item.bytes);
@@ -85,8 +94,9 @@ Future<List<Finding>> _choose(RealEngine engine, int count) async {
   ].take(count).toList();
 }
 
-Future<Set<String>> _shown(RealEngine engine) async => <String>{
-  for (final shelf in Shelf.values)
-    for (final finding in await engine.findings(shelf, limit: 1000))
-      finding.item.id,
-};
+Future<Set<String>> _shown(RealEngine engine, {int limit = 1000}) async =>
+    <String>{
+      for (final shelf in Shelf.values)
+        for (final finding in await engine.findings(shelf, limit: limit))
+          finding.item.id,
+    };

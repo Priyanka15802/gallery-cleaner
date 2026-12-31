@@ -156,7 +156,8 @@ extension Words on AppText {
     final video = finding.item.isVideo;
     return <String>[
       if (finding.isBestCopy) whyBestCopy,
-      for (final guard in finding.guards) this.guard(guard),
+      for (final guard in finding.guards)
+        guardThere(guard, onPrint: asPoster || asNews),
       for (final reason in finding.reasons)
         video && reason == Reason.sameImageAgain
             ? reasonSameVideoAgain
@@ -178,6 +179,12 @@ extension Words on AppText {
         video ? whyVideoNotSure : whyNotSure,
     ];
   }
+
+  /// Somebody on a poster or a cutting ([onPrint]) is no photo of the person's.
+  String guardThere(Guard guard, {required bool onPrint}) =>
+      onPrint && guard == Guard.faceInPhoto
+      ? reviewPerhapsPerson
+      : this.guard(guard);
 
   String reason(Reason reason) => switch (reason) {
     Reason.receivedOnChat => reasonReceivedOnChat,

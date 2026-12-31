@@ -113,6 +113,7 @@ class BinRow {
     required this.name,
     required this.bytes,
     required this.inBin,
+    required this.isFavourite,
   });
 
   int id;
@@ -123,8 +124,10 @@ class BinRow {
 
   bool inBin;
 
+  bool isFavourite;
+
   List<Object?> _toList() {
-    return <Object?>[id, name, bytes, inBin];
+    return <Object?>[id, name, bytes, inBin, isFavourite];
   }
 
   Object encode() {
@@ -138,6 +141,7 @@ class BinRow {
       name: result[1]! as String,
       bytes: result[2]! as int,
       inBin: result[3]! as bool,
+      isFavourite: result[4]! as bool,
     );
   }
 
@@ -153,7 +157,8 @@ class BinRow {
     return _deepEquals(id, other.id) &&
         _deepEquals(name, other.name) &&
         _deepEquals(bytes, other.bytes) &&
-        _deepEquals(inBin, other.inBin);
+        _deepEquals(inBin, other.inBin) &&
+        _deepEquals(isFavourite, other.isFavourite);
   }
 
   @override
@@ -162,7 +167,7 @@ class BinRow {
 
   @override
   String toString() {
-    return 'BinRow(id: $id, name: $name, bytes: $bytes, inBin: $inBin)';
+    return 'BinRow(id: $id, name: $name, bytes: $bytes, inBin: $inBin, isFavourite: $isFavourite)';
   }
 }
 
