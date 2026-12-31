@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -28,7 +29,15 @@ class HowScreen extends StatelessWidget {
       (Icons.photo_library_outlined, text.howShelvesTitle, text.howShelves),
       (Icons.lock_outline, text.howSafeTitle, text.howSafe),
       (Icons.touch_app_outlined, text.howChooseTitle, text.howChoose),
-      (Icons.delete_outline, text.howBinTitle, text.howBin),
+      (
+        Icons.delete_outline,
+        text.howBinTitle,
+        <String>[
+          text.howBin,
+          // On an iPhone they are in Photos, whether the app is there or not.
+          if (defaultTargetPlatform == TargetPlatform.android) text.howBinHere,
+        ].join(' '),
+      ),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(text.howTitle)),

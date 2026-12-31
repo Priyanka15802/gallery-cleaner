@@ -287,7 +287,7 @@ class _BinPanelState extends State<BinPanel> {
                   sliver: SliverToBoxAdapter(
                     child: KitPageWidth(
                       insideMargins: true,
-                      child: _words(text, bin),
+                      child: _words(text, bin, canRestore: canRestore),
                     ),
                   ),
                 ),
@@ -383,7 +383,7 @@ class _BinPanelState extends State<BinPanel> {
   static bool _buttonsScroll(BuildContext context) =>
       KitType.isLarge(context) || MediaQuery.sizeOf(context).height < 500;
 
-  Widget _words(AppText text, BinState? bin) {
+  Widget _words(AppText text, BinState? bin, {required bool canRestore}) {
     final heading = widget.heading;
     final freed = _freedBytes;
     final full = bin != null && bin.count > 0;
@@ -433,6 +433,9 @@ class _BinPanelState extends State<BinPanel> {
                     style: KitType.body,
                   ),
                 if (full) Text(text.inBin(bin, _videos), style: KitType.body),
+                // Most galleries have a bin of their own, which may not show
+                // what an app moved (docs/input/indian_phones.md, problem 2).
+                if (canRestore) Text(text.binOnlyHere, style: KitType.body),
                 // Said before anyone empties the bin: these can be images that
                 // the person believes are still in the gallery.
                 if (full && _unconfirmed.isNotEmpty && bin.count > _ids.length)
