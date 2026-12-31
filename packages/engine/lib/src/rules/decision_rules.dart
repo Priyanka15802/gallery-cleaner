@@ -226,6 +226,10 @@ final class DecisionRules {
   /// Part of a number on a card, a bill or a car.
   static final RegExp _longNumber = RegExp('[0-9०-९]{4}');
 
+  /// Whether [text] has a word of faith of any kind.
+  bool speaksOfFaith(String text) =>
+      _Reading(book, text, DateTime(2026)).speaksOfFaith;
+
   Finding? _decide(ImageFacts facts) {
     final text = facts.text ?? '';
     final read = _Reading(book, text, facts.item.addedAt);
@@ -240,17 +244,23 @@ final class DecisionRules {
 
     final reasons = <Reason>[?topic?.reason];
     final sure = topic == null ? 0 : _confidence(facts, read, topic);
+    // On Take a look one tap can tick all sayings, but never one of faith (B81).
+    final unsure = <Reason>[
+      ...reasons,
+      if (topic?.shelf == Shelf.quotes && read.speaksOfFaith)
+        Reason.devotionalText,
+    ];
 
     // Perhaps a card with a stock photo or a drawn child, perhaps two friends
     // with a greeting written across. Only the person can tell.
     if ((safety?.hasPeople ?? false) &&
         topic?.shelf != Shelf.devotional &&
         (topic != null || facts.repeat != null)) {
-      return _finding(facts, Shelf.notSure, 50, reasons: reasons);
+      return _finding(facts, Shelf.notSure, 50, reasons: unsure);
     }
     if (read.isPersonal) {
       if (topic == null && !_looksForwarded(facts)) return _repeat(facts);
-      return _finding(facts, Shelf.notSure, 40, reasons: reasons);
+      return _finding(facts, Shelf.notSure, 40, reasons: unsure);
     }
     if (topic != null && topic.shelf == Shelf.devotional) {
       return _finding(facts, Shelf.devotional, max(sure, 50), reasons: reasons);
@@ -287,7 +297,7 @@ final class DecisionRules {
       return _finding(facts, topic.shelf, sure, reasons: reasons);
     }
     if (sure >= _worthALook) {
-      return _finding(facts, Shelf.notSure, sure, reasons: reasons);
+      return _finding(facts, Shelf.notSure, sure, reasons: unsure);
     }
     if (_looksForwarded(facts) && read.words.length >= 2) {
       return _finding(facts, Shelf.notSure, _worthALook);
@@ -1154,6 +1164,9 @@ final class _Reading {
       has(Heading.faithTitle) ||
       namesTheHoly ||
       words.any(_faith.contains) ||
+      // As it was written: the rule book takes "praying" for a wrong "paying",
+      // and "dharma" for "Sharma" (B81).
+      wordsIn(_raw).any(_faith.contains) ||
       _faithPhrase.hasMatch(_raw);
 
   /// Grace, prayer, blessings, the guru, "the One above", in the spellings
@@ -1193,17 +1206,31 @@ final class _Reading {
     'prayer prayers pray prays praying prayed faith blessing blessings '
     'blessed almighty divine heaven heavens heavenly grace mercy sin sins '
     'salvation saviour savior holy worship '
+    'devotee devotees devotion devotional faithful faiths prayerful godly '
+    'divinity holiness sacred worshipping worshipped worshiping worshiped '
+    'spiritual spirituality bless blesses bliss miracle miracles religion '
+    'religions religious koran mosque masjid mandir temple gurudwara '
+    'gurdwara messiah redeemer christian christians christianity muslim '
+    'muslims islam islamic hinduism sikh sikhs sikhism jainism buddhism '
+    'mahavira geeta gita bhagavad vedas ved radha sita durga saraswati '
+    'lakshmi laxmi ganesh ganesha ganpati hanuman vishnu krsna sadhu sadhna '
+    'sadhana tapasya aatma atma swarg pujari karma karm '
     'कृपा किरपा प्रार्थना आशीर्वाद आशीष दुआ दुआएं दुआएँ दुआओं रहमत बरकत इबादत जाप '
     'मौला गुरु गुरुदेव प्रभु ईश्वर परमात्मा परमेश्वर भगवान रब वाहेगुरु अल्लाह खुदा '
     'धर्म भक्ति भक्त पूजा सत्संग अरदास मन्नत श्रद्धा सबुरी आस्था व्रत प्रसाद '
     'पुण्य पाप मोक्ष देवता देवा देवाची साईं साई राम हरि कृष्ण शिव शंकर '
-    'नमाज रोजा जन्नत ईमान शुक्र मेहर सिमरन गुरबानी महावीर बुद्ध धम्म',
+    'नमाज रोजा जन्नत ईमान शुक्र मेहर सिमरन गुरबानी महावीर बुद्ध धम्म '
+    'आत्मा स्वर्ग साधना साधु तपस्या प्रार्थनाएं प्रार्थनाओं मंदिर मस्जिद गुरुद्वारा '
+    'गीता वेद राधा सीता दुर्गा सरस्वती लक्ष्मी गणेश हनुमान विष्णु पुजारी कर्म '
+    'धार्मिक आध्यात्मिक चमत्कार',
   ).toSet();
 
   /// "Upar wala sab dekh raha hai", "Sabka malik ek", "Uski marzi".
   static final RegExp _faithPhrase = RegExp(
     r'\b(?:u|oo)p[ae]r ?wa+l[aeio]n?\b|\bsab ?ka ma+lik\b|\bthe one above\b|'
     r'\b(?:us|un|uss|unn)(?:ki|ke) (?:marzi|marji|mehar|meher|kirpa|kripa)\b|'
+    // "The Hindu" is a newspaper, and "kali" alone is black or a bud.
+    r'(?<!\bthe )\bhindus?\b|\b(?:ma+|mata|jai) kali\b|\bkali (?:ma+|mata)\b|'
     'ऊपर ?वाल|सबका मालिक|सब का मालिक',
     caseSensitive: false,
   );
