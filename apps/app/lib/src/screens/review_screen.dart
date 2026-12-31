@@ -1241,7 +1241,8 @@ class _ReviewTile extends StatelessWidget {
       if (!keep) ?sign,
       if (finding.isBestCopy) text.whyBestCopy,
       if (keep) text.alikeKeep,
-      for (final guard in guards) text.guard(guard),
+      for (final guard in guards)
+        text.guardThere(guard, onPrint: review.isPosters || review.isNews),
     ].join('. ');
     final picture = sign == null
         ? Thumbnail(id)
