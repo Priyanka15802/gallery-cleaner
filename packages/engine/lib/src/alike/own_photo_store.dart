@@ -46,7 +46,8 @@ final class OwnPhotoFacts {
   /// It was opened several times and never gave an answer.
   final bool isGivenUp;
 
-  /// Equal for shots of one moment. Null when it has none beside it.
+  /// Equal for shots of one moment. Null when it never had one beside it. The
+  /// last one that is left keeps it.
   final String? moment;
   final double sharpness;
   final PoorPhoto poor;
@@ -239,8 +240,30 @@ final class OwnPhotoStore {
 
   /// Photos that were taken one after the other are saved together, with the
   /// moments that they belong to.
+  ///
+  /// One that has nothing beside it any more stays the last shot of its moment,
+  /// so that it is never taken for a photo that was always alone. Unless another
+  /// shot of that moment was looked at with it and no longer looks the same.
   Future<void> save(List<SeenPhoto> photos, Map<String, String> moments) =>
       _db.transaction((txn) async {
+        final before = <String, String>{};
+        for (final photo in photos) {
+          final rows = await txn.rawQuery(
+            // One that has changed since is another picture.
+            'SELECT moment FROM own_photos '
+            'WHERE id = ? AND seen_by > 0 AND moment IS NOT NULL',
+            [photo.id],
+          );
+          if (rows.isNotEmpty) {
+            before[photo.id] = rows.single['moment']! as String;
+          }
+        }
+        final lookedAt = <String, int>{};
+        for (final moment in before.values) {
+          lookedAt[moment] = (lookedAt[moment] ?? 0) + 1;
+        }
+        String? lastOf(String id) =>
+            lookedAt[before[id]] == 1 ? before[id] : null;
         final batch = txn.batch();
         for (final photo in photos) {
           batch.update(
@@ -256,7 +279,7 @@ final class OwnPhotoStore {
                 false => 0,
               },
               'may_matter': photo.mayMatter ? 1 : 0,
-              'moment': moments[photo.id],
+              'moment': moments[photo.id] ?? lastOf(photo.id),
             },
             where: 'id = ?',
             whereArgs: [photo.id],

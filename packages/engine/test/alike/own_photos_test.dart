@@ -186,6 +186,75 @@ void main() {
     expect((await engine.blurredSummary()).count, 3);
   });
 
+  group('the last shot of a moment is not offered as a blurred one (B80)', () {
+    Future<void> isKeptBack(RealEngine engine, String last) async {
+      expect(await groups(engine), isEmpty);
+      expect((await poorOnes(engine)).keys, isNot(contains(last)));
+      expect(
+        (await engine.blurredSummary()).count,
+        (await engine.blurredPhotos()).length,
+      );
+    }
+
+    /// Something else, taken right after, has the whole minute looked at again.
+    Future<void> takeAnother(RealEngine engine) async {
+      phone.images[9] = FakeImage(
+        folder: 'DCIM/Camera/',
+        name: nameAt(day.add(second * 9)),
+        bytes: 9000,
+        addedAt: day.add(second * 9),
+        changedAt: day.add(second * 9).millisecondsSinceEpoch ~/ 1000,
+      );
+      photos.small[9] = photos.files[9] = photo(5);
+      await engine.scan().drain<void>();
+      photos.asked.clear();
+      await engine.lookAtOwnPhotos().drain<void>();
+      expect(photos.asked, contains(9));
+      expect(photos.asked.length, greaterThan(1));
+    }
+
+    setUp(() {
+      camera({
+        1: (poor, Duration.zero),
+        2: (poor, second),
+        3: (poor, second * 2),
+        // Has always been alone.
+        4: (dark, minute * 30),
+      });
+    });
+
+    test('when the others went to the bin, until they are back', () async {
+      final engine = await looked();
+      final [first, ...others] = (await groups(engine)).single;
+      expect(others, hasLength(2));
+      await engine.moveToBin(others);
+      await isKeptBack(engine, first);
+      expect(await poorOnes(engine), {'4': true});
+      await engine.restoreFromBin(others);
+      expect((await groups(engine)).single, unorderedEquals(['1', '2', '3']));
+    });
+
+    test('also when its minute is looked at again', () async {
+      final engine = await looked();
+      final [first, ...others] = (await groups(engine)).single;
+      await engine.moveToBin(others);
+      await takeAnother(engine);
+      await isKeptBack(engine, first);
+      await engine.restoreFromBin(others);
+      expect((await groups(engine)).single, unorderedEquals(['1', '2', '3']));
+    });
+
+    test('when the others were deleted elsewhere', () async {
+      final engine = await looked();
+      final [first, ...others] = (await groups(engine)).single;
+      others.map(int.parse).forEach(phone.images.remove);
+      await engine.scan().drain<void>();
+      await isKeptBack(engine, first);
+      await takeAnother(engine);
+      await isKeptBack(engine, first);
+    });
+  });
+
   test('a small copy of the phone that is soft proves nothing', () async {
     camera({1: (sharp, Duration.zero)});
     photos.small[1] = poor;
