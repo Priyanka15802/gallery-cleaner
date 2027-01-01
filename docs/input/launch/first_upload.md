@@ -29,7 +29,7 @@ Java is the free tool that signs the file. This one comes from Eclipse Adoptium.
 
 ## 2. Download the app
 
-**Look at the number first.** [The page of the file](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows it in the title, for example "0.1.0, number 384". **It must be 384 or higher.** With the files below that, somebody can lose the last good copy of an image, and some sayings of faith are ticked in advance. That is mended since 1 January (B81, `docs/input/safety5.md`). Is the number lower? Then wait for the next file, or ask Claude for one. Have you signed a lower one already? Do not upload it. Your key stays the same: do parts 2 and 3 again.
+**Wait with this part: the file for Google is not ready yet (1 January).** [The page of the file](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/first-upload) shows a number in its title, for example "0.1.0, number 388". **388 and every number below it, 384 too, are not for Google.** They tick a child's own drawing in advance when it carries a New Year wish, for example "Happy New Year 2027, to my Dadi, from Riya" (C53, mended in #386). This place will name the number that you need as soon as that file is built and checked. Have you signed a lower one already? Do not upload it. Your key stays the same: do parts 2 and 3 again with the new file.
 
 1. Click [first-upload.zip](https://github.com/Priyanka15802/gallery-cleaner/releases/download/first-upload/first-upload.zip). If your browser asks whether to allow downloads from GitHub, allow it.
 2. Open the Downloads folder. There should be a folder named `first-upload`. If you see only `first-upload.zip`, double-click it, and the folder appears.
