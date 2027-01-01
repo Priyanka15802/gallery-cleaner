@@ -8,7 +8,8 @@
 # the evening of the 1st, and two days around Lohri. That moves the Mac's own clock, so only
 # on a Mac that is thrown away afterwards. Draw the days first, into out/days-later:
 # days_gallery.py --week.
-# Usage: walk_on_iphone.sh [week]
+# With "notice" it only waits for the notice after New Year, in the last minutes before ten.
+# Usage: walk_on_iphone.sh [week | notice]
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 out="$PWD/out/walk-iphone"
@@ -45,7 +46,7 @@ xcodebuild build-for-testing -quiet "${same[@]}" -destination "generic/platform=
 cd ../../..
 
 xcrun simctl bootstatus "$phone" -b
-[ "${1:-}" != week ] || {
+[ -z "${1:-}" ] || {
   # Before the phone gets its first images.
   sudo systemsetup -setusingnetworktime off >/dev/null 2>&1 || true
   sudo systemsetup -settimezone Asia/Kolkata >/dev/null 2>&1 || true
@@ -69,7 +70,7 @@ add_photos() {
   find "$photos" -type f -print0 | sort -z | xargs -0 xcrun simctl addmedia "$phone"
   echo "$number images came to the phone so far"
 }
-fill_phone
+[ "${1:-}" = notice ] || fill_phone
 gallery=
 
 # new_phone <photos or nothing> <name of the picture>: erases it, fills it and starts the app.
@@ -132,7 +133,7 @@ first_start() {
 }
 first_start first-start
 
-if [ "${1:-}" = week ]; then
+if [ -n "${1:-}" ]; then
   suite=WeekTests
   # at <day and time> <command>: does it at that moment, and sets the clock right again at
   # once, because GitHub loses a machine whose clock is wrong for long.
@@ -152,6 +153,19 @@ if [ "${1:-}" = week ]; then
     [ ! -d "$days/$1" ] || add_photos "$days/$1"
     walk testALaterDay "$2" "$1-"
   }
+  if [ "$1" = notice ]; then
+    # The clock stands still for nobody here: no jump between the plan and the notice.
+    add_photos "$days/2026-12-28"
+    until_ten() {
+      walk testRemindMe en remind- || return 1
+      while [ "$(date +%H%M)" -lt 1001 ]; do sleep 10; done
+      walk testNotices en on-time-
+    }
+    at "2027-01-02 09:45" until_ten || exit 1
+    later() { sleep 75; walk testNotices en after-a-jump-; }
+    at "2027-01-18 09:59" later
+    exit
+  fi
   first_evening() {
     for day in before 2026-12-28 2026-12-29 2026-12-30 2026-12-31 2027-01-01; do
       add_photos "$days/$day"
