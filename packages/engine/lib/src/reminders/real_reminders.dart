@@ -233,24 +233,29 @@ class RealReminders implements ReminderApi, SearchNoticeApi {
 
   /// Tells the person, if they asked for it and are not looking. [picked] counts
   /// the images that are ticked.
-  Future<void> searchDone(Future<int> Function() picked) =>
-      _withoutFailing('while telling that a search is done', () async {
-        final notice = await _forgetSearch();
-        if (notice == null ||
-            await _notices.isAppOnScreen() ||
-            !await _notices.noticesAllowed(NoticeKind.search)) {
-          return;
-        }
-        final count = await picked();
-        await _notices.showNotice(
-          NoticeKind.search,
-          notice.channelName,
-          notice.title,
-          count == 0
-              ? notice.bodyWithNone
-              : notice.body.replaceAll('{count}', '$count'),
-        );
-      });
+  Future<void> searchDone(Future<int> Function() picked) async {
+    await _withoutFailing(
+      'while noting the last search',
+      () => _notes.saveLastSearch(_now()),
+    );
+    await _withoutFailing('while telling that a search is done', () async {
+      final notice = await _forgetSearch();
+      if (notice == null ||
+          await _notices.isAppOnScreen() ||
+          !await _notices.noticesAllowed(NoticeKind.search)) {
+        return;
+      }
+      final count = await picked();
+      await _notices.showNotice(
+        NoticeKind.search,
+        notice.channelName,
+        notice.title,
+        count == 0
+            ? notice.bodyWithNone
+            : notice.body.replaceAll('{count}', '$count'),
+      );
+    });
+  }
 
   /// Forgotten before anything is shown: no notice is better than two. The
   /// search goes first, see [tellWhenDone].
@@ -283,13 +288,13 @@ class RealReminders implements ReminderApi, SearchNoticeApi {
     if (access != PhotoAccess.full && access != PhotoAccess.selectedOnly) {
       return 'The gallery cannot be read.';
     }
-    final clean = await _countFrom(choice, due);
+    final seen = await _countFrom(choice, due);
     final times = <DateTime>[
       for (final notice in shown) ?_unlessAhead(notice.at),
     ];
     // What the person was told about before is no reason for a new notice.
-    final news = times.fold(clean, (a, b) => b.isAfter(a) ? b : a);
-    final (:sinceClean, :sinceNews) = await _count(clean, news);
+    final news = times.fold(seen, _later);
+    final (:sinceSeen, :sinceNews) = await _count(seen, news);
     if (sinceNews < fewest) return 'Only $sinceNews new images for $key.';
 
     // The person may have turned reminders off while we were counting.
@@ -303,20 +308,28 @@ class RealReminders implements ReminderApi, SearchNoticeApi {
       NoticeKind.festival,
       choice.channelName,
       choice.title,
-      choice.body.replaceAll('{count}', '$sinceClean'),
+      choice.body.replaceAll('{count}', '$sinceSeen'),
     );
-    return 'Told the person about $sinceClean images after $key.';
+    return 'Told the person about $sinceSeen images after $key.';
   }
 
-  /// The last clean, or else when reminders were turned on. When the clock was
-  /// ahead at that moment, only the images since the festival began count.
+  /// The last clean or finished search, whichever came later, because the app
+  /// itself then says how many are new "since last time". Or else when reminders
+  /// were turned on. When the clock was ahead at that moment, only the images
+  /// since the festival began count.
   Future<DateTime> _countFrom(ReminderChoice choice, DueFestival due) async {
-    final clean = await _notes.lastClean();
+    final noted = <DateTime>[
+      ?await _notes.lastClean(),
+      ?await _notes.lastSearch(),
+    ];
     final since = _unlessAhead(choice.since);
-    if (clean == null) return since ?? due.start;
-    return _unlessAhead(clean) ??
-        (since != null && since.isAfter(due.start) ? since : due.start);
+    if (noted.isEmpty) return since ?? due.start;
+    final seen = <DateTime>[for (final at in noted) ?_unlessAhead(at)];
+    if (seen.isNotEmpty) return seen.reduce(_later);
+    return since != null && since.isAfter(due.start) ? since : due.start;
   }
+
+  static DateTime _later(DateTime a, DateTime b) => b.isAfter(a) ? b : a;
 
   /// A time that is still to come was noted while the phone's clock was ahead,
   /// and says nothing.
@@ -324,25 +337,25 @@ class RealReminders implements ReminderApi, SearchNoticeApi {
       noted == null || noted.isAfter(_now()) ? null : noted;
 
   /// Images that others sent on a chat app and that arrived after these times.
-  Future<({int sinceClean, int sinceNews})> _count(
-    DateTime clean,
+  Future<({int sinceSeen, int sinceNews})> _count(
+    DateTime seen,
     DateTime news,
   ) async {
-    var sinceClean = 0;
+    var sinceSeen = 0;
     var sinceNews = 0;
     await for (final page in GalleryReader(_phone).pages()) {
       var isAllOld = true;
       for (final GalleryImage(:item, :folder) in page) {
-        if (!item.addedAt.isAfter(clean)) continue;
+        if (!item.addedAt.isAfter(seen)) continue;
         isAllOld = false;
         if (!_chats.contains(item.source) || _isSent(folder)) continue;
-        sinceClean++;
+        sinceSeen++;
         if (item.addedAt.isAfter(news)) sinceNews++;
       }
       // The last added come first.
       if (isAllOld) break;
     }
-    return (sinceClean: sinceClean, sinceNews: sinceNews);
+    return (sinceSeen: sinceSeen, sinceNews: sinceNews);
   }
 
   /// WhatsApp keeps what the person sent in a folder called `Sent`.

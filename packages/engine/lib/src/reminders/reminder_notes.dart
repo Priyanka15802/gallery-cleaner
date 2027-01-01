@@ -54,6 +54,7 @@ final class ReminderNotes {
   static const String _choice = 'reminders.json';
   static const String _notices = 'reminder_notices.json';
   static const String _lastClean = 'last_clean.json';
+  static const String _lastSearch = 'last_search.json';
   static const String _search = 'search.json';
   static const String _searchNotice = 'search_notice.json';
   static const String _stopped = 'search_stopped.json';
@@ -110,6 +111,15 @@ final class ReminderNotes {
   Future<void> saveLastClean(DateTime at) =>
       _write(_lastClean, at.millisecondsSinceEpoch);
 
+  /// When a search last came to its end.
+  Future<DateTime?> lastSearch() async {
+    final at = await _read(_lastSearch);
+    return at is int ? DateTime.fromMillisecondsSinceEpoch(at) : null;
+  }
+
+  Future<void> saveLastSearch(DateTime at) =>
+      _write(_lastSearch, at.millisecondsSinceEpoch);
+
   /// Whether a search has begun that is neither done nor stopped.
   Future<bool> isSearchOpen() async => await _read(_search) == true;
 
@@ -156,6 +166,7 @@ final class ReminderNotes {
       _choice,
       _notices,
       _lastClean,
+      _lastSearch,
       _search,
       _searchNotice,
       _stopped,
