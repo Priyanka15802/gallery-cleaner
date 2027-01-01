@@ -57,7 +57,8 @@ waits_for_morning() { adb shell dumpsys jobscheduler "$app" | grep -qE "JOB #[^ 
 
 bash tool/adb_root.sh
 adb shell settings put global auto_time 0
-adb shell date 122609002026.00
+# At night from the start: Android may run a new daily check at once by itself.
+adb shell date 122602102026.00
 adb install -r "$apk"
 adb shell pm grant "$app" android.permission.READ_MEDIA_IMAGES 2>/dev/null \
   || adb shell pm grant "$app" android.permission.READ_EXTERNAL_STORAGE
@@ -101,7 +102,6 @@ sleep 3
 wait_for "the app to close" 30 closes
 is_scheduled || fail "The daily check was lost when the app closed."
 ! has_notice || fail "A notice stands there before any check."
-adb shell date 122602142026.00
 adb shell cmd jobscheduler run -f "$app" "$job"
 wait_for "the check to wait for the morning" 30 waits_for_morning
 sleep 15
