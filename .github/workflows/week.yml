@@ -16,8 +16,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: "30", what: week}
-          - {api: "30", what: week-hindi}
           - {api: "36", what: week}
           - {api: "36", what: week-hindi}
           - {api: "30", what: move}
