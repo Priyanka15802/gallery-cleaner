@@ -262,6 +262,16 @@ final class DecisionRules {
       if (topic == null && !_looksForwarded(facts)) return _repeat(facts);
       return _finding(facts, Shelf.notSure, 40, reasons: unsure);
     }
+    // C53: "Happy New Year 2027, to my Dadi, from Riya" is a child's own
+    // drawing for one grandmother, not a forward: it names somebody of the
+    // family and is signed with a name. It waits on Take a look as a message
+    // does, out of reach of "Tick all" (40 is `_perhapsPersonal`). "Happy Rakhi
+    // to my dear brother" signs nothing and stays a forward.
+    if (topic?.shelf == Shelf.festivals &&
+        read.has(Heading.family) &&
+        read.isSignedByName) {
+      return _finding(facts, Shelf.notSure, 40, reasons: unsure);
+    }
     if (topic != null && topic.shelf == Shelf.devotional) {
       return _finding(facts, Shelf.devotional, max(sure, 50), reasons: reasons);
     }
@@ -1308,6 +1318,25 @@ final class _Reading {
   bool get hasPaperWords => everydayPaperWords + _paperWords.length > 1;
 
   /// "My little prince", "to our daughter".
+  /// C53: "from Riya", "love Pihu" or "aapka Kabir" on a line of its own, as a
+  /// child or a relative signs a card. Not "from all of us", "from our home"
+  /// or "love you".
+  late final bool isSignedByName = _raw.split('\n').any((line) {
+    final said = wordsIn(line);
+    return said.length >= 2 &&
+        said.length <= 3 &&
+        _signOff.contains(said.first) &&
+        !_notAName.contains(said[1]);
+  });
+
+  static const Set<String> _signOff = <String>{
+    'from', 'love', 'by', 'aapka', 'aapki', 'tumhara', 'tumhari', 'yours', //
+  };
+  static const Set<String> _notAName = <String>{
+    'all', 'us', 'our', 'the', 'team', 'me', 'you', 'family', 'everyone', //
+    'everybody', 'home', 'heart', 'god', 'gods', 'grace', 'dil', 'sabko',
+  };
+
   bool get isAboutOwnPeople =>
       has(Heading.family) || has(Heading.ownStory) || words.any(_our.contains);
 
