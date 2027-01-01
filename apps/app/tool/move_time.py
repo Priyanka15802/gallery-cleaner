@@ -2,11 +2,7 @@
 """Measures how long a person waits after Move on a shelf of 3,000 images (B82).
 
 On a connected emulator with the app of days_app.dart built with TIMES=true, which notes in
-<<<<<<< HEAD
-the phone's log what each tap leads to. Exact copies holds as many images as asked for: small
-=======
 the phone's log what each tap leads to. Exact copies holds twice as many images as asked for: small
->>>>>>> claude/b-82-first-week
 made-up ones, each of them there twice. First without Pro, the clean of 51 and two rounds of
 11, and then, with a second build of the app over the first, all the rest with Pro. Prints
 the milliseconds from each tap to our question, to the turning wheel and to the phone's own
@@ -44,11 +40,7 @@ def open_copies():
     phone.shell(f"am start -n {phone.APP}/gallery.cleaner.app.MainActivity")
     while True:
         name, node = phone.wait(
-<<<<<<< HEAD
-            "welcomeButton", "permissionButton", *phone.DONE_SCAN, seconds=1800
-=======
             "welcomeButton", "permissionButton", *phone.DONE_SCAN, seconds=5400
->>>>>>> claude/b-82-first-week
         )
         if name in phone.DONE_SCAN:
             break

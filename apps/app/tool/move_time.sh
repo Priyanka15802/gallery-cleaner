@@ -1,22 +1,14 @@
 #!/usr/bin/env bash
 # How long a person waits after Move on a shelf of 3,000 images, on a connected emulator.
 # See move_time.py. Pictures are in out/days.
-<<<<<<< HEAD
-# Usage: move_time.sh [how many]
-=======
 # Usage: move_time.sh [how many different ones, each of them there twice]
->>>>>>> claude/b-82-first-week
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 python="${PYTHON:-python3}"
 out="$PWD/out/days"
 rm -rf "$out"
 mkdir -p "$out"
-<<<<<<< HEAD
-python3 tool/many_images.py "$out/many.tar" "${1:-3000}"
-=======
 python3 tool/many_images.py "$out/many.tar" "${1:-1500}"
->>>>>>> claude/b-82-first-week
 apk=apps/app/build/app/outputs/flutter-apk/app-release.apk
 for pro in false true; do
   (cd apps/app && flutter build apk --release --target-platform android-x64 -t tool/days_app.dart \
