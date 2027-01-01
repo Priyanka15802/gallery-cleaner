@@ -154,16 +154,14 @@ if [ -n "${1:-}" ]; then
     walk testALaterDay "$2" "$1-"
   }
   if [ "$1" = notice ]; then
-    # The clock stands still for nobody here: no jump between the plan and the notice.
+    # No jump of the clock between the plan and the notice, or the simulator drops it.
     add_photos "$days/2026-12-28"
     until_ten() {
       walk testRemindMe en remind- || return 1
       while [ "$(date +%H%M)" -lt 1001 ]; do sleep 10; done
       walk testNotices en on-time-
     }
-    at "2027-01-02 09:45" until_ten || exit 1
-    later() { sleep 75; walk testNotices en after-a-jump-; }
-    at "2027-01-18 09:59" later
+    at "2027-01-02 09:45" until_ten
     exit
   fi
   first_evening() {
@@ -173,15 +171,12 @@ if [ -n "${1:-}" ]; then
     walk testDayOne en 2027-01-01-
   }
   at "2027-01-01 19:00" first_evening || exit 1
-  # The phone shows its notice at ten.
-  notice_at_ten() { sleep 75; walk testNotices en "$1-notice-"; }
-  at "2027-01-02 09:59" notice_at_ten 2027-01-02 || good=0
+  # No look at the notices here: a simulator drops a planned one when the clock jumps.
   at "2027-01-02 19:00" a_day 2027-01-02 en || good=0
   at "2027-01-03 19:00" a_day 2027-01-03 en || good=0
   xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array hi-IN en-IN
   at "2027-01-07 19:00" a_day 2027-01-07 hi || good=0
   at "2027-01-15 19:00" a_day 2027-01-15 hi || good=0
-  at "2027-01-18 09:59" notice_at_ten 2027-01-18 || good=0
   grep -E "EXCEPTION CAUGHT|overflowed by|Unhandled Exception" "$out/app.txt" && good=0
   [ "$good" = 1 ]
   exit
