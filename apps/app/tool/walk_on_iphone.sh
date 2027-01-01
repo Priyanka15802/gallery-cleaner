@@ -48,7 +48,8 @@ xcrun simctl bootstatus "$phone" -b
 [ "${1:-}" != week ] || {
   # Before the phone gets its first images.
   sudo systemsetup -setusingnetworktime off >/dev/null 2>&1 || true
-  export TZ=Asia/Kolkata
+  sudo systemsetup -settimezone Asia/Kolkata >/dev/null 2>&1 || true
+  date
 }
 # fill_phone [photos]: puts the drawn gallery on the phone, or only its photos.
 fill_phone() {
