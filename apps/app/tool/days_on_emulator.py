@@ -13,8 +13,15 @@ numbers that do not agree. The other questions of task B59 need eyes.
 
 Install the app from days_app.dart first, and draw the test gallery and the days. Changes
 the clock and deletes images, so never run it on a real phone.
-Usage: days_on_emulator.py <first gallery> <days> <new folder for pictures> [--pro]
+
+With --week it lives the first week of January instead, from the evening of 1 January on a
+phone full of New Year forwards (days_gallery.py --week), and then the days around Lohri,
+Makar Sankranti and Pongal (B82). With --hindi the app speaks Hindi.
+Usage: days_on_emulator.py <first gallery> <days> <new folder for pictures>
+           [--pro] [--week] [--hindi]
 """
+import collections
+import csv
 import datetime
 import json
 import pathlib
@@ -26,11 +33,14 @@ import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 APP = json.loads((ROOT / "brand/brand.json").read_text())["appId"]
-WORDS = json.loads((ROOT / "apps/app/lib/l10n/app_en.arb").read_text())
+LANGUAGE = "hi" if "--hindi" in sys.argv else "en"
+WORDS = json.loads((ROOT / f"apps/app/lib/l10n/app_{LANGUAGE}.arb").read_text())
 REMINDER_JOB = 21320  # JOB in Reminders.kt
+NOTHING = re.search(r"=0\{([^}]*)\}", WORDS["reviewPicked"]).group(1)
 
 first, days, out = map(pathlib.Path, sys.argv[1:4])
 pro = "--pro" in sys.argv[4:]
+week = "--week" in sys.argv[4:]
 wrong = []
 
 
@@ -161,7 +171,7 @@ count = 0
 def picture(name):
     global count
     count += 1
-    file = out / f"{'pro' if pro else 'free'}-{count:03}-{today:%m%d}-{name}.png"
+    file = out / f"{'pro' if pro else LANGUAGE if week else 'free'}-{count:03}-{today:%m%d}-{name}.png"
     file.write_bytes(adb("exec-out", "screencap", "-p", raw=True))
     say(f"picture {file.stem}")
 
@@ -322,13 +332,13 @@ def clear(shelf):
     ticked = find(nodes, "reviewPicked")
     say(f"{shelf}: {ticked[0].words if ticked else 'no count'}")
     move = move_button(nodes)
-    if not move or (ticked and "Nothing" in ticked[0].words):
+    if not move or (ticked and NOTHING in ticked[0].words):
         say("nothing to move")
         back()
         return
     # A person looks at them for a while. The own photo is looked for meanwhile.
     time.sleep(12)
-    more = "of" in move[0].words.split()
+    more = bool(find(nodes, "moveSome"))
     if more and pro:
         broken(f"{today}: with Pro the button says {move[0].words}")
     tap(move[0])
@@ -524,8 +534,208 @@ def live():
     say(f"reminders: {[(str(d), t) for d, t in told]}")
     if asked != 1:
         broken(f"The question for a rating came {asked} times")
-    if [str(d) for d, _ in told] != ["2027-01-18", "2027-01-27"]:
-        broken("The reminders did not come on 18 and 27 January")
+    # None after Republic Day, because the person looks that evening and 15 come after it.
+    if [str(d) for d, _ in told] != ["2027-01-18"]:
+        broken("One reminder should have come, on 18 January")
+
+
+# --- The first week of January ---------------------------------------------------
+
+
+def live_week():
+    with open(days / "plan.csv", encoding="utf-8") as file:
+        plan = list(csv.DictReader(file))
+    with open(ROOT / "testdata/labels.csv", encoding="utf-8") as file:
+        labels = {row["path"]: row for row in csv.DictReader(file)}
+    kinds = collections.Counter(
+        labels[path]["shelf"]
+        for path in (str(f.relative_to(first)) for f in first.rglob("*") if f.is_file())
+        if path in labels and labels[path]["date"].startswith("2026")
+    )
+    say(f"from the test gallery, of 2026: {dict(kinds)}")
+    for day, n in sorted(collections.Counter((r["day"], r["festival"]) for r in plan).items()):
+        say(f"drawn for {day}: {n}")
+
+    # Everything came on its own day, so the phone was there before the app.
+    clock("2026-12-27", 20)
+    arrive(first)
+    arrive(days / "before")
+    for date in ("2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"):
+        clock(date, 18, 30)
+        arrive(days / date)
+
+    say("--- Day 1")
+    open_app("2027-01-01", 19, why="for the first time")
+    wait("welcomeButton")
+    picture("welcome")
+    press("welcomeButton")
+    wait("permissionButton")
+    show("permission")
+    press("permissionButton")
+    for i in range(3):
+        wait("shelvesTitle")
+        picture(f"searching-{i}")
+        time.sleep(8)
+    search_over("shelves")
+    first_clean()
+    see_bin(bring_back=True)
+    remind_me()
+    see_year()
+    open_shelf("shelfFestivals", "festivals-once-more")
+    back()
+    leave()
+
+    def day(date, *does, hour=19):
+        try:
+            night(date)
+            # The notice that waited for the morning.
+            clock(date, 9)
+            run_job(MORNING_JOB)
+            tell(notices())
+            clock(date, 18)
+            arrive(days / date)
+            if does:
+                open_app(date, hour)
+                search_over("shelves")
+            for step in does:
+                step()
+        except SystemExit as lost:
+            broken(str(lost))
+        shell(f"am kill {APP}")
+        leave()
+
+    def look_on():
+        open_shelf("shelfFestivals", "festivals")
+        back()
+
+    def clean(shelf):
+        return lambda: clear(shelf)
+
+    day("2027-01-02", look_on, clean("shelfGoodMorning"), see_year)
+    # Whoever looks on the evening of the 3rd has nothing new the next morning, and gets no
+    # notice. Whoever does not is told once (B82).
+    day("2027-01-03", *(() if LANGUAGE == "hi" else (look_on, see_year)))
+    day("2027-01-04")
+    day("2027-01-05", clean("shelfFestivals"), see_bin)
+    day("2027-01-06")
+    day("2027-01-07", look_on, see_year, see_bin)
+    # Nothing between, and the phone is switched on again in the days of Lohri.
+    day("2027-01-13")
+    day("2027-01-14", look_on)
+    day("2027-01-15")
+    day("2027-01-16", look_on)
+    for date in ("2027-01-17", "2027-01-18", "2027-01-19"):
+        day(date)
+    say(f"notices: {[(str(d), t) for d, t in told]}")
+    on = [str(d) for d, _ in told]
+    if on != ["2027-01-04", "2027-01-18"][0 if LANGUAGE == "hi" else 1 :]:
+        broken(f"notices came on {on}")
+
+
+MORNING_JOB = 21323  # MORNING_JOB in Reminders.kt
+
+
+def run_job(job):
+    if f"/{job}:" in shell(f"dumpsys jobscheduler {APP}").replace("#u0a", "/u0a"):
+        say(f"job {job} is waiting")
+    shell(f"cmd jobscheduler run -f {APP} {job}")
+    time.sleep(12)
+
+
+def search_over(name):
+    """The whole of Your forwards, from the top to its end."""
+    began = time.time()
+    if wait("welcomeButton", *DONE_SCAN, "scanStop")[0] == "welcomeButton":
+        picture("welcome-back")
+        press("welcomeButton")
+    wait(*DONE_SCAN, seconds=3000)
+    say(f"search over after about {time.time() - began:.0f} s")
+    time.sleep(2)
+    down(name)
+
+
+def down(name, most=6):
+    """A picture of each part of the page, until it does not move any more."""
+    last = None
+    for part in range(1, most + 1):
+        nodes = look()
+        words = [n.words for n in nodes if n.package == APP and n.words]
+        if words == last:
+            break
+        picture(f"{name}-{part}")
+        read(nodes)
+        last = words
+        swipe(1250, 550)
+    for _ in range(most):
+        swipe(400, 1500)
+
+
+def open_shelf(shelf, name):
+    top()
+    press(shelf, scroll=True)
+    time.sleep(2)
+    down(name, most=3)
+
+
+def first_clean():
+    """The first clean of 51 and one round of 11."""
+    global cleans, asked
+    open_shelf("shelfFestivals", "festivals")
+    move = move_button(look())
+    say(f"the first button says {move[0].words}")
+    tap(move[0])
+    wait("cancel")
+    show("question")
+    tap(find(look(), "reviewMove")[0])
+    time.sleep(1)
+    picture("the-phones-question")
+    wait("doneTitle", seconds=120)
+    time.sleep(2)
+    down("done", most=3)
+    press("doneMore", scroll=True)
+    time.sleep(2)
+    nodes = show("the-rest")
+    before = find(nodes, "reviewPicked")[0].words
+    tap(move_button(nodes)[0])
+    end = time.time() + 60
+    while time.time() < end:
+        nodes = look()
+        now = find(nodes, "reviewPicked")
+        if not answer(nodes) and now and now[0].words != before:
+            break
+    show("after-a-round")
+    cleans += 1
+    back()
+    wait("shelvesTitle")
+    time.sleep(1)
+    down("shelves-after")
+
+
+def see_bin(bring_back=False):
+    bin_page()
+    if not bring_back:
+        return
+    top()
+    press("binTitle")
+    time.sleep(1.5)
+    node = wait("binImage", scroll=True)[1]
+    tap(node)
+    show("bin-one-picked")
+    press("binRestoreSome", scroll=True)
+    wait("binRestored", seconds=60)
+    time.sleep(1)
+    show("bin-one-back")
+    back()
+    bin_page()
+
+
+def see_year():
+    top()
+    name = WORDS["yearTitle"].replace("{year}", "2026")
+    press(name, scroll=True)
+    time.sleep(1.5)
+    down("year", most=2)
+    back()
 
 
 def main():
@@ -546,7 +756,7 @@ def main():
     shell("logcat -G 16M")
     clock("2027-01-08", 10)
     try:
-        live()
+        live_week() if week else live()
     finally:
         (out / "logcat.txt").write_text(adb("logcat", "-d"))
     crash = re.findall(r"FATAL EXCEPTION.*\n.*", (out / "logcat.txt").read_text())

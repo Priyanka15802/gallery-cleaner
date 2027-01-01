@@ -4,7 +4,12 @@
 # On the way it looks at the first screens in the dark, with large text, in Hindi and in
 # Marathi, and at last at a phone without any forward, and at one that shares only some photos.
 # Pictures of every screen are in out/walk-iphone. Needs a Mac and testdata/gallery.
-# Usage: walk_on_iphone.sh
+# With "week" it lives the first week of January 2027 instead (WeekTests.swift, B82), from
+# the evening of the 1st, and two days around Lohri. That moves the Mac's own clock, so only
+# on a Mac that is thrown away afterwards. Draw the days first, into out/days-later:
+# days_gallery.py --week.
+# With "notice" it only waits for the notice after New Year, in the last minutes before ten.
+# Usage: walk_on_iphone.sh [week | notice]
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 out="$PWD/out/walk-iphone"
@@ -41,10 +46,21 @@ xcodebuild build-for-testing -quiet "${same[@]}" -destination "generic/platform=
 cd ../../..
 
 xcrun simctl bootstatus "$phone" -b
+[ -z "${1:-}" ] || {
+  # Before the phone gets its first images.
+  sudo systemsetup -setusingnetworktime off >/dev/null 2>&1 || true
+  sudo systemsetup -settimezone Asia/Kolkata >/dev/null 2>&1 || true
+  date
+}
 # fill_phone [photos]: puts the drawn gallery on the phone, or only its photos.
 fill_phone() {
-  local gallery="$PWD/out/walk-gallery" photos number=0 file
-  python3 apps/app/tool/small_gallery.py testdata "$gallery" "$@"
+  python3 apps/app/tool/small_gallery.py testdata "$PWD/out/walk-gallery" "$@"
+  add_photos "$PWD/out/walk-gallery"
+}
+# add_photos <folder>
+number=0
+add_photos() {
+  local gallery="$1" photos file
   # Plain names, because an iPhone gives forwards no telling name.
   photos="$(mktemp -d)"
   while IFS= read -r file; do
@@ -52,9 +68,9 @@ fill_phone() {
     cp -p "$file" "$photos/IMG_$(printf %04d "$number").${file##*.}"
   done < <(find "$gallery" -type f | sort)
   find "$photos" -type f -print0 | sort -z | xargs -0 xcrun simctl addmedia "$phone"
-  echo "$number images on the phone"
+  echo "$number images came to the phone so far"
 }
-fill_phone
+[ "${1:-}" = notice ] || fill_phone
 gallery=
 
 # new_phone <photos or nothing> <name of the picture>: erases it, fills it and starts the app.
@@ -76,7 +92,7 @@ walk() {
     TEST_RUNNER_WALK_PICTURES="$out" TEST_RUNNER_WALK_PREFIX="$3" \
     xcodebuild test-without-building "${same[@]/Runner.xcworkspace/apps/app/ios/Runner.xcworkspace}" \
     -destination "id=$phone" -parallel-testing-enabled NO -collect-test-diagnostics never \
-    -only-testing:"RunnerUITests/WalkTests/$1" >"$out/$3$1.txt" 2>&1 || {
+    -only-testing:"RunnerUITests/${suite:-WalkTests}/$1" >"$out/$3$1.txt" 2>&1 || {
     # A slow phone that was just erased (B71). Only a new one surely forgets that it was asked.
     if grep -q "^WALK no question" "$out/$3$1.txt" && [[ "$3" != *again- ]]; then
       echo "::warning::$1: the phone did not show its question about photos. Once more."
@@ -116,6 +132,55 @@ first_start() {
   xcrun simctl terminate "$phone" "$id" || true
 }
 first_start first-start
+
+if [ -n "${1:-}" ]; then
+  suite=WeekTests
+  # at <day and time> <command>: does it at that moment, and sets the clock right again at
+  # once, because GitHub loses a machine whose clock is wrong for long.
+  at() {
+    local moment real start code=0
+    moment="$(date -j -f "%Y-%m-%d %H:%M" "$1" +%s)"
+    real="$(date +%s)"
+    sudo date "$(date -r "$moment" +%m%d%H%M%Y.%S)" >/dev/null
+    start=$SECONDS
+    shift
+    "$@" || code=$?
+    sudo date "$(date -r $((real + SECONDS - start)) +%m%d%H%M%Y.%S)" >/dev/null
+    return "$code"
+  }
+  days=out/days-later
+  a_day() {
+    [ ! -d "$days/$1" ] || add_photos "$days/$1"
+    walk testALaterDay "$2" "$1-"
+  }
+  if [ "$1" = notice ]; then
+    # No jump of the clock between the plan and the notice, or the simulator drops it.
+    add_photos "$days/2026-12-28"
+    until_ten() {
+      walk testRemindMe en remind- || return 1
+      while [ "$(date +%H%M)" -lt 1001 ]; do sleep 10; done
+      walk testNotices en on-time-
+    }
+    at "2027-01-02 09:45" until_ten
+    exit
+  fi
+  first_evening() {
+    for day in before 2026-12-28 2026-12-29 2026-12-30 2026-12-31 2027-01-01; do
+      add_photos "$days/$day"
+    done
+    walk testDayOne en 2027-01-01-
+  }
+  at "2027-01-01 19:00" first_evening || exit 1
+  # No look at the notices here: a simulator drops a planned one when the clock jumps.
+  at "2027-01-02 19:00" a_day 2027-01-02 en || good=0
+  at "2027-01-03 19:00" a_day 2027-01-03 en || good=0
+  xcrun simctl spawn "$phone" defaults write "Apple Global Domain" AppleLanguages -array hi-IN en-IN
+  at "2027-01-07 19:00" a_day 2027-01-07 hi || good=0
+  at "2027-01-15 19:00" a_day 2027-01-15 hi || good=0
+  grep -E "EXCEPTION CAUGHT|overflowed by|Unhandled Exception" "$out/app.txt" && good=0
+  [ "$good" = 1 ]
+  exit
+fi
 
 # Everything after this needs what it allows and finds.
 walk testMoving en moving- || exit 1
