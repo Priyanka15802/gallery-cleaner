@@ -33,7 +33,7 @@ Before: runs 53091366188 (the iPhone part failed there on a fixed count of 800 i
 - *A Hindi line "सपरिवार स्वस्थ और प्रसन्न रहें"* (4): "सपरिवार" is a word of invitations, so it holds the card. Left, because invitations use it.
 - *Gujarati, Bengali, Tamil and Telugu script* (about 20): the rule book knows New Year in those languages only in Latin letters. Not added: neither phone reads these scripts (C45), so it would change nothing on a phone.
 
-**Only in the reading:** Android loses 65 more, the iPhone 72 more. Worst: handwriting on fireworks (0 of 18 on both phones), letters like fire (0 of 6 on Android), the sunrise photos, and lines broken where the card does not break them ("Happy New / Year 2027"). These go to Take a look, never to a tick.
+**Only in the reading:** of the 130 that the true words tick, Android loses 67 and the iPhone 73 (a few others are ticked only on a phone). Worst: handwriting on fireworks (0 of 18 on both phones), letters like fire (0 of 6 on Android), the sunrise photos, and lines broken where the card does not break them ("Happy New / Year 2027"). These go to Take a look, never to a tick.
 
 **Left for Saturday noon:** finding more of the wave in the deciding (C38's way: new invented examples first, no new wrong tick in any exam), starting with wishes whose lines the readers break.
 
