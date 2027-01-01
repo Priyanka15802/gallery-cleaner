@@ -52,6 +52,7 @@ void main() {
   for (final (set, atLeast) in <(String, int)>[
     ('first', 3),
     ('fresh', 1),
+    ('third', 5),
   ]) {
     test('$set: most cards are ticked', () {
       final cards = texts['$set card']!;

@@ -810,7 +810,11 @@ final class _Reading {
         }
         final near = hint.festival.near(_day);
         if (near == null || near.distance >= bestDistance) continue;
-        if (hint.year != null && hint.year != near.year) continue;
+        // C53: a New Year card with last year's number ("Cheers to 2026" on
+        // 1 January 2027) is forwarded again every year.
+        final lastYear =
+            hint.festival.slug == 'new-year' && hint.year == near.year - 1;
+        if (hint.year != null && hint.year != near.year && !lastYear) continue;
         bestDistance = near.distance;
         best = (slug: hint.festival.slug, year: near.year, isNear: true);
       }
