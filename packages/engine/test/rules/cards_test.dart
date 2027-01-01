@@ -23,8 +23,12 @@ import 'read_rule_book.dart';
 ///
 /// Never write a rule or a word from these rows. They measure the readers and
 /// the rules; C38 works from them.
+///
+/// C53: with `CARDS_CSV` set, for example to `testdata/cards/new_year.csv`,
+/// the same is done for another drawn set.
 void main() {
-  final rows = _read(File('../../testdata/cards/cards.csv'));
+  final csv = Platform.environment['CARDS_CSV'];
+  final rows = _read(File('../../${csv ?? 'testdata/cards/cards.csv'}'));
   final rules = DecisionRules(readRuleBook());
   final android = _androidReadings(File('../../out/cards/android.jsonl'));
   final iphone = _iphoneReadings(Directory('../../out/cards/iphone'));
@@ -86,7 +90,7 @@ void main() {
       '${ticked.length - right} wrongly. '
       'Read on Android: ${android.length}, on the iPhone: ${iphone.length}.',
     );
-    expect(rows, hasLength(1500));
+    if (csv == null) expect(rows, hasLength(1500));
   });
 }
 
@@ -106,10 +110,11 @@ Map<String, Object?> _answer(Finding? found, [String? read]) =>
 ImageFacts _facts(_Row row, String text, bool hasUnread, bool seesUnread) {
   final folder = row['folder']!;
   final name = row['file_name']!;
+  final source = mediaSourceOf(folder: '$folder/', name: name);
   return ImageFacts(
     item: MediaItem(
       id: row['id']!,
-      source: mediaSourceOf(folder: '$folder/', name: name),
+      source: source,
       bytes: 150000,
       width: 1080,
       height: 1080,
@@ -121,7 +126,8 @@ ImageFacts _facts(_Row row, String text, bool hasUnread, bool seesUnread) {
       guards: <Guard>[
         if (isInOwnFolder(folder: '$folder/', name: name)) Guard.keptByUser,
       ],
-      hasCameraDetails: false,
+      // C53's traps taken with the camera have its details. No C37 row does.
+      hasCameraDetails: source == MediaSource.camera,
       // Drawn by code: smooth, and nobody on it.
       look: const ImageLook(flatShare: 0.8),
       hasUnreadWords: hasUnread,

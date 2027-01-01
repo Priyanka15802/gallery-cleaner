@@ -55,3 +55,21 @@ The columns that matter to the rules have the meaning they have in `docs/input/e
 ## Fonts
 
 `testdata/fonts/LICENCES.txt` names each font and its licence. All are under the SIL Open Font License. The ones added for C37 come from the Google Fonts repository: Noto Sans for Gujarati, Bengali, Tamil, Telugu and Gurmukhi, Baloo 2 in six scripts, and Great Vibes, Dancing Script, Pacifico, Cinzel Decorative, Kalam, Yatra One, Rozha One and Amita for ornate letters.
+
+## The New Year wave (C53)
+
+`new_year.py` draws 200 New Year forwards and 108 traps that come with them, with the same tools, into `new_year.csv` (the same columns and one more, `look`, the C37 style a card borrows). Every word is in `new_year_words.py`.
+
+```
+python3 testdata/cards/new_year.py              # draws out/new_year/gallery, about 35 MB, in about 30 seconds
+python3 testdata/cards/new_year.py --plan       # writes new_year.csv again after a change
+```
+
+`.github/workflows/new_year.yml` reads them on both phones as `cards.yml` does, with `CARDS_CSV=testdata/cards/new_year.csv`, and `score_new_year.py` writes `new_year_wave.md`: for each style how many stand ticked, on their shelf without a tick, in Take a look and nowhere, and where every trap went. Its job `truth` gives the numbers on the true words within minutes. A push to a branch named `claude/ny-run...` starts it; a name like `claude/c-...-run` would start `cards.yml` too.
+
+| Group | Count | What |
+| --- | --- | --- |
+| Cards | 200 | "2027" large in gold (18); a zero drawn as a clock, globe, flower or smiling sun (18); letters like balloons, chocolate, sand or fire (24); handwriting on fireworks (18) and on a drawn sunrise (18); goodbye and welcome (14); two scripts (18); a short verse of our own (14); a shop's (12) or a housing society's (8) wishes with a name; a good morning on the first of January (18); an earlier year's number (20) |
+| Traps | 108 | Calendars of 2027 (14), lists of holidays (8), passes and tickets for the night of 31 December (12), personal invitations (12), bills and receipts of 1 January (12), notices of a school (8) or an office (8), offers until a date (10), a child's own drawing (8, half taken with the camera), a deity with New Year wishes (8), a camera photo of a room with a banner (8) |
+
+Languages of the cards: English, Hindi, Hindi in Latin letters, Marathi, Gujarati, Bengali, Tamil and Telugu. `new_year_videos.py` draws 24 New Year videos and moving pictures and 8 traps beside them (a party pass, an invitation, a wish for one grandmother, a message, a school notice, a sale, a calendar, news), with the painter of `tool/video_greetings.py`; the job `videos` judges them on an Android emulator as `greetings.yml` does. No image shows a person.
