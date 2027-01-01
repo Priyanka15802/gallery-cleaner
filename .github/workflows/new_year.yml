@@ -3,7 +3,7 @@ name: new-year
 # about 100 traps, reads them with the real readers on an Android emulator and in
 # an iPhone simulator as cards.yml does, lets the rules decide, and writes
 # new_year_wave.md. The job "truth" gives the numbers on the true words within
-# minutes. Start it by hand, or push to a branch named claude/ny-run... (not claude/c-...-run, which starts cards.yml too)
+# minutes; a push to claude/ny-truth... runs only that job. Start it by hand, or push to a branch named claude/ny-run... (not claude/c-...-run, which starts cards.yml too)
 on:
   workflow_dispatch:
     inputs:
@@ -22,7 +22,7 @@ on:
         type: string
         default: ""
   push:
-    branches: ["claude/ny-run*"]
+    branches: ["claude/ny-run*", "claude/ny-truth*"]
     paths:
       - "testdata/cards/**"
       - ".github/workflows/new_year.yml"
@@ -84,7 +84,7 @@ jobs:
 
   android:
     needs: draw
-    if: ${{ !inputs.readings_from && (inputs.phones || 'both') != 'iphone' }}
+    if: ${{ !inputs.readings_from && (inputs.phones || 'both') != 'iphone' && !startsWith(github.ref_name, 'claude/ny-truth') }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -143,7 +143,7 @@ jobs:
 
   iphone:
     needs: draw
-    if: ${{ !inputs.readings_from && (inputs.phones || 'both') != 'android' }}
+    if: ${{ !inputs.readings_from && (inputs.phones || 'both') != 'android' && !startsWith(github.ref_name, 'claude/ny-truth') }}
     runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 150
     steps:
@@ -171,7 +171,7 @@ jobs:
 
   result:
     needs: [draw, android, iphone]
-    if: ${{ always() && needs.draw.result == 'success' }}
+    if: ${{ always() && needs.draw.result == 'success' && !startsWith(github.ref_name, 'claude/ny-truth') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
