@@ -4,6 +4,7 @@ import 'package:contracts/contracts.dart';
 import 'package:engine/src/guards/image_look.dart';
 import 'package:engine/src/guards/safety_facts.dart';
 import 'package:engine/src/rules/decision_rules.dart';
+import 'package:engine/src/rules/normalise.dart';
 import 'package:engine/src/rules/rule_book.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,4 +73,10 @@ void main() {
       expect(ticked, isEmpty);
     });
   }
+
+  test('a dot or a hook that a reader puts on a letter changes no word', () {
+    expect(wordsIn('Praise the Lọrd, Hạppy Nẹw Year'), <String>[
+      ...wordsIn('Praise the Lord, Happy New Year'),
+    ]);
+  });
 }

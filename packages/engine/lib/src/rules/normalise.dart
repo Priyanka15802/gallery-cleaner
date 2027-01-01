@@ -4,7 +4,7 @@
 /// only has to be consistent. It is never shown to a person.
 List<String> wordsIn(String text) {
   var plain = text.toLowerCase();
-  plain = plain.replaceAllMapped(_withMark, (m) => _latinMarks[m[0]] ?? m[0]!);
+  plain = plain.replaceAllMapped(_withMark, (m) => _plainMark(m[0]!));
   plain = plain.replaceAll(_dropped, '');
   final words = <String>[
     for (final match in _word.allMatches(plain)) _plainWord(match[0]!),
@@ -20,7 +20,7 @@ final RegExp _dropped = RegExp(
 /// Latin letters and digits, or Devanagari without its full stops.
 final RegExp _word = RegExp('[a-z0-9|]+|[\u0900-\u0963\u0966-\u097f]+');
 
-final RegExp _withMark = RegExp('[\u00df-\u00ff\u0958-\u095f]');
+final RegExp _withMark = RegExp('[\u00df-\u00ff\u0958-\u095f\u1e00-\u1eff]');
 
 const Map<String, String> _latinMarks = <String, String>{
   'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', //
@@ -32,6 +32,18 @@ const Map<String, String> _latinMarks = <String, String>{
   '\u0958': 'क', '\u0959': 'ख', '\u095a': 'ग', '\u095b': 'ज',
   '\u095c': 'ड', '\u095d': 'ढ', '\u095e': 'फ', '\u095f': 'य',
 };
+
+/// C53: a reader can put a dot or a hook on a Latin letter ("Lọrd" for
+/// "Lord"). The letters of Latin Extended Additional, and their plain ones.
+const String _extendedMarked =
+    'ḁḃḅḇḉḋḍḏḑḓḕḗḙḛḝḟḡḣḥḧḩḫḭḯḱḳḵḷḹḻḽḿṁṃṅṇṉṋṍṏṑṓṕṗṙṛṝṟṡṣṥṧṩṫṭṯṱṳṵṷṹṻṽṿẁẃẅẇẉẋẍẏẑẓẕẖẗẘẙạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ';
+const String _extendedPlain =
+    'abbbcdddddeeeeefghhhhhiikkkllllmmmnnnnoooopprrrrsssssttttuuuuuvvwwwwwxxyzzzhtwyaaaaaaaaaaaaeeeeeeeeiioooooooooooouuuuuuuyyyy';
+
+String _plainMark(String mark) {
+  final at = _extendedMarked.indexOf(mark);
+  return at >= 0 ? _extendedPlain[at] : _latinMarks[mark] ?? mark;
+}
 
 String _plainWord(String word) =>
     isDevanagari(word) ? _plainDevanagari(word) : _plainLatin(word);

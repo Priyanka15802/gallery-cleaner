@@ -263,13 +263,12 @@ final class DecisionRules {
       return _finding(facts, Shelf.notSure, 40, reasons: unsure);
     }
     // C53: "Happy New Year 2027, to my Dadi, from Riya" is a child's own
-    // drawing for one grandmother, not a forward: it names somebody of the
-    // family and is signed with a name. It waits on Take a look as a message
-    // does, out of reach of "Tick all" (40 is `_perhapsPersonal`). "Happy Rakhi
-    // to my dear brother" signs nothing and stays a forward.
-    if (topic?.shelf == Shelf.festivals &&
-        read.has(Heading.family) &&
-        read.isSignedByName) {
+    // drawing for one grandmother, not a forward: it is signed with a name.
+    // It waits on Take a look as a message does, out of reach of "Tick all"
+    // (40 is `_perhapsPersonal`). Android read "to my Dadi" as "o ny Dad", so
+    // the name alone holds it. "Happy Rakhi to my dear brother" signs nothing
+    // and stays a forward.
+    if (topic?.shelf == Shelf.festivals && read.isSignedByName) {
       return _finding(facts, Shelf.notSure, 40, reasons: unsure);
     }
     if (topic != null && topic.shelf == Shelf.devotional) {
@@ -1335,7 +1334,7 @@ final class _Reading {
   ).toSet();
   static final Set<String> _notAName = wordsIn(
     'all us our the team me you family everyone everybody home heart god gods '
-    'grace dil sabko',
+    'grace dil sabko today now here there above heaven',
   ).toSet();
 
   bool get isAboutOwnPeople =>
