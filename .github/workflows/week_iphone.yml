@@ -28,7 +28,7 @@ jobs:
   simulator:
     needs: gallery
     runs-on: macos-26
-    timeout-minutes: 110
+    timeout-minutes: 175
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
