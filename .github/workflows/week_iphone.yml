@@ -1,0 +1,51 @@
+name: week-iphone
+# Only on this branch: task B82.
+on:
+  push:
+    branches: [claude/b-week-iphone-trial]
+concurrency:
+  group: week-iphone-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 -m venv /tmp/pillow
+          /tmp/pillow/bin/pip install -q -r testdata/requirements.txt
+          /tmp/pillow/bin/python testdata/make_gallery.py
+          /tmp/pillow/bin/python apps/app/tool/days_gallery.py out/days-later --week
+          tar -cf both.tar testdata/gallery out/days-later
+      - uses: actions/upload-artifact@v7
+        with:
+          name: week-gallery
+          path: both.tar
+          retention-days: 1
+  simulator:
+    needs: gallery
+    runs-on: macos-26
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: week-gallery
+      - run: tar -xf both.tar && rm both.tar
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash apps/app/tool/walk_on_iphone.sh week
+      - name: The pictures, as base64
+        if: always()
+        run: |
+          cd out/walk-iphone
+          mkdir small
+          sips -s format jpeg -s formatOptions 60 -Z 1040 ./*.png --out small >/dev/null
+          for file in small/*.jpg; do
+            echo "PICTURE $(basename "$file" .jpg) $(base64 -i "$file" | tr -d '\n')"
+          done
