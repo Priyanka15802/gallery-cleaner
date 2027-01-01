@@ -126,10 +126,10 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
   /// Puts back the dates and the album that the drawn files stand for.
   Future<void> _prepare() async {
     final labels = <String, List<Map<String, Object?>>>{};
-    final all = jsonDecode(
+    final all = (jsonDecode(
       File('${widget.out}/labels.json').readAsStringSync(),
-    );
-    for (final label in (all as List<Object?>).cast<Map<String, Object?>>()) {
+    ) as List<Object?>).cast<Map<String, Object?>>();
+    for (final label in all) {
       labels.putIfAbsent(label['sha256']! as String, () => []).add(label);
     }
     final dates = <String, int>{};
@@ -154,7 +154,12 @@ class _IphoneRunPageState extends State<IphoneRunPage> {
     });
     if (error != null) throw StateError(error);
     await _save('paths.json', jsonEncode(pathOf));
-    _check(pathOf.length > 800, '${pathOf.length} drawn images are there');
+    // More than half of what was drawn, whatever the set: 1,500 cards of C37
+    // or the 308 of C53's New Year wave.
+    _check(
+      pathOf.length * 2 > all.length,
+      '${pathOf.length} of ${all.length} drawn images are there',
+    );
   }
 
   /// Puts the images of `tool/many_images.py` into the library, which is much

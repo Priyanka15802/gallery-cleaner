@@ -38,17 +38,19 @@ final class WeekTests: Walk {
     down("bin")
     swipeBack(to: "shelvesTitle")
 
-    press("settingsTitle")
-    tap(
-      find(
-        app.switches.matching(
-          NSPredicate(format: "label BEGINSWITH %@", beginning("remindersTitle"))
-        ).firstMatch))
-    answer(["Allow"])
-    settle()
-    picture("reminders")
-    swipeBack(to: "shelvesTitle")
+    remindMe()
     year()
+  }
+
+  /// Only as far as the reminders.
+  func testRemindMe() {
+    app.launch()
+    start()
+    askForPhotos(["Allow Full Access"])
+    see(text("shelvesTitle"))
+    searchOver()
+    remindMe()
+    XCUIDevice.shared.press(.home)
   }
 
   /// A later day, with what came in since.
@@ -75,6 +77,19 @@ final class WeekTests: Walk {
       thenDragTo: homeScreen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
     settle(3)
     picture("notices")
+  }
+
+  private func remindMe() {
+    press("settingsTitle")
+    tap(
+      find(
+        app.switches.matching(
+          NSPredicate(format: "label BEGINSWITH %@", beginning("remindersTitle"))
+        ).firstMatch))
+    answer(["Allow"])
+    settle()
+    picture("reminders")
+    swipeBack(to: "shelvesTitle")
   }
 
   private func searchOver() {
