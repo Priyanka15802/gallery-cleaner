@@ -61,7 +61,7 @@ If a form asks about work in the background, there are two kinds, both only whil
 
 ## What the file asks for
 
-Read out of the file for the first upload, 0.1.0 (306), on 29 December 2026, and compared again with 0.1.0 (363) on 31 December 2026: nothing new. (Neither of the two is for the upload any more. That needs number 384 or higher: `docs/input/launch/first_upload.md`, part 2.) It asks for these and for nothing else:
+Read out of the file for the first upload, 0.1.0 (306), on 29 December 2026, and compared again with 0.1.0 (363) on 31 December 2026: nothing new. (Neither of the two is for the upload any more. The number that the upload needs is in `docs/input/launch/first_upload.md`, part 2.) It asks for these and for nothing else:
 
 | Permission | Why | Which form |
 | --- | --- | --- |
