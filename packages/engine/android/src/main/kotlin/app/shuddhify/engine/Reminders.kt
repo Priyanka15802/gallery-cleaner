@@ -15,6 +15,8 @@ import android.view.View
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.PluginRegistry
 import kotlinx.coroutines.CompletableDeferred
+import java.time.Duration
+import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
 /** Shows notices and starts the daily check. Dart decides whether there is anything to say. */
@@ -91,6 +93,7 @@ internal class Reminders(
     override fun checkEveryDay(on: Boolean) {
         if (!on) {
             jobs.cancel(JOB)
+            jobs.cancel(MORNING_JOB)
             return
         }
         // Scheduling it again would start the day anew.
@@ -148,6 +151,40 @@ internal class Reminders(
 
     internal companion object {
         private const val JOB = 0x5348
+        private const val MORNING_JOB = 0x534B
+
+        // A notice says when it came, and "2:14 am" looks as if the app were up to something.
+        private const val FIRST_HOUR = 9
+        private const val LAST_HOUR = 21
+
+        /**
+         * Phones mostly charge at night. Then the check waits for the morning, and this is true.
+         * It need not charge any more by then, because one look at the list costs little.
+         */
+        fun waitForMorning(
+            context: Context,
+            now: ZonedDateTime = ZonedDateTime.now(),
+        ): Boolean {
+            val morning = morningAfter(now) ?: return false
+            val wait = Duration.between(now, morning).toMillis()
+            val job =
+                JobInfo
+                    .Builder(MORNING_JOB, ComponentName(context, FestivalCheckService::class.java))
+                    .setMinimumLatency(wait)
+                    .setOverrideDeadline(wait + TimeUnit.HOURS.toMillis(2))
+                    .setPersisted(true)
+                    .build()
+            context.getSystemService(JobScheduler::class.java).schedule(job)
+            return true
+        }
+
+        /** Null at an hour at which a notice may come. */
+        fun morningAfter(now: ZonedDateTime): ZonedDateTime? {
+            if (now.hour in FIRST_HOUR..LAST_HOUR) return null
+            val day = if (now.hour < FIRST_HOUR) now.toLocalDate() else now.toLocalDate().plusDays(1)
+            return day.atTime(FIRST_HOUR, 0).atZone(now.zone)
+        }
+
         private const val REQUEST_CODE = 0x5349
 
         /** Those that belong to a screen of the app. */

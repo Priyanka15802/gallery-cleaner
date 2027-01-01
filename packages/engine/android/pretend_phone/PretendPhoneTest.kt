@@ -24,6 +24,8 @@ import org.junit.Before
 import org.junit.Test
 import org.tensorflow.lite.Interpreter
 import sun.misc.Unsafe
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
@@ -183,6 +185,20 @@ class PretendPhoneTest {
         Thread.sleep(Interpreter.ONE_LOOK * 5)
         assertEquals(0, Interpreter.open.get())
         assertEquals(0, FaceDetector.open.get())
+    }
+
+    @Test
+    fun `a notice after a festival comes between 9 in the morning and 10 at night`() {
+        fun waitsUntil(time: String) =
+            Reminders.morningAfter(LocalDateTime.parse(time).atZone(ZoneId.of("Asia/Kolkata")))
+                ?.toLocalDateTime()
+                ?.toString()
+        assertEquals("2027-01-02T09:00", waitsUntil("2027-01-02T02:14"))
+        assertEquals("2027-01-02T09:00", waitsUntil("2027-01-02T08:59"))
+        assertEquals(null, waitsUntil("2027-01-02T09:00"))
+        assertEquals(null, waitsUntil("2027-01-02T21:59"))
+        // Over the end of a year too.
+        assertEquals("2028-01-01T09:00", waitsUntil("2027-12-31T22:00"))
     }
 
     private fun service() =
