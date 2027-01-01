@@ -262,6 +262,12 @@ final class DecisionRules {
       if (topic == null && !_looksForwarded(facts)) return _repeat(facts);
       return _finding(facts, Shelf.notSure, 40, reasons: unsure);
     }
+    // C53: "Happy New Year 2027, to my Dadi, from Riya" is a child's own
+    // drawing for one grandmother, not a forward. It waits on Take a look as a
+    // message does, out of reach of "Tick all" (40 is `_perhapsPersonal`).
+    if (topic?.shelf == Shelf.festivals && read.has(Heading.family)) {
+      return _finding(facts, Shelf.notSure, 40, reasons: unsure);
+    }
     if (topic != null && topic.shelf == Shelf.devotional) {
       return _finding(facts, Shelf.devotional, max(sure, 50), reasons: reasons);
     }
