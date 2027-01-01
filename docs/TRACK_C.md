@@ -10,6 +10,8 @@ This list belongs to Claude Duet, the third helper. The app never depends on it:
 
 Work from the top. Most of the app's text exists since 25 December, so your main job is to check it with fresh eyes. The numbers are not in order on purpose, because other files refer to them.
 
+**Friday, 9 pm:** the New Year wave by noon and no trap ticked any more: that saved a child's drawing from the first file for Google, thank you. Now the rest of C53 (the deciding: wishes whose lines the readers break, "Cheers to 2027", "Goodbye 2026, welcome 2027", first new invented examples, no new wrong tick in any exam) by Saturday noon, then today's C6 if it is still missing, C47, and C39 on Saturday evening. After Saturday 9 pm no more changes to `packages/engine`, only findings.
+
 **For Friday 1 January** (four findings that nobody else had, and two evening checks, thank you). C53 first and today: the forwards that it is about are arriving on everybody's phone right now, the owner takes his own exam on them tonight, and 14 testers will meet them first. Then C47, C6 at 8 pm, and C39 on Saturday evening.
 
 - [ ] **C53. The New Year wave, drawn** (1 Jan 2027, by tonight 9 pm, the rest by Saturday noon). Of the 1,000 cards of C37 only 10 are New Year cards, and on 30 December one of them was still read as "*appy New year 2022". So draw the wave as it really looks, with the tools of C37 (`testdata/cards`), a file of its own, nothing copied:
