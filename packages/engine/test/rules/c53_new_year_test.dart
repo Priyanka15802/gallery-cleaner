@@ -14,7 +14,9 @@ import 'read_rule_book.dart';
 /// one person of the family, such as a child's drawing "to my Dadi, from Riya"
 /// that was sent on WhatsApp. Those are never ticked. The set "first" was
 /// written before the rules were changed, the set "fresh" at the same time,
-/// and not used to change them. None comes from `testdata/cards/new_year.csv`.
+/// and not used to change them. The set "fourth" was written before the rules
+/// learnt "2027 | Cheers!" and "निरोप 2026". None comes from
+/// `testdata/cards/new_year.csv`.
 void main() {
   final rules = DecisionRules(readRuleBook());
   final texts = <String, List<(DateTime, String)>>{};
@@ -53,6 +55,7 @@ void main() {
     ('first', 3),
     ('fresh', 1),
     ('third', 5),
+    ('fourth', 4),
   ]) {
     test('$set: most cards are ticked', () {
       final cards = texts['$set card']!;
