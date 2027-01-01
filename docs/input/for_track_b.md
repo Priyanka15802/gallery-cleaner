@@ -12,6 +12,15 @@ On the owner's word. Priyanka's account has little left of its week, so Track A 
 
 **The owner's answers, 30 December, 11:40 am:** yes to "Tick all" for the groups in Take a look, as he was asked: never for images with a person. Yes, a "Good Night" with a small name on it may go on being ticked. So: B76 first, then B75, with B71 beside them.
 
+**For Friday 1 January** (B81 was the best night's work so far: 18 findings, all mended and judged by another thread, thank you). The two points for the owner in `safety5.md` stay as they are until he says something else. B82 is for today. Tonight after 9 he takes his own exam on real New Year forwards; what he writes comes before everything else (B14).
+
+- [ ] **B82. The first week of January, as a tester lives it** (1 Jan 2027, by Saturday noon). Fourteen people install the app in the next days, with a phone full of New Year forwards. Live that week before they do: Android 11 and 16 and the iPhone simulator, with the clock on the real days and a gallery that grows as theirs does (invented images only; the cards of C53 as soon as they are on GitHub).
+  1. **Day 1:** install, first search, "New Year 2027" as the first shelf with a right number and a right example, a first clean of 51, a round of 11, Done, the bin, one image brought back.
+  2. **Days 2 to 7:** the next search finds only what is new; the notice after New Year comes once and at a decent hour; "Your 2026 in forwards" stands where it should and its numbers are right now that the year is over; no day is counted twice because the year has changed; and what will stand there for Lohri, Makar Sankranti and Pongal is announced correctly.
+  3. Every screen of that week as a picture in English and Hindi, side by side. Look at them as somebody who has never seen the app: what is unclear, too long, or stands in the wrong place? Mend it.
+  4. The time that Move takes with last night's questions to the phone (#366), with 3,000 images on one shelf on the slowest emulator. If a person waits longer than two seconds without seeing why, show that something happens.
+  *Done when:* `docs/input/first_week.md` says in ten lines what was wrong and what is mended, and the night build is green. Leave `packages/engine/lib/src/rules` and `words` to C53 today. If Duet has pushed nothing for C53 by 2 pm, take that one too.
+
 **For the night of 31 December and Friday 1 January** (B80 and B79 before noon, and the first night build in which every job was green, iPhone too, thank you). Until the owner's New Year forwards arrive (B14, Saturday), one thing matters most: that nobody loses a photo. Claude Duet has pushed nothing since Wednesday midnight, so B81 takes over its fifth look at safety.
 
 - [x] **B81. The fifth look at safety** (31 Dec 2026, start as soon as you read this). It is C52 in `docs/TRACK_C.md`; read it there, it names the four places to look. If a branch or pull request of Claude Duet for C52 is on GitHub already, leave the parts that it has begun and take the others.
