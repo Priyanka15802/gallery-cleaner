@@ -188,6 +188,33 @@
   "@notSureTickNote": {
     "description": "On Take a look, only where a group has a button that ticks all of it. It names the button screenshotsTickYear."
   },
+  "moreGoodMornings": "{number} more may be good mornings or good nights. Have a look",
+  "@moreGoodMornings": {
+    "description": "A quiet line at the end of a shelf and on Done. A tap opens Take a look at the group for good mornings and good nights, and ticks nothing. number: at least 3.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "moreFestivals": "{number} more may be festival cards or wishes. Have a look",
+  "@moreFestivals": {
+    "description": "A quiet line at the end of a shelf and on Done. A tap opens Take a look at the group for festivals and wishes, and ticks nothing. number: at least 3.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "moreQuotes": "{number} more may be quotes or shayari. Have a look",
+  "@moreQuotes": {
+    "description": "A quiet line at the end of a shelf and on Done. A tap opens Take a look at the group for sayings, and ticks nothing. number: at least 3.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "reviewTickOne": "Tick this image",
   "reviewUntickOne": "Untick this image",
   "reviewKeep": "Always keep",

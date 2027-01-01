@@ -10,6 +10,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
+import '../state/more_like_these.dart';
 import '../state/one_move.dart';
 import '../state/own_pile.dart';
 import '../state/review_controller.dart';
@@ -17,6 +18,7 @@ import '../state/scan_controller.dart';
 import '../state/swipe_session.dart';
 import '../widgets/large_view.dart';
 import '../widgets/lens_flight.dart';
+import '../widgets/more_like_these_line.dart';
 import '../widgets/thumbnail.dart';
 import '../words.dart';
 import 'done_screen.dart';
@@ -29,6 +31,7 @@ class ReviewScreen extends StatefulWidget {
     required Shelf this.shelf,
     this.tickLookGroups = ReviewController.tickLookGroupsByDefault,
     this.priceSquare = priceSquareByDefault,
+    this.only,
     super.key,
   }) : everything = false,
        screenshots = false,
@@ -42,6 +45,7 @@ class ReviewScreen extends StatefulWidget {
   /// [VideoApi], once the person has let the app see them.
   const ReviewScreen.videos({this.top, super.key})
     : shelf = null,
+      only = null,
       tickLookGroups = false,
       screenshots = false,
       posters = false,
@@ -54,6 +58,7 @@ class ReviewScreen extends StatefulWidget {
   /// Only the videos that look like greetings. Nothing is ticked in advance.
   const ReviewScreen.videoGreetings({super.key})
     : shelf = null,
+      only = null,
       tickLookGroups = false,
       screenshots = false,
       posters = false,
@@ -68,6 +73,7 @@ class ReviewScreen extends StatefulWidget {
   /// also a [ScreenshotApi].
   const ReviewScreen.screenshots({super.key})
     : shelf = null,
+      only = null,
       tickLookGroups = false,
       screenshots = true,
       posters = false,
@@ -82,6 +88,7 @@ class ReviewScreen extends StatefulWidget {
   /// engine that is also a [PosterApi].
   const ReviewScreen.posters({super.key})
     : shelf = null,
+      only = null,
       tickLookGroups = false,
       screenshots = false,
       posters = true,
@@ -96,6 +103,7 @@ class ReviewScreen extends StatefulWidget {
   /// year (C51). Only for an engine that is also a [NewsApi].
   const ReviewScreen.news({super.key})
     : shelf = null,
+      only = null,
       tickLookGroups = false,
       screenshots = false,
       posters = false,
@@ -109,6 +117,7 @@ class ReviewScreen extends StatefulWidget {
   /// What is ticked on all shelves together, to look through before it moves.
   const ReviewScreen.everything({super.key})
     : shelf = null,
+      only = null,
       tickLookGroups = false,
       everything = true,
       own = null,
@@ -123,6 +132,7 @@ class ReviewScreen extends StatefulWidget {
   /// engine that is also an [OwnPhotosApi], as the next one.
   const ReviewScreen.alike({super.key})
     : shelf = null,
+      only = null,
       tickLookGroups = false,
       screenshots = false,
       posters = false,
@@ -136,6 +146,7 @@ class ReviewScreen extends StatefulWidget {
   /// The person's own photos that are blurred or dark, by year.
   const ReviewScreen.blurred({super.key})
     : shelf = null,
+      only = null,
       tickLookGroups = false,
       screenshots = false,
       posters = false,
@@ -155,6 +166,9 @@ class ReviewScreen extends StatefulWidget {
 
   /// Null for videos, screenshots, posters, news and all shelves together.
   final Shelf? shelf;
+
+  /// The one group to show, on Take a look only. Null for all of them.
+  final LookGroup? only;
 
   final bool everything;
 
@@ -183,6 +197,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       shelf,
       binLog: AppScope.of(context).binLog,
       tickLookGroups: widget.tickLookGroups,
+      only: widget.only,
     ),
     null when widget.everything => ReviewController.everything(
       AppScope.of(context).engine,
@@ -219,6 +234,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
       binLog: AppScope.of(context).binLog,
     ),
   };
+
+  /// Those of the same kind on Take a look.
+  late final MoreLikeThese? _more = MoreLikeThese.of(
+    widget.shelf,
+    AppScope.of(context).engine,
+    _scan,
+  );
 
   /// Null until the store has answered.
   ProStatus? _status;
@@ -294,6 +316,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   void dispose() {
     _scan.removeListener(_onSearch);
     unawaited(_watching.cancel());
+    _more?.dispose();
     _review.dispose();
     super.dispose();
   }
@@ -304,6 +327,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     // The search may have moved on while the shelf was read.
     if (mounted) _onSearch();
     if (mounted) unawaited(_askPrice());
+    if (mounted) unawaited(_more?.read());
     // Done has one of the person's own photos. It is looked for now, so that
     // the phone has as long as the person looks through the shelf.
     if (mounted && _review.canPick && !_review.isEmpty) await photo.prepare();
@@ -490,7 +514,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       unawaited(
         navigator.pushNamed(
           Routes.done,
-          arguments: Moved(all, videos: videos, more: true),
+          arguments: Moved(all, from: widget.shelf, videos: videos, more: true),
         ),
       );
       after();
@@ -499,7 +523,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     unawaited(
       navigator.pushReplacementNamed(
         Routes.done,
-        arguments: videos ? Moved(all, videos: true) : all,
+        arguments: Moved(all, from: widget.shelf, videos: videos),
       ),
     );
   }
@@ -698,6 +722,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       ),
                     ),
                   ],
+                if (_more case final MoreLikeThese more
+                    when !_review.isLoading && !_review.isEmpty)
+                  SliverToBoxAdapter(
+                    child: KitPageWidth(
+                      alignment: AlignmentDirectional.topStart,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          KitSpace.screen,
+                          KitSpace.m,
+                          KitSpace.screen,
+                          0,
+                        ),
+                        child: MoreLikeTheseLine(more),
+                      ),
+                    ),
+                  ),
                 SliverToBoxAdapter(
                   child: SizedBox(height: KitSpace.pageEnd(context)),
                 ),

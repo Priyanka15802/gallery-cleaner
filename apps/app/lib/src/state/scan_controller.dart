@@ -837,17 +837,24 @@ class ScanController extends ChangeNotifier {
 
   StreamSubscription<CarefulLook>? _looking;
 
+  /// Changes whenever that look has come further. It can move an image on Take
+  /// a look to those with a person.
+  final ValueNotifier<int> lookedCarefully = ValueNotifier<int>(0);
+
   /// Once a search is over, the images on Take a look get the careful look for
   /// people, so that "Tick all" is ready when the person opens that shelf (B75).
-  /// Until the next search, and quietly: no screen shows it.
+  /// Until the next search, and quietly: no screen shows how far it is.
   void _lookCarefully() {
     final engine = _engine;
     if (_disposed || _looking != null || engine is! CarefulLookApi) return;
     _looking = (engine as CarefulLookApi).lookCarefully().listen(
-      (_) {},
+      (_) => lookedCarefully.value++,
       // The shelf asks again when it is opened.
       onError: (Object _) {},
-      onDone: () => _looking = null,
+      onDone: () {
+        _looking = null;
+        if (!_disposed) lookedCarefully.value++;
+      },
     );
   }
 
@@ -872,6 +879,7 @@ class ScanController extends ChangeNotifier {
     unawaited(_running?.cancel());
     unawaited(_ownLooking?.cancel());
     unawaited(_stopLooking());
+    lookedCarefully.dispose();
     super.dispose();
   }
 }

@@ -91,7 +91,9 @@ class ReviewController extends ChangeNotifier {
     Shelf this.shelf, {
     this.binLog,
     bool tickLookGroups = tickLookGroupsByDefault,
-  }) : _engine = engine,
+    this.only,
+  }) : assert(only == null || shelf == Shelf.notSure, 'only Take a look'),
+       _engine = engine,
        _looks = tickLookGroups && shelf == Shelf.notSure
            ? switch (engine) {
                final CarefulLookApi looks => looks,
@@ -111,6 +113,7 @@ class ReviewController extends ChangeNotifier {
   /// may be ticked in advance is ticked; the rest wait for the person.
   ReviewController.videos(this._engine, VideoApi videos, {this.binLog})
     : shelf = null,
+      only = null,
       isVideos = true,
       isPosters = false,
       isNews = false,
@@ -124,6 +127,7 @@ class ReviewController extends ChangeNotifier {
   /// tap, also not a copy: the app has seen only a few still pictures of each.
   ReviewController.videoGreetings(this._engine, VideoApi videos, {this.binLog})
     : shelf = null,
+      only = null,
       isVideos = true,
       isPosters = false,
       isNews = false,
@@ -157,6 +161,7 @@ class ReviewController extends ChangeNotifier {
     ScreenshotApi screenshots, {
     this.binLog,
   }) : shelf = null,
+       only = null,
        isVideos = false,
        isPosters = false,
        isNews = false,
@@ -171,6 +176,7 @@ class ReviewController extends ChangeNotifier {
   /// first. None is ever ticked without a tap, whatever the engine says.
   ReviewController.posters(this._engine, PosterApi posters, {this.binLog})
     : shelf = null,
+      only = null,
       isVideos = false,
       isPosters = true,
       isNews = false,
@@ -186,6 +192,7 @@ class ReviewController extends ChangeNotifier {
   /// engine says.
   ReviewController.own(this._engine, OwnPile own, {this.binLog})
     : shelf = null,
+      only = null,
       isVideos = false,
       isPosters = false,
       isNews = false,
@@ -200,6 +207,7 @@ class ReviewController extends ChangeNotifier {
   /// whatever the engine says.
   ReviewController.news(this._engine, NewsApi news, {this.binLog})
     : shelf = null,
+      only = null,
       isVideos = false,
       isPosters = false,
       isNews = true,
@@ -212,6 +220,7 @@ class ReviewController extends ChangeNotifier {
   /// What is ticked in advance on all shelves together, shelf by shelf (B77).
   ReviewController.everything(this._engine, {this.binLog})
     : shelf = null,
+      only = null,
       isVideos = false,
       isPosters = false,
       isNews = false,
@@ -249,6 +258,9 @@ class ReviewController extends ChangeNotifier {
 
   final EngineApi _engine;
   final Future<List<Finding>> Function(int offset, int limit) _fetch;
+
+  /// The one group of Take a look that is shown here, or null for all (B83).
+  final LookGroup? only;
 
   /// Null for videos, screenshots, posters and news, which are on no shelf, and for
   /// all shelves together.
@@ -471,6 +483,7 @@ class ReviewController extends ChangeNotifier {
         for (final finding in page) {
           final id = finding.item.id;
           if (_items.containsKey(id)) continue;
+          if (only != null && lookOf(finding) != only) continue;
           _items[id] = finding;
           if (_isPick(finding) && !_takenOff.contains(id)) _set(id, true);
         }
@@ -729,7 +742,7 @@ class ReviewController extends ChangeNotifier {
   static const int _perhapsPersonal = 40;
 
   /// Fewer images than this get no heading of their own.
-  static const int _leastInGroup = 3;
+  static const int leastInGroup = 3;
 
   /// Where an image on Take a look belongs, by what the engine says about it.
   static LookGroup lookOf(Finding finding) {
@@ -751,6 +764,11 @@ class ReviewController extends ChangeNotifier {
   /// The surest first, each in the order of the engine. A small group goes to
   /// the rest, but cards that nobody could read always stand alone.
   List<ReviewGroup> _byLook() {
+    if (only case final LookGroup look) {
+      return <ReviewGroup>[
+        ReviewGroup.ofLook(look)..items.addAll(_items.values),
+      ];
+    }
     final sizes = <LookGroup, int>{};
     for (final finding in _items.values) {
       sizes.update(lookOf(finding), (n) => n + 1, ifAbsent: () => 1);
@@ -758,7 +776,7 @@ class ReviewController extends ChangeNotifier {
     final groups = <LookGroup, ReviewGroup>{};
     for (final finding in _items.values) {
       var look = lookOf(finding);
-      if (look != LookGroup.unread && sizes[look]! < _leastInGroup) {
+      if (look != LookGroup.unread && sizes[look]! < leastInGroup) {
         look = LookGroup.rest;
       }
       groups

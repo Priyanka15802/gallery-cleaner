@@ -42,6 +42,10 @@ const Map<String, int> _words = <String, int>{
   'year_line': 145,
   'done_kept': 53,
   'done_rating': 44,
+  // The way to those of the same kind. "Share a card" and an own photo stand
+  // back for it (B83).
+  'done_more': 45,
+  'done_more_pro': 63,
   // Back a day later, with what is new.
   'shelves_news': 156,
 };

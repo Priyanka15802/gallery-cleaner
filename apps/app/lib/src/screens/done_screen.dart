@@ -8,6 +8,7 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../l10n/app_text.dart';
 import '../app_scope.dart';
 import '../routes.dart';
+import '../state/more_like_these.dart';
 import '../state/one_move.dart';
 import '../state/rating_question.dart';
 import '../state/kept_photo.dart';
@@ -15,6 +16,7 @@ import '../widgets/bin_panel.dart';
 import '../widgets/gallery_drawing.dart';
 import '../widgets/kept_photo_card.dart';
 import '../widgets/lens_flight.dart';
+import '../widgets/more_like_these_line.dart';
 import '../widgets/rating_card.dart';
 import '../widgets/share_card.dart';
 import '../widgets/thumbnail.dart';
@@ -22,9 +24,12 @@ import '../words.dart';
 
 /// What [Routes.done] takes when there is more to say than the [BinResult].
 final class Moved {
-  const Moved(this.result, {this.videos = false, this.more = false});
+  const Moved(this.result, {this.from, this.videos = false, this.more = false});
 
   final BinResult result;
+
+  /// The shelf on which the images were.
+  final Shelf? from;
 
   /// What was moved are videos.
   final bool videos;
@@ -36,12 +41,16 @@ final class Moved {
 class DoneScreen extends StatefulWidget {
   const DoneScreen({
     required this.result,
+    this.from,
     this.videos = false,
     this.more = false,
     super.key,
   });
 
   final BinResult result;
+
+  /// The shelf on which the images were, if they were on one.
+  final Shelf? from;
 
   /// What was moved are videos.
   final bool videos;
@@ -65,6 +74,20 @@ class _DoneScreenState extends State<DoneScreen> {
   /// It is known whether one of the cards shows. "Share a card" stands back
   /// for them, and comes only then, so that it never goes away again.
   bool _isFilled = false;
+
+  /// Those of the same kind on Take a look. Not while others are still ticked:
+  /// these come first.
+  late final MoreLikeThese? _more = widget.more
+      ? null
+      : MoreLikeThese.of(
+          widget.from,
+          AppScope.of(context).engine,
+          AppScope.of(context).scan,
+        );
+
+  /// The line about them shows. "Share a card" and an own photo stand back for
+  /// it.
+  bool _showMore = false;
 
   /// One of the person's own photos. Never beside the card about Pro or the
   /// question for a rating.
@@ -97,6 +120,7 @@ class _DoneScreenState extends State<DoneScreen> {
   @override
   void dispose() {
     _beforeAsking?.cancel();
+    _more?.dispose();
     super.dispose();
   }
 
@@ -120,7 +144,11 @@ class _DoneScreenState extends State<DoneScreen> {
   /// photos.
   Future<void> _fill() async {
     final AppScope(:scan, :keptPhoto) = AppScope.of(context);
+    final more = _more?.read();
     final pro = await _checkPro();
+    // Before anything below it shows, so that nothing moves down later.
+    await more;
+    if (mounted && (_more?.count ?? 0) > 0) setState(() => _showMore = true);
     // Counted also when the person has already left.
     if (mounted && pro) setState(() => _showPro = true);
     final BinResult(:changedIds, :failedIds) = widget.result;
@@ -136,6 +164,9 @@ class _DoneScreenState extends State<DoneScreen> {
         );
     if (!mounted || pro) return;
     if (!due) {
+      // The photo waits for another clean. Below the line its two ways out
+      // would be under the edge of a small phone.
+      if (_showMore) return;
       final photo = keptPhoto.take();
       if (photo != null) setState(() => _kept = photo);
       return;
@@ -166,6 +197,16 @@ class _DoneScreenState extends State<DoneScreen> {
     }
   }
 
+  /// To the rest of the shelf, or to all shelves, also when the images were on
+  /// a part of Take a look that was opened from another shelf.
+  void _leave() {
+    final navigator = Navigator.of(context);
+    if (widget.more || widget.from == null) return navigator.pop();
+    navigator.popUntil(
+      (route) => route.settings.name == Routes.shelves || route.isFirst,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
@@ -183,6 +224,7 @@ class _DoneScreenState extends State<DoneScreen> {
                     size: PhotosStayDrawing.size,
                   )
           : null,
+      note: _showMore ? MoreLikeTheseLine(_more!, leaves: true) : null,
       gift: kept == null ? null : KeptPhotoCard(kept),
       heading: text.doneTitle,
       failedCount: widget.result.failedIds.length,
@@ -192,7 +234,9 @@ class _DoneScreenState extends State<DoneScreen> {
         spacing: KitSpace.m,
         children: <Widget>[
           // The card speaks of images only.
+          // Nor beside the line about those on Take a look.
           if (_isFilled &&
+              !_showMore &&
               !_showPro &&
               !_showRating &&
               moved > 0 &&
@@ -214,7 +258,7 @@ class _DoneScreenState extends State<DoneScreen> {
       lastAction: KitButton(
         label: widget.more ? text.doneMore : text.backToShelves,
         kind: KitButtonKind.quiet,
-        onPressed: () => Navigator.of(context).pop(),
+        onPressed: _leave,
       ),
     );
     return Scaffold(
