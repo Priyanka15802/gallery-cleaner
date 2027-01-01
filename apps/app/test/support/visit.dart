@@ -436,13 +436,19 @@ Future<void> visitScreens(
   await tapOn(button(text.welcomeButton));
   await tapOn(find.widgetWithText(ShelfTile, text.shelfFestivals));
   final line = button(text.moreFestivals('57'));
-  await tester.scrollUntilVisible(
-    line,
-    300,
-    scrollable: find.byType(Scrollable).first,
-  );
-  await tester.pumpAndSettle();
+  Future<void> toTheEnd() async {
+    await tester.scrollUntilVisible(
+      line,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  await toTheEnd();
   await onScreen('review_more');
+  // Whoever looked at it may have scrolled.
+  await toTheEnd();
   await tapOn(line);
   await onScreen('review_one_group');
   await back();
