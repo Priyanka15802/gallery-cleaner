@@ -6,8 +6,12 @@ them: greetings, birthdays and quotes, on a festival its cards too, some images 
 before, and a few photos of one's own. `before` holds photos from the same weeks of earlier
 years, for "You kept this one". The words are those of the test gallery, and nothing is
 real. Needs Pillow, like testdata/make_gallery.py.
-Usage: days_gallery.py <new folder>
+
+With --week it draws the New Year forwards instead, from 28 December to 7 January, and the
+days around Lohri, Makar Sankranti and Pongal (B82).
+Usage: days_gallery.py <new folder> [--week]
 """
+import csv
 import os
 import pathlib
 import random
@@ -46,6 +50,43 @@ DAYS = {
     "2027-02-06": (20, {}, 2),
     "2027-02-09": (12, {}, 1),
 }
+# The New Year forwards, from before somebody installs the app on 1 January (B82).
+WEEK = {
+    "2026-12-28": (12, {"new-year": 2}, 1),
+    "2026-12-29": (12, {"new-year": 3}, 1),
+    "2026-12-30": (14, {"new-year": 5}, 1),
+    "2026-12-31": (44, {"new-year": 28}, 3),
+    "2027-01-01": (90, {"new-year": 70}, 3),
+    "2027-01-02": (36, {"new-year": 16}, 2),
+    "2027-01-03": (22, {"new-year": 6}, 3),
+    "2027-01-04": (20, {"new-year": 3}, 1),
+    "2027-01-05": (16, {"new-year": 2}, 2),
+    "2027-01-06": (14, {}, 1),
+    "2027-01-07": (15, {"new-year": 1}, 1),
+    **{day: what for day, what in DAYS.items() if "2027-01-13" <= day <= "2027-01-18"},
+}
+NEW_YEAR = (
+    [("Happy New Year 2027", 1.0)],
+    [("Happy New Year", 1.0), ("2027", 1.4)],
+    [("2027", 1.6), ("Happy New Year", 0.7)],
+    [("Welcome 2027", 1.0), ("New hopes, new dreams, new beginnings", 0.5)],
+    [("Goodbye 2026", 0.8), ("Welcome 2027", 1.0)],
+    [("Happy New Year 2027", 1.0), ("Health, peace and laughter in your home", 0.5)],
+    [("Cheers to 2027", 1.0), ("Wishing you 365 happy days", 0.5)],
+    [("Wishing you and your family", 0.55), ("a very Happy New Year", 0.9)],
+    [("Good Morning", 1.0), ("Happy New Year 2027", 0.7)],
+    [("Happy New Year 2027", 1.0), ("Good morning! The first sunrise of the year", 0.5)],
+    [("नव वर्ष 2027", 1.0), ("की हार्दिक शुभकामनाएँ", 0.7)],
+    [("नया साल मुबारक", 1.0), ("2027", 1.2)],
+    [("नए साल की शुभकामनाएँ", 1.0), ("हर दिन नई ख़ुशी लाए", 0.55)],
+    [("सुप्रभात", 1.0), ("नव वर्ष 2027 मंगलमय हो", 0.7)],
+    [("अलविदा 2026", 0.8), ("स्वागत 2027", 1.0)],
+    [("Naya saal mubarak", 1.0), ("2027", 1.2)],
+    [("Naye saal ki dher saari shubhkamnayein", 0.8)],
+    [("नवीन वर्षाच्या हार्दिक शुभेच्छा", 0.9), ("2027", 1.1)],
+    # Last year's come again.
+    [("Happy New Year 2026", 1.0)],
+)
 # One in so many has been on the phone before.
 AGAIN = 8
 
@@ -75,6 +116,8 @@ def everyday(rng):
 
 
 def festival(rng, slug):
+    if slug == "new-year":
+        return list(rng.choice(NEW_YEAR)), rng.choice(("sparks", "balloons", "sun", "flowers"))
     _, _, motif, en, en2, hi, latn = next(
         f for f in words.FESTIVALS if f[0].rsplit("-", 1)[0] == slug
     )
@@ -82,10 +125,10 @@ def festival(rng, slug):
     return parts, motif
 
 
-def plan():
-    """(day's folder, path, time, what to draw)"""
+def plan(week):
+    """(day's folder, path, time, what to draw, which festival)"""
     jobs = []
-    for day, (count, festivals, photos) in DAYS.items():
+    for day, (count, festivals, photos) in (WEEK if week else DAYS).items():
         date = datetime.fromisoformat(day).replace(tzinfo=gallery.INDIA)
         rng = random.Random(f"days:{day}")
         kinds = [slug for slug, n in festivals.items() for _ in range(n)]
@@ -96,22 +139,22 @@ def plan():
             time = date + timedelta(hours=5, seconds=i * 41000 // count + rng.randint(0, 600))
             name = f"{CHAT}/IMG-{date:%Y%m%d}-WA{i:04}.jpg"
             parts, motif = festival(rng, slug) if slug else everyday(rng)
-            jobs.append((day, name, time, ("card", parts, motif)))
+            jobs.append((day, name, time, ("card", parts, motif), slug or ""))
         for i in range(photos):
             time = date + timedelta(hours=9 + 3 * i, minutes=rng.randint(0, 59), seconds=7)
             scene = rng.choice(art.SCENES[:-1])
-            jobs.append((day, f"{CAMERA}/IMG_{time:%Y%m%d_%H%M%S}.jpg", time, ("photo", scene)))
+            jobs.append((day, f"{CAMERA}/IMG_{time:%Y%m%d_%H%M%S}.jpg", time, ("photo", scene), ""))
     # The same week in other years.
-    date = datetime(2027, 1, 6, 17, 10, 12, tzinfo=gallery.INDIA)
+    date = datetime(2027, 1, 1 if week else 6, 17, 10, 12, tzinfo=gallery.INDIA)
     for i in range(18):
         time = (date + timedelta(days=2 * i)).replace(year=(2026, 2024, 2022)[i % 3])
         scene = art.SCENES[i % (len(art.SCENES) - 1)]
-        jobs.append(("before", f"{CAMERA}/IMG_{time:%Y%m%d_%H%M%S}.jpg", time, ("photo", scene)))
+        jobs.append(("before", f"{CAMERA}/IMG_{time:%Y%m%d_%H%M%S}.jpg", time, ("photo", scene), ""))
     return jobs
 
 
 def draw(job):
-    out, day, path, time, what = job
+    out, day, path, time, what, _ = job
     item = {
         "name": f"days:{day}:{path}",
         "path": path,
@@ -132,13 +175,13 @@ def touch(file, time):
 def main():
     out = pathlib.Path(sys.argv[1])
     shutil.rmtree(out, ignore_errors=True)
-    jobs = plan()
+    jobs = plan("--week" in sys.argv[2:])
     with Pool() as pool:
         pool.map(draw, [(str(out), *job) for job in jobs], chunksize=4)
     # Some come once more, days later: the same file with a new name.
     rng = random.Random("days:again")
     earlier = []
-    for day, path, time, what in jobs:
+    for day, path, time, what, _ in jobs:
         if what[0] != "card":
             continue
         file = out / day / path
@@ -148,6 +191,13 @@ def main():
             touch(file, time)
         else:
             earlier.append((file, day))
+    # What is on each, to compare with what the app says.
+    with open(out / "plan.csv", "w", encoding="utf-8", newline="") as file:
+        plan_file = csv.writer(file)
+        plan_file.writerow(("day", "path", "festival", "words"))
+        for day, path, _, what, slug in jobs:
+            words_on_it = " | ".join(p[0] for p in what[1]) if what[0] == "card" else ""
+            plan_file.writerow((day, path, slug, words_on_it))
     print(len(jobs), "images in", out)
 
 
