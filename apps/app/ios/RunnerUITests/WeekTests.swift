@@ -39,7 +39,11 @@ final class WeekTests: Walk {
     swipeBack(to: "shelvesTitle")
 
     press("settingsTitle")
-    press("remindersTitle")
+    tap(
+      find(
+        app.switches.matching(
+          NSPredicate(format: "label BEGINSWITH %@", beginning("remindersTitle"))
+        ).firstMatch))
     answer(["Allow"])
     settle()
     picture("reminders")

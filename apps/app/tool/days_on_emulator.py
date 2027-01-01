@@ -534,8 +534,9 @@ def live():
     say(f"reminders: {[(str(d), t) for d, t in told]}")
     if asked != 1:
         broken(f"The question for a rating came {asked} times")
-    if [str(d) for d, _ in told] != ["2027-01-18", "2027-01-27"]:
-        broken("The reminders did not come on 18 and 27 January")
+    # None after Republic Day, because the person looks that evening and 15 come after it.
+    if [str(d) for d, _ in told] != ["2027-01-18"]:
+        broken("One reminder should have come, on 18 January")
 
 
 # --- The first week of January ---------------------------------------------------
@@ -611,7 +612,9 @@ def live_week():
         return lambda: clear(shelf)
 
     day("2027-01-02", look_on, clean("shelfGoodMorning"), see_year)
-    day("2027-01-03", look_on, see_year)
+    # Whoever looks on the evening of the 3rd has nothing new the next morning, and gets no
+    # notice. Whoever does not is told once (B82).
+    day("2027-01-03", *(() if LANGUAGE == "hi" else (look_on, see_year)))
     day("2027-01-04")
     day("2027-01-05", clean("shelfFestivals"), see_bin)
     day("2027-01-06")
@@ -624,6 +627,9 @@ def live_week():
     for date in ("2027-01-17", "2027-01-18", "2027-01-19"):
         day(date)
     say(f"notices: {[(str(d), t) for d, t in told]}")
+    on = [str(d) for d, _ in told]
+    if on != ["2027-01-04", "2027-01-18"][0 if LANGUAGE == "hi" else 1 :]:
+        broken(f"notices came on {on}")
 
 
 MORNING_JOB = 21323  # MORNING_JOB in Reminders.kt

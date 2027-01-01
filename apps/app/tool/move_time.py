@@ -97,7 +97,8 @@ def main():
     phone.press("doneMore", scroll=True)
     time.sleep(2)
     times("back from Done")
-    move("first round of 11")
+    # The first yes covers the rounds after it, so only the phone asks.
+    move("first round of 11", ask=False)
     move("second round of 11", ask=False)
     subprocess.run(["adb", "install", "-r", str(pro)], check=True)
     open_copies()

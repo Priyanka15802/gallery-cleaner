@@ -91,6 +91,36 @@ void main() {
     expect(notices.shown.single.body, '21 new images');
   });
 
+  test('what the person has just looked through is not new (B82)', () async {
+    await turnOn();
+    receive(40, DateTime(2026, 12, 25, 10));
+    now = DateTime(2026, 12, 25, 19);
+    await reminders().searchDone(() async => 40);
+    now = DateTime(2026, 12, 26, 9);
+    await reminders().checkToday();
+    expect(notices.shown, isEmpty);
+    receive(20, DateTime(2026, 12, 26, 12));
+    now = DateTime(2026, 12, 27, 9);
+    await reminders().checkToday();
+    expect(notices.shown.single.body, '20 new images');
+  });
+
+  test('a clean after the search counts, and so does the reverse', () async {
+    await turnOn();
+    now = DateTime(2026, 12, 25, 8);
+    await reminders().cleaned();
+    receive(30, DateTime(2026, 12, 25, 9));
+    now = DateTime(2026, 12, 25, 10);
+    await reminders().searchDone(() async => 30);
+    receive(21, DateTime(2026, 12, 25, 11));
+    now = DateTime(2026, 12, 25, 12);
+    await reminders().cleaned();
+    receive(22, DateTime(2026, 12, 25, 13));
+    now = DateTime(2026, 12, 26, 9);
+    await reminders().checkToday();
+    expect(notices.shown.single.body, '22 new images');
+  });
+
   test(
     'images from before the last notice are no reason for another',
     () async {
