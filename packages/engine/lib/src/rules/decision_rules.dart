@@ -1329,13 +1329,14 @@ final class _Reading {
         !_notAName.contains(said[1]);
   });
 
-  static const Set<String> _signOff = <String>{
-    'from', 'love', 'by', 'aapka', 'aapki', 'tumhara', 'tumhari', 'yours', //
-  };
-  static const Set<String> _notAName = <String>{
-    'all', 'us', 'our', 'the', 'team', 'me', 'you', 'family', 'everyone', //
-    'everybody', 'home', 'heart', 'god', 'gods', 'grace', 'dil', 'sabko',
-  };
+  // Through `wordsIn`, which reads "l" as "i" as a reader may.
+  static final Set<String> _signOff = wordsIn(
+    'from love by aapka aapki tumhara tumhari yours',
+  ).toSet();
+  static final Set<String> _notAName = wordsIn(
+    'all us our the team me you family everyone everybody home heart god gods '
+    'grace dil sabko',
+  ).toSet();
 
   bool get isAboutOwnPeople =>
       has(Heading.family) || has(Heading.ownStory) || words.any(_our.contains);
