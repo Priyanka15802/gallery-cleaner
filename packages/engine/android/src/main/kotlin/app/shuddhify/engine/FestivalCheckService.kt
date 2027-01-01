@@ -13,6 +13,7 @@ class FestivalCheckService : JobService() {
     private var engine: FlutterEngine? = null
 
     override fun onStartJob(params: JobParameters): Boolean {
+        if (Reminders.waitForMorning(this)) return false
         val flutter = FlutterInjector.instance().flutterLoader()
         flutter.startInitialization(applicationContext)
         flutter.ensureInitializationComplete(applicationContext, null)

@@ -242,8 +242,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
   /// question takes a moment to appear (B81).
   bool _asking = false;
 
-  /// The phone is at work.
+  /// The phone is at work, and the button shows it.
   bool _moving = false;
+
+  /// With thousands of images the last look before our question can take seconds
+  /// (B82). After this long the button shows that something happens.
+  static const Duration _shownAfter = Duration(milliseconds: 300);
 
   late final ScanController _scan = AppScope.of(context).scan;
 
@@ -352,8 +356,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final isFirst = _scan.beforeFirstClean;
     final limit = _limit;
     // The person is asked only about ticks that still hold.
+    final slow = Timer(_shownAfter, () {
+      if (mounted) setState(() => _moving = true);
+    });
     final isSure = await _checkTicks();
+    slow.cancel();
     if (!mounted) return;
+    // It rests while our question is open.
+    if (_moving) setState(() => _moving = false);
     final asked = _review.nextMove(limit);
     if (!isSure || asked.isEmpty) {
       _say(text.moveCancelled);
