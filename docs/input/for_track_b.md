@@ -12,6 +12,15 @@ On the owner's word. Priyanka's account has little left of its week, so Track A 
 
 **The owner's answers, 30 December, 11:40 am:** yes to "Tick all" for the groups in Take a look, as he was asked: never for images with a person. Yes, a "Good Night" with a small name on it may go on being ticked. So: B76 first, then B75, with B71 beside them.
 
+**For the night of 1 January and Saturday 2 January** (B82 found a notice at two in the night before any tester could, thank you; and the third night build in which every job was green). The owner takes his exam on real New Year forwards tonight or on Saturday. What he writes comes before everything else (B14). Until then B83.
+
+- [ ] **B83. From a shelf to its brothers in Take a look** (1 Jan 2027, by Saturday 9 pm, before the freeze). C53 showed what a tester will see: of 200 drawn New Year cards Android ticks 65, and 118 wait in Take a look. Somebody who opens "New Year 2027", clears it and sees their gallery still full of New Year cards thinks that the app has missed them. It has not; it only does not say where they are.
+  1. At the end of Festivals, and on Done after a clean of that shelf, one quiet line with the number, such as "118 more may be festival cards. Have a look", that opens Take a look at just that group. The same for Good morning and for Quotes, if their group there holds at least 10. With nothing waiting there is no line.
+  2. The number is the one that stands over the group, and it follows when the careful look moves something. No image is ticked by the line itself: the group's own "Tick all" stays the only way, with all that it leaves out (B75, B81).
+  3. On the list of shelves nothing is added. The owner loves how calm it is.
+  4. English and Hindi, the other languages as before. Look at it on a narrow phone and with the largest letters.
+  *Done when:* tests for the number, for zero and for the way back, pictures in both languages, and the night build is green. If it is not calm and right by Saturday 9 pm, leave it out: nothing half done goes into the freeze.
+
 **For Friday 1 January** (B81 was the best night's work so far: 18 findings, all mended and judged by another thread, thank you). The two points for the owner in `safety5.md` stay as they are until he says something else. B82 is for today. Tonight after 9 he takes his own exam on real New Year forwards; what he writes comes before everything else (B14).
 
 - [x] **B82. The first week of January, as a tester lives it** (1 Jan 2027, by Saturday noon). Fourteen people install the app in the next days, with a phone full of New Year forwards. Live that week before they do: Android 11 and 16 and the iPhone simulator, with the clock on the real days and a gallery that grows as theirs does (invented images only; the cards of C53 as soon as they are on GitHub).
