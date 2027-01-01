@@ -22,6 +22,11 @@ fail() {
   adb logcat -d >"$out/logcat.txt" || true
   adb exec-out screencap -p >"$out/screen.png" || true
   adb shell dumpsys jobscheduler "$app" >"$out/jobs.txt" || true
+  echo "What the phone shows, and the app's jobs:"
+  adb shell dumpsys notification --noredact | grep -A60 "NotificationRecord.*pkg=$app" \
+    | grep -E "NotificationRecord|android.(title|text)=|when=" | sort -u | cut -c1-300 || true
+  adb shell cat "/data/data/$app/no_backup/reminder_notices.json" || true
+  grep -E "JOB #|JOB @|Minimum latency|Run time|2132[03]" "$out/jobs.txt" | cut -c1-200 | head -40 || true
   grep -E "flutter|AndroidRuntime|JobScheduler|FestivalCheck" "$out/logcat.txt" | tail -60 | cut -c1-300 || true
   exit 1
 }
@@ -95,6 +100,7 @@ adb shell input keyevent KEYCODE_HOME
 sleep 3
 wait_for "the app to close" 30 closes
 is_scheduled || fail "The daily check was lost when the app closed."
+! has_notice || fail "A notice stands there before any check."
 adb shell date 122602142026.00
 adb shell cmd jobscheduler run -f "$app" "$job"
 wait_for "the check to wait for the morning" 30 waits_for_morning

@@ -166,12 +166,10 @@ internal class Reminders(
             now: ZonedDateTime = ZonedDateTime.now(),
         ): Boolean {
             val morning = morningAfter(now) ?: return false
-            val wait = Duration.between(now, morning).toMillis()
             val job =
                 JobInfo
                     .Builder(MORNING_JOB, ComponentName(context, FestivalCheckService::class.java))
-                    .setMinimumLatency(wait)
-                    .setOverrideDeadline(wait + TimeUnit.HOURS.toMillis(2))
+                    .setMinimumLatency(Duration.between(now, morning).toMillis())
                     .setPersisted(true)
                     .build()
             context.getSystemService(JobScheduler::class.java).schedule(job)
