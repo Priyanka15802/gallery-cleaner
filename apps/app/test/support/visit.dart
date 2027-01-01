@@ -430,6 +430,40 @@ Future<void> visitScreens(
   await go('/review', Shelf.notSure);
   await onScreen('review_not_sure_groups');
 
+  // From the end of Festivals, and from Done after it, to those of the same
+  // kind there (B83).
+  await start(LookPhone.mixed(200));
+  await tapOn(button(text.welcomeButton));
+  await tapOn(find.widgetWithText(ShelfTile, text.shelfFestivals));
+  final line = button(text.moreFestivals('57'));
+  Future<void> toTheEnd() async {
+    await tester.scrollUntilVisible(
+      line,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  await toTheEnd();
+  await onScreen('review_more');
+  // Whoever looked at it may have scrolled.
+  await toTheEnd();
+  await tapOn(line);
+  await onScreen('review_one_group');
+  await back();
+  await tapOn(moveButton(text));
+  await tapOn(moveButton(text).last);
+  await onScreen('done_more_pro');
+  await go(
+    '/done',
+    Moved(
+      tester.widget<DoneScreen>(find.byType(DoneScreen)).result,
+      from: Shelf.festivals,
+    ),
+  );
+  await onScreen('done_more');
+
   // On an iPhone the bin shows steps instead of buttons.
   final iPhone = FakeEngine(
     count: 300,

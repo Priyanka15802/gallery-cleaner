@@ -15,6 +15,7 @@ import 'screens/space_screen.dart';
 import 'screens/videos_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/year_screen.dart';
+import 'state/review_controller.dart';
 import 'state/year_back.dart';
 import 'widgets/lens_flight.dart';
 
@@ -31,7 +32,7 @@ abstract final class Routes {
   /// Scan and reveal: shelves grow here while the scan runs.
   static const String shelves = '/shelves';
 
-  /// Takes a [Shelf].
+  /// Takes a [Shelf], or a [LookGroup] for that one group of Take a look.
   static const String review = '/review';
 
   /// What is ticked on all shelves together.
@@ -84,13 +85,13 @@ abstract final class Routes {
   static Widget _page(RouteSettings to) => switch (to.name) {
     permission => const PermissionScreen(),
     shelves => const ShelvesScreen(),
-    review => ReviewScreen(shelf: to.arguments! as Shelf),
+    review => switch (to.arguments) {
+      final LookGroup only => ReviewScreen(shelf: Shelf.notSure, only: only),
+      _ => ReviewScreen(shelf: to.arguments! as Shelf),
+    },
     done => switch (to.arguments) {
-      Moved(:final result, :final videos, :final more) => DoneScreen(
-        result: result,
-        videos: videos,
-        more: more,
-      ),
+      Moved(:final result, :final from, :final videos, :final more) =>
+        DoneScreen(result: result, from: from, videos: videos, more: more),
       _ => DoneScreen(result: to.arguments! as BinResult),
     },
     everything => const ReviewScreen.everything(),
