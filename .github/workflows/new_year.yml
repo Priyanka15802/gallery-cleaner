@@ -3,7 +3,7 @@ name: new-year
 # about 100 traps, reads them with the real readers on an Android emulator and in
 # an iPhone simulator as cards.yml does, lets the rules decide, and writes
 # new_year_wave.md. The job "truth" gives the numbers on the true words within
-# minutes. Start it by hand, or push to a branch named claude/c-c53-run...
+# minutes. Start it by hand, or push to a branch named claude/ny-run... (not claude/c-...-run, which starts cards.yml too)
 on:
   workflow_dispatch:
     inputs:
@@ -22,7 +22,7 @@ on:
         type: string
         default: ""
   push:
-    branches: ["claude/c-c53-run*"]
+    branches: ["claude/ny-run*"]
     paths:
       - "testdata/cards/**"
       - ".github/workflows/new_year.yml"

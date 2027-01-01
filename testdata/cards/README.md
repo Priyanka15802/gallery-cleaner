@@ -65,7 +65,7 @@ python3 testdata/cards/new_year.py              # draws out/new_year/gallery, ab
 python3 testdata/cards/new_year.py --plan       # writes new_year.csv again after a change
 ```
 
-`.github/workflows/new_year.yml` reads them on both phones as `cards.yml` does, with `CARDS_CSV=testdata/cards/new_year.csv`, and `score_new_year.py` writes `new_year_wave.md`: for each style how many stand ticked, on their shelf without a tick, in Take a look and nowhere, and where every trap went. Its job `truth` gives the numbers on the true words within minutes. A push to a branch named `claude/c-c53-run...` starts it.
+`.github/workflows/new_year.yml` reads them on both phones as `cards.yml` does, with `CARDS_CSV=testdata/cards/new_year.csv`, and `score_new_year.py` writes `new_year_wave.md`: for each style how many stand ticked, on their shelf without a tick, in Take a look and nowhere, and where every trap went. Its job `truth` gives the numbers on the true words within minutes. A push to a branch named `claude/ny-run...` starts it; a name like `claude/c-...-run` would start `cards.yml` too.
 
 | Group | Count | What |
 | --- | --- | --- |
