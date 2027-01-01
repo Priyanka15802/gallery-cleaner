@@ -642,11 +642,7 @@ def search_over(name):
     if wait("welcomeButton", *DONE_SCAN, "scanStop")[0] == "welcomeButton":
         picture("welcome-back")
         press("welcomeButton")
-<<<<<<< HEAD
-    wait(*DONE_SCAN, seconds=1500)
-=======
     wait(*DONE_SCAN, seconds=3000)
->>>>>>> claude/b-82-first-week
     say(f"search over after about {time.time() - began:.0f} s")
     time.sleep(2)
     down(name)

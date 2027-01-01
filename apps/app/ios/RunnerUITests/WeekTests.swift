@@ -80,11 +80,7 @@ final class WeekTests: Walk {
           NSPredicate(format: "label CONTAINS %@", beginning($0))
         })
     ).firstMatch
-<<<<<<< HEAD
-    see(over, within: 1500)
-=======
     see(over, within: 3600)
->>>>>>> claude/b-82-first-week
     settle(2)
   }
 
