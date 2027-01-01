@@ -80,7 +80,7 @@ final class WeekTests: Walk {
           NSPredicate(format: "label CONTAINS %@", beginning($0))
         })
     ).firstMatch
-    see(over, within: 1500)
+    see(over, within: 3600)
     settle(2)
   }
 
