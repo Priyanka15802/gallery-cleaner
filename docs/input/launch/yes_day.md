@@ -4,7 +4,7 @@ For the owner. Google has checked who you are, and the account is open. One hour
 
 ## Today, while you wait (30 minutes, needs no account at Google)
 
-1. Do parts 1 to 4 of [`first_upload.md`](first_upload.md): Java, the download, signing, and the second copy of your key. **The number of the file must be 384 or higher** (part 2 there says why and where to look). Signing needs only your Mac and GitHub. After that, half of the hour is behind you, and you know that it works on your Mac.
+1. Do parts 1 to 4 of [`first_upload.md`](first_upload.md): Java, the download, signing, and the second copy of your key. **Part 2 there says which number the file must have, or that you should still wait.** Signing needs only your Mac and GitHub. After that, half of the hour is behind you, and you know that it works on your Mac.
 2. Read the five questions at the end of this page and settle them.
 3. Lay ready for the money part: your bank's SWIFT code and account number, and the account holder's name exactly as on the statement.
 4. Write down the Gmail address that the Play Store uses on each of your two phones, the Pixel and the Galaxy M31.
@@ -17,7 +17,7 @@ The minutes are our estimate. Nobody has walked this in Play Console yet.
 | --- | --- | --- |
 | 0 to 5 | Is your identity shown as verified? Does Home still ask for the check with an Android phone? | `stores_step_by_step.md`, steps 14 to 17 |
 | 5 to 15 | Create the app. **After this the app id `app.tidymento.gallery` stays for ever.** | Steps 27 to 36 |
-| 15 to 25 | Is there a newer file than the one you signed? Then download and sign again. The one you have is good too, if its number is **384 or higher**. Never upload a lower one. | `first_upload.md`, parts 2 and 3 |
+| 15 to 25 | Is there a newer file than the one you signed? Then download and sign again. The one you have is good too, if its number is not below the one that part 2 names. Never upload a lower one. | `first_upload.md`, parts 2 and 3 |
 | 25 to 40 | Give the file to Google, for the internal test | `first_upload.md`, part 5 |
 | 40 to 50 | Start the test, and name yourself as the tester, with the addresses of both phones | `stores_step_by_step.md`, part 6b, d to f |
 | 50 to 60 | Remove the test build from GitHub from that phone, open the link there and install | Part 6b, g |
