@@ -33,7 +33,7 @@ Have these ready. Without them, you will stop halfway. The top of [`store/README
 | Your full legal name, Nitin Vijay Pandit, spelled the same in both accounts. It is in `ownerName` since 29 December | Both stores, copyright line, website | [`brand/brand.json`](../../../brand/brand.json) |
 | The website live, with `privacy.html`, `hi/privacy.html`, `support.html` and `hi/support.html` showing your name and the support email | Both stores | "Check first" in [`store/README.md`](../../../store/README.md) |
 | The private Android upload key and its password. It is made on your Mac during the first upload, not before. | Google Play | Part 3 of [`first_upload.md`](first_upload.md) |
-| A Mac with Xcode 26 or later | The iPhone build | [`tool/RELEASE.md`](../../../tool/RELEASE.md) |
+| A Mac with Xcode 26 or later | The iPhone build | [`iphone_upload.md`](iphone_upload.md) |
 | An Android phone with Android 10 or later that is not rooted | Google's device check | Below, step 15 |
 | A credit or debit card in your own name. Not a prepaid card. | Google's fee | Below, step 9 |
 | An Indian government photo ID and a proof of address issued within the last 90 days, with the same name and address as each other | Google's identity check | Below, steps 11 and 12 |
@@ -266,7 +266,7 @@ Apple's rules, quoted: "Enrollment in India is only available through the Apple 
 12. Review the Apple Developer Program License Agreement and tap **Agree**. **[Owner only]**
 13. Review the yearly subscription and its price in rupees, and tap **Subscribe**. You can pay with a payment method on your Apple Account; for developers in India, Apple Account balance is also accepted. **[Owner only]**
 14. Wait for the confirmation email. If none comes "within 24 hours", contact Apple Developer Support with your Enrollment ID.
-15. On developer.apple.com/account, note your Team ID (ten letters and digits). The iPhone build needs it as `APPLE_TEAM_ID`. It is not secret, but keep it out of this repository.
+15. On developer.apple.com/account, note your Team ID (ten letters and digits). Signing the iPhone app asks for it. It is not secret, but keep it out of this repository.
 
 ## 2. Agreement, tax and bank (App Store Connect > Business)
 
@@ -351,11 +351,11 @@ The product is sent for review later, with the first App Store version: "The fir
 
 Sources: [Upload builds](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/) (read 25 Dec 2026), [Export compliance for beta builds](https://developer.apple.com/help/app-store-connect/test-a-beta-version/provide-export-compliance-information-for-beta-builds/) (read 25 Dec 2026), and [`tool/RELEASE.md`](../../../tool/RELEASE.md).
 
-Who does it: you, on your Mac. The repository's `iphone` workflow (`.github/workflows/iphone.yml`) only builds for the simulator and rehearses an App Store archive "without an Apple account. Its files are not kept." It cannot upload. Apple requires iOS apps to be built with Xcode 26 or later. **[Not ready: the iPhone engine is not ticked in [`docs/TRACK_A.md`](../../TRACK_A.md) (A10, waiting for a run on your iPhone), and "Check first" in [`store/README.md`](../../../store/README.md) is still open]**
+Who does it: you, on your Mac, with Xcode 26 or later and nothing else. GitHub builds the app, and Xcode signs it. **Every tap is in [`iphone_upload.md`](iphone_upload.md)**, which takes the place of steps 62 to 66. (With Flutter on the Mac, [`tool/RELEASE.md`](../../../tool/RELEASE.md) has the other way.) **[Not ready: "Check first" in [`store/README.md`](../../../store/README.md) is still open, and the app was not tried on a real iPhone yet, A10 in [`docs/TRACK_A.md`](../../TRACK_A.md)]**
 
-62. Open Xcode, go to **Xcode > Settings > Accounts**, and sign in with your Apple Account.
-63. Get the newest `main` and run `APPLE_TEAM_ID=XXXXXXXXXX bash tool/build_release.sh iphone`, with your Team ID from step 15 in place of the Xs.
-64. Find the `.ipa` in `out/release/iphone-<version>-<number>/`, and keep that whole folder.
+62. Open Xcode, go to **Xcode > Settings > Apple Accounts**, and sign in with your Apple Account.
+63. Download `app-store.zip` and paste the one line from `iphone_upload.md`, part 2. It asks for your Team ID from step 15.
+64. Find the `.ipa` in `app-store/finished`, and keep the whole folder `app-store`.
 65. Install Apple's free **Transporter** app from the Mac App Store and sign in with your Apple Account. (Apple's page links to Transporter's own help for the steps.)
 66. Add the `.ipa` to Transporter and click **Deliver**.
 67. Wait for Apple's email that the build has been processed.

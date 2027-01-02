@@ -1,0 +1,70 @@
+name: app-store
+# Builds the iPhone app for the App Store from main and leaves it unsigned. Xcode on the
+# owner's Mac signs it: docs/input/launch/iphone_upload.md. It is started by hand and by
+# nothing else, and it sends nothing to Apple. iphone.yml rehearses it in pull requests.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: app-store-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The build number counts the changes.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash tool/build_release.sh iphone --unsigned ${{ github.ref != 'refs/heads/main' && '--rehearsal' || '' }}
+      - run: bash tool/walk_app_store.sh out/app-store.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-store
+          path: out/app-store.zip
+          if-no-files-found: error
+
+  # The owner's Mac may have this one. It holds nothing up, because GitHub rarely has such a
+  # Mac free and then gives the job up. If it ran and is red, the page needs a second look.
+  xcode-27:
+    needs: build
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-store
+          path: out
+      - run: bash tool/walk_app_store.sh out/app-store.zip
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-store
+          path: files
+      - name: Replace the last file
+        run: |
+          name="$(unzip -Z1 files/app-store.zip | sed -n 's|^app-store/archive/iphone-\([^/]*\)\.xcarchive/.*|\1|p' | head -1)"
+          [ -n "$name" ]
+          gh release delete app-store --yes --cleanup-tag || true
+          gh release create app-store files/app-store.zip --prerelease --target "$GITHUB_SHA" \
+            --title "For the App Store: ${name/-/, number }" \
+            --notes "For the owner only. Nobody can install this file: it is not signed yet. The next steps are in [iphone_upload.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/input/launch/iphone_upload.md)."
