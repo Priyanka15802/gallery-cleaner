@@ -41,7 +41,8 @@ jobs:
     needs: script
     if: needs.script.outputs.exists == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # The search on Android 11 takes longer on some nights: the job took from 38 to 50 minutes.
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
