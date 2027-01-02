@@ -22,17 +22,17 @@ What happens if the work is put off or interrupted. Paste this:
 
 ## The video
 
-Google wants to see that the person starts the work, and what the notification does. **The film is ready**, so nobody has to film: `search_behind_other_apps.mp4`, 32 seconds, without sound. It is in the project of Track B (Library, `track-b/b57/`), not in this repository. It was taken in one piece on 27 December 2026, on a simulated phone with Android 16, and shows invented images only. A dot shows where the finger is.
+Google wants to see that the person starts the work, and what the notification does. **The film is ready**, so nobody has to film: `search_behind_other_apps.mp4`, 35 seconds, without sound. It is in the project of Track B (Library, `track-b/b85/`), not in this repository. Do not use the one in `track-b/b57/`, which shows an older app. It was taken in one piece on 2 January 2027, on a simulated phone with Android 16, and shows invented images only. A dot shows where the finger is.
 
 | Seconds | What happens | What can be seen |
 | --- | --- | --- |
 | 0 to 4 | {name} is opened | Its first screen |
 | 4 to 6 | A tap on Start | The search begins after the tap |
 | 6 to 11 | Nothing is touched | The progress, and the line "Still looking. You can use other apps meanwhile." |
-| 11 to 15 | The home screen, then the phone's clock | {name} is no longer on the screen |
-| 15 to 23 | The notifications are pulled down | The notification with the progress, which goes on growing (from 80 to 82 images; a simulated phone is slow), and Stop |
-| 23 to 26 | A tap on Stop | The notification goes away |
-| 26 to 32 | {name} is opened again | After a moment: "You stopped the search. It can continue from where it stopped." |
+| 11 to 16 | The home screen, then the phone's clock | {name} is no longer on the screen |
+| 16 to 23 | The notifications are pulled down | The notification with the progress, which goes on growing (from 77 to 80 images; a simulated phone is slow), and Stop |
+| 23 to 27 | A tap on Stop | The notification goes away |
+| 27 to 35 | {name} is opened again | After a moment: "You stopped the search." |
 
 **What is left to do**
 
