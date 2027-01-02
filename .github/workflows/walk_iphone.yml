@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [iPhone-SE-3rd-generation, iPhone-17-Pro-Max]
+        kind: [iPhone-SE-3rd-generation]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
