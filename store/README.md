@@ -2,7 +2,7 @@
 
 Everything for the Google Play and App Store pages, in English, Hindi and Marathi.
 
-## Still missing before the upload to Google (29 December 2026)
+## Still missing before the upload to Google (2 January 2027)
 
 The order for the day when Google approves the account, with five questions: [`yes_day.md`](../docs/input/launch/yes_day.md).
 
@@ -64,7 +64,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 
 - [ ] The owner has decided to go ahead with the name, after a trademark lawyer's view or without one.
 - [x] The new icon is in `brand/icons`, and `make.sh` was run after that.
-- [x] The pack was read beside the app of 27 December (B52) and again beside that of 29 December (B67), and names nothing that is not in it.
+- [x] The pack was read beside the app of 27 December (B52) again beside that of 29 December (B67) and that of 2 January (B85), and names nothing that is not in it.
 
 **Before the closed test, the first time Google and other people see it:**
 
@@ -86,7 +86,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 
 - [ ] `ready/forms/google_play_search_behind_other_apps.md` was compared with that version, its film still looks like the app, the film is on YouTube, and the texts and its address are in Play Console. The steps are there. Not for the first upload.
 - [x] The website's privacy page names it, in both languages. It says that not every version of the app can do it, and that How it works in the app says whether yours can.
-- [ ] The owner has added this notification to "Notices" in `docs/PRODUCT.md`, which allows two kinds. This is a third.
+- [x] "Notices" in `docs/PRODUCT.md` names this notification as the third kind.
 
 **Before the iPhone version goes to Apple:**
 
@@ -112,7 +112,7 @@ Film again after a changed screen, watch all nine from beginning to end, and rep
 **Do**
 - Pay for and open the two accounts, and create the product `pro_lifetime` in each.
 - Keep paying for tidymento.app every year (it is with Hostinger). The app and both stores link to it.
-- Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from the project's Library (`track-b/b70/films`, of 30 December) or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
+- Put the films on GitHub: https://github.com/Priyanka15802/gallery-cleaner/releases/new, tag `film`, the nine files from the project's Library (`track-b/b85/films`, of 2 January 2027, no older ones) or from `out/film`, and tick "Set as a pre-release". Everybody can see them there.
 - Put the wide films on YouTube, if Google Play should show one. Nobody else may publish them.
 - Take the picture of the Pro page for Apple, on a real iPhone.
-- Put the film for Google's form on YouTube as "unlisted", before a version in which the search goes on behind other apps. It is filmed (B57): see "Check first".
+- Put the film for Google's form on YouTube as "unlisted", before a version in which the search goes on behind other apps. It was filmed again on 2 January 2027 (B85, `track-b/b85/` in the project's Library), because the one of 27 December shows an older app: see "Check first".

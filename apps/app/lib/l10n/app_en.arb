@@ -941,7 +941,7 @@
   "@blurredTitle": {
     "description": "Photos from the person's own camera: the line on Your forwards and the page behind it."
   },
-  "blurredNote": "Photos from your camera that are hard to make out. Nothing is ticked for you, and \"Tick all\" leaves out those on which we find a person. We can miss someone, so please look before you choose.",
+  "blurredNote": "Photos from your camera that are hard to make out. Nothing is ticked for you, and “Tick all” leaves out those on which we find a person. We can miss someone, so please look before you choose.",
   "@blurredNote": {
     "description": "At the top of that page. The words in quotes are the button screenshotsTickYear."
   },
