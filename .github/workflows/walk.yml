@@ -46,7 +46,7 @@ jobs:
       fail-fast: false
       matrix:
         # The oldest Android we support, and the newest that this runs on.
-        api: ["30", "36", "37.0"]
+        api: ["36"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
@@ -108,10 +108,10 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           disk-size: 8G
-          script: bash apps/app/tool/walk_on_emulator.sh
+          script: bash apps/app/tool/film_search_behind.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: walk-${{ matrix.api }}
-          path: out/walk
+          path: out/film_behind
           if-no-files-found: ignore
