@@ -8,7 +8,9 @@ For the owner, on the Mac. These scripts only write files. They upload nothing. 
 
 Started by hand with `search_behind`, `upload.yml` makes `second-upload.zip` instead, on the page `second-upload`: the bundle in which a search goes on behind other apps. It first tries the apps out of that bundle on Android 14 and 16. The guide is `docs/input/launch/second_upload.md`.
 
-The rest of this page is the way with Flutter on the Mac. Both use the same key.
+For the iPhone, `app_store.yml`, started by hand and by nothing else, builds the archive from `main` without a signature and puts `app-store.zip` on the page `app-store`. `sign_app_store.sh`, inside the zip, asks for the Team ID, lets Xcode on the owner's Mac sign, and checks that nothing but the signature is new. The guide is `docs/input/launch/iphone_upload.md`.
+
+The rest of this page is the way with Flutter on the Mac. Both ways to Google use the same key.
 
 ## Once
 
