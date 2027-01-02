@@ -220,8 +220,9 @@ class Walk: XCTestCase {
     for turn in 0..<24 {
       if element.waitForExistence(timeout: turn == 0 ? 20 : 1) {
         let middle = element.frame.midY
-        // Not under the bar at the top, nor under the line at the bottom.
-        if middle > 60 && middle < screen.height - 25 && element.isHittable { return element }
+        // Not under the bar at the top, nor under the line at the bottom. An iPhone with a
+        // home button has so low a bar that its own buttons are only 54 points down.
+        if middle > (screen.height < 700 ? 40 : 60) && middle < screen.height - 25 && element.isHittable { return element }
       }
       let up = turn % 12 < 8
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.7 : 0.4)).press(
