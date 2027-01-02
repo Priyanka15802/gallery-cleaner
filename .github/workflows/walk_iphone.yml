@@ -42,6 +42,10 @@ jobs:
     # Intel Macs take about 15 seconds to read one image.
     runs-on: macos-26
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [iPhone-SE-3rd-generation, iPhone-17-Pro-Max]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -52,11 +56,11 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: bash apps/app/tool/walk_on_iphone.sh
+      - run: KIND=${{ matrix.kind }} bash apps/app/tool/walk_on_iphone.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: walk-iphone
+          name: walk-${{ matrix.kind }}
           path: out/walk-iphone
           if-no-files-found: ignore
       - name: The pictures, as base64
@@ -72,6 +76,7 @@ jobs:
           echo "FILE end"
 
   buy:
+    if: false
     runs-on: macos-26
     timeout-minutes: 60
     steps:

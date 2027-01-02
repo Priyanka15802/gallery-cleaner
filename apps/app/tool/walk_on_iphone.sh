@@ -18,13 +18,13 @@ mkdir -p "$out"
 
 # The newest iPhone that this Mac has. Always a new one, without old photos.
 read -r kind system <<<"$(xcrun simctl list -j | python3 -c '
-import json, sys
+import json, os, sys
 found = json.load(sys.stdin)
 system = max((r for r in found["runtimes"] if r["isAvailable"] and r["platform"] == "iOS"),
              key=lambda r: [int(n) for n in r["version"].split(".")])
 kinds = [k["identifier"] for k in system["supportedDeviceTypes"] if k["productFamily"] == "iPhone"]
-usual = [k for k in kinds if k.endswith("iPhone-17")]
-print((usual or kinds)[-1], system["identifier"])')"
+usual = [k for k in kinds if k.endswith(os.environ["KIND"])]
+print(usual[-1], system["identifier"])')"
 phone="$(xcrun simctl create walk "$kind" "$system")"
 echo "$kind with $system"
 log=

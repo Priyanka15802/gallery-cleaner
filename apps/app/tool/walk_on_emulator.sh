@@ -114,8 +114,8 @@ adb logcat -c
 # The oldest Android keeps the emulator's own small screen, 320 by 640. The others get
 # one that is common on phones in India, 360 by 800, with sharp letters.
 if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -gt 30 ]; then
-  adb shell wm size 720x1600
-  adb shell wm density 320
+  adb shell wm size 1080x2400
+  adb shell wm density 360
 fi
 IFS=x read -r wide high <<<"$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*: //')"
 
