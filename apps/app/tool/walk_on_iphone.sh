@@ -100,6 +100,15 @@ walk() {
       walk "$1" "$2" "$3again-"
       return
     fi
+    # A Mac so slow that Apple's test tool gave up before it had sent a tap. Nothing is known
+    # about the app then. Only the first walk can start over, because the others need it.
+    if [ "$1" = testMoving ] && [[ "$3" != *again- ]] \
+      && grep -q "Timed out while synthesizing event" "$out/$3$1.txt"; then
+      echo "::warning::$1: the Mac was too slow to send a tap. Once more on a new phone."
+      new_phone "$gallery" first-start-again
+      walk "$1" "$2" "$3again-"
+      return
+    fi
     grep -E "error:|^WALK|    t =.*Tap" "$out/$3$1.txt" | cut -c1-300 | tail -40
     echo "The screen says:"
     sed -n '/ON-THE-SCREEN/,/Path to element/p' "$out/$3$1.txt" | grep label: | cut -c1-250 | head -80
