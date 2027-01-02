@@ -136,8 +136,10 @@ list() { (cd "$1" && find . -type f ! -path '*/_CodeSignature/*' ! -name embedde
 # What a program does lies between its first section and its last segment. Before that is
 # the table of contents, and in the last segment the names and the signature.
 body() {
-  local from to
-  read -r from to < <(otool -l "$1" | awk '
+  local from to one="$work/one"
+  # Some programs lie in a wrapper for several kinds of processor, which signing can rewrite.
+  lipo "$1" -thin arm64 -output "$one" 2>/dev/null || cp "$1" "$one"
+  read -r from to < <(otool -l "$one" | awk '
     $1 == "Section" { section = 1 }
     $1 == "cmd" { section = 0 }
     $1 == "segname" { segment = $2 }
@@ -145,7 +147,7 @@ body() {
     !section && $1 == "fileoff" && segment == "__LINKEDIT" { to = $2 }
     END { print from + 0, to + 0 }')
   [ "$from" -gt 0 ] && [ "$to" -gt "$from" ] || return 1
-  head -c "$to" "$1" | tail -c "+$((from + 1))" | shasum -a 256
+  head -c "$to" "$one" | tail -c "+$((from + 1))" | shasum -a 256
 }
 same() {
   local a="$built/$1" b="$signed/$1" x y

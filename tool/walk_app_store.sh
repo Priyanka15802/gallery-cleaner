@@ -103,6 +103,9 @@ case "$FAKE" in
   less) rm "$app/PrivacyInfo.xcprivacy" ;;
   # One byte in the middle of what the app does.
   code) printf '\xff' | dd of="$app/Frameworks/App.framework/App" bs=1 seek=2000000 conv=notrunc 2>/dev/null ;;
+  # The same programs without their wrapper for several kinds of processor.
+  thin) lipo "$app/Frameworks/App.framework/App" -thin arm64 -output "$work/thin"
+    cat "$work/thin" >"$app/Frameworks/App.framework/App" ;;
   strip) xcrun strip -x "$app/Frameworks/App.framework/App" 2>/dev/null ;;
 esac
 cp "$profile" "$app/embedded.mobileprovision"
@@ -135,8 +138,9 @@ if [ ! -d /Applications/Xcode.app ]; then
   refuse "Xcode was not found" "$work/fake" "$team"
 fi
 
-# Xcode may take out the names of parts, which changes nothing that the app does.
-for fake in strip good; do
+# Xcode may take out the names of parts or the wrapper of a program. Neither changes what
+# the app does.
+for fake in strip thin good; do
   echo "--- It has to work: $fake"
   # Small letters and a space, as somebody may type or paste it.
   walk "$work/fake" " abcde12345 " || fault "It stopped, although everything was right ($fake)."
