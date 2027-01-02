@@ -220,7 +220,8 @@ final class WalkTests: Walk {
       press(row)
       settle()
       picture(name)
-      swipeBack(to: "settingsTextSize")
+      // It stands between these rows, so it is on the screen of a small phone too.
+      swipeBack(to: "proRestore")
     }
     find(text("eraseTitle"))
     picture("settings-further-down")
