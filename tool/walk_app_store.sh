@@ -9,6 +9,9 @@ zip="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 work="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$work"' EXIT
 fail() { echo "::error::$1"; exit 1; }
+# A Mac takes a quarter of an hour to get here, so one fault does not hide the next ones.
+faults=0
+fault() { echo "::error::$1"; faults=$((faults + 1)); }
 xcodebuild -version
 folder="$work/Downloads/app-store"
 team=ABCDE12345
@@ -31,16 +34,16 @@ walk() {
 # refuse <words expected> <path in front> <typed line>
 refuse() {
   echo "--- It has to stop: $1"
-  if walk "$2" "$3"; then fail "It went on, although it had to stop: $1"; fi
-  grep -qF "$1" "$work/said" || fail "It stopped for another reason than: $1"
-  [ ! -e "$folder/finished" ] || fail "It left a file that looks finished."
+  if walk "$2" "$3"; then fault "It went on, although it had to stop: $1"; fi
+  grep -qF "$1" "$work/said" || fault "It stopped for another reason than: $1"
+  ! compgen -G "$folder/finished/*" >/dev/null || fault "It left a file that looks finished."
 }
 developer="$(xcode-select -p)"
 [ -z "${DEVELOPER_DIR:-}" ] || developer="$DEVELOPER_DIR"
 
 echo "--- The zip holds what the owner needs, and nothing secret"
 unpack
-[ "$(cd "$folder" && ls | tr '\n' ' ')" = "READ ME.txt SHA256SUMS archive brand tool " ] || fail "Something else is in the zip."
+[ "$(cd "$folder" && LC_ALL=C ls | tr '\n' ' ')" = "READ ME.txt SHA256SUMS archive brand tool " ] || fail "Something else is in the zip."
 if find "$folder" \( -name '*.p12' -o -name '*.p8' -o -name '*.jks' -o -name '*.keystore' -o -name '*.pem' \
   -o -name '*.cer' -o -name '*.mobileprovision' -o -name '.env*' -o -name '.git*' \) | grep .; then
   fail "These do not belong in the zip."
@@ -136,7 +139,8 @@ fi
 for fake in strip good; do
   echo "--- It has to work: $fake"
   # Small letters and a space, as somebody may type or paste it.
-  walk "$work/fake" " abcde12345 " || fail "It stopped, although everything was right ($fake)."
-  [ "$(find "$folder/finished" -name '*.ipa' | wc -l)" -eq 1 ] || fail "There is no finished .ipa."
+  walk "$work/fake" " abcde12345 " || fault "It stopped, although everything was right ($fake)."
+  [ "$(find "$folder" -path "*finished*.ipa" | wc -l)" -eq 1 ] || fault "There is no finished .ipa."
 done
+[ "$faults" -eq 0 ] || fail "$faults faults, in the lines above."
 echo "Good: the whole way works up to Apple. Only a Mac with a paid Apple account can show the rest."

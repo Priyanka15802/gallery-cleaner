@@ -157,7 +157,7 @@ same() {
 }
 list "$built" >"$work/before"
 list "$signed" >"$work/after"
-changed="$(diff "$work/before" "$work/after" | sed -n 's/^[<>] //p')"
+changed="$(diff "$work/before" "$work/after" | sed -n 's/^[<>] //p' || true)"
 count=0
 while IFS= read -r file; do
   count=$((count + 1))
