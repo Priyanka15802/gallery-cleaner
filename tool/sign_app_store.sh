@@ -121,8 +121,11 @@ codesign -d --entitlements - --xml "$signed" >"$work/rights.plist" 2>/dev/null |
 # Without this right Apple takes the file, but TestFlight cannot use it.
 [ "$(value "$work/rights.plist" beta-reports-active)" = true ] \
   || stop "The signature is not one for TestFlight and the App Store. Copy this text into the project conversation."
-security cms -D -i "$signed/embedded.mobileprovision" >"$work/profile.plist" 2>/dev/null \
-  || stop "Apple's profile is missing in the app."
+[ -f "$signed/embedded.mobileprovision" ] || stop "Apple's profile is missing in the app."
+# Apple's own command for this wants a keychain, and fails without saying why.
+openssl smime -verify -noverify -inform DER -in "$signed/embedded.mobileprovision" -out "$work/profile.plist" 2>/dev/null \
+  || security cms -D -i "$signed/embedded.mobileprovision" >"$work/profile.plist" 2>/dev/null \
+  || stop "Apple's profile in the app could not be read. Copy this text into the project conversation."
 [ "$(value "$work/profile.plist" Entitlements:application-identifier)" = "$team.$app_id" ] \
   || stop "Apple's profile in the app is for another app."
 if [ -n "$(value "$work/profile.plist" ProvisionedDevices)$(value "$work/profile.plist" ProvisionsAllDevices)" ]; then
