@@ -111,7 +111,7 @@ Apple's pages give no processing time for an individual's membership; they say o
 | Thu 7 Jan | Sun 10 Jan | Mon 11 Jan | Wed 13 Jan | Fri 15 Jan | Sun 17 Jan | Wed 20 Jan | Thu 21 Jan |
 | Fri 8 Jan | Mon 11 Jan | Tue 12 Jan | Thu 14 Jan | Sat 16 Jan | Mon 18 Jan | Thu 21 Jan | Fri 22 Jan |
 
-When TestFlight's review takes longer, T and everything after it move; when App Review takes longer, R moves. **The iPhone build for the App Store (step I + 3) cannot be made before the freeze and is not ready without Flutter on the Mac** (`stores_step_by_step.md`, Part 2, steps 62–64; only the trial build of A41 is made on GitHub). See "What changes on 4 January".
+When TestFlight's review takes longer, T and everything after it move; when App Review takes longer, R moves. **The iPhone file for the App Store (step I + 3) is made on GitHub's Mac** and waits on [its page](https://github.com/Priyanka15802/gallery-cleaner/releases/tag/app-store). You sign it with Xcode alone ([`iphone_upload.md`](iphone_upload.md)), on any later day. See "What changes on 4 January".
 
 **Release the iPhone first, or wait?** Play cannot come before late January, and Sankranti and Republic Day forwards fall in between, so this plan releases the iPhone version on R. If you would rather launch both together, leave the approved iPhone version waiting ("Pending Developer Release"; Apple emails a reminder after 30 days) and move the posts of R + 1 and of 27 January to L + 1.
 
@@ -149,12 +149,12 @@ The website lives in its own repository. Keep that one public: GitHub Pages is "
 
 **Before you switch (Mon 4 Jan, about 20 minutes):**
 
-1. **The last free builds come from the frozen code.** After 9 pm on 3 January, open **Actions > nightly > Run workflow** on `main`. If a build is still running, yours waits until that one has ended. Its page should name the last commit before the freeze.
-2. **Download, sign and keep:** download `first-upload.zip` (Releases, "For Google Play") and `iphone-trial.zip` (Releases, `nightly`). **Sign the frozen bundle now** with `first_upload.md` Parts 2 to 4, whether U has come or not; the key is made then if it does not exist yet. Keep the signed `.aab`, the `finished` folder and `iphone-trial.zip` on the Mac, and a second copy on a drive.
+1. **The last free builds come from the frozen code.** After 9 pm on 3 January, open **Actions > nightly > Run workflow** on `main`. If a build is still running, yours waits until that one has ended. Its page should name the last commit before the freeze. Then the same with **Actions > app-store > Run workflow**: the iPhone file for the App Store. Nothing else makes that one.
+2. **Download, sign and keep:** download `first-upload.zip` (Releases, "For Google Play"), `iphone-trial.zip` (Releases, `nightly`) and `app-store.zip` (Releases, "For the App Store", to be signed once Apple has approved you). **Sign the frozen bundle now** with `first_upload.md` Parts 2 to 4, whether U has come or not; the key is made then if it does not exist yet. Keep the signed `.aab`, the `finished` folder and `iphone-trial.zip` on the Mac, and a second copy on a drive.
 3. **Stop the timer:** **Actions**, click `pulse` in the left list, click the three-dot button "Show workflow options", **Disable workflow**. `nightly` has no timer of its own any more: only `pulse` and you start it. You can switch `pulse` on again in the same place.
 4. **Then make the code private.** Do not touch the website's repository.
 
-After 4 January, a new bundle or a new iPhone build needs either a Mac with Flutter (`tool/RELEASE.md`) or a paid GitHub month, and signing a bundle from GitHub with `first_upload.md` needs a token (point 4 above). Plan so that the frozen files are the ones you upload. The iPhone build for the App Store (table C, I + 3) is not made by GitHub today; if it is to be, Track A has to add that before 3 January.
+After 4 January, a new bundle or a new iPhone build needs either a Mac with Flutter (`tool/RELEASE.md`) or a paid GitHub month, and signing a bundle from GitHub with `first_upload.md` needs a token (point 4 above). Plan so that the frozen files are the ones you upload. The iPhone file for the App Store (table C, I + 3) is one of them: signing it later costs no GitHub minutes.
 
 ---
 
@@ -416,7 +416,7 @@ On iPhone, change "bring it back from the Bin" to "bring it back from Photos > R
 
 ### Day I + 3 — Build and upload the iPhone app
 
-**Step (20 min, if the Mac is ready):** Part 2, steps 62–68. **Not ready on 27 December:** this needs Flutter on the Mac (step 63), and GitHub makes only the trial build. Until there is a way, the iPhone steps from here wait.
+**Step (20 min, with Xcode installed):** [`iphone_upload.md`](iphone_upload.md), then Part 2, steps 67 and 68. Nobody has walked the part after the Team ID yet, so leave some time.
 **To:** Apple.
 
 ### Day I + 4 — Send the iPhone version to TestFlight review
@@ -645,8 +645,8 @@ Rules for every reply: the language of the review; a word or two changed so it f
 
 1. **Day A itself, and Google's first review of the closed test.** Until the track is "Published" there is no opt-in link, so every Android date waits on it.
 2. **The 12th tester opting in with the right Gmail the day after P, and staying.** Holidays, a different Gmail in Play Store, or one uninstall moves the application day by day. Collecting the addresses before A (B1, B2) is what makes D = P + 1 possible.
-3. **The free builds ending on 4 January.** If the frozen `first-upload.zip` and `iphone-trial.zip` are not downloaded first, a new one costs Mac minutes or a Mac with Flutter.
-4. **The iPhone path:** Apple membership through the Apple Developer app, the run on a real iPhone (A10 is not ticked), the App Store build without Flutter (not ready), the TestFlight review, and the Pro-page picture.
+3. **The free builds ending on 4 January.** If the frozen `first-upload.zip`, `iphone-trial.zip` and `app-store.zip` are not downloaded first, a new one costs Mac minutes or a Mac with Flutter.
+4. **The iPhone path:** Apple membership through the Apple Developer app, the run on a real iPhone (A10 is not ticked), the first real signature with `iphone_upload.md` (nobody could try it without a paid account), the TestFlight review, and the Pro-page picture.
 
 ## What changed on 27 December (C32)
 

@@ -8,6 +8,8 @@
 # android --search-behind: a search goes on behind other apps. This is for the second upload,
 #          docs/input/launch/second_upload.md. Unsigned, it is out/second-upload.zip.
 # iphone:  an archive and an .ipa, signed by Xcode for the team in APPLE_TEAM_ID.
+# iphone --unsigned: the archive without a signature, packed with sign_app_store.sh into
+#          out/app-store.zip. GitHub builds it, and Xcode on the owner's Mac signs it.
 # A rehearsal needs no real key and no Apple account. Its files are for checking only.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -27,10 +29,10 @@ for option in "$@"; do
     *) stop "Unknown option: $option" ;;
   esac
 done
-[ -z "$unsigned" ] || [ "$phone" = android ] || stop "Only android can be built unsigned."
 [ "$search_behind" = no ] || [ "$phone" = android ] || stop "Only android can search behind other apps."
 upload=first-upload
 [ "$search_behind" = no ] || upload=second-upload
+[ "$phone" = android ] || upload=app-store
 
 # The name comes from the app. The number grows with every merge, because the stores
 # refuse a number they have seen before.
@@ -111,11 +113,30 @@ pack() {
   (cd "$root/out" && zip -qr "$upload.zip" "$upload")
 }
 
+# Puts the unsigned archive and all that signing needs into one zip, as pack does.
+pack_iphone() {
+  local folder="$root/out/$upload"
+  rm -rf "$folder" "$folder.zip"
+  mkdir -p "$folder/archive" "$folder/brand" "$folder/tool"
+  ditto "$1" "$folder/archive/$name.xcarchive"
+  cp -R "$out/dart-symbols" "$folder/archive/"
+  cp brand/brand.json "$folder/brand/"
+  cp tool/sign_app_store.sh tool/release_common.sh tool/export_options.plist "$folder/tool/"
+  {
+    echo "$(brand name) $version, number $number, for the App Store. Not signed yet."
+    echo "Built from https://github.com/${GITHUB_REPOSITORY:-Priyanka15802/gallery-cleaner}/commit/$(git rev-parse HEAD)"
+    echo "The steps: https://github.com/Priyanka15802/gallery-cleaner/blob/main/docs/input/launch/iphone_upload.md"
+  } >"$folder/READ ME.txt"
+  (cd "$folder" && find archive -type f -print0 | xargs -0 shasum -a 256 >SHA256SUMS)
+  ditto -c -k --norsrc --keepParent "$folder" "$folder.zip"
+  echo "$upload.zip: $(du -h "$folder.zip" | cut -f1)"
+}
+
 iphone() {
   local archive="$root/apps/app/build/ios/archive/Runner.xcarchive" app plist
   # Left over files of an earlier build must not pass for this one.
   rm -rf "$archive" apps/app/build/ios/ipa
-  if [ -n "$rehearsal" ]; then
+  if [ -n "$rehearsal$unsigned" ]; then
     build+=(--no-codesign)
   else
     [[ "${APPLE_TEAM_ID:-}" =~ ^[A-Z0-9]{10}$ ]] \
@@ -148,6 +169,8 @@ iphone() {
     grep -qF "$(dwarfdump --uuid "$binary" | awk '{print $2; exit}')" <<<"$ids" \
       || stop "The symbols of $(basename "$binary") are missing."
   done
+  ! grep -rliE 'MLKit|GoogleDataTransport' "$app" || stop "ML Kit is in the iPhone build."
+  if [ -n "$unsigned" ]; then pack_iphone "$archive"; return; fi
   ditto -c -k --keepParent "$archive" "$out/$name.xcarchive.zip"
   if [ -z "$rehearsal" ]; then
     # Flutter calls it a success even when the .ipa could not be made.

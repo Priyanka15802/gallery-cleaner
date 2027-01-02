@@ -14,6 +14,9 @@ on:
       - "tool/build_release.sh"
       - "tool/release_common.sh"
       - "tool/export_options.plist"
+      - "tool/sign_app_store.sh"
+      - "tool/walk_app_store.sh"
+      - ".github/workflows/app_store.yml"
 
 concurrency:
   group: iphone-${{ github.head_ref }}
@@ -35,7 +38,8 @@ jobs:
       - run: bash tool/answers_on_mac.sh
       - run: bash tool/build_ios.sh
 
-  # The archive for the App Store, without an Apple account. Its files are not kept.
+  # The archive for the App Store and the way to sign it, as far as both go without an
+  # Apple account. Its files are not kept. app_store.yml makes those for the owner.
   archive:
     runs-on: macos-26-intel
     timeout-minutes: 45
@@ -47,7 +51,8 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: bash tool/build_release.sh iphone --rehearsal
+      - run: bash tool/build_release.sh iphone --unsigned --rehearsal
+      - run: bash tool/walk_app_store.sh out/app-store.zip
 
   # Reading Hindi needs an Apple processor, and those Macs are rarely free. So it
   # runs only when its own files change. The nightly scan in the simulator reads
